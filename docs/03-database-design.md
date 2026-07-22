@@ -253,11 +253,18 @@ On every match result save for a `league`/`group` stage:
 ## 5. Season Reset
 "Reset season" = admin action that clears competition-scoped data
 (`competitions`, `stages`, `groups`, `group_teams`, `rounds`, `matches`,
-`match_legs`, `standings`, `competition_teams`) while **preserving** teams,
-players, managers, and accounts. Optionally snapshot champions before wipe if a
-light trophy list is later desired.
+`match_legs`, `standings`, `competition_teams`, `competition_weeks`) while
+**preserving** teams, players, managers, and accounts.
 
-## 6. Open Questions / TODO
-- [ ] Should teams/players survive a season reset unchanged, or be re-selected each season? (Assumed: preserved.)
-- [ ] Away-goals rule for two-legged ties — enabled by default? (Configurable via `competitions.config`.)
-- [ ] Any need for a lightweight trophy/champion history despite "no multi-season"? (Currently out of scope.)
+**Confirmed behavior:**
+- Teams, players, and managers **persist** across the reset.
+- Rosters (players) can be **added / edited / deleted at the start of a new season**.
+- **No** trophy/champion snapshot is stored by the platform for now (kept externally by the admin; may be added later).
+
+## 6. Resolved Decisions
+- ✅ Teams/players **persist** across a season reset; editable at the start of each new season.
+- ✅ Away-goals rule for two-legged ties is **configurable** via `competitions.config`.
+- ✅ **No** trophy/champion history in the platform for now (out of scope).
+
+## 7. Open Questions / TODO
+- [ ] Transfer system data model (Phase 2) — to be designed once requirements are defined.

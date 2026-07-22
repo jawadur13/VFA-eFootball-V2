@@ -32,6 +32,8 @@
 | GET | `/api/news/:slug` | News article. |
 | GET | `/api/stats/competitions/:slug` | Match-results-derived stats. |
 | GET | `/api/rules` | Rules & regulations content. |
+| GET | `/api/weeks` | Weekly schedule: all competition weeks + assigned matches & status. |
+| GET | `/api/weeks/:number` | A single week's details (dates, deadline, matches). |
 
 ## 3. Manager Endpoints (auth: manager, own team only)
 
@@ -70,6 +72,15 @@ Attempts to access another team → RLS denies (404/403).
 |---|---|---|
 | PATCH | `/api/admin/matches/:id/result` | Enter/edit score, ET, penalties. Triggers standings recompute. |
 | PATCH | `/api/admin/matches/:id/legs/:leg` | Enter a leg result (two-legged ties). |
+
+### Weekly Deadline Management
+| Method | Path | Description |
+|---|---|---|
+| POST | `/api/admin/weeks` | Create a competition week (number/name, start date, deadline). |
+| PATCH | `/api/admin/weeks/:id` | Update a week's dates/deadline; mark completed. |
+| DELETE | `/api/admin/weeks/:id` | Remove a week (unassigns its matches). |
+| PATCH | `/api/admin/matches/:id/week` | Assign or reassign a match to a week (`week_id`). |
+| PATCH | `/api/admin/matches/:id/status` | Update match status (e.g. `postponed`). |
 
 ### News
 | Method | Path | Description |
