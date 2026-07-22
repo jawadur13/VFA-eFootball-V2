@@ -83,9 +83,11 @@ Admin selects **one of two formats** when creating the competition:
 - Manage the four competitions (create, configure format, set participants, close/reset)
 - Manage teams, players (rosters), managers (accounts)
 - Generate VPL rounds; generate VCL group fixtures; build brackets manually
-- Enter & edit match results (score, ET, penalties, aggregate legs)
+- Enter & edit match results (score, ET, penalties, aggregate legs; away-goals rule configurable)
 - Standings auto-recompute from results; configure tie-breakers
+- **Weekly Deadline Management** — create competition weeks (start date + deadline), assign/reassign matches from any competition to a week, update deadlines, mark a week completed
 - Publish & manage news
+- Reset the season (clears competition data; preserves teams/players/managers) and edit rosters at season start
 - Full control over all competition-related data
 
 ## 5. User Stories (MVP)
@@ -96,6 +98,7 @@ Admin selects **one of two formats** when creating the competition:
 - As a visitor, I can open a team profile to see its manager, roster, and matches.
 - As a visitor, I can read news/announcements.
 - As a visitor, I can view the knockout bracket for VCC/VSS/VCL.
+- As a visitor, I can view the weekly schedule and each week's deadline and matches.
 
 ### Manager
 - As a manager, I can log in with credentials given by an admin.
