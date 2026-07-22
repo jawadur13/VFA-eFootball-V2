@@ -1,0 +1,91 @@
+# VFA Platform — API Design
+
+> Part of the VFA project blueprint. See [00-overview.md](./00-overview.md) for the index.
+> Convention: resource-oriented. Public GETs open (RLS-guarded); writes require
+> a session JWT + role. In the Next.js/Supabase stack these map to server
+> actions / route handlers and Supabase queries; the contract below is the
+> logical API.
+
+## 1. Auth Boundaries
+- **Public:** read-only GETs on published data.
+- **Manager:** read own team private data; update own team bio/branding.
+- **Admin:** full CRUD on all resources.
+- Every non-public call carries the session token; **RLS is the final authority**.
+
+## 2. Public Endpoints (read-only)
+
+| Method | Path | Description |
+|---|---|---|
+| GET | `/api/competitions` | List the four competitions + status. |
+| GET | `/api/competitions/:slug` | Competition detail (format, participants). |
+| GET | `/api/competitions/:slug/standings` | League/group standings (ranked). |
+| GET | `/api/competitions/:slug/fixtures` | Fixtures/schedule for a competition. |
+| GET | `/api/competitions/:slug/results` | Played matches. |
+| GET | `/api/competitions/:slug/bracket` | Knockout bracket structure. |
+| GET | `/api/fixtures?from=&to=` | Global fixture list (date-filtered). |
+| GET | `/api/results?from=&to=` | Global results. |
+| GET | `/api/teams` | Team directory. |
+| GET | `/api/teams/:slug` | Team profile + roster + fixtures/results. |
+| GET | `/api/players/:id` | Player profile. |
+| GET | `/api/managers/:id` | Manager profile. |
+| GET | `/api/news?status=published` | News list. |
+| GET | `/api/news/:slug` | News article. |
+| GET | `/api/stats/competitions/:slug` | Match-results-derived stats. |
+| GET | `/api/rules` | Rules & regulations content. |
+
+## 3. Manager Endpoints (auth: manager, own team only)
+
+| Method | Path | Description |
+|---|---|---|
+| GET | `/api/me` | Current profile + linked team. |
+| GET | `/api/me/team` | Own team private dashboard data. |
+| PATCH | `/api/me/team` | Update **bio, socials, logo only**. |
+| GET | `/api/me/team/squad` | Own squad (read-only). |
+
+Attempts to access another team → RLS denies (404/403).
+
+## 4. Admin Endpoints (auth: admin)
+
+### Teams / Players / Managers
+| Method | Path | Description |
+|---|---|---|
+| POST/PATCH/DELETE | `/api/admin/teams[/:id]` | Manage teams. |
+| POST/PATCH/DELETE | `/api/admin/players[/:id]` | Manage rosters. |
+| POST/PATCH/DELETE | `/api/admin/managers[/:id]` | Manage manager records. |
+| POST | `/api/admin/managers/:id/account` | Create/reset manager login & link to team. |
+
+### Competitions & structure
+| Method | Path | Description |
+|---|---|---|
+| PATCH | `/api/admin/competitions/:id` | Configure format, status, tie-breakers, config. |
+| POST/DELETE | `/api/admin/competitions/:id/teams` | Add/remove participants. |
+| POST | `/api/admin/competitions/:id/stages` | Create a stage (league/group/knockout). |
+| POST | `/api/admin/stages/:id/groups` | Create groups; assign teams. |
+| POST | `/api/admin/stages/:id/generate-rounds` | **Auto-generate** round-robin (VPL / VCL groups). |
+| POST | `/api/admin/stages/:id/matches` | Manually create a match (Swiss/knockout). |
+| PATCH | `/api/admin/matches/:id/bracket` | Wire `next_match_id` / bracket slot. |
+
+### Results
+| Method | Path | Description |
+|---|---|---|
+| PATCH | `/api/admin/matches/:id/result` | Enter/edit score, ET, penalties. Triggers standings recompute. |
+| PATCH | `/api/admin/matches/:id/legs/:leg` | Enter a leg result (two-legged ties). |
+
+### News
+| Method | Path | Description |
+|---|---|---|
+| POST/PATCH/DELETE | `/api/admin/news[/:id]` | Manage news; publish/unpublish. |
+
+### Season
+| Method | Path | Description |
+|---|---|---|
+| POST | `/api/admin/season/reset` | Clear competition-scoped data (see database doc §5). |
+
+## 5. Response & Error Conventions
+- JSON responses; lists support pagination (`?page=&limit=`) where large.
+- Errors: standard HTTP codes — `401` unauthenticated, `403` unauthorized, `404` not found/hidden by RLS, `422` validation.
+- Write responses return the affected resource for optimistic UI updates.
+
+## 6. Notes
+- No public/fan write endpoints in MVP.
+- Standings and brackets are computed/derived server-side; there is no endpoint to hand-set standing points.
