@@ -19,17 +19,20 @@ competitive eFootball organization. It serves three audiences from one product:
 | **Manager** | A real human who owns/represents one team. **Admin-provisioned account.** Owns exactly one team. |
 | **Player** | An **in-game footballer** (data record, e.g. a player on the roster). **Not a user, never logs in.** |
 | **Competition** | One of four fixed VFA competitions (VPL, VCL, VCC, VSS). |
-| **Season** | **Single active season only.** No multi-season support — data resets when a season ends. |
-| **Match** | A single fixture between two teams. Supports score, extra time, penalties, and **two-legged (aggregate) ties**. |
+| **Season** | **Single active season only.** No multi-season support — competition data resets when a season ends. Teams/players/managers **persist** across the reset. |
+| **Match** | A single fixture between two teams. Supports score, extra time, penalties, and **two-legged (aggregate) ties** (away-goals rule configurable). |
+| **Competition Week** | A unified weekly bucket with a start date and deadline; admin assigns matches from any competition to it. |
 
 ### Key scope constraints
 - **Stats = match results only.** No player-level stats (goals/assists/cards/top-scorers) in scope.
 - **No multi-season / historical archive.** One live season; reset on completion.
+- **Season reset preserves** teams, players, and managers; only competition-scoped data is cleared. Rosters can be **added/edited/deleted at the start of a new season**.
+- **No trophy/champion record** in the platform for now (kept separately by the admin, added later).
 - **Managers are admin-created.** No public signup.
 
 ## 3. The Four Competitions
 
-Derived from [`tournament-format.md`](../tournament-format.md).
+Reference specs: [references/tournaments/](./references/tournaments/00-index.md) — one file per competition.
 
 ### 3.1 VFA Premier League (VPL)
 - **Format:** Double round-robin (each club plays every other twice, home & away).
