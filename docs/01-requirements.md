@@ -115,8 +115,10 @@ Admin selects **one of two formats** when creating the competition:
 - As an admin, I can manually build a knockout bracket and place teams.
 - As an admin, I can enter/edit a match result and see standings update automatically.
 - As an admin, I can create a manager account and link it to a team.
+- As an admin, I can create competition weeks with a start date and deadline, and assign matches from any competition to a week.
+- As an admin, I can reassign a match to a different week and mark a week completed.
 - As an admin, I can publish news.
-- As an admin, I can reset the season when it ends.
+- As an admin, I can reset the season when it ends (teams/players/managers persist), and add/edit/delete rosters at the start of a new season.
 
 ## 6. Out of Scope (MVP)
 - Player-level statistics (goals, assists, cards, top scorers, awards)
