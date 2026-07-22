@@ -70,6 +70,7 @@ Admin selects **one of two formats** when creating the competition:
 - Manager profiles
 - Statistics (team/competition level — match-results-derived)
 - Rules & regulations
+- **Weekly schedule** — unified competition-week view (name, dates, deadline, assigned matches + status) across all competitions
 
 ### 4.2 Manager (authenticated)
 - Log in / log out
