@@ -140,7 +140,22 @@ Groups within a group-stage (VCL Option 2).
 | `team_id` | uuid FK → teams.id | |
 | PK(`group_id`,`team_id`) | | |
 
-### 3.10 `rounds`
+### 3.10 `competition_weeks`
+Unified weekly schedule spanning all competitions (Weekly Deadline Management).
+
+| Column | Type | Notes |
+|---|---|---|
+| `id` | uuid PK | |
+| `number` | int | week number (Week 1, 2, 3...) |
+| `name` | text null | optional label |
+| `start_date` | date | |
+| `deadline` | timestamptz | week deadline |
+| `status` | enum(`open`,`completed`) | admin marks completed |
+| `created_at` | timestamptz | |
+
+> A week is competition-agnostic: matches from VPL/VCL/VCC/VSS can all be assigned to the same week via `matches.week_id`.
+
+### 3.11 `rounds`
 Matchdays within a league/group stage (used by auto-generated round-robin).
 
 | Column | Type | Notes |
@@ -150,7 +165,7 @@ Matchdays within a league/group stage (used by auto-generated round-robin).
 | `number` | int | matchday number |
 | `label` | text null | |
 
-### 3.11 `matches`
+### 3.12 `matches`
 The central fixture record. Supports single or two-legged ties.
 
 | Column | Type | Notes |
@@ -160,11 +175,12 @@ The central fixture record. Supports single or two-legged ties.
 | `stage_id` | uuid FK → stages.id | |
 | `group_id` | uuid FK → groups.id null | for group matches |
 | `round_id` | uuid FK → rounds.id null | for league/group matchdays |
+| `week_id` | uuid FK → competition_weeks.id null | assigned competition week (reassignable) |
 | `bracket_slot` | text null | knockout position, e.g. "QF1", "SF2" |
 | `home_team_id` | uuid FK → teams.id | |
 | `away_team_id` | uuid FK → teams.id | |
 | `scheduled_at` | timestamptz null | |
-| `status` | enum(`scheduled`,`live`,`played`,`bye`) | |
+| `status` | enum(`scheduled`,`live`,`played`,`postponed`,`bye`) | |
 | `is_two_legged` | bool | default false |
 | `home_score` | int null | single-leg / leg aggregate summary |
 | `away_score` | int null | |
@@ -176,7 +192,7 @@ The central fixture record. Supports single or two-legged ties.
 | `next_match_id` | uuid FK → matches.id null | where the winner advances (bracket wiring) |
 | `created_at` | timestamptz | |
 
-### 3.12 `match_legs`
+### 3.13 `match_legs`
 Individual legs for two-legged ties. A single-leg match may skip this table or use one row.
 
 | Column | Type | Notes |
@@ -192,7 +208,7 @@ Individual legs for two-legged ties. A single-leg match may skip this table or u
 
 > **Aggregate resolution:** `matches.winner_team_id` computed from summed legs (+ away-goals/penalties rules per `competitions.config`).
 
-### 3.13 `standings`
+### 3.14 `standings`
 Per-team standing within a league stage or group. Recomputed from played matches.
 
 | Column | Type | Notes |
@@ -214,7 +230,7 @@ Per-team standing within a league stage or group. Recomputed from played matches
 
 > Implemented as a **recompute function** triggered on match result save (or a materialized view). Head-to-head tie-breaking resolved in the ranking function.
 
-### 3.14 `news`
+### 3.15 `news`
 | Column | Type | Notes |
 |---|---|---|
 | `id` | uuid PK | |
