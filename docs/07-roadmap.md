@@ -33,12 +33,14 @@ foundation → admin data → competition engine → public site → manager das
 - Manual match creation (Swiss + knockout); bracket wiring (`next_match_id`).
 - Match result entry incl. ET, penalties, **two-legged legs**.
 - **Standings recompute** function/trigger; knockout advancement.
-- **Acceptance:** admin runs a full VPL (generate → enter results → correct standings) and a knockout (build bracket → results → winner advances).
+- **Weekly Deadline Management:** competition weeks (start date + deadline), assign/reassign matches across competitions, mark weeks completed.
+- **Acceptance:** admin runs a full VPL (generate → enter results → correct standings) and a knockout (build bracket → results → winner advances); matches can be grouped into a week with a deadline.
 
 ### M3 · Public Site
 **Goal:** Everything browsable, SEO-ready.
 - Homepage, news list/article, competitions overview + hubs.
 - Fixtures, results, standings, group tables, knockout brackets.
+- **Weekly schedule** page (competition weeks + deadlines + statuses).
 - Team/player/manager profiles; stats (results-derived); rules page.
 - SSR/ISR + metadata for SEO.
 - **Acceptance:** an anonymous visitor can reach all public info; pages render server-side.

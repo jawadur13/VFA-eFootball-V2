@@ -17,7 +17,7 @@ platform, serving public visitors, team managers, and administrators.
 6. [06-ui-ux-structure.md](./06-ui-ux-structure.md) — sitemap, navigation, page layouts.
 7. [07-roadmap.md](./07-roadmap.md) — milestones, phases, acceptance criteria.
 
-Source of competition rules: [`../tournament-format.md`](../tournament-format.md).
+Source of competition rules: [references/tournaments/](./references/tournaments/00-index.md) (one file per competition) and [references/weekly-deadline-management.md](./references/weekly-deadline-management.md).
 
 ## Locked Decisions (single source of truth)
 | Topic | Decision |
@@ -26,10 +26,12 @@ Source of competition rules: [`../tournament-format.md`](../tournament-format.md
 | Manager relationship | One manager owns exactly one team. |
 | Manager accounts | **Admin-provisioned only** — no public signup. |
 | Stats scope | **Match results only** (no player-level stats). |
-| Seasons | **Single active season**; data resets when a season ends (no multi-season/archive). |
-| Match model | Score + extra time + penalties + **two-legged (aggregate) ties**. |
+| Seasons | **Single active season**; competition data resets when a season ends (no multi-season/archive). Teams/players/managers **persist** and rosters are editable at each new season's start. |
+| Match model | Score + extra time + penalties + **two-legged (aggregate) ties** (away-goals rule **configurable**). |
 | Competitions | Four fixed: VPL, VCL, VCC, VSS (see requirements). |
 | Automation | Auto **round-robin** (VPL + VCL groups). Swiss + all knockouts **admin-authored**. |
+| Weekly deadlines | Unified **competition weeks** with deadlines; admin assigns matches from any competition to a week. |
+| Trophies | **No** trophy/champion record in the platform for now (kept externally; added later). |
 | Participants | Admin manually selects competition participants. |
 | Stack | Next.js + TypeScript, Supabase (Postgres/Auth/Storage/RLS), Tailwind + shadcn/ui, Vercel. |
 | Delivery | Lean MVP first; transfers = Phase 2. |
@@ -40,10 +42,12 @@ Source of competition rules: [`../tournament-format.md`](../tournament-format.md
 - **VCC** — Crown Cup, fully admin-controlled single-elimination bracket.
 - **VSS** — Super Shield, admin-controlled knockout curtain-raiser.
 
+## Resolved Decisions
+- ✅ Teams/players **persist** across a season reset; can be added/edited/deleted at a new season's start.
+- ✅ Away-goals rule for two-legged ties is **configurable**.
+- ✅ **No** champion/trophy record in the platform for now (kept externally).
+
 ## Open Questions (carried forward)
-- Do teams/players persist across a season reset, or get re-selected each season? (Assumed: persist.)
-- Away-goals default for two-legged ties? (Configurable.)
-- Any lightweight champion/trophy record wanted despite no multi-season? (Currently out of scope.)
 - Transfer system requirements (Phase 2) — to be defined.
 
 ## Next Step

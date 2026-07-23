@@ -16,6 +16,7 @@ PUBLIC
       ├─ Results
       └─ Bracket (knockout)
   /fixtures                 Global schedule (all competitions)
+  /schedule                 Weekly schedule (competition weeks + deadlines)
   /results                  Global results
   /standings                Combined standings entry
   /teams                    Team directory
@@ -39,13 +40,14 @@ ADMIN  (auth)
   /admin/players            Manage rosters
   /admin/managers           Manage managers + accounts
   /admin/matches            Fixtures & results entry
+  /admin/weeks              Weekly deadline management (weeks + match assignment)
   /admin/news               Manage news
   /admin/season             Reset season
 ```
 
 ## 2. Navigation
 
-- **Public top nav:** Home · News · Competitions · Fixtures · Results · Standings · Teams · Stats · Rules · [Login].
+- **Public top nav:** Home · News · Competitions · Fixtures · Schedule · Results · Standings · Teams · Stats · Rules · [Login].
 - **Competition hub** uses a tabbed sub-nav (Standings/Groups · Fixtures · Results · Bracket) shown contextually per format.
 - **Manager nav** (post-login): Dashboard · Team · Squad · Logout.
 - **Admin nav:** sidebar with the admin sections above.
@@ -85,6 +87,13 @@ ADMIN  (auth)
 ### Admin — bracket builder
 - Visual bracket; drag/select teams into slots; wire advancement (`next_match_id`).
 - For VPL/VCL groups: a "Generate rounds" action instead.
+
+### Weekly schedule (public `/schedule`)
+- List of competition weeks; each shows name/number, start date, deadline, and its matches (cross-competition) with status badges (Not Played / Completed / Postponed).
+
+### Admin — weekly deadline manager (`/admin/weeks`)
+- Create/edit weeks (number, start date, deadline); mark completed.
+- Assign/reassign matches from any competition to a week; update match status.
 
 ## 4. UX Principles
 - **Public-first & fast:** anonymous users reach any info in ≤2 clicks; server-rendered for SEO.
