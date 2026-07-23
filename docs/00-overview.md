@@ -25,12 +25,13 @@ Source of competition rules: [references/tournaments/](./references/tournaments/
 | Team model | 1 team = 1 human **Manager** + roster of **in-game players** (players are data, not users). |
 | Manager relationship | One manager owns exactly one team. |
 | Manager accounts | **Admin-provisioned only** — no public signup. |
-| Stats scope | **Match results only** (no player-level stats). |
+| Stats scope | Match results **plus player-level goals and assists**. Top scorers, top assisters, and goal involvement are calculated from them. Stats are available **per competition** and as one **combined all-competitions leaderboard** with filters. They reset with the competition/season data. |
 | Seasons | **Single active season**; competition data resets when a season ends (no multi-season/archive). Teams/players/managers **persist** and rosters are editable at each new season's start. |
 | Match model | Score + extra time + penalties + **two-legged (aggregate) ties** (away-goals rule **configurable**). |
 | Competitions | Four fixed: VPL, VCL, VCC, VSS (see requirements). |
 | Automation | Auto **round-robin** (VPL + VCL groups). Swiss + all knockouts **admin-authored**. |
 | Weekly deadlines | Unified **competition weeks** with deadlines; admin assigns matches from any competition to a week. |
+| Backup/export | Before or during season reset, admin can **download/export the ending season's data** as a backup. |
 | Trophies | **No** trophy/champion record in the platform for now (kept externally; added later). |
 | Participants | Admin manually selects competition participants. |
 | Stack | Next.js + TypeScript, Supabase (Postgres/Auth/Storage/RLS), Tailwind + shadcn/ui, Vercel. |
@@ -45,6 +46,8 @@ Source of competition rules: [references/tournaments/](./references/tournaments/
 ## Resolved Decisions
 - ✅ Teams/players **persist** across a season reset; can be added/edited/deleted at a new season's start.
 - ✅ Away-goals rule for two-legged ties is **configurable**.
+- ✅ Player-level stats are limited to **goals + assists**, with derived leaderboards for top scorers, top assisters, and goal involvement, available both **per competition** and **combined across all competitions**.
+- ✅ Before reset, admin can **export/download** the ending season's data as a backup.
 - ✅ **No** champion/trophy record in the platform for now (kept externally).
 
 ## Open Questions (carried forward)

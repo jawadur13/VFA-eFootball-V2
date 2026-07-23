@@ -32,16 +32,17 @@ foundation → admin data → competition engine → public site → manager das
 - Stages/groups creation; **round-robin auto-generation** (VPL + VCL groups).
 - Manual match creation (Swiss + knockout); bracket wiring (`next_match_id`).
 - Match result entry incl. ET, penalties, **two-legged legs**.
+- Player goal/assist entry per match; derived leaderboards for top scorers, top assisters, and goal involvement, both per competition and combined across all competitions with filters.
 - **Standings recompute** function/trigger; knockout advancement.
 - **Weekly Deadline Management:** competition weeks (start date + deadline), assign/reassign matches across competitions, mark weeks completed.
-- **Acceptance:** admin runs a full VPL (generate → enter results → correct standings) and a knockout (build bracket → results → winner advances); matches can be grouped into a week with a deadline.
+- **Acceptance:** admin runs a full VPL (generate → enter results → correct standings) and a knockout (build bracket → results → winner advances); player goals/assists produce correct leaderboards; matches can be grouped into a week with a deadline.
 
 ### M3 · Public Site
 **Goal:** Everything browsable, SEO-ready.
 - Homepage, news list/article, competitions overview + hubs.
 - Fixtures, results, standings, group tables, knockout brackets.
 - **Weekly schedule** page (competition weeks + deadlines + statuses).
-- Team/player/manager profiles; stats (results-derived); rules page.
+- Team/player/manager profiles; stats page with per-competition and combined filtered leaderboards for top scorers, top assisters, and goal involvement; rules page.
 - SSR/ISR + metadata for SEO.
 - **Acceptance:** an anonymous visitor can reach all public info; pages render server-side.
 
@@ -54,7 +55,7 @@ foundation → admin data → competition engine → public site → manager das
 ### M5 · Polish & Launch
 **Goal:** Production-ready.
 - Responsive pass, empty/loading/error states, accessibility.
-- Season reset action + confirmation.
+- Season export/download action + reset confirmation.
 - SEO/perf audit; deploy to Vercel + production Supabase.
 - **Acceptance:** full smoke test of public + admin + manager flows in production.
 
@@ -63,7 +64,6 @@ foundation → admin data → competition engine → public site → manager das
 ## Phase 2 — Post-MVP (requirements TBD)
 - **Transfer system** (manager-facing; rules to be defined).
 - Optional: lightweight trophy/champion record.
-- Revisit if player-level stats are ever wanted (schema already accommodates a stats extension).
 - Automatic cross-competition qualification (if multi-season is ever added).
 
 ---

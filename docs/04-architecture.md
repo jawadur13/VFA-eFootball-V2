@@ -35,7 +35,7 @@
           ┌───────────────────────────▼───────────────────────────┐
           │                        Supabase                        │
           │  Auth (JWT)   Postgres + RLS   Storage   Auto REST      │
-          │               standings fn / triggers                  │
+          │        standings fn / triggers + player stat queries   │
           └────────────────────────────────────────────────────────┘
 ```
 
@@ -57,11 +57,18 @@ A Postgres function/trigger recalculates the affected stage/group standings when
 a match result is saved, so tables are always consistent and derived — never
 hand-edited.
 
+### Player stats aggregation
+After a played match is saved, admins can enter player goals and assists for
+that match. Competition leaderboards (top scorers, top assisters, goal
+involvement) are aggregated from `player_match_stats`. The stats layer supports
+both **per-competition** aggregation and one **combined all-competitions**
+leaderboard with filters.
+
 ## 4. Module Boundaries (web app)
 - `public/` — homepage, news, competitions, fixtures, results, standings, brackets, profiles, stats, rules.
 - `dashboard/` — manager area (own team, squad view, bio/branding edit).
-- `admin/` — competition management, teams/players/managers, fixtures/brackets, results entry, news.
-- `lib/` — Supabase clients (server/browser), auth helpers, standings & fixture-generation logic, types.
+- `admin/` — competition management, teams/players/managers, fixtures/brackets, results entry, player stat entry, news, season export/reset.
+- `lib/` — Supabase clients (server/browser), auth helpers, standings logic, player-stat aggregation, fixture-generation logic, types.
 
 ## 5. Fixture-Generation Logic (server-side)
 Only two generators required:
@@ -80,3 +87,9 @@ Swiss league matchups and all knockout brackets are **admin-authored** — store
 - **Local dev** — Supabase local or a dev project; seeded sample data.
 - **Production** — Vercel + production Supabase project.
 - Schema changes managed via migration files (see roadmap M0).
+
+## 8. Backup Export
+Before or during season reset, the app should offer an admin-only export action
+that downloads the ending season's data set (for example as JSON, CSV bundle, or
+zipped export). This export should include competitions, structure, matches,
+standings, weekly deadlines, and player goal/assist stats.

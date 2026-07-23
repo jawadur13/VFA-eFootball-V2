@@ -30,7 +30,8 @@
 | GET | `/api/managers/:id` | Manager profile. |
 | GET | `/api/news?status=published` | News list. |
 | GET | `/api/news/:slug` | News article. |
-| GET | `/api/stats/competitions/:slug` | Match-results-derived stats. |
+| GET | `/api/stats/competitions/:slug` | Competition stats including top scorers, top assisters, and goal involvement. |
+| GET | `/api/stats/overall` | Combined all-competitions leaderboard with filters (`competition`, `team`, metric, etc.). |
 | GET | `/api/rules` | Rules & regulations content. |
 | GET | `/api/weeks` | Weekly schedule: all competition weeks + assigned matches & status. |
 | GET | `/api/weeks/:number` | A single week's details (dates, deadline, matches). |
@@ -72,6 +73,7 @@ Attempts to access another team → RLS denies (404/403).
 |---|---|---|
 | PATCH | `/api/admin/matches/:id/result` | Enter/edit score, ET, penalties. Triggers standings recompute. |
 | PATCH | `/api/admin/matches/:id/legs/:leg` | Enter a leg result (two-legged ties). |
+| PATCH | `/api/admin/matches/:id/player-stats` | Enter/edit player goals and assists for a played match. |
 
 ### Weekly Deadline Management
 | Method | Path | Description |
@@ -90,7 +92,8 @@ Attempts to access another team → RLS denies (404/403).
 ### Season
 | Method | Path | Description |
 |---|---|---|
-| POST | `/api/admin/season/reset` | Clear competition-scoped data (see database doc §5). |
+| GET | `/api/admin/season/export` | Download/export the ending season's data as a backup. |
+| POST | `/api/admin/season/reset` | Clear competition-scoped data (see database doc §6). |
 
 ## 5. Response & Error Conventions
 - JSON responses; lists support pagination (`?page=&limit=`) where large.
@@ -100,3 +103,4 @@ Attempts to access another team → RLS denies (404/403).
 ## 6. Notes
 - No public/fan write endpoints in MVP.
 - Standings and brackets are computed/derived server-side; there is no endpoint to hand-set standing points.
+- Player leaderboards are computed from match-level goal/assist data, not hand-edited totals.

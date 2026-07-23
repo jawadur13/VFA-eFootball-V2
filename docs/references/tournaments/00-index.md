@@ -20,7 +20,9 @@ players, and statistical database. All support:
 - Live standings (league/group stages)
 - Match results
 - Team statistics (results-derived)
+- Player goals and assists
+- Derived leaderboards: top scorers, top assisters, goal involvement, available per competition and combined overall
 
-> **Scope note:** Player-level statistics, multi-season support, and trophy
-> archives are **out of scope** for the MVP (see requirements). The season is
-> single and resets on completion.
+> **Scope note:** Player-level stats are limited to **goals and assists** in
+> the MVP. Multi-season support and trophy archives are still out of scope. The
+> season is single and resets on completion, with export available before reset.

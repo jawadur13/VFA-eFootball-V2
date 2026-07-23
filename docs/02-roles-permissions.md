@@ -27,7 +27,9 @@ There is no "player" role — players are data records, not users.
 | Generate VPL rounds / VCL group fixtures | ❌ | ❌ | ✅ |
 | Build / edit knockout brackets | ❌ | ❌ | ✅ |
 | Enter / edit match results | ❌ | ❌ | ✅ |
+| Enter player goals / assists for matches | ❌ | ❌ | ✅ |
 | Recompute / configure standings & tie-breakers | ❌ | ❌ | ✅ |
+| Export ending season data before reset | ❌ | ❌ | ✅ |
 | Publish / edit news | ❌ | ❌ | ✅ |
 | Create manager accounts & link to teams | ❌ | ❌ | ✅ |
 | Reset the season | ❌ | ❌ | ✅ |
@@ -53,6 +55,7 @@ Permissions are enforced **twice** for defense in depth:
 | `managers` | ✅ | update own profile fields only | full |
 | `competitions`, `stages`, `groups` | ✅ | ❌ | full |
 | `matches` | ✅ | ❌ | full |
+| `player_match_stats` | ✅ | ❌ | full |
 | `standings` (view/table) | ✅ | ❌ | full (system-computed) |
 | `profiles` | own row | own row | full |
 

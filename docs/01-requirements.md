@@ -24,9 +24,12 @@ competitive eFootball organization. It serves three audiences from one product:
 | **Competition Week** | A unified weekly bucket with a start date and deadline; admin assigns matches from any competition to it. |
 
 ### Key scope constraints
-- **Stats = match results only.** No player-level stats (goals/assists/cards/top-scorers) in scope.
+- **Stats = match results + player goals/assists only.** No cards, clean sheets, ratings, or other advanced player-event stats in scope.
+- **Leaderboards** in scope: top scorers, top assisters, and goal involvement (`goals + assists`), derived from player goal/assist data. These must be available **per competition** and as one **combined all-competitions leaderboard** with filtering.
 - **No multi-season / historical archive.** One live season; reset on completion.
+- Player stats reset with the competition/season data when the season is reset.
 - **Season reset preserves** teams, players, and managers; only competition-scoped data is cleared. Rosters can be **added/edited/deleted at the start of a new season**.
+- Before or during season reset, admins can **download/export the ending season's data** as a backup.
 - **No trophy/champion record** in the platform for now (kept separately by the admin, added later).
 - **Managers are admin-created.** No public signup.
 
@@ -68,7 +71,7 @@ Admin selects **one of two formats** when creating the competition:
 - Team profiles (info + roster + fixtures/results)
 - Player profiles (in-game footballers)
 - Manager profiles
-- Statistics (team/competition level — match-results-derived)
+- Statistics (team/competition level + player goals/assists leaderboards, both per competition and combined)
 - Rules & regulations
 - **Weekly schedule** — unified competition-week view (name, dates, deadline, assigned matches + status) across all competitions
 
@@ -85,9 +88,10 @@ Admin selects **one of two formats** when creating the competition:
 - Generate VPL rounds; generate VCL group fixtures; build brackets manually
 - Enter & edit match results (score, ET, penalties, aggregate legs; away-goals rule configurable)
 - Standings auto-recompute from results; configure tie-breakers
+- Enter player goals and assists for played matches; system calculates top scorers, top assisters, and goal involvement
 - **Weekly Deadline Management** — create competition weeks (start date + deadline), assign/reassign matches from any competition to a week, update deadlines, mark a week completed
 - Publish & manage news
-- Reset the season (clears competition data; preserves teams/players/managers) and edit rosters at season start
+- Reset the season (clears competition data; preserves teams/players/managers), **export/download the ending season's data first**, and edit rosters at season start
 - Full control over all competition-related data
 
 ## 5. User Stories (MVP)
@@ -99,6 +103,8 @@ Admin selects **one of two formats** when creating the competition:
 - As a visitor, I can read news/announcements.
 - As a visitor, I can view the knockout bracket for VCC/VSS/VCL.
 - As a visitor, I can view the weekly schedule and each week's deadline and matches.
+- As a visitor, I can view top scorers, top assisters, and goal involvement leaderboards for a competition.
+- As a visitor, I can switch to an overall combined leaderboard across all competitions and filter it.
 
 ### Manager
 - As a manager, I can log in with credentials given by an admin.
@@ -114,14 +120,15 @@ Admin selects **one of two formats** when creating the competition:
 - As an admin, I can define VCL groups and auto-generate their fixtures.
 - As an admin, I can manually build a knockout bracket and place teams.
 - As an admin, I can enter/edit a match result and see standings update automatically.
+- As an admin, I can record which players scored goals and made assists in a match.
 - As an admin, I can create a manager account and link it to a team.
 - As an admin, I can create competition weeks with a start date and deadline, and assign matches from any competition to a week.
 - As an admin, I can reassign a match to a different week and mark a week completed.
 - As an admin, I can publish news.
-- As an admin, I can reset the season when it ends (teams/players/managers persist), and add/edit/delete rosters at the start of a new season.
+- As an admin, I can export the ending season's data before reset, then reset the season (teams/players/managers persist), and add/edit/delete rosters at the start of a new season.
 
 ## 6. Out of Scope (MVP)
-- Player-level statistics (goals, assists, cards, top scorers, awards)
+- Player-level statistics beyond **goals and assists** (cards, clean sheets, ratings, awards, etc.)
 - Multi-season support, promotion/relegation, historical archives
 - Automatic cross-competition qualification (admin selects participants manually)
 - Transfer system (Phase 2)

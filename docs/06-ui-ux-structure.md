@@ -23,7 +23,7 @@ PUBLIC
   /teams/[slug]             Team profile (info, roster, fixtures, results)
   /players/[id]             Player profile
   /managers/[id]            Manager profile
-  /stats                    Statistics (results-derived)
+  /stats                    Statistics (per-competition + combined filtered leaderboards)
   /rules                    Rules & regulations
   /login                    Login (manager/admin)
 
@@ -73,6 +73,12 @@ ADMIN  (auth)
 - Header: logo, name, manager link, socials.
 - Tabs: Overview (bio) · Squad (roster grid) · Fixtures · Results.
 
+### Stats page (`/stats`)
+- View toggle: **Per Competition** / **Overall Combined**.
+- Competition switcher and filters.
+- Leaderboards for **Top Scorers**, **Top Assisters**, and **Goal Involvement**.
+- Built from player goal/assist totals with both competition-scoped and all-competitions aggregation.
+
 ### Manager dashboard
 - Team summary card.
 - Quick edit access to bio/branding.
@@ -82,6 +88,7 @@ ADMIN  (auth)
 ### Admin — match results entry
 - Filterable match list (by competition/stage/round).
 - Inline result editor: score, ET toggle, penalties, two-leg entry.
+- Secondary player-stat entry for goals and assists after saving the match result.
 - Save → visible standings/bracket update confirmation.
 
 ### Admin — bracket builder
@@ -94,6 +101,10 @@ ADMIN  (auth)
 ### Admin — weekly deadline manager (`/admin/weeks`)
 - Create/edit weeks (number, start date, deadline); mark completed.
 - Assign/reassign matches from any competition to a week; update match status.
+
+### Admin — season reset (`/admin/season`)
+- Export/download ending season data before reset.
+- Clear confirmation explaining that competition data, weekly schedules, standings, and player stats will reset, while teams/managers/players remain.
 
 ## 4. UX Principles
 - **Public-first & fast:** anonymous users reach any info in ≤2 clicks; server-rendered for SEO.

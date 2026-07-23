@@ -4,9 +4,10 @@
 > Target: PostgreSQL (Supabase). Single active season, no historical archive.
 
 ## 1. Design Principles
-- **Single season:** no `season` table; a season reset clears/archives competition data. One live dataset at a time.
+- **Single season:** no `season` table; a season reset clears/export-backs-up competition data. One live dataset at a time.
 - **Format-flexible competitions:** four fixed competitions, each with a `format` and admin-authored structure (stages, groups, brackets).
 - **Standings are derived** from played matches, never hand-edited.
+- **Player stats are limited** to goals and assists, entered per match and aggregated into competition leaderboards.
 - **Players are data**, not users. Only managers/admins have accounts.
 - Enum-like fields use Postgres enums or `text` + check constraints.
 
@@ -26,9 +27,9 @@ auth.users (Supabase)
    news                          competitions ──1:N── stages ──1:N── groups
                                         │                 │            │
                                         │                 │            └─1:N─ group_teams
-                                        └──────1:N─────── matches ─────────────┘
-                                                            │
-                                                     match_legs (for two-legged ties)
+                                        └──────1:N─────── matches ─────────────┐
+                                                            │                  │
+                                                     match_legs         player_match_stats
 ```
 
 ## 3. Tables
@@ -208,7 +209,30 @@ Individual legs for two-legged ties. A single-leg match may skip this table or u
 
 > **Aggregate resolution:** `matches.winner_team_id` computed from summed legs (+ away-goals/penalties rules per `competitions.config`).
 
-### 3.14 `standings`
+### 3.14 `player_match_stats`
+Per-player contribution record for a played match. Used to calculate competition-level player stats.
+
+| Column | Type | Notes |
+|---|---|---|
+| `id` | uuid PK | |
+| `match_id` | uuid FK → matches.id | |
+| `competition_id` | uuid FK → competitions.id | denormalized for fast leaderboard queries |
+| `team_id` | uuid FK → teams.id | |
+| `player_id` | uuid FK → players.id | |
+| `goals` | int | default 0 |
+| `assists` | int | default 0 |
+| unique(`match_id`,`player_id`) | | one row per player per match |
+
+> Derived leaderboard metrics:
+> - **Top scorers** = `sum(goals)`
+> - **Top assisters** = `sum(assists)`
+> - **Goal involvement** = `sum(goals + assists)`
+>
+> These can be aggregated in two ways:
+> - **Per competition**: group by `competition_id` + `player_id`
+> - **Overall combined**: group by `player_id` across all competitions, with optional filters (competition, team)
+
+### 3.15 `standings`
 Per-team standing within a league stage or group. Recomputed from played matches.
 
 | Column | Type | Notes |
@@ -230,7 +254,7 @@ Per-team standing within a league stage or group. Recomputed from played matches
 
 > Implemented as a **recompute function** triggered on match result save (or a materialized view). Head-to-head tie-breaking resolved in the ranking function.
 
-### 3.15 `news`
+### 3.16 `news`
 | Column | Type | Notes |
 |---|---|---|
 | `id` | uuid PK | |
@@ -250,21 +274,31 @@ On every match result save for a `league`/`group` stage:
 2. Apply ordered `tie_breakers` (default: points → GD → GF → head-to-head → admin rule) to assign `rank`.
 3. Knockout stages do not produce standings; progression uses `winner_team_id` + `next_match_id`.
 
-## 5. Season Reset
+## 5. Player Stats Computation Logic
+- Admin enters player goals/assists after a played match is saved.
+- Competition leaderboards aggregate `player_match_stats` by `competition_id` and `player_id`.
+- Overall leaderboards aggregate `player_match_stats` by `player_id` across all competitions, with filter support.
+- Stats are competition-scoped and reset when competition/season data is reset.
+- Validation rule: a player's recorded stats must belong to one of the two teams in the match.
+
+## 6. Season Reset
 "Reset season" = admin action that clears competition-scoped data
 (`competitions`, `stages`, `groups`, `group_teams`, `rounds`, `matches`,
-`match_legs`, `standings`, `competition_teams`, `competition_weeks`) while
+`match_legs`, `player_match_stats`, `standings`, `competition_teams`, `competition_weeks`) while
 **preserving** teams, players, managers, and accounts.
 
 **Confirmed behavior:**
 - Teams, players, and managers **persist** across the reset.
 - Rosters (players) can be **added / edited / deleted at the start of a new season**.
+- Before clearing data, admin can **export/download the ending season's data** as a backup.
 - **No** trophy/champion snapshot is stored by the platform for now (kept externally by the admin; may be added later).
 
-## 6. Resolved Decisions
+## 7. Resolved Decisions
 - ✅ Teams/players **persist** across a season reset; editable at the start of each new season.
 - ✅ Away-goals rule for two-legged ties is **configurable** via `competitions.config`.
+- ✅ Player stats are limited to **goals + assists**, with derived competition leaderboards.
+- ✅ Admin can **export/download season data** before reset.
 - ✅ **No** trophy/champion history in the platform for now (out of scope).
 
-## 7. Open Questions / TODO
+## 8. Open Questions / TODO
 - [ ] Transfer system data model (Phase 2) — to be designed once requirements are defined.
