@@ -16,6 +16,12 @@ platform, serving public visitors, team managers, and administrators.
 5. [05-api-design.md](./05-api-design.md) — endpoints, contracts, auth boundaries.
 6. [06-ui-ux-structure.md](./06-ui-ux-structure.md) — sitemap, navigation, page layouts.
 7. [07-roadmap.md](./07-roadmap.md) — milestones, phases, acceptance criteria.
+8. [08-design-system.md](./08-design-system.md) — visual language, tokens, components.
+9. [09-environment-devops.md](./09-environment-devops.md) — environments, env vars, migrations, CI/CD.
+10. [10-non-functional-requirements.md](./10-non-functional-requirements.md) — performance, SEO, a11y, reliability targets.
+11. [11-testing-strategy.md](./11-testing-strategy.md) — test layers, RLS matrix, key flows.
+12. [12-security-privacy.md](./12-security-privacy.md) — auth, secrets, PII, pre-launch checklist.
+13. [13-data-seeding-content.md](./13-data-seeding-content.md) — seed data, real content plan, media.
 
 Source of competition rules: [references/tournaments/](./references/tournaments/00-index.md) (one file per competition) and [references/weekly-deadline-management.md](./references/weekly-deadline-management.md).
 
@@ -52,6 +58,8 @@ Source of competition rules: [references/tournaments/](./references/tournaments/
 
 ## Open Questions (carried forward)
 - Transfer system requirements (Phase 2) — to be defined.
+- Final fonts (licensing) — confirmed in M1; brand palette is locked (see [08-design-system.md](./08-design-system.md) §3, dark-navy single theme).
+- Launch data volume + bulk-import need — see [13-data-seeding-content.md](./13-data-seeding-content.md) §4.
 
 ## Next Step
 Review these documents. Once approved, implementation begins at **M0 — Foundation & Setup** in the roadmap.

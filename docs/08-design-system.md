@@ -1,0 +1,126 @@
+# VFA Platform — Design System
+
+> Part of the VFA project blueprint. See [00-overview.md](./00-overview.md) for the index.
+> Defines the visual language. Page structure lives in [06-ui-ux-structure.md](./06-ui-ux-structure.md).
+
+## 1. Purpose
+A single source of truth for how the product looks and feels, so UI work stays
+consistent and does not drift. Every screen in `06-ui-ux-structure.md` is built
+from the tokens and components defined here.
+
+## 2. Brand Direction
+- **Personality:** competitive, professional sports league — bold but clean.
+- **Tone:** modern eFootball/broadcast feel; strong contrast, confident type, data-first layouts.
+- **Inspiration reference:** Premier League / Champions League web tables and match centers (structured, scannable, dark-friendly).
+
+## 3. Color Tokens
+The palette is **dark-navy, single theme** (premium esports look — no light theme).
+Defined as CSS variables and mapped to Tailwind theme colors.
+
+### Brand
+| Token | Role | Hex |
+|---|---|---|
+| `--brand-primary` | Primary brand / official VFA identity / active nav | `#0D1B3D` |
+| `--brand-primary-2` | Secondary navy (gradients, raised nav) | `#152A5A` |
+| `--brand-accent-blue` | Interactive accent / links / glow | `#2F8CFF` |
+| `--brand-gold` | Trophies, champions, achievements **only** | `#F4C542` |
+| `--border` | Dividers, table lines | `#294E8D` |
+| `--border-strong` | Emphasized borders | `#294E8D` |
+
+### Surfaces
+| Token | Role | Hex |
+|---|---|---|
+| `--bg` | Main page background | `#071325` |
+| `--bg-elev` | Card / raised surface | `#0F1F45` |
+| `--bg-hover` | Hover surface | `#1A3170` |
+
+### Text
+| Token | Role | Hex |
+|---|---|---|
+| `--fg` | Primary text / headings | `#FFFFFF` |
+| `--fg-body` | Body / subheadings | `#D7E3FF` |
+| `--fg-muted` | Secondary text | `#A6B7D7` |
+| `--fg-subtle` | Muted / captions | `#7C8FB5` |
+
+### Semantic (result / status)
+| Token | Role | Hex |
+|---|---|---|
+| `--success` | Win / qualified | `#22C55E` |
+| `--danger` | Loss / eliminated / destructive | `#EF4444` |
+| `--warning` | Draw / warning | `#FBBF24` |
+| `--info` | Information | `#3B82F6` |
+
+### Competition accents
+| Competition | Hex |
+|---|---|
+| VFA / VPL | `#2F8CFF` |
+| VCL | `#6D28D9` |
+| VCC / VSS | inherit `--brand-accent-blue` (differentiate via crest/label; gold reserved for trophies) |
+
+### Gradients
+| Name | Stops |
+|---|---|
+| Hero background | `#071325 → #152A5A` |
+| Card gradient | `#0F1F45 → #152A5A` |
+| Primary button | `#2F8CFF → #0F6BFF` (hover `#57A5FF → #2F8CFF`) |
+| Gold button | `#F4C542 → #D9A404` |
+| Champion | `#FFD54A → #B8860B` |
+
+### Tables & badges
+- Header bg `#0B1735` · row bg `#0F1F45` · row hover `#1A3170` · divider `#294E8D`.
+- Badges — champion `#F4C542` · qualification `#22C55E` · playoff `#3B82F6` · eliminated `#EF4444`.
+- Chart series — blue `#2F8CFF`, gold `#F4C542`, purple `#6D28D9`, green `#22C55E`, red `#EF4444`, orange `#F97316`.
+
+### Usage rules
+- **Blue** = official VFA identity; **Gold** = trophies/champions/achievements only (keep it rare for prestige); **Purple** = VCL only.
+- **Green** = win/qualified · **Yellow/amber** = draw/warning · **Red** = loss/eliminated.
+- **Semantic result colors** are reused across standings, form guides, and match cards.
+- Use blue glow **sparingly** to highlight interactive elements; keep backgrounds dark navy.
+
+## 4. Typography
+| Use | Choice (placeholder) |
+|---|---|
+| Display / headings | A strong geometric or condensed sans (e.g. Inter/Sora/Archivo) |
+| Body / UI | Inter (readable at small sizes for tables) |
+| Numeric / stats | Tabular-figure font variant for aligned scores & tables |
+
+- Type scale: `xs 12 · sm 14 · base 16 · lg 18 · xl 20 · 2xl 24 · 3xl 30 · 4xl 36`.
+- Always use **tabular figures** in standings, leaderboards, and scorelines.
+
+## 5. Spacing, Radius, Elevation
+- Spacing scale: 4px base (`1=4, 2=8, 3=12, 4=16, 6=24, 8=32, 12=48`).
+- Radius: `sm 6 · md 10 · lg 14 · full` (pills/avatars).
+- Shadows: subtle 2-level elevation only (cards, popovers). Avoid heavy shadows.
+
+## 6. Core Components (shadcn/ui based)
+Each needs defined states: **default, hover, focus-visible, active, disabled, loading**.
+- **Buttons:** primary, secondary, ghost, destructive.
+- **Inputs / selects / date-time pickers** (for match kickoff & week deadlines).
+- **Tables:** standings, results, leaderboards — sticky header, zebra rows, tabular numbers.
+- **Match card:** teams, logos, score, agg score, ET/pens, status badge, week label.
+- **Bracket node:** knockout tie (two legs, aggregate, winner arrow).
+- **Badges/tags:** competition (VPL/VCL/VCC/VSS), status (scheduled/live/played/postponed).
+- **Team crest / avatar:** fallback initials when no logo.
+- **Tabs, filters, toasts, dialogs, empty states, skeletons.**
+
+## 7. Data-Display Patterns
+- **Form guide:** last-5 W/D/L colored pills.
+- **Leaderboard row:** rank, player, team crest, metric value; supports per-competition and combined views (see `06`).
+- **Standings row:** pos, team, P W D L GF GA GD Pts, plus form.
+- **Empty state:** every list (no fixtures, no results yet, no stats) has a defined empty state.
+
+## 8. Iconography & Media
+- Icon set: lucide (ships with shadcn/ui).
+- Team logos / player photos: served from Supabase Storage; enforce aspect ratio and a crest fallback.
+- Image sizing per `06-ui-ux-structure.md`; never ship layout-shifting images (reserve space).
+
+## 9. Accessibility (visual)
+- Maintain WCAG AA contrast for text and UI on the dark theme (verify blue/gold on navy, and muted text tokens).
+- Visible `focus-visible` ring on all interactive elements.
+- Never encode meaning by color alone (pair result colors with letter/label).
+- Full a11y requirements live in [10-non-functional-requirements.md](./10-non-functional-requirements.md).
+
+## 10. Open Items (resolve in M1)
+- Final font choices (licensing check).
+- Contrast-audit the muted text tokens (`--fg-muted`, `--fg-subtle`) against `--bg` / `--bg-elev` for AA.
+- Logo lockups / spacing rules once brand assets are provided.
