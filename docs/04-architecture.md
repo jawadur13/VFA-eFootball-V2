@@ -82,6 +82,7 @@ Swiss league matchups and all knockout brackets are **admin-authored** — store
 - Admin/manager actions require a valid session; RLS enforces scope regardless of client.
 - Secrets/service keys live only in server environment, never shipped to the browser.
 - Storage buckets: public-read for published media; writes restricted to admins (and managers for own-team logo).
+- **Static brand assets** (VFA logo + the 4 tournament logos) live in the repo at `/public/logos/`, not Storage. Dynamic media (team logos, player/manager photos, news covers) go to Supabase Storage with only the URL stored in the DB. See [08-design-system.md](./08-design-system.md) §8.
 
 ## 7. Environments
 - **Local dev** — Supabase local or a dev project; seeded sample data.

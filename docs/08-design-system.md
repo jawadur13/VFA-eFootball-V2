@@ -51,11 +51,15 @@ Defined as CSS variables and mapped to Tailwind theme colors.
 | `--info` | Information | `#3B82F6` |
 
 ### Competition accents
-| Competition | Hex |
-|---|---|
-| VFA / VPL | `#2F8CFF` |
-| VCL | `#6D28D9` |
-| VCC / VSS | inherit `--brand-accent-blue` (differentiate via crest/label; gold reserved for trophies) |
+Each competition has its own accent token for badges, hub headers, and chips.
+| Competition | Token | Hex |
+|---|---|---|
+| VPL (Premier League) | `--comp-vpl` | `#2F8CFF` (blue) |
+| VCL (Champions League) | `--comp-vcl` | `#6D28D9` (purple) |
+| VCC (Crown Cup) | `--comp-vcc` | `#E0A82E` (bronze-gold) |
+| VSS (Super Shield) | `--comp-vss` | `#14B8A6` (teal) |
+
+- VCC uses a **bronze-gold** (`#E0A82E`), kept distinct from the pure trophy gold `#F4C542` so champion/achievement gold stays reserved (usage rules below).
 
 ### Gradients
 | Name | Stops |
@@ -113,6 +117,19 @@ Each needs defined states: **default, hover, focus-visible, active, disabled, lo
 - Icon set: lucide (ships with shadcn/ui).
 - Team logos / player photos: served from Supabase Storage; enforce aspect ratio and a crest fallback.
 - Image sizing per `06-ui-ux-structure.md`; never ship layout-shifting images (reserve space).
+
+### Asset storage rule
+| Asset | Changes at runtime? | Where it lives | Reference |
+|---|---|---|---|
+| VFA logo | No | Project repo `/public/logos/` | bundled, CDN-served by Vercel |
+| 4 tournament logos (VPL/VCL/VCC/VSS) | No | Project repo `/public/logos/` | bundled |
+| Team logos | Yes (admin/manager) | Supabase Storage → URL in DB | `teams.logo_url` |
+| Player / manager photos | Yes | Supabase Storage → URL in DB | e.g. `players.photo_url` |
+| News cover images | Yes | Supabase Storage → URL in DB | `news.cover_url` |
+
+- **Static brand assets** (VFA + tournament logos) are fixed, one-of-each, and version-controlled in the repo — no DB row, no Storage upload.
+- **Dynamic media** is uploaded to Supabase Storage; the database stores only the **path/URL string**, never binary. Bucket write policies: admin (all) + manager (own-team logo only).
+- Suggested `/public/logos/` filenames (actual): `VFA_logo.png`, `VFA_banner.png`, `VFA_Premier_League_logo.png`, `VFA_Champions_League_logo.png`, `VFA_Crown_Cup_logo.png`, `VFA_Super_Shield_logo.png`.
 
 ## 9. Accessibility (visual)
 - Maintain WCAG AA contrast for text and UI on the dark theme (verify blue/gold on navy, and muted text tokens).
