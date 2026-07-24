@@ -4,7 +4,7 @@
 > Target: PostgreSQL (Supabase). Single active season, no historical archive.
 
 ## 1. Design Principles
-- **Single season:** no `season` table; a season reset clears/export-backs-up competition data. One live dataset at a time.
+- **Single season:** no `season` table; a season reset clears competition data (after an optional export/backup). One live dataset at a time.
 - **Format-flexible competitions:** four fixed competitions, each with a `format` and admin-authored structure (stages, groups, brackets).
 - **Standings are derived** from played matches, never hand-edited.
 - **Player stats are limited** to goals and assists, entered per match and aggregated into competition leaderboards.
@@ -30,6 +30,8 @@ auth.users (Supabase)
                                         └──────1:N─────── matches ─────────────┐
                                                             │                  │
                                                      match_legs         player_match_stats
+                                                            │
+                                    competition_weeks ──1:N─┘ (matches.week_id)
 ```
 
 ## 3. Tables
@@ -98,7 +100,7 @@ The four fixed VFA competitions for the current season.
 | `status` | enum(`draft`,`active`,`completed`) | |
 | `tie_breakers` | jsonb | ordered list, e.g. `["points","gd","gf","h2h"]` |
 | `config` | jsonb null | misc settings (ET/penalties toggles, etc.) |
-| `champion_team_id` | uuid FK → teams.id null | set when completed |
+| `champion_team_id` | uuid FK → teams.id null | **current-season** champion pointer (set when completed; used for homepage highlight). Cleared on season reset. **Not** a trophy/history archive. |
 | `created_at` | timestamptz | |
 
 ### 3.6 `competition_teams`

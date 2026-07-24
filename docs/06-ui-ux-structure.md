@@ -42,7 +42,7 @@ ADMIN  (auth)
   /admin/matches            Fixtures & results entry
   /admin/weeks              Weekly deadline management (weeks + match assignment)
   /admin/news               Manage news
-  /admin/season             Reset season
+  /admin/season             Export + reset season
 ```
 
 ## 2. Navigation
@@ -55,7 +55,7 @@ ADMIN  (auth)
 ## 3. Key Page Layouts (wireframe notes)
 
 ### Homepage
-- Hero (branding + current/next big fixture or champion highlight).
+- Hero (branding + current/next big fixture, or the current-season champion highlight once a competition is completed).
 - Latest news (3–4 cards).
 - Upcoming fixtures strip.
 - Recent results strip.
