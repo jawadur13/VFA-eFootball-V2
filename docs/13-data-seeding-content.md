@@ -36,10 +36,10 @@ Decide the source and entry method for each before M2 launch:
 | Weekly deadlines | Admin decision | Admin UI (M2). |
 | News / rules pages | VFA | Admin UI (M2–M3). |
 
-## 4. Bulk vs. Manual Entry (decision needed)
-- **MVP recommendation:** **manual entry via admin UI.** Simpler, no import tooling to build, and volumes are modest (tens of teams, hundreds of players).
-- Add a **CSV/bulk import** later **only if** the roster volume makes manual entry painful. Not in MVP scope unless the admin says so.
-- ➤ **Open question for the user:** how many teams/players at launch, and do you already have them in a spreadsheet? If yes and large, a one-time import may be worth it.
+## 4. Bulk vs. Manual Entry — DECIDED
+- **Launch volume (Season 1):** ~12 teams, ~350 players, 2–3 admins.
+- **Entry method: manual via admin UI.** No bulk/CSV import in scope.
+- Add a CSV/bulk import later only if a future season makes manual entry painful.
 
 ## 5. Media Assets
 - Team crests, player photos, news covers → Supabase Storage (public-read published, admin/own-team write).

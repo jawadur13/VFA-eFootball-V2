@@ -82,11 +82,11 @@ Each competition has its own accent token for badges, hub headers, and chips.
 - Use blue glow **sparingly** to highlight interactive elements; keep backgrounds dark navy.
 
 ## 4. Typography
-| Use | Choice (placeholder) |
+| Use | Choice |
 |---|---|
-| Display / headings | A strong geometric or condensed sans (e.g. Inter/Sora/Archivo) |
-| Body / UI | Inter (readable at small sizes for tables) |
-| Numeric / stats | Tabular-figure font variant for aligned scores & tables |
+| Display / headings | **Sora** (geometric, confident — SIL OFL, free) |
+| Body / UI | **Inter** (readable at small sizes for tables — SIL OFL, free) |
+| Numeric / stats | Inter with **tabular figures** (`font-feature-settings: "tnum"`) |
 
 - Type scale: `xs 12 · sm 14 · base 16 · lg 18 · xl 20 · 2xl 24 · 3xl 30 · 4xl 36`.
 - Always use **tabular figures** in standings, leaderboards, and scorelines.
@@ -138,6 +138,5 @@ Each needs defined states: **default, hover, focus-visible, active, disabled, lo
 - Full a11y requirements live in [10-non-functional-requirements.md](./10-non-functional-requirements.md).
 
 ## 10. Open Items (resolve in M1)
-- Final font choices (licensing check).
 - Contrast-audit the muted text tokens (`--fg-muted`, `--fg-subtle`) against `--bg` / `--bg-elev` for AA.
 - Logo lockups / spacing rules once brand assets are provided.

@@ -58,8 +58,8 @@ Source of competition rules: [references/tournaments/](./references/tournaments/
 
 ## Open Questions (carried forward)
 - Transfer system requirements (Phase 2) — to be defined.
-- Final fonts (licensing) — confirmed in M1; brand palette is locked (see [08-design-system.md](./08-design-system.md) §3, dark-navy single theme).
-- Launch data volume + bulk-import need — see [13-data-seeding-content.md](./13-data-seeding-content.md) §4.
+- Final fonts (licensing) — *Resolved.* Using **Sora** (display) and **Inter** (body), both SIL OFL free licenses. Brand palette is locked (see [08-design-system.md](./08-design-system.md) §3, dark-navy single theme).
+- Launch data volume + bulk-import need — *Resolved.* Season 1: ~12 teams, ~350 players, 2–3 admins; **manual entry** (no bulk import). See [13-data-seeding-content.md](./13-data-seeding-content.md) §4.
 
 ## Next Step
 Review these documents. Once approved, implementation begins at **M0 — Foundation & Setup** in the roadmap.

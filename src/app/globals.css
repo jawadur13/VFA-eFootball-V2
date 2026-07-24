@@ -1,0 +1,87 @@
+@import "tailwindcss";
+
+/*
+  VFA Platform design tokens — dark-navy single theme.
+  Source of truth: docs/08-design-system.md §3.
+*/
+
+:root {
+  /* Brand */
+  --brand-primary: #0d1b3d;
+  --brand-primary-2: #152a5a;
+  --brand-accent-blue: #2f8cff;
+  --brand-gold: #f4c542;
+
+  /* Surfaces */
+  --bg: #071325;
+  --bg-elev: #0f1f45;
+  --bg-hover: #1a3170;
+
+  /* Text */
+  --fg: #ffffff;
+  --fg-body: #d7e3ff;
+  --fg-muted: #a6b7d7;
+  --fg-subtle: #7c8fb5;
+
+  /* Borders */
+  --border: #294e8d;
+
+  /* Semantic (result / status) */
+  --success: #22c55e;
+  --danger: #ef4444;
+  --warning: #fbbf24;
+  --info: #3b82f6;
+
+  /* Competition accents */
+  --comp-vpl: #2f8cff;
+  --comp-vcl: #6d28d9;
+  --comp-vcc: #e0a82e;
+  --comp-vss: #14b8a6;
+
+  /* Tables */
+  --table-header: #0b1735;
+  --table-row: #0f1f45;
+  --table-row-hover: #1a3170;
+}
+
+@theme inline {
+  --color-brand: var(--brand-primary);
+  --color-brand-2: var(--brand-primary-2);
+  --color-accent-blue: var(--brand-accent-blue);
+  --color-gold: var(--brand-gold);
+
+  --color-bg: var(--bg);
+  --color-bg-elev: var(--bg-elev);
+  --color-bg-hover: var(--bg-hover);
+
+  --color-fg: var(--fg);
+  --color-fg-body: var(--fg-body);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-subtle: var(--fg-subtle);
+
+  --color-border: var(--border);
+
+  --color-success: var(--success);
+  --color-danger: var(--danger);
+  --color-warning: var(--warning);
+  --color-info: var(--info);
+
+  --color-comp-vpl: var(--comp-vpl);
+  --color-comp-vcl: var(--comp-vcl);
+  --color-comp-vcc: var(--comp-vcc);
+  --color-comp-vss: var(--comp-vss);
+
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-sora);
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg-body);
+  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+}
+
+/* Tabular figures for scores, standings, leaderboards */
+.tnum {
+  font-feature-settings: "tnum";
+}
