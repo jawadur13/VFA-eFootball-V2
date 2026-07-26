@@ -1,8 +1,10 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
 /*
   VFA Platform design tokens — dark-navy single theme.
   Source of truth: docs/08-design-system.md §3.
+  The shadcn/ui semantic layer (below) is mapped onto the VFA palette.
 */
 
 :root {
@@ -24,7 +26,7 @@
   --fg-subtle: #7c8fb5;
 
   /* Borders */
-  --border: #294e8d;
+  --border-color: #294e8d;
 
   /* Semantic (result / status) */
   --success: #22c55e;
@@ -42,9 +44,40 @@
   --table-header: #0b1735;
   --table-row: #0f1f45;
   --table-row-hover: #1a3170;
+
+  /* ---- shadcn/ui semantic layer (mapped to VFA palette) ---- */
+  --radius: 0.625rem;
+  --background: var(--bg);
+  --foreground: var(--fg-body);
+  --card: var(--bg-elev);
+  --card-foreground: var(--fg-body);
+  --popover: var(--bg-elev);
+  --popover-foreground: var(--fg-body);
+  --primary: var(--brand-accent-blue);
+  --primary-foreground: #ffffff;
+  --secondary: var(--brand-primary-2);
+  --secondary-foreground: var(--fg);
+  --muted: var(--brand-primary-2);
+  --muted-foreground: var(--fg-muted);
+  --accent: var(--bg-hover);
+  --accent-foreground: var(--fg);
+  --destructive: var(--danger);
+  --destructive-foreground: #ffffff;
+  --border: var(--border-color);
+  --input: var(--border-color);
+  --ring: var(--brand-accent-blue);
+  --sidebar: var(--brand-primary);
+  --sidebar-foreground: var(--fg-body);
+  --sidebar-primary: var(--brand-accent-blue);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: var(--bg-hover);
+  --sidebar-accent-foreground: var(--fg);
+  --sidebar-border: var(--border-color);
+  --sidebar-ring: var(--brand-accent-blue);
 }
 
 @theme inline {
+  /* VFA brand utilities */
   --color-brand: var(--brand-primary);
   --color-brand-2: var(--brand-primary-2);
   --color-accent-blue: var(--brand-accent-blue);
@@ -59,8 +92,6 @@
   --color-fg-muted: var(--fg-muted);
   --color-fg-subtle: var(--fg-subtle);
 
-  --color-border: var(--border);
-
   --color-success: var(--success);
   --color-danger: var(--danger);
   --color-warning: var(--warning);
@@ -73,12 +104,49 @@
 
   --font-sans: var(--font-inter);
   --font-display: var(--font-sora);
+
+  /* shadcn/ui token bindings */
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
 }
 
-body {
-  background: var(--bg);
-  color: var(--fg-body);
-  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+  }
 }
 
 /* Tabular figures for scores, standings, leaderboards */
