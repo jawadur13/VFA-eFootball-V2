@@ -860,6 +860,7 @@ export type Database = {
         Args: { p_stage_id: string }
         Returns: undefined
       }
+      reset_season: { Args: never; Returns: undefined }
     }
     Enums: {
       competition_code: "VPL" | "VCL" | "VCC" | "VSS"
