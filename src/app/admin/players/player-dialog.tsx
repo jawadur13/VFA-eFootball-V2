@@ -1,0 +1,169 @@
+"use client";
+
+import { useActionState, useEffect, useState } from "react";
+import { Plus, Pencil } from "lucide-react";
+import { createPlayer, updatePlayer, type ActionResult } from "./actions";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogFooter,
+} from "@/components/ui/dialog";
+
+type TeamOption = { id: string; name: string };
+type Player = {
+  id: string;
+  team_id: string;
+  name: string;
+  position: string;
+  jersey_no: number | null;
+  rating: number | null;
+};
+
+const POSITIONS = ["GK", "DF", "MF", "FW"];
+const initial: ActionResult = { error: null };
+
+export function PlayerDialog({
+  teams,
+  player,
+  defaultTeamId,
+}: {
+  teams: TeamOption[];
+  player?: Player;
+  defaultTeamId?: string;
+}) {
+  const editing = Boolean(player);
+  const [open, setOpen] = useState(false);
+  const [state, action, pending] = useActionState(
+    editing ? updatePlayer : createPlayer,
+    initial,
+  );
+
+  useEffect(() => {
+    if (!pending && state.error === null && state !== initial) setOpen(false);
+  }, [pending, state]);
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        {editing ? (
+          <Button variant="ghost" size="icon" aria-label="Edit player">
+            <Pencil className="size-4" />
+          </Button>
+        ) : (
+          <Button disabled={teams.length === 0}>
+            <Plus className="size-4" />
+            New player
+          </Button>
+        )}
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{editing ? "Edit player" : "New player"}</DialogTitle>
+        </DialogHeader>
+        <form action={action} className="flex flex-col gap-4">
+          {editing ? (
+            <input type="hidden" name="id" value={player!.id} />
+          ) : null}
+
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="name">Name</Label>
+            <Input
+              id="name"
+              name="name"
+              defaultValue={player?.name}
+              placeholder="Full name"
+              required
+            />
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="team_id">Team</Label>
+            <Select
+              name="team_id"
+              defaultValue={player?.team_id ?? defaultTeamId}
+              required
+            >
+              <SelectTrigger id="team_id">
+                <SelectValue placeholder="Select team" />
+              </SelectTrigger>
+              <SelectContent>
+                {teams.map((t) => (
+                  <SelectItem key={t.id} value={t.id}>
+                    {t.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="grid grid-cols-3 gap-3">
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="position">Position</Label>
+              <Select name="position" defaultValue={player?.position} required>
+                <SelectTrigger id="position">
+                  <SelectValue placeholder="Pos" />
+                </SelectTrigger>
+                <SelectContent>
+                  {POSITIONS.map((p) => (
+                    <SelectItem key={p} value={p}>
+                      {p}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="jersey_no">Jersey</Label>
+              <Input
+                id="jersey_no"
+                name="jersey_no"
+                type="number"
+                min={1}
+                max={99}
+                defaultValue={player?.jersey_no ?? ""}
+              />
+            </div>
+
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="rating">Rating</Label>
+              <Input
+                id="rating"
+                name="rating"
+                type="number"
+                min={1}
+                max={99}
+                defaultValue={player?.rating ?? ""}
+              />
+            </div>
+          </div>
+
+          {state.error ? (
+            <p className="text-sm text-danger" role="alert">
+              {state.error}
+            </p>
+          ) : null}
+
+          <DialogFooter>
+            <Button type="submit" disabled={pending}>
+              {pending ? "Saving…" : editing ? "Save changes" : "Create player"}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
