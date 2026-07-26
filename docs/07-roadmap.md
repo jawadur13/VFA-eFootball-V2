@@ -11,7 +11,9 @@ foundation → admin data → competition engine → public site → manager das
 
 ## Phase 1 — MVP
 
-### M0 · Foundation & Setup
+> **Progress:** ✅ M0 · ✅ M1 · ✅ M2 · ✅ M3 · ✅ M4 · ⬜ M5 (remaining).
+
+### M0 · Foundation & Setup ✅
 **Goal:** Runnable skeleton with auth and schema.
 - Initialize Next.js + TypeScript + Tailwind + shadcn/ui.
 - Create Supabase project; author schema migrations (all tables from database doc).
@@ -19,14 +21,14 @@ foundation → admin data → competition engine → public site → manager das
 - Implement `profiles` + role plumbing; base RLS policies.
 - **Acceptance:** app boots; admin can log in; schema deployed; RLS blocks cross-role access.
 
-### M1 · Admin Core (data entities)
+### M1 · Admin Core (data entities) ✅
 **Goal:** Admin can manage the base entities.
 - CRUD: teams, players (rosters), managers.
 - Create manager accounts and link to teams.
 - Media upload (logos/photos) to Storage.
 - **Acceptance:** admin creates a team, adds players, creates a manager account linked to it.
 
-### M2 · Competition Engine
+### M2 · Competition Engine ✅
 **Goal:** Competitions run end to end.
 - Configure the four competitions (format, participants, tie-breakers).
 - Stages/groups creation; **round-robin auto-generation** (VPL + VCL groups).
@@ -37,7 +39,7 @@ foundation → admin data → competition engine → public site → manager das
 - **Weekly Deadline Management:** competition weeks (start date + deadline), assign/reassign matches across competitions, mark weeks completed.
 - **Acceptance:** admin runs a full VPL (generate → enter results → correct standings) and a knockout (build bracket → results → winner advances); player goals/assists produce correct leaderboards; matches can be grouped into a week with a deadline.
 
-### M3 · Public Site
+### M3 · Public Site ✅
 **Goal:** Everything browsable, SEO-ready.
 - Homepage, news list/article, competitions overview + hubs.
 - Fixtures, results, standings, group tables, knockout brackets.
@@ -46,13 +48,13 @@ foundation → admin data → competition engine → public site → manager das
 - SSR/ISR + metadata for SEO.
 - **Acceptance:** an anonymous visitor can reach all public info; pages render server-side.
 
-### M4 · Manager Dashboard
+### M4 · Manager Dashboard ✅
 **Goal:** Managers manage their branding.
 - Login flow; own-team dashboard.
 - Edit bio/socials/logo (column-scoped RLS); read-only squad view.
 - **Acceptance:** a manager logs in, edits branding, cannot access another team (verified by RLS test).
 
-### M5 · Polish & Launch
+### M5 · Polish & Launch ⬜ (next)
 **Goal:** Production-ready.
 - Responsive pass, empty/loading/error states, accessibility.
 - Season export/download action + reset confirmation.

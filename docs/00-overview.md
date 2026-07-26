@@ -1,7 +1,8 @@
 # VFA Platform — Project Blueprint (Overview)
 
 > Planning documentation for the **Virtual Football Association (VFA)** website.
-> Status: **planning complete, pre-implementation.** No application code written yet.
+> Status: **Phase 1 MVP in progress** — M0–M4 complete (foundation, admin core,
+> competition engine, public site, manager dashboard). **M5 (Polish & Launch)** remains.
 
 ## What VFA Is
 A competitive eFootball organization that runs professionally managed
@@ -62,4 +63,6 @@ Source of competition rules: [references/tournaments/](./references/tournaments/
 - Launch data volume + bulk-import need — *Resolved.* Season 1: ~12 teams, ~350 players, 2–3 admins; **manual entry** (no bulk import). See [13-data-seeding-content.md](./13-data-seeding-content.md) §4.
 
 ## Next Step
-Review these documents. Once approved, implementation begins at **M0 — Foundation & Setup** in the roadmap.
+M0–M4 are implemented. The remaining Phase 1 work is **M5 — Polish & Launch**
+in the roadmap: season export/reset, responsive/a11y/empty-state pass, SEO/perf
+audit, and deploy to Vercel + production Supabase.

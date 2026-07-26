@@ -44,6 +44,12 @@ Playwright (or similar) on the main journeys:
 
 RLS tests are **required to pass** before merge (CI gate).
 
+> **Implemented:** the manager-ownership row of this matrix is covered by a
+> pgTAP test at `supabase/tests/rls_manager_ownership_test.sql` (impersonates a
+> manager via JWT claims; asserts own-team edit succeeds, foreign-team edit is
+> blocked by RLS, the branding column guard fires, and admin-only writes are
+> denied). Run it with `npx supabase test db` against a local stack (Docker).
+
 ## 4. What We Do *Not* Test Heavily (MVP)
 - Pixel-perfect visual regression (manual review + design system suffices for now).
 - Exhaustive UI unit tests for presentational components.
