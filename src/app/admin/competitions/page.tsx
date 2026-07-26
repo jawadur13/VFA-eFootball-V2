@@ -1,0 +1,84 @@
+import Link from "next/link";
+import { createClient } from "@/utils/supabase/server";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+
+export const metadata = { title: "Competitions — VFA Admin" };
+
+const FORMAT_LABEL: Record<string, string> = {
+  round_robin: "Double round-robin",
+  swiss_ko: "Swiss + Knockout",
+  groups_ko: "Groups + Knockout",
+  knockout: "Knockout",
+};
+
+const STATUS_VARIANT: Record<string, "secondary" | "default" | "outline"> = {
+  draft: "outline",
+  active: "default",
+  completed: "secondary",
+};
+
+export default async function AdminCompetitionsPage() {
+  const supabase = await createClient();
+  const { data: competitions } = await supabase
+    .from("competitions")
+    .select("id, code, name, slug, format, status")
+    .order("code");
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div>
+        <h1 className="font-display text-2xl font-bold text-fg">Competitions</h1>
+        <p className="text-sm text-fg-muted">
+          Configure format, participants, stages and fixtures for each of the
+          four VFA competitions.
+        </p>
+      </div>
+
+      <div className="rounded-lg border border-border bg-bg-elev">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead className="w-20">Code</TableHead>
+              <TableHead>Name</TableHead>
+              <TableHead>Format</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead className="w-28 text-right">Manage</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {competitions?.map((c) => (
+              <TableRow key={c.id}>
+                <TableCell className="font-display font-bold text-comp-vcl">
+                  {c.code}
+                </TableCell>
+                <TableCell className="font-medium text-fg">{c.name}</TableCell>
+                <TableCell className="text-fg-muted">
+                  {FORMAT_LABEL[c.format] ?? c.format}
+                </TableCell>
+                <TableCell>
+                  <Badge variant={STATUS_VARIANT[c.status] ?? "outline"}>
+                    {c.status}
+                  </Badge>
+                </TableCell>
+                <TableCell className="text-right">
+                  <Button asChild variant="ghost" size="sm">
+                    <Link href={`/admin/competitions/${c.slug}`}>Manage →</Link>
+                  </Button>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+    </div>
+  );
+}
