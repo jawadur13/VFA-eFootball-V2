@@ -1,4 +1,5 @@
 import { createBrowserClient } from "@supabase/ssr";
+import type { Database } from "@/lib/database.types";
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
@@ -8,5 +9,5 @@ const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
  * Use inside Client Components.
  */
 export function createClient() {
-  return createBrowserClient(supabaseUrl!, supabaseKey!);
+  return createBrowserClient<Database>(supabaseUrl!, supabaseKey!);
 }
