@@ -1,0 +1,126 @@
+"use client";
+
+import { useActionState, useEffect, useState } from "react";
+import { Plus, Pencil } from "lucide-react";
+import { createTeam, updateTeam, type ActionResult } from "./actions";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogFooter,
+} from "@/components/ui/dialog";
+
+type Team = {
+  id: string;
+  name: string;
+  short_name: string;
+  founded: string | null;
+  bio: string | null;
+};
+
+const initial: ActionResult = { error: null };
+
+export function TeamDialog({ team }: { team?: Team }) {
+  const editing = Boolean(team);
+  const [open, setOpen] = useState(false);
+  const [state, action, pending] = useActionState(
+    editing ? updateTeam : createTeam,
+    initial,
+  );
+
+  // Close on success (no error after a submit completes).
+  useEffect(() => {
+    if (!pending && state === initial) return;
+    if (!pending && state.error === null) setOpen(false);
+  }, [pending, state]);
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        {editing ? (
+          <Button variant="ghost" size="icon" aria-label="Edit team">
+            <Pencil className="size-4" />
+          </Button>
+        ) : (
+          <Button>
+            <Plus className="size-4" />
+            New team
+          </Button>
+        )}
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{editing ? "Edit team" : "New team"}</DialogTitle>
+        </DialogHeader>
+        <form action={action} className="flex flex-col gap-4">
+          {editing ? (
+            <input type="hidden" name="id" value={team!.id} />
+          ) : null}
+
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="name">Name</Label>
+            <Input
+              id="name"
+              name="name"
+              defaultValue={team?.name}
+              placeholder="Manchester Kings"
+              required
+            />
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="short_name">Short name</Label>
+            <Input
+              id="short_name"
+              name="short_name"
+              defaultValue={team?.short_name}
+              placeholder="MCK"
+              maxLength={5}
+              required
+            />
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="founded">Founded (optional)</Label>
+            <Input
+              id="founded"
+              name="founded"
+              type="date"
+              defaultValue={team?.founded ?? ""}
+            />
+          </div>
+
+          {editing ? (
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="bio">Bio (optional)</Label>
+              <Textarea
+                id="bio"
+                name="bio"
+                defaultValue={team?.bio ?? ""}
+                rows={3}
+              />
+            </div>
+          ) : null}
+
+          {state.error ? (
+            <p className="text-sm text-danger" role="alert">
+              {state.error}
+            </p>
+          ) : null}
+
+          <DialogFooter>
+            <Button type="submit" disabled={pending}>
+              {pending ? "Saving…" : editing ? "Save changes" : "Create team"}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
