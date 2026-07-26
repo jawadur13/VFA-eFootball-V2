@@ -9,6 +9,7 @@ import {
   CalendarDays,
   BarChart3,
   Newspaper,
+  RotateCcw,
   type LucideIcon,
 } from "lucide-react";
 import { requireAdmin } from "@/lib/auth";
@@ -24,6 +25,7 @@ const items: NavItem[] = [
   { href: "/admin/weeks", label: "Weekly schedule" },
   { href: "/admin/stats", label: "Leaderboards" },
   { href: "/admin/news", label: "News" },
+  { href: "/admin/season", label: "Season" },
 ];
 
 const icons: Record<string, LucideIcon> = {
@@ -35,6 +37,7 @@ const icons: Record<string, LucideIcon> = {
   "/admin/weeks": CalendarDays,
   "/admin/stats": BarChart3,
   "/admin/news": Newspaper,
+  "/admin/season": RotateCcw,
 };
 
 export default async function AdminLayout({
