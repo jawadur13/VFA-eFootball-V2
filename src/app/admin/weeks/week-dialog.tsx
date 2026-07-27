@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useState, useTransition } from "react";
 import { Plus, Pencil } from "lucide-react";
 import { createWeek, updateWeek, type ActionResult } from "./actions";
 import { Button } from "@/components/ui/button";
@@ -44,14 +44,20 @@ export function WeekDialog({ week }: { week?: Week }) {
   const editing = Boolean(week);
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState(week?.status ?? "open");
-  const [state, action, pending] = useActionState(
-    editing ? updateWeek : createWeek,
-    initial,
-  );
+  const [error, setError] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
+  const submit = editing ? updateWeek : createWeek;
 
-  useEffect(() => {
-    if (!pending && state.error === null && state !== initial) setOpen(false);
-  }, [pending, state]);
+  function action(formData: FormData) {
+    startTransition(async () => {
+      const result = await submit(initial, formData);
+      if (result.error) setError(result.error);
+      else {
+        setError(null);
+        setOpen(false);
+      }
+    });
+  }
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -135,9 +141,9 @@ export function WeekDialog({ week }: { week?: Week }) {
             </div>
           ) : null}
 
-          {state.error ? (
+          {error ? (
             <p className="text-sm text-danger" role="alert">
-              {state.error}
+              {error}
             </p>
           ) : null}
 

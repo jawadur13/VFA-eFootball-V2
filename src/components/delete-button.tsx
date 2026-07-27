@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useState, useTransition } from "react";
 import { Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -38,11 +38,19 @@ export function DeleteButton({
   description?: string;
 }) {
   const [open, setOpen] = useState(false);
-  const [state, formAction, pending] = useActionState(action, initial);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
 
-  useEffect(() => {
-    if (!pending && state.error === null && state !== initial) setOpen(false);
-  }, [pending, state]);
+  function formAction(formData: FormData) {
+    startTransition(async () => {
+      const result = await action(initial, formData);
+      if (result.error) setError(result.error);
+      else {
+        setError(null);
+        setOpen(false);
+      }
+    });
+  }
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -66,9 +74,9 @@ export function DeleteButton({
         </DialogHeader>
         <form action={formAction}>
           <input type="hidden" name="id" value={id} />
-          {state.error ? (
+          {error ? (
             <p className="mb-3 text-sm text-danger" role="alert">
-              {state.error}
+              {error}
             </p>
           ) : null}
           <DialogFooter>

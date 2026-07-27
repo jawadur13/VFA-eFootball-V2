@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useState, useTransition } from "react";
 import { Plus, Pencil } from "lucide-react";
 import { createNews, updateNews, type ActionResult } from "./actions";
 import { Button } from "@/components/ui/button";
@@ -37,14 +37,20 @@ const initial: ActionResult = { error: null };
 export function NewsDialog({ article }: { article?: Article }) {
   const editing = Boolean(article);
   const [open, setOpen] = useState(false);
-  const [state, action, pending] = useActionState(
-    editing ? updateNews : createNews,
-    initial,
-  );
+  const [error, setError] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
+  const submit = editing ? updateNews : createNews;
 
-  useEffect(() => {
-    if (!pending && state.error === null && state !== initial) setOpen(false);
-  }, [pending, state]);
+  function action(formData: FormData) {
+    startTransition(async () => {
+      const result = await submit(initial, formData);
+      if (result.error) setError(result.error);
+      else {
+        setError(null);
+        setOpen(false);
+      }
+    });
+  }
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -134,9 +140,9 @@ export function NewsDialog({ article }: { article?: Article }) {
             </Select>
           </div>
 
-          {state.error ? (
+          {error ? (
             <p className="text-sm text-danger" role="alert">
-              {state.error}
+              {error}
             </p>
           ) : null}
 

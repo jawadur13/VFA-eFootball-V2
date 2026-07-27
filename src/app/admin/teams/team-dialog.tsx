@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useState, useTransition } from "react";
 import { Plus, Pencil } from "lucide-react";
 import { createTeam, updateTeam, type ActionResult } from "./actions";
 import { Button } from "@/components/ui/button";
@@ -29,16 +29,20 @@ const initial: ActionResult = { error: null };
 export function TeamDialog({ team }: { team?: Team }) {
   const editing = Boolean(team);
   const [open, setOpen] = useState(false);
-  const [state, action, pending] = useActionState(
-    editing ? updateTeam : createTeam,
-    initial,
-  );
+  const [error, setError] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
+  const submit = editing ? updateTeam : createTeam;
 
-  // Close on success (no error after a submit completes).
-  useEffect(() => {
-    if (!pending && state === initial) return;
-    if (!pending && state.error === null) setOpen(false);
-  }, [pending, state]);
+  function action(formData: FormData) {
+    startTransition(async () => {
+      const result = await submit(initial, formData);
+      if (result.error) setError(result.error);
+      else {
+        setError(null);
+        setOpen(false);
+      }
+    });
+  }
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -108,9 +112,9 @@ export function TeamDialog({ team }: { team?: Team }) {
             </div>
           ) : null}
 
-          {state.error ? (
+          {error ? (
             <p className="text-sm text-danger" role="alert">
-              {state.error}
+              {error}
             </p>
           ) : null}
 
