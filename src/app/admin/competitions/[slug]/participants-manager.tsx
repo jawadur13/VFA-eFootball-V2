@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Trash2 } from "lucide-react";
 import {
@@ -73,15 +73,15 @@ function AddParticipant({
   available: Team[];
 }) {
   const [teamId, setTeamId] = useState("");
-  const [state, action, pending] = useActionState(addParticipant, initial);
-  const wasPending = useRef(false);
-  useEffect(() => {
-    if (wasPending.current && !pending) {
-      if (state.error) toast.error(state.error);
+  const [pending, startTransition] = useTransition();
+
+  function action(formData: FormData) {
+    startTransition(async () => {
+      const result = await addParticipant(initial, formData);
+      if (result.error) toast.error(result.error);
       else setTeamId("");
-    }
-    wasPending.current = pending;
-  }, [pending, state]);
+    });
+  }
 
   return (
     <form action={action} className="flex items-end gap-2">
@@ -116,12 +116,14 @@ function AddParticipant({
 }
 
 function RemoveParticipant({ id, slug }: { id: string; slug: string }) {
-  const [state, action, pending] = useActionState(removeParticipant, initial);
-  const wasPending = useRef(false);
-  useEffect(() => {
-    if (wasPending.current && !pending && state.error) toast.error(state.error);
-    wasPending.current = pending;
-  }, [pending, state]);
+  const [pending, startTransition] = useTransition();
+
+  function action(formData: FormData) {
+    startTransition(async () => {
+      const result = await removeParticipant(initial, formData);
+      if (result.error) toast.error(result.error);
+    });
+  }
 
   return (
     <form action={action}>

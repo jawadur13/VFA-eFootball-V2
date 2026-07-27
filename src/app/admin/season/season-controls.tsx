@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { Download, TriangleAlert } from "lucide-react";
 import { toast } from "sonner";
 import { exportSeason, resetSeason, type ActionResult } from "./actions";
@@ -56,19 +56,22 @@ export function ExportButton() {
 
 export function ResetButton() {
   const [open, setOpen] = useState(false);
-  const [state, action, pending] = useActionState(resetSeason, initial);
-  const wasPending = useRef(false);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
 
-  useEffect(() => {
-    if (wasPending.current && !pending) {
-      if (state.error) toast.error(state.error);
-      else {
+  function action(formData: FormData) {
+    startTransition(async () => {
+      const result = await resetSeason(initial, formData);
+      if (result.error) {
+        setError(result.error);
+        toast.error(result.error);
+      } else {
+        setError(null);
         toast.success("Season reset. Competitions are back to draft.");
         setOpen(false);
       }
-    }
-    wasPending.current = pending;
-  }, [pending, state]);
+    });
+  }
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -103,9 +106,9 @@ export function ResetButton() {
               required
             />
           </div>
-          {state.error ? (
+          {error ? (
             <p className="text-sm text-danger" role="alert">
-              {state.error}
+              {error}
             </p>
           ) : null}
           <DialogFooter>
