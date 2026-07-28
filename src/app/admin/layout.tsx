@@ -1,44 +1,20 @@
 import Image from "next/image";
 import Link from "next/link";
-import {
-  LayoutDashboard,
-  Shield,
-  Users,
-  UserCog,
-  Trophy,
-  CalendarDays,
-  BarChart3,
-  Newspaper,
-  RotateCcw,
-  type LucideIcon,
-} from "lucide-react";
 import { requireAdmin } from "@/lib/auth";
 import { SidebarNav, type NavItem } from "@/components/sidebar-nav";
 import { LogoutButton } from "@/components/logout-button";
 
 const items: NavItem[] = [
-  { href: "/admin", label: "Overview" },
-  { href: "/admin/teams", label: "Teams" },
-  { href: "/admin/players", label: "Players" },
-  { href: "/admin/managers", label: "Managers" },
-  { href: "/admin/competitions", label: "Competitions" },
-  { href: "/admin/weeks", label: "Weekly schedule" },
-  { href: "/admin/stats", label: "Leaderboards" },
-  { href: "/admin/news", label: "News" },
-  { href: "/admin/season", label: "Season" },
+  { href: "/admin", label: "Overview", icon: "overview" },
+  { href: "/admin/teams", label: "Teams", icon: "teams" },
+  { href: "/admin/players", label: "Players", icon: "players" },
+  { href: "/admin/managers", label: "Managers", icon: "managers" },
+  { href: "/admin/competitions", label: "Competitions", icon: "competitions" },
+  { href: "/admin/weeks", label: "Weekly schedule", icon: "weeks" },
+  { href: "/admin/stats", label: "Leaderboards", icon: "stats" },
+  { href: "/admin/news", label: "News", icon: "news" },
+  { href: "/admin/season", label: "Season", icon: "season" },
 ];
-
-const icons: Record<string, LucideIcon> = {
-  "/admin": LayoutDashboard,
-  "/admin/teams": Shield,
-  "/admin/players": Users,
-  "/admin/managers": UserCog,
-  "/admin/competitions": Trophy,
-  "/admin/weeks": CalendarDays,
-  "/admin/stats": BarChart3,
-  "/admin/news": Newspaper,
-  "/admin/season": RotateCcw,
-};
 
 export default async function AdminLayout({
   children,
@@ -61,7 +37,7 @@ export default async function AdminLayout({
             VFA Admin
           </span>
         </Link>
-        <SidebarNav items={items} icons={icons} />
+        <SidebarNav items={items} />
         <div className="mt-auto flex flex-col gap-2 border-t border-sidebar-border pt-3">
           <span className="px-3 text-xs text-fg-subtle">
             {profile.display_name}

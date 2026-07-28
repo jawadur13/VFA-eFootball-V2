@@ -3,20 +3,49 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import type { LucideIcon } from "lucide-react";
+import {
+  LayoutDashboard,
+  Shield,
+  Users,
+  UserCog,
+  Trophy,
+  CalendarDays,
+  BarChart3,
+  Newspaper,
+  RotateCcw,
+  type LucideIcon,
+} from "lucide-react";
+
+export type NavIcon =
+  | "overview"
+  | "teams"
+  | "players"
+  | "managers"
+  | "competitions"
+  | "weeks"
+  | "stats"
+  | "news"
+  | "season";
 
 export type NavItem = {
   href: string;
   label: string;
+  icon?: NavIcon;
 };
 
-export function SidebarNav({
-  items,
-  icons,
-}: {
-  items: NavItem[];
-  icons?: Record<string, LucideIcon>;
-}) {
+const ICONS: Record<NavIcon, LucideIcon> = {
+  overview: LayoutDashboard,
+  teams: Shield,
+  players: Users,
+  managers: UserCog,
+  competitions: Trophy,
+  weeks: CalendarDays,
+  stats: BarChart3,
+  news: Newspaper,
+  season: RotateCcw,
+};
+
+export function SidebarNav({ items }: { items: NavItem[] }) {
   const pathname = usePathname();
 
   return (
@@ -24,7 +53,7 @@ export function SidebarNav({
       {items.map((item) => {
         const active =
           pathname === item.href || pathname.startsWith(item.href + "/");
-        const Icon = icons?.[item.href];
+        const Icon = item.icon ? ICONS[item.icon] : undefined;
         return (
           <Link
             key={item.href}
