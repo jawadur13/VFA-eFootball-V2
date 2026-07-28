@@ -83,8 +83,8 @@ export function FixturesManager({
       )}
 
       {matches.length > 0 ? (
-        <div className="overflow-hidden rounded-lg border border-border">
-          <table className="w-full text-sm">
+        <div className="overflow-x-auto rounded-lg border border-border">
+          <table className="w-full min-w-[32rem] text-sm">
             <thead className="bg-bg-elev text-left text-fg-muted">
               <tr>
                 <th className="px-3 py-2 font-medium">Stage</th>
@@ -176,10 +176,10 @@ function CreateMatch({
       <input type="hidden" name="home_team_id" value={home} />
       <input type="hidden" name="away_team_id" value={away} />
 
-      <div className="flex flex-col gap-1">
+      <div className="flex w-full flex-col gap-1 sm:w-auto">
         <Label className="text-xs">Stage</Label>
         <Select value={stageId} onValueChange={setStageId}>
-          <SelectTrigger className="w-40">
+          <SelectTrigger className="w-full sm:w-40">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -192,10 +192,10 @@ function CreateMatch({
         </Select>
       </div>
 
-      <div className="flex flex-col gap-1">
+      <div className="flex w-full flex-col gap-1 sm:w-auto">
         <Label className="text-xs">Home (optional / TBD)</Label>
         <Select value={home} onValueChange={setHome}>
-          <SelectTrigger className="w-40">
+          <SelectTrigger className="w-full sm:w-40">
             <SelectValue placeholder="TBD" />
           </SelectTrigger>
           <SelectContent>
@@ -208,10 +208,10 @@ function CreateMatch({
         </Select>
       </div>
 
-      <div className="flex flex-col gap-1">
+      <div className="flex w-full flex-col gap-1 sm:w-auto">
         <Label className="text-xs">Away (optional / TBD)</Label>
         <Select value={away} onValueChange={setAway}>
-          <SelectTrigger className="w-40">
+          <SelectTrigger className="w-full sm:w-40">
             <SelectValue placeholder="TBD" />
           </SelectTrigger>
           <SelectContent>

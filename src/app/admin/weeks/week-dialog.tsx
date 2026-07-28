@@ -81,7 +81,7 @@ export function WeekDialog({ week }: { week?: Week }) {
           {editing ? <input type="hidden" name="id" value={week!.id} /> : null}
           {editing ? <input type="hidden" name="status" value={status} /> : null}
 
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="flex flex-col gap-2">
               <Label htmlFor="number">Number</Label>
               <Input
@@ -93,7 +93,7 @@ export function WeekDialog({ week }: { week?: Week }) {
                 required
               />
             </div>
-            <div className="col-span-2 flex flex-col gap-2">
+            <div className="flex flex-col gap-2 sm:col-span-2">
               <Label htmlFor="name">Name (optional)</Label>
               <Input
                 id="name"

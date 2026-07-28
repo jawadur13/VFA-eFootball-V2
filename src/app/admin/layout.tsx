@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
 import { SidebarNav, type NavItem } from "@/components/sidebar-nav";
+import { AdminMobileNav } from "@/components/admin-mobile-nav";
 import { LogoutButton } from "@/components/logout-button";
 
 const items: NavItem[] = [
@@ -48,7 +49,10 @@ export default async function AdminLayout({
 
       <div className="flex flex-1 flex-col">
         <header className="flex h-14 items-center justify-between border-b border-border px-6 md:hidden">
-          <span className="font-display font-bold text-fg">VFA Admin</span>
+          <div className="flex items-center gap-2">
+            <AdminMobileNav items={items} />
+            <span className="font-display font-bold text-fg">VFA Admin</span>
+          </div>
           <LogoutButton />
         </header>
         <main className="flex-1 p-6">{children}</main>
