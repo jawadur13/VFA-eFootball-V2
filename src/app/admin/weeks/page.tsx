@@ -62,7 +62,8 @@ export default async function AdminWeeksPage() {
           </h1>
           <p className="text-sm text-fg-muted">
             One unified weekly calendar across all competitions. Assign matches
-            to a week from each match&apos;s page.
+            to a week individually from each match&apos;s page, or a whole round
+            at once from a competition&apos;s Fixtures tab.
           </p>
         </div>
         <WeekDialog />

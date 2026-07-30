@@ -1,4 +1,4 @@
-﻿export type Json =
+export type Json =
   | string
   | number
   | boolean
@@ -869,7 +869,7 @@ export type Database = {
       match_status: "scheduled" | "live" | "played" | "postponed" | "bye"
       news_status: "draft" | "published"
       player_position: "GK" | "DF" | "MF" | "FW"
-      stage_type: "league" | "group" | "knockout"
+      stage_type: "league" | "group" | "knockout" | "swiss"
       user_role: "admin" | "manager"
       week_status: "open" | "completed"
     }
@@ -1008,7 +1008,7 @@ export const Constants = {
       match_status: ["scheduled", "live", "played", "postponed", "bye"],
       news_status: ["draft", "published"],
       player_position: ["GK", "DF", "MF", "FW"],
-      stage_type: ["league", "group", "knockout"],
+      stage_type: ["league", "group", "knockout", "swiss"],
       user_role: ["admin", "manager"],
       week_status: ["open", "completed"],
     },
