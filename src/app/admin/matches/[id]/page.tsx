@@ -219,7 +219,7 @@ export default async function MatchDetailPage({
 
       <Card>
         <CardHeader>
-          <CardTitle>Weekly schedule</CardTitle>
+          <CardTitle>Gameweek</CardTitle>
         </CardHeader>
         <CardContent>
           <WeekAssignForm

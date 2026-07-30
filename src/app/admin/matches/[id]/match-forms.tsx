@@ -307,7 +307,7 @@ export function WeekAssignForm({
       <input type="hidden" name="id" value={matchId} />
       <input type="hidden" name="week_id" value={weekId} />
       <div className="flex flex-col gap-1">
-        <Label className="text-xs">Competition week</Label>
+        <Label className="text-xs">Gameweek</Label>
         <Select value={weekId} onValueChange={setWeekId}>
           <SelectTrigger className="w-56">
             <SelectValue />
