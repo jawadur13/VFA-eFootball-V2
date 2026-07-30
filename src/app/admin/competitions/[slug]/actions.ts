@@ -18,7 +18,7 @@ type StageType = Database["public"]["Enums"]["stage_type"];
 
 const FORMATS: Format[] = ["round_robin", "swiss_ko", "groups_ko", "knockout"];
 const STATUSES: Status[] = ["draft", "active", "completed"];
-const STAGE_TYPES: StageType[] = ["league", "group", "knockout"];
+const STAGE_TYPES: StageType[] = ["league", "group", "knockout", "swiss"];
 
 function revalidateCompetition(slug: string) {
   revalidatePath(`/admin/competitions/${slug}`);

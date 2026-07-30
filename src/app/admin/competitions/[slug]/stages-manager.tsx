@@ -41,6 +41,7 @@ const STAGE_TYPES = [
   { value: "league", label: "League (round-robin)" },
   { value: "group", label: "Group stage" },
   { value: "knockout", label: "Knockout" },
+  { value: "swiss", label: "Swiss league (manual)" },
 ];
 
 function useToastAction(fn: (p: ActionResult, f: FormData) => Promise<ActionResult>) {
@@ -204,16 +205,16 @@ function StageCard({
         </div>
       ) : null}
 
-      {stage.type !== "knockout" ? (
+      {stage.type === "league" || stage.type === "group" ? (
         <form action={genAction} className="mt-4 flex items-center gap-3">
           <input type="hidden" name="stage_id" value={stage.id} />
           <input type="hidden" name="slug" value={slug} />
-          {stage.type === "league" ? (
+          {stage.type === "league" || stage.type === "group" ? (
             <label className="flex items-center gap-2 text-sm text-fg-muted">
               <input
                 type="checkbox"
                 name="double_round"
-                defaultChecked
+                defaultChecked={stage.type === "league"}
                 className="size-4 accent-[var(--accent-blue)]"
               />
               Double round-robin (home &amp; away)
@@ -229,7 +230,9 @@ function StageCard({
         </form>
       ) : (
         <p className="mt-3 text-xs text-fg-subtle">
-          Knockout stages use manual match creation on the Fixtures tab.
+          {stage.type === "swiss"
+            ? "Swiss stages use manual match creation on the Fixtures tab."
+            : "Knockout stages use manual match creation on the Fixtures tab."}
         </p>
       )}
       <input type="hidden" value={competitionId} readOnly />

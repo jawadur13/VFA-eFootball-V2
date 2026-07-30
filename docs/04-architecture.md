@@ -73,9 +73,9 @@ leaderboard with filters.
 ## 5. Fixture-Generation Logic (server-side)
 Only two generators required:
 - **Round-robin** (VPL, double): circle method; balanced home/away; BYE handling for odd counts; second half mirrors first with venues swapped.
-- **Group round-robin** (VCL Option 2): apply the same generator per group.
+- **Group round-robin** (VCL Option 2): apply the same generator per group. Group stages may be generated as single **or** double round-robin (admin choice; single is the default).
 
-Swiss league matchups and all knockout brackets are **admin-authored** — stored, displayed, and progressed via `winner_team_id` / `next_match_id`, no generation needed.
+Swiss league matchups and all knockout brackets are **admin-authored** — stored, displayed, and progressed via `winner_team_id` / `next_match_id`, no generation needed. Swiss is a distinct `stage_type = 'swiss'`: it computes standings like a league table but never auto-generates fixtures (matches and rounds are created manually on the Fixtures tab).
 
 ## 6. Security Notes
 - Anon (public) key only ever exposes RLS-guarded public reads.

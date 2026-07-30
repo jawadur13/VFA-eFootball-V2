@@ -62,10 +62,14 @@ Attempts to access another team → RLS denies (404/403).
 |---|---|---|
 | PATCH | `/api/admin/competitions/:id` | Configure format, status, tie-breakers, config. |
 | POST/DELETE | `/api/admin/competitions/:id/teams` | Add/remove participants. |
-| POST | `/api/admin/competitions/:id/stages` | Create a stage (league/group/knockout). |
+| POST | `/api/admin/competitions/:id/stages` | Create a stage (league/group/knockout/swiss). |
 | POST | `/api/admin/stages/:id/groups` | Create groups; assign teams. |
-| POST | `/api/admin/stages/:id/generate-rounds` | **Auto-generate** round-robin (VPL / VCL groups). |
+| POST | `/api/admin/stages/:id/generate-rounds` | **Auto-generate** round-robin (VPL / VCL groups; single or double). Rejected for knockout/swiss. |
+| POST | `/api/admin/stages/:id/rounds` | Create a round (number + label) — manual rounds for knockout/swiss. |
+| PATCH | `/api/admin/rounds/:id` | Rename/renumber a round (`number`, `label`). |
+| DELETE | `/api/admin/rounds/:id` | Delete a round (its matches' `round_id` → null, i.e. unassigned). |
 | POST | `/api/admin/stages/:id/matches` | Manually create a match (Swiss/knockout). |
+| PATCH | `/api/admin/matches/:id/round` | Move a match to another round (`round_id`; `__none__` → null). |
 | PATCH | `/api/admin/matches/:id/bracket` | Wire `next_match_id` / bracket slot. |
 
 ### Results
@@ -82,6 +86,7 @@ Attempts to access another team → RLS denies (404/403).
 | PATCH | `/api/admin/weeks/:id` | Update a week's dates/deadline; mark completed. |
 | DELETE | `/api/admin/weeks/:id` | Remove a week (unassigns its matches). |
 | PATCH | `/api/admin/matches/:id/week` | Assign or reassign a match to a week (`week_id`). |
+| PATCH | `/api/admin/rounds/:id/week` | Bulk-assign every match in a round to a week (`week_id`; `__none__` → null). |
 | PATCH | `/api/admin/matches/:id/status` | Update match status (e.g. `postponed`). |
 
 ### News

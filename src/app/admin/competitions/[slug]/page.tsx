@@ -41,6 +41,7 @@ export default async function CompetitionDetailPage({
     { data: participantRows },
     { data: stageRows },
     { data: matchRows },
+    { data: weekRows },
   ] = await Promise.all([
     supabase.from("teams").select("id, name").order("name"),
     supabase
@@ -50,17 +51,21 @@ export default async function CompetitionDetailPage({
     supabase
       .from("stages")
       .select(
-        "id, name, type, order, groups(id, name, order, group_teams(team_id, teams(name)))",
+        "id, name, type, order, rounds(id, number, label), groups(id, name, order, group_teams(team_id, teams(name)))",
       )
       .eq("competition_id", competition.id)
       .order("order"),
     supabase
       .from("matches")
       .select(
-        "id, status, home_score, away_score, bracket_slot, is_two_legged, stages(name), home:home_team_id(name), away:away_team_id(name)",
+        "id, status, home_score, away_score, bracket_slot, is_two_legged, stage_id, round_id, week_id, stages(name), rounds(id, number, label), home:home_team_id(name), away:away_team_id(name)",
       )
       .eq("competition_id", competition.id)
       .order("created_at"),
+    supabase
+      .from("competition_weeks")
+      .select("id, number, name")
+      .order("number"),
   ]);
 
   // Count matches per stage for the stage cards.
@@ -92,6 +97,9 @@ export default async function CompetitionDetailPage({
     type: s.type,
     order: s.order,
     matchCount: matchCountByStage.get(s.id) ?? 0,
+    rounds: (s.rounds ?? [])
+      .sort((a, b) => a.number - b.number)
+      .map((r) => ({ id: r.id, number: r.number, label: r.label })),
     groups: (s.groups ?? [])
       .sort((a, b) => a.order - b.order)
       .map((g) => ({
@@ -107,7 +115,11 @@ export default async function CompetitionDetailPage({
   const stageNameById = new Map(stages.map((s) => [s.id, s.name]));
   const matches = (matchRows ?? []).map((m) => ({
     id: m.id,
+    stage_id: m.stage_id,
     stage_name: m.stages?.name ?? "—",
+    round_id: m.round_id,
+    round_label: m.rounds?.label ?? null,
+    week_id: m.week_id,
     home_name: m.home?.name ?? null,
     away_name: m.away?.name ?? null,
     home_score: m.home_score,
@@ -122,6 +134,12 @@ export default async function CompetitionDetailPage({
     id: s.id,
     name: s.name,
     type: s.type,
+    rounds: s.rounds,
+  }));
+
+  const weekOptions = (weekRows ?? []).map((w) => ({
+    id: w.id,
+    label: w.name ? `Week ${w.number} — ${w.name}` : `Week ${w.number}`,
   }));
 
   return (
@@ -220,6 +238,7 @@ export default async function CompetitionDetailPage({
                 stages={stageOptions}
                 participants={participantTeams}
                 matches={matches}
+                weeks={weekOptions}
               />
             </CardContent>
           </Card>
