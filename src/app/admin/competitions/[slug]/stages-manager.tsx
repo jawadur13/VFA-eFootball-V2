@@ -37,12 +37,6 @@ type Stage = {
 };
 
 const initial: ActionResult = { error: null };
-const STAGE_TYPES = [
-  { value: "league", label: "League (round-robin)" },
-  { value: "group", label: "Group stage" },
-  { value: "knockout", label: "Knockout" },
-  { value: "swiss", label: "Swiss league (manual)" },
-];
 
 function useToastAction(fn: (p: ActionResult, f: FormData) => Promise<ActionResult>) {
   const [state, action, pending] = useActionState(fn, initial);
@@ -54,20 +48,41 @@ function useToastAction(fn: (p: ActionResult, f: FormData) => Promise<ActionResu
   return [action, pending] as const;
 }
 
+const STAGE_TYPES_BY_FORMAT: Record<string, { value: string; label: string }[]> = {
+  round_robin: [
+    { value: "league", label: "League (round-robin)" },
+  ],
+  swiss_ko: [
+    { value: "swiss", label: "Swiss league (manual)" },
+    { value: "knockout", label: "Knockout" },
+  ],
+  groups_ko: [
+    { value: "group", label: "Group stage" },
+    { value: "knockout", label: "Knockout" },
+  ],
+  knockout: [
+    { value: "knockout", label: "Knockout" },
+  ],
+};
+
 export function StagesManager({
   competitionId,
   slug,
+  competitionCode,
+  competitionFormat,
   participants,
   stages,
 }: {
   competitionId: string;
   slug: string;
+  competitionCode: string;
+  competitionFormat: string;
   participants: Team[];
   stages: Stage[];
 }) {
   return (
     <div className="flex flex-col gap-5">
-      <CreateStage competitionId={competitionId} slug={slug} />
+      <CreateStage competitionId={competitionId} slug={slug} competitionFormat={competitionFormat} />
       {stages.length === 0 ? (
         <p className="text-sm text-fg-muted">
           No stages yet. Add a league, group, or knockout stage above.
@@ -79,6 +94,7 @@ export function StagesManager({
             stage={stage}
             slug={slug}
             competitionId={competitionId}
+            competitionCode={competitionCode}
             participants={participants}
           />
         ))
@@ -90,11 +106,14 @@ export function StagesManager({
 function CreateStage({
   competitionId,
   slug,
+  competitionFormat,
 }: {
   competitionId: string;
   slug: string;
+  competitionFormat: string;
 }) {
-  const [type, setType] = useState("league");
+  const stageTypes = STAGE_TYPES_BY_FORMAT[competitionFormat] ?? [];
+  const [type, setType] = useState(stageTypes[0]?.value ?? "knockout");
   const [action, pending] = useToastAction(createStage);
   return (
     <form
@@ -116,6 +135,7 @@ function CreateStage({
           className="w-48"
         />
       </div>
+      {stageTypes.length > 1 ? (
       <div className="flex flex-col gap-1">
         <Label className="text-xs">Type</Label>
         <Select value={type} onValueChange={setType}>
@@ -123,7 +143,7 @@ function CreateStage({
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            {STAGE_TYPES.map((t) => (
+            {stageTypes.map((t) => (
               <SelectItem key={t.value} value={t.value}>
                 {t.label}
               </SelectItem>
@@ -131,6 +151,9 @@ function CreateStage({
           </SelectContent>
         </Select>
       </div>
+      ) : (
+        <input type="hidden" name="type" value={type} />
+      )}
       <div className="flex flex-col gap-1">
         <Label htmlFor="stage-order" className="text-xs">
           Order
@@ -151,19 +174,29 @@ function CreateStage({
   );
 }
 
+function canGenerateFixtures(competitionCode: string, stageType: string): boolean {
+  if (competitionCode === "VPL" && stageType === "league") return true;
+  if (competitionCode === "VCL" && stageType === "group") return true;
+  return false;
+}
+
 function StageCard({
   stage,
   slug,
   competitionId,
+  competitionCode,
   participants,
 }: {
   stage: Stage;
   slug: string;
   competitionId: string;
+  competitionCode: string;
   participants: Team[];
 }) {
   const [deleteAction, deletePending] = useToastAction(deleteStage);
   const [genAction, genPending] = useToastAction(generateRounds);
+
+  const generationAllowed = canGenerateFixtures(competitionCode, stage.type);
 
   return (
     <div className="rounded-lg border border-border bg-bg-elev p-4">
@@ -202,23 +235,34 @@ function StageCard({
               participants={participants}
             />
           ))}
+          {competitionCode === "VCL" ? (
+            <form action={genAction} className="flex items-center gap-3">
+              <input type="hidden" name="stage_id" value={stage.id} />
+              <input type="hidden" name="slug" value={slug} />
+              <input type="hidden" name="double_round" value="off" />
+              <Button type="submit" variant="secondary" disabled={genPending}>
+                <Wand2 className="size-4" />
+                {genPending ? "Generating…" : "Generate group fixtures"}
+              </Button>
+              <span className="text-xs text-fg-subtle">
+                Replaces existing group-stage fixtures.
+              </span>
+            </form>
+          ) : null}
         </div>
       ) : null}
 
-      {stage.type === "league" || stage.type === "group" ? (
+      {generationAllowed ? (
         <form action={genAction} className="mt-4 flex items-center gap-3">
           <input type="hidden" name="stage_id" value={stage.id} />
           <input type="hidden" name="slug" value={slug} />
-          {stage.type === "league" || stage.type === "group" ? (
-            <label className="flex items-center gap-2 text-sm text-fg-muted">
-              <input
-                type="checkbox"
-                name="double_round"
-                defaultChecked={stage.type === "league"}
-                className="size-4 accent-[var(--accent-blue)]"
-              />
-              Double round-robin (home &amp; away)
-            </label>
+          {stage.type === "league" ? (
+            <>
+              <input type="hidden" name="double_round" value="on" />
+              <span className="text-sm text-fg-muted">
+                Double round-robin (home &amp; away)
+              </span>
+            </>
           ) : null}
           <Button type="submit" variant="secondary" disabled={genPending}>
             <Wand2 className="size-4" />
@@ -228,13 +272,13 @@ function StageCard({
             Regenerating replaces existing fixtures for this stage.
           </span>
         </form>
-      ) : (
+      ) : stage.type === "swiss" || stage.type === "knockout" ? (
         <p className="mt-3 text-xs text-fg-subtle">
           {stage.type === "swiss"
             ? "Swiss stages use manual match creation on the Fixtures tab."
             : "Knockout stages use manual match creation on the Fixtures tab."}
         </p>
-      )}
+      ) : null}
       <input type="hidden" value={competitionId} readOnly />
     </div>
   );

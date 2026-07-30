@@ -185,6 +185,7 @@ export default async function CompetitionDetailPage({
                 competition={{
                   id: competition.id,
                   slug: competition.slug,
+                  code: competition.code,
                   format: competition.format,
                   status: competition.status,
                   config: competition.config as Config | null,
@@ -219,6 +220,8 @@ export default async function CompetitionDetailPage({
               <StagesManager
                 competitionId={competition.id}
                 slug={competition.slug}
+                competitionCode={competition.code}
+                competitionFormat={competition.format}
                 participants={participantTeams}
                 stages={stages}
               />
