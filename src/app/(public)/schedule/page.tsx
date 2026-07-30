@@ -7,7 +7,8 @@ export const metadata = { title: "Schedule — VFA" };
 
 const MATCH_SELECT =
   "id, status, home_score, away_score, penalties, home_pens, away_pens, is_two_legged, created_at, week_id, " +
-  "competitions(code, slug), competition_weeks(number, name), " +
+  "competitions(code, slug, name), competition_weeks(number, name), " +
+  "rounds(label, number), stages(name), " +
   "home:home_team_id(name, slug, logo_url), away:away_team_id(name, slug, logo_url)";
 
 export default async function SchedulePage() {
@@ -40,10 +41,10 @@ export default async function SchedulePage() {
     <div className="flex flex-col gap-6">
       <div>
         <h1 className="font-display text-3xl font-bold text-fg">
-          Weekly schedule
+          Gameweek schedule
         </h1>
         <p className="text-fg-muted">
-          Competition weeks and their submission deadlines.
+          Gameweeks and their submission deadlines across all competitions.
         </p>
       </div>
 
@@ -55,7 +56,7 @@ export default async function SchedulePage() {
               <section key={w.id} className="flex flex-col gap-3">
                 <div className="flex flex-wrap items-center gap-2">
                   <h2 className="font-display text-xl font-bold text-fg">
-                    Week {w.number}
+                    Gameweek {w.number}
                     {w.name ? (
                       <span className="font-normal text-fg-muted">
                         {" "}
@@ -66,7 +67,7 @@ export default async function SchedulePage() {
                   <Badge
                     variant={w.status === "completed" ? "secondary" : "default"}
                   >
-                    {w.status}
+                    {w.status === "completed" ? "Completed" : "Active"}
                   </Badge>
                   <span className="text-sm text-fg-subtle">
                     Deadline {fmt(w.deadline)}
@@ -80,7 +81,7 @@ export default async function SchedulePage() {
                   </div>
                 ) : (
                   <p className="text-sm text-fg-subtle">
-                    No matches assigned to this week.
+                    No matches assigned to this Gameweek.
                   </p>
                 )}
               </section>
@@ -89,7 +90,7 @@ export default async function SchedulePage() {
         </div>
       ) : (
         <p className="rounded-lg border border-border bg-bg-elev p-8 text-center text-fg-muted">
-          No competition weeks scheduled yet.
+          No Gameweeks scheduled yet.
         </p>
       )}
     </div>

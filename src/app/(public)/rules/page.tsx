@@ -8,7 +8,7 @@ const SECTIONS = [
     title: "Season structure",
     body: [
       "A VFA season runs four competitions in parallel: the Premier League (VPL), Champions League (VCL), Crown Cup (VCC) and Super Shield (VSS).",
-      "Every match is played inside a numbered competition week with a fixed submission deadline. Results submitted after a week's deadline may be recorded as postponed at the admins' discretion.",
+      "Every match is played inside a numbered Gameweek with a fixed submission deadline. Results submitted after a Gameweek's deadline may be recorded as postponed at the admins' discretion.",
     ],
   },
   {
