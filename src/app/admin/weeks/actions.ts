@@ -54,13 +54,15 @@ export async function updateWeek(
   const name = String(formData.get("name") ?? "").trim();
   const startDate = String(formData.get("start_date") ?? "").trim();
   const deadline = String(formData.get("deadline") ?? "").trim();
-  const status = String(formData.get("status") ?? "open") as WeekStatus;
+  const status = String(formData.get("status") ?? "active") as WeekStatus;
 
   if (!id) return fail("Missing week id.");
   if (!Number.isInteger(number) || number < 1)
     return fail("Week number must be a positive integer.");
   if (!startDate) return fail("Start date is required.");
   if (!deadline) return fail("Deadline is required.");
+
+  const dbStatus = status === "completed" ? "completed" as const : "open" as const;
 
   const { error } = await supabase
     .from("competition_weeks")
@@ -69,7 +71,7 @@ export async function updateWeek(
       name: name || null,
       start_date: startDate,
       deadline: new Date(deadline).toISOString(),
-      status: status === "completed" ? "completed" : "open",
+      status: dbStatus,
     })
     .eq("id", id);
   if (error) return fail(error.message);

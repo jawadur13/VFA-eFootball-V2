@@ -11,7 +11,7 @@ const items: NavItem[] = [
   { href: "/admin/players", label: "Players", icon: "players" },
   { href: "/admin/managers", label: "Managers", icon: "managers" },
   { href: "/admin/competitions", label: "Competitions", icon: "competitions" },
-  { href: "/admin/weeks", label: "Weekly schedule", icon: "weeks" },
+  { href: "/admin/weeks", label: "Gameweeks", icon: "weeks" },
   { href: "/admin/stats", label: "Leaderboards", icon: "stats" },
   { href: "/admin/news", label: "News", icon: "news" },
   { href: "/admin/season", label: "Season", icon: "season" },

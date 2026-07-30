@@ -43,7 +43,7 @@ function toLocalInput(iso: string): string {
 export function WeekDialog({ week }: { week?: Week }) {
   const editing = Boolean(week);
   const [open, setOpen] = useState(false);
-  const [status, setStatus] = useState(week?.status ?? "open");
+  const [status, setStatus] = useState(week?.status === "completed" ? "completed" : "open");
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const submit = editing ? updateWeek : createWeek;
@@ -75,7 +75,7 @@ export function WeekDialog({ week }: { week?: Week }) {
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{editing ? "Edit week" : "New week"}</DialogTitle>
+          <DialogTitle>{editing ? "Edit Gameweek" : "New Gameweek"}</DialogTitle>
         </DialogHeader>
         <form action={action} className="flex flex-col gap-4">
           {editing ? <input type="hidden" name="id" value={week!.id} /> : null}
@@ -134,7 +134,7 @@ export function WeekDialog({ week }: { week?: Week }) {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="open">Open</SelectItem>
+                  <SelectItem value="open">Active</SelectItem>
                   <SelectItem value="completed">Completed</SelectItem>
                 </SelectContent>
               </Select>

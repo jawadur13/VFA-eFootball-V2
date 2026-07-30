@@ -6,7 +6,15 @@ import { WeekDialog } from "./week-dialog";
 import { DeleteButton } from "@/components/delete-button";
 import { deleteWeek } from "./actions";
 
-export const metadata = { title: "Weekly schedule — VFA Admin" };
+export const metadata = { title: "Gameweeks — VFA Admin" };
+
+const STATUS_LABEL: Record<string, string> = {
+  scheduled: "Scheduled",
+  live: "Live",
+  played: "Completed",
+  postponed: "Postponed",
+  bye: "BYE",
+};
 
 export default async function AdminWeeksPage() {
   const supabase = await createClient();
@@ -16,11 +24,10 @@ export default async function AdminWeeksPage() {
     .select("id, number, name, start_date, deadline, status")
     .order("number");
 
-  // Load matches assigned to weeks, with names, in one query.
   const { data: matches } = await supabase
     .from("matches")
     .select(
-      "id, week_id, status, competitions(code), home:home_team_id(name), away:away_team_id(name)",
+      "id, week_id, status, group_id, round_id, competitions(name, code), rounds(label, number), stages(name), home:home_team_id(name), away:away_team_id(name)",
     )
     .not("week_id", "is", null);
 
@@ -28,7 +35,10 @@ export default async function AdminWeeksPage() {
     string,
     {
       id: string;
-      code: string;
+      compName: string;
+      compCode: string;
+      roundLabel: string;
+      stageName: string;
       home: string;
       away: string;
       status: string;
@@ -37,9 +47,18 @@ export default async function AdminWeeksPage() {
   for (const m of matches ?? []) {
     if (!m.week_id) continue;
     const list = matchesByWeek.get(m.week_id) ?? [];
+    const roundLabel = m.rounds?.label
+      ? m.rounds.label
+      : m.rounds?.number
+        ? `Round ${m.rounds.number}`
+        : null;
+    const stageName = m.stages?.name ?? "";
     list.push({
       id: m.id,
-      code: m.competitions?.code ?? "—",
+      compName: m.competitions?.name ?? m.competitions?.code ?? "—",
+      compCode: m.competitions?.code ?? "—",
+      roundLabel: roundLabel ?? stageName,
+      stageName,
       home: m.home?.name ?? "TBD",
       away: m.away?.name ?? "TBD",
       status: m.status,
@@ -58,11 +77,11 @@ export default async function AdminWeeksPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="font-display text-2xl font-bold text-fg">
-            Weekly schedule
+            Gameweeks
           </h1>
           <p className="text-sm text-fg-muted">
-            One unified weekly calendar across all competitions. Assign matches
-            to a week individually from each match&apos;s page, or a whole round
+            One unified Gameweek calendar across all competitions. Assign matches
+            to a Gameweek individually from each match&apos;s page, or a whole round
             at once from a competition&apos;s Fixtures tab.
           </p>
         </div>
@@ -77,7 +96,7 @@ export default async function AdminWeeksPage() {
               <Card key={w.id}>
                 <CardHeader className="flex flex-row items-center justify-between gap-2">
                   <CardTitle className="flex items-center gap-2">
-                    Week {w.number}
+                    Gameweek {w.number}
                     {w.name ? (
                       <span className="font-normal text-fg-muted">
                         — {w.name}
@@ -86,7 +105,7 @@ export default async function AdminWeeksPage() {
                     <Badge
                       variant={w.status === "completed" ? "secondary" : "default"}
                     >
-                      {w.status}
+                      {w.status === "completed" ? "Completed" : "Active"}
                     </Badge>
                   </CardTitle>
                   <div className="flex items-center gap-1">
@@ -94,8 +113,8 @@ export default async function AdminWeeksPage() {
                     <DeleteButton
                       action={deleteWeek}
                       id={w.id}
-                      label={`Week ${w.number}`}
-                      description="Deleting a week unassigns its matches (they are not deleted)."
+                      label={`Gameweek ${w.number}`}
+                      description="Deleting a Gameweek unassigns its matches (they are not deleted)."
                     />
                   </div>
                 </CardHeader>
@@ -112,8 +131,13 @@ export default async function AdminWeeksPage() {
                         >
                           <span className="text-fg">
                             <Badge variant="outline" className="mr-2">
-                              {m.code}
+                              {m.compCode}
                             </Badge>
+                            {m.roundLabel ? (
+                              <span className="mr-2 text-xs text-fg-muted">
+                                {m.roundLabel}
+                              </span>
+                            ) : null}
                             {m.home} vs {m.away}
                           </span>
                           <div className="flex items-center gap-2">
@@ -122,7 +146,7 @@ export default async function AdminWeeksPage() {
                                 m.status === "played" ? "default" : "secondary"
                               }
                             >
-                              {m.status}
+                              {STATUS_LABEL[m.status] ?? m.status}
                             </Badge>
                             <Link
                               href={`/admin/matches/${m.id}`}
@@ -136,7 +160,7 @@ export default async function AdminWeeksPage() {
                     </ul>
                   ) : (
                     <p className="text-sm text-fg-subtle">
-                      No matches assigned to this week yet.
+                      No matches assigned to this Gameweek yet.
                     </p>
                   )}
                 </CardContent>
@@ -146,7 +170,7 @@ export default async function AdminWeeksPage() {
         </div>
       ) : (
         <div className="rounded-lg border border-border bg-bg-elev py-10 text-center text-fg-muted">
-          No competition weeks yet. Create your first week to start scheduling.
+          No Gameweeks yet. Create your first Gameweek to start scheduling.
         </div>
       )}
     </div>
