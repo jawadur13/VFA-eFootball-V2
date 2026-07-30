@@ -8,6 +8,11 @@ import {
   createMatch,
   wireBracket,
   deleteMatch,
+  createRound,
+  updateRound,
+  deleteRound,
+  assignRound,
+  assignRoundToWeek,
   type ActionResult,
 } from "./fixtures-actions";
 import { Button } from "@/components/ui/button";
@@ -23,10 +28,21 @@ import {
 } from "@/components/ui/select";
 
 type Team = { id: string; name: string };
-type StageOption = { id: string; name: string; type: string };
+type RoundOption = { id: string; number: number; label: string | null };
+type StageOption = {
+  id: string;
+  name: string;
+  type: string;
+  rounds: RoundOption[];
+};
+type WeekOption = { id: string; label: string };
 type MatchRow = {
   id: string;
+  stage_id: string;
   stage_name: string;
+  round_id: string | null;
+  round_label: string | null;
+  week_id: string | null;
   home_name: string | null;
   away_name: string | null;
   home_score: number | null;
@@ -57,12 +73,14 @@ export function FixturesManager({
   stages,
   participants,
   matches,
+  weeks,
 }: {
   competitionId: string;
   slug: string;
   stages: StageOption[];
   participants: Team[];
   matches: MatchRow[];
+  weeks: WeekOption[];
 }) {
   const manualStages = stages.filter((s) => s.type !== "league");
 
@@ -82,61 +100,17 @@ export function FixturesManager({
         </p>
       )}
 
-      {matches.length > 0 ? (
-        <div className="overflow-x-auto rounded-lg border border-border">
-          <table className="w-full min-w-[32rem] text-sm">
-            <thead className="bg-bg-elev text-left text-fg-muted">
-              <tr>
-                <th className="px-3 py-2 font-medium">Stage</th>
-                <th className="px-3 py-2 font-medium">Match</th>
-                <th className="px-3 py-2 font-medium">Score</th>
-                <th className="px-3 py-2 font-medium">Status</th>
-                <th className="px-3 py-2 text-right font-medium">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-              {matches.map((m) => (
-                <tr key={m.id}>
-                  <td className="px-3 py-2 text-fg-muted">{m.stage_name}</td>
-                  <td className="px-3 py-2 text-fg">
-                    {m.home_name ?? TBD}{" "}
-                    <span className="text-fg-subtle">vs</span>{" "}
-                    {m.away_name ?? TBD}
-                    {m.is_two_legged ? (
-                      <Badge variant="outline" className="ml-2">
-                        2-leg
-                      </Badge>
-                    ) : null}
-                    {m.bracket_slot ? (
-                      <span className="ml-2 text-xs text-fg-subtle">
-                        [{m.bracket_slot}]
-                      </span>
-                    ) : null}
-                  </td>
-                  <td className="tnum px-3 py-2 text-fg">
-                    {m.home_score !== null && m.away_score !== null
-                      ? `${m.home_score}–${m.away_score}`
-                      : "—"}
-                  </td>
-                  <td className="px-3 py-2">
-                    <Badge
-                      variant={m.status === "played" ? "default" : "secondary"}
-                    >
-                      {m.status}
-                    </Badge>
-                  </td>
-                  <td className="px-3 py-2">
-                    <div className="flex items-center justify-end gap-1">
-                      <Button asChild variant="ghost" size="sm">
-                        <Link href={`/admin/matches/${m.id}`}>Result</Link>
-                      </Button>
-                      <DeleteMatch id={m.id} slug={slug} />
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      {matches.length > 0 || stages.some((s) => s.rounds.length > 0) ? (
+        <div className="flex flex-col gap-6">
+          {stages.map((stage) => (
+            <StageFixtures
+              key={stage.id}
+              slug={slug}
+              stage={stage}
+              weeks={weeks}
+              matches={matches.filter((m) => m.stage_id === stage.id)}
+            />
+          ))}
         </div>
       ) : (
         <p className="text-sm text-fg-muted">No matches yet.</p>
@@ -145,6 +119,174 @@ export function FixturesManager({
       {matches.length > 1 ? (
         <BracketWiring slug={slug} matches={matches} />
       ) : null}
+    </div>
+  );
+}
+
+// A single stage: create-round form + its rounds (each grouped) + unassigned.
+function StageFixtures({
+  slug,
+  stage,
+  weeks,
+  matches,
+}: {
+  slug: string;
+  stage: StageOption;
+  weeks: WeekOption[];
+  matches: MatchRow[];
+}) {
+  const roundOptions = stage.rounds;
+  const unassigned = matches.filter((m) => m.round_id === null);
+
+  return (
+    <div className="flex flex-col gap-3 rounded-lg border border-border p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="font-medium text-fg">
+          {stage.name}{" "}
+          <span className="text-xs font-normal text-fg-subtle">
+            ({stage.type})
+          </span>
+        </h3>
+        <CreateRound slug={slug} stageId={stage.id} />
+      </div>
+
+      {stage.rounds.map((round) => (
+        <RoundGroup
+          key={round.id}
+          slug={slug}
+          round={round}
+          weeks={weeks}
+          roundOptions={roundOptions}
+          matches={matches.filter((m) => m.round_id === round.id)}
+        />
+      ))}
+
+      {unassigned.length > 0 ? (
+        <div className="flex flex-col gap-2 rounded-md border border-dashed border-border p-3">
+          <p className="text-sm font-medium text-fg-muted">Unassigned</p>
+          <MatchTable
+            slug={slug}
+            matches={unassigned}
+            roundOptions={roundOptions}
+          />
+        </div>
+      ) : null}
+
+      {stage.rounds.length === 0 && unassigned.length === 0 ? (
+        <p className="text-sm text-fg-subtle">No matches in this stage.</p>
+      ) : null}
+    </div>
+  );
+}
+
+// One round: header (rename/delete + assign-to-week) and its matches.
+function RoundGroup({
+  slug,
+  round,
+  weeks,
+  roundOptions,
+  matches,
+}: {
+  slug: string;
+  round: RoundOption;
+  weeks: WeekOption[];
+  roundOptions: RoundOption[];
+  matches: MatchRow[];
+}) {
+  return (
+    <div className="flex flex-col gap-2 rounded-md border border-border p-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="text-sm font-medium text-fg">{round.label ?? `Round ${round.number}`}</span>
+        <div className="flex flex-wrap items-center gap-2">
+          <AssignRoundToWeek slug={slug} round={round} weeks={weeks} />
+          <EditRound slug={slug} round={round} />
+          <DeleteRound slug={slug} round={round} />
+        </div>
+      </div>
+      {matches.length > 0 ? (
+        <MatchTable
+          slug={slug}
+          matches={matches}
+          roundOptions={roundOptions}
+        />
+      ) : (
+        <p className="text-xs text-fg-subtle">No matches in this round.</p>
+      )}
+    </div>
+  );
+}
+
+// Table of matches with a per-match round Select to move it to another round.
+function MatchTable({
+  slug,
+  matches,
+  roundOptions,
+}: {
+  slug: string;
+  matches: MatchRow[];
+  roundOptions: RoundOption[];
+}) {
+  return (
+    <div className="overflow-x-auto rounded-lg border border-border">
+      <table className="w-full min-w-[36rem] text-sm">
+        <thead className="bg-bg-elev text-left text-fg-muted">
+          <tr>
+            <th className="px-3 py-2 font-medium">Match</th>
+            <th className="px-3 py-2 font-medium">Score</th>
+            <th className="px-3 py-2 font-medium">Status</th>
+            <th className="px-3 py-2 font-medium">Round</th>
+            <th className="px-3 py-2 text-right font-medium">Actions</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-border">
+          {matches.map((m) => (
+            <tr key={m.id}>
+              <td className="px-3 py-2 text-fg">
+                {m.home_name ?? TBD}{" "}
+                <span className="text-fg-subtle">vs</span>{" "}
+                {m.away_name ?? TBD}
+                {m.is_two_legged ? (
+                  <Badge variant="outline" className="ml-2">
+                    2-leg
+                  </Badge>
+                ) : null}
+                {m.bracket_slot ? (
+                  <span className="ml-2 text-xs text-fg-subtle">
+                    [{m.bracket_slot}]
+                  </span>
+                ) : null}
+              </td>
+              <td className="tnum px-3 py-2 text-fg">
+                {m.home_score !== null && m.away_score !== null
+                  ? `${m.home_score}–${m.away_score}`
+                  : "—"}
+              </td>
+              <td className="px-3 py-2">
+                <Badge
+                  variant={m.status === "played" ? "default" : "secondary"}
+                >
+                  {m.status}
+                </Badge>
+              </td>
+              <td className="px-3 py-2">
+                <AssignMatchRound
+                  slug={slug}
+                  match={m}
+                  roundOptions={roundOptions}
+                />
+              </td>
+              <td className="px-3 py-2">
+                <div className="flex items-center justify-end gap-1">
+                  <Button asChild variant="ghost" size="sm">
+                    <Link href={`/admin/matches/${m.id}`}>Result</Link>
+                  </Button>
+                  <DeleteMatch id={m.id} slug={slug} />
+                </div>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }
@@ -268,6 +410,179 @@ function DeleteMatch({ id, slug }: { id: string; slug: string }) {
         className="text-fg-muted hover:text-danger"
       >
         <Trash2 className="size-4" />
+      </Button>
+    </form>
+  );
+}
+
+// Move a single match into another round (or clear it → Unassigned).
+function AssignMatchRound({
+  slug,
+  match,
+  roundOptions,
+}: {
+  slug: string;
+  match: MatchRow;
+  roundOptions: RoundOption[];
+}) {
+  const [roundId, setRoundId] = useState(match.round_id ?? "__none__");
+  const [action, pending] = useToastAction(assignRound);
+  return (
+    <form action={action} className="flex items-center gap-2">
+      <input type="hidden" name="id" value={match.id} />
+      <input type="hidden" name="slug" value={slug} />
+      <input type="hidden" name="round_id" value={roundId} />
+      <Select
+        value={roundId}
+        onValueChange={(v) => setRoundId(v)}
+        disabled={pending}
+      >
+        <SelectTrigger className="w-36">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="__none__">Unassigned</SelectItem>
+          {roundOptions.map((r) => (
+            <SelectItem key={r.id} value={r.id}>
+              {r.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      <Button type="submit" variant="secondary" size="sm" disabled={pending}>
+        Move
+      </Button>
+    </form>
+  );
+}
+
+// Add a new round to a stage.
+function CreateRound({ slug, stageId }: { slug: string; stageId: string }) {
+  const [action, pending] = useToastAction(createRound);
+  return (
+    <form action={action} className="flex items-end gap-2">
+      <input type="hidden" name="stage_id" value={stageId} />
+      <input type="hidden" name="slug" value={slug} />
+      <div className="flex flex-col gap-1">
+        <Label className="text-xs">No.</Label>
+        <Input
+          name="number"
+          type="number"
+          min={1}
+          placeholder="1"
+          className="w-16"
+          required
+        />
+      </div>
+      <div className="flex flex-col gap-1">
+        <Label className="text-xs">Label (optional)</Label>
+        <Input name="label" placeholder="Round 1" className="w-36" />
+      </div>
+      <Button type="submit" variant="secondary" size="sm" disabled={pending}>
+        <Plus className="size-4" />
+        Round
+      </Button>
+    </form>
+  );
+}
+
+// Rename / renumber an existing round.
+function EditRound({ slug, round }: { slug: string; round: RoundOption }) {
+  const [action, pending] = useToastAction(updateRound);
+  const [open, setOpen] = useState(false);
+  if (!open) {
+    return (
+      <Button
+        type="button"
+        variant="ghost"
+        size="sm"
+        onClick={() => setOpen(true)}
+      >
+        Rename
+      </Button>
+    );
+  }
+  return (
+    <form action={action} className="flex items-end gap-2">
+      <input type="hidden" name="id" value={round.id} />
+      <input type="hidden" name="slug" value={slug} />
+      <Input
+        name="number"
+        type="number"
+        min={1}
+        defaultValue={round.number}
+        className="w-16"
+        required
+      />
+      <Input
+        name="label"
+        defaultValue={round.label ?? ""}
+        className="w-36"
+      />
+      <Button type="submit" variant="secondary" size="sm" disabled={pending}>
+        Save
+      </Button>
+    </form>
+  );
+}
+
+// Delete a round (matches fall back to Unassigned via ON DELETE SET NULL).
+function DeleteRound({ slug, round }: { slug: string; round: RoundOption }) {
+  const [action, pending] = useToastAction(deleteRound);
+  return (
+    <form action={action}>
+      <input type="hidden" name="id" value={round.id} />
+      <input type="hidden" name="slug" value={slug} />
+      <Button
+        type="submit"
+        variant="ghost"
+        size="icon"
+        disabled={pending}
+        aria-label="Delete round"
+        className="text-fg-muted hover:text-danger"
+      >
+        <Trash2 className="size-4" />
+      </Button>
+    </form>
+  );
+}
+
+// Bulk-assign every match in a round to a competition week.
+function AssignRoundToWeek({
+  slug,
+  round,
+  weeks,
+}: {
+  slug: string;
+  round: RoundOption;
+  weeks: WeekOption[];
+}) {
+  const [weekId, setWeekId] = useState("__none__");
+  const [action, pending] = useToastAction(assignRoundToWeek);
+  return (
+    <form action={action} className="flex items-center gap-2">
+      <input type="hidden" name="round_id" value={round.id} />
+      <input type="hidden" name="slug" value={slug} />
+      <input type="hidden" name="week_id" value={weekId} />
+      <Select
+        value={weekId}
+        onValueChange={(v) => setWeekId(v)}
+        disabled={pending}
+      >
+        <SelectTrigger className="w-48">
+          <SelectValue placeholder="Assign to week" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="__none__">Unassigned</SelectItem>
+          {weeks.map((w) => (
+            <SelectItem key={w.id} value={w.id}>
+              {w.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      <Button type="submit" variant="secondary" size="sm" disabled={pending}>
+        Set week
       </Button>
     </form>
   );

@@ -92,6 +92,8 @@ export async function generateRounds(
   if (stageError || !stage) return fail("Stage not found.");
   if (stage.type === "knockout")
     return fail("Knockout stages use manual match creation, not generation.");
+  if (stage.type === "swiss")
+    return fail("Swiss stages use manual match creation, not generation.");
 
   // Determine the team buckets: one bucket for a league, one per group.
   type Bucket = { groupId: string | null; teamIds: string[] };
@@ -243,6 +245,125 @@ export async function deleteMatch(
   if (!id) return fail("Missing match id.");
 
   const { error } = await supabase.from("matches").delete().eq("id", id);
+  if (error) return fail(error.message);
+  revalidateCompetition(slug);
+  return ok;
+}
+
+// ---------------------------------------------------------------------------
+// Round CRUD + move-match-to-round (manual rounds for KO/Swiss, extra rounds
+// for league/group, and moving a match between rounds)
+// ---------------------------------------------------------------------------
+export async function createRound(
+  _prev: ActionResult,
+  formData: FormData,
+): Promise<ActionResult> {
+  await requireAdmin();
+  const supabase = await createClient();
+
+  const stageId = String(formData.get("stage_id") ?? "");
+  const slug = String(formData.get("slug") ?? "");
+  const number = Number(formData.get("number") ?? 0);
+  const label = String(formData.get("label") ?? "").trim();
+
+  if (!stageId) return fail("Missing stage id.");
+  if (!Number.isInteger(number) || number < 1)
+    return fail("Round number must be a positive integer.");
+
+  const { error } = await supabase.from("rounds").insert({
+    stage_id: stageId,
+    number,
+    label: label || `Round ${number}`,
+  });
+  if (error) return fail(error.message);
+  revalidateCompetition(slug);
+  return ok;
+}
+
+export async function updateRound(
+  _prev: ActionResult,
+  formData: FormData,
+): Promise<ActionResult> {
+  await requireAdmin();
+  const supabase = await createClient();
+
+  const id = String(formData.get("id") ?? "");
+  const slug = String(formData.get("slug") ?? "");
+  const number = Number(formData.get("number") ?? 0);
+  const label = String(formData.get("label") ?? "").trim();
+
+  if (!id) return fail("Missing round id.");
+  if (!Number.isInteger(number) || number < 1)
+    return fail("Round number must be a positive integer.");
+
+  const { error } = await supabase
+    .from("rounds")
+    .update({ number, label: label || `Round ${number}` })
+    .eq("id", id);
+  if (error) return fail(error.message);
+  revalidateCompetition(slug);
+  return ok;
+}
+
+export async function deleteRound(
+  _prev: ActionResult,
+  formData: FormData,
+): Promise<ActionResult> {
+  await requireAdmin();
+  const supabase = await createClient();
+
+  const id = String(formData.get("id") ?? "");
+  const slug = String(formData.get("slug") ?? "");
+  if (!id) return fail("Missing round id.");
+
+  // matches.round_id is ON DELETE SET NULL, so matches survive and fall back
+  // into the "Unassigned" bucket.
+  const { error } = await supabase.from("rounds").delete().eq("id", id);
+  if (error) return fail(error.message);
+  revalidateCompetition(slug);
+  return ok;
+}
+
+export async function assignRound(
+  _prev: ActionResult,
+  formData: FormData,
+): Promise<ActionResult> {
+  await requireAdmin();
+  const supabase = await createClient();
+
+  const id = String(formData.get("id") ?? "");
+  const slug = String(formData.get("slug") ?? "");
+  const roundRaw = String(formData.get("round_id") ?? "");
+  const roundId = roundRaw && roundRaw !== "__none__" ? roundRaw : null;
+  if (!id) return fail("Missing match id.");
+
+  const { error } = await supabase
+    .from("matches")
+    .update({ round_id: roundId })
+    .eq("id", id);
+  if (error) return fail(error.message);
+  revalidateCompetition(slug);
+  return ok;
+}
+
+// Bulk-assign every match in a round to a single week (or clear the week).
+export async function assignRoundToWeek(
+  _prev: ActionResult,
+  formData: FormData,
+): Promise<ActionResult> {
+  await requireAdmin();
+  const supabase = await createClient();
+
+  const roundId = String(formData.get("round_id") ?? "");
+  const slug = String(formData.get("slug") ?? "");
+  const weekRaw = String(formData.get("week_id") ?? "");
+  const weekId = weekRaw && weekRaw !== "__none__" ? weekRaw : null;
+  if (!roundId) return fail("Missing round id.");
+
+  const { error } = await supabase
+    .from("matches")
+    .update({ week_id: weekId })
+    .eq("round_id", roundId);
   if (error) return fail(error.message);
   revalidateCompetition(slug);
   return ok;
