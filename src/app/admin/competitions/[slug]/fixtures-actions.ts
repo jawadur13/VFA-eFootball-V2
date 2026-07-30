@@ -31,36 +31,41 @@ type Pairing = { home: string; away: string };
  */
 const BYE = "__bye__";
 
-function roundRobin(teamIds: string[], doubleRound: boolean): Pairing[][] {
+function roundRobin(teamIds: string[], doubleRound: boolean): { pairings: Pairing[]; byeTeam: string | null }[] {
   const teams = [...teamIds];
-  if (teams.length % 2 === 1) teams.push(BYE);
+  if (teams.length % 2 === 1) {
+    teams.push(BYE);
+  }
 
   const n = teams.length;
   const half = n / 2;
-  const rounds: Pairing[][] = [];
-  const rotating = teams.slice(1); // teams[0] stays fixed
+  const rounds: { pairings: Pairing[]; byeTeam: string | null }[] = [];
+  const rotating = teams.slice(1);
 
   for (let r = 0; r < n - 1; r++) {
     const order = [teams[0], ...rotating];
     const pairings: Pairing[] = [];
+    let roundBye: string | null = null;
     for (let i = 0; i < half; i++) {
       const a = order[i];
       const b = order[n - 1 - i];
-      if (a === BYE || b === BYE) continue;
-      // Alternate home/away by round parity for balance.
+      if (a === BYE || b === BYE) {
+        roundBye = a === BYE ? b : a;
+        continue;
+      }
       const pairing =
         r % 2 === 0 ? { home: a, away: b } : { home: b, away: a };
       pairings.push(pairing);
     }
-    rounds.push(pairings);
-    // rotate: last element moves to the front of the rotating segment
+    rounds.push({ pairings, byeTeam: roundBye });
     rotating.unshift(rotating.pop()!);
   }
 
   if (doubleRound) {
-    const second = rounds.map((round) =>
-      round.map((p) => ({ home: p.away, away: p.home })),
-    );
+    const second = rounds.map((r) => ({
+      pairings: r.pairings.map((p) => ({ home: p.away, away: p.home })),
+      byeTeam: r.byeTeam,
+    }));
     return [...rounds, ...second];
   }
   return rounds;
@@ -90,6 +95,21 @@ export async function generateRounds(
     .eq("id", stageId)
     .single();
   if (stageError || !stage) return fail("Stage not found.");
+
+  const { data: comp } = await supabase
+    .from("competitions")
+    .select("code, format")
+    .eq("id", stage.competition_id)
+    .single();
+
+  if (!comp) return fail("Competition not found.");
+
+  if (comp.code === "VPL" && stage.type !== "league")
+    return fail("VPL can only generate fixtures for league stages.");
+  if (comp.code === "VCL" && stage.type !== "group")
+    return fail("VCL can only generate fixtures for group stages. Use manual creation for Swiss/knockout.");
+  if (comp.code === "VCC" || comp.code === "VSS")
+    return fail(`${comp.code} uses manual match creation, not generation.`);
   if (stage.type === "knockout")
     return fail("Knockout stages use manual match creation, not generation.");
   if (stage.type === "swiss")
@@ -150,18 +170,42 @@ export async function generateRounds(
       .single();
     if (roundError || !roundRow) return fail(roundError?.message ?? "Round insert failed.");
 
-    const matchRows = perBucketRounds.flatMap((bucket) => {
-      const pairings = bucket.rounds[r] ?? [];
-      return pairings.map((p) => ({
-        competition_id: stage.competition_id,
-        stage_id: stageId,
-        group_id: bucket.groupId,
-        round_id: roundRow.id,
-        home_team_id: p.home,
-        away_team_id: p.away,
-        status: "scheduled" as const,
-      }));
-    });
+    const matchRows: {
+      competition_id: string;
+      stage_id: string;
+      group_id: string | null;
+      round_id: string;
+      home_team_id: string | null;
+      away_team_id: string | null;
+      status: "scheduled" | "bye";
+    }[] = [];
+
+    for (const bucket of perBucketRounds) {
+      const roundData = bucket.rounds[r];
+      if (!roundData) continue;
+      for (const p of roundData.pairings) {
+        matchRows.push({
+          competition_id: stage.competition_id,
+          stage_id: stageId,
+          group_id: bucket.groupId,
+          round_id: roundRow.id,
+          home_team_id: p.home,
+          away_team_id: p.away,
+          status: "scheduled" as const,
+        });
+      }
+      if (roundData.byeTeam && roundData.byeTeam !== BYE) {
+        matchRows.push({
+          competition_id: stage.competition_id,
+          stage_id: stageId,
+          group_id: bucket.groupId,
+          round_id: roundRow.id,
+          home_team_id: roundData.byeTeam,
+          away_team_id: null,
+          status: "bye" as const,
+        });
+      }
+    }
 
     if (matchRows.length > 0) {
       const { error: matchError } = await admin.from("matches").insert(matchRows);
@@ -194,6 +238,17 @@ export async function createMatch(
   if (!stageId || !competitionId) return fail("Missing stage/competition.");
   if (homeTeamId && awayTeamId && homeTeamId === awayTeamId)
     return fail("Home and away teams must differ.");
+
+  const { data: stageInfo } = await supabase
+    .from("stages")
+    .select("type, competition_id")
+    .eq("id", stageId)
+    .single();
+
+  if (stageInfo?.type === "swiss") {
+    if (!homeTeamId || !awayTeamId)
+      return fail("Swiss matches require two distinct teams.");
+  }
 
   const { error } = await supabase.from("matches").insert({
     competition_id: competitionId,
@@ -324,6 +379,44 @@ export async function deleteRound(
   return ok;
 }
 
+async function checkTeamRoundConflict(
+  matchId: string,
+  roundId: string | null,
+): Promise<string | null> {
+  if (!roundId) return null;
+  const supabase = await createClient();
+  const { data: match } = await supabase
+    .from("matches")
+    .select("home_team_id, away_team_id, stage_id, group_id")
+    .eq("id", matchId)
+    .single();
+  if (!match) return "Match not found.";
+  const teamIds = [match.home_team_id, match.away_team_id].filter(Boolean);
+  if (teamIds.length === 0) return null;
+
+  let query = supabase
+    .from("matches")
+    .select("id")
+    .eq("round_id", roundId)
+    .neq("id", matchId)
+    .neq("status", "bye")
+    .in("home_team_id", teamIds);
+  let { data: conflicts } = await query;
+  if (conflicts && conflicts.length > 0) return "One or both teams already have a match in this round.";
+
+  query = supabase
+    .from("matches")
+    .select("id")
+    .eq("round_id", roundId)
+    .neq("id", matchId)
+    .neq("status", "bye")
+    .in("away_team_id", teamIds);
+  ({ data: conflicts } = await query);
+  if (conflicts && conflicts.length > 0) return "One or both teams already have a match in this round.";
+
+  return null;
+}
+
 export async function assignRound(
   _prev: ActionResult,
   formData: FormData,
@@ -336,6 +429,9 @@ export async function assignRound(
   const roundRaw = String(formData.get("round_id") ?? "");
   const roundId = roundRaw && roundRaw !== "__none__" ? roundRaw : null;
   if (!id) return fail("Missing match id.");
+
+  const conflict = await checkTeamRoundConflict(id, roundId);
+  if (conflict) return fail(conflict);
 
   const { error } = await supabase
     .from("matches")

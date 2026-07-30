@@ -20,6 +20,9 @@ export type PublicMatch = {
   awayScore: number | null;
   competitionCode: Code;
   competitionSlug: string;
+  competitionName: string;
+  roundLabel: string | null;
+  stageName: string | null;
   weekLabel: string | null;
   isTwoLegged: boolean;
   penalties: boolean;
@@ -84,10 +87,15 @@ export function MatchCard({ match }: { match: PublicMatch }) {
   return (
     <div className="flex flex-col gap-2 rounded-lg border border-border bg-bg-elev p-3">
       <div className="flex items-center justify-between">
-        <CompetitionBadge
-          code={match.competitionCode}
-          slug={match.competitionSlug}
-        />
+        <div className="flex items-center gap-2">
+          <CompetitionBadge
+            code={match.competitionCode}
+            slug={match.competitionSlug}
+          />
+          {match.roundLabel ? (
+            <span className="text-xs text-fg-subtle">{match.roundLabel}</span>
+          ) : null}
+        </div>
         <div className="flex items-center gap-2">
           {match.weekLabel ? (
             <span className="text-xs text-fg-subtle">{match.weekLabel}</span>

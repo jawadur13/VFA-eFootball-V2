@@ -12,8 +12,9 @@ import type { StandingRow } from "@/components/public/standings-table";
 // teams table so we get names/slugs/logos for both sides.
 const MATCH_SELECT =
   "id, status, home_score, away_score, penalties, home_pens, away_pens, is_two_legged, created_at, " +
-  "competitions(code, slug), " +
+  "competitions(code, slug, name), " +
   "competition_weeks(number, name), " +
+  "rounds(label, number), stages(name), " +
   "home:home_team_id(name, slug, logo_url), " +
   "away:away_team_id(name, slug, logo_url)";
 
@@ -26,18 +27,26 @@ type RawMatch = {
   home_pens: number | null;
   away_pens: number | null;
   is_two_legged: boolean;
-  competitions: { code: PublicMatch["competitionCode"]; slug: string } | null;
+  competitions: { code: PublicMatch["competitionCode"]; slug: string; name: string } | null;
   competition_weeks: { number: number; name: string | null } | null;
+  rounds: { label: string | null; number: number } | null;
+  stages: { name: string } | null;
   home: { name: string; slug: string; logo_url: string | null } | null;
   away: { name: string; slug: string; logo_url: string | null } | null;
 };
 
 function weekLabel(w: { number: number; name: string | null } | null) {
   if (!w) return null;
-  return w.name ? `Wk ${w.number} · ${w.name}` : `Week ${w.number}`;
+  return w.name ? `GW${w.number} · ${w.name}` : `Gameweek ${w.number}`;
 }
 
 export function toPublicMatch(m: RawMatch): PublicMatch {
+  const roundLabel = m.rounds?.label
+    ? m.rounds.label
+    : m.rounds?.number
+      ? `Round ${m.rounds.number}`
+      : null;
+  const stageName = m.stages?.name ?? null;
   return {
     id: m.id,
     status: m.status,
@@ -51,6 +60,9 @@ export function toPublicMatch(m: RawMatch): PublicMatch {
     awayScore: m.away_score,
     competitionCode: m.competitions?.code ?? "VPL",
     competitionSlug: m.competitions?.slug ?? "",
+    competitionName: m.competitions?.name ?? m.competitions?.code ?? "VPL",
+    roundLabel,
+    stageName,
     weekLabel: weekLabel(m.competition_weeks),
     isTwoLegged: m.is_two_legged,
     penalties: m.penalties,

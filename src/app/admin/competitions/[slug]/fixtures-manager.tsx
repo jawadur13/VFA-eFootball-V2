@@ -82,7 +82,7 @@ export function FixturesManager({
   matches: MatchRow[];
   weeks: WeekOption[];
 }) {
-  const manualStages = stages.filter((s) => s.type !== "league");
+  const manualStages = stages.filter((s) => s.type !== "league" && s.type !== "group");
 
   return (
     <div className="flex flex-col gap-5">
@@ -307,6 +307,9 @@ function CreateMatch({
   const [away, setAway] = useState("");
   const [action, pending] = useToastAction(createMatch);
 
+  const selectedStage = stages.find((s) => s.id === stageId);
+  const isSwiss = selectedStage?.type === "swiss";
+
   return (
     <form
       action={action}
@@ -327,7 +330,7 @@ function CreateMatch({
           <SelectContent>
             {stages.map((s) => (
               <SelectItem key={s.id} value={s.id}>
-                {s.name}
+                {s.name} ({s.type})
               </SelectItem>
             ))}
           </SelectContent>
@@ -335,10 +338,10 @@ function CreateMatch({
       </div>
 
       <div className="flex w-full flex-col gap-1 sm:w-auto">
-        <Label className="text-xs">Home (optional / TBD)</Label>
+        <Label className="text-xs">{isSwiss ? "Home (required)" : "Home (optional / TBD)"}</Label>
         <Select value={home} onValueChange={setHome}>
           <SelectTrigger className="w-full sm:w-40">
-            <SelectValue placeholder="TBD" />
+            <SelectValue placeholder={isSwiss ? "Select home team" : "TBD"} />
           </SelectTrigger>
           <SelectContent>
             {participants.map((t) => (
@@ -351,10 +354,10 @@ function CreateMatch({
       </div>
 
       <div className="flex w-full flex-col gap-1 sm:w-auto">
-        <Label className="text-xs">Away (optional / TBD)</Label>
+        <Label className="text-xs">{isSwiss ? "Away (required)" : "Away (optional / TBD)"}</Label>
         <Select value={away} onValueChange={setAway}>
           <SelectTrigger className="w-full sm:w-40">
-            <SelectValue placeholder="TBD" />
+            <SelectValue placeholder={isSwiss ? "Select away team" : "TBD"} />
           </SelectTrigger>
           <SelectContent>
             {participants.map((t) => (
@@ -387,7 +390,7 @@ function CreateMatch({
         Two-legged
       </label>
 
-      <Button type="submit" disabled={pending || !stageId}>
+      <Button type="submit" disabled={pending || !stageId || (isSwiss && (!home || !away))}>
         <Plus className="size-4" />
         Add match
       </Button>
@@ -570,7 +573,7 @@ function AssignRoundToWeek({
         disabled={pending}
       >
         <SelectTrigger className="w-48">
-          <SelectValue placeholder="Assign to week" />
+          <SelectValue placeholder="Assign to Gameweek" />
         </SelectTrigger>
         <SelectContent>
           <SelectItem value="__none__">Unassigned</SelectItem>
