@@ -13,7 +13,7 @@ Each tournament consists of multiple rounds (League Matchdays, Group Matchdays, 
 The administrator can:
 - Create a new competition week (e.g., Week 1, Week 2, Week 3).
 - Set a start date and deadline for the week.
-- Assign one or multiple matches from any tournament round to that week.
+- Assign one or multiple matches from any tournament round to that week — either one match at a time from a match's page, or an entire round at once from the competition's Fixtures tab.
 - Edit or change the assigned week of any match at any time.
 - Update the week's deadline if necessary.
 - Mark a week as completed once all scheduled matches are finished.

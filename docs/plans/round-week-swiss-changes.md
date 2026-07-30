@@ -1,7 +1,7 @@
 # Plan — Rounds, Weeks, Group Double-Leg & Swiss Fixes
 
 > Working plan for four related changes to competition fixture management.
-> Status: **DRAFT — not yet implemented.** Edit freely before execution.
+> Status: **IMPLEMENTED.** All four changes wired; typecheck + lint clean. ⚠️ Migration `0008_swiss_stage_type.sql` still needs manual application to the remote Supabase project (see below).
 > Source specs: `docs/references/tournaments/01-04-*.md`, `docs/references/weekly-deadline-management.md`, `docs/04-architecture.md` §5.
 
 ---
