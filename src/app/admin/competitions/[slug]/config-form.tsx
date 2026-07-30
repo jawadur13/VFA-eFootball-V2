@@ -20,17 +20,21 @@ type Config = { away_goals?: boolean; two_legged_ko?: boolean };
 type Competition = {
   id: string;
   slug: string;
+  code: string;
   format: string;
   status: string;
   config: Config | null;
 };
 
-const FORMATS = [
-  { value: "round_robin", label: "Double round-robin" },
-  { value: "swiss_ko", label: "Swiss + Knockout" },
-  { value: "groups_ko", label: "Groups + Knockout" },
-  { value: "knockout", label: "Knockout" },
-];
+const FORMATS_BY_CODE: Record<string, { value: string; label: string }[]> = {
+  VPL: [{ value: "round_robin", label: "Double round-robin" }],
+  VCL: [
+    { value: "swiss_ko", label: "Swiss + Knockout" },
+    { value: "groups_ko", label: "Groups + Knockout" },
+  ],
+  VCC: [{ value: "knockout", label: "Knockout" }],
+  VSS: [{ value: "knockout", label: "Knockout" }],
+};
 const STATUSES = [
   { value: "draft", label: "Draft" },
   { value: "active", label: "Active" },
@@ -40,6 +44,7 @@ const STATUSES = [
 const initial: ActionResult = { error: null };
 
 export function ConfigForm({ competition }: { competition: Competition }) {
+  const FORMATS = FORMATS_BY_CODE[competition.code] ?? [];
   const [state, action, pending] = useActionState(
     updateCompetitionConfig,
     initial,

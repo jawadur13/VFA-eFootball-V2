@@ -20,6 +20,20 @@ const FORMATS: Format[] = ["round_robin", "swiss_ko", "groups_ko", "knockout"];
 const STATUSES: Status[] = ["draft", "active", "completed"];
 const STAGE_TYPES: StageType[] = ["league", "group", "knockout", "swiss"];
 
+const COMPETITION_FORMATS: Record<string, Format[]> = {
+  VPL: ["round_robin"],
+  VCL: ["swiss_ko", "groups_ko"],
+  VCC: ["knockout"],
+  VSS: ["knockout"],
+};
+
+const STAGE_TYPES_BY_FORMAT: Record<string, StageType[]> = {
+  round_robin: ["league"],
+  swiss_ko: ["swiss", "knockout"],
+  groups_ko: ["group", "knockout"],
+  knockout: ["knockout"],
+};
+
 function revalidateCompetition(slug: string) {
   revalidatePath(`/admin/competitions/${slug}`);
 }
@@ -44,6 +58,17 @@ export async function updateCompetitionConfig(
   if (!id) return fail("Missing competition id.");
   if (!FORMATS.includes(format)) return fail("Invalid format.");
   if (!STATUSES.includes(status)) return fail("Invalid status.");
+
+  const { data: comp } = await supabase
+    .from("competitions")
+    .select("code")
+    .eq("id", id)
+    .single();
+  if (comp) {
+    const allowed = COMPETITION_FORMATS[comp.code];
+    if (allowed && !allowed.includes(format))
+      return fail(`Format "${format}" is not valid for ${comp.code}.`);
+  }
 
   const { error } = await supabase
     .from("competitions")
@@ -126,6 +151,17 @@ export async function createStage(
   if (!competitionId) return fail("Missing competition id.");
   if (!name) return fail("Stage name is required.");
   if (!STAGE_TYPES.includes(type)) return fail("Invalid stage type.");
+
+  const { data: comp } = await supabase
+    .from("competitions")
+    .select("code, format")
+    .eq("id", competitionId)
+    .single();
+  if (comp) {
+    const allowed = STAGE_TYPES_BY_FORMAT[comp.format];
+    if (allowed && !allowed.includes(type))
+      return fail(`Stage type "${type}" is not valid for ${comp.code} (${comp.format}).`);
+  }
 
   const { error } = await supabase.from("stages").insert({
     competition_id: competitionId,
