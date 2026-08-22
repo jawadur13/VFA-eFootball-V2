@@ -41,11 +41,11 @@ export default async function PlayerProfilePage({
     await Promise.all([
       supabase
         .from("player_competition_stats")
-        .select("competition_id, goals, assists, involvement, appearances")
+        .select("competition_id, goals, assists, involvement")
         .eq("player_id", id),
       supabase
-        .from("player_overall_stats")
-        .select("goals, assists, involvement, appearances")
+        .from("player_season_stats")
+        .select("goals, assists, involvement")
         .eq("player_id", id)
         .maybeSingle(),
       supabase.from("competitions").select("id, code, name, slug"),
@@ -64,7 +64,6 @@ export default async function PlayerProfilePage({
       goals: r.goals ?? 0,
       assists: r.assists ?? 0,
       involvement: r.involvement ?? 0,
-      appearances: r.appearances ?? 0,
     }))
     .filter((r) => r.comp);
 
@@ -104,11 +103,10 @@ export default async function PlayerProfilePage({
       </div>
 
       {/* Overall totals */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-3 gap-3">
         <StatCard label="Goals" value={overall?.goals ?? 0} />
         <StatCard label="Assists" value={overall?.assists ?? 0} />
         <StatCard label="Involvement" value={overall?.involvement ?? 0} />
-        <StatCard label="Appearances" value={overall?.appearances ?? 0} />
       </div>
 
       <section className="flex flex-col gap-3">
@@ -121,7 +119,6 @@ export default async function PlayerProfilePage({
               <TableHeader>
                 <TableRow>
                   <TableHead>Competition</TableHead>
-                  <TableHead className="text-center">Apps</TableHead>
                   <TableHead className="text-center">Goals</TableHead>
                   <TableHead className="text-center">Assists</TableHead>
                   <TableHead className="text-center">Involvement</TableHead>
@@ -136,9 +133,6 @@ export default async function PlayerProfilePage({
                         slug={r.comp!.slug}
                       />
                       <span className="ml-2 text-fg">{r.comp!.name}</span>
-                    </TableCell>
-                    <TableCell className="tnum text-center">
-                      {r.appearances}
                     </TableCell>
                     <TableCell className="tnum text-center font-semibold text-fg">
                       {r.goals}
