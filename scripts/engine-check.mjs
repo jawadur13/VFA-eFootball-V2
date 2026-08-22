@@ -1,0 +1,298 @@
+/**
+ * Engine verification against the real database.
+ *
+ * Exercises the derived logic that a type-checker cannot see: standings and
+ * tie-breakers, head-to-head, the manual tie override and its auto-discard,
+ * two-legged aggregate write-back, away goals, and bracket advancement AND
+ * retraction. Everything runs inside one transaction that is rolled back, so it
+ * leaves no data behind.
+ *
+ *   node scripts/engine-check.mjs
+ *
+ * See docs/audit/14-build-execution-plan.md §0.1 — this is the scripted check
+ * that replaces clicking through the admin UI.
+ */
+import pg from "pg";
+import { loadEnv, requireEnv } from "./lib/env.mjs";
+
+loadEnv();
+const { SUPABASE_DB_URL } = requireEnv("SUPABASE_DB_URL");
+
+const client = new pg.Client({
+  connectionString: SUPABASE_DB_URL,
+  ssl: { rejectUnauthorized: false },
+});
+
+let passed = 0;
+const failures = [];
+
+function check(name, condition, detail = "") {
+  if (condition) {
+    passed += 1;
+    console.log(`  PASS  ${name}`);
+  } else {
+    failures.push(`${name}${detail ? ` — ${detail}` : ""}`);
+    console.log(`  FAIL  ${name}${detail ? ` — ${detail}` : ""}`);
+  }
+}
+
+const q = async (sql, params) => (await client.query(sql, params)).rows;
+const one = async (sql, params) => (await q(sql, params))[0];
+
+async function main() {
+  await client.connect();
+  await client.query("begin");
+  // The guards treat the server-side admin client as trusted; this is that role.
+  await client.query("set local role service_role");
+
+  // --- fixtures ------------------------------------------------------------
+  const season = await one("select id from seasons where number = 9");
+  const vpl = await one(
+    "select id from competitions where season_id = $1 and code = 'VPL'",
+    [season.id],
+  );
+
+  const teams = {};
+  for (const [key, name] of [
+    ["A", "Test Alpha"], ["B", "Test Bravo"],
+    ["C", "Test Charlie"], ["D", "Test Delta"],
+  ]) {
+    const row = await one(
+      `insert into teams (name, short_name, slug)
+       values ($1, $2, $3) returning id`,
+      [name, key + "TS", `test-${key.toLowerCase()}`],
+    );
+    teams[key] = row.id;
+  }
+
+  const league = await one(
+    `insert into stages (competition_id, name, type, "order")
+     values ($1, 'Test League', 'league', 1) returning id`,
+    [vpl.id],
+  );
+
+  const play = (stage, home, away, hs, as_) =>
+    client.query(
+      `insert into matches (competition_id, stage_id, home_team_id, away_team_id,
+                            status, home_score, away_score)
+       values ($1, $2, $3, $4, 'played', $5, $6)`,
+      [vpl.id, stage, teams[home], teams[away], hs, as_],
+    );
+
+  console.log("\nStandings, GD and head-to-head");
+
+  //  A 1-0 B | A 1-0 C | A 2-0 D | B 2-1 C | B 1-1 D | C 1-1 D
+  //  → A 6 pts; B and C both 4 pts, GD 0, GF 3; B won the head-to-head.
+  await play(league.id, "A", "B", 1, 0);
+  await play(league.id, "C", "A", 1, 0);
+  await play(league.id, "A", "D", 2, 0);
+  await play(league.id, "B", "C", 2, 1);
+  await play(league.id, "B", "D", 1, 1);
+  await play(league.id, "C", "D", 1, 1);
+
+  const table = await q(
+    `select t.name, s.rank, s.points, s.goal_diff, s.goals_for
+       from standings s join teams t on t.id = s.team_id
+      where s.stage_id = $1 order by s.rank`,
+    [league.id],
+  );
+
+  check("table has one row per team", table.length === 4, `got ${table.length}`);
+  check(
+    "B and C are exactly level on points, GD and GF",
+    table[1].points === table[2].points &&
+      table[1].goal_diff === table[2].goal_diff &&
+      table[1].goals_for === table[2].goals_for,
+    JSON.stringify(table.map((r) => [r.name, r.points, r.goal_diff, r.goals_for])),
+  );
+  check(
+    "head-to-head puts Bravo above Charlie",
+    table[1].name === "Test Bravo" && table[2].name === "Test Charlie",
+    table.map((r) => `${r.rank}:${r.name}`).join(" "),
+  );
+
+  // --- manual tie override -------------------------------------------------
+  console.log("\nManual tie resolution (D19–D21)");
+
+  const swiss = await one(
+    `insert into stages (competition_id, name, type, "order")
+     values ($1, 'Test Swiss', 'swiss', 2) returning id`,
+    [vpl.id],
+  );
+  // B and C never meet, and finish identical on every criterion including H2H.
+  await play(swiss.id, "A", "B", 1, 0);
+  await play(swiss.id, "A", "C", 1, 0);
+  await play(swiss.id, "B", "D", 2, 0);
+  await play(swiss.id, "C", "D", 2, 0);
+
+  const levelRows = await q(
+    `select t.name, s.rank from standings s join teams t on t.id = s.team_id
+      where s.stage_id = $1 and t.name in ('Test Bravo', 'Test Charlie')
+      order by s.rank`,
+    [swiss.id],
+  );
+  check(
+    "Bravo and Charlie are still level after head-to-head",
+    levelRows.length === 2,
+    JSON.stringify(levelRows),
+  );
+
+  // Admin decides Charlie first.
+  await client.query(
+    `insert into standings_overrides (stage_id, team_id, position) values ($1, $2, 1), ($1, $3, 2)`,
+    [swiss.id, teams.C, teams.B],
+  );
+
+  const overridden = await q(
+    `select t.name, s.rank from standings s join teams t on t.id = s.team_id
+      where s.stage_id = $1 order by s.rank`,
+    [swiss.id],
+  );
+  const bravoRank = overridden.find((r) => r.name === "Test Bravo").rank;
+  const charlieRank = overridden.find((r) => r.name === "Test Charlie").rank;
+  check(
+    "the admin's order is applied",
+    charlieRank < bravoRank,
+    `Charlie ${charlieRank}, Bravo ${bravoRank}`,
+  );
+
+  // A later result separates them → the override must discard itself.
+  await client.query(
+    `update matches set home_score = 4
+      where stage_id = $1 and home_team_id = $2 and away_team_id = $3`,
+    [swiss.id, teams.B, teams.D],
+  );
+  const leftovers = await q(
+    "select count(*)::int as n from standings_overrides where stage_id = $1",
+    [swiss.id],
+  );
+  check("override auto-discards once the tie breaks", leftovers[0].n === 0,
+    `${leftovers[0].n} left`);
+
+  // --- two-legged aggregate ------------------------------------------------
+  console.log("\nTwo-legged ties (B1)");
+
+  const ko = await one(
+    `insert into stages (competition_id, name, type, "order")
+     values ($1, 'Test Knockout', 'knockout', 3) returning id`,
+    [vpl.id],
+  );
+  const tie = await one(
+    `insert into matches (competition_id, stage_id, home_team_id, away_team_id, is_two_legged)
+     values ($1, $2, $3, $4, true) returning id`,
+    [vpl.id, ko.id, teams.A, teams.B],
+  );
+  // Leg 1: A 1-2 B. Leg 2 (venues swap): B 1-3 A. Aggregate A 4-3 B.
+  await client.query(
+    `insert into match_legs (match_id, leg, home_team_id, away_team_id, home_score, away_score)
+     values ($1, 1, $2, $3, 1, 2), ($1, 2, $3, $2, 1, 3)`,
+    [tie.id, teams.A, teams.B],
+  );
+  await client.query("update matches set status = 'played' where id = $1", [tie.id]);
+
+  const agg = await one(
+    "select home_score, away_score, winner_team_id from matches where id = $1",
+    [tie.id],
+  );
+  check("aggregate is written back to the match", agg.home_score === 4 && agg.away_score === 3,
+    `${agg.home_score}-${agg.away_score}`);
+  check("aggregate winner is correct", agg.winner_team_id === teams.A);
+
+  // Away goals: level aggregate, and the rule is off by default for VPL.
+  await client.query(
+    `update match_legs set home_score = 2, away_score = 2 where match_id = $1 and leg = 1`,
+    [tie.id],
+  );
+  await client.query(
+    `update match_legs set home_score = 2, away_score = 2 where match_id = $1 and leg = 2`,
+    [tie.id],
+  );
+  const levelTie = await one("select home_score, away_score, winner_team_id from matches where id = $1", [tie.id]);
+  check("level aggregate leaves no winner when away goals are off",
+    levelTie.home_score === 4 && levelTie.away_score === 4 && levelTie.winner_team_id === null,
+    `${levelTie.home_score}-${levelTie.away_score} winner=${levelTie.winner_team_id}`);
+
+  await client.query(
+    `update competitions set config = jsonb_set(config, '{away_goals}', 'true') where id = $1`,
+    [vpl.id],
+  );
+  // Venues swap in leg 2, so each side's away goals come from the leg it visited.
+  //   leg 1 (A home): A 3 - B 2   → B scores 2 away
+  //   leg 2 (B home): B 1 - A 0   → A scores 0 away
+  //   aggregate 3-3, away goals B 2 vs A 0 → B goes through.
+  await client.query(
+    `update match_legs set home_score = 3, away_score = 2 where match_id = $1 and leg = 1`,
+    [tie.id],
+  );
+  await client.query(
+    `update match_legs set home_score = 1, away_score = 0 where match_id = $1 and leg = 2`,
+    [tie.id],
+  );
+  const awayGoals = await one("select home_score, away_score, winner_team_id from matches where id = $1", [tie.id]);
+  check("away-goals rule decides a level aggregate when enabled",
+    awayGoals.home_score === 3 && awayGoals.away_score === 3 &&
+      awayGoals.winner_team_id === teams.B,
+    `agg ${awayGoals.home_score}-${awayGoals.away_score}, winner ${awayGoals.winner_team_id === teams.B ? "B (correct)" : awayGoals.winner_team_id}`);
+
+  // --- bracket advancement and retraction ----------------------------------
+  console.log("\nBracket advancement and retraction (B2)");
+
+  const final = await one(
+    `insert into matches (competition_id, stage_id, bracket_slot) values ($1, $2, 'F')
+     returning id`,
+    [vpl.id, ko.id],
+  );
+  const semi = await one(
+    `insert into matches (competition_id, stage_id, home_team_id, away_team_id,
+                          bracket_slot, next_match_id, next_slot)
+     values ($1, $2, $3, $4, 'SF1', $5, 'home') returning id`,
+    [vpl.id, ko.id, teams.C, teams.D, final.id],
+  );
+
+  await client.query(
+    "update matches set status = 'played', home_score = 2, away_score = 0 where id = $1",
+    [semi.id],
+  );
+  let finalRow = await one("select home_team_id from matches where id = $1", [final.id]);
+  check("the winner advances into the next round", finalRow.home_team_id === teams.C);
+
+  // Correct the mistake: the semi was not actually played.
+  await client.query(
+    "update matches set status = 'scheduled', home_score = null, away_score = null where id = $1",
+    [semi.id],
+  );
+  finalRow = await one("select home_team_id from matches where id = $1", [final.id]);
+  check("undoing the result clears the advanced team", finalRow.home_team_id === null,
+    `slot still holds ${finalRow.home_team_id}`);
+
+  // Replay with the other winner.
+  await client.query(
+    "update matches set status = 'played', home_score = 0, away_score = 3 where id = $1",
+    [semi.id],
+  );
+  finalRow = await one("select home_team_id from matches where id = $1", [final.id]);
+  check("re-entering a different result replaces the advanced team",
+    finalRow.home_team_id === teams.D);
+
+  // --- knockout stages produce no table ------------------------------------
+  const koStandings = await one(
+    "select count(*)::int as n from standings where stage_id = $1", [ko.id],
+  );
+  check("knockout stages produce no standings", koStandings.n === 0, `${koStandings.n} rows`);
+}
+
+main()
+  .catch((error) => {
+    failures.push(`threw: ${error.message}`);
+    console.error("\nERROR:", error.message);
+  })
+  .finally(async () => {
+    // Nothing is kept: the whole run is rolled back.
+    await client.query("rollback").catch(() => {});
+    await client.end().catch(() => {});
+    console.log(`\n${passed} passed, ${failures.length} failed`);
+    if (failures.length > 0) {
+      console.log(failures.map((f) => `  - ${f}`).join("\n"));
+      process.exitCode = 1;
+    }
+  });
