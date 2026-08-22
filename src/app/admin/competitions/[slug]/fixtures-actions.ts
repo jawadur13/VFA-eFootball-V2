@@ -5,7 +5,6 @@ import { requireCapability } from "@/server/auth";
 import { authedClient, serviceClient } from "@/server/db";
 
 import { ok, fail, type ActionResult } from "@/server/admin/shared";
-export type { ActionResult };
 
 function revalidateCompetition(slug: string) {
   revalidatePath(`/admin/competitions/${slug}`);

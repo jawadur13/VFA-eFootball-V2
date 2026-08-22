@@ -6,7 +6,6 @@ import { authedClient } from "@/server/db";
 import type { Database } from "@/lib/database.types";
 
 import { ok, fail, type ActionResult } from "@/server/admin/shared";
-export type { ActionResult };
 
 type Format = Database["public"]["Enums"]["competition_format"];
 type Status = Database["public"]["Enums"]["competition_status"];
