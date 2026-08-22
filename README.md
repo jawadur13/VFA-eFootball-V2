@@ -1,40 +1,60 @@
 # VFA Platform
 
 The official website for the **Virtual Football Association (VFA)** — a competitive
-eFootball organization running professionally managed leagues, cups, and tournaments.
+eFootball organization running professionally managed leagues, cups and tournaments.
 
 The platform serves three audiences:
 
-- **Public visitors** — browse competitions, fixtures, results, standings, brackets,
-  team/player/manager profiles, stats leaderboards, and news.
-- **Team managers** — an admin-provisioned dashboard to manage their own team's
-  branding (bio, socials, logo) and view their squad.
-- **Admins** — full control over teams, players, managers, the four competitions,
-  match results, player goals/assists, weekly deadlines, and news.
+- **Public visitors** — competitions, fixtures, results, standings, brackets,
+  club / player / manager profiles, stats leaderboards, honours, the season
+  archive, the rulebook and news.
+- **Team managers** — an admin-provisioned dashboard for their own club's
+  branding (bio, socials, crest) and a read-only squad list.
+- **Admins** — clubs, players, managers, the four competitions, fixtures and
+  results, goals and assists, Gameweeks, standings tie-breaks, news, and the
+  season lifecycle.
 
-Standings and leaderboards are **derived in the database** (Postgres triggers,
-functions, and views), never hand-edited — admins only enter raw scores and
-goals/assists.
+Two principles run through the whole thing:
+
+- **Standings and leaderboards are derived in the database** — Postgres
+  triggers, functions and views. Admins enter raw scores and goals/assists;
+  nothing about a table is hand-edited.
+- **Permissions are enforced by Row-Level Security, not by hidden buttons.** The
+  app hides what an admin cannot use, but the database is what actually refuses.
 
 ## Tech stack
 
-- **Next.js 16** (App Router) + **React 19** + **TypeScript**
+- **Next.js 16** (App Router, Turbopack) + **React 19** + **TypeScript** (strict)
 - **Tailwind CSS v4** (CSS-first `@theme`, no config file) + **shadcn/ui** (new-york)
-- **Supabase** — Postgres, Auth, Storage, and Row-Level Security
+- **Supabase** — Postgres 17, Auth, Storage, Row-Level Security
 - Fonts: **Sora** (display) + **Inter** (body)
-- Deploy target: **Vercel** + production Supabase
+- Deploy target: **Vercel** + hosted Supabase
 
-> Note: Next.js 16 renames `middleware` → `proxy`. The root `src/proxy.ts` handles
+> Next.js 16 renames `middleware` → `proxy`. The root `src/proxy.ts` handles
 > session refresh and role-based route guards.
 
 ## The four competitions
 
 | Code | Name | Format |
 |---|---|---|
-| **VPL** | VFA Premier League | Double round-robin (auto-generated) |
-| **VCL** | VFA Champions League | Swiss/Groups + knockout |
+| **VPL** | VFA Premier League | Double round-robin |
+| **VCL** | VFA Champions League | Swiss / groups + knockout |
 | **VCC** | VFA Crown Cup | Single-elimination bracket |
 | **VSS** | VFA Super Shield | Knockout |
+
+All four exist in every season; a season may simply run fewer of them.
+
+## Seasons
+
+Seasons are **kept, not reset**. Clubs, players and managers carry across; only
+competition data belongs to a season. The live season sits on the short
+canonical paths (`/standings`, `/fixtures`, `/competitions/vfa-premier-league`),
+so a link shared today still works next season, and closed seasons get their own
+permanent addresses under `/seasons/<slug>`.
+
+Closing a season writes its honours and squad snapshots and then **locks it in
+the database** — results, standings, brackets and Gameweeks stop accepting
+writes. Only the owner can reopen one.
 
 ## Getting started
 
@@ -46,8 +66,6 @@ npm install
 
 ### 2. Configure environment
 
-Copy `.env.example` to `.env.local` and fill in your Supabase project values:
-
 ```bash
 cp .env.example .env.local
 ```
@@ -55,26 +73,42 @@ cp .env.example .env.local
 | Variable | Purpose |
 |---|---|
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Browser-safe publishable key (RLS-guarded) |
-| `NEXT_PUBLIC_SITE_URL` | Site origin (e.g. `http://localhost:3000`) |
-| `SUPABASE_SECRET_KEY` | **Server only** — admin key that bypasses RLS. Never expose to the client. |
-| `SUPABASE_DB_URL` | Direct DB connection string for migrations/CI |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Browser-safe key — only ever exposes RLS-guarded reads |
+| `NEXT_PUBLIC_SITE_URL` | Canonical origin, used for metadata, sitemap and robots |
+| `SUPABASE_SECRET_KEY` | **Server only** — bypasses RLS. Never expose to the browser |
+| `SUPABASE_DB_URL` | Direct Postgres connection string, used by the migration runner |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | The owner account — seeded once, and used by the verification scripts |
+| `CRON_SECRET` | Shared secret for the keep-alive route that stops the free tier pausing |
+
+Optional, for the verification scripts: `SMOKE_BASE_URL` (defaults to
+`http://localhost:3000`) and `SMOKE_MANAGER_EMAIL` / `SMOKE_MANAGER_PASSWORD` to
+include the manager dashboard in the smoke run.
 
 ### 3. Apply database migrations
 
-Migrations live in `supabase/migrations/` and are applied via the Supabase CLI:
+Migrations live in `supabase/migrations/` and are applied by a small runner that
+talks to Postgres directly — **no Docker and no Supabase CLI login required**.
+Each file runs in its own transaction and is recorded in `schema_migrations`, so
+re-running only applies what is new.
 
 ```bash
-npx supabase db push --include-all
+npm run db:migrate      # apply pending migrations
+npm run db:status       # list applied / pending, change nothing
 ```
 
-Regenerate the typed client after schema changes:
+Regenerate the typed client after a schema change:
 
 ```bash
-npx supabase gen types typescript --linked > src/lib/database.types.ts
+npm run db:types
 ```
 
-### 4. Run the dev server
+### 4. Seed the owner account
+
+```bash
+npm run seed:admin
+```
+
+### 5. Run the dev server
 
 ```bash
 npm run dev
@@ -89,45 +123,113 @@ Open [http://localhost:3000](http://localhost:3000).
 | `npm run dev` | Start the dev server |
 | `npm run build` | Production build |
 | `npm start` | Serve the production build |
-| `npm run lint` | Run ESLint |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | `tsc --noEmit` |
+| `npm test` | Vitest unit tests |
+| `npm run db:migrate` / `db:status` | Apply / list migrations |
+| `npm run db:types` | Regenerate `src/lib/database.types.ts` |
+| `npm run db:engine-check` | Standings, tie-breaks, aggregates, bracket advancement |
+| `npm run db:rls-check` | The permission boundary, as real users |
+| `npm run smoke` | Fetch every route and assert it rendered |
+| `npm run db:season-close-check` | Season close, the read-only lock, and reopen |
+| `npm run db:tiebreak-check` | A real tie, offered and resolved on screen |
+
+## Verification
+
+Most of what can go wrong here is invisible to a type-checker: a trigger that
+ranks a table wrongly, an RLS policy that is a shade too generous, an admin page
+that renders for the owner and explodes for everyone else. So the project leans
+on scripted checks that run against the real project rather than on clicking
+through the UI.
+
+| Harness | What it proves |
+|---|---|
+| `engine-check.mjs` | Standings, head-to-head, manual override and its auto-discard, two-legged aggregates, away goals, bracket advancement **and retraction**. Runs in one rolled-back transaction and leaves nothing behind. |
+| `rls-check.mjs` | The boundary as anon / a manager / a limited admin / the owner, through PostgREST with real JWTs — plus that a results-only admin is *refused politely* and never shown a section they cannot open. |
+| `smoke.mjs` | Every route fetched and asserted, signed out **and** signed in as the owner and a manager. Anonymous requests never reach admin pages, so that second pass is the only thing that executes them. |
+| `season-close-check.mjs` | The close sequence in the order the action writes it: everything lands before the lock, nothing after it, and the honours page reads the archive back. |
+| `tiebreak-check.mjs` | Commits a genuine tie and renders the admin screen, which `engine-check` cannot do from inside a transaction. |
+
+Run them with the dev server up:
+
+```bash
+npm run dev                     # one terminal
+npm run db:engine-check         # another
+npm run db:rls-check
+npm run smoke
+npm run db:season-close-check
+npm run db:tiebreak-check
+```
+
+`src/lib/utils.test.ts` covers the pure helpers under Vitest.
 
 ## Project structure
 
 ```
 src/
   app/
-    (auth)/          Login flow
-    (public)/        Public site (homepage, competitions, fixtures, results,
-                     standings, teams, players, managers, stats, rules, news)
-    admin/           Admin console (teams, players, managers, competitions,
-                     matches, weeks, stats, news)
-    dashboard/       Manager dashboard (branding + read-only squad)
-  proxy.ts           Session refresh + role guards (Next.js 16 "proxy")
+    (auth)/           Login flow
+    (public)/         Public site — homepage, competitions, fixtures, schedule,
+                      results, standings, teams, players, managers, stats,
+                      honours, seasons (archive), rules, news
+    admin/            Admin console — teams, players, managers, competitions,
+                      matches, gameweeks, stats, standings (tie-breaks), news,
+                      seasons, admins
+    dashboard/        Manager dashboard — branding + read-only squad
+    api/keep-alive/   Cron ping that stops the free tier pausing
+  proxy.ts            Session refresh + role guards (Next.js 16 "proxy")
+  server/
+    db.ts             publicClient (cookie-free, cacheable) / authed / service
+    auth.ts           Actor, capabilities, requireX guards
+    audit.ts          Append-only record of who changed what
+    public/           Read layer for the public site
+    admin/            Season close, tie-breaks, shared action helpers
   components/
-    public/          Shared public UI (crest, match card, standings table, …)
-    ui/              shadcn/ui primitives
-  lib/               Auth helpers, shared queries, database types, utils
-  utils/supabase/    Server / browser / admin Supabase clients
+    public/           Public UI, incl. season/ views shared by live and archive
+    admin/            Admin-only UI
+    ui/               shadcn/ui primitives
+  lib/                Competition metadata, database types, utils
 supabase/
-  migrations/        Versioned SQL migrations
-  tests/             pgTAP tests (RLS ownership, …)
-docs/                Project blueprint (00–13) — see docs/00-overview.md
+  migrations/         0001 schema · 0002 engine · 0003 RLS · 0004 views ·
+                      0005 storage · 0006 seed · 0007 drop rating ·
+                      0008 level teams
+scripts/              Migration runner, type generator, verification harnesses
+docs/                 Original blueprint (00–13) + docs/audit (the rebuild)
 ```
 
-## Testing
+## Permissions
 
-RLS ownership is verified with a pgTAP test that proves a manager can edit only
-their own team. It runs against a local Supabase Postgres stack (requires Docker):
+Three tiers, and fourteen capabilities in between:
 
-```bash
-npx supabase start
-npx supabase test db
-```
+- **Owner** — holds everything, including reopening a closed season. Exactly one.
+- **Super admin** — holds everything except reopening a closed season.
+- **Admin** — holds only what has been granted on `/admin/admins`.
 
-See [docs/11-testing-strategy.md](./docs/11-testing-strategy.md) for the full plan.
+`season.close`, `season.reopen` and `admins.manage` are reserved and can never be
+handed out as ordinary grants. Every capability is checked twice: in the app, so
+the UI never offers a control that will refuse, and in Postgres via
+`has_capability()`, which is what actually decides.
 
 ## Documentation
 
-The complete project blueprint lives in [`docs/`](./docs/00-overview.md) — requirements,
-roles/permissions, database design, architecture, UI/UX, roadmap, design system,
-DevOps, testing, security, and content plans.
+- [`docs/audit/`](./docs/audit/README.md) — the current source of truth: the
+  audit, the decisions (D1–D50), the specs for multi-season/archive, the
+  rulebook CMS and admin permissions, and
+  [the build execution plan](./docs/audit/14-build-execution-plan.md) with its
+  progress log.
+- [`docs/00`–`docs/13`](./docs/00-overview.md) — the original blueprint. Parts of
+  it predate the rebuild and are scheduled to be rewritten (P7.5); where the two
+  disagree, `docs/audit/` is right.
+
+## Status
+
+Shipped: the schema, engine and permission boundary; the public site and manager
+dashboard; the admin console including fixtures, results, Gameweeks and the match
+list; club crests and per-page favicons; a responsive pass across all three
+surfaces; admin permission management; season close/reopen; honours; the season
+archive and switcher; standings tie resolution.
+
+Still to come: the shared markdown editor, the rulebook CMS, upload controls in
+place of URL fields, then caching/SEO/accessibility and the test-and-CI phase.
+The live list lives in
+[§9 of the build execution plan](./docs/audit/14-build-execution-plan.md).

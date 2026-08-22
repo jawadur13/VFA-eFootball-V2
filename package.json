@@ -16,7 +16,9 @@
     "smoke": "node scripts/smoke.mjs",
     "db:types": "node scripts/gen-types.mjs",
     "db:engine-check": "node scripts/engine-check.mjs",
-    "db:rls-check": "node scripts/rls-check.mjs"
+    "db:rls-check": "node scripts/rls-check.mjs",
+    "db:season-close-check": "node scripts/season-close-check.mjs",
+    "db:tiebreak-check": "node scripts/tiebreak-check.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.3",
