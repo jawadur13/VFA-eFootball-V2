@@ -1311,6 +1311,10 @@ export type Database = {
         Args: { p_stage_id: string }
         Returns: undefined
       }
+      stage_level_rows: {
+        Args: { p_stage_id: string }
+        Returns: Json
+      }
     }
     Enums: {
       admin_capability: "teams.manage" | "players.manage" | "managers.manage" | "competitions.manage" | "fixtures.manage" | "results.enter" | "gameweeks.manage" | "standings.resolve" | "news.manage" | "rules.manage" | "season.manage" | "season.close" | "season.reopen" | "admins.manage"

@@ -1,0 +1,200 @@
+/**
+ * Tie-resolution verification against the real project.
+ *
+ * engine-check proves the ranking rule inside a rolled-back transaction, which
+ * no HTTP request can see. This one commits a genuine tie, renders
+ * /admin/standings as the owner, and asserts the screen actually offers it —
+ * the gap where "no ties today" would quietly pass any smoke test.
+ *
+ *   node scripts/tiebreak-check.mjs
+ *
+ * Builds a throwaway stage under the live league using existing clubs, then
+ * deletes it. Needs ADMIN_EMAIL / ADMIN_PASSWORD.
+ */
+import { createClient } from "@supabase/supabase-js";
+import { loadEnv, requireEnv } from "./lib/env.mjs";
+import { signInCookie } from "./lib/session.mjs";
+
+loadEnv();
+const {
+  NEXT_PUBLIC_SUPABASE_URL,
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+  SUPABASE_SECRET_KEY,
+  ADMIN_EMAIL,
+  ADMIN_PASSWORD,
+} = requireEnv(
+  "NEXT_PUBLIC_SUPABASE_URL",
+  "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
+  "SUPABASE_SECRET_KEY",
+  "ADMIN_EMAIL",
+  "ADMIN_PASSWORD",
+);
+
+const service = createClient(NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SECRET_KEY, {
+  auth: { autoRefreshToken: false, persistSession: false },
+});
+
+const BASE = process.env.SMOKE_BASE_URL ?? "http://localhost:3000";
+
+let passed = 0;
+const failures = [];
+
+function check(name, ok, detail = "") {
+  if (ok) {
+    passed += 1;
+    console.log(`  PASS  ${name}`);
+  } else {
+    failures.push(`${name}${detail ? ` — ${detail}` : ""}`);
+    console.log(`  FAIL  ${name}${detail ? ` — ${detail}` : ""}`);
+  }
+}
+
+async function main() {
+  const cookie = await signInCookie({
+    url: NEXT_PUBLIC_SUPABASE_URL,
+    key: NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+    email: ADMIN_EMAIL,
+    password: ADMIN_PASSWORD,
+  });
+  if (!cookie) throw new Error("could not sign the owner in");
+
+  const { data: season } = await service
+    .from("seasons")
+    .select("id")
+    .eq("status", "active")
+    .maybeSingle();
+  if (!season) throw new Error("no active season");
+
+  const { data: competition } = await service
+    .from("competitions")
+    .select("id")
+    .eq("season_id", season.id)
+    .eq("code", "VPL")
+    .maybeSingle();
+  if (!competition) throw new Error("no league competition in the live season");
+
+  const { data: teams } = await service.from("teams").select("id, name").limit(4);
+  if (!teams || teams.length < 4) throw new Error("need at least four clubs");
+  const [a, b, c, d] = teams;
+
+  let stageId = null;
+  try {
+    console.log("\nBuilding a stage where two clubs cannot be separated");
+
+    const { data: stage, error: stageErr } = await service
+      .from("stages")
+      .select("id")
+      .eq("competition_id", competition.id)
+      .eq("name", "Tiebreak Check")
+      .maybeSingle();
+    if (stageErr) throw stageErr;
+
+    if (stage) {
+      stageId = stage.id;
+    } else {
+      const { data: created, error } = await service
+        .from("stages")
+        .insert({
+          competition_id: competition.id,
+          name: "Tiebreak Check",
+          type: "swiss",
+          order: 99,
+        })
+        .select("id")
+        .single();
+      if (error) throw error;
+      stageId = created.id;
+    }
+
+    // b and c never meet and finish identical on points, GD, GF and head-to-head.
+    const match = (home, away, hs, as_) => ({
+      competition_id: competition.id,
+      stage_id: stageId,
+      home_team_id: home.id,
+      away_team_id: away.id,
+      home_score: hs,
+      away_score: as_,
+      status: "played",
+    });
+    const { error: matchErr } = await service
+      .from("matches")
+      .insert([match(a, b, 1, 0), match(a, c, 1, 0), match(b, d, 2, 0), match(c, d, 2, 0)]);
+    if (matchErr) throw matchErr;
+
+    const { data: rows } = await service
+      .from("standings")
+      .select("team_id, points, goal_diff, goals_for")
+      .eq("stage_id", stageId)
+      .in("team_id", [b.id, c.id]);
+    check(
+      "the two clubs really are level",
+      rows?.length === 2 &&
+        rows[0].points === rows[1].points &&
+        rows[0].goal_diff === rows[1].goal_diff &&
+        rows[0].goals_for === rows[1].goals_for,
+      JSON.stringify(rows),
+    );
+
+    console.log("\nThe admin screen offers the decision");
+
+    const page = async () => {
+      const response = await fetch(`${BASE}/admin/standings`, {
+        headers: { cookie },
+        cache: "no-store",
+      });
+      return { status: response.status, body: await response.text() };
+    };
+
+    const before = await page();
+    check(
+      "the tie is listed as needing a decision",
+      before.status === 200 &&
+        before.body.includes(b.name) &&
+        before.body.includes(c.name) &&
+        before.body.includes("needs a decision"),
+      `status ${before.status}`,
+    );
+
+    // The same write the Save button performs.
+    const { error: overrideErr } = await service.from("standings_overrides").upsert(
+      [
+        { stage_id: stageId, group_id: null, team_id: c.id, position: 1 },
+        { stage_id: stageId, group_id: null, team_id: b.id, position: 2 },
+      ],
+      { onConflict: "stage_id,group_id,team_id" },
+    );
+    check("the decision can be saved", !overrideErr, overrideErr?.message);
+
+    const { data: ranked } = await service
+      .from("standings")
+      .select("team_id, rank")
+      .eq("stage_id", stageId)
+      .in("team_id", [b.id, c.id]);
+    const rankOf = (id) => ranked?.find((r) => r.team_id === id)?.rank ?? 0;
+    check(
+      "the table re-ranks immediately",
+      rankOf(c.id) < rankOf(b.id),
+      `${c.name} ${rankOf(c.id)}, ${b.name} ${rankOf(b.id)}`,
+    );
+
+    const after = await page();
+    check(
+      "the screen shows it as decided",
+      after.status === 200 && after.body.includes("decided"),
+      `status ${after.status}`,
+    );
+  } finally {
+    if (stageId) await service.from("stages").delete().eq("id", stageId);
+  }
+
+  console.log(`\n${passed} passed, ${failures.length} failed`);
+  if (failures.length > 0) {
+    for (const failure of failures) console.log(`  - ${failure}`);
+    process.exit(1);
+  }
+}
+
+main().catch((error) => {
+  console.error(error);
+  process.exit(1);
+});

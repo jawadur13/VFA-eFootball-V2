@@ -29,6 +29,12 @@ const NAV: (NavItem & { needs: AdminCapability[] | null })[] = [
   },
   { href: "/admin/gameweeks", label: "Gameweeks", icon: "weeks", needs: ["gameweeks.manage"] },
   { href: "/admin/stats", label: "Leaderboards", icon: "stats", needs: null },
+  {
+    href: "/admin/standings",
+    label: "Standings",
+    icon: "standings",
+    needs: ["standings.resolve"],
+  },
   { href: "/admin/news", label: "News", icon: "news", needs: ["news.manage"] },
   { href: "/admin/seasons", label: "Seasons", icon: "season", needs: ["season.manage"] },
   { href: "/admin/admins", label: "Admins", icon: "admins", needs: ["admins.manage"] },
