@@ -20,7 +20,10 @@ export async function generateMetadata({
   const { slug } = await params;
   const season = await getCurrentSeason();
   const competition = season ? await getCompetition(season.id, slug) : null;
-  return { title: `${competition?.name ?? "Competition"} — VFA` };
+  return {
+    title: `${competition?.name ?? "Competition"} — VFA`,
+    icons: { icon: competition ? `/icons/${competition.slug}.png` : "/icon.png" },
+  };
 }
 
 export default async function CompetitionHubPage({

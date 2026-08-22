@@ -27,6 +27,13 @@ export async function generateMetadata({
   return {
     title: `${team?.name ?? "Team"} — VFA`,
     description: team?.bio ?? undefined,
+    // The crest becomes the tab icon; clubs without one fall back to the VFA mark.
+    icons: { icon: team?.logo_url ?? "/icon.png" },
+    openGraph: {
+      title: team?.name,
+      description: team?.bio ?? undefined,
+      images: team?.logo_url ? [team.logo_url] : undefined,
+    },
   };
 }
 

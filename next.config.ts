@@ -5,7 +5,7 @@ const nextConfig: NextConfig = {
     /**
      * Remote images are blocked unless allow-listed, so an admin pasting a team
      * logo URL would otherwise throw on every page that renders a crest.
-     * Team logos, player/manager photos and news covers live in Supabase
+     * Team crests, player/manager photos and news covers live in Supabase
      * Storage: https://<project-ref>.supabase.co/storage/v1/object/public/...
      */
     remotePatterns: [
@@ -17,6 +17,15 @@ const nextConfig: NextConfig = {
         search: "",
       },
     ],
+    /**
+     * Club crests are SVG. Next refuses to optimise SVG by default because it
+     * can carry scripts, so it is enabled together with the hardening Next
+     * documents: served as an attachment and under a CSP that forbids scripts
+     * and sandboxes the document.
+     */
+    dangerouslyAllowSVG: true,
+    contentDispositionType: "attachment",
+    contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
   },
 };
 

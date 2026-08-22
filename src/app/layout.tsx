@@ -20,6 +20,12 @@ const description =
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
+  // Declared here rather than as an app/icon file so a route can replace it —
+  // a club page shows that club's crest in the tab.
+  icons: {
+    icon: "/icon.png",
+    apple: "/apple-icon.png",
+  },
   title: "VFA — Virtual Football Association",
   description,
   applicationName: siteName,
