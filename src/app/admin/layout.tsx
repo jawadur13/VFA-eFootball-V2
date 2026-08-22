@@ -1,21 +1,37 @@
 import Image from "next/image";
 import Link from "next/link";
-import { requireAdmin } from "@/server/auth";
+import { requireAdmin, can, type AdminCapability } from "@/server/auth";
 import { SidebarNav, type NavItem } from "@/components/sidebar-nav";
 import { AdminMobileNav } from "@/components/admin-mobile-nav";
 import { LogoutButton } from "@/components/logout-button";
 
-const items: NavItem[] = [
-  { href: "/admin", label: "Overview", icon: "overview" },
-  { href: "/admin/teams", label: "Teams", icon: "teams" },
-  { href: "/admin/players", label: "Players", icon: "players" },
-  { href: "/admin/managers", label: "Managers", icon: "managers" },
-  { href: "/admin/competitions", label: "Competitions", icon: "competitions" },
-  { href: "/admin/matches", label: "Matches", icon: "matches" },
-  { href: "/admin/gameweeks", label: "Gameweeks", icon: "weeks" },
-  { href: "/admin/stats", label: "Leaderboards", icon: "stats" },
-  { href: "/admin/news", label: "News", icon: "news" },
-  { href: "/admin/seasons", label: "Seasons", icon: "season" },
+/**
+ * The sidebar shows only what this admin can actually open (spec 11 §2.3), so
+ * nobody clicks into a screen that will refuse them. `needs: null` means any
+ * admin may see it.
+ */
+const NAV: (NavItem & { needs: AdminCapability[] | null })[] = [
+  { href: "/admin", label: "Overview", icon: "overview", needs: null },
+  { href: "/admin/teams", label: "Teams", icon: "teams", needs: ["teams.manage"] },
+  { href: "/admin/players", label: "Players", icon: "players", needs: ["players.manage"] },
+  { href: "/admin/managers", label: "Managers", icon: "managers", needs: ["managers.manage"] },
+  {
+    href: "/admin/competitions",
+    label: "Competitions",
+    icon: "competitions",
+    needs: ["competitions.manage"],
+  },
+  {
+    href: "/admin/matches",
+    label: "Matches",
+    icon: "matches",
+    needs: ["results.enter", "fixtures.manage", "gameweeks.manage"],
+  },
+  { href: "/admin/gameweeks", label: "Gameweeks", icon: "weeks", needs: ["gameweeks.manage"] },
+  { href: "/admin/stats", label: "Leaderboards", icon: "stats", needs: null },
+  { href: "/admin/news", label: "News", icon: "news", needs: ["news.manage"] },
+  { href: "/admin/seasons", label: "Seasons", icon: "season", needs: ["season.manage"] },
+  { href: "/admin/admins", label: "Admins", icon: "admins", needs: ["admins.manage"] },
 ];
 
 export default async function AdminLayout({
@@ -24,6 +40,10 @@ export default async function AdminLayout({
   children: React.ReactNode;
 }) {
   const actor = await requireAdmin();
+
+  const items: NavItem[] = NAV.filter(
+    (item) => item.needs === null || item.needs.some((capability) => can(actor, capability)),
+  ).map(({ href, label, icon }) => ({ href, label, icon }));
 
   return (
     <div className="flex min-h-svh">

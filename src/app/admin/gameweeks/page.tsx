@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { requireCapability } from "@/server/auth";
+import { requireAdmin, can } from "@/server/auth";
 import { authedClient } from "@/server/db";
+import { NoAccess } from "@/components/admin/no-access";
 import { getCurrentSeason } from "@/server/public/seasons";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -20,7 +21,8 @@ const MATCH_STATUS_LABEL: Record<string, string> = {
 };
 
 export default async function AdminGameweeksPage() {
-  await requireCapability("gameweeks.manage");
+  const actor = await requireAdmin();
+  if (!can(actor, "gameweeks.manage")) return <NoAccess capability="gameweeks.manage" />;
 
   const season = await getCurrentSeason();
   const supabase = await authedClient();

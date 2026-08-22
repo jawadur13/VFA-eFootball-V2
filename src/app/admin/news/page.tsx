@@ -1,5 +1,6 @@
-import { requireCapability } from "@/server/auth";
+import { requireAdmin, can } from "@/server/auth";
 import { authedClient } from "@/server/db";
+import { NoAccess } from "@/components/admin/no-access";
 import {
   Table,
   TableBody,
@@ -21,7 +22,8 @@ const dateFmt = new Intl.DateTimeFormat("en-GB", {
 });
 
 export default async function AdminNewsPage() {
-  await requireCapability("news.manage");
+  const actor = await requireAdmin();
+  if (!can(actor, "news.manage")) return <NoAccess capability="news.manage" />;
   const supabase = await authedClient();
 
   const { data: articles } = await supabase

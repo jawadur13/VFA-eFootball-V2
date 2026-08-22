@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { requireCapability } from "@/server/auth";
+import { requireAdmin, can } from "@/server/auth";
 import { authedClient } from "@/server/db";
+import { NoAccess } from "@/components/admin/no-access";
 import { getCurrentSeason } from "@/server/public/seasons";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -28,7 +29,9 @@ export default async function CompetitionDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  await requireCapability("competitions.manage");
+  const actor = await requireAdmin();
+  if (!can(actor, "competitions.manage"))
+    return <NoAccess capability="competitions.manage" />;
   const supabase = await authedClient();
 
   const season = await getCurrentSeason();

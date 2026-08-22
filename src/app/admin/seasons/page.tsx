@@ -1,5 +1,6 @@
-import { requireCapability } from "@/server/auth";
+import { requireAdmin, can } from "@/server/auth";
 import { authedClient } from "@/server/db";
+import { NoAccess } from "@/components/admin/no-access";
 import { listSeasons } from "@/server/public/seasons";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -8,7 +9,8 @@ import { ExportButton, ActivateButton, NewSeasonDialog } from "./season-controls
 export const metadata = { title: "Seasons — VFA Admin" };
 
 export default async function AdminSeasonsPage() {
-  await requireCapability("season.manage");
+  const actor = await requireAdmin();
+  if (!can(actor, "season.manage")) return <NoAccess capability="season.manage" />;
 
   const seasons = await listSeasons();
   const supabase = await authedClient();

@@ -1,5 +1,6 @@
-import { requireCapability } from "@/server/auth";
+import { requireAdmin, can } from "@/server/auth";
 import { authedClient } from "@/server/db";
+import { NoAccess } from "@/components/admin/no-access";
 import {
   Table,
   TableBody,
@@ -21,7 +22,8 @@ export default async function AdminPlayersPage({
   searchParams: Promise<{ team?: string }>;
 }) {
   const { team: teamFilter } = await searchParams;
-  await requireCapability("players.manage");
+  const actor = await requireAdmin();
+  if (!can(actor, "players.manage")) return <NoAccess capability="players.manage" />;
   const supabase = await authedClient();
 
   const { data: teams } = await supabase

@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { requireCapability } from "@/server/auth";
+import { requireAdmin, can } from "@/server/auth";
 import { authedClient } from "@/server/db";
+import { NoAccess } from "@/components/admin/no-access";
 import { getCurrentSeason } from "@/server/public/seasons";
 import {
   Table,
@@ -29,7 +30,8 @@ const STATUS_VARIANT: Record<string, "secondary" | "default" | "outline"> = {
 };
 
 export default async function AdminCompetitionsPage() {
-  await requireCapability("competitions.manage");
+  const actor = await requireAdmin();
+  if (!can(actor, "competitions.manage")) return <NoAccess capability="competitions.manage" />;
   const supabase = await authedClient();
   const season = await getCurrentSeason();
 

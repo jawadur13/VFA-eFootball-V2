@@ -14,6 +14,7 @@ import {
   BarChart3,
   Newspaper,
   RotateCcw,
+  KeyRound,
   type LucideIcon,
 } from "lucide-react";
 
@@ -27,7 +28,8 @@ export type NavIcon =
   | "weeks"
   | "stats"
   | "news"
-  | "season";
+  | "season"
+  | "admins";
 
 export type NavItem = {
   href: string;
@@ -46,6 +48,7 @@ const ICONS: Record<NavIcon, LucideIcon> = {
   stats: BarChart3,
   news: Newspaper,
   season: RotateCcw,
+  admins: KeyRound,
 };
 
 export function SidebarNav({ items }: { items: NavItem[] }) {

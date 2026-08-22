@@ -246,6 +246,82 @@ async function main() {
     .insert({ profile_id: scorerId, capability: "teams.manage" });
   check("cannot grant itself more capabilities", Boolean(capErr), "insert succeeded");
 
+  // --- what a limited admin actually SEES ----------------------------------
+  console.log("\nAdmin pages, as a results-only admin");
+
+  const base = process.env.SMOKE_BASE_URL ?? "http://localhost:3000";
+  const scorerSession = await (async () => {
+    const c = anon();
+    const { data } = await c.auth.signInWithPassword({
+      email: `rlscheck-scorer-${stamp}@vfa.test`,
+      password: PASSWORD,
+    });
+    return data.session;
+  })();
+
+  if (scorerSession) {
+    const ref = new URL(NEXT_PUBLIC_SUPABASE_URL).hostname.split(".")[0];
+    const encoded =
+      "base64-" +
+      Buffer.from(JSON.stringify(scorerSession), "utf8")
+        .toString("base64")
+        .replace(/\+/g, "-")
+        .replace(/\//g, "_")
+        .replace(/=+$/, "");
+    const chunks = [];
+    let rest = encoded;
+    while (rest.length > 0) {
+      let size = rest.length;
+      while (encodeURIComponent(rest.slice(0, size)).length > 3180) size -= 32;
+      chunks.push(rest.slice(0, size));
+      rest = rest.slice(size);
+    }
+    const cookie =
+      chunks.length === 1
+        ? `sb-${ref}-auth-token=${encodeURIComponent(chunks[0])}`
+        : chunks
+            .map((chunk, index) => `sb-${ref}-auth-token.${index}=${encodeURIComponent(chunk)}`)
+            .join("; ");
+
+    const page = async (path) => {
+      const response = await fetch(`${base}${path}`, { headers: { cookie } });
+      return { status: response.status, body: await response.text() };
+    };
+
+    const matches = await page("/admin/matches");
+    check(
+      "can open the matches list",
+      matches.status === 200 && !matches.body.includes("do not have access"),
+      `status ${matches.status}`,
+    );
+
+    const teams = await page("/admin/teams");
+    check(
+      "is refused the clubs page, politely",
+      teams.status === 200 &&
+        teams.body.includes("do not have access") &&
+        !teams.body.includes("Something went wrong"),
+      teams.body.includes("Something went wrong") ? "error boundary" : `status ${teams.status}`,
+    );
+
+    const admins = await page("/admin/admins");
+    check(
+      "is refused the admins page",
+      admins.status === 200 && admins.body.includes("do not have access"),
+      `status ${admins.status}`,
+    );
+
+    check(
+      "sidebar hides sections they cannot open",
+      !matches.body.includes(">Clubs<") &&
+        !matches.body.includes("/admin/admins") &&
+        matches.body.includes("/admin/matches"),
+      "nav still offers a forbidden section",
+    );
+  } else {
+    console.log("  SKIP page checks — could not sign the limited admin in");
+  }
+
   // --- owner ---------------------------------------------------------------
   console.log("\nOwner");
   const ownerEmail = process.env.ADMIN_EMAIL;

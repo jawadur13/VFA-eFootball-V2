@@ -1,5 +1,6 @@
-import { requireCapability } from "@/server/auth";
+import { requireAdmin, can } from "@/server/auth";
 import { authedClient } from "@/server/db";
+import { NoAccess } from "@/components/admin/no-access";
 import { Badge } from "@/components/ui/badge";
 import {
   Table,
@@ -16,7 +17,8 @@ import { setTeamStatus } from "./actions";
 export const metadata = { title: "Teams — VFA Admin" };
 
 export default async function AdminTeamsPage() {
-  await requireCapability("teams.manage");
+  const actor = await requireAdmin();
+  if (!can(actor, "teams.manage")) return <NoAccess capability="teams.manage" />;
   const supabase = await authedClient();
   const { data: teams } = await supabase
     .from("teams")
