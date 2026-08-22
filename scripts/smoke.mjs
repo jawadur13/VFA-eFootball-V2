@@ -65,7 +65,8 @@ const ADMIN_ROUTES = [
   { path: "/admin/gameweeks", expect: "Gameweek" },
   { path: "/admin/stats", expect: "Leaderboards" },
   { path: "/admin/news", expect: "News" },
-  { path: "/admin/seasons", expect: "Seasons" },
+  // The owner sees the close control, which means the pre-flight report built.
+  { path: "/admin/seasons", expect: "Close season" },
   { path: "/admin/admins", expect: "Admins" },
 ];
 

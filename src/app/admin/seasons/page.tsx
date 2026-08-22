@@ -5,6 +5,8 @@ import { listSeasons } from "@/server/public/seasons";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ExportButton, ActivateButton, NewSeasonDialog } from "./season-controls";
+import { CloseSeasonDialog, ReopenSeasonDialog } from "./close-controls";
+import { buildSeasonCloseReport, closePhrase } from "@/server/admin/season-close";
 
 export const metadata = { title: "Seasons — VFA Admin" };
 
@@ -14,6 +16,12 @@ export default async function AdminSeasonsPage() {
 
   const seasons = await listSeasons();
   const supabase = await authedClient();
+
+  // Only the live season can be closed, so only that one is costed out.
+  const closable = can(actor, "season.close")
+    ? (seasons.find((s) => s.status === "active") ?? null)
+    : null;
+  const closeReport = closable ? await buildSeasonCloseReport(closable.id) : null;
 
   // A count per season, so it is obvious which one holds the real data.
   const counts = new Map<string, { matches: number; competitions: number }>();
@@ -66,9 +74,26 @@ export default async function AdminSeasonsPage() {
                     {season.status}
                   </Badge>
                 </CardTitle>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   {season.status === "upcoming" ? (
                     <ActivateButton seasonId={season.id} />
+                  ) : null}
+                  {closable?.id === season.id && closeReport ? (
+                    <CloseSeasonDialog
+                      season={{
+                        id: season.id,
+                        number: season.number,
+                        name: season.name,
+                        slug: season.slug,
+                      }}
+                      report={closeReport}
+                      phrase={closePhrase(season.number)}
+                    />
+                  ) : null}
+                  {season.status === "completed" && actor.isOwner ? (
+                    <ReopenSeasonDialog
+                      season={{ id: season.id, name: season.name }}
+                    />
                   ) : null}
                   <ExportButton seasonId={season.id} seasonSlug={season.slug} />
                 </div>
@@ -105,9 +130,9 @@ export default async function AdminSeasonsPage() {
       </div>
 
       <p className="rounded-lg border border-border bg-bg-elev p-4 text-sm text-fg-muted">
-        Closing a season — champions, runners-up, player awards, squad snapshots and
-        the permanent read-only lock — is built in the next phase. Until then a
-        season stays editable.
+        Closing a season writes its honours and squad snapshots, then locks it in
+        the database — results, standings, brackets and Gameweeks stop accepting
+        writes. Only the owner can reopen one.
       </p>
     </div>
   );

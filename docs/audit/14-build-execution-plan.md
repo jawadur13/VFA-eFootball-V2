@@ -214,7 +214,7 @@ Updated as I go. Status: ⬜ not started · 🔄 in progress · ✅ done · ⚠�
 | P2 Apply + seed | ⚠️ | commits `4e508f7`, `4dfdd40`. Types, owner, rls-check 18/18, keep-alive cron done. **Dev seed data (P2.5) deferred into P3** — it needs the same shapes the server layer defines. |
 | P3 DAL + app | ✅ | commit `bde78e4`. tsc/eslint/build clean; smoke 15/15, engine 14/14, rls 18/18. **11 public routes became static** — the cookie-free read layer made prerendering possible. |
 | P4 Correctness | ⬜ | |
-| P5 Features | ⬜ | |
+| P5 Features | 🔄 | Admin permission screen done — commit `edb2039`. `/admin/admins` creates admins, grants/revokes capabilities, promotes super admins (owner only); nine admin pages now refuse politely instead of throwing; the sidebar hides what an admin cannot open. rls-check 22/22 (four new page-level assertions as a results-only admin), smoke 29/29. Next: season close/reopen. |
 | P6 Perf/SEO | ⬜ | |
 | P7 Tests/CI/docs | ⬜ | |
 
