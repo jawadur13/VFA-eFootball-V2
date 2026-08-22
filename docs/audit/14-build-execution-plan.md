@@ -220,7 +220,25 @@ Updated as I go. Status: ⬜ not started · 🔄 in progress · ✅ done · ⚠�
 
 ### Deviations from this plan
 
-*(none yet — each entry: what changed, why, what I did instead)*
+- **P2.5 dev seed → one-off demo seed, then deleted.** Rather than keeping a
+  re-runnable seed script, the demo data was created once and the script removed
+  at your request, so it cannot fire again by accident. Recreating demo data
+  later means writing a fresh script.
+- **`week_status` enum was renamed `active`/`completed`** instead of keeping the
+  database value `open` behind a presentation mapping (the old D8 compromise).
+  The rebuild made it free, and it removes a lie between the UI and the data.
+- **`competition_weeks` → `gameweeks`, `week_id` → `gameweek_id`.** Same reason:
+  the schema now uses the word everyone actually says.
+
+### Traps worth remembering
+
+- **An UPDATE blocked by RLS returns no error** — it matches zero rows. Assert on
+  the data, never on the absence of an error.
+- **PostgREST bulk insert does not fill defaults per row.** Given an array whose
+  objects have different keys, it builds one statement from the union of columns
+  and puts NULL — not the column default — where a key is missing. Every row in a
+  bulk insert must carry the same keys. This silently swallowed two matches in the
+  demo seed until the insert was error-checked.
 
 ### Things I could not verify statically
 
