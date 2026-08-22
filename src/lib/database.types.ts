@@ -633,7 +633,6 @@ export type Database = {
           name: string
           position: Database["public"]["Enums"]["player_position"]
           jersey_no: number | null
-          rating: number | null
           photo_url: string | null
           status: Database["public"]["Enums"]["entity_status"]
           created_at: string
@@ -644,7 +643,6 @@ export type Database = {
           name: string
           position: Database["public"]["Enums"]["player_position"]
           jersey_no?: number | null
-          rating?: number | null
           photo_url?: string | null
           status?: Database["public"]["Enums"]["entity_status"]
           created_at?: string
@@ -655,7 +653,6 @@ export type Database = {
           name?: string
           position?: Database["public"]["Enums"]["player_position"]
           jersey_no?: number | null
-          rating?: number | null
           photo_url?: string | null
           status?: Database["public"]["Enums"]["entity_status"]
           created_at?: string

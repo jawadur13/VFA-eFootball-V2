@@ -86,7 +86,6 @@ export async function createPlayer(
         name,
         position,
         jersey_no: parseOptionalInt(formData.get("jersey_no")),
-        rating: parseOptionalInt(formData.get("rating")),
       })
       .select("id, name, position, jersey_no")
       .single();
@@ -136,7 +135,6 @@ export async function updatePlayer(
         name,
         position,
         jersey_no: jerseyNo,
-        rating: parseOptionalInt(formData.get("rating")),
       })
       .eq("id", id);
 

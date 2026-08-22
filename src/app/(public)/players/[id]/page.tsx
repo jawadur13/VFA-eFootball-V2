@@ -71,7 +71,6 @@ export default async function PlayerPage({
           <div className="flex flex-wrap items-center gap-2 text-sm text-fg-muted">
             <Badge variant="outline">{player.position}</Badge>
             {player.jersey_no ? <span>#{player.jersey_no}</span> : null}
-            {player.rating ? <span>Rating {player.rating}</span> : null}
             {team ? (
               <Link
                 href={`/teams/${team.slug}`}

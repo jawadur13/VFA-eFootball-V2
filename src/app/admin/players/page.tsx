@@ -31,7 +31,7 @@ export default async function AdminPlayersPage({
 
   let query = supabase
     .from("players")
-    .select("id, team_id, name, position, jersey_no, rating, status, teams(name)")
+    .select("id, team_id, name, position, jersey_no, status, teams(name)")
     .eq("status", "active")
     .order("name");
 
@@ -68,7 +68,6 @@ export default async function AdminPlayersPage({
                 <TableHead>Name</TableHead>
                 <TableHead>Pos</TableHead>
                 <TableHead>Team</TableHead>
-                <TableHead>Rating</TableHead>
                 <TableHead className="w-24 text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
@@ -88,9 +87,6 @@ export default async function AdminPlayersPage({
                     <TableCell className="text-fg-muted">
                       {p.teams?.name ?? "—"}
                     </TableCell>
-                    <TableCell className="text-fg-muted tnum">
-                      {p.rating ?? "—"}
-                    </TableCell>
                     <TableCell>
                       <div className="flex justify-end gap-1">
                         <PlayerDialog
@@ -101,7 +97,6 @@ export default async function AdminPlayersPage({
                             name: p.name,
                             position: p.position,
                             jersey_no: p.jersey_no,
-                            rating: p.rating,
                           }}
                         />
                         <RosterActions playerId={p.id} playerName={p.name} />

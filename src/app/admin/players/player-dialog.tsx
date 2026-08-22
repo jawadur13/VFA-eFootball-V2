@@ -30,7 +30,6 @@ type Player = {
   name: string;
   position: string;
   jersey_no: number | null;
-  rating: number | null;
 };
 
 const POSITIONS = ["GK", "DF", "MF", "FW"];
@@ -142,18 +141,6 @@ export function PlayerDialog({
                 min={1}
                 max={99}
                 defaultValue={player?.jersey_no ?? ""}
-              />
-            </div>
-
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="rating">Rating</Label>
-              <Input
-                id="rating"
-                name="rating"
-                type="number"
-                min={1}
-                max={99}
-                defaultValue={player?.rating ?? ""}
               />
             </div>
           </div>

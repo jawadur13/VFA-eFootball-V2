@@ -20,7 +20,6 @@ export type SquadPlayer = {
   name: string;
   position: Position;
   jerseyNo: number | null;
-  rating: number | null;
   photoUrl: string | null;
 };
 
@@ -70,7 +69,7 @@ export async function getSquad(teamId: string): Promise<SquadPlayer[]> {
   const supabase = publicClient();
   const { data } = await supabase
     .from("players")
-    .select("id, name, position, jersey_no, rating, photo_url")
+    .select("id, name, position, jersey_no, photo_url")
     .eq("team_id", teamId)
     .eq("status", "active");
 
@@ -80,7 +79,6 @@ export async function getSquad(teamId: string): Promise<SquadPlayer[]> {
       name: p.name,
       position: p.position,
       jerseyNo: p.jersey_no,
-      rating: p.rating,
       photoUrl: p.photo_url,
     })),
   );
@@ -91,7 +89,7 @@ export async function getPlayer(id: string) {
   const { data } = await supabase
     .from("players")
     .select(
-      "id, name, position, jersey_no, rating, photo_url, status, teams(id, name, slug, logo_url)",
+      "id, name, position, jersey_no, photo_url, status, teams(id, name, slug, logo_url)",
     )
     .eq("id", id)
     .maybeSingle();

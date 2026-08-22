@@ -46,7 +46,6 @@ export default async function DashboardSquadPage() {
                 <TableHead className="w-12">#</TableHead>
                 <TableHead>Player</TableHead>
                 <TableHead className="w-16">Pos</TableHead>
-                <TableHead className="w-20 text-center">Rating</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -58,9 +57,6 @@ export default async function DashboardSquadPage() {
                   <TableCell className="font-medium text-fg">{player.name}</TableCell>
                   <TableCell>
                     <Badge variant="outline">{player.position}</Badge>
-                  </TableCell>
-                  <TableCell className="tnum text-center text-fg-muted">
-                    {player.rating ?? "—"}
                   </TableCell>
                 </TableRow>
               ))}
