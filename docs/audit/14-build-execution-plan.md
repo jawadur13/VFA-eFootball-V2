@@ -210,8 +210,8 @@ Updated as I go. Status: ⬜ not started · 🔄 in progress · ✅ done · ⚠�
 | Phase | Status | Notes |
 |---|---|---|
 | P0 Foundations | ✅ | commit `ece3076`. tsc/eslint/build/tests green. |
-| P1 Schema baseline | ⬜ | |
-| P2 Apply + seed | ⬜ | blocked on `.env.local` |
+| P1 Schema baseline | ✅ | commit `697ade2`. 6 migrations applied first try; engine-check 14/14. |
+| P2 Apply + seed | ⚠️ | commits `4e508f7`, `4dfdd40`. Types, owner, rls-check 18/18, keep-alive cron done. **Dev seed data (P2.5) deferred into P3** — it needs the same shapes the server layer defines. |
 | P3 DAL + app | ⬜ | |
 | P4 Correctness | ⬜ | |
 | P5 Features | ⬜ | |
@@ -228,3 +228,15 @@ Updated as I go. Status: ⬜ not started · 🔄 in progress · ✅ done · ⚠�
 open the site: the WebP logos (re-encoded and padded to square, so competition
 crests should now look *better*, not worse), and `VFA_banner.webp`, which no code
 references at all — it may simply be unused.
+
+**P1/P2** — the engine and the permission boundary are verified by script against
+the live database (14/14 and 18/18), which is stronger than a visual check. Two
+things a script cannot judge:
+- **Storage upload limits** (2 MB, images only) are declared on the bucket but no
+  file has been uploaded through them yet — that gets exercised in P5.9.
+- **The keep-alive cron** only runs once deployed to Vercel; locally the route
+  returns `{ ok: true }` but the schedule itself is untested until deploy.
+
+Also true and worth stating plainly: **the app does not typecheck right now.**
+Pages still query `competition_weeks` / `week_id`. P3 replaces every one of those
+call sites with the server layer, and that is the next thing I do.
