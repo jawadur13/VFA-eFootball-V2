@@ -15,7 +15,8 @@
     "seed:admin": "node scripts/seed-admin.mjs",
     "smoke": "node scripts/smoke.mjs",
     "db:types": "node scripts/gen-types.mjs",
-    "db:engine-check": "node scripts/engine-check.mjs"
+    "db:engine-check": "node scripts/engine-check.mjs",
+    "db:rls-check": "node scripts/rls-check.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.3",

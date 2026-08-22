@@ -1,0 +1,298 @@
+/**
+ * Authorization verification against the real project.
+ *
+ * Proves the permission boundary the way the app actually hits it: through
+ * PostgREST with real JWTs, as anon / a manager / a limited admin / the owner.
+ * This is the check that cannot be replaced by reading code — an RLS policy that
+ * is subtly too generous looks perfectly fine in a diff.
+ *
+ *   node scripts/rls-check.mjs
+ *
+ * Creates its own throwaway users and rows and removes them at the end.
+ * See docs/audit/14-build-execution-plan.md §0.1 and 11-spec-admin-permissions.md.
+ */
+import { createClient } from "@supabase/supabase-js";
+import { loadEnv, requireEnv } from "./lib/env.mjs";
+
+loadEnv();
+const { NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, SUPABASE_SECRET_KEY } =
+  requireEnv(
+    "NEXT_PUBLIC_SUPABASE_URL",
+    "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
+    "SUPABASE_SECRET_KEY",
+  );
+
+const admin = createClient(NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SECRET_KEY, {
+  auth: { autoRefreshToken: false, persistSession: false },
+});
+
+const anon = () =>
+  createClient(NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, {
+    auth: { autoRefreshToken: false, persistSession: false },
+  });
+
+const PASSWORD = "RlsCheck!2026x";
+const created = { users: [], teams: [], stages: [], matches: [], news: [], managers: [] };
+
+let passed = 0;
+const failures = [];
+
+function check(name, ok, detail = "") {
+  if (ok) {
+    passed += 1;
+    console.log(`  PASS  ${name}`);
+  } else {
+    failures.push(`${name}${detail ? ` — ${detail}` : ""}`);
+    console.log(`  FAIL  ${name}${detail ? ` — ${detail}` : ""}`);
+  }
+}
+
+/** Sign a user in and return a client carrying their JWT. */
+async function clientFor(email) {
+  const c = anon();
+  const { error } = await c.auth.signInWithPassword({ email, password: PASSWORD });
+  if (error) throw new Error(`could not sign in ${email}: ${error.message}`);
+  return c;
+}
+
+async function makeUser(email, role) {
+  const { data, error } = await admin.auth.admin.createUser({
+    email,
+    password: PASSWORD,
+    email_confirm: true,
+  });
+  if (error) throw error;
+  created.users.push(data.user.id);
+  const { error: pErr } = await admin
+    .from("profiles")
+    .upsert({ id: data.user.id, role, display_name: email.split("@")[0] });
+  if (pErr) throw pErr;
+  return data.user.id;
+}
+
+async function main() {
+  const stamp = Date.now().toString(36);
+
+  // --- actors --------------------------------------------------------------
+  const mgrAId = await makeUser(`rlscheck-mgr-a-${stamp}@vfa.test`, "manager");
+  const mgrBId = await makeUser(`rlscheck-mgr-b-${stamp}@vfa.test`, "manager");
+  const scorerId = await makeUser(`rlscheck-scorer-${stamp}@vfa.test`, "admin");
+
+  await admin
+    .from("admin_capabilities")
+    .insert({ profile_id: scorerId, capability: "results.enter" });
+
+  const { data: managerRows, error: mErr } = await admin
+    .from("managers")
+    .insert([
+      { profile_id: mgrAId, name: "RLS Manager A" },
+      { profile_id: mgrBId, name: "RLS Manager B" },
+    ])
+    .select("id, profile_id");
+  if (mErr) throw mErr;
+  created.managers.push(...managerRows.map((m) => m.id));
+  const managerA = managerRows.find((m) => m.profile_id === mgrAId).id;
+  const managerB = managerRows.find((m) => m.profile_id === mgrBId).id;
+
+  const { data: teamRows, error: tErr } = await admin
+    .from("teams")
+    .insert([
+      { name: `RLS Team A ${stamp}`, short_name: "RLA", slug: `rls-a-${stamp}`, manager_id: managerA },
+      { name: `RLS Team B ${stamp}`, short_name: "RLB", slug: `rls-b-${stamp}`, manager_id: managerB },
+    ])
+    .select("id, slug");
+  if (tErr) throw tErr;
+  created.teams.push(...teamRows.map((t) => t.id));
+  const [teamA, teamB] = teamRows;
+
+  const { data: draft } = await admin
+    .from("news")
+    .insert({ title: `RLS draft ${stamp}`, slug: `rls-draft-${stamp}`, body: "hidden", status: "draft" })
+    .select("id")
+    .single();
+  created.news.push(draft.id);
+
+  const { data: season } = await admin.from("seasons").select("id").eq("number", 9).single();
+  const { data: comp } = await admin
+    .from("competitions")
+    .select("id")
+    .eq("season_id", season.id)
+    .eq("code", "VPL")
+    .single();
+  const { data: stage } = await admin
+    .from("stages")
+    .insert({ competition_id: comp.id, name: `RLS Stage ${stamp}`, type: "league", order: 99 })
+    .select("id")
+    .single();
+  created.stages.push(stage.id);
+  const { data: match } = await admin
+    .from("matches")
+    .insert({
+      competition_id: comp.id,
+      stage_id: stage.id,
+      home_team_id: teamA.id,
+      away_team_id: teamB.id,
+    })
+    .select("id")
+    .single();
+  created.matches.push(match.id);
+
+  // --- anonymous -----------------------------------------------------------
+  console.log("\nAnonymous visitor");
+  const guest = anon();
+
+  const { data: publicTeams } = await guest.from("teams").select("id").limit(1);
+  check("can read teams", (publicTeams ?? []).length > 0);
+
+  const { data: publicStandings, error: stErr } = await guest.from("standings").select("id").limit(1);
+  check("can read standings", !stErr, stErr?.message);
+  void publicStandings;
+
+  const { error: guestInsert } = await guest
+    .from("teams")
+    .insert({ name: `hacked ${stamp}`, short_name: "HAX", slug: `hacked-${stamp}` });
+  check("cannot create a team", Boolean(guestInsert), "insert succeeded");
+
+  const { data: guestNews } = await guest.from("news").select("id").eq("id", draft.id);
+  check("cannot see unpublished news", (guestNews ?? []).length === 0);
+
+  const { error: guestRules } = await guest.from("rule_nodes").select("id").limit(1);
+  const { data: guestRuleRows } = await guest.from("rule_nodes").select("id").limit(1);
+  check("cannot read the rulebook draft tree", (guestRuleRows ?? []).length === 0, guestRules?.message);
+
+  // --- manager -------------------------------------------------------------
+  console.log("\nManager (own team only)");
+  const mgr = await clientFor(`rlscheck-mgr-a-${stamp}@vfa.test`);
+
+  const { data: ownEdit, error: ownErr } = await mgr
+    .from("teams")
+    .update({ bio: "we are back" })
+    .eq("id", teamA.id)
+    .select("id");
+  check("can edit their own team's bio", !ownErr && (ownEdit ?? []).length === 1, ownErr?.message);
+
+  const { data: foreignEdit } = await mgr
+    .from("teams")
+    .update({ bio: "vandalism" })
+    .eq("id", teamB.id)
+    .select("id");
+  check("cannot edit another team", (foreignEdit ?? []).length === 0);
+
+  const { error: renameErr } = await mgr
+    .from("teams")
+    .update({ name: `Renamed ${stamp}` })
+    .eq("id", teamA.id);
+  check("cannot rename their own team (column guard)", Boolean(renameErr), "rename succeeded");
+
+  const { error: mgrPlayer } = await mgr
+    .from("players")
+    .insert({ team_id: teamA.id, name: "Ghost Signing", position: "FW" });
+  check("cannot add a player", Boolean(mgrPlayer), "insert succeeded");
+
+  // An UPDATE blocked by RLS reports no error — it simply matches no rows. The
+  // only trustworthy assertion is to read the row back.
+  await mgr
+    .from("matches")
+    .update({ status: "played", home_score: 9, away_score: 0 })
+    .eq("id", match.id);
+  const { data: afterMgr } = await admin
+    .from("matches")
+    .select("home_score, status")
+    .eq("id", match.id)
+    .single();
+  check(
+    "cannot enter a result",
+    afterMgr.home_score === null && afterMgr.status === "scheduled",
+    `match is now ${afterMgr.status} ${afterMgr.home_score}`,
+  );
+
+  // --- limited admin: results.enter only -----------------------------------
+  console.log("\nAdmin with results.enter only");
+  const scorer = await clientFor(`rlscheck-scorer-${stamp}@vfa.test`);
+
+  const { data: scored, error: scoreErr } = await scorer
+    .from("matches")
+    .update({ status: "played", home_score: 2, away_score: 1 })
+    .eq("id", match.id)
+    .select("id");
+  check("can enter a result", !scoreErr && (scored ?? []).length === 1, scoreErr?.message);
+
+  const { error: fixtureErr } = await scorer
+    .from("matches")
+    .update({ home_team_id: teamB.id })
+    .eq("id", match.id);
+  check("cannot change the fixture (column split)", Boolean(fixtureErr), "update succeeded");
+
+  const { error: gwErr } = await scorer.from("gameweeks").insert({
+    season_id: season.id,
+    number: 99,
+    start_date: "2026-01-01",
+    deadline: "2026-01-07T20:00:00Z",
+  });
+  check("cannot create a Gameweek", Boolean(gwErr), "insert succeeded");
+
+  const { error: teamErr } = await scorer
+    .from("teams")
+    .insert({ name: `Scorer Team ${stamp}`, short_name: "SCT", slug: `scorer-${stamp}` });
+  check("cannot create a team", Boolean(teamErr), "insert succeeded");
+
+  const { error: newsErr } = await scorer
+    .from("news")
+    .insert({ title: `Scorer news ${stamp}`, slug: `scorer-news-${stamp}`, body: "x" });
+  check("cannot publish news", Boolean(newsErr), "insert succeeded");
+
+  const { error: capErr } = await scorer
+    .from("admin_capabilities")
+    .insert({ profile_id: scorerId, capability: "teams.manage" });
+  check("cannot grant itself more capabilities", Boolean(capErr), "insert succeeded");
+
+  // --- owner ---------------------------------------------------------------
+  console.log("\nOwner");
+  const ownerEmail = process.env.ADMIN_EMAIL;
+  if (ownerEmail && process.env.ADMIN_PASSWORD) {
+    const owner = anon();
+    const { error: signInErr } = await owner.auth.signInWithPassword({
+      email: ownerEmail,
+      password: process.env.ADMIN_PASSWORD,
+    });
+    if (signInErr) {
+      check("owner can sign in", false, signInErr.message);
+    } else {
+      const { data: ownerTeam, error: ownerTeamErr } = await owner
+        .from("teams")
+        .insert({ name: `Owner Team ${stamp}`, short_name: "OWN", slug: `owner-${stamp}` })
+        .select("id")
+        .single();
+      check("owner can create a team", !ownerTeamErr, ownerTeamErr?.message);
+      if (ownerTeam) created.teams.push(ownerTeam.id);
+
+      const { data: ownerNews } = await owner.from("news").select("id").eq("id", draft.id);
+      check("owner can see unpublished news", (ownerNews ?? []).length === 1);
+    }
+  } else {
+    console.log("  SKIP  owner checks (ADMIN_EMAIL / ADMIN_PASSWORD not set)");
+  }
+}
+
+async function cleanup() {
+  for (const id of created.matches) await admin.from("matches").delete().eq("id", id);
+  for (const id of created.stages) await admin.from("stages").delete().eq("id", id);
+  for (const id of created.news) await admin.from("news").delete().eq("id", id);
+  for (const id of created.teams) await admin.from("teams").delete().eq("id", id);
+  for (const id of created.managers) await admin.from("managers").delete().eq("id", id);
+  for (const id of created.users) await admin.auth.admin.deleteUser(id);
+}
+
+main()
+  .catch((error) => {
+    failures.push(`threw: ${error.message}`);
+    console.error("\nERROR:", error.message);
+  })
+  .finally(async () => {
+    await cleanup().catch((e) => console.error("cleanup:", e.message));
+    console.log(`\n${passed} passed, ${failures.length} failed`);
+    if (failures.length > 0) {
+      console.log(failures.map((f) => `  - ${f}`).join("\n"));
+      process.exitCode = 1;
+    }
+  });
