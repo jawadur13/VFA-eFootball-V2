@@ -41,6 +41,23 @@ export async function listSeasons(): Promise<Season[]> {
 }
 
 /**
+ * What the season switcher offers: the live season plus every closed one.
+ * An upcoming season has nothing to show, so it stays out until it starts.
+ */
+export async function listSwitchableSeasons(): Promise<
+  { slug: string; name: string; live: boolean }[]
+> {
+  const seasons = await listSeasons();
+  return seasons
+    .filter((season) => season.status !== "upcoming")
+    .map((season) => ({
+      slug: season.slug,
+      name: season.name,
+      live: season.status === "active",
+    }));
+}
+
+/**
  * Resolve the season a page should show: the named one, or the live one.
  * Returns null only when the database has no season at all.
  */

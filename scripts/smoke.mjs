@@ -46,6 +46,7 @@ const PUBLIC_ROUTES = [
   { path: "/teams", expect: "Teams" },
   { path: "/stats", expect: "Statistics" },
   { path: "/honours", expect: "Honours" },
+  { path: "/seasons", expect: "Seasons" },
   { path: "/rules", expect: "Rules" },
   { path: "/login", expect: "Sign in" },
   { path: "/robots.txt", expect: "Sitemap" },
@@ -177,6 +178,39 @@ async function signIn(email, password) {
 
 console.log("Anonymous\n");
 for (const route of PUBLIC_ROUTES) await check(route);
+
+// The archive shares its views with the live pages, so render one season
+// through every one of them — a broken basePath only shows up here.
+{
+  const supabase = createClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL,
+    process.env.SUPABASE_SECRET_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+    { auth: { persistSession: false } },
+  );
+  const { data: season } = await supabase
+    .from("seasons")
+    .select("id, slug")
+    .neq("status", "upcoming")
+    .limit(1)
+    .maybeSingle();
+  if (season) {
+    for (const section of ["", "/competitions", "/standings", "/results", "/stats"]) {
+      await check({ path: `/seasons/${season.slug}${section}`, expect: "Overview" });
+    }
+    const { data: competition } = await supabase
+      .from("competitions")
+      .select("slug")
+      .eq("season_id", season.id)
+      .limit(1)
+      .maybeSingle();
+    if (competition) {
+      await check({
+        path: `/seasons/${season.slug}/competitions/${competition.slug}`,
+        expect: "Results",
+      });
+    }
+  }
+}
 
 const adminCookie = await signIn(process.env.ADMIN_EMAIL, process.env.ADMIN_PASSWORD);
 if (adminCookie) {

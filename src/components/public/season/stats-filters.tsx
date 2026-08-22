@@ -12,12 +12,15 @@ import {
 type Option = { value: string; label: string };
 
 export function StatsFilters({
+  basePath,
   competitions,
   teams,
   metric,
   competition,
   team,
 }: {
+  /** Where the filters navigate — "/stats" live, "/seasons/<slug>/stats" archived. */
+  basePath: string;
   competitions: Option[];
   teams: Option[];
   metric: string;
@@ -32,7 +35,7 @@ export function StatsFilters({
     if (value === "all" || !value) next.delete(key);
     else next.set(key, value);
     const qs = next.toString();
-    router.push(qs ? `/stats?${qs}` : "/stats");
+    router.push(qs ? `${basePath}?${qs}` : basePath);
   }
 
   return (

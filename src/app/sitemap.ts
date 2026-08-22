@@ -37,6 +37,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "standings", changeFrequency: "daily", priority: 0.8 },
     { path: "teams", changeFrequency: "weekly", priority: 0.7 },
     { path: "stats", changeFrequency: "daily", priority: 0.7 },
+    { path: "seasons", changeFrequency: "yearly", priority: 0.5 },
     { path: "honours", changeFrequency: "yearly", priority: 0.5 },
     { path: "rules", changeFrequency: "monthly", priority: 0.4 },
   ];
@@ -57,13 +58,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     });
   }
 
+  // Archived seasons are self-canonical, so every section of one is indexable.
   for (const archived of seasons) {
-    entries.push({
-      url: `${siteUrl}/seasons/${archived.slug}`,
-      lastModified: archived.ended_on ? new Date(archived.ended_on) : now,
-      changeFrequency: archived.status === "completed" ? "yearly" : "weekly",
-      priority: 0.5,
-    });
+    if (archived.status === "upcoming") continue;
+    for (const section of ["", "/competitions", "/standings", "/results", "/stats"]) {
+      entries.push({
+        url: `${siteUrl}/seasons/${archived.slug}${section}`,
+        lastModified: archived.ended_on ? new Date(archived.ended_on) : now,
+        changeFrequency: archived.status === "completed" ? "yearly" : "weekly",
+        priority: section === "" ? 0.5 : 0.4,
+      });
+    }
   }
 
   for (const team of teams.data ?? []) {
