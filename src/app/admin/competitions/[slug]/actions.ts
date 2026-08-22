@@ -130,6 +130,43 @@ export async function removeParticipant(
   const slug = String(formData.get("slug") ?? "");
   if (!id) return fail("Missing participant id.");
 
+  const { data: participant } = await supabase
+    .from("competition_teams")
+    .select("competition_id, team_id, teams(name)")
+    .eq("id", id)
+    .maybeSingle();
+  if (!participant) return fail("Participant not found.");
+
+  // A club with fixtures cannot simply be dropped — its results, table row and
+  // group place would stay behind and it would keep showing up in a
+  // competition it is no longer part of.
+  const { count: matchCount } = await supabase
+    .from("matches")
+    .select("id", { count: "exact", head: true })
+    .eq("competition_id", participant.competition_id)
+    .or(`home_team_id.eq.${participant.team_id},away_team_id.eq.${participant.team_id}`);
+
+  if ((matchCount ?? 0) > 0) {
+    return fail(
+      `${participant.teams?.name ?? "That club"} already has ${matchCount} ` +
+        "match(es) in this competition. Delete those fixtures first.",
+    );
+  }
+
+  // No matches, so any group place is safe to clear along with the entry.
+  const { data: groups } = await supabase
+    .from("groups")
+    .select("id, stages!inner(competition_id)")
+    .eq("stages.competition_id", participant.competition_id);
+
+  if (groups && groups.length > 0) {
+    await supabase
+      .from("group_teams")
+      .delete()
+      .eq("team_id", participant.team_id)
+      .in("group_id", groups.map((g) => g.id));
+  }
+
   const { error } = await supabase
     .from("competition_teams")
     .delete()

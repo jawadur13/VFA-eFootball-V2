@@ -60,6 +60,8 @@ const ADMIN_ROUTES = [
   { path: "/admin/players", expect: "Players" },
   { path: "/admin/managers", expect: "Managers" },
   { path: "/admin/competitions", expect: "Competitions" },
+  { path: "/admin/matches", expect: "Matches" },
+  { path: "/admin/matches?status=scheduled", expect: "Matches" },
   { path: "/admin/gameweeks", expect: "Gameweek" },
   { path: "/admin/stats", expect: "Leaderboards" },
   { path: "/admin/news", expect: "News" },

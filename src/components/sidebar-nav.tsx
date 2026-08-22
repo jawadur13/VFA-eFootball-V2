@@ -9,6 +9,7 @@ import {
   Users,
   UserCog,
   Trophy,
+  Swords,
   CalendarDays,
   BarChart3,
   Newspaper,
@@ -22,6 +23,7 @@ export type NavIcon =
   | "players"
   | "managers"
   | "competitions"
+  | "matches"
   | "weeks"
   | "stats"
   | "news"
@@ -39,6 +41,7 @@ const ICONS: Record<NavIcon, LucideIcon> = {
   players: Users,
   managers: UserCog,
   competitions: Trophy,
+  matches: Swords,
   weeks: CalendarDays,
   stats: BarChart3,
   news: Newspaper,

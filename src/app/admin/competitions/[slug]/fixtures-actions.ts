@@ -88,7 +88,6 @@ export async function generateRounds(
 
   const stageId = String(formData.get("stage_id") ?? "");
   const slug = String(formData.get("slug") ?? "");
-  const doubleRound = formData.get("double_round") === "on";
   if (!stageId) return fail("Missing stage id.");
 
   const { data: stage, error: stageError } = await supabase
@@ -116,6 +115,10 @@ export async function generateRounds(
     return fail("Knockout stages use manual match creation, not generation.");
   if (stage.type === "swiss")
     return fail("Swiss stages use manual match creation, not generation.");
+
+  // The competition decides, not the form: VPL is a double round-robin by rule
+  // (docs/references/tournaments/01), VCL groups play each other once.
+  const doubleRound = comp.code === "VPL";
 
   // Determine the team buckets: one bucket for a league, one per group.
   type Bucket = { groupId: string | null; teamIds: string[] };
@@ -243,14 +246,32 @@ export async function createMatch(
 
   const { data: stageInfo } = await supabase
     .from("stages")
-    .select("type, competition_id")
+    .select("type, competition_id, competitions(code, config)")
     .eq("id", stageId)
-    .single();
+    .maybeSingle();
 
-  if (stageInfo?.type === "swiss") {
-    if (!homeTeamId || !awayTeamId)
-      return fail("Swiss matches require two distinct teams.");
+  if (!stageInfo) return fail("Stage not found.");
+  if (stageInfo.competition_id !== competitionId)
+    return fail("That stage belongs to a different competition.");
+
+  if (stageInfo.type === "league" || stageInfo.type === "group") {
+    return fail(
+      "League and group fixtures are generated, not created by hand. Use " +
+        "Generate fixtures on the Stages tab.",
+    );
   }
+
+  if (stageInfo.type === "swiss" && (!homeTeamId || !awayTeamId)) {
+    return fail("Swiss matches need both clubs — only knockout ties may hold TBD slots.");
+  }
+
+  // A knockout tie inherits the competition's two-legged setting unless the
+  // form overrides it, so the toggle on the competition actually does something.
+  const config = (stageInfo.competitions?.config ?? {}) as { two_legged_ko?: boolean };
+  const isTwoLegged =
+    formData.get("is_two_legged") === null
+      ? Boolean(config.two_legged_ko)
+      : twoLegged;
 
   const { error } = await supabase.from("matches").insert({
     competition_id: competitionId,
@@ -258,7 +279,7 @@ export async function createMatch(
     home_team_id: homeTeamId,
     away_team_id: awayTeamId,
     bracket_slot: bracketSlot,
-    is_two_legged: twoLegged,
+    is_two_legged: isTwoLegged,
     status: "scheduled",
   });
   if (error) return fail(error.message);

@@ -235,20 +235,6 @@ function StageCard({
               participants={participants}
             />
           ))}
-          {competitionCode === "VCL" ? (
-            <form action={genAction} className="flex items-center gap-3">
-              <input type="hidden" name="stage_id" value={stage.id} />
-              <input type="hidden" name="slug" value={slug} />
-              <input type="hidden" name="double_round" value="off" />
-              <Button type="submit" variant="secondary" disabled={genPending}>
-                <Wand2 className="size-4" />
-                {genPending ? "Generating…" : "Generate group fixtures"}
-              </Button>
-              <span className="text-xs text-fg-subtle">
-                Replaces existing group-stage fixtures.
-              </span>
-            </form>
-          ) : null}
         </div>
       ) : null}
 
