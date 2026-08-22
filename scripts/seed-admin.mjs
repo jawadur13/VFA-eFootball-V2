@@ -1,45 +1,40 @@
 /**
- * Seed the initial VFA admin account.
+ * Seed the VFA owner account.
  *
- * Creates an auth user (email pre-confirmed) and a matching `profiles` row
- * with role = 'admin'. Idempotent: re-running updates the existing user.
+ * Creates an auth user (email pre-confirmed) and a matching `profiles` row with
+ * role = 'admin' and is_owner = true. Idempotent: re-running updates the user
+ * and resets the password to ADMIN_PASSWORD.
  *
  * Usage: node scripts/seed-admin.mjs
- * Reads NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SECRET_KEY from .env.local.
+ * Reads NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SECRET_KEY, ADMIN_EMAIL and
+ * ADMIN_PASSWORD from .env.local (or the process environment). Credentials are
+ * never hardcoded — see docs/audit/14-build-execution-plan.md.
  */
-import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
 import { createClient } from "@supabase/supabase-js";
+import { loadEnv } from "./lib/env.mjs";
 
-// --- minimal .env.local loader (no extra deps) -----------------------------
-function loadEnv(path) {
-  const env = {};
-  try {
-    for (const line of readFileSync(path, "utf8").split("\n")) {
-      const trimmed = line.trim();
-      if (!trimmed || trimmed.startsWith("#")) continue;
-      const eq = trimmed.indexOf("=");
-      if (eq === -1) continue;
-      env[trimmed.slice(0, eq).trim()] = trimmed.slice(eq + 1).trim();
-    }
-  } catch {
-    // ignore; fall back to process.env
-  }
-  return env;
+loadEnv();
+
+const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const SECRET_KEY = process.env.SUPABASE_SECRET_KEY;
+const ADMIN_EMAIL = process.env.ADMIN_EMAIL;
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
+const ADMIN_NAME = process.env.ADMIN_NAME || "VFA Admin";
+
+const missing = [
+  ["NEXT_PUBLIC_SUPABASE_URL", SUPABASE_URL],
+  ["SUPABASE_SECRET_KEY", SECRET_KEY],
+  ["ADMIN_EMAIL", ADMIN_EMAIL],
+  ["ADMIN_PASSWORD", ADMIN_PASSWORD],
+].filter(([, v]) => !v).map(([k]) => k);
+
+if (missing.length > 0) {
+  console.error(`Missing in .env.local: ${missing.join(", ")}`);
+  process.exit(1);
 }
 
-const fileEnv = loadEnv(fileURLToPath(new URL("../.env.local", import.meta.url)));
-const SUPABASE_URL =
-  process.env.NEXT_PUBLIC_SUPABASE_URL || fileEnv.NEXT_PUBLIC_SUPABASE_URL;
-const SECRET_KEY =
-  process.env.SUPABASE_SECRET_KEY || fileEnv.SUPABASE_SECRET_KEY;
-
-const ADMIN_EMAIL = "admin@vfa.com";
-const ADMIN_PASSWORD = "Vfa1234efootball";
-const ADMIN_NAME = "VFA Admin";
-
-if (!SUPABASE_URL || !SECRET_KEY) {
-  console.error("Missing SUPABASE_URL or SUPABASE_SECRET_KEY in .env.local");
+if (ADMIN_PASSWORD.length < 8) {
+  console.error("ADMIN_PASSWORD must be at least 8 characters.");
   process.exit(1);
 }
 
@@ -74,6 +69,11 @@ async function main() {
     console.log("Created auth user:", user.id);
   } else {
     console.log("Auth user already exists:", user.id);
+    const { error } = await admin.auth.admin.updateUserById(user.id, {
+      password: ADMIN_PASSWORD,
+    });
+    if (error) throw error;
+    console.log("Password reset to ADMIN_PASSWORD.");
   }
 
   const { error: upsertErr } = await admin.from("profiles").upsert(
@@ -81,12 +81,14 @@ async function main() {
       id: user.id,
       role: "admin",
       display_name: ADMIN_NAME,
+      is_owner: true,
+      is_super_admin: true,
     },
     { onConflict: "id" },
   );
   if (upsertErr) throw upsertErr;
 
-  console.log(`Admin ready: ${ADMIN_EMAIL} (role=admin)`);
+  console.log(`Owner ready: ${ADMIN_EMAIL} (role=admin, is_owner=true)`);
 }
 
 main().catch((err) => {

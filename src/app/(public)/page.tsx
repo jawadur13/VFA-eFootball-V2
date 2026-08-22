@@ -50,7 +50,7 @@ export default async function Home() {
       <section className="relative overflow-hidden rounded-2xl border border-border bg-gradient-to-br from-[var(--brand-primary)] to-[var(--brand-primary-2)] px-6 py-14 text-center">
         <div className="flex flex-col items-center gap-5">
           <Image
-            src="/logos/VFA_logo.png"
+            src="/logos/VFA_logo.webp"
             alt="VFA"
             width={96}
             height={96}

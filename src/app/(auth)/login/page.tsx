@@ -26,7 +26,7 @@ export default async function LoginPage() {
       <Card className="w-full max-w-sm">
         <CardHeader className="items-center text-center">
           <Image
-            src="/logos/VFA_logo.png"
+            src="/logos/VFA_logo.webp"
             alt="VFA logo"
             width={64}
             height={64}

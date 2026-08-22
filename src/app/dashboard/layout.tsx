@@ -14,7 +14,7 @@ export default async function DashboardLayout({
     <div className="flex min-h-svh flex-col">
       <header className="flex h-14 items-center justify-between border-b border-border bg-brand px-6">
         <Link href="/dashboard" className="flex items-center gap-2">
-          <Image src="/logos/VFA_logo.png" alt="VFA" width={28} height={28} />
+          <Image src="/logos/VFA_logo.webp" alt="VFA" width={28} height={28} />
           <span className="font-display font-bold text-fg">
             VFA Manager
           </span>

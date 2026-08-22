@@ -29,7 +29,7 @@ export default async function AdminLayout({
       <aside className="hidden w-60 shrink-0 flex-col border-r border-sidebar-border bg-sidebar px-3 py-4 md:flex">
         <Link href="/admin" className="mb-6 flex items-center gap-2 px-2">
           <Image
-            src="/logos/VFA_logo.png"
+            src="/logos/VFA_logo.webp"
             alt="VFA"
             width={32}
             height={32}

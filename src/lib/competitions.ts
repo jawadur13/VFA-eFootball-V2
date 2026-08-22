@@ -14,25 +14,25 @@ export const COMPETITION_META: Record<
   VPL: {
     accentVar: "var(--comp-vpl)",
     textClass: "text-comp-vpl",
-    logo: "/logos/VFA_Premier_League_logo.png",
+    logo: "/logos/VFA_Premier_League_logo.webp",
     short: "Premier League",
   },
   VCL: {
     accentVar: "var(--comp-vcl)",
     textClass: "text-comp-vcl",
-    logo: "/logos/VFA_Champions_League_logo.png",
+    logo: "/logos/VFA_Champions_League_logo.webp",
     short: "Champions League",
   },
   VCC: {
     accentVar: "var(--comp-vcc)",
     textClass: "text-comp-vcc",
-    logo: "/logos/VFA_Crown_Cup_logo.png",
+    logo: "/logos/VFA_Crown_Cup_logo.webp",
     short: "Crown Cup",
   },
   VSS: {
     accentVar: "var(--comp-vss)",
     textClass: "text-comp-vss",
-    logo: "/logos/VFA_Super_Shield_logo.png",
+    logo: "/logos/VFA_Super_Shield_logo.webp",
     short: "Super Shield",
   },
 };
