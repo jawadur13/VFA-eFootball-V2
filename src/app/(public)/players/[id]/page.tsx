@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { getCurrentSeason } from "@/server/public/seasons";
 import { getPlayer } from "@/server/public/teams";
 import { getPlayerStats } from "@/server/public/stats";
+import { getPlayerHonours } from "@/server/public/honours";
+import { HonoursStrip } from "@/components/public/honours-strip";
 import { TeamCrest } from "@/components/public/team-crest";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -43,9 +45,12 @@ export default async function PlayerPage({
   if (!player) notFound();
 
   const season = await getCurrentSeason();
-  const stats = season
-    ? await getPlayerStats(player.id, season.id)
-    : { goals: 0, assists: 0, involvement: 0, perCompetition: [] };
+  const [stats, honours] = await Promise.all([
+    season
+      ? getPlayerStats(player.id, season.id)
+      : Promise.resolve({ goals: 0, assists: 0, involvement: 0, perCompetition: [] }),
+    getPlayerHonours(player.id),
+  ]);
 
   const team = player.teams;
 
@@ -85,6 +90,8 @@ export default async function PlayerPage({
           </div>
         </div>
       </div>
+
+      <HonoursStrip honours={honours} />
 
       <div className="grid grid-cols-3 gap-3">
         <StatCard label="Goals" value={stats.goals} />

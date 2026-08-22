@@ -227,6 +227,28 @@ async function main() {
       archiveErr?.message,
     );
 
+    // --- the archive is actually readable -----------------------------------
+    // An empty honours page passes any smoke test, so prove it with real rows.
+    console.log("\nThe honours page shows what was archived");
+
+    const base = process.env.SMOKE_BASE_URL ?? "http://localhost:3000";
+    try {
+      const response = await fetch(`${base}/honours`, { cache: "no-store" });
+      const body = await response.text();
+      check(
+        "the closed season appears on /honours",
+        response.status === 200 && body.includes(`Close Check ${number}`),
+        `status ${response.status}`,
+      );
+      check(
+        "its champion is named",
+        body.includes(teams[0].name),
+        "the club is missing from the board",
+      );
+    } catch (error) {
+      check("the honours page responds", false, String(error));
+    }
+
     // --- who may reopen -----------------------------------------------------
     console.log("\nReopening is the owner's alone");
 

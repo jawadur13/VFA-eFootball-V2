@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { getCurrentSeason } from "@/server/public/seasons";
 import { getTeamBySlug, getSquad } from "@/server/public/teams";
 import { getTeamMatches } from "@/server/public/matches";
+import { getTeamHonours } from "@/server/public/honours";
+import { HonoursStrip } from "@/components/public/honours-strip";
 import { TeamCrest } from "@/components/public/team-crest";
 import { MatchList } from "@/components/public/match-list";
 import { EmptyState } from "@/components/public/empty-state";
@@ -47,9 +49,10 @@ export default async function TeamProfilePage({
   if (!team) notFound();
 
   const season = await getCurrentSeason();
-  const [squad, matches] = await Promise.all([
+  const [squad, matches, honours] = await Promise.all([
     getSquad(team.id),
     season ? getTeamMatches(team.id, season.id) : Promise.resolve([]),
+    getTeamHonours(team.id),
   ]);
 
   const fixtures = matches.filter((m) => m.status !== "played");
@@ -95,6 +98,7 @@ export default async function TeamProfilePage({
         </TabsList>
 
         <TabsContent value="overview" className="flex flex-col gap-4">
+          <HonoursStrip honours={honours} />
           {team.bio ? (
             <p className="whitespace-pre-line text-fg-body">{team.bio}</p>
           ) : (
