@@ -2,7 +2,8 @@
 
 import { useState, useTransition } from "react";
 import { Plus, Pencil } from "lucide-react";
-import { createWeek, updateWeek, type ActionResult } from "./actions";
+import { createGameweek, updateGameweek } from "./actions";
+import type { ActionResult } from "@/server/admin/shared";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -22,7 +23,7 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 
-type Week = {
+type Gameweek = {
   id: string;
   number: number;
   name: string | null;
@@ -33,26 +34,29 @@ type Week = {
 
 const initial: ActionResult = { error: null };
 
-// datetime-local wants "YYYY-MM-DDTHH:mm"; trim the ISO string.
+/** datetime-local wants "YYYY-MM-DDTHH:mm". */
 function toLocalInput(iso: string): string {
-  const d = new Date(iso);
+  const date = new Date(iso);
   const pad = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
-export function WeekDialog({ week }: { week?: Week }) {
-  const editing = Boolean(week);
+export function GameweekDialog({ gameweek }: { gameweek?: Gameweek }) {
+  const editing = Boolean(gameweek);
   const [open, setOpen] = useState(false);
-  const [status, setStatus] = useState(week?.status === "completed" ? "completed" : "open");
+  const [status, setStatus] = useState(
+    gameweek?.status === "completed" ? "completed" : "active",
+  );
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
-  const submit = editing ? updateWeek : createWeek;
+  const submit = editing ? updateGameweek : createGameweek;
 
   function action(formData: FormData) {
     startTransition(async () => {
       const result = await submit(initial, formData);
-      if (result.error) setError(result.error);
-      else {
+      if (result.error) {
+        setError(result.error);
+      } else {
         setError(null);
         setOpen(false);
       }
@@ -63,13 +67,13 @@ export function WeekDialog({ week }: { week?: Week }) {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         {editing ? (
-          <Button variant="ghost" size="icon" aria-label="Edit week">
+          <Button variant="ghost" size="icon" aria-label="Edit Gameweek">
             <Pencil className="size-4" />
           </Button>
         ) : (
           <Button>
             <Plus className="size-4" />
-            New week
+            New Gameweek
           </Button>
         )}
       </DialogTrigger>
@@ -78,10 +82,10 @@ export function WeekDialog({ week }: { week?: Week }) {
           <DialogTitle>{editing ? "Edit Gameweek" : "New Gameweek"}</DialogTitle>
         </DialogHeader>
         <form action={action} className="flex flex-col gap-4">
-          {editing ? <input type="hidden" name="id" value={week!.id} /> : null}
+          {editing ? <input type="hidden" name="id" value={gameweek!.id} /> : null}
           {editing ? <input type="hidden" name="status" value={status} /> : null}
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div className="grid grid-cols-2 gap-4">
             <div className="flex flex-col gap-2">
               <Label htmlFor="number">Number</Label>
               <Input
@@ -89,16 +93,16 @@ export function WeekDialog({ week }: { week?: Week }) {
                 name="number"
                 type="number"
                 min={1}
-                defaultValue={week?.number ?? 1}
+                defaultValue={gameweek?.number ?? ""}
                 required
               />
             </div>
-            <div className="flex flex-col gap-2 sm:col-span-2">
-              <Label htmlFor="name">Name (optional)</Label>
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="name">Label (optional)</Label>
               <Input
                 id="name"
                 name="name"
-                defaultValue={week?.name ?? ""}
+                defaultValue={gameweek?.name ?? ""}
                 placeholder="Opening week"
               />
             </div>
@@ -110,7 +114,7 @@ export function WeekDialog({ week }: { week?: Week }) {
               id="start_date"
               name="start_date"
               type="date"
-              defaultValue={week?.start_date ?? ""}
+              defaultValue={gameweek?.start_date ?? ""}
               required
             />
           </div>
@@ -121,9 +125,13 @@ export function WeekDialog({ week }: { week?: Week }) {
               id="deadline"
               name="deadline"
               type="datetime-local"
-              defaultValue={week ? toLocalInput(week.deadline) : ""}
+              defaultValue={gameweek ? toLocalInput(gameweek.deadline) : ""}
               required
             />
+            <p className="text-xs text-fg-subtle">
+              Shown to everyone, but nothing is enforced — results can be entered at
+              any time.
+            </p>
           </div>
 
           {editing ? (
@@ -134,7 +142,7 @@ export function WeekDialog({ week }: { week?: Week }) {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="open">Active</SelectItem>
+                  <SelectItem value="active">Active</SelectItem>
                   <SelectItem value="completed">Completed</SelectItem>
                 </SelectContent>
               </Select>
@@ -149,7 +157,7 @@ export function WeekDialog({ week }: { week?: Week }) {
 
           <DialogFooter>
             <Button type="submit" disabled={pending}>
-              {pending ? "Saving…" : editing ? "Save changes" : "Create week"}
+              {pending ? "Saving…" : editing ? "Save Gameweek" : "Create Gameweek"}
             </Button>
           </DialogFooter>
         </form>

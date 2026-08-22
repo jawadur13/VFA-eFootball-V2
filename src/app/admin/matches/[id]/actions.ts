@@ -1,101 +1,121 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireAdmin } from "@/lib/auth";
-import { createClient } from "@/utils/supabase/server";
+import { requireCapability } from "@/server/auth";
+import { authedClient } from "@/server/db";
+import { writeAudit } from "@/server/audit";
+import { guarded, ok, fail, type ActionResult } from "@/server/admin/shared";
 import type { Database } from "@/lib/database.types";
 
-export type ActionResult = { error: string | null };
-
-const ok: ActionResult = { error: null };
-function fail(message: string): ActionResult {
-  return { error: message };
-}
-
 type MatchStatus = Database["public"]["Enums"]["match_status"];
-const STATUSES: MatchStatus[] = [
-  "scheduled",
-  "live",
-  "played",
-  "postponed",
-  "bye",
-];
+const STATUSES: MatchStatus[] = ["scheduled", "live", "played", "postponed", "bye"];
 
-function parseIntOrNull(value: FormDataEntryValue | null): number | null {
+function parseScore(value: FormDataEntryValue | null): number | null {
   const trimmed = String(value ?? "").trim();
   if (!trimmed) return null;
-  const n = Number(trimmed);
-  return Number.isInteger(n) && n >= 0 ? n : null;
+  const parsed = Number(trimmed);
+  return Number.isInteger(parsed) && parsed >= 0 ? parsed : null;
 }
 
-// ---------------------------------------------------------------------------
-// Single-match result (score, ET, penalties, status). Winner + standings are
-// derived by DB triggers; we only persist the entered numbers.
-// ---------------------------------------------------------------------------
+function revalidateMatch(id: string) {
+  revalidatePath(`/admin/matches/${id}`);
+  revalidatePath("/results");
+  revalidatePath("/standings");
+  revalidatePath("/");
+}
+
+/**
+ * Save a result.
+ *
+ * For a two-legged tie the score is NOT taken from this form — the database
+ * derives it from the legs, so the aggregate can never disagree with them
+ * (defect B1). Winner, away goals, penalties and bracket progression all follow
+ * from the trigger.
+ */
 export async function saveResult(
   _prev: ActionResult,
   formData: FormData,
 ): Promise<ActionResult> {
-  await requireAdmin();
-  const supabase = await createClient();
+  return guarded(async () => {
+    const actor = await requireCapability("results.enter");
+    const supabase = await authedClient();
 
-  const id = String(formData.get("id") ?? "");
-  if (!id) return fail("Missing match id.");
+    const id = String(formData.get("id") ?? "");
+    if (!id) return fail("Missing match id.");
 
-  const status = String(formData.get("status") ?? "") as MatchStatus;
-  if (!STATUSES.includes(status)) return fail("Invalid status.");
+    const status = String(formData.get("status") ?? "") as MatchStatus;
+    if (!STATUSES.includes(status)) return fail("Choose a valid status.");
 
-  const homeScore = parseIntOrNull(formData.get("home_score"));
-  const awayScore = parseIntOrNull(formData.get("away_score"));
-  const extraTime = formData.get("extra_time") === "on";
-  const penalties = formData.get("penalties") === "on";
-  const homePens = penalties ? parseIntOrNull(formData.get("home_pens")) : null;
-  const awayPens = penalties ? parseIntOrNull(formData.get("away_pens")) : null;
+    const { data: match } = await supabase
+      .from("matches")
+      .select("id, is_two_legged, status, home_score, away_score")
+      .eq("id", id)
+      .maybeSingle();
+    if (!match) return fail("Match not found.");
 
-  if (status === "played" && (homeScore === null || awayScore === null))
-    return fail("Enter both scores to mark a match as played.");
-
-  const { error } = await supabase
-    .from("matches")
-    .update({
+    const penalties = formData.get("penalties") === "on";
+    const update: Database["public"]["Tables"]["matches"]["Update"] = {
       status,
-      home_score: homeScore,
-      away_score: awayScore,
-      extra_time: extraTime,
+      extra_time: formData.get("extra_time") === "on",
       penalties,
-      home_pens: homePens,
-      away_pens: awayPens,
-    })
-    .eq("id", id);
+      home_pens: penalties ? parseScore(formData.get("home_pens")) : null,
+      away_pens: penalties ? parseScore(formData.get("away_pens")) : null,
+    };
 
-  if (error) return fail(error.message);
-  revalidatePath(`/admin/matches/${id}`);
-  return ok;
+    if (!match.is_two_legged) {
+      const homeScore = parseScore(formData.get("home_score"));
+      const awayScore = parseScore(formData.get("away_score"));
+      if (status === "played" && (homeScore === null || awayScore === null)) {
+        return fail("Enter both scores to mark this match as played.");
+      }
+      update.home_score = homeScore;
+      update.away_score = awayScore;
+    } else if (status === "played") {
+      const { count } = await supabase
+        .from("match_legs")
+        .select("id", { count: "exact", head: true })
+        .eq("match_id", id)
+        .not("home_score", "is", null);
+      if ((count ?? 0) === 0) {
+        return fail("Enter at least one leg before marking this tie as played.");
+      }
+    }
+
+    const { error } = await supabase.from("matches").update(update).eq("id", id);
+    if (error) return fail(error.message);
+
+    await writeAudit(actor, {
+      action: "match.result.save",
+      entity: "matches",
+      entityId: id,
+      before: { status: match.status, home: match.home_score, away: match.away_score },
+      after: { status, home: update.home_score, away: update.away_score },
+    });
+    revalidateMatch(id);
+    return ok;
+  });
 }
 
-// ---------------------------------------------------------------------------
-// Two-legged leg result. Upsert by (match_id, leg); triggers re-resolve parent.
-// ---------------------------------------------------------------------------
+/** One leg of a two-legged tie. Saving re-resolves the parent automatically. */
 export async function saveLeg(
   _prev: ActionResult,
   formData: FormData,
 ): Promise<ActionResult> {
-  await requireAdmin();
-  const supabase = await createClient();
+  return guarded(async () => {
+    const actor = await requireCapability("results.enter");
+    const supabase = await authedClient();
 
-  const matchId = String(formData.get("match_id") ?? "");
-  const leg = Number(formData.get("leg") ?? 0);
-  const homeTeamId = String(formData.get("home_team_id") ?? "");
-  const awayTeamId = String(formData.get("away_team_id") ?? "");
-  if (!matchId || !leg || !homeTeamId || !awayTeamId)
-    return fail("Missing leg information.");
+    const matchId = String(formData.get("match_id") ?? "");
+    const leg = Number(formData.get("leg") ?? 0);
+    const homeTeamId = String(formData.get("home_team_id") ?? "");
+    const awayTeamId = String(formData.get("away_team_id") ?? "");
+    if (!matchId || !leg || !homeTeamId || !awayTeamId)
+      return fail("Missing leg information.");
 
-  const homeScore = parseIntOrNull(formData.get("home_score"));
-  const awayScore = parseIntOrNull(formData.get("away_score"));
+    const homeScore = parseScore(formData.get("home_score"));
+    const awayScore = parseScore(formData.get("away_score"));
 
-  const { error } = await supabase
-    .from("match_legs")
-    .upsert(
+    const { error } = await supabase.from("match_legs").upsert(
       {
         match_id: matchId,
         leg,
@@ -104,87 +124,133 @@ export async function saveLeg(
         home_score: homeScore,
         away_score: awayScore,
         played_at:
-          homeScore !== null && awayScore !== null
-            ? new Date().toISOString()
-            : null,
+          homeScore !== null && awayScore !== null ? new Date().toISOString() : null,
       },
       { onConflict: "match_id,leg" },
     );
+    if (error) return fail(error.message);
 
-  if (error) return fail(error.message);
-  revalidatePath(`/admin/matches/${matchId}`);
-  return ok;
+    await writeAudit(actor, {
+      action: "match.leg.save",
+      entity: "match_legs",
+      entityId: matchId,
+      after: { leg, home: homeScore, away: awayScore },
+    });
+    revalidateMatch(matchId);
+    return ok;
+  });
 }
 
-// ---------------------------------------------------------------------------
-// Player goal/assist entry for a played match. Upsert by (match_id, player_id).
-// ---------------------------------------------------------------------------
+/**
+ * Record a player's goals and assists.
+ *
+ * Validated server-side, not just in the picker (defect B5): the player must
+ * belong to one of the two clubs in this match, and the stat is filed against
+ * the match's own competition. Statistics feed the leaderboards, so a wrong row
+ * here is a wrong published table.
+ */
 export async function savePlayerStat(
   _prev: ActionResult,
   formData: FormData,
 ): Promise<ActionResult> {
-  await requireAdmin();
-  const supabase = await createClient();
+  return guarded(async () => {
+    const actor = await requireCapability("results.enter");
+    const supabase = await authedClient();
 
-  const matchId = String(formData.get("match_id") ?? "");
-  const competitionId = String(formData.get("competition_id") ?? "");
-  const teamId = String(formData.get("team_id") ?? "");
-  const playerId = String(formData.get("player_id") ?? "");
-  if (!matchId || !competitionId || !teamId || !playerId)
-    return fail("Player and team are required.");
+    const matchId = String(formData.get("match_id") ?? "");
+    const playerId = String(formData.get("player_id") ?? "");
+    if (!matchId || !playerId) return fail("Choose a player.");
 
-  const goals = parseIntOrNull(formData.get("goals")) ?? 0;
-  const assists = parseIntOrNull(formData.get("assists")) ?? 0;
+    const { data: match } = await supabase
+      .from("matches")
+      .select("id, competition_id, home_team_id, away_team_id, status")
+      .eq("id", matchId)
+      .maybeSingle();
+    if (!match) return fail("Match not found.");
 
-  // Remove the row entirely when both are zero (keeps stats table lean).
-  if (goals === 0 && assists === 0) {
-    const { error } = await supabase
-      .from("player_match_stats")
-      .delete()
-      .eq("match_id", matchId)
-      .eq("player_id", playerId);
+    const { data: player } = await supabase
+      .from("players")
+      .select("id, name, team_id")
+      .eq("id", playerId)
+      .maybeSingle();
+    if (!player) return fail("Player not found.");
+
+    if (
+      !player.team_id ||
+      (player.team_id !== match.home_team_id && player.team_id !== match.away_team_id)
+    ) {
+      return fail(`${player.name} does not play for either club in this match.`);
+    }
+
+    const goals = parseScore(formData.get("goals")) ?? 0;
+    const assists = parseScore(formData.get("assists")) ?? 0;
+
+    // Zero on both counts means "no contribution" — keep the table clean.
+    if (goals === 0 && assists === 0) {
+      const { error } = await supabase
+        .from("player_match_stats")
+        .delete()
+        .eq("match_id", matchId)
+        .eq("player_id", playerId);
+      if (error) return fail(error.message);
+      revalidateMatch(matchId);
+      return ok;
+    }
+
+    const { error } = await supabase.from("player_match_stats").upsert(
+      {
+        match_id: matchId,
+        competition_id: match.competition_id,
+        team_id: player.team_id,
+        player_id: playerId,
+        goals,
+        assists,
+      },
+      { onConflict: "match_id,player_id" },
+    );
     if (error) return fail(error.message);
-    revalidatePath(`/admin/matches/${matchId}`);
+
+    await writeAudit(actor, {
+      action: "match.player_stat.save",
+      entity: "player_match_stats",
+      entityId: matchId,
+      after: { player: player.name, goals, assists },
+    });
+    revalidateMatch(matchId);
+    revalidatePath("/stats");
     return ok;
-  }
-
-  const { error } = await supabase.from("player_match_stats").upsert(
-    {
-      match_id: matchId,
-      competition_id: competitionId,
-      team_id: teamId,
-      player_id: playerId,
-      goals,
-      assists,
-    },
-    { onConflict: "match_id,player_id" },
-  );
-
-  if (error) return fail(error.message);
-  revalidatePath(`/admin/matches/${matchId}`);
-  return ok;
+  });
 }
 
-// ---------------------------------------------------------------------------
-// Assign / reassign a match to a competition week.
-// ---------------------------------------------------------------------------
-export async function assignWeek(
+/** Assign or clear this match's Gameweek. Needs its own capability. */
+export async function assignGameweek(
   _prev: ActionResult,
   formData: FormData,
 ): Promise<ActionResult> {
-  await requireAdmin();
-  const supabase = await createClient();
+  return guarded(async () => {
+    const actor = await requireCapability("gameweeks.manage");
+    const supabase = await authedClient();
 
-  const id = String(formData.get("id") ?? "");
-  const weekRaw = String(formData.get("week_id") ?? "");
-  const weekId = weekRaw && weekRaw !== "__none__" ? weekRaw : null;
-  if (!id) return fail("Missing match id.");
+    const id = String(formData.get("id") ?? "");
+    const raw = String(formData.get("gameweek_id") ?? "");
+    const gameweekId = raw && raw !== "__none__" ? raw : null;
+    if (!id) return fail("Missing match id.");
 
-  const { error } = await supabase
-    .from("matches")
-    .update({ week_id: weekId })
-    .eq("id", id);
-  if (error) return fail(error.message);
-  revalidatePath(`/admin/matches/${id}`);
-  return ok;
+    const { error } = await supabase
+      .from("matches")
+      .update({ gameweek_id: gameweekId })
+      .eq("id", id);
+    if (error) return fail(error.message);
+
+    await writeAudit(actor, {
+      action: "match.gameweek.assign",
+      entity: "matches",
+      entityId: id,
+      after: { gameweek_id: gameweekId },
+    });
+    revalidateMatch(id);
+    revalidatePath("/schedule");
+    revalidatePath("/fixtures");
+    return ok;
+  });
 }

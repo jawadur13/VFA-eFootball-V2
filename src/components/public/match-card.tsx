@@ -2,103 +2,86 @@ import Link from "next/link";
 import { TeamCrest } from "./team-crest";
 import { CompetitionBadge } from "./competition-badge";
 import { Badge } from "@/components/ui/badge";
-import type { Database } from "@/lib/database.types";
+import type { PublicMatch } from "@/server/public/matches";
 
-type Code = Database["public"]["Enums"]["competition_code"];
-type Status = Database["public"]["Enums"]["match_status"];
-
-export type PublicMatch = {
-  id: string;
-  status: Status;
-  homeName: string | null;
-  awayName: string | null;
-  homeSlug: string | null;
-  awaySlug: string | null;
-  homeLogo: string | null;
-  awayLogo: string | null;
-  homeScore: number | null;
-  awayScore: number | null;
-  competitionCode: Code;
-  competitionSlug: string;
-  competitionName: string;
-  roundLabel: string | null;
-  stageName: string | null;
-  weekLabel: string | null;
-  isTwoLegged: boolean;
-  penalties: boolean;
-  homePens: number | null;
-  awayPens: number | null;
-};
-
-const STATUS_LABEL: Record<Status, string> = {
+const STATUS_LABEL: Record<PublicMatch["status"], string> = {
   scheduled: "Scheduled",
   live: "Live",
   played: "FT",
   postponed: "Postponed",
-  bye: "Bye",
+  bye: "BYE",
 };
 
 function TeamRow({
   name,
   slug,
   logo,
+  score,
   bold,
+  showScore,
 }: {
   name: string | null;
   slug: string | null;
   logo: string | null;
-  bold?: boolean;
+  score: number | null;
+  bold: boolean;
+  showScore: boolean;
 }) {
   const label = name ?? "TBD";
   const inner = (
-    <span className="flex items-center gap-2">
+    <span className="flex items-center gap-2 truncate">
       <TeamCrest name={label} logoUrl={logo} size={22} />
-      <span className={bold ? "font-semibold text-fg" : "text-fg-body"}>
+      <span className={bold ? "truncate font-semibold text-fg" : "truncate text-fg-body"}>
         {label}
       </span>
     </span>
   );
-  return slug ? (
-    <Link href={`/teams/${slug}`} className="hover:underline">
-      {inner}
-    </Link>
-  ) : (
-    inner
+
+  return (
+    <>
+      {slug ? (
+        <Link href={`/teams/${slug}`} className="hover:underline">
+          {inner}
+        </Link>
+      ) : (
+        inner
+      )}
+      <span className="tnum text-right font-semibold text-fg">
+        {showScore ? score : ""}
+      </span>
+    </>
   );
 }
 
 /**
- * Compact match card: competition chip, both teams with crests, score (or "vs"),
- * status, and optional week label. Score is bold on the winning side.
+ * Compact match card: competition, round, Gameweek, both clubs and the score.
+ *
+ * Two things the old card got wrong and this one handles:
+ *   * a two-legged tie shows the **aggregate** plus the individual legs — the
+ *     aggregate is derived in the database, so it is always right (defect B1)
+ *   * a BYE is rendered as a bye, not as "Team vs TBD" (defect B9)
  */
 export function MatchCard({ match }: { match: PublicMatch }) {
   const played = match.status === "played";
-  const homeWin =
-    played &&
-    match.homeScore !== null &&
-    match.awayScore !== null &&
-    match.homeScore > match.awayScore;
-  const awayWin =
-    played &&
-    match.homeScore !== null &&
-    match.awayScore !== null &&
-    match.awayScore > match.homeScore;
+  const isBye = match.status === "bye";
+
+  const homeWins = played && match.winnerTeamId === match.homeTeamId;
+  const awayWins = played && match.winnerTeamId === match.awayTeamId;
+
+  const context = [match.roundLabel, match.groupName].filter(Boolean).join(" · ");
 
   return (
     <div className="flex flex-col gap-2 rounded-lg border border-border bg-bg-elev p-3">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <CompetitionBadge
-            code={match.competitionCode}
-            slug={match.competitionSlug}
-          />
-          {match.roundLabel ? (
-            <span className="text-xs text-fg-subtle">{match.roundLabel}</span>
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-2">
+          <CompetitionBadge code={match.competitionCode} slug={match.competitionSlug} />
+          {context ? (
+            <span className="truncate text-xs text-fg-subtle">{context}</span>
           ) : null}
         </div>
-        <div className="flex items-center gap-2">
-          {match.weekLabel ? (
-            <span className="text-xs text-fg-subtle">{match.weekLabel}</span>
+        <div className="flex shrink-0 items-center gap-2">
+          {match.gameweekLabel ? (
+            <span className="text-xs text-fg-subtle">{match.gameweekLabel}</span>
           ) : null}
           <Badge variant={played ? "default" : "secondary"}>
             {STATUS_LABEL[match.status]}
@@ -106,30 +89,55 @@ export function MatchCard({ match }: { match: PublicMatch }) {
         </div>
       </div>
 
-      <div className="grid grid-cols-[1fr_auto] items-center gap-2">
-        <TeamRow
-          name={match.homeName}
-          slug={match.homeSlug}
-          logo={match.homeLogo}
-          bold={homeWin}
-        />
-        <span className="tnum text-right font-semibold text-fg">
-          {played ? match.homeScore : ""}
-        </span>
-        <TeamRow
-          name={match.awayName}
-          slug={match.awaySlug}
-          logo={match.awayLogo}
-          bold={awayWin}
-        />
-        <span className="tnum text-right font-semibold text-fg">
-          {played ? match.awayScore : ""}
-        </span>
-      </div>
+      {isBye ? (
+        <div className="flex items-center gap-2">
+          <TeamCrest name={match.homeName ?? "TBD"} logoUrl={match.homeLogo} size={22} />
+          <span className="text-fg-body">
+            {match.homeSlug ? (
+              <Link href={`/teams/${match.homeSlug}`} className="hover:underline">
+                {match.homeName}
+              </Link>
+            ) : (
+              (match.homeName ?? "TBD")
+            )}
+          </span>
+          <span className="text-sm text-fg-subtle">— rests this round</span>
+        </div>
+      ) : (
+        <div className="grid grid-cols-[1fr_auto] items-center gap-x-2 gap-y-1">
+          <TeamRow
+            name={match.homeName}
+            slug={match.homeSlug}
+            logo={match.homeLogo}
+            score={match.homeScore}
+            bold={homeWins}
+            showScore={played}
+          />
+          <TeamRow
+            name={match.awayName}
+            slug={match.awaySlug}
+            logo={match.awayLogo}
+            score={match.awayScore}
+            bold={awayWins}
+            showScore={played}
+          />
+        </div>
+      )}
 
-      {played && match.penalties ? (
+      {played && match.isTwoLegged ? (
         <p className="text-right text-xs text-fg-subtle">
-          Pens {match.homePens}–{match.awayPens}
+          Aggregate
+          {match.legs.length > 0
+            ? ` · ${match.legs
+                .map((l) => `Leg ${l.leg} ${l.homeScore ?? "–"}–${l.awayScore ?? "–"}`)
+                .join(" · ")}`
+            : ""}
+        </p>
+      ) : null}
+
+      {played && match.penalties && match.homePens !== null ? (
+        <p className="text-right text-xs text-fg-subtle">
+          Penalties {match.homePens}–{match.awayPens}
         </p>
       ) : null}
     </div>

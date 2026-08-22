@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { redirect } from "next/navigation";
-import { getProfile } from "@/lib/auth";
+import { getActor } from "@/server/auth";
 import {
   Card,
   CardContent,
@@ -16,9 +16,9 @@ export const metadata = {
 
 export default async function LoginPage() {
   // Already signed in? Send them to their area.
-  const profile = await getProfile();
-  if (profile) {
-    redirect(profile.role === "admin" ? "/admin" : "/dashboard");
+  const actor = await getActor();
+  if (actor) {
+    redirect(actor.role === "admin" ? "/admin" : "/dashboard");
   }
 
   return (

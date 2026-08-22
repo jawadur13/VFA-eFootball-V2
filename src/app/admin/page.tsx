@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { Shield, Users, UserCog } from "lucide-react";
-import { createClient } from "@/utils/supabase/server";
+import { authedClient } from "@/server/db";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export const metadata = { title: "Overview — VFA Admin" };
 
 export default async function AdminOverviewPage() {
-  const supabase = await createClient();
+  const supabase = await authedClient();
 
   const [teams, players, managers] = await Promise.all([
     supabase.from("teams").select("id", { count: "exact", head: true }),

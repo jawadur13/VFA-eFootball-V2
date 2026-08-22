@@ -1,68 +1,66 @@
 import Image from "next/image";
 import Link from "next/link";
-import { createClient } from "@/utils/supabase/server";
-import {
-  getUpcomingMatches,
-  getRecentResults,
-  getStandings,
-} from "@/lib/public-queries";
+import { getCurrentSeason } from "@/server/public/seasons";
+import { listCompetitions } from "@/server/public/competitions";
+import { getCurrentGameweek } from "@/server/public/gameweeks";
+import { getFixtures, getResults } from "@/server/public/matches";
+import { getCompetitionTables } from "@/server/public/standings";
+import { listNews } from "@/server/public/content";
 import { MatchCard } from "@/components/public/match-card";
 import { StandingsTable } from "@/components/public/standings-table";
+import { EmptyState } from "@/components/public/empty-state";
 import { COMPETITION_META } from "@/lib/competitions";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 
 export default async function Home() {
-  const supabase = await createClient();
+  const season = await getCurrentSeason();
 
-  const [{ data: competitions }, upcoming, recent, { data: news }] =
-    await Promise.all([
-      supabase.from("competitions").select("id, code, name, slug, status"),
-      getUpcomingMatches(4),
-      getRecentResults(4),
-      supabase
-        .from("news")
-        .select("id, title, slug, excerpt, cover_url, published_at")
-        .eq("status", "published")
-        .order("published_at", { ascending: false })
-        .limit(3),
-    ]);
-
-  // VPL standings snapshot (top 5) — first league stage of the Premier League.
-  const vpl = (competitions ?? []).find((c) => c.code === "VPL");
-  let vplTop: Awaited<ReturnType<typeof getStandings>> = [];
-  if (vpl) {
-    const { data: stage } = await supabase
-      .from("stages")
-      .select("id")
-      .eq("competition_id", vpl.id)
-      .neq("type", "knockout")
-      .order("order")
-      .limit(1)
-      .maybeSingle();
-    if (stage) {
-      vplTop = (await getStandings(stage.id, vpl.id)).slice(0, 5);
-    }
+  if (!season) {
+    return (
+      <EmptyState>
+        The season is being set up. Competition data will appear here shortly.
+      </EmptyState>
+    );
   }
+
+  const [competitions, gameweek, fixtures, results, news] = await Promise.all([
+    listCompetitions(season.id),
+    getCurrentGameweek(season.id),
+    getFixtures(season.id, 4),
+    getResults(season.id, 4),
+    listNews(3),
+  ]);
+
+  // League snapshot: the top of the Premier League table.
+  const vpl = competitions.find((c) => c.code === "VPL");
+  const vplTables = vpl ? await getCompetitionTables(vpl.id) : [];
+  const vplTop = vplTables[0]?.rows.slice(0, 5) ?? [];
+
+  const formatDeadline = (iso: string) =>
+    new Date(iso).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
 
   return (
     <div className="flex flex-col gap-12">
       {/* Hero */}
       <section className="relative overflow-hidden rounded-2xl border border-border bg-gradient-to-br from-[var(--brand-primary)] to-[var(--brand-primary-2)] px-6 py-14 text-center">
         <div className="flex flex-col items-center gap-5">
-          <Image
-            src="/logos/VFA_logo.webp"
-            alt="VFA"
-            width={96}
-            height={96}
-            priority
-          />
+          <Image src="/logos/VFA_logo.webp" alt="VFA" width={96} height={96} priority />
           <h1 className="font-display text-4xl font-bold text-fg sm:text-5xl">
             Virtual Football Association
           </h1>
           <p className="max-w-xl text-lg text-fg-body">
             The official home of VFA eFootball — tournaments, leagues, fixtures,
-            standings, and player stats.
+            standings and player stats.
           </p>
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <Badge variant="secondary">{season.name}</Badge>
+            {gameweek ? (
+              <Badge>
+                Gameweek {gameweek.number} · deadline {formatDeadline(gameweek.deadline)}
+              </Badge>
+            ) : null}
+          </div>
           <div className="flex flex-wrap justify-center gap-3">
             <Button asChild>
               <Link href="/competitions">Explore competitions</Link>
@@ -75,122 +73,118 @@ export default async function Home() {
       </section>
 
       {/* Competition tiles */}
-      <section className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-        {(competitions ?? [])
-          .sort((a, b) => a.code.localeCompare(b.code))
-          .map((c) => {
-            const meta = COMPETITION_META[c.code];
+      {competitions.length > 0 ? (
+        <section className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+          {competitions.map((competition) => {
+            const meta = COMPETITION_META[competition.code];
             return (
               <Link
-                key={c.id}
-                href={`/competitions/${c.slug}`}
+                key={competition.id}
+                href={`/competitions/${competition.slug}`}
                 className="flex flex-col items-center gap-3 rounded-xl border border-border bg-bg-elev p-5 text-center transition-colors hover:bg-bg-hover"
               >
-                <Image src={meta.logo} alt={c.name} width={56} height={56} />
+                <Image src={meta.logo} alt="" width={56} height={56} />
                 <span
                   style={{ color: meta.accentVar }}
                   className="font-display text-xl font-bold"
                 >
-                  {c.code}
+                  {competition.code}
                 </span>
                 <span className="text-xs text-fg-muted">{meta.short}</span>
               </Link>
             );
           })}
-      </section>
+        </section>
+      ) : null}
 
       {/* Latest news */}
-      {news && news.length > 0 ? (
+      {news.length > 0 ? (
         <section className="flex flex-col gap-4">
-          <SectionHeader title="Latest news" href="/news" />
+          <div className="flex items-center justify-between">
+            <h2 className="font-display text-2xl font-bold text-fg">Latest news</h2>
+            <Link href="/news" className="text-sm text-accent-blue hover:underline">
+              All news →
+            </Link>
+          </div>
           <div className="grid gap-4 sm:grid-cols-3">
-            {news.map((n) => (
+            {news.map((article) => (
               <Link
-                key={n.id}
-                href={`/news/${n.slug}`}
-                className="flex flex-col overflow-hidden rounded-lg border border-border bg-bg-elev transition-colors hover:bg-bg-hover"
+                key={article.id}
+                href={`/news/${article.slug}`}
+                className="flex flex-col gap-2 rounded-lg border border-border bg-bg-elev p-4 transition-colors hover:bg-bg-hover"
               >
-                {n.cover_url ? (
+                {article.coverUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
-                    src={n.cover_url}
+                    src={article.coverUrl}
                     alt=""
-                    className="aspect-video w-full object-cover"
+                    className="aspect-video w-full rounded-md object-cover"
                   />
-                ) : (
-                  <div className="aspect-video w-full bg-gradient-to-br from-[var(--brand-primary-2)] to-[var(--bg-elev)]" />
-                )}
-                <div className="flex flex-col gap-1 p-4">
-                  <h3 className="font-medium text-fg">{n.title}</h3>
-                  {n.excerpt ? (
-                    <p className="line-clamp-2 text-sm text-fg-muted">
-                      {n.excerpt}
-                    </p>
-                  ) : null}
-                </div>
+                ) : null}
+                <h3 className="font-display font-bold text-fg">{article.title}</h3>
+                {article.excerpt ? (
+                  <p className="line-clamp-2 text-sm text-fg-muted">{article.excerpt}</p>
+                ) : null}
               </Link>
             ))}
           </div>
         </section>
       ) : null}
 
-      {/* Fixtures + results */}
+      {/* Fixtures and results */}
       <section className="grid gap-8 lg:grid-cols-2">
         <div className="flex flex-col gap-4">
-          <SectionHeader title="Upcoming fixtures" href="/fixtures" />
-          {upcoming.length > 0 ? (
+          <div className="flex items-center justify-between">
+            <h2 className="font-display text-2xl font-bold text-fg">Upcoming</h2>
+            <Link href="/fixtures" className="text-sm text-accent-blue hover:underline">
+              All fixtures →
+            </Link>
+          </div>
+          {fixtures.length > 0 ? (
             <div className="flex flex-col gap-3">
-              {upcoming.map((m) => (
-                <MatchCard key={m.id} match={m} />
+              {fixtures.map((match) => (
+                <MatchCard key={match.id} match={match} />
               ))}
             </div>
           ) : (
-            <EmptyState text="No upcoming fixtures scheduled." />
+            <EmptyState>No fixtures published yet.</EmptyState>
           )}
         </div>
+
         <div className="flex flex-col gap-4">
-          <SectionHeader title="Recent results" href="/results" />
-          {recent.length > 0 ? (
+          <div className="flex items-center justify-between">
+            <h2 className="font-display text-2xl font-bold text-fg">Recent results</h2>
+            <Link href="/results" className="text-sm text-accent-blue hover:underline">
+              All results →
+            </Link>
+          </div>
+          {results.length > 0 ? (
             <div className="flex flex-col gap-3">
-              {recent.map((m) => (
-                <MatchCard key={m.id} match={m} />
+              {results.map((match) => (
+                <MatchCard key={match.id} match={match} />
               ))}
             </div>
           ) : (
-            <EmptyState text="No results yet." />
+            <EmptyState>No results recorded yet.</EmptyState>
           )}
         </div>
       </section>
 
-      {/* VPL standings snapshot */}
+      {/* League snapshot */}
       {vplTop.length > 0 && vpl ? (
         <section className="flex flex-col gap-4">
-          <SectionHeader
-            title="Premier League — top of the table"
-            href={`/competitions/${vpl.slug}`}
-          />
+          <div className="flex items-center justify-between">
+            <h2 className="font-display text-2xl font-bold text-fg">{vpl.name}</h2>
+            <Link
+              href={`/competitions/${vpl.slug}`}
+              className="text-sm text-accent-blue hover:underline"
+            >
+              Full table →
+            </Link>
+          </div>
           <StandingsTable rows={vplTop} showForm={false} />
         </section>
       ) : null}
     </div>
-  );
-}
-
-function SectionHeader({ title, href }: { title: string; href: string }) {
-  return (
-    <div className="flex items-center justify-between">
-      <h2 className="font-display text-xl font-bold text-fg">{title}</h2>
-      <Link href={href} className="text-sm text-accent-blue hover:underline">
-        View all →
-      </Link>
-    </div>
-  );
-}
-
-function EmptyState({ text }: { text: string }) {
-  return (
-    <p className="rounded-lg border border-border bg-bg-elev p-6 text-center text-sm text-fg-muted">
-      {text}
-    </p>
   );
 }

@@ -1,23 +1,28 @@
 import type { MetadataRoute } from "next";
-import { createClient } from "@/utils/supabase/server";
+import { publicClient } from "@/server/db";
+import { getCurrentSeason, listSeasons } from "@/server/public/seasons";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
+/**
+ * Only public, indexable URLs. The live season sits on the short canonical paths
+ * and archived seasons live under /seasons/<slug> (D15), so both are listed.
+ */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const supabase = await createClient();
-
-  const [competitions, teams, news] = await Promise.all([
-    supabase.from("competitions").select("slug"),
-    supabase.from("teams").select("slug"),
-    supabase
-      .from("news")
-      .select("slug, published_at")
-      .eq("status", "published"),
-  ]);
-
+  const supabase = publicClient();
   const now = new Date();
 
-  // Static public routes.
+  const [season, seasons, teams, news] = await Promise.all([
+    getCurrentSeason(),
+    listSeasons(),
+    supabase.from("teams").select("slug"),
+    supabase.from("news").select("slug, published_at").eq("status", "published"),
+  ]);
+
+  const competitions = season
+    ? await supabase.from("competitions").select("slug").eq("season_id", season.id)
+    : { data: [] };
+
   const staticPaths: {
     path: string;
     changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"];
@@ -35,40 +40,48 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "rules", changeFrequency: "monthly", priority: 0.4 },
   ];
 
-  const staticEntries: MetadataRoute.Sitemap = staticPaths.map((s) => ({
+  const entries: MetadataRoute.Sitemap = staticPaths.map((s) => ({
     url: `${siteUrl}/${s.path}`,
     lastModified: now,
     changeFrequency: s.changeFrequency,
     priority: s.priority,
   }));
 
-  const competitionEntries: MetadataRoute.Sitemap = (
-    competitions.data ?? []
-  ).map((c) => ({
-    url: `${siteUrl}/competitions/${c.slug}`,
-    lastModified: now,
-    changeFrequency: "daily",
-    priority: 0.8,
-  }));
+  for (const competition of competitions.data ?? []) {
+    entries.push({
+      url: `${siteUrl}/competitions/${competition.slug}`,
+      lastModified: now,
+      changeFrequency: "daily",
+      priority: 0.8,
+    });
+  }
 
-  const teamEntries: MetadataRoute.Sitemap = (teams.data ?? []).map((t) => ({
-    url: `${siteUrl}/teams/${t.slug}`,
-    lastModified: now,
-    changeFrequency: "weekly",
-    priority: 0.6,
-  }));
+  for (const archived of seasons) {
+    entries.push({
+      url: `${siteUrl}/seasons/${archived.slug}`,
+      lastModified: archived.ended_on ? new Date(archived.ended_on) : now,
+      changeFrequency: archived.status === "completed" ? "yearly" : "weekly",
+      priority: 0.5,
+    });
+  }
 
-  const newsEntries: MetadataRoute.Sitemap = (news.data ?? []).map((n) => ({
-    url: `${siteUrl}/news/${n.slug}`,
-    lastModified: n.published_at ? new Date(n.published_at) : now,
-    changeFrequency: "monthly",
-    priority: 0.6,
-  }));
+  for (const team of teams.data ?? []) {
+    entries.push({
+      url: `${siteUrl}/teams/${team.slug}`,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.6,
+    });
+  }
 
-  return [
-    ...staticEntries,
-    ...competitionEntries,
-    ...teamEntries,
-    ...newsEntries,
-  ];
+  for (const article of news.data ?? []) {
+    entries.push({
+      url: `${siteUrl}/news/${article.slug}`,
+      lastModified: article.published_at ? new Date(article.published_at) : now,
+      changeFrequency: "monthly",
+      priority: 0.6,
+    });
+  }
+
+  return entries;
 }

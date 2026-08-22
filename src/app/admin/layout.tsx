@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { requireAdmin } from "@/lib/auth";
+import { requireAdmin } from "@/server/auth";
 import { SidebarNav, type NavItem } from "@/components/sidebar-nav";
 import { AdminMobileNav } from "@/components/admin-mobile-nav";
 import { LogoutButton } from "@/components/logout-button";
@@ -11,10 +11,10 @@ const items: NavItem[] = [
   { href: "/admin/players", label: "Players", icon: "players" },
   { href: "/admin/managers", label: "Managers", icon: "managers" },
   { href: "/admin/competitions", label: "Competitions", icon: "competitions" },
-  { href: "/admin/weeks", label: "Gameweeks", icon: "weeks" },
+  { href: "/admin/gameweeks", label: "Gameweeks", icon: "weeks" },
   { href: "/admin/stats", label: "Leaderboards", icon: "stats" },
   { href: "/admin/news", label: "News", icon: "news" },
-  { href: "/admin/season", label: "Season", icon: "season" },
+  { href: "/admin/seasons", label: "Seasons", icon: "season" },
 ];
 
 export default async function AdminLayout({
@@ -22,7 +22,7 @@ export default async function AdminLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const profile = await requireAdmin();
+  const actor = await requireAdmin();
 
   return (
     <div className="flex min-h-svh">
@@ -41,7 +41,7 @@ export default async function AdminLayout({
         <SidebarNav items={items} />
         <div className="mt-auto flex flex-col gap-2 border-t border-sidebar-border pt-3">
           <span className="px-3 text-xs text-fg-subtle">
-            {profile.display_name}
+            {actor.displayName}
           </span>
           <LogoutButton />
         </div>

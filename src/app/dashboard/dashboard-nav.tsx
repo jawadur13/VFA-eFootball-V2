@@ -1,0 +1,39 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { cn } from "@/lib/utils";
+
+const LINKS = [
+  { href: "/dashboard", label: "Overview" },
+  { href: "/dashboard/team", label: "Club branding" },
+  { href: "/dashboard/squad", label: "Squad" },
+];
+
+/** Three pages, one for each thing a manager can do (D7). */
+export function DashboardNav() {
+  const pathname = usePathname();
+
+  return (
+    <nav className="flex gap-1 border-b border-border pb-3">
+      {LINKS.map((link) => {
+        const active = pathname === link.href;
+        return (
+          <Link
+            key={link.href}
+            href={link.href}
+            aria-current={active ? "page" : undefined}
+            className={cn(
+              "rounded-md px-3 py-1.5 text-sm transition-colors",
+              active
+                ? "bg-bg-hover font-medium text-fg"
+                : "text-fg-muted hover:bg-bg-elev hover:text-fg",
+            )}
+          >
+            {link.label}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}

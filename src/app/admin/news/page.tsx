@@ -1,4 +1,5 @@
-import { createClient } from "@/utils/supabase/server";
+import { requireCapability } from "@/server/auth";
+import { authedClient } from "@/server/db";
 import {
   Table,
   TableBody,
@@ -20,7 +21,8 @@ const dateFmt = new Intl.DateTimeFormat("en-GB", {
 });
 
 export default async function AdminNewsPage() {
-  const supabase = await createClient();
+  await requireCapability("news.manage");
+  const supabase = await authedClient();
 
   const { data: articles } = await supabase
     .from("news")

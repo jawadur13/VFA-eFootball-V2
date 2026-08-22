@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { TeamCrest } from "./team-crest";
 import { FormGuide } from "./form-guide";
-import type { Outcome } from "@/lib/competitions";
+import type { StandingRow } from "@/server/public/standings";
 import {
   Table,
   TableBody,
@@ -11,22 +11,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
-export type StandingRow = {
-  rank: number | null;
-  teamId: string;
-  teamName: string;
-  teamSlug: string | null;
-  teamLogo: string | null;
-  played: number;
-  won: number;
-  drawn: number;
-  lost: number;
-  goalsFor: number;
-  goalsAgainst: number;
-  goalDiff: number;
-  points: number;
-  form: Outcome[];
-};
+export type { StandingRow };
 
 /** Standings table: pos, team, P W D L GF GA GD Pts, and last-5 form. */
 export function StandingsTable({

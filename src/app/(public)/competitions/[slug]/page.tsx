@@ -1,18 +1,16 @@
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { createClient } from "@/utils/supabase/server";
+import { getCurrentSeason } from "@/server/public/seasons";
+import { getCompetition, getStages } from "@/server/public/competitions";
+import { getCompetitionMatches } from "@/server/public/matches";
+import { getCompetitionTables } from "@/server/public/standings";
 import { COMPETITION_META, FORMAT_LABEL } from "@/lib/competitions";
-import { getStandings, toPublicMatch } from "@/lib/public-queries";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { StandingsTable } from "@/components/public/standings-table";
-import { MatchCard } from "@/components/public/match-card";
+import { MatchList } from "@/components/public/match-list";
 import { Bracket, type BracketMatch } from "@/components/public/bracket";
-
-const MATCH_SELECT =
-  "id, status, home_score, away_score, penalties, home_pens, away_pens, is_two_legged, created_at, stage_id, bracket_slot, winner_team_id, home_team_id, away_team_id, " +
-  "competitions(code, slug), competition_weeks(number, name), " +
-  "home:home_team_id(name, slug, logo_url), away:away_team_id(name, slug, logo_url)";
+import { EmptyState } from "@/components/public/empty-state";
 
 export async function generateMetadata({
   params,
@@ -20,13 +18,9 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const supabase = await createClient();
-  const { data } = await supabase
-    .from("competitions")
-    .select("name")
-    .eq("slug", slug)
-    .maybeSingle();
-  return { title: `${data?.name ?? "Competition"} — VFA` };
+  const season = await getCurrentSeason();
+  const competition = season ? await getCompetition(season.id, slug) : null;
+  return { title: `${competition?.name ?? "Competition"} — VFA` };
 }
 
 export default async function CompetitionHubPage({
@@ -35,96 +29,47 @@ export default async function CompetitionHubPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const supabase = await createClient();
+  const season = await getCurrentSeason();
+  if (!season) notFound();
 
-  const { data: competition } = await supabase
-    .from("competitions")
-    .select("id, code, name, slug, format, status")
-    .eq("slug", slug)
-    .maybeSingle();
+  const competition = await getCompetition(season.id, slug);
   if (!competition) notFound();
 
   const meta = COMPETITION_META[competition.code];
-
-  const [{ data: stages }, { data: rawMatches }] = await Promise.all([
-    supabase
-      .from("stages")
-      .select("id, name, type, order, groups(id, name, order)")
-      .eq("competition_id", competition.id)
-      .order("order"),
-    supabase
-      .from("matches")
-      .select(MATCH_SELECT)
-      .eq("competition_id", competition.id)
-      .order("created_at"),
+  const [stages, matches, tables] = await Promise.all([
+    getStages(competition.id),
+    getCompetitionMatches(competition.id),
+    getCompetitionTables(competition.id),
   ]);
 
-  const stageList = stages ?? [];
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const matches = (rawMatches as any[] | null) ?? [];
+  const fixtures = matches.filter((m) => m.status !== "played");
+  const results = matches.filter((m) => m.status === "played");
 
-  const fixtures = matches
-    .filter((m) => m.status !== "played")
-    .map(toPublicMatch);
-  const results = matches
-    .filter((m) => m.status === "played")
-    .map(toPublicMatch);
-
-  // Standings: for league/group stages. Build per group where present.
-  const tableStages = stageList.filter((s) => s.type !== "knockout");
-  const standingsBlocks: {
-    label: string;
-    rows: Awaited<ReturnType<typeof getStandings>>;
-  }[] = [];
-  for (const stage of tableStages) {
-    const groups = (stage.groups ?? []).sort((a, b) => a.order - b.order);
-    if (groups.length > 0) {
-      for (const g of groups) {
-        standingsBlocks.push({
-          label: `${stage.name} — ${g.name}`,
-          rows: await getStandings(stage.id, competition.id, g.id),
-        });
-      }
-    } else {
-      standingsBlocks.push({
-        label: tableStages.length > 1 ? stage.name : "Standings",
-        rows: await getStandings(stage.id, competition.id),
-      });
-    }
-  }
-
-  // Bracket: knockout stages, ordered.
-  const knockoutStages = stageList.filter((s) => s.type === "knockout");
+  const knockoutStages = stages.filter((s) => s.type === "knockout");
   const bracketStages = knockoutStages.map((stage) => ({
     name: stage.name,
     matches: matches
-      .filter((m) => m.stage_id === stage.id)
+      .filter((m) => m.stageId === stage.id)
       .map<BracketMatch>((m) => ({
         id: m.id,
-        bracketSlot: m.bracket_slot,
+        bracketSlot: m.bracketSlot,
         stageName: stage.name,
-        homeName: m.home?.name ?? null,
-        awayName: m.away?.name ?? null,
-        homeLogo: m.home?.logo_url ?? null,
-        awayLogo: m.away?.logo_url ?? null,
-        homeScore: m.home_score,
-        awayScore: m.away_score,
-        winnerTeamId: m.winner_team_id,
-        homeTeamId: m.home_team_id,
-        awayTeamId: m.away_team_id,
+        homeName: m.homeName,
+        awayName: m.awayName,
+        homeLogo: m.homeLogo,
+        awayLogo: m.awayLogo,
+        homeScore: m.homeScore,
+        awayScore: m.awayScore,
+        winnerTeamId: m.winnerTeamId,
+        homeTeamId: m.homeTeamId,
+        awayTeamId: m.awayTeamId,
         status: m.status,
       })),
   }));
 
-  const hasStandings = standingsBlocks.some((b) => b.rows.length > 0);
+  const showTables = competition.format !== "knockout";
   const hasBracket = knockoutStages.length > 0;
-  const showStandingsTab = competition.format !== "knockout";
-
-  const defaultTab = showStandingsTab
-    ? "standings"
-    : hasBracket
-      ? "bracket"
-      : "fixtures";
+  const defaultTab = showTables ? "standings" : hasBracket ? "bracket" : "fixtures";
 
   return (
     <div className="flex flex-col gap-6">
@@ -134,29 +79,28 @@ export default async function CompetitionHubPage({
           background: `linear-gradient(120deg, ${meta.accentVar}22, var(--bg-elev))`,
         }}
       >
-        <Image src={meta.logo} alt={competition.name} width={72} height={72} />
+        <Image src={meta.logo} alt="" width={72} height={72} />
         <div className="flex flex-col gap-1">
           <h1 className="font-display text-3xl font-bold text-fg">
             {competition.name}
           </h1>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <span className="text-sm text-fg-muted">
               {FORMAT_LABEL[competition.format]}
             </span>
-            <Badge
-              variant={competition.status === "active" ? "default" : "outline"}
-            >
+            <Badge variant={competition.status === "active" ? "default" : "outline"}>
               {competition.status}
             </Badge>
+            <span className="text-sm text-fg-subtle">{season.name}</span>
           </div>
         </div>
       </div>
 
       <Tabs defaultValue={defaultTab}>
         <TabsList>
-          {showStandingsTab ? (
+          {showTables ? (
             <TabsTrigger value="standings">
-              {standingsBlocks.length > 1 ? "Groups" : "Standings"}
+              {tables.length > 1 ? "Groups" : "Standings"}
             </TabsTrigger>
           ) : null}
           <TabsTrigger value="fixtures">Fixtures</TabsTrigger>
@@ -164,47 +108,33 @@ export default async function CompetitionHubPage({
           {hasBracket ? <TabsTrigger value="bracket">Bracket</TabsTrigger> : null}
         </TabsList>
 
-        {showStandingsTab ? (
+        {showTables ? (
           <TabsContent value="standings" className="flex flex-col gap-6">
-            {hasStandings ? (
-              standingsBlocks.map((b) => (
-                <div key={b.label} className="flex flex-col gap-2">
-                  {standingsBlocks.length > 1 ? (
+            {tables.length === 0 ? (
+              <EmptyState>
+                Standings appear once the stage is created and results are entered.
+              </EmptyState>
+            ) : (
+              tables.map((table) => (
+                <div key={table.label} className="flex flex-col gap-2">
+                  {tables.length > 1 ? (
                     <h3 className="font-display text-sm font-bold text-fg-body">
-                      {b.label}
+                      {table.label}
                     </h3>
                   ) : null}
-                  <StandingsTable rows={b.rows} />
+                  <StandingsTable rows={table.rows} />
                 </div>
               ))
-            ) : (
-              <StandingsTable rows={[]} />
             )}
           </TabsContent>
         ) : null}
 
         <TabsContent value="fixtures">
-          {fixtures.length > 0 ? (
-            <div className="grid gap-3 sm:grid-cols-2">
-              {fixtures.map((m) => (
-                <MatchCard key={m.id} match={m} />
-              ))}
-            </div>
-          ) : (
-            <EmptyState text="No upcoming fixtures." />
-          )}
+          <MatchList matches={fixtures} empty="No upcoming fixtures." />
         </TabsContent>
 
         <TabsContent value="results">
-          {results.length > 0 ? (
-            <div className="grid gap-3 sm:grid-cols-2">
-              {results.map((m) => (
-                <MatchCard key={m.id} match={m} />
-              ))}
-            </div>
-          ) : (
-            <EmptyState text="No results yet." />
-          )}
+          <MatchList matches={results} empty="No results yet." />
         </TabsContent>
 
         {hasBracket ? (
@@ -214,13 +144,5 @@ export default async function CompetitionHubPage({
         ) : null}
       </Tabs>
     </div>
-  );
-}
-
-function EmptyState({ text }: { text: string }) {
-  return (
-    <p className="rounded-lg border border-border bg-bg-elev p-6 text-center text-sm text-fg-muted">
-      {text}
-    </p>
   );
 }

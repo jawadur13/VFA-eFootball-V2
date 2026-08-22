@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { createClient } from "@/utils/supabase/server";
+import { authedClient } from "@/server/db";
 
 export type LoginState = { error: string | null };
 
@@ -20,7 +20,7 @@ export async function login(
     return { error: "Email and password are required." };
   }
 
-  const supabase = await createClient();
+  const supabase = await authedClient();
   const { data, error } = await supabase.auth.signInWithPassword({
     email,
     password,
@@ -43,7 +43,7 @@ export async function login(
  * Sign the current user out and return to the login page.
  */
 export async function logout(): Promise<void> {
-  const supabase = await createClient();
+  const supabase = await authedClient();
   await supabase.auth.signOut();
   redirect("/login");
 }

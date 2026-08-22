@@ -1,17 +1,12 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireAdmin } from "@/lib/auth";
-import { createAdminClient } from "@/utils/supabase/admin";
+import { requireCapability } from "@/server/auth";
+import { authedClient, serviceClient } from "@/server/db";
+import { writeAudit } from "@/server/audit";
+import { guarded, ok, fail, type ActionResult } from "@/server/admin/shared";
 
-export type ActionResult = { error: string | null };
-
-const ok: ActionResult = { error: null };
-function fail(message: string): ActionResult {
-  return { error: message };
-}
-
-/** The manager dialog's team Select uses this sentinel for "No team". */
+/** The manager dialog's club Select uses this sentinel for "no club". */
 const NO_TEAM = "__none__";
 
 function parseTeamId(formData: FormData): string | null {
@@ -19,21 +14,25 @@ function parseTeamId(formData: FormData): string | null {
   return !raw || raw === NO_TEAM ? null : raw;
 }
 
+function revalidateManagers() {
+  revalidatePath("/admin/managers");
+  revalidatePath("/admin/teams");
+  revalidatePath("/teams");
+}
+
 /**
- * Re-point a team's manager_id.
+ * Point a club at a manager.
  *
- * `teams.manager_id` is UNIQUE, so a manager can hold at most one team and a
- * team at most one manager. Before assigning, we clear any team that currently
- * points at this manager, and (implicitly) the target team's previous manager
- * link is overwritten. Uses the admin client to bypass RLS.
+ * `teams.manager_id` is UNIQUE, so a manager holds at most one club and a club
+ * at most one manager. Detach first, then attach, so handing a club over is a
+ * single coherent step.
  */
 async function linkTeam(
-  admin: ReturnType<typeof createAdminClient>,
+  service: ReturnType<typeof serviceClient>,
   managerId: string,
   teamId: string | null,
 ): Promise<string | null> {
-  // Detach this manager from any team it currently holds.
-  const { error: detachError } = await admin
+  const { error: detachError } = await service
     .from("teams")
     .update({ manager_id: null })
     .eq("manager_id", managerId);
@@ -41,157 +40,176 @@ async function linkTeam(
 
   if (!teamId) return null;
 
-  const { error: attachError } = await admin
+  const { error: attachError } = await service
     .from("teams")
     .update({ manager_id: managerId })
     .eq("id", teamId);
-  if (attachError) return attachError.message;
-
-  return null;
+  return attachError?.message ?? null;
 }
 
 export async function createManager(
   _prev: ActionResult,
   formData: FormData,
 ): Promise<ActionResult> {
-  await requireAdmin();
+  return guarded(async () => {
+    const actor = await requireCapability("managers.manage");
 
-  const name = String(formData.get("name") ?? "").trim();
-  const nickname = String(formData.get("nickname") ?? "").trim();
-  const email = String(formData.get("email") ?? "")
-    .trim()
-    .toLowerCase();
-  const password = String(formData.get("password") ?? "");
-  const teamId = parseTeamId(formData);
+    const name = String(formData.get("name") ?? "").trim();
+    const nickname = String(formData.get("nickname") ?? "").trim();
+    const email = String(formData.get("email") ?? "").trim().toLowerCase();
+    const password = String(formData.get("password") ?? "");
+    const teamId = parseTeamId(formData);
 
-  if (!name) return fail("Manager name is required.");
-  if (!email) return fail("Login email is required.");
-  if (password.length < 8)
-    return fail("Password must be at least 8 characters.");
+    if (!name) return fail("Manager name is required.");
+    if (!email) return fail("Login email is required.");
+    if (password.length < 8) return fail("Password must be at least 8 characters.");
 
-  const admin = createAdminClient();
+    // Creating a login needs the service key — a user's own token cannot do it.
+    const service = serviceClient();
 
-  // 1. Create the auth user (login account). email_confirm skips verification.
-  const { data: created, error: authError } = await admin.auth.admin.createUser({
-    email,
-    password,
-    email_confirm: true,
+    const { data: created, error: authError } = await service.auth.admin.createUser({
+      email,
+      password,
+      email_confirm: true,
+    });
+    if (authError || !created.user) {
+      return fail(authError?.message ?? "Could not create the login account.");
+    }
+    const userId = created.user.id;
+
+    const { error: profileError } = await service.from("profiles").upsert({
+      id: userId,
+      role: "manager",
+      display_name: nickname || name,
+    });
+    if (profileError) {
+      await service.auth.admin.deleteUser(userId);
+      return fail(profileError.message);
+    }
+
+    const { data: manager, error: managerError } = await service
+      .from("managers")
+      .insert({ profile_id: userId, name, nickname: nickname || null })
+      .select("id")
+      .single();
+    if (managerError || !manager) {
+      await service.auth.admin.deleteUser(userId);
+      return fail(managerError?.message ?? "Could not create the manager.");
+    }
+
+    if (teamId) {
+      const linkError = await linkTeam(service, manager.id, teamId);
+      if (linkError) return fail(linkError);
+    }
+
+    await writeAudit(actor, {
+      action: "manager.create",
+      entity: "managers",
+      entityId: manager.id,
+      after: { name, email, team_id: teamId },
+    });
+    revalidateManagers();
+    return ok;
   });
-  if (authError || !created.user) {
-    return fail(authError?.message ?? "Could not create the login account.");
-  }
-  const userId = created.user.id;
-
-  // 2. Profile row (role=manager). Upsert in case a trigger pre-created it.
-  const { error: profileError } = await admin.from("profiles").upsert({
-    id: userId,
-    role: "manager",
-    display_name: nickname || name,
-  });
-  if (profileError) {
-    await admin.auth.admin.deleteUser(userId);
-    return fail(profileError.message);
-  }
-
-  // 3. Manager row.
-  const { data: manager, error: managerError } = await admin
-    .from("managers")
-    .insert({
-      profile_id: userId,
-      name,
-      nickname: nickname || null,
-    })
-    .select("id")
-    .single();
-  if (managerError || !manager) {
-    await admin.auth.admin.deleteUser(userId); // cascades to profile
-    return fail(managerError?.message ?? "Could not create the manager.");
-  }
-
-  // 4. Optionally link to a team.
-  if (teamId) {
-    const linkError = await linkTeam(admin, manager.id, teamId);
-    if (linkError) return fail(linkError);
-  }
-
-  revalidatePath("/admin/managers");
-  revalidatePath("/admin/teams");
-  return ok;
 }
 
 export async function updateManager(
   _prev: ActionResult,
   formData: FormData,
 ): Promise<ActionResult> {
-  await requireAdmin();
+  return guarded(async () => {
+    const actor = await requireCapability("managers.manage");
 
-  const id = String(formData.get("id") ?? "");
-  const profileId = String(formData.get("profile_id") ?? "");
-  const name = String(formData.get("name") ?? "").trim();
-  const nickname = String(formData.get("nickname") ?? "").trim();
-  const bio = String(formData.get("bio") ?? "").trim();
-  const password = String(formData.get("password") ?? "");
-  const teamId = parseTeamId(formData);
+    const id = String(formData.get("id") ?? "");
+    const profileId = String(formData.get("profile_id") ?? "");
+    const name = String(formData.get("name") ?? "").trim();
+    const nickname = String(formData.get("nickname") ?? "").trim();
+    const bio = String(formData.get("bio") ?? "").trim();
+    const password = String(formData.get("password") ?? "");
+    const teamId = parseTeamId(formData);
 
-  if (!id) return fail("Missing manager id.");
-  if (!profileId) return fail("Missing profile id.");
-  if (!name) return fail("Manager name is required.");
-  if (password && password.length < 8)
-    return fail("Password must be at least 8 characters.");
+    if (!id || !profileId) return fail("Missing manager id.");
+    if (!name) return fail("Manager name is required.");
+    if (password && password.length < 8)
+      return fail("Password must be at least 8 characters.");
 
-  const admin = createAdminClient();
+    const service = serviceClient();
 
-  const { error: managerError } = await admin
-    .from("managers")
-    .update({
-      name,
-      nickname: nickname || null,
-      bio: bio || null,
-    })
-    .eq("id", id);
-  if (managerError) return fail(managerError.message);
+    const { data: before } = await service
+      .from("managers")
+      .select("name, nickname")
+      .eq("id", id)
+      .maybeSingle();
 
-  // Keep the profile display name in sync.
-  const { error: profileError } = await admin
-    .from("profiles")
-    .update({ display_name: nickname || name })
-    .eq("id", profileId);
-  if (profileError) return fail(profileError.message);
+    const { error: managerError } = await service
+      .from("managers")
+      .update({ name, nickname: nickname || null, bio: bio || null })
+      .eq("id", id);
+    if (managerError) return fail(managerError.message);
 
-  // Optional password reset.
-  if (password) {
-    const { error: pwError } = await admin.auth.admin.updateUserById(profileId, {
-      password,
+    const { error: profileError } = await service
+      .from("profiles")
+      .update({ display_name: nickname || name })
+      .eq("id", profileId);
+    if (profileError) return fail(profileError.message);
+
+    if (password) {
+      const { error: passwordError } = await service.auth.admin.updateUserById(
+        profileId,
+        { password },
+      );
+      if (passwordError) return fail(passwordError.message);
+    }
+
+    const linkError = await linkTeam(service, id, teamId);
+    if (linkError) return fail(linkError);
+
+    await writeAudit(actor, {
+      action: "manager.update",
+      entity: "managers",
+      entityId: id,
+      before,
+      after: { name, nickname, team_id: teamId },
     });
-    if (pwError) return fail(pwError.message);
-  }
-
-  const linkError = await linkTeam(admin, id, teamId);
-  if (linkError) return fail(linkError);
-
-  revalidatePath("/admin/managers");
-  revalidatePath("/admin/teams");
-  return ok;
+    revalidateManagers();
+    return ok;
+  });
 }
 
-export async function deleteManager(
+/**
+ * Managers are never deleted (D30). One who leaves is retired: their login and
+ * profile page stay, their club is freed for the next manager, and archived
+ * seasons still show them in charge (D44).
+ */
+export async function setManagerStatus(
   _prev: ActionResult,
   formData: FormData,
 ): Promise<ActionResult> {
-  await requireAdmin();
+  return guarded(async () => {
+    const actor = await requireCapability("managers.manage");
+    const supabase = await authedClient();
 
-  // DeleteButton submits the value under `id`; here it carries the profile_id.
-  const profileId = String(formData.get("id") ?? "");
-  if (!profileId) return fail("Missing profile id.");
+    const id = String(formData.get("id") ?? "");
+    const status =
+      String(formData.get("status") ?? "") === "retired" ? "retired" : "active";
+    if (!id) return fail("Missing manager id.");
 
-  const admin = createAdminClient();
+    const { error } = await supabase.from("managers").update({ status }).eq("id", id);
+    if (error) return fail(error.message);
 
-  // Deleting the auth user cascades: auth.users → profiles → managers.
-  // teams.manager_id is ON DELETE SET NULL, so the team is freed automatically.
-  const { error } = await admin.auth.admin.deleteUser(profileId);
-  if (error) return fail(error.message);
+    // A retired manager releases their club so it can be handed over.
+    if (status === "retired") {
+      const service = serviceClient();
+      await service.from("teams").update({ manager_id: null }).eq("manager_id", id);
+    }
 
-  revalidatePath("/admin/managers");
-  revalidatePath("/admin/teams");
-  return ok;
+    await writeAudit(actor, {
+      action: status === "retired" ? "manager.retire" : "manager.reinstate",
+      entity: "managers",
+      entityId: id,
+      after: { status },
+    });
+    revalidateManagers();
+    return ok;
+  });
 }

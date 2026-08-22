@@ -2,13 +2,8 @@
 
 import { useActionState, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import {
-  saveResult,
-  saveLeg,
-  savePlayerStat,
-  assignWeek,
-  type ActionResult,
-} from "./actions";
+import { saveResult, saveLeg, savePlayerStat, assignGameweek } from "./actions";
+import type { ActionResult } from "@/server/admin/shared";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -61,6 +56,7 @@ export function ResultForm({
     away_pens: number | null;
     home_name: string;
     away_name: string;
+    is_two_legged: boolean;
   };
 }) {
   const [status, setStatus] = useState(match.status);
@@ -72,28 +68,38 @@ export function ResultForm({
       <input type="hidden" name="id" value={match.id} />
       <input type="hidden" name="status" value={status} />
 
-      <div className="grid grid-cols-2 gap-4">
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="home_score">{match.home_name}</Label>
-          <Input
-            id="home_score"
-            name="home_score"
-            type="number"
-            min={0}
-            defaultValue={match.home_score ?? ""}
-          />
+      {match.is_two_legged ? (
+        // The aggregate is derived from the legs, so it is shown, never typed.
+        <div className="flex items-center justify-between rounded-md border border-border bg-bg px-3 py-2">
+          <span className="text-sm text-fg-muted">Aggregate</span>
+          <span className="tnum font-display text-lg font-bold text-fg">
+            {match.home_score ?? "–"} – {match.away_score ?? "–"}
+          </span>
         </div>
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="away_score">{match.away_name}</Label>
-          <Input
-            id="away_score"
-            name="away_score"
-            type="number"
-            min={0}
-            defaultValue={match.away_score ?? ""}
-          />
+      ) : (
+        <div className="grid grid-cols-2 gap-4">
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="home_score">{match.home_name}</Label>
+            <Input
+              id="home_score"
+              name="home_score"
+              type="number"
+              min={0}
+              defaultValue={match.home_score ?? ""}
+            />
+          </div>
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="away_score">{match.away_name}</Label>
+            <Input
+              id="away_score"
+              name="away_score"
+              type="number"
+              min={0}
+              defaultValue={match.away_score ?? ""}
+            />
+          </div>
         </div>
-      </div>
+      )}
 
       <div className="flex flex-col gap-2">
         <Label>Status</Label>
@@ -291,21 +297,21 @@ export function PlayerStatForm({
 }
 
 // ---------------------------------------------------------------------------
-export function WeekAssignForm({
+export function GameweekAssignForm({
   matchId,
-  currentWeekId,
-  weeks,
+  currentGameweekId,
+  gameweeks,
 }: {
   matchId: string;
-  currentWeekId: string | null;
-  weeks: { id: string; label: string }[];
+  currentGameweekId: string | null;
+  gameweeks: { id: string; label: string }[];
 }) {
-  const [weekId, setWeekId] = useState(currentWeekId ?? "__none__");
-  const [action, pending] = useToastAction(assignWeek, "Week updated.");
+  const [weekId, setWeekId] = useState(currentGameweekId ?? "__none__");
+  const [action, pending] = useToastAction(assignGameweek, "Gameweek updated.");
   return (
     <form action={action} className="flex items-end gap-3">
       <input type="hidden" name="id" value={matchId} />
-      <input type="hidden" name="week_id" value={weekId} />
+      <input type="hidden" name="gameweek_id" value={weekId} />
       <div className="flex flex-col gap-1">
         <Label className="text-xs">Gameweek</Label>
         <Select value={weekId} onValueChange={setWeekId}>
@@ -314,7 +320,7 @@ export function WeekAssignForm({
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="__none__">Unassigned</SelectItem>
-            {weeks.map((w) => (
+            {gameweeks.map((w) => (
               <SelectItem key={w.id} value={w.id}>
                 {w.label}
               </SelectItem>

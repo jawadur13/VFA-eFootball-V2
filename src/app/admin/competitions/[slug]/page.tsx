@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { createClient } from "@/utils/supabase/server";
+import { requireCapability } from "@/server/auth";
+import { authedClient } from "@/server/db";
+import { getCurrentSeason } from "@/server/public/seasons";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -26,13 +28,19 @@ export default async function CompetitionDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const supabase = await createClient();
+  await requireCapability("competitions.manage");
+  const supabase = await authedClient();
 
+  const season = await getCurrentSeason();
+  if (!season) notFound();
+
+  // Slugs repeat across seasons, so a competition is addressed by both (D15).
   const { data: competition } = await supabase
     .from("competitions")
     .select("id, code, name, slug, format, status, config")
+    .eq("season_id", season.id)
     .eq("slug", slug)
-    .single();
+    .maybeSingle();
 
   if (!competition) notFound();
 
@@ -41,7 +49,7 @@ export default async function CompetitionDetailPage({
     { data: participantRows },
     { data: stageRows },
     { data: matchRows },
-    { data: weekRows },
+    { data: gameweekRows },
   ] = await Promise.all([
     supabase.from("teams").select("id, name").order("name"),
     supabase
@@ -58,13 +66,14 @@ export default async function CompetitionDetailPage({
     supabase
       .from("matches")
       .select(
-        "id, status, home_score, away_score, bracket_slot, is_two_legged, stage_id, round_id, week_id, stages(name), rounds(id, number, label), home:home_team_id(name), away:away_team_id(name)",
+        "id, status, home_score, away_score, bracket_slot, is_two_legged, stage_id, round_id, gameweek_id, stages(name), rounds(id, number, label), home:home_team_id(name), away:away_team_id(name)",
       )
       .eq("competition_id", competition.id)
       .order("created_at"),
     supabase
-      .from("competition_weeks")
+      .from("gameweeks")
       .select("id, number, name")
+      .eq("season_id", season.id)
       .order("number"),
   ]);
 
@@ -119,7 +128,7 @@ export default async function CompetitionDetailPage({
     stage_name: m.stages?.name ?? "—",
     round_id: m.round_id,
     round_label: m.rounds?.label ?? null,
-    week_id: m.week_id,
+    gameweek_id: m.gameweek_id,
     home_name: m.home?.name ?? null,
     away_name: m.away?.name ?? null,
     home_score: m.home_score,
@@ -137,9 +146,9 @@ export default async function CompetitionDetailPage({
     rounds: s.rounds,
   }));
 
-  const weekOptions = (weekRows ?? []).map((w) => ({
-    id: w.id,
-    label: w.name ? `Week ${w.number} — ${w.name}` : `Week ${w.number}`,
+  const gameweekOptions = (gameweekRows ?? []).map((gw) => ({
+    id: gw.id,
+    label: gw.name ? `Gameweek ${gw.number} — ${gw.name}` : `Gameweek ${gw.number}`,
   }));
 
   return (
@@ -241,7 +250,7 @@ export default async function CompetitionDetailPage({
                 stages={stageOptions}
                 participants={participantTeams}
                 matches={matches}
-                weeks={weekOptions}
+                gameweeks={gameweekOptions}
               />
             </CardContent>
           </Card>

@@ -2,7 +2,8 @@
 
 import { useActionState, useEffect, useRef } from "react";
 import { toast } from "sonner";
-import { updateTeamBranding, type ActionResult } from "./actions";
+import { updateTeamBranding } from "./actions";
+import type { ActionResult } from "@/server/admin/shared";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";

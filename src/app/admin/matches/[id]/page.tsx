@@ -1,13 +1,15 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { createClient } from "@/utils/supabase/server";
+import { requireAdmin, can } from "@/server/auth";
+import { authedClient } from "@/server/db";
+import { getCurrentSeason } from "@/server/public/seasons";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import {
   ResultForm,
   LegForm,
   PlayerStatForm,
-  WeekAssignForm,
+  GameweekAssignForm,
 } from "./match-forms";
 
 export const metadata = { title: "Match — VFA Admin" };
@@ -18,26 +20,28 @@ export default async function MatchDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const supabase = await createClient();
+  const actor = await requireAdmin();
+  const supabase = await authedClient();
 
   const { data: match } = await supabase
     .from("matches")
     .select(
-      "id, competition_id, stage_id, status, home_team_id, away_team_id, home_score, away_score, extra_time, penalties, home_pens, away_pens, winner_team_id, is_two_legged, week_id, competitions(name, slug), home:home_team_id(name), away:away_team_id(name)",
+      "id, competition_id, stage_id, status, home_team_id, away_team_id, home_score, away_score, extra_time, penalties, home_pens, away_pens, winner_team_id, is_two_legged, gameweek_id, bracket_slot, competitions(name, slug), stages(name), rounds(number, label), groups(name), home:home_team_id(name), away:away_team_id(name)",
     )
     .eq("id", id)
-    .single();
+    .maybeSingle();
 
   if (!match) notFound();
 
   const homeName = match.home?.name ?? "TBD";
   const awayName = match.away?.name ?? "TBD";
-
   const teamIds = [match.home_team_id, match.away_team_id].filter(
-    (t): t is string => Boolean(t),
+    (value): value is string => Boolean(value),
   );
 
-  const [{ data: players }, { data: legs }, { data: stats }, { data: weeks }] =
+  const season = await getCurrentSeason();
+
+  const [{ data: players }, { data: legs }, { data: stats }, { data: gameweeks }] =
     await Promise.all([
       teamIds.length > 0
         ? supabase
@@ -55,32 +59,33 @@ export default async function MatchDetailPage({
         .from("player_match_stats")
         .select("player_id, goals, assists, players(name)")
         .eq("match_id", id),
-      supabase
-        .from("competition_weeks")
-        .select("id, number, name")
-        .order("number"),
+      season
+        ? supabase
+            .from("gameweeks")
+            .select("id, number, name")
+            .eq("season_id", season.id)
+            .order("number")
+        : Promise.resolve({ data: [] as never[] }),
     ]);
 
   const playerOptions = (players ?? []).map((p) => ({
     id: p.id,
     name: p.name,
-    team_id: p.team_id,
+    team_id: p.team_id ?? "",
     team_name: p.teams?.name ?? "—",
   }));
 
   const existing: Record<string, { goals: number; assists: number }> = {};
-  for (const s of stats ?? []) {
-    existing[s.player_id] = { goals: s.goals, assists: s.assists };
+  for (const stat of stats ?? []) {
+    existing[stat.player_id] = { goals: stat.goals, assists: stat.assists };
   }
 
-  const weekOptions = (weeks ?? []).map((w) => ({
-    id: w.id,
-    label: w.name ? `Week ${w.number} — ${w.name}` : `Week ${w.number}`,
+  const gameweekOptions = (gameweeks ?? []).map((gw) => ({
+    id: gw.id,
+    label: gw.name ? `Gameweek ${gw.number} — ${gw.name}` : `Gameweek ${gw.number}`,
   }));
 
-  const legByNumber = new Map(
-    (legs ?? []).map((l) => [l.leg, l] as const),
-  );
+  const legByNumber = new Map((legs ?? []).map((leg) => [leg.leg, leg] as const));
 
   const winnerName =
     match.winner_team_id === match.home_team_id
@@ -88,6 +93,18 @@ export default async function MatchDetailPage({
       : match.winner_team_id === match.away_team_id
         ? awayName
         : null;
+
+  const context = [
+    match.stages?.name,
+    match.rounds ? (match.rounds.label ?? `Round ${match.rounds.number}`) : null,
+    match.groups?.name,
+    match.bracket_slot,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+
+  const canEnterResults = can(actor, "results.enter");
+  const canAssignGameweek = can(actor, "gameweeks.manage");
 
   return (
     <div className="flex flex-col gap-6">
@@ -101,11 +118,12 @@ export default async function MatchDetailPage({
         <h1 className="mt-1 font-display text-2xl font-bold text-fg">
           {homeName} <span className="text-fg-subtle">vs</span> {awayName}
         </h1>
-        <div className="mt-2 flex items-center gap-2">
+        <div className="mt-2 flex flex-wrap items-center gap-2">
           <Badge variant={match.status === "played" ? "default" : "secondary"}>
             {match.status}
           </Badge>
-          {match.is_two_legged ? <Badge variant="outline">2-leg</Badge> : null}
+          {match.is_two_legged ? <Badge variant="outline">Two legs</Badge> : null}
+          {context ? <span className="text-sm text-fg-subtle">{context}</span> : null}
           {winnerName ? (
             <span className="text-sm text-success">Winner: {winnerName}</span>
           ) : null}
@@ -117,18 +135,16 @@ export default async function MatchDetailPage({
           {match.is_two_legged ? (
             <Card>
               <CardHeader>
-                <CardTitle>Two-legged tie</CardTitle>
+                <CardTitle>Legs</CardTitle>
               </CardHeader>
               <CardContent className="flex flex-col gap-4">
                 {[1, 2].map((legNo) => {
                   const leg = legByNumber.get(legNo);
-                  // Leg 1: home hosts. Leg 2: away hosts (venues swap).
+                  // Venues swap in leg 2.
                   const legHomeId =
                     legNo === 1 ? match.home_team_id! : match.away_team_id!;
                   const legAwayId =
                     legNo === 1 ? match.away_team_id! : match.home_team_id!;
-                  const legHomeName = legNo === 1 ? homeName : awayName;
-                  const legAwayName = legNo === 1 ? awayName : homeName;
                   return (
                     <LegForm
                       key={legNo}
@@ -136,99 +152,117 @@ export default async function MatchDetailPage({
                       leg={legNo}
                       homeTeamId={legHomeId}
                       awayTeamId={legAwayId}
-                      homeName={legHomeName}
-                      awayName={legAwayName}
+                      homeName={legNo === 1 ? homeName : awayName}
+                      awayName={legNo === 1 ? awayName : homeName}
                       homeScore={leg?.home_score ?? null}
                       awayScore={leg?.away_score ?? null}
                     />
                   );
                 })}
                 <p className="text-xs text-fg-subtle">
-                  Enter both legs, then set the tie status to “Played” below.
-                  Aggregate, away-goals and penalties resolve automatically.
+                  Enter both legs, then set the tie to Played below. The aggregate,
+                  away-goals rule and penalties resolve automatically — the summary
+                  score is derived, never typed.
                 </p>
               </CardContent>
             </Card>
           ) : null}
 
-          <Card>
-            <CardHeader>
-              <CardTitle>
-                {match.is_two_legged ? "Tie status & penalties" : "Result"}
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <ResultForm
-                match={{
-                  id: match.id,
-                  status: match.status,
-                  home_score: match.home_score,
-                  away_score: match.away_score,
-                  extra_time: match.extra_time,
-                  penalties: match.penalties,
-                  home_pens: match.home_pens,
-                  away_pens: match.away_pens,
-                  home_name: homeName,
-                  away_name: awayName,
-                }}
-              />
-            </CardContent>
-          </Card>
+          {canEnterResults ? (
+            <>
+              <Card>
+                <CardHeader>
+                  <CardTitle>
+                    {match.is_two_legged ? "Tie status & penalties" : "Result"}
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <ResultForm
+                    match={{
+                      id: match.id,
+                      status: match.status,
+                      home_score: match.home_score,
+                      away_score: match.away_score,
+                      extra_time: match.extra_time,
+                      penalties: match.penalties,
+                      home_pens: match.home_pens,
+                      away_pens: match.away_pens,
+                      home_name: homeName,
+                      away_name: awayName,
+                      is_two_legged: match.is_two_legged,
+                    }}
+                  />
+                </CardContent>
+              </Card>
 
-          <Card>
-            <CardHeader>
-              <CardTitle>Player goals &amp; assists</CardTitle>
-            </CardHeader>
-            <CardContent className="flex flex-col gap-4">
-              <PlayerStatForm
-                matchId={match.id}
-                competitionId={match.competition_id}
-                players={playerOptions}
-                existing={existing}
-              />
-              {stats && stats.length > 0 ? (
-                <ul className="divide-y divide-border rounded-md border border-border text-sm">
-                  {stats.map((s) => (
-                    <li
-                      key={s.player_id}
-                      className="flex items-center justify-between px-3 py-2"
-                    >
-                      <span className="text-fg">{s.players?.name ?? "—"}</span>
-                      <span className="text-fg-muted">
-                        {s.goals} G · {s.assists} A
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="text-sm text-fg-subtle">
-                  No goal/assist data entered yet.
-                </p>
-              )}
-            </CardContent>
-          </Card>
+              <Card>
+                <CardHeader>
+                  <CardTitle>Goals &amp; assists</CardTitle>
+                </CardHeader>
+                <CardContent className="flex flex-col gap-4">
+                  <PlayerStatForm
+                    matchId={match.id}
+                    competitionId={match.competition_id}
+                    players={playerOptions}
+                    existing={existing}
+                  />
+                  {stats && stats.length > 0 ? (
+                    <ul className="divide-y divide-border rounded-md border border-border text-sm">
+                      {stats.map((stat) => (
+                        <li
+                          key={stat.player_id}
+                          className="flex items-center justify-between px-3 py-2"
+                        >
+                          <span className="text-fg">{stat.players?.name ?? "—"}</span>
+                          <span className="text-fg-muted">
+                            {stat.goals} G · {stat.assists} A
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="text-sm text-fg-subtle">
+                      No goals or assists recorded yet.
+                    </p>
+                  )}
+                </CardContent>
+              </Card>
+            </>
+          ) : (
+            <Card>
+              <CardContent className="py-6 text-sm text-fg-muted">
+                You do not have permission to enter results for this match.
+              </CardContent>
+            </Card>
+          )}
         </>
       ) : (
         <Card>
           <CardContent className="py-6 text-sm text-fg-muted">
-            This match has an undecided participant (TBD). Wire the bracket or
-            enter results for the feeding matches first.
+            This tie still has an undecided participant. Wire the bracket, or enter
+            the result of the match that feeds this slot.
           </CardContent>
         </Card>
       )}
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Gameweek</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <WeekAssignForm
-            matchId={match.id}
-            currentWeekId={match.week_id}
-            weeks={weekOptions}
-          />
-        </CardContent>
-      </Card>
+      {canAssignGameweek ? (
+        <Card>
+          <CardHeader>
+            <CardTitle>Gameweek</CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-2">
+            <GameweekAssignForm
+              matchId={match.id}
+              currentGameweekId={match.gameweek_id}
+              gameweeks={gameweekOptions}
+            />
+            <p className="text-xs text-fg-subtle">
+              A fixture with no Gameweek stays off the public site until it is
+              assigned. Played matches are always shown.
+            </p>
+          </CardContent>
+        </Card>
+      ) : null}
     </div>
   );
 }

@@ -2,7 +2,8 @@
 
 import { useState, useTransition } from "react";
 import { Plus, Pencil } from "lucide-react";
-import { createTeam, updateTeam, type ActionResult } from "./actions";
+import { createTeam, updateTeam } from "./actions";
+import type { ActionResult } from "@/server/admin/shared";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";

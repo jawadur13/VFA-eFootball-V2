@@ -9,8 +9,8 @@ import {
   createGroup,
   assignTeamToGroup,
   removeTeamFromGroup,
-  type ActionResult,
 } from "./actions";
+import type { ActionResult } from "@/server/admin/shared";
 import { generateRounds } from "./fixtures-actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

@@ -12,9 +12,9 @@ import {
   updateRound,
   deleteRound,
   assignRound,
-  assignRoundToWeek,
-  type ActionResult,
+  assignRoundToGameweek,
 } from "./fixtures-actions";
+import type { ActionResult } from "@/server/admin/shared";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -35,14 +35,14 @@ type StageOption = {
   type: string;
   rounds: RoundOption[];
 };
-type WeekOption = { id: string; label: string };
+type GameweekOption = { id: string; label: string };
 type MatchRow = {
   id: string;
   stage_id: string;
   stage_name: string;
   round_id: string | null;
   round_label: string | null;
-  week_id: string | null;
+  gameweek_id: string | null;
   home_name: string | null;
   away_name: string | null;
   home_score: number | null;
@@ -73,14 +73,14 @@ export function FixturesManager({
   stages,
   participants,
   matches,
-  weeks,
+  gameweeks,
 }: {
   competitionId: string;
   slug: string;
   stages: StageOption[];
   participants: Team[];
   matches: MatchRow[];
-  weeks: WeekOption[];
+  gameweeks: GameweekOption[];
 }) {
   const manualStages = stages.filter((s) => s.type !== "league" && s.type !== "group");
 
@@ -107,7 +107,7 @@ export function FixturesManager({
               key={stage.id}
               slug={slug}
               stage={stage}
-              weeks={weeks}
+              gameweeks={gameweeks}
               matches={matches.filter((m) => m.stage_id === stage.id)}
             />
           ))}
@@ -127,12 +127,12 @@ export function FixturesManager({
 function StageFixtures({
   slug,
   stage,
-  weeks,
+  gameweeks,
   matches,
 }: {
   slug: string;
   stage: StageOption;
-  weeks: WeekOption[];
+  gameweeks: GameweekOption[];
   matches: MatchRow[];
 }) {
   const roundOptions = stage.rounds;
@@ -155,7 +155,7 @@ function StageFixtures({
           key={round.id}
           slug={slug}
           round={round}
-          weeks={weeks}
+          gameweeks={gameweeks}
           roundOptions={roundOptions}
           matches={matches.filter((m) => m.round_id === round.id)}
         />
@@ -183,13 +183,13 @@ function StageFixtures({
 function RoundGroup({
   slug,
   round,
-  weeks,
+  gameweeks,
   roundOptions,
   matches,
 }: {
   slug: string;
   round: RoundOption;
-  weeks: WeekOption[];
+  gameweeks: GameweekOption[];
   roundOptions: RoundOption[];
   matches: MatchRow[];
 }) {
@@ -198,7 +198,7 @@ function RoundGroup({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-sm font-medium text-fg">{round.label ?? `Round ${round.number}`}</span>
         <div className="flex flex-wrap items-center gap-2">
-          <AssignRoundToWeek slug={slug} round={round} weeks={weeks} />
+          <AssignRoundToGameweek slug={slug} round={round} gameweeks={gameweeks} />
           <EditRound slug={slug} round={round} />
           <DeleteRound slug={slug} round={round} />
         </div>
@@ -551,22 +551,22 @@ function DeleteRound({ slug, round }: { slug: string; round: RoundOption }) {
 }
 
 // Bulk-assign every match in a round to a competition week.
-function AssignRoundToWeek({
+function AssignRoundToGameweek({
   slug,
   round,
-  weeks,
+  gameweeks,
 }: {
   slug: string;
   round: RoundOption;
-  weeks: WeekOption[];
+  gameweeks: GameweekOption[];
 }) {
   const [weekId, setWeekId] = useState("__none__");
-  const [action, pending] = useToastAction(assignRoundToWeek);
+  const [action, pending] = useToastAction(assignRoundToGameweek);
   return (
     <form action={action} className="flex items-center gap-2">
       <input type="hidden" name="round_id" value={round.id} />
       <input type="hidden" name="slug" value={slug} />
-      <input type="hidden" name="week_id" value={weekId} />
+      <input type="hidden" name="gameweek_id" value={weekId} />
       <Select
         value={weekId}
         onValueChange={(v) => setWeekId(v)}
@@ -577,7 +577,7 @@ function AssignRoundToWeek({
         </SelectTrigger>
         <SelectContent>
           <SelectItem value="__none__">Unassigned</SelectItem>
-          {weeks.map((w) => (
+          {gameweeks.map((w) => (
             <SelectItem key={w.id} value={w.id}>
               {w.label}
             </SelectItem>

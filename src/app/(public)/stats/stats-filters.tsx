@@ -13,12 +13,16 @@ type Option = { value: string; label: string };
 
 export function StatsFilters({
   competitions,
+  teams,
   metric,
   competition,
+  team,
 }: {
   competitions: Option[];
+  teams: Option[];
   metric: string;
   competition: string;
+  team: string;
 }) {
   const router = useRouter();
   const params = useSearchParams();
@@ -46,6 +50,21 @@ export function StatsFilters({
             {competitions.map((c) => (
               <SelectItem key={c.value} value={c.value}>
                 {c.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+      <div className="w-56">
+        <Select value={team} onValueChange={(v) => setParam("team", v)}>
+          <SelectTrigger>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All clubs</SelectItem>
+            {teams.map((t) => (
+              <SelectItem key={t.value} value={t.value}>
+                {t.label}
               </SelectItem>
             ))}
           </SelectContent>

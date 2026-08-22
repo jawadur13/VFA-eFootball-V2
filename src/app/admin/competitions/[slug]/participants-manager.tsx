@@ -6,8 +6,8 @@ import { Trash2 } from "lucide-react";
 import {
   addParticipant,
   removeParticipant,
-  type ActionResult,
 } from "./actions";
+import type { ActionResult } from "@/server/admin/shared";
 import { Button } from "@/components/ui/button";
 import {
   Select,

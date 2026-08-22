@@ -1,16 +1,12 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireAdmin } from "@/lib/auth";
-import { createClient } from "@/utils/supabase/server";
+import { requireCapability } from "@/server/auth";
+import { authedClient } from "@/server/db";
 import type { Database } from "@/lib/database.types";
 
-export type ActionResult = { error: string | null };
-
-const ok: ActionResult = { error: null };
-function fail(message: string): ActionResult {
-  return { error: message };
-}
+import { ok, fail, type ActionResult } from "@/server/admin/shared";
+export type { ActionResult };
 
 type Format = Database["public"]["Enums"]["competition_format"];
 type Status = Database["public"]["Enums"]["competition_status"];
@@ -36,6 +32,14 @@ const STAGE_TYPES_BY_FORMAT: Record<string, StageType[]> = {
 
 function revalidateCompetition(slug: string) {
   revalidatePath(`/admin/competitions/${slug}`);
+  // The public pages are prerendered now, so they only refresh when told to.
+  revalidatePath(`/competitions/${slug}`);
+  revalidatePath("/competitions");
+  revalidatePath("/standings");
+  revalidatePath("/fixtures");
+  revalidatePath("/results");
+  revalidatePath("/schedule");
+  revalidatePath("/");
 }
 
 // ---------------------------------------------------------------------------
@@ -45,8 +49,8 @@ export async function updateCompetitionConfig(
   _prev: ActionResult,
   formData: FormData,
 ): Promise<ActionResult> {
-  await requireAdmin();
-  const supabase = await createClient();
+  await requireCapability("competitions.manage");
+  const supabase = await authedClient();
 
   const id = String(formData.get("id") ?? "");
   const slug = String(formData.get("slug") ?? "");
@@ -61,21 +65,25 @@ export async function updateCompetitionConfig(
 
   const { data: comp } = await supabase
     .from("competitions")
-    .select("code")
+    .select("code, config")
     .eq("id", id)
-    .single();
-  if (comp) {
-    const allowed = COMPETITION_FORMATS[comp.code];
-    if (allowed && !allowed.includes(format))
-      return fail(`Format "${format}" is not valid for ${comp.code}.`);
-  }
+    .maybeSingle();
+  if (!comp) return fail("Competition not found.");
+  const allowedFormats = COMPETITION_FORMATS[comp.code];
+  if (allowedFormats && !allowedFormats.includes(format))
+    return fail(`Format "${format}" is not valid for ${comp.code}.`);
 
   const { error } = await supabase
     .from("competitions")
     .update({
       format,
       status,
-      config: { away_goals: awayGoals, two_legged_ko: twoLeggedKo },
+      // Merge, never replace: a wholesale write would drop every other setting.
+      config: {
+        ...((comp.config ?? {}) as Record<string, unknown>),
+        away_goals: awayGoals,
+        two_legged_ko: twoLeggedKo,
+      },
     })
     .eq("id", id);
 
@@ -91,8 +99,8 @@ export async function addParticipant(
   _prev: ActionResult,
   formData: FormData,
 ): Promise<ActionResult> {
-  await requireAdmin();
-  const supabase = await createClient();
+  await requireCapability("competitions.manage");
+  const supabase = await authedClient();
 
   const competitionId = String(formData.get("competition_id") ?? "");
   const slug = String(formData.get("slug") ?? "");
@@ -115,8 +123,8 @@ export async function removeParticipant(
   _prev: ActionResult,
   formData: FormData,
 ): Promise<ActionResult> {
-  await requireAdmin();
-  const supabase = await createClient();
+  await requireCapability("competitions.manage");
+  const supabase = await authedClient();
 
   // DeleteButton submits the competition_teams row id under `id`.
   const id = String(formData.get("id") ?? "");
@@ -139,8 +147,8 @@ export async function createStage(
   _prev: ActionResult,
   formData: FormData,
 ): Promise<ActionResult> {
-  await requireAdmin();
-  const supabase = await createClient();
+  await requireCapability("competitions.manage");
+  const supabase = await authedClient();
 
   const competitionId = String(formData.get("competition_id") ?? "");
   const slug = String(formData.get("slug") ?? "");
@@ -156,12 +164,11 @@ export async function createStage(
     .from("competitions")
     .select("code, format")
     .eq("id", competitionId)
-    .single();
-  if (comp) {
-    const allowed = STAGE_TYPES_BY_FORMAT[comp.format];
-    if (allowed && !allowed.includes(type))
-      return fail(`Stage type "${type}" is not valid for ${comp.code} (${comp.format}).`);
-  }
+    .maybeSingle();
+  if (!comp) return fail("Competition not found.");
+  const allowedTypes = STAGE_TYPES_BY_FORMAT[comp.format];
+  if (allowedTypes && !allowedTypes.includes(type))
+    return fail(`Stage type "${type}" is not valid for ${comp.code} (${comp.format}).`);
 
   const { error } = await supabase.from("stages").insert({
     competition_id: competitionId,
@@ -179,8 +186,8 @@ export async function deleteStage(
   _prev: ActionResult,
   formData: FormData,
 ): Promise<ActionResult> {
-  await requireAdmin();
-  const supabase = await createClient();
+  await requireCapability("competitions.manage");
+  const supabase = await authedClient();
 
   const id = String(formData.get("id") ?? "");
   const slug = String(formData.get("slug") ?? "");
@@ -196,8 +203,8 @@ export async function createGroup(
   _prev: ActionResult,
   formData: FormData,
 ): Promise<ActionResult> {
-  await requireAdmin();
-  const supabase = await createClient();
+  await requireCapability("competitions.manage");
+  const supabase = await authedClient();
 
   const stageId = String(formData.get("stage_id") ?? "");
   const slug = String(formData.get("slug") ?? "");
@@ -220,8 +227,8 @@ export async function assignTeamToGroup(
   _prev: ActionResult,
   formData: FormData,
 ): Promise<ActionResult> {
-  await requireAdmin();
-  const supabase = await createClient();
+  await requireCapability("competitions.manage");
+  const supabase = await authedClient();
 
   const groupId = String(formData.get("group_id") ?? "");
   const teamId = String(formData.get("team_id") ?? "");
@@ -243,8 +250,8 @@ export async function removeTeamFromGroup(
   _prev: ActionResult,
   formData: FormData,
 ): Promise<ActionResult> {
-  await requireAdmin();
-  const supabase = await createClient();
+  await requireCapability("competitions.manage");
+  const supabase = await authedClient();
 
   const groupId = String(formData.get("group_id") ?? "");
   const teamId = String(formData.get("team_id") ?? "");

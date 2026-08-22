@@ -1,16 +1,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireAdmin } from "@/lib/auth";
-import { createClient } from "@/utils/supabase/server";
+import { requireCapability } from "@/server/auth";
+import { authedClient } from "@/server/db";
+import { writeAudit } from "@/server/audit";
+import { guarded, ok, fail, type ActionResult } from "@/server/admin/shared";
 import { slugify } from "@/lib/utils";
-
-export type ActionResult = { error: string | null };
-
-const ok: ActionResult = { error: null };
-function fail(message: string): ActionResult {
-  return { error: message };
-}
 
 type NewsStatus = "draft" | "published";
 
@@ -20,22 +15,29 @@ function parseStatus(formData: FormData): NewsStatus {
     : "draft";
 }
 
-/** Ensure the slug is unique, appending -2, -3, … when a collision exists. */
+function revalidateNews() {
+  revalidatePath("/admin/news");
+  revalidatePath("/news");
+  revalidatePath("/");
+}
+
+/** Append -2, -3 … until the slug is free. */
 async function uniqueSlug(
-  supabase: Awaited<ReturnType<typeof createClient>>,
+  supabase: Awaited<ReturnType<typeof authedClient>>,
   base: string,
   excludeId?: string,
 ): Promise<string> {
   const root = slugify(base) || "post";
   let candidate = root;
-  let n = 1;
+  let suffix = 1;
+
   for (;;) {
     let query = supabase.from("news").select("id").eq("slug", candidate);
     if (excludeId) query = query.neq("id", excludeId);
     const { data } = await query.maybeSingle();
     if (!data) return candidate;
-    n += 1;
-    candidate = `${root}-${n}`;
+    suffix += 1;
+    candidate = `${root}-${suffix}`;
   }
 }
 
@@ -43,103 +45,130 @@ export async function createNews(
   _prev: ActionResult,
   formData: FormData,
 ): Promise<ActionResult> {
-  const admin = await requireAdmin();
-  const supabase = await createClient();
+  return guarded(async () => {
+    const actor = await requireCapability("news.manage");
+    const supabase = await authedClient();
 
-  const title = String(formData.get("title") ?? "").trim();
-  const body = String(formData.get("body") ?? "").trim();
-  const excerpt = String(formData.get("excerpt") ?? "").trim();
-  const coverUrl = String(formData.get("cover_url") ?? "").trim();
-  const status = parseStatus(formData);
+    const title = String(formData.get("title") ?? "").trim();
+    const body = String(formData.get("body") ?? "").trim();
+    const excerpt = String(formData.get("excerpt") ?? "").trim();
+    const coverUrl = String(formData.get("cover_url") ?? "").trim();
+    const status = parseStatus(formData);
 
-  if (!title) return fail("Title is required.");
-  if (!body) return fail("Body is required.");
+    if (!title) return fail("Title is required.");
+    if (!body) return fail("Body is required.");
 
-  const slug = await uniqueSlug(supabase, title);
+    const { data, error } = await supabase
+      .from("news")
+      .insert({
+        title,
+        slug: await uniqueSlug(supabase, title),
+        body,
+        excerpt: excerpt || null,
+        cover_url: coverUrl || null,
+        author_id: actor.id,
+        status,
+        published_at: status === "published" ? new Date().toISOString() : null,
+      })
+      .select("id")
+      .single();
+    if (error) return fail(error.message);
 
-  const { error } = await supabase.from("news").insert({
-    title,
-    slug,
-    body,
-    excerpt: excerpt || null,
-    cover_url: coverUrl || null,
-    author_id: admin.id,
-    status,
-    published_at: status === "published" ? new Date().toISOString() : null,
+    await writeAudit(actor, {
+      action: status === "published" ? "news.publish" : "news.draft",
+      entity: "news",
+      entityId: data.id,
+      after: { title, status },
+    });
+    revalidateNews();
+    return ok;
   });
-  if (error) return fail(error.message);
-
-  revalidatePath("/admin/news");
-  revalidatePath("/news");
-  revalidatePath("/");
-  return ok;
 }
 
 export async function updateNews(
   _prev: ActionResult,
   formData: FormData,
 ): Promise<ActionResult> {
-  await requireAdmin();
-  const supabase = await createClient();
+  return guarded(async () => {
+    const actor = await requireCapability("news.manage");
+    const supabase = await authedClient();
 
-  const id = String(formData.get("id") ?? "");
-  const title = String(formData.get("title") ?? "").trim();
-  const body = String(formData.get("body") ?? "").trim();
-  const excerpt = String(formData.get("excerpt") ?? "").trim();
-  const coverUrl = String(formData.get("cover_url") ?? "").trim();
-  const status = parseStatus(formData);
-  const wasPublished = String(formData.get("was_published") ?? "") === "true";
+    const id = String(formData.get("id") ?? "");
+    const title = String(formData.get("title") ?? "").trim();
+    const body = String(formData.get("body") ?? "").trim();
+    const excerpt = String(formData.get("excerpt") ?? "").trim();
+    const coverUrl = String(formData.get("cover_url") ?? "").trim();
+    const status = parseStatus(formData);
 
-  if (!id) return fail("Missing article id.");
-  if (!title) return fail("Title is required.");
-  if (!body) return fail("Body is required.");
+    if (!id) return fail("Missing article id.");
+    if (!title) return fail("Title is required.");
+    if (!body) return fail("Body is required.");
 
-  const slug = await uniqueSlug(supabase, title, id);
+    const { data: before } = await supabase
+      .from("news")
+      .select("title, status, published_at")
+      .eq("id", id)
+      .maybeSingle();
 
-  // Stamp published_at the first time an article goes live; clear it if the
-  // article is returned to draft.
-  const publishedAt =
-    status === "published"
-      ? wasPublished
-        ? undefined // keep the existing timestamp
-        : new Date().toISOString()
-      : null;
+    // Publishing stamps the date once; re-editing a published article keeps it.
+    const publishedAt =
+      status === "published"
+        ? (before?.published_at ?? new Date().toISOString())
+        : null;
 
-  const { error } = await supabase
-    .from("news")
-    .update({
-      title,
-      slug,
-      body,
-      excerpt: excerpt || null,
-      cover_url: coverUrl || null,
-      status,
-      ...(publishedAt !== undefined ? { published_at: publishedAt } : {}),
-    })
-    .eq("id", id);
-  if (error) return fail(error.message);
+    const { error } = await supabase
+      .from("news")
+      .update({
+        title,
+        slug: await uniqueSlug(supabase, title, id),
+        body,
+        excerpt: excerpt || null,
+        cover_url: coverUrl || null,
+        status,
+        published_at: publishedAt,
+      })
+      .eq("id", id);
+    if (error) return fail(error.message);
 
-  revalidatePath("/admin/news");
-  revalidatePath("/news");
-  revalidatePath("/");
-  return ok;
+    await writeAudit(actor, {
+      action: "news.update",
+      entity: "news",
+      entityId: id,
+      before,
+      after: { title, status },
+    });
+    revalidateNews();
+    return ok;
+  });
 }
 
 export async function deleteNews(
   _prev: ActionResult,
   formData: FormData,
 ): Promise<ActionResult> {
-  await requireAdmin();
-  const supabase = await createClient();
+  return guarded(async () => {
+    const actor = await requireCapability("news.manage");
+    const supabase = await authedClient();
 
-  const id = String(formData.get("id") ?? "");
-  if (!id) return fail("Missing article id.");
+    const id = String(formData.get("id") ?? "");
+    if (!id) return fail("Missing article id.");
 
-  const { error } = await supabase.from("news").delete().eq("id", id);
-  if (error) return fail(error.message);
+    const { data: before } = await supabase
+      .from("news")
+      .select("title")
+      .eq("id", id)
+      .maybeSingle();
 
-  revalidatePath("/admin/news");
-  revalidatePath("/news");
-  revalidatePath("/");
-  return ok;
+    const { error } = await supabase.from("news").delete().eq("id", id);
+    if (error) return fail(error.message);
+
+    await writeAudit(actor, {
+      action: "news.delete",
+      entity: "news",
+      entityId: id,
+      before,
+    });
+    revalidateNews();
+    return ok;
+  });
 }

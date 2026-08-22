@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { createClient } from "@/utils/supabase/server";
+import { getCurrentSeason } from "@/server/public/seasons";
+import { getPlayer } from "@/server/public/teams";
+import { getPlayerStats } from "@/server/public/stats";
 import { TeamCrest } from "@/components/public/team-crest";
-import { CompetitionBadge } from "@/components/public/competition-badge";
 import { Badge } from "@/components/ui/badge";
 import {
   Table,
@@ -12,60 +13,41 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import type { Database } from "@/lib/database.types";
 
-type Code = Database["public"]["Enums"]["competition_code"];
-
-export const metadata = { title: "Player — VFA" };
-
-export default async function PlayerProfilePage({
+export async function generateMetadata({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const supabase = await createClient();
+  const player = await getPlayer(id);
+  return { title: `${player?.name ?? "Player"} — VFA` };
+}
 
-  const { data: player } = await supabase
-    .from("players")
-    .select(
-      "id, name, position, jersey_no, rating, photo_url, teams(name, slug, logo_url)",
-    )
-    .eq("id", id)
-    .maybeSingle();
+function StatCard({ label, value }: { label: string; value: number }) {
+  return (
+    <div className="flex flex-col gap-1 rounded-lg border border-border bg-bg-elev p-4">
+      <span className="text-xs text-fg-muted">{label}</span>
+      <span className="tnum font-display text-2xl font-bold text-fg">{value}</span>
+    </div>
+  );
+}
+
+export default async function PlayerPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  const player = await getPlayer(id);
   if (!player) notFound();
 
-  const team = Array.isArray(player.teams) ? player.teams[0] : player.teams;
+  const season = await getCurrentSeason();
+  const stats = season
+    ? await getPlayerStats(player.id, season.id)
+    : { goals: 0, assists: 0, involvement: 0, perCompetition: [] };
 
-  const [{ data: perComp }, { data: overall }, { data: competitions }] =
-    await Promise.all([
-      supabase
-        .from("player_competition_stats")
-        .select("competition_id, goals, assists, involvement")
-        .eq("player_id", id),
-      supabase
-        .from("player_season_stats")
-        .select("goals, assists, involvement")
-        .eq("player_id", id)
-        .maybeSingle(),
-      supabase.from("competitions").select("id, code, name, slug"),
-    ]);
-
-  const compMap = new Map(
-    (competitions ?? []).map((c) => [
-      c.id,
-      { code: c.code as Code, name: c.name, slug: c.slug },
-    ]),
-  );
-
-  const rows = (perComp ?? [])
-    .map((r) => ({
-      comp: r.competition_id ? compMap.get(r.competition_id) : undefined,
-      goals: r.goals ?? 0,
-      assists: r.assists ?? 0,
-      involvement: r.involvement ?? 0,
-    }))
-    .filter((r) => r.comp);
+  const team = player.teams;
 
   return (
     <div className="flex flex-col gap-6">
@@ -74,46 +56,44 @@ export default async function PlayerProfilePage({
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={player.photo_url}
-            alt={player.name}
+            alt=""
             className="size-20 rounded-full object-cover"
           />
         ) : (
-          <div className="flex size-20 items-center justify-center rounded-full bg-bg-hover font-display text-2xl font-bold text-fg-body">
-            {player.jersey_no ?? player.name[0]}
-          </div>
+          <span className="flex size-20 items-center justify-center rounded-full border border-border bg-bg-hover font-display text-2xl font-bold text-fg-body">
+            {player.jersey_no ?? player.name.charAt(0)}
+          </span>
         )}
         <div className="flex flex-col gap-1">
-          <h1 className="font-display text-3xl font-bold text-fg">
-            {player.name}
-          </h1>
+          <h1 className="font-display text-3xl font-bold text-fg">{player.name}</h1>
           <div className="flex flex-wrap items-center gap-2 text-sm text-fg-muted">
-            <Badge variant="secondary">{player.position}</Badge>
+            <Badge variant="outline">{player.position}</Badge>
+            {player.jersey_no ? <span>#{player.jersey_no}</span> : null}
             {player.rating ? <span>Rating {player.rating}</span> : null}
             {team ? (
               <Link
                 href={`/teams/${team.slug}`}
-                className="flex items-center gap-1 text-accent-blue hover:underline"
+                className="flex items-center gap-2 text-accent-blue hover:underline"
               >
                 <TeamCrest name={team.name} logoUrl={team.logo_url} size={18} />
                 {team.name}
               </Link>
-            ) : null}
+            ) : (
+              <span>No club — free agent</span>
+            )}
           </div>
         </div>
       </div>
 
-      {/* Overall totals */}
       <div className="grid grid-cols-3 gap-3">
-        <StatCard label="Goals" value={overall?.goals ?? 0} />
-        <StatCard label="Assists" value={overall?.assists ?? 0} />
-        <StatCard label="Involvement" value={overall?.involvement ?? 0} />
+        <StatCard label="Goals" value={stats.goals} />
+        <StatCard label="Assists" value={stats.assists} />
+        <StatCard label="Involvement" value={stats.involvement} />
       </div>
 
-      <section className="flex flex-col gap-3">
-        <h2 className="font-display text-xl font-bold text-fg">
-          By competition
-        </h2>
-        {rows.length > 0 ? (
+      {stats.perCompetition.length > 0 ? (
+        <section className="flex flex-col gap-3">
+          <h2 className="font-display text-xl font-bold text-fg">By competition</h2>
           <div className="overflow-x-auto rounded-lg border border-border">
             <Table>
               <TableHeader>
@@ -125,46 +105,30 @@ export default async function PlayerProfilePage({
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {rows.map((r) => (
-                  <TableRow key={r.comp!.slug}>
+                {stats.perCompetition.map((row) => (
+                  <TableRow key={row.slug}>
                     <TableCell>
-                      <CompetitionBadge
-                        code={r.comp!.code}
-                        slug={r.comp!.slug}
-                      />
-                      <span className="ml-2 text-fg">{r.comp!.name}</span>
+                      <Link
+                        href={`/competitions/${row.slug}`}
+                        className="text-fg hover:underline"
+                      >
+                        {row.name}
+                      </Link>
                     </TableCell>
                     <TableCell className="tnum text-center font-semibold text-fg">
-                      {r.goals}
+                      {row.goals}
                     </TableCell>
+                    <TableCell className="tnum text-center">{row.assists}</TableCell>
                     <TableCell className="tnum text-center">
-                      {r.assists}
-                    </TableCell>
-                    <TableCell className="tnum text-center">
-                      {r.involvement}
+                      {row.goals + row.assists}
                     </TableCell>
                   </TableRow>
                 ))}
               </TableBody>
             </Table>
           </div>
-        ) : (
-          <p className="rounded-lg border border-border bg-bg-elev p-6 text-center text-sm text-fg-muted">
-            No match stats recorded yet.
-          </p>
-        )}
-      </section>
-    </div>
-  );
-}
-
-function StatCard({ label, value }: { label: string; value: number }) {
-  return (
-    <div className="flex flex-col items-center gap-1 rounded-lg border border-border bg-bg-elev p-4">
-      <span className="tnum font-display text-2xl font-bold text-fg">
-        {value}
-      </span>
-      <span className="text-xs text-fg-muted">{label}</span>
+        </section>
+      ) : null}
     </div>
   );
 }

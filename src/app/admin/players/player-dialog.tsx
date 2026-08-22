@@ -2,7 +2,8 @@
 
 import { useState, useTransition } from "react";
 import { Plus, Pencil } from "lucide-react";
-import { createPlayer, updatePlayer, type ActionResult } from "./actions";
+import { createPlayer, updatePlayer } from "./actions";
+import type { ActionResult } from "@/server/admin/shared";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";

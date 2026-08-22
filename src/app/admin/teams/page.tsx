@@ -1,4 +1,6 @@
-import { createClient } from "@/utils/supabase/server";
+import { requireCapability } from "@/server/auth";
+import { authedClient } from "@/server/db";
+import { Badge } from "@/components/ui/badge";
 import {
   Table,
   TableBody,
@@ -8,16 +10,17 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { TeamDialog } from "./team-dialog";
-import { DeleteButton } from "@/components/delete-button";
-import { deleteTeam } from "./actions";
+import { StatusToggle } from "@/components/admin/status-toggle";
+import { setTeamStatus } from "./actions";
 
 export const metadata = { title: "Teams — VFA Admin" };
 
 export default async function AdminTeamsPage() {
-  const supabase = await createClient();
+  await requireCapability("teams.manage");
+  const supabase = await authedClient();
   const { data: teams } = await supabase
     .from("teams")
-    .select("id, name, short_name, founded, bio, manager_id")
+    .select("id, name, short_name, founded, bio, manager_id, status, logo_url")
     .order("name");
 
   return (
@@ -47,7 +50,12 @@ export default async function AdminTeamsPage() {
               teams.map((team) => (
                 <TableRow key={team.id}>
                   <TableCell className="font-medium text-fg">
-                    {team.name}
+                    <span className="flex items-center gap-2">
+                      {team.name}
+                      {team.status === "retired" ? (
+                        <Badge variant="outline">Retired</Badge>
+                      ) : null}
+                    </span>
                   </TableCell>
                   <TableCell className="text-fg-muted">
                     {team.short_name}
@@ -58,11 +66,12 @@ export default async function AdminTeamsPage() {
                   <TableCell>
                     <div className="flex justify-end gap-1">
                       <TeamDialog team={team} />
-                      <DeleteButton
-                        action={deleteTeam}
+                      <StatusToggle
+                        action={setTeamStatus}
                         id={team.id}
                         label={team.name}
-                        description="Deleting a team also removes its players and roster entries."
+                        retired={team.status === "retired"}
+                        noun="club"
                       />
                     </div>
                   </TableCell>

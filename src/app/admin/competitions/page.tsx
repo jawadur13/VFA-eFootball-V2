@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { createClient } from "@/utils/supabase/server";
+import { requireCapability } from "@/server/auth";
+import { authedClient } from "@/server/db";
+import { getCurrentSeason } from "@/server/public/seasons";
 import {
   Table,
   TableBody,
@@ -27,10 +29,14 @@ const STATUS_VARIANT: Record<string, "secondary" | "default" | "outline"> = {
 };
 
 export default async function AdminCompetitionsPage() {
-  const supabase = await createClient();
+  await requireCapability("competitions.manage");
+  const supabase = await authedClient();
+  const season = await getCurrentSeason();
+
   const { data: competitions } = await supabase
     .from("competitions")
     .select("id, code, name, slug, format, status")
+    .eq("season_id", season?.id ?? "00000000-0000-0000-0000-000000000000")
     .order("code");
 
   return (

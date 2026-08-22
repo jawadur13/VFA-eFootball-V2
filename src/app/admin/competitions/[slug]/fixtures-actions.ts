@@ -1,19 +1,22 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireAdmin } from "@/lib/auth";
-import { createClient } from "@/utils/supabase/server";
-import { createAdminClient } from "@/utils/supabase/admin";
+import { requireCapability } from "@/server/auth";
+import { authedClient, serviceClient } from "@/server/db";
 
-export type ActionResult = { error: string | null };
-
-const ok: ActionResult = { error: null };
-function fail(message: string): ActionResult {
-  return { error: message };
-}
+import { ok, fail, type ActionResult } from "@/server/admin/shared";
+export type { ActionResult };
 
 function revalidateCompetition(slug: string) {
   revalidatePath(`/admin/competitions/${slug}`);
+  // The public pages are prerendered now, so they only refresh when told to.
+  revalidatePath(`/competitions/${slug}`);
+  revalidatePath("/competitions");
+  revalidatePath("/standings");
+  revalidatePath("/fixtures");
+  revalidatePath("/results");
+  revalidatePath("/schedule");
+  revalidatePath("/");
 }
 
 type Pairing = { home: string; away: string };
@@ -80,9 +83,9 @@ export async function generateRounds(
   _prev: ActionResult,
   formData: FormData,
 ): Promise<ActionResult> {
-  await requireAdmin();
-  const supabase = await createClient();
-  const admin = createAdminClient();
+  await requireCapability("fixtures.manage");
+  const supabase = await authedClient();
+  const admin = serviceClient();
 
   const stageId = String(formData.get("stage_id") ?? "");
   const slug = String(formData.get("slug") ?? "");
@@ -224,8 +227,8 @@ export async function createMatch(
   _prev: ActionResult,
   formData: FormData,
 ): Promise<ActionResult> {
-  await requireAdmin();
-  const supabase = await createClient();
+  await requireCapability("fixtures.manage");
+  const supabase = await authedClient();
 
   const stageId = String(formData.get("stage_id") ?? "");
   const competitionId = String(formData.get("competition_id") ?? "");
@@ -268,8 +271,8 @@ export async function wireBracket(
   _prev: ActionResult,
   formData: FormData,
 ): Promise<ActionResult> {
-  await requireAdmin();
-  const supabase = await createClient();
+  await requireCapability("fixtures.manage");
+  const supabase = await authedClient();
 
   const id = String(formData.get("id") ?? "");
   const slug = String(formData.get("slug") ?? "");
@@ -292,8 +295,8 @@ export async function deleteMatch(
   _prev: ActionResult,
   formData: FormData,
 ): Promise<ActionResult> {
-  await requireAdmin();
-  const supabase = await createClient();
+  await requireCapability("fixtures.manage");
+  const supabase = await authedClient();
 
   const id = String(formData.get("id") ?? "");
   const slug = String(formData.get("slug") ?? "");
@@ -313,8 +316,8 @@ export async function createRound(
   _prev: ActionResult,
   formData: FormData,
 ): Promise<ActionResult> {
-  await requireAdmin();
-  const supabase = await createClient();
+  await requireCapability("fixtures.manage");
+  const supabase = await authedClient();
 
   const stageId = String(formData.get("stage_id") ?? "");
   const slug = String(formData.get("slug") ?? "");
@@ -339,8 +342,8 @@ export async function updateRound(
   _prev: ActionResult,
   formData: FormData,
 ): Promise<ActionResult> {
-  await requireAdmin();
-  const supabase = await createClient();
+  await requireCapability("fixtures.manage");
+  const supabase = await authedClient();
 
   const id = String(formData.get("id") ?? "");
   const slug = String(formData.get("slug") ?? "");
@@ -364,8 +367,8 @@ export async function deleteRound(
   _prev: ActionResult,
   formData: FormData,
 ): Promise<ActionResult> {
-  await requireAdmin();
-  const supabase = await createClient();
+  await requireCapability("fixtures.manage");
+  const supabase = await authedClient();
 
   const id = String(formData.get("id") ?? "");
   const slug = String(formData.get("slug") ?? "");
@@ -384,7 +387,7 @@ async function checkTeamRoundConflict(
   roundId: string | null,
 ): Promise<string | null> {
   if (!roundId) return null;
-  const supabase = await createClient();
+  const supabase = await authedClient();
   const { data: match } = await supabase
     .from("matches")
     .select("home_team_id, away_team_id, stage_id, group_id")
@@ -421,8 +424,8 @@ export async function assignRound(
   _prev: ActionResult,
   formData: FormData,
 ): Promise<ActionResult> {
-  await requireAdmin();
-  const supabase = await createClient();
+  await requireCapability("fixtures.manage");
+  const supabase = await authedClient();
 
   const id = String(formData.get("id") ?? "");
   const slug = String(formData.get("slug") ?? "");
@@ -442,23 +445,23 @@ export async function assignRound(
   return ok;
 }
 
-// Bulk-assign every match in a round to a single week (or clear the week).
-export async function assignRoundToWeek(
+// Bulk-assign every match in a round to one Gameweek (or clear it).
+export async function assignRoundToGameweek(
   _prev: ActionResult,
   formData: FormData,
 ): Promise<ActionResult> {
-  await requireAdmin();
-  const supabase = await createClient();
+  await requireCapability("fixtures.manage");
+  const supabase = await authedClient();
 
   const roundId = String(formData.get("round_id") ?? "");
   const slug = String(formData.get("slug") ?? "");
-  const weekRaw = String(formData.get("week_id") ?? "");
+  const weekRaw = String(formData.get("gameweek_id") ?? "");
   const weekId = weekRaw && weekRaw !== "__none__" ? weekRaw : null;
   if (!roundId) return fail("Missing round id.");
 
   const { error } = await supabase
     .from("matches")
-    .update({ week_id: weekId })
+    .update({ gameweek_id: weekId })
     .eq("round_id", roundId);
   if (error) return fail(error.message);
   revalidateCompetition(slug);

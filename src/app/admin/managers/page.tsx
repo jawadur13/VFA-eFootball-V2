@@ -1,4 +1,6 @@
-import { createClient } from "@/utils/supabase/server";
+import { requireCapability } from "@/server/auth";
+import { authedClient } from "@/server/db";
+import { Badge } from "@/components/ui/badge";
 import {
   Table,
   TableBody,
@@ -8,18 +10,19 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { ManagerDialog } from "./manager-dialog";
-import { DeleteButton } from "@/components/delete-button";
-import { deleteManager } from "./actions";
+import { StatusToggle } from "@/components/admin/status-toggle";
+import { setManagerStatus } from "./actions";
 
 export const metadata = { title: "Managers — VFA Admin" };
 
 export default async function AdminManagersPage() {
-  const supabase = await createClient();
+  await requireCapability("managers.manage");
+  const supabase = await authedClient();
 
   const [{ data: managers }, { data: teams }] = await Promise.all([
     supabase
       .from("managers")
-      .select("id, profile_id, name, nickname, bio, teams(id, name)")
+      .select("id, profile_id, name, nickname, bio, status, teams(id, name)")
       .order("name"),
     supabase.from("teams").select("id, name").order("name"),
   ]);
@@ -58,7 +61,12 @@ export default async function AdminManagersPage() {
                 return (
                   <TableRow key={manager.id}>
                     <TableCell className="font-medium text-fg">
-                      {manager.name}
+                      <span className="flex items-center gap-2">
+                        {manager.name}
+                        {manager.status === "retired" ? (
+                          <Badge variant="outline">Retired</Badge>
+                        ) : null}
+                      </span>
                     </TableCell>
                     <TableCell className="text-fg-muted">
                       {manager.nickname ?? "—"}
@@ -79,11 +87,12 @@ export default async function AdminManagersPage() {
                             team_id: team?.id ?? null,
                           }}
                         />
-                        <DeleteButton
-                          action={deleteManager}
-                          id={manager.profile_id}
+                        <StatusToggle
+                          action={setManagerStatus}
+                          id={manager.id}
                           label={manager.name}
-                          description="This removes the manager's login account and frees their team."
+                          retired={manager.status === "retired"}
+                          noun="manager"
                         />
                       </div>
                     </TableCell>

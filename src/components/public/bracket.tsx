@@ -90,14 +90,18 @@ export function Bracket({
                     logo={m.homeLogo}
                     score={m.homeScore}
                     played={played}
-                    isWinner={m.winnerTeamId === m.homeTeamId}
+                    isWinner={
+                      m.winnerTeamId !== null && m.winnerTeamId === m.homeTeamId
+                    }
                   />
                   <Side
                     name={m.awayName}
                     logo={m.awayLogo}
                     score={m.awayScore}
                     played={played}
-                    isWinner={m.winnerTeamId === m.awayTeamId}
+                    isWinner={
+                      m.winnerTeamId !== null && m.winnerTeamId === m.awayTeamId
+                    }
                   />
                 </div>
               );

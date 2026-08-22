@@ -1,18 +1,21 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { createClient } from "@/utils/supabase/server";
-import { toPublicMatch } from "@/lib/public-queries";
+import { getCurrentSeason } from "@/server/public/seasons";
+import { getTeamBySlug, getSquad } from "@/server/public/teams";
+import { getTeamMatches } from "@/server/public/matches";
 import { TeamCrest } from "@/components/public/team-crest";
-import { MatchCard } from "@/components/public/match-card";
+import { MatchList } from "@/components/public/match-list";
+import { EmptyState } from "@/components/public/empty-state";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
-
-const MATCH_SELECT =
-  "id, status, home_score, away_score, penalties, home_pens, away_pens, is_two_legged, created_at, " +
-  "competitions(code, slug), competition_weeks(number, name), " +
-  "home:home_team_id(name, slug, logo_url), away:away_team_id(name, slug, logo_url)";
-
-const POSITION_ORDER: Record<string, number> = { GK: 0, DF: 1, MF: 2, FW: 3 };
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 
 export async function generateMetadata({
   params,
@@ -20,13 +23,11 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const supabase = await createClient();
-  const { data } = await supabase
-    .from("teams")
-    .select("name")
-    .eq("slug", slug)
-    .maybeSingle();
-  return { title: `${data?.name ?? "Team"} — VFA` };
+  const team = await getTeamBySlug(slug);
+  return {
+    title: `${team?.name ?? "Team"} — VFA`,
+    description: team?.bio ?? undefined,
+  };
 }
 
 export default async function TeamProfilePage({
@@ -35,56 +36,28 @@ export default async function TeamProfilePage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const supabase = await createClient();
-
-  const { data: team } = await supabase
-    .from("teams")
-    .select(
-      "id, name, short_name, slug, logo_url, bio, socials, founded, managers(id, name, nickname)",
-    )
-    .eq("slug", slug)
-    .maybeSingle();
+  const team = await getTeamBySlug(slug);
   if (!team) notFound();
 
-  const manager = Array.isArray(team.managers)
-    ? team.managers[0]
-    : team.managers;
-
-  const [{ data: players }, { data: rawMatches }] = await Promise.all([
-    supabase
-      .from("players")
-      .select("id, name, position, jersey_no, rating")
-      .eq("team_id", team.id),
-    supabase
-      .from("matches")
-      .select(MATCH_SELECT)
-      .or(`home_team_id.eq.${team.id},away_team_id.eq.${team.id}`)
-      .order("created_at"),
+  const season = await getCurrentSeason();
+  const [squad, matches] = await Promise.all([
+    getSquad(team.id),
+    season ? getTeamMatches(team.id, season.id) : Promise.resolve([]),
   ]);
 
-  const squad = (players ?? []).sort((a, b) => {
-    const pa = POSITION_ORDER[a.position] ?? 9;
-    const pb = POSITION_ORDER[b.position] ?? 9;
-    if (pa !== pb) return pa - pb;
-    return (a.jersey_no ?? 99) - (b.jersey_no ?? 99);
-  });
-
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const matches = ((rawMatches as any[] | null) ?? []).map(toPublicMatch);
   const fixtures = matches.filter((m) => m.status !== "played");
   const results = matches.filter((m) => m.status === "played");
 
+  const manager = team.managers;
   const socials = (team.socials ?? {}) as Record<string, string>;
-  const socialEntries = Object.entries(socials).filter(([, v]) => v);
+  const socialEntries = Object.entries(socials).filter(([, value]) => value);
 
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-center gap-4 rounded-2xl border border-border bg-bg-elev p-6">
         <TeamCrest name={team.name} logoUrl={team.logo_url} size={72} />
         <div className="flex flex-col gap-1">
-          <h1 className="font-display text-3xl font-bold text-fg">
-            {team.name}
-          </h1>
+          <h1 className="font-display text-3xl font-bold text-fg">{team.name}</h1>
           <div className="flex flex-wrap items-center gap-3 text-sm text-fg-muted">
             <span>{team.short_name}</span>
             {manager ? (
@@ -93,10 +66,13 @@ export default async function TeamProfilePage({
                 className="text-accent-blue hover:underline"
               >
                 {manager.name}
-                {manager.nickname ? ` “${manager.nickname}”` : ""}
+                {manager.nickname ? ` (${manager.nickname})` : ""}
               </Link>
             ) : null}
             {team.founded ? <span>Est. {team.founded}</span> : null}
+            {team.status === "retired" ? (
+              <Badge variant="outline">Retired</Badge>
+            ) : null}
           </div>
         </div>
       </div>
@@ -117,15 +93,15 @@ export default async function TeamProfilePage({
           )}
           {socialEntries.length > 0 ? (
             <div className="flex flex-wrap gap-2">
-              {socialEntries.map(([k, v]) => (
+              {socialEntries.map(([key, value]) => (
                 <a
-                  key={k}
-                  href={v}
+                  key={key}
+                  href={value}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="rounded-full border border-border px-3 py-1 text-sm text-accent-blue hover:bg-bg-elev"
+                  className="rounded-md border border-border px-3 py-1.5 text-sm text-fg-body hover:bg-bg-hover"
                 >
-                  {k}
+                  {key}
                 </a>
               ))}
             </div>
@@ -133,61 +109,55 @@ export default async function TeamProfilePage({
         </TabsContent>
 
         <TabsContent value="squad">
-          {squad.length > 0 ? (
-            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-              {squad.map((p) => (
-                <Link
-                  key={p.id}
-                  href={`/players/${p.id}`}
-                  className="flex items-center justify-between rounded-lg border border-border bg-bg-elev px-3 py-2 hover:bg-bg-hover"
-                >
-                  <span className="flex items-center gap-3">
-                    <span className="tnum w-6 text-center text-fg-subtle">
-                      {p.jersey_no ?? "–"}
-                    </span>
-                    <span className="text-fg">{p.name}</span>
-                  </span>
-                  <Badge variant="secondary">{p.position}</Badge>
-                </Link>
-              ))}
-            </div>
+          {squad.length === 0 ? (
+            <EmptyState>No players on the roster yet.</EmptyState>
           ) : (
-            <EmptyState text="No players in the squad yet." />
+            <div className="overflow-x-auto rounded-lg border border-border">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="w-12">#</TableHead>
+                    <TableHead>Player</TableHead>
+                    <TableHead className="w-16">Pos</TableHead>
+                    <TableHead className="w-20 text-center">Rating</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {squad.map((player) => (
+                    <TableRow key={player.id}>
+                      <TableCell className="tnum text-fg-muted">
+                        {player.jerseyNo ?? "—"}
+                      </TableCell>
+                      <TableCell>
+                        <Link
+                          href={`/players/${player.id}`}
+                          className="font-medium text-fg hover:underline"
+                        >
+                          {player.name}
+                        </Link>
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant="outline">{player.position}</Badge>
+                      </TableCell>
+                      <TableCell className="tnum text-center text-fg-muted">
+                        {player.rating ?? "—"}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
           )}
         </TabsContent>
 
         <TabsContent value="fixtures">
-          {fixtures.length > 0 ? (
-            <div className="grid gap-3 sm:grid-cols-2">
-              {fixtures.map((m) => (
-                <MatchCard key={m.id} match={m} />
-              ))}
-            </div>
-          ) : (
-            <EmptyState text="No upcoming fixtures." />
-          )}
+          <MatchList matches={fixtures} empty="No upcoming fixtures." />
         </TabsContent>
 
         <TabsContent value="results">
-          {results.length > 0 ? (
-            <div className="grid gap-3 sm:grid-cols-2">
-              {results.map((m) => (
-                <MatchCard key={m.id} match={m} />
-              ))}
-            </div>
-          ) : (
-            <EmptyState text="No results yet." />
-          )}
+          <MatchList matches={results} empty="No results yet." />
         </TabsContent>
       </Tabs>
     </div>
-  );
-}
-
-function EmptyState({ text }: { text: string }) {
-  return (
-    <p className="rounded-lg border border-border bg-bg-elev p-6 text-center text-sm text-fg-muted">
-      {text}
-    </p>
   );
 }

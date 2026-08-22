@@ -1,113 +1,78 @@
 import Link from "next/link";
-import { createClient } from "@/utils/supabase/server";
+import { listNews } from "@/server/public/content";
+import { EmptyState } from "@/components/public/empty-state";
 
-export const metadata = {
-  title: "News — VFA",
-  description: "The latest from the Virtual Football Association.",
-};
+export const metadata = { title: "News — VFA" };
 
-const dateFmt = new Intl.DateTimeFormat("en-GB", {
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-});
+function formatDate(iso: string | null) {
+  if (!iso) return "";
+  return new Date(iso).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+}
 
-export default async function NewsListPage() {
-  const supabase = await createClient();
-
-  const { data: articles } = await supabase
-    .from("news")
-    .select("id, title, slug, excerpt, cover_url, published_at")
-    .eq("status", "published")
-    .order("published_at", { ascending: false });
-
-  const posts = articles ?? [];
-  const [lead, ...rest] = posts;
+export default async function NewsPage() {
+  const articles = await listNews();
+  const [lead, ...rest] = articles;
 
   return (
-    <div className="flex flex-col gap-8 py-8">
-      <header className="flex flex-col gap-1">
+    <div className="flex flex-col gap-6">
+      <div>
         <h1 className="font-display text-3xl font-bold text-fg">News</h1>
-        <p className="text-fg-muted">
-          The latest from the Virtual Football Association.
-        </p>
-      </header>
+        <p className="text-fg-muted">Announcements and reports from the VFA.</p>
+      </div>
 
-      {posts.length === 0 ? (
-        <div className="rounded-lg border border-border bg-bg-elev py-16 text-center text-fg-muted">
-          No news published yet. Check back soon.
-        </div>
+      {articles.length === 0 ? (
+        <EmptyState>No articles published yet.</EmptyState>
       ) : (
-        <>
-          {/* Lead story */}
+        <div className="flex flex-col gap-6">
           <Link
             href={`/news/${lead.slug}`}
-            className="group grid overflow-hidden rounded-xl border border-border bg-bg-elev transition-colors hover:bg-bg-hover md:grid-cols-2"
+            className="flex flex-col gap-3 rounded-xl border border-border bg-bg-elev p-5 transition-colors hover:bg-bg-hover"
           >
-            {lead.cover_url ? (
+            {lead.coverUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
-                src={lead.cover_url}
+                src={lead.coverUrl}
                 alt=""
-                className="aspect-video w-full object-cover md:aspect-auto md:h-full"
+                className="aspect-video w-full rounded-lg object-cover"
               />
-            ) : (
-              <div className="aspect-video w-full bg-gradient-to-br from-[var(--brand-primary-2)] to-[var(--bg-elev)] md:aspect-auto md:h-full" />
-            )}
-            <div className="flex flex-col justify-center gap-3 p-6 md:p-8">
-              {lead.published_at ? (
-                <span className="text-xs font-medium uppercase tracking-wide text-fg-subtle">
-                  {dateFmt.format(new Date(lead.published_at))}
-                </span>
-              ) : null}
-              <h2 className="font-display text-2xl font-bold text-fg group-hover:text-accent-blue">
-                {lead.title}
-              </h2>
-              {lead.excerpt ? (
-                <p className="line-clamp-3 text-fg-muted">{lead.excerpt}</p>
-              ) : null}
-            </div>
+            ) : null}
+            <span className="text-xs text-fg-subtle">{formatDate(lead.publishedAt)}</span>
+            <h2 className="font-display text-2xl font-bold text-fg">{lead.title}</h2>
+            {lead.excerpt ? <p className="text-fg-body">{lead.excerpt}</p> : null}
           </Link>
 
-          {/* Remaining stories */}
           {rest.length > 0 ? (
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {rest.map((n) => (
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {rest.map((article) => (
                 <Link
-                  key={n.id}
-                  href={`/news/${n.slug}`}
-                  className="group flex flex-col overflow-hidden rounded-lg border border-border bg-bg-elev transition-colors hover:bg-bg-hover"
+                  key={article.id}
+                  href={`/news/${article.slug}`}
+                  className="flex flex-col gap-2 rounded-lg border border-border bg-bg-elev p-4 transition-colors hover:bg-bg-hover"
                 >
-                  {n.cover_url ? (
+                  {article.coverUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
-                      src={n.cover_url}
+                      src={article.coverUrl}
                       alt=""
-                      className="aspect-video w-full object-cover"
+                      className="aspect-video w-full rounded-md object-cover"
                     />
-                  ) : (
-                    <div className="aspect-video w-full bg-gradient-to-br from-[var(--brand-primary-2)] to-[var(--bg-elev)]" />
-                  )}
-                  <div className="flex flex-col gap-2 p-4">
-                    {n.published_at ? (
-                      <span className="text-xs font-medium uppercase tracking-wide text-fg-subtle">
-                        {dateFmt.format(new Date(n.published_at))}
-                      </span>
-                    ) : null}
-                    <h3 className="font-medium text-fg group-hover:text-accent-blue">
-                      {n.title}
-                    </h3>
-                    {n.excerpt ? (
-                      <p className="line-clamp-2 text-sm text-fg-muted">
-                        {n.excerpt}
-                      </p>
-                    ) : null}
-                  </div>
+                  ) : null}
+                  <span className="text-xs text-fg-subtle">
+                    {formatDate(article.publishedAt)}
+                  </span>
+                  <h3 className="font-display font-bold text-fg">{article.title}</h3>
+                  {article.excerpt ? (
+                    <p className="line-clamp-3 text-sm text-fg-muted">{article.excerpt}</p>
+                  ) : null}
                 </Link>
               ))}
             </div>
           ) : null}
-        </>
+        </div>
       )}
     </div>
   );

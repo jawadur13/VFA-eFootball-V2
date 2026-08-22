@@ -4,8 +4,8 @@ import { useActionState, useEffect, useRef } from "react";
 import { toast } from "sonner";
 import {
   updateCompetitionConfig,
-  type ActionResult,
 } from "./actions";
+import type { ActionResult } from "@/server/admin/shared";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import {

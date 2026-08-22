@@ -1,4 +1,5 @@
-import { createClient } from "@/utils/supabase/server";
+import { requireCapability } from "@/server/auth";
+import { authedClient } from "@/server/db";
 import {
   Table,
   TableBody,
@@ -10,8 +11,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { PlayerDialog } from "./player-dialog";
 import { TeamFilter } from "./team-filter";
-import { DeleteButton } from "@/components/delete-button";
-import { deletePlayer } from "./actions";
+import { RosterActions } from "./roster-actions";
 
 export const metadata = { title: "Players — VFA Admin" };
 
@@ -21,7 +21,8 @@ export default async function AdminPlayersPage({
   searchParams: Promise<{ team?: string }>;
 }) {
   const { team: teamFilter } = await searchParams;
-  const supabase = await createClient();
+  await requireCapability("players.manage");
+  const supabase = await authedClient();
 
   const { data: teams } = await supabase
     .from("teams")
@@ -30,7 +31,8 @@ export default async function AdminPlayersPage({
 
   let query = supabase
     .from("players")
-    .select("id, team_id, name, position, jersey_no, rating, teams(name)")
+    .select("id, team_id, name, position, jersey_no, rating, status, teams(name)")
+    .eq("status", "active")
     .order("name");
 
   if (teamFilter) query = query.eq("team_id", teamFilter);
@@ -95,18 +97,14 @@ export default async function AdminPlayersPage({
                           teams={teamOptions}
                           player={{
                             id: p.id,
-                            team_id: p.team_id,
+                            team_id: p.team_id ?? "",
                             name: p.name,
                             position: p.position,
                             jersey_no: p.jersey_no,
                             rating: p.rating,
                           }}
                         />
-                        <DeleteButton
-                          action={deletePlayer}
-                          id={p.id}
-                          label={p.name}
-                        />
+                        <RosterActions playerId={p.id} playerName={p.name} />
                       </div>
                     </TableCell>
                   </TableRow>
