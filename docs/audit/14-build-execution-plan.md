@@ -212,7 +212,7 @@ Updated as I go. Status: ⬜ not started · 🔄 in progress · ✅ done · ⚠�
 | P0 Foundations | ✅ | commit `ece3076`. tsc/eslint/build/tests green. |
 | P1 Schema baseline | ✅ | commit `697ade2`. 6 migrations applied first try; engine-check 14/14. |
 | P2 Apply + seed | ⚠️ | commits `4e508f7`, `4dfdd40`. Types, owner, rls-check 18/18, keep-alive cron done. **Dev seed data (P2.5) deferred into P3** — it needs the same shapes the server layer defines. |
-| P3 DAL + app | ⬜ | |
+| P3 DAL + app | ✅ | commit `bde78e4`. tsc/eslint/build clean; smoke 15/15, engine 14/14, rls 18/18. **11 public routes became static** — the cookie-free read layer made prerendering possible. |
 | P4 Correctness | ⬜ | |
 | P5 Features | ⬜ | |
 | P6 Perf/SEO | ⬜ | |
@@ -237,6 +237,16 @@ things a script cannot judge:
 - **The keep-alive cron** only runs once deployed to Vercel; locally the route
   returns `{ ok: true }` but the schedule itself is untested until deploy.
 
-Also true and worth stating plainly: **the app does not typecheck right now.**
-Pages still query `competition_weeks` / `week_id`. P3 replaces every one of those
-call sites with the server layer, and that is the next thing I do.
+**P3** — the whole app runs on the new schema and every route answers 200, but
+these are the things a script cannot judge, in the order I would look at them:
+
+1. **Nothing has been seen in a browser yet.** Layout, spacing and the dark theme
+   are unchanged from a build that looked right, but the new components —
+   `MatchList` (Gameweek grouping), the BYE row, the two-leg aggregate line, the
+   three-page dashboard nav — have only ever been type-checked and fetched.
+2. **The site is empty.** Every page currently renders its empty state, which is
+   why the smoke test is a weak signal for layout. The dev seed (next task) is
+   what makes a real visual check possible.
+3. **Admin flows were exercised through SQL and PostgREST, not the forms.** The
+   engine and permissions are proven; the *forms* that drive them are not.
+4. `/rules` is still the hardcoded page — the CMS is P5.
