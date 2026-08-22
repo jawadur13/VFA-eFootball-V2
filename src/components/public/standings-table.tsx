@@ -31,7 +31,9 @@ export function StandingsTable({
 
   return (
     <div className="overflow-x-auto rounded-lg border border-border">
-      <Table>
+      {/* Wide by nature: scroll rather than squeeze, and drop the form guide
+          on small screens where it is the least useful column. */}
+      <Table className="min-w-[560px]">
         <TableHeader>
           <TableRow>
             <TableHead className="w-10">#</TableHead>
@@ -45,7 +47,7 @@ export function StandingsTable({
             <TableHead className="w-12 text-center">GD</TableHead>
             <TableHead className="w-12 text-center font-semibold">Pts</TableHead>
             {showForm ? (
-              <TableHead className="w-32">Form</TableHead>
+              <TableHead className="hidden w-32 md:table-cell">Form</TableHead>
             ) : null}
           </TableRow>
         </TableHeader>
@@ -94,7 +96,7 @@ export function StandingsTable({
                 {r.points}
               </TableCell>
               {showForm ? (
-                <TableCell>
+                <TableCell className="hidden md:table-cell">
                   <FormGuide results={r.form} />
                 </TableCell>
               ) : null}

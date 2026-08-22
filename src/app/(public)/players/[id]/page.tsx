@@ -51,7 +51,7 @@ export default async function PlayerPage({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-center gap-4 rounded-2xl border border-border bg-bg-elev p-6">
+      <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-border bg-bg-elev p-6">
         {player.photo_url ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -65,7 +65,9 @@ export default async function PlayerPage({
           </span>
         )}
         <div className="flex flex-col gap-1">
-          <h1 className="font-display text-3xl font-bold text-fg">{player.name}</h1>
+          <h1 className="font-display text-2xl font-bold break-words text-fg sm:text-3xl">
+            {player.name}
+          </h1>
           <div className="flex flex-wrap items-center gap-2 text-sm text-fg-muted">
             <Badge variant="outline">{player.position}</Badge>
             {player.jersey_no ? <span>#{player.jersey_no}</span> : null}

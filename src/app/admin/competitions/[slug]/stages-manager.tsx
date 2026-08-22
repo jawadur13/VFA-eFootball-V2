@@ -132,14 +132,14 @@ function CreateStage({
           name="name"
           placeholder="League Phase"
           required
-          className="w-48"
+          className="w-full sm:w-48"
         />
       </div>
       {stageTypes.length > 1 ? (
       <div className="flex flex-col gap-1">
         <Label className="text-xs">Type</Label>
         <Select value={type} onValueChange={setType}>
-          <SelectTrigger className="w-44">
+          <SelectTrigger className="w-full sm:w-44">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -287,7 +287,7 @@ function StageCard({
 function CreateGroup({ stageId, slug }: { stageId: string; slug: string }) {
   const [action, pending] = useToastAction(createGroup);
   return (
-    <form action={action} className="flex items-end gap-2">
+    <form action={action} className="flex flex-wrap items-end gap-2">
       <input type="hidden" name="stage_id" value={stageId} />
       <input type="hidden" name="slug" value={slug} />
       <Input name="name" placeholder="Group A" required className="w-32" />
@@ -348,7 +348,7 @@ function GroupBlock({
         <input type="hidden" name="slug" value={slug} />
         <input type="hidden" name="team_id" value={teamId} />
         <Select value={teamId} onValueChange={setTeamId}>
-          <SelectTrigger className="w-48">
+          <SelectTrigger className="w-full sm:w-48">
             <SelectValue placeholder="Assign team…" />
           </SelectTrigger>
           <SelectContent>

@@ -29,7 +29,7 @@ export default async function ManagerPage({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-center gap-4 rounded-2xl border border-border bg-bg-elev p-6">
+      <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-border bg-bg-elev p-6">
         {manager.photo_url ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -43,7 +43,7 @@ export default async function ManagerPage({
           </span>
         )}
         <div className="flex flex-col gap-1">
-          <h1 className="font-display text-3xl font-bold text-fg">
+          <h1 className="font-display text-2xl font-bold break-words text-fg sm:text-3xl">
             {manager.name}
             {manager.nickname ? (
               <span className="ml-2 font-normal text-fg-muted">

@@ -54,10 +54,12 @@ export default async function TeamProfilePage({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-center gap-4 rounded-2xl border border-border bg-bg-elev p-6">
+      <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-border bg-bg-elev p-6">
         <TeamCrest name={team.name} logoUrl={team.logo_url} size={72} />
         <div className="flex flex-col gap-1">
-          <h1 className="font-display text-3xl font-bold text-fg">{team.name}</h1>
+          <h1 className="font-display text-2xl font-bold break-words text-fg sm:text-3xl">
+            {team.name}
+          </h1>
           <div className="flex flex-wrap items-center gap-3 text-sm text-fg-muted">
             <span>{team.short_name}</span>
             {manager ? (
@@ -78,7 +80,7 @@ export default async function TeamProfilePage({
       </div>
 
       <Tabs defaultValue="overview">
-        <TabsList>
+        <TabsList className="max-w-full overflow-x-auto">
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="squad">Squad ({squad.length})</TabsTrigger>
           <TabsTrigger value="fixtures">Fixtures</TabsTrigger>

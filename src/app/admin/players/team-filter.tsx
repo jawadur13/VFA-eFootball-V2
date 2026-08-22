@@ -25,7 +25,7 @@ export function TeamFilter({ teams }: { teams: TeamOption[] }) {
 
   return (
     <Select value={current} onValueChange={onChange}>
-      <SelectTrigger className="w-56">
+      <SelectTrigger className="w-full sm:w-56">
         <SelectValue placeholder="All teams" />
       </SelectTrigger>
       <SelectContent>

@@ -60,7 +60,7 @@ export default async function AdminPlayersPage({
           Create a team first — players must belong to a team.
         </p>
       ) : (
-        <div className="rounded-lg border border-border bg-bg-elev">
+        <div className="overflow-x-auto rounded-lg border border-border bg-bg-elev">
           <Table>
             <TableHeader>
               <TableRow>

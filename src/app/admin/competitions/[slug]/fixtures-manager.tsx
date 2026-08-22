@@ -431,7 +431,7 @@ function AssignMatchRound({
   const [roundId, setRoundId] = useState(match.round_id ?? "__none__");
   const [action, pending] = useToastAction(assignRound);
   return (
-    <form action={action} className="flex items-center gap-2">
+    <form action={action} className="flex flex-wrap items-center gap-2">
       <input type="hidden" name="id" value={match.id} />
       <input type="hidden" name="slug" value={slug} />
       <input type="hidden" name="round_id" value={roundId} />
@@ -463,7 +463,7 @@ function AssignMatchRound({
 function CreateRound({ slug, stageId }: { slug: string; stageId: string }) {
   const [action, pending] = useToastAction(createRound);
   return (
-    <form action={action} className="flex items-end gap-2">
+    <form action={action} className="flex flex-wrap items-end gap-2">
       <input type="hidden" name="stage_id" value={stageId} />
       <input type="hidden" name="slug" value={slug} />
       <div className="flex flex-col gap-1">
@@ -506,7 +506,7 @@ function EditRound({ slug, round }: { slug: string; round: RoundOption }) {
     );
   }
   return (
-    <form action={action} className="flex items-end gap-2">
+    <form action={action} className="flex flex-wrap items-end gap-2">
       <input type="hidden" name="id" value={round.id} />
       <input type="hidden" name="slug" value={slug} />
       <Input
@@ -563,7 +563,7 @@ function AssignRoundToGameweek({
   const [weekId, setWeekId] = useState("__none__");
   const [action, pending] = useToastAction(assignRoundToGameweek);
   return (
-    <form action={action} className="flex items-center gap-2">
+    <form action={action} className="flex flex-wrap items-center gap-2">
       <input type="hidden" name="round_id" value={round.id} />
       <input type="hidden" name="slug" value={slug} />
       <input type="hidden" name="gameweek_id" value={weekId} />
@@ -572,7 +572,7 @@ function AssignRoundToGameweek({
         onValueChange={(v) => setWeekId(v)}
         disabled={pending}
       >
-        <SelectTrigger className="w-48">
+        <SelectTrigger className="w-full sm:w-48">
           <SelectValue placeholder="Assign to Gameweek" />
         </SelectTrigger>
         <SelectContent>
@@ -621,7 +621,7 @@ function BracketWiring({
       <div className="flex flex-col gap-1">
         <Label className="text-xs">Winner of</Label>
         <Select value={source} onValueChange={setSource}>
-          <SelectTrigger className="w-56">
+          <SelectTrigger className="w-full sm:w-56">
             <SelectValue placeholder="Source match" />
           </SelectTrigger>
           <SelectContent>
@@ -636,7 +636,7 @@ function BracketWiring({
       <div className="flex flex-col gap-1">
         <Label className="text-xs">Advances to</Label>
         <Select value={target} onValueChange={setTarget}>
-          <SelectTrigger className="w-56">
+          <SelectTrigger className="w-full sm:w-56">
             <SelectValue placeholder="Target match" />
           </SelectTrigger>
           <SelectContent>

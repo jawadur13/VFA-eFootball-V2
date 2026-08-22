@@ -79,7 +79,9 @@ export function ResultForm({
       ) : (
         <div className="grid grid-cols-2 gap-4">
           <div className="flex flex-col gap-2">
-            <Label htmlFor="home_score">{match.home_name}</Label>
+            <Label htmlFor="home_score" className="truncate">
+              {match.home_name}
+            </Label>
             <Input
               id="home_score"
               name="home_score"
@@ -89,7 +91,9 @@ export function ResultForm({
             />
           </div>
           <div className="flex flex-col gap-2">
-            <Label htmlFor="away_score">{match.away_name}</Label>
+            <Label htmlFor="away_score" className="truncate">
+              {match.away_name}
+            </Label>
             <Input
               id="away_score"
               name="away_score"
@@ -255,7 +259,7 @@ export function PlayerStatForm({
       <div className="flex flex-col gap-1">
         <Label className="text-xs">Player</Label>
         <Select value={playerId} onValueChange={setPlayerId}>
-          <SelectTrigger className="w-56">
+          <SelectTrigger className="w-full sm:w-56">
             <SelectValue placeholder="Select player…" />
           </SelectTrigger>
           <SelectContent>
@@ -315,7 +319,7 @@ export function GameweekAssignForm({
       <div className="flex flex-col gap-1">
         <Label className="text-xs">Gameweek</Label>
         <Select value={weekId} onValueChange={setWeekId}>
-          <SelectTrigger className="w-56">
+          <SelectTrigger className="w-full sm:w-56">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

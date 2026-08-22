@@ -74,14 +74,14 @@ export default async function CompetitionHubPage({
   return (
     <div className="flex flex-col gap-6">
       <div
-        className="flex items-center gap-4 rounded-2xl border border-border p-6"
+        className="flex flex-wrap items-center gap-4 rounded-2xl border border-border p-6"
         style={{
           background: `linear-gradient(120deg, ${meta.accentVar}22, var(--bg-elev))`,
         }}
       >
         <Image src={meta.logo} alt="" width={72} height={72} />
         <div className="flex flex-col gap-1">
-          <h1 className="font-display text-3xl font-bold text-fg">
+          <h1 className="font-display text-2xl font-bold break-words text-fg sm:text-3xl">
             {competition.name}
           </h1>
           <div className="flex flex-wrap items-center gap-2">
@@ -97,7 +97,7 @@ export default async function CompetitionHubPage({
       </div>
 
       <Tabs defaultValue={defaultTab}>
-        <TabsList>
+        <TabsList className="max-w-full overflow-x-auto">
           {showTables ? (
             <TabsTrigger value="standings">
               {tables.length > 1 ? "Groups" : "Standings"}

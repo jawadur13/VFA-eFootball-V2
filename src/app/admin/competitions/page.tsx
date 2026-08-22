@@ -49,7 +49,7 @@ export default async function AdminCompetitionsPage() {
         </p>
       </div>
 
-      <div className="rounded-lg border border-border bg-bg-elev">
+      <div className="overflow-x-auto rounded-lg border border-border bg-bg-elev">
         <Table>
           <TableHeader>
             <TableRow>

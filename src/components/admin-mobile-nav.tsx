@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { SidebarNav, type NavItem } from "@/components/sidebar-nav";
 
@@ -11,6 +11,21 @@ import { SidebarNav, type NavItem } from "@/components/sidebar-nav";
  */
 export function AdminMobileNav({ items }: { items: NavItem[] }) {
   const [open, setOpen] = useState(false);
+
+  // Escape closes the drawer, and the page behind it should not scroll while
+  // it is open.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [open]);
 
   return (
     <>

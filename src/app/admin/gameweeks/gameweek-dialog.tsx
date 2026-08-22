@@ -85,7 +85,7 @@ export function GameweekDialog({ gameweek }: { gameweek?: Gameweek }) {
           {editing ? <input type="hidden" name="id" value={gameweek!.id} /> : null}
           {editing ? <input type="hidden" name="status" value={status} /> : null}
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="flex flex-col gap-2">
               <Label htmlFor="number">Number</Label>
               <Input

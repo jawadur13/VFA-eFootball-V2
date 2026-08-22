@@ -43,10 +43,10 @@ export default async function Home() {
   return (
     <div className="flex flex-col gap-12">
       {/* Hero */}
-      <section className="relative overflow-hidden rounded-2xl border border-border bg-gradient-to-br from-[var(--brand-primary)] to-[var(--brand-primary-2)] px-6 py-14 text-center">
+      <section className="relative overflow-hidden rounded-2xl border border-border bg-gradient-to-br from-[var(--brand-primary)] to-[var(--brand-primary-2)] px-4 py-10 text-center sm:px-6 sm:py-14">
         <div className="flex flex-col items-center gap-5">
           <Image src="/logos/VFA_logo.webp" alt="VFA" width={96} height={96} priority />
-          <h1 className="font-display text-4xl font-bold text-fg sm:text-5xl">
+          <h1 className="font-display text-3xl font-bold text-fg sm:text-4xl md:text-5xl">
             Virtual Football Association
           </h1>
           <p className="max-w-xl text-lg text-fg-body">

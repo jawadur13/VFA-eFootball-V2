@@ -37,7 +37,7 @@ export function StatsFilters({
 
   return (
     <div className="flex flex-wrap gap-3">
-      <div className="w-56">
+      <div className="w-full sm:w-56">
         <Select
           value={competition}
           onValueChange={(v) => setParam("competition", v)}
@@ -55,7 +55,7 @@ export function StatsFilters({
           </SelectContent>
         </Select>
       </div>
-      <div className="w-56">
+      <div className="w-full sm:w-56">
         <Select value={team} onValueChange={(v) => setParam("team", v)}>
           <SelectTrigger>
             <SelectValue />
@@ -70,7 +70,7 @@ export function StatsFilters({
           </SelectContent>
         </Select>
       </div>
-      <div className="w-48">
+      <div className="w-full sm:w-48">
         <Select value={metric} onValueChange={(v) => setParam("metric", v)}>
           <SelectTrigger>
             <SelectValue />
