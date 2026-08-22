@@ -209,7 +209,7 @@ Updated as I go. Status: ⬜ not started · 🔄 in progress · ✅ done · ⚠�
 
 | Phase | Status | Notes |
 |---|---|---|
-| P0 Foundations | ⬜ | |
+| P0 Foundations | ✅ | commit `ece3076`. tsc/eslint/build/tests green. |
 | P1 Schema baseline | ⬜ | |
 | P2 Apply + seed | ⬜ | blocked on `.env.local` |
 | P3 DAL + app | ⬜ | |
@@ -224,4 +224,7 @@ Updated as I go. Status: ⬜ not started · 🔄 in progress · ✅ done · ⚠�
 
 ### Things I could not verify statically
 
-*(filled in at each phase gate — this is where you look)*
+**P0** — nothing functional. Two cosmetic items worth a glance whenever you next
+open the site: the WebP logos (re-encoded and padded to square, so competition
+crests should now look *better*, not worse), and `VFA_banner.webp`, which no code
+references at all — it may simply be unused.
