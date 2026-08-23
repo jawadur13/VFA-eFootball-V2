@@ -31,8 +31,15 @@ function Node({ node }: { node: NumberedNode }) {
           {node.heading ? (
             <h3
               className={cn(
-                "font-display font-bold text-fg",
-                node.depth === 0 ? "text-xl" : node.depth === 1 ? "text-lg" : "text-base",
+                "font-display text-fg",
+                // A rule 4 levels deep is not a heading in the same sense as a
+                // part title, so it steps down the same scale the rest of the
+                // site uses instead of inventing sizes.
+                node.depth === 0
+                  ? "text-title"
+                  : node.depth === 1
+                    ? "text-subtitle"
+                    : "text-body font-semibold",
               )}
             >
               {node.heading}

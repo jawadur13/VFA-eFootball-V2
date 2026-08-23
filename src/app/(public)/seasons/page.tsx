@@ -45,7 +45,7 @@ export default async function SeasonsIndexPage() {
               >
                 <div className="flex flex-col gap-1">
                   <span className="flex flex-wrap items-center gap-2">
-                    <span className="font-display text-lg font-bold text-fg">
+                    <span className="text-subtitle font-display text-fg">
                       {season.name}
                     </span>
                     <Badge variant={season.status === "active" ? "default" : "outline"}>

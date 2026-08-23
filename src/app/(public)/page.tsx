@@ -153,7 +153,7 @@ export default async function Home() {
                 <Image src={meta.logo} alt="" width={56} height={56} />
                 <span
                   style={{ color: meta.accentVar }}
-                  className="font-display text-xl font-bold"
+                  className="text-subtitle font-display"
                 >
                   {competition.code}
                 </span>
@@ -168,7 +168,7 @@ export default async function Home() {
       {news.length > 0 ? (
         <section className="flex flex-col gap-4">
           <div className="flex items-center justify-between">
-            <h2 className="font-display text-2xl font-bold text-fg">Latest news</h2>
+            <h2 className="text-title font-display text-fg">Latest news</h2>
             <Link href="/news" className="text-body text-accent-blue hover:underline">
               All news →
             </Link>
@@ -190,7 +190,7 @@ export default async function Home() {
                     className="aspect-video w-full rounded-md object-cover"
                   />
                 ) : null}
-                <h3 className="font-display font-bold text-fg">{article.title}</h3>
+                <h3 className="text-subtitle font-display text-fg">{article.title}</h3>
                 {article.excerpt ? (
                   <p className="line-clamp-2 text-body text-fg-muted">
                     {article.excerpt}
@@ -206,7 +206,7 @@ export default async function Home() {
       {vplTop.length > 0 && vpl ? (
         <section className="flex flex-col gap-4">
           <div className="flex items-center justify-between">
-            <h2 className="font-display text-2xl font-bold text-fg">{vpl.name}</h2>
+            <h2 className="text-title font-display text-fg">{vpl.name}</h2>
             <Link
               href={`/competitions/${vpl.slug}`}
               className="text-body text-accent-blue hover:underline"

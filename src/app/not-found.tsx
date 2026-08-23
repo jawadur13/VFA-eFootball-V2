@@ -8,13 +8,13 @@ export default function NotFound() {
     <div className="flex min-h-screen flex-col items-center justify-center gap-6 bg-bg px-4 text-center">
       <Link
         href="/"
-        className="font-display text-lg font-bold tracking-tight text-fg"
+        className="text-subtitle font-display tracking-tight text-fg"
       >
         VFA
       </Link>
       <p className="font-display text-6xl font-bold text-fg-subtle">404</p>
       <div className="flex flex-col gap-1">
-        <h1 className="font-display text-2xl font-bold text-fg">
+        <h1 className="text-title font-display text-fg">
           Page not found
         </h1>
         <p className="max-w-md text-fg-muted">

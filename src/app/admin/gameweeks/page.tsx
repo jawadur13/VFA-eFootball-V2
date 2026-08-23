@@ -65,7 +65,7 @@ export default async function AdminGameweeksPage() {
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="font-display text-2xl font-bold text-fg">Gameweeks</h1>
+          <h1 className="text-title font-display text-fg">Gameweeks</h1>
           <p className="max-w-2xl text-body text-fg-muted">
             {season.name} — one calendar across all four competitions. Assign a whole
             round from a competition&apos;s Fixtures tab, or a single match from its

@@ -23,7 +23,7 @@ export default async function AdminRulesPage() {
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="flex flex-wrap items-center gap-2 font-display text-2xl font-bold text-fg">
+          <h1 className="flex flex-wrap items-center gap-2 text-title font-display text-fg">
             Rulebook
             {changes > 0 ? (
               <Badge variant="default">

@@ -34,7 +34,7 @@ export async function CompetitionsView({
           >
             <Image src={meta.logo} alt="" width={56} height={56} />
             <div className="flex flex-col gap-1">
-              <span className="font-display text-lg font-bold text-fg">
+              <span className="text-subtitle font-display text-fg">
                 {competition.name}
               </span>
               <span className="text-body text-fg-muted">

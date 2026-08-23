@@ -54,7 +54,7 @@ export default async function SchedulePage() {
             return (
               <section key={gw.id} className="flex flex-col gap-3">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="font-display text-xl font-bold text-fg">
+                  <h2 className="text-subtitle font-display text-fg">
                     Gameweek {gw.number}
                     {gw.name ? (
                       <span className="font-normal text-fg-muted"> — {gw.name}</span>

@@ -28,7 +28,7 @@ export default function DashboardLayout({
       <header className="flex h-14 items-center justify-between border-b border-border bg-brand px-4 sm:px-6">
         <Link href="/dashboard" className="flex items-center gap-2">
           <Image src="/logos/VFA_logo.webp" alt="VFA" width={28} height={28} />
-          <span className="font-display font-bold text-fg">VFA Manager</span>
+          <span className="text-subtitle font-display text-fg">VFA Manager</span>
         </Link>
         <div className="flex items-center gap-3">
           <Suspense fallback={null}>

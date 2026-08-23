@@ -16,7 +16,7 @@ export function NoAccess({ capability }: { capability: AdminCapability }) {
         <Lock className="size-6" />
       </div>
       <div className="flex flex-col gap-1">
-        <h1 className="font-display text-2xl font-bold text-fg">
+        <h1 className="text-title font-display text-fg">
           You do not have access to this section
         </h1>
         <p className="max-w-md text-fg-muted">

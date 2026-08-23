@@ -145,7 +145,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       <aside className="hidden w-60 shrink-0 flex-col border-r border-sidebar-border bg-sidebar px-3 py-4 md:flex">
         <Link href="/admin" className="mb-6 flex items-center gap-2 px-2">
           <Image src="/logos/VFA_logo.webp" alt="VFA" width={32} height={32} />
-          <span className="font-display text-lg font-bold text-fg">VFA Admin</span>
+          <span className="text-subtitle font-display text-fg">VFA Admin</span>
         </Link>
         <Suspense fallback={<NavSkeleton />}>
           <SidebarSection />
@@ -158,7 +158,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             <Suspense fallback={<Skeleton className="size-9" />}>
               <MobileNavSection />
             </Suspense>
-            <span className="font-display font-bold text-fg">VFA Admin</span>
+            <span className="text-subtitle font-display text-fg">VFA Admin</span>
           </div>
           <LogoutButton />
         </header>

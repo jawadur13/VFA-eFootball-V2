@@ -101,7 +101,7 @@ export default async function AdminMatchesPage({
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="font-display text-2xl font-bold text-fg">Matches</h1>
+        <h1 className="text-title font-display text-fg">Matches</h1>
         <p className="text-body text-fg-muted">
           {season.name} — {rows.length} match{rows.length === 1 ? "" : "es"}
           {unplayed > 0 ? `, ${unplayed} still to play` : ""}.

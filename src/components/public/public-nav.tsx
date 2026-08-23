@@ -39,7 +39,7 @@ export function PublicNav() {
             height={32}
             priority
           />
-          <span className="font-display text-lg font-bold text-fg">VFA</span>
+          <span className="text-subtitle font-display text-fg">VFA</span>
         </Link>
 
         <nav className="hidden items-center gap-1 lg:flex">

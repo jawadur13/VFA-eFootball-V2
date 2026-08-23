@@ -45,7 +45,7 @@ export default async function NewsPage() {
             <span className="text-small text-fg-subtle">
               {formatDate(lead.publishedAt)}
             </span>
-            <h2 className="font-display text-2xl font-bold text-fg">{lead.title}</h2>
+            <h2 className="text-title font-display text-fg">{lead.title}</h2>
             {lead.excerpt ? <p className="text-fg-body">{lead.excerpt}</p> : null}
           </Link>
 
@@ -70,7 +70,7 @@ export default async function NewsPage() {
                   <span className="text-small text-fg-subtle">
                     {formatDate(article.publishedAt)}
                   </span>
-                  <h3 className="font-display font-bold text-fg">{article.title}</h3>
+                  <h3 className="text-subtitle font-display text-fg">{article.title}</h3>
                   {article.excerpt ? (
                     <p className="line-clamp-3 text-body text-fg-muted">
                       {article.excerpt}

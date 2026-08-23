@@ -44,7 +44,7 @@ export default async function AdminCompetitionsPage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="font-display text-2xl font-bold text-fg">Competitions</h1>
+        <h1 className="text-title font-display text-fg">Competitions</h1>
         <p className="text-body text-fg-muted">
           Configure format, participants, stages and fixtures for each of the
           four VFA competitions.
@@ -65,7 +65,7 @@ export default async function AdminCompetitionsPage() {
           <TableBody>
             {competitions?.map((c) => (
               <TableRow key={c.id}>
-                <TableCell className="font-display font-bold text-comp-vcl">
+                <TableCell className="text-subtitle font-display text-comp-vcl">
                   {c.code}
                 </TableCell>
                 <TableCell className="font-medium text-fg">{c.name}</TableCell>

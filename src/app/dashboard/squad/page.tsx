@@ -29,7 +29,7 @@ export default async function DashboardSquadPage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="font-display text-2xl font-bold text-fg">Squad</h1>
+        <h1 className="text-title font-display text-fg">Squad</h1>
         <p className="text-body text-fg-muted">
           {squad.length} player{squad.length === 1 ? "" : "s"} — read only. Ask an
           admin to add, remove or edit anyone.

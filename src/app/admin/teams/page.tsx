@@ -29,7 +29,7 @@ export default async function AdminTeamsPage() {
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-display text-2xl font-bold text-fg">Teams</h1>
+          <h1 className="text-title font-display text-fg">Teams</h1>
           <p className="text-body text-fg-muted">
             {teams?.length ?? 0} team{teams?.length === 1 ? "" : "s"}
           </p>

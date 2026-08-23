@@ -35,7 +35,7 @@ export default async function ArchivedSeasonPage({
   return (
     <div className="flex flex-col gap-8">
       <section className="flex flex-col gap-3">
-        <h2 className="font-display text-xl font-bold text-fg">Honours</h2>
+        <h2 className="text-subtitle font-display text-fg">Honours</h2>
         {honours ? (
           <div className="grid gap-3 sm:grid-cols-2">
             {honours.competitions.map((competition) => (
@@ -105,7 +105,7 @@ export default async function ArchivedSeasonPage({
       </section>
 
       <section className="flex flex-col gap-3">
-        <h2 className="font-display text-xl font-bold text-fg">Competitions</h2>
+        <h2 className="text-subtitle font-display text-fg">Competitions</h2>
         <CompetitionsView seasonId={season.id} basePath={`/seasons/${slug}`} />
       </section>
     </div>

@@ -14,7 +14,7 @@ export default async function DashboardPage() {
   if (!team) {
     return (
       <div className="flex flex-col gap-2">
-        <h1 className="font-display text-2xl font-bold text-fg">
+        <h1 className="text-title font-display text-fg">
           Welcome, {managerName}
         </h1>
         <p className="text-fg-muted">
@@ -33,7 +33,7 @@ export default async function DashboardPage() {
       <div className="flex items-center gap-4">
         <TeamCrest name={team.name} logoUrl={team.logoUrl} size={56} />
         <div>
-          <h1 className="font-display text-2xl font-bold text-fg">{team.name}</h1>
+          <h1 className="text-title font-display text-fg">{team.name}</h1>
           <p className="text-body text-fg-muted">
             {managerName}
             {season ? ` · ${season.name}` : ""}
@@ -49,7 +49,7 @@ export default async function DashboardPage() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <span className="tnum font-display text-3xl font-bold text-fg">
+            <span className="tnum text-display font-display text-fg">
               {standing?.rank ?? "—"}
             </span>
             {standing ? (
@@ -67,7 +67,7 @@ export default async function DashboardPage() {
             <CardTitle className="text-body font-medium text-fg-muted">Squad</CardTitle>
           </CardHeader>
           <CardContent className="flex items-baseline justify-between">
-            <span className="tnum font-display text-3xl font-bold text-fg">
+            <span className="tnum text-display font-display text-fg">
               {squadSize}
             </span>
             <Button asChild variant="ghost" size="sm">
@@ -94,7 +94,7 @@ export default async function DashboardPage() {
       </div>
 
       <section className="flex flex-col gap-3">
-        <h2 className="font-display text-xl font-bold text-fg">Next up</h2>
+        <h2 className="text-subtitle font-display text-fg">Next up</h2>
         {fixtures.length > 0 ? (
           <div className="grid gap-3 sm:grid-cols-2">
             {fixtures.map((match) => (
@@ -107,7 +107,7 @@ export default async function DashboardPage() {
       </section>
 
       <section className="flex flex-col gap-3">
-        <h2 className="font-display text-xl font-bold text-fg">Recent results</h2>
+        <h2 className="text-subtitle font-display text-fg">Recent results</h2>
         {results.length > 0 ? (
           <div className="grid gap-3 sm:grid-cols-2">
             {results.map((match) => (

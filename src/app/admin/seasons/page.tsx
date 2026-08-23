@@ -44,7 +44,7 @@ export default async function AdminSeasonsPage() {
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="font-display text-2xl font-bold text-fg">Seasons</h1>
+          <h1 className="text-title font-display text-fg">Seasons</h1>
           <p className="max-w-2xl text-body text-fg-muted">
             Seasons are kept, not reset — old ones stay browsable in the archive.
             Clubs, players and managers carry across; only competition data belongs
@@ -102,13 +102,13 @@ export default async function AdminSeasonsPage() {
                 <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
                   <div className="flex flex-col gap-1">
                     <dt className="text-small text-fg-muted">Competitions</dt>
-                    <dd className="tnum font-display text-xl font-bold text-fg">
+                    <dd className="text-stat font-display text-fg">
                       {stats?.competitions ?? 0}
                     </dd>
                   </div>
                   <div className="flex flex-col gap-1">
                     <dt className="text-small text-fg-muted">Matches</dt>
-                    <dd className="tnum font-display text-xl font-bold text-fg">
+                    <dd className="text-stat font-display text-fg">
                       {stats?.matches ?? 0}
                     </dd>
                   </div>

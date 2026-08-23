@@ -50,7 +50,7 @@ export function AdminMobileNav({ groups }: { groups: NavGroup[] }) {
           {/* Drawer */}
           <div className="absolute inset-y-0 left-0 flex w-64 max-w-[80vw] flex-col border-r border-sidebar-border bg-sidebar px-3 py-4">
             <div className="mb-6 flex items-center justify-between px-2">
-              <span className="font-display text-lg font-bold text-fg">
+              <span className="text-subtitle font-display text-fg">
                 VFA Admin
               </span>
               <button

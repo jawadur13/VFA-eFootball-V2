@@ -79,20 +79,17 @@ function Blocks({ blocks }: { blocks: Block[] }) {
             );
           case "heading":
             return block.level === 2 ? (
-              <h2 key={index} className="font-display text-xl font-bold text-fg">
+              <h2 key={index} className="text-title font-display text-fg">
                 <Inlines nodes={block.children} />
               </h2>
             ) : (
-              <h3 key={index} className="font-display text-lg font-bold text-fg">
+              <h3 key={index} className="text-subtitle font-display text-fg">
                 <Inlines nodes={block.children} />
               </h3>
             );
           case "list":
             return block.ordered ? (
-              <ol
-                key={index}
-                className="list-inside list-decimal space-y-1 text-fg-body"
-              >
+              <ol key={index} className="list-inside list-decimal space-y-1 text-fg-body">
                 {block.items.map((item, itemIndex) => (
                   <li key={itemIndex}>
                     <Inlines nodes={item} />

@@ -96,7 +96,7 @@ export default async function PlayerPage({
 
       {stats.perCompetition.length > 0 ? (
         <section className="flex flex-col gap-3">
-          <h2 className="font-display text-xl font-bold text-fg">By competition</h2>
+          <h2 className="text-subtitle font-display text-fg">By competition</h2>
           <div className="overflow-x-auto rounded-xl bg-bg-elev shadow-e1">
             <Table>
               <TableHeader>

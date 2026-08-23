@@ -27,7 +27,7 @@ export function HonoursStrip({ honours }: { honours: Honour[] }) {
 
   return (
     <div className="flex flex-col gap-2">
-      <h2 className="font-display text-lg font-bold text-fg">Honours</h2>
+      <h2 className="text-subtitle font-display text-fg">Honours</h2>
       <ul className="flex flex-wrap gap-2">
         {honours.map((honour, index) => {
           const Icon = ICON[honour.kind];

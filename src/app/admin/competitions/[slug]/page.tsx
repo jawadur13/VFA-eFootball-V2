@@ -166,7 +166,7 @@ export default async function CompetitionDetailPage({
               ← Competitions
             </Link>
           </div>
-          <h1 className="mt-1 font-display text-2xl font-bold text-fg">
+          <h1 className="mt-1 text-title font-display text-fg">
             {competition.name}
           </h1>
         </div>

@@ -44,7 +44,7 @@ export async function StandingsView({
             <CompetitionBadge code={competition.code} slug={competition.slug} />
             <Link
               href={`${basePath}/competitions/${competition.slug}`}
-              className="font-display text-xl font-bold text-fg hover:underline"
+              className="text-subtitle font-display text-fg hover:underline"
             >
               {competition.name}
             </Link>

@@ -72,7 +72,7 @@ export function ResultForm({
         // The aggregate is derived from the legs, so it is shown, never typed.
         <div className="flex items-center justify-between rounded-lg bg-bg-raised px-3 py-2">
           <span className="text-body text-fg-muted">Aggregate</span>
-          <span className="tnum font-display text-lg font-bold text-fg">
+          <span className="tnum text-subtitle font-display text-fg">
             {match.home_score ?? "–"} – {match.away_score ?? "–"}
           </span>
         </div>

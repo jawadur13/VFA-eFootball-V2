@@ -48,7 +48,7 @@ export default async function ArticlePage({
       </Link>
 
       <header className="flex flex-col gap-2">
-        <h1 className="font-display text-3xl font-bold text-fg sm:text-4xl">
+        <h1 className="text-display font-display text-fg">
           {article.title}
         </h1>
         <div className="flex flex-wrap items-center gap-2 text-body text-fg-subtle">

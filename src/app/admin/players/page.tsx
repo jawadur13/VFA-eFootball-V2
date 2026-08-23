@@ -56,7 +56,7 @@ export default async function AdminPlayersPage({
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-display text-2xl font-bold text-fg">Players</h1>
+          <h1 className="text-title font-display text-fg">Players</h1>
           <p className="text-body text-fg-muted">
             {players.length} player{players.length === 1 ? "" : "s"} on this page
           </p>

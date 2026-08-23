@@ -69,7 +69,7 @@ export default async function HonoursPage() {
         <>
           {titles.length > 0 ? (
             <section className="flex flex-col gap-3">
-              <h2 className="font-display text-xl font-bold text-fg">Most titles</h2>
+              <h2 className="text-subtitle font-display text-fg">Most titles</h2>
               <div className="overflow-x-auto rounded-xl bg-bg-elev shadow-e1">
                 <Table>
                   <TableHeader>
@@ -124,7 +124,7 @@ export default async function HonoursPage() {
 
           {seasons.map((season) => (
             <section key={season.seasonSlug} className="flex flex-col gap-3">
-              <h2 className="font-display text-xl font-bold text-fg">
+              <h2 className="text-subtitle font-display text-fg">
                 {season.seasonName}
               </h2>
               <div className="grid gap-3 sm:grid-cols-2">

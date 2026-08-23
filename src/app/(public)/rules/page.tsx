@@ -42,7 +42,7 @@ export default async function RulesPage() {
           >
             <span
               style={{ color: meta.accentVar }}
-              className="font-display text-lg font-bold"
+              className="text-subtitle font-display"
             >
               {code}
             </span>

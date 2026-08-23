@@ -115,7 +115,7 @@ export default async function MatchDetailPage({
         >
           ← {match.competitions?.name ?? "Competition"}
         </Link>
-        <h1 className="mt-1 font-display text-xl font-bold break-words text-fg sm:text-2xl">
+        <h1 className="mt-1 text-subtitle font-display break-words text-fg sm:text-2xl">
           {homeName} <span className="text-fg-subtle">vs</span> {awayName}
         </h1>
         <div className="mt-2 flex flex-wrap items-center gap-2">

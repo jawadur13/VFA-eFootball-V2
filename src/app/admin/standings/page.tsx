@@ -34,7 +34,7 @@ export default async function AdminStandingsPage() {
   return (
     <div className="flex flex-col gap-8">
       <div>
-        <h1 className="font-display text-2xl font-bold text-fg">Standings</h1>
+        <h1 className="text-title font-display text-fg">Standings</h1>
         <p className="max-w-2xl text-body text-fg-muted">
           Tables are derived from results and rank themselves. The two things an
           admin decides are here: the order of clubs the database cannot
@@ -45,7 +45,7 @@ export default async function AdminStandingsPage() {
       {mayResolve ? (
         <section className="flex flex-col gap-4">
           <div>
-            <h2 className="font-display text-xl font-bold text-fg">Clubs that are level</h2>
+            <h2 className="text-subtitle font-display text-fg">Clubs that are level</h2>
             <p className="max-w-2xl text-body text-fg-muted">
               Only clubs still exactly level after points, goal difference, goals
               scored and head-to-head appear here — and a decision is dropped
@@ -82,7 +82,7 @@ export default async function AdminStandingsPage() {
       {mayAdjust ? (
         <section className="flex flex-col gap-4">
           <div>
-            <h2 className="font-display text-xl font-bold text-fg">Points adjustments</h2>
+            <h2 className="text-subtitle font-display text-fg">Points adjustments</h2>
             <p className="max-w-2xl text-body text-fg-muted">
               Dock a club points, or award some back (rulebook §15.2). The
               deduction shows on the public table with an asterisk and the reason
