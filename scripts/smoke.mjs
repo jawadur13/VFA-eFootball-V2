@@ -67,6 +67,7 @@ const ADMIN_ROUTES = [
   // The owner sees the close control, which means the pre-flight report built.
   { path: "/admin/seasons", expect: "Close season" },
   { path: "/admin/admins", expect: "Admins" },
+  { path: "/admin/audit", expect: "Activity log" },
 ];
 
 const MANAGER_ROUTES = [

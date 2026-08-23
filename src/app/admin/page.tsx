@@ -97,6 +97,14 @@ export default async function AdminOverviewPage() {
           <SectionHeader
             title="Recently"
             description="Every change is recorded, so “who changed that score?” has an answer."
+            action={
+              <Link
+                href="/admin/audit"
+                className="text-body text-accent-blue hover:underline"
+              >
+                Full activity log →
+              </Link>
+            }
           />
           <ul className="flex flex-col rounded-xl bg-bg-elev shadow-e1">
             {recent.map((entry, index) => (

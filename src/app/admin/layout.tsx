@@ -79,7 +79,20 @@ const NAV: { title: string; items: NavEntry[] }[] = [
         icon: "season",
         needs: ["season.manage"],
       },
-      { href: "/admin/admins", label: "Admins", icon: "admins", needs: ["admins.manage"] },
+      {
+        href: "/admin/admins",
+        label: "Admins",
+        icon: "admins",
+        needs: ["admins.manage"],
+      },
+      // Behind the same capability the database's own read policy asks for,
+      // so the page and Postgres agree on who may read the log.
+      {
+        href: "/admin/audit",
+        label: "Activity log",
+        icon: "audit",
+        needs: ["admins.manage"],
+      },
     ],
   },
 ];

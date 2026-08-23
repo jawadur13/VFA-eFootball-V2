@@ -17,6 +17,7 @@ import {
   ListOrdered,
   RotateCcw,
   KeyRound,
+  ScrollText,
   type LucideIcon,
 } from "lucide-react";
 
@@ -33,7 +34,8 @@ export type NavIcon =
   | "news"
   | "rules"
   | "season"
-  | "admins";
+  | "admins"
+  | "audit";
 
 export type NavItem = {
   href: string;
@@ -66,6 +68,7 @@ const ICONS: Record<NavIcon, LucideIcon> = {
   rules: BookText,
   season: RotateCcw,
   admins: KeyRound,
+  audit: ScrollText,
 };
 
 export function SidebarNav({ groups }: { groups: NavGroup[] }) {

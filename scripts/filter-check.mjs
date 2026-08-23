@@ -211,6 +211,48 @@ if (team) {
 }
 
 /**
+ * The activity log: the page that exists to answer "who changed that", so its
+ * filters are the feature rather than a convenience on top of one.
+ */
+{
+  const auditCards = counting('data-slot="audit-entry"');
+  const { data: entry } = await db
+    .from("audit_log")
+    .select("actor_name, action")
+    .limit(1)
+    .maybeSingle();
+
+  if (entry) {
+    await assertList({
+      name: "/admin/audit",
+      path: "/admin/audit",
+      term: entry.action.slice(0, 5),
+      count: auditCards,
+      cookie,
+    });
+
+    const byActor = await get(
+      "/admin/audit?actor=" + encodeURIComponent(entry.actor_name),
+      cookie,
+    );
+    check(
+      "/admin/audit: filters to one admin",
+      byActor.status === 200 && auditCards(byActor.body) > 0,
+      "status " + byActor.status,
+    );
+
+    // A window that ended before anything happened has to come back empty,
+    // not fall through to everything.
+    const impossible = await get("/admin/audit?from=1990-01-01&to=1990-01-02", cookie);
+    check(
+      "/admin/audit: a date range with nothing in it comes back empty",
+      impossible.status === 200 && isEmpty(impossible.body),
+      auditCards(impossible.body) + " entries in a window before the log existed",
+    );
+  }
+}
+
+/**
  * The draft rulebook: the same search over the editable tree, and the one
  * place where a feature has to be *withdrawn* — a point can only be moved
  * relative to siblings that are on screen, so a filtered tree cannot offer it.
