@@ -74,6 +74,23 @@ function rowCount(html) {
   return (body.match(/data-slot="table-row"/g) ?? []).length;
 }
 
+/**
+ * Rows in a list built from cards rather than a table.
+ *
+ * Same shape as rowCount, including the empty-state check — a list showing
+ * "nothing matched" has zero rows, however it is drawn.
+ */
+function counting(marker) {
+  return (html) => {
+    if (isEmpty(html)) return 0;
+    return (html.match(new RegExp(marker, "g")) ?? []).length;
+  };
+}
+
+const matchCards = counting('data-slot="match-card"');
+const teamCards = counting('data-slot="team-card"');
+const newsCards = counting('data-slot="news-card"');
+
 /** Did the page render the empty state? */
 function isEmpty(html) {
   return html.includes('data-empty="true"');
@@ -191,6 +208,58 @@ if (team) {
     term: team.name.slice(0, 4),
     cookie,
   });
+}
+
+console.log("\nPublic lists\n");
+
+if (team) {
+  await assertList({
+    name: "/teams",
+    path: "/teams",
+    term: team.name.slice(0, 4),
+    count: teamCards,
+  });
+
+  for (const path of ["/fixtures", "/results", "/schedule"]) {
+    await assertList({ name: path, path, term: team.name.slice(0, 4), count: matchCards });
+  }
+}
+
+if (article) {
+  await assertList({
+    name: "/news",
+    path: "/news",
+    term: article.title.slice(0, 5),
+    count: newsCards,
+  });
+}
+
+/**
+ * The rulebook is its own case: hundreds of points, and the reason a search
+ * exists at all. It is also the one place where filtering makes the response
+ * *smaller*, which is worth asserting, because that is why it is done on the
+ * server rather than by shipping a megabyte of rules to the browser.
+ */
+{
+  const full = await get("/rules");
+  const hit = await get("/rules?q=substitute");
+  const miss = await get("/rules?q=" + NONSENSE);
+
+  check(
+    "/rules: a search narrows the book, and the response with it",
+    hit.status === 200 && hit.body.length < full.body.length / 2,
+    `${(full.body.length / 1024).toFixed(0)}kb → ${(hit.body.length / 1024).toFixed(0)}kb`,
+  );
+  check(
+    "/rules: a term matching nothing says so",
+    miss.status === 200 && isEmpty(miss.body),
+    "empty state missing",
+  );
+  check(
+    "/rules: the whole book is still what you get by default",
+    full.status === 200 && !isEmpty(full.body),
+    `status ${full.status}`,
+  );
 }
 
 console.log(`\n${passed} passed, ${failed.length} failed`);

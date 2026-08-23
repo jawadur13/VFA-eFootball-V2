@@ -5,19 +5,35 @@ import { MatchCard } from "@/components/public/match-card";
 import { EmptyState } from "@/components/public/empty-state";
 import { Badge } from "@/components/ui/badge";
 import { PageHeader } from "@/components/ui/page-header";
+import { FilterBar, FilterSelect, SearchInput } from "@/components/ui/filters";
+import { listCompetitions } from "@/server/public/competitions";
+import { matchesText } from "@/lib/filter";
 
 export const metadata = { title: "Gameweeks — VFA" };
 
-export default async function SchedulePage() {
+export default async function SchedulePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string; competition?: string }>;
+}) {
+  const params = await searchParams;
   const season = await getCurrentSeason();
   if (!season) {
     return <EmptyState>No season is running yet.</EmptyState>;
   }
 
-  const [gameweeks, matches] = await Promise.all([
+  const [gameweeks, all, competitions] = await Promise.all([
     listGameweeks(season.id),
     getGameweekMatches(season.id),
+    listCompetitions(season.id),
   ]);
+
+  const q = (params.q ?? "").trim();
+  const matches = all.filter((match) => {
+    if (params.competition && match.competitionCode !== params.competition) return false;
+    return matchesText([match.homeName, match.awayName], q);
+  });
+  const filtered = Boolean(q || params.competition);
 
   const byGameweek = new Map<number, typeof matches>();
   for (const match of matches) {
@@ -45,8 +61,25 @@ export default async function SchedulePage() {
         }
       />
 
-      {gameweeks.length === 0 ? (
-        <EmptyState>No Gameweeks scheduled yet.</EmptyState>
+      <FilterBar params={["q", "competition"]}>
+        <SearchInput placeholder="Search by club" />
+        <FilterSelect
+          param="competition"
+          allLabel="All competitions"
+          label="Competition"
+          options={competitions.map((competition) => ({
+            value: competition.code,
+            label: competition.name,
+          }))}
+        />
+      </FilterBar>
+
+      {gameweeks.length === 0 || (filtered && matches.length === 0) ? (
+        <EmptyState>
+          {filtered
+            ? "No match in the calendar matches that. Try a shorter search, or clear the filters."
+            : "No Gameweeks scheduled yet."}
+        </EmptyState>
       ) : (
         <div className="flex flex-col gap-8">
           {gameweeks.map((gw) => {
@@ -76,7 +109,9 @@ export default async function SchedulePage() {
                   </div>
                 ) : (
                   <p className="text-body text-fg-subtle">
-                    No matches assigned to this Gameweek yet.
+                    {filtered
+                      ? "Nothing in this Gameweek matches those filters."
+                      : "No matches assigned to this Gameweek yet."}
                   </p>
                 )}
               </section>

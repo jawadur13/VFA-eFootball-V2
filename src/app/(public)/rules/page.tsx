@@ -1,60 +1,93 @@
 import Link from "next/link";
 import { loadPublished } from "@/server/admin/rulebook";
-import { buildRulebook } from "@/lib/rulebook";
+import { buildRulebook, countRules, filterRulebook } from "@/lib/rulebook";
 import { COMPETITION_META } from "@/lib/competitions";
 import { RulebookView, RulebookContents } from "@/components/public/rulebook-view";
 import { EmptyState } from "@/components/public/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
+import { FilterBar, SearchInput } from "@/components/ui/filters";
 
 export const metadata = {
   title: "Rules & Regulations — VFA",
   description: "How VFA competitions are run, scored and decided.",
 };
 
-export default async function RulesPage() {
+export default async function RulesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string }>;
+}) {
+  const q = ((await searchParams).q ?? "").trim();
   const published = await loadPublished();
-  const tree = buildRulebook(published.nodes);
+  const full = buildRulebook(published.nodes);
+
+  /*
+    Filtered on the server, not in the browser.
+
+    The whole rulebook is over a megabyte of text, so shipping it to the
+    browser to search it would double the page for a feature most visitors
+    never touch. `loadPublished` is cached, so a search is a filter over data
+    already in memory — and the *response* to a search is small, because it
+    only carries the rules that matched.
+
+    It also means a search is a link: "the substitution rules" is a URL you
+    can send someone.
+  */
+  const tree = filterRulebook(full, q);
+  const found = countRules(tree);
+  const total = countRules(full);
 
   return (
     <div className="flex flex-col gap-8">
       <PageHeader
         title="Rules &amp; Regulations"
         description={
-          <>
-            How VFA competitions are run, scored and decided.{" "}
-            {published.publishedAt
-              ? ` Last updated ${new Date(published.publishedAt).toLocaleDateString()}.`
-              : ""}
-          </>
+          q ? (
+            `${found} of ${total} rules match "${q}".`
+          ) : (
+            <>
+              How VFA competitions are run, scored and decided.{" "}
+              {published.publishedAt
+                ? ` Last updated ${new Date(published.publishedAt).toLocaleDateString()}.`
+                : ""}
+            </>
+          )
         }
       />
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {(
-          Object.entries(COMPETITION_META) as [
-            keyof typeof COMPETITION_META,
-            (typeof COMPETITION_META)[keyof typeof COMPETITION_META],
-          ][]
-        ).map(([code, meta]) => (
-          <div
-            key={code}
-            className="flex flex-col gap-1 rounded-xl bg-bg-elev shadow-e1 p-4"
-          >
-            <span
-              style={{ color: meta.accentVar }}
-              className="text-subtitle font-display"
+      <FilterBar params={["q"]}>
+        <SearchInput placeholder="Search the rulebook" className="sm:w-96" />
+      </FilterBar>
+
+      {q ? null : (
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {(
+            Object.entries(COMPETITION_META) as [
+              keyof typeof COMPETITION_META,
+              (typeof COMPETITION_META)[keyof typeof COMPETITION_META],
+            ][]
+          ).map(([code, meta]) => (
+            <div
+              key={code}
+              className="flex flex-col gap-1 rounded-xl bg-bg-elev shadow-e1 p-4"
             >
-              {code}
-            </span>
-            <span className="text-body text-fg-muted">{meta.short}</span>
-          </div>
-        ))}
-      </div>
+              <span
+                style={{ color: meta.accentVar }}
+                className="text-subtitle font-display"
+              >
+                {code}
+              </span>
+              <span className="text-body text-fg-muted">{meta.short}</span>
+            </div>
+          ))}
+        </div>
+      )}
 
       {tree.length === 0 ? (
         <EmptyState>
-          The rulebook has not been published yet. Competition formats are described on
-          each competition page in the meantime.
+          {q
+            ? `No rule mentions "${q}". Try one word rather than a phrase — the search wants every word to appear.`
+            : "The rulebook has not been published yet. Competition formats are described on each competition page in the meantime."}
         </EmptyState>
       ) : (
         <div className="flex flex-col gap-8 lg:flex-row lg:items-start">

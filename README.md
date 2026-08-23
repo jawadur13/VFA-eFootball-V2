@@ -136,7 +136,9 @@ Open [http://localhost:3000](http://localhost:3000).
 | `npm run db:rulebook-check` | A draft edit stays invisible until it is published |
 | `npm run db:permission-matrix` | Every capability, one admin at a time |
 | `npm run ui:contrast` | Every colour pair on screen, against WCAG 2.2 |
-| `npm run ui:responsive` | Every page scanned for what would push it wider than a phone |
+| `npm run ui:responsive
+npm run ui:filters` | Every page scanned for what would push it wider than a phone |
+| `npm run ui:filters` | Every search and filter, proved against real rows |
 
 ## Verification
 
@@ -156,6 +158,7 @@ through the UI.
 | `rulebook-check.mjs` | That an admin can restructure the rules mid-season and nobody sees it until they publish. |
 | `permission-matrix-check.mjs` | One admin per capability, eleven times over — what each can do **and** what they cannot. It found a real hole the day it was written. |
 | `contrast-check.mjs` | 63 colour pairs against WCAG 2.2 — text 4.5:1, control boundaries 3:1. Needs no server. Thirteen failed the first time it ran, including the default button's own label. |
+| `filter-check.mjs` | Every list's search, against real rows: a real term narrows it, a nonsense term empties it, and a hand-edited `?sort=` is refused. A filter that is silently ignored returns the full list, which looks exactly like a filter that matched everything — this is what separates the two. |
 | `responsive-check.mjs` | Reads the rendered HTML of every page for what would push it past 360px. It cannot lay a page out, so it reports candidates and a human reads each one — which is how the player page's three stat tiles were found overflowing on the word "Involvement". |
 
 Run them with the dev server up:

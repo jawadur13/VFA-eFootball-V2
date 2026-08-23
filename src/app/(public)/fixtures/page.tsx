@@ -4,6 +4,9 @@ import { MatchList } from "@/components/public/match-list";
 import { EmptyState } from "@/components/public/empty-state";
 import { Pagination, parsePage } from "@/components/public/pagination";
 import { PageHeader } from "@/components/ui/page-header";
+import { FilterBar, FilterSelect, SearchInput } from "@/components/ui/filters";
+import { listCompetitions } from "@/server/public/competitions";
+import { matchesText } from "@/lib/filter";
 
 export const metadata = { title: "Fixtures — VFA" };
 
@@ -13,17 +16,31 @@ const PER_PAGE = 40;
 export default async function FixturesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ page?: string }>;
+  searchParams: Promise<{ page?: string; q?: string; competition?: string }>;
 }) {
   const season = await getCurrentSeason();
   if (!season) {
     return <EmptyState>No season is running yet.</EmptyState>;
   }
 
-  const page = parsePage((await searchParams).page);
-  // One more than we show, so "is there a next page" needs no second query.
-  const rows = await getFixtures(season.id, PER_PAGE + 1, (page - 1) * PER_PAGE);
-  const fixtures = rows.slice(0, PER_PAGE);
+  const params = await searchParams;
+  const page = parsePage(params.page);
+
+  // Fetched whole, filtered, then paged — see the note on the results page.
+  const [all, competitions] = await Promise.all([
+    getFixtures(season.id),
+    listCompetitions(season.id),
+  ]);
+
+  const q = (params.q ?? "").trim();
+  const matches = all.filter((match) => {
+    if (params.competition && match.competitionCode !== params.competition) return false;
+    return matchesText([match.homeName, match.awayName], q);
+  });
+
+  const fixtures = matches.slice((page - 1) * PER_PAGE, page * PER_PAGE);
+  const hasMore = matches.length > page * PER_PAGE;
+  const filtered = Boolean(q || params.competition);
 
   return (
     <div className="flex flex-col gap-6">
@@ -31,11 +48,33 @@ export default async function FixturesPage({
         title="Fixtures"
         description={<>Upcoming matches across all competitions — {season.name}.</>}
       />
+      <FilterBar params={["q", "competition"]}>
+        <SearchInput placeholder="Search by club" />
+        <FilterSelect
+          param="competition"
+          allLabel="All competitions"
+          label="Competition"
+          options={competitions.map((competition) => ({
+            value: competition.code,
+            label: competition.name,
+          }))}
+        />
+      </FilterBar>
+
       <MatchList
         matches={fixtures}
-        empty="No fixtures published yet. Matches appear here once they are assigned to a Gameweek."
+        empty={
+          filtered
+            ? "No fixture matches that. Try a shorter search, or clear the filters."
+            : "No fixtures published yet. Matches appear here once they are assigned to a Gameweek."
+        }
       />
-      <Pagination basePath="/fixtures" page={page} hasMore={rows.length > PER_PAGE} />
+      <Pagination
+        basePath="/fixtures"
+        page={page}
+        hasMore={hasMore}
+        params={{ q: q || undefined, competition: params.competition }}
+      />
     </div>
   );
 }

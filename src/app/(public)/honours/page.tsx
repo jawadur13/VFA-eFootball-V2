@@ -12,6 +12,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { PageHeader } from "@/components/ui/page-header";
+import { FilterBar, SearchInput } from "@/components/ui/filters";
+import { matchesText } from "@/lib/filter";
 
 export const metadata = {
   title: "Honours — VFA",
@@ -51,19 +53,65 @@ function Players({ honours }: { honours: Honour[] }) {
   );
 }
 
-export default async function HonoursPage() {
-  const [seasons, titles] = await Promise.all([listSeasonHonours(), getTitleTable()]);
+export default async function HonoursPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string }>;
+}) {
+  const q = ((await searchParams).q ?? "").trim();
+  const [allSeasons, allTitles] = await Promise.all([
+    listSeasonHonours(),
+    getTitleTable(),
+  ]);
+
+  /*
+    "What has this club ever won" is the question this page is asked, and
+    before this it meant reading every season in turn. A season survives if
+    anything in it names the club; the roll of titles narrows to it too.
+  */
+  const named = (honour: { subjectName: string } | null) =>
+    honour !== null && matchesText([honour.subjectName], q);
+
+  const seasons = q
+    ? allSeasons
+        .map((season) => ({
+          ...season,
+          competitions: season.competitions.filter(
+            (competition) =>
+              named(competition.champion) ||
+              named(competition.runnerUp) ||
+              competition.topScorers.some(named) ||
+              competition.topAssisters.some(named) ||
+              matchesText([competition.competitionName], q),
+          ),
+        }))
+        .filter((season) => season.competitions.length > 0)
+    : allSeasons;
+
+  const titles = q
+    ? allTitles.filter((row) => matchesText([row.teamName], q))
+    : allTitles;
 
   return (
     <div className="flex flex-col gap-8">
       <PageHeader
         title="Honours"
-        description="Every champion, runner-up and award winner, recorded as the season closed — names are kept as they were at the time."
+        description={
+          q
+            ? `${seasons.length} of ${allSeasons.length} seasons mention "${q}".`
+            : "Every champion, runner-up and award winner, recorded as the season closed — names are kept as they were at the time."
+        }
       />
+
+      <FilterBar params={["q"]}>
+        <SearchInput placeholder="Search a club or a player" />
+      </FilterBar>
 
       {seasons.length === 0 ? (
         <EmptyState>
-          No season has been closed yet. Honours appear here the moment the first one is.
+          {q
+            ? `Nothing in the honours mentions "${q}".`
+            : "No season has been closed yet. Honours appear here the moment the first one is."}
         </EmptyState>
       ) : (
         <>
@@ -124,9 +172,7 @@ export default async function HonoursPage() {
 
           {seasons.map((season) => (
             <section key={season.seasonSlug} className="flex flex-col gap-3">
-              <h2 className="text-subtitle font-display text-fg">
-                {season.seasonName}
-              </h2>
+              <h2 className="text-subtitle font-display text-fg">{season.seasonName}</h2>
               <div className="grid gap-3 sm:grid-cols-2">
                 {season.competitions.map((competition) => (
                   <div

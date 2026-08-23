@@ -4,25 +4,85 @@ import { TeamCrest } from "@/components/public/team-crest";
 import { EmptyState } from "@/components/public/empty-state";
 import { Badge } from "@/components/ui/badge";
 import { PageHeader } from "@/components/ui/page-header";
+import {
+  FilterBar,
+  FilterSelect,
+  SearchInput,
+  SortSelect,
+} from "@/components/ui/filters";
+import { matchesText } from "@/lib/filter";
 
 export const metadata = { title: "Teams — VFA" };
 
-export default async function TeamsPage() {
-  const teams = await listTeams();
+export default async function TeamsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string; status?: string; sort?: string }>;
+}) {
+  const params = await searchParams;
+  const all = await listTeams();
+
+  const q = (params.q ?? "").trim();
+  const teams = all
+    .filter((team) => {
+      if (params.status === "active" && team.retired) return false;
+      if (params.status === "retired" && !team.retired) return false;
+      // The manager counts as part of the club here: people look up a club
+      // by whoever runs it about as often as by its name.
+      return matchesText([team.name, team.shortName, team.managerName], q);
+    })
+    .sort((a, b) =>
+      params.sort === "manager"
+        ? (a.managerName ?? "zzz").localeCompare(b.managerName ?? "zzz")
+        : a.name.localeCompare(b.name),
+    );
+
+  const filtered = Boolean(q || params.status);
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Teams" description="Every club in the association." />
+      <PageHeader
+        title="Teams"
+        description={
+          filtered
+            ? `${teams.length} of ${all.length} clubs.`
+            : "Every club in the association."
+        }
+      />
+
+      <FilterBar params={["q", "status", "sort"]}>
+        <SearchInput placeholder="Search clubs or managers" />
+        <FilterSelect
+          param="status"
+          allLabel="Active and retired"
+          label="Status"
+          options={[
+            { value: "active", label: "Active only" },
+            { value: "retired", label: "Retired only" },
+          ]}
+        />
+        <SortSelect
+          options={[
+            { value: "name", label: "By club name" },
+            { value: "manager", label: "By manager" },
+          ]}
+        />
+      </FilterBar>
 
       {teams.length === 0 ? (
-        <EmptyState>No clubs registered yet.</EmptyState>
+        <EmptyState>
+          {filtered
+            ? "No club matches that. Try a shorter search, or clear the filters."
+            : "No clubs registered yet."}
+        </EmptyState>
       ) : (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {teams.map((team) => (
             <Link
               key={team.id}
+              data-slot="team-card"
               href={`/teams/${team.slug}`}
-              className="flex items-center gap-3 rounded-xl bg-bg-elev shadow-e1 p-4 transition-colors hover:bg-bg-hover"
+              className="flex items-center gap-3 rounded-xl bg-bg-elev p-4 shadow-e1 transition-colors hover:bg-bg-hover"
             >
               <TeamCrest name={team.name} logoUrl={team.logoUrl} size={44} />
               <div className="flex min-w-0 flex-col">

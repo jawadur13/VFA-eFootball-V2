@@ -291,3 +291,60 @@ export function countUnpublishedChanges(
   // Whatever is left was published and has since been deleted.
   return changes + before.size;
 }
+
+/**
+ * The rulebook, narrowed to what matches a search.
+ *
+ * A published rulebook runs to hundreds of points across four levels, so
+ * scrolling for "how many substitutes" is genuinely hard. A match keeps its
+ * whole subtree — a rule read without its sub-points is a rule half-read —
+ * and every ancestor above it, because "3.4.2" means nothing arriving without
+ * the section it belongs to.
+ *
+ * A branch nobody matched disappears entirely. Numbers are left as they were,
+ * so a rule cited from a search is the same rule number as in the full book.
+ */
+export function filterRulebook(tree: NumberedNode[], query: string): NumberedNode[] {
+  const q = normaliseSearch(query);
+  if (!q) return tree;
+
+  const words = q.split(" ");
+  const hit = (node: NumberedNode) => {
+    const haystack = normaliseSearch(
+      [node.number ?? "", node.heading ?? "", node.body].join(" "),
+    );
+    return words.every((word) => haystack.includes(word));
+  };
+
+  const walk = (nodes: NumberedNode[]): NumberedNode[] => {
+    const kept: NumberedNode[] = [];
+    for (const node of nodes) {
+      if (hit(node)) {
+        // Matched: keep it and everything under it, untouched.
+        kept.push(node);
+        continue;
+      }
+      const children = walk(node.children);
+      // Not matched, but something below it was — keep it for the context.
+      if (children.length > 0) kept.push({ ...node, children });
+    }
+    return kept;
+  };
+
+  return walk(tree);
+}
+
+/** How many points a filtered tree actually contains. */
+export function countRules(tree: NumberedNode[]): number {
+  return tree.reduce((total, node) => total + 1 + countRules(node.children), 0);
+}
+
+/** Case and accents should not decide whether a rule is found. */
+function normaliseSearch(value: string): string {
+  return value
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .trim();
+}

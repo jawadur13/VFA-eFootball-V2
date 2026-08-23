@@ -72,6 +72,7 @@ export function MatchCard({ match }: { match: PublicMatch }) {
 
   return (
     <div
+      data-slot="match-card"
       style={{ ["--comp" as string]: COMPETITION_META[match.competitionCode].accentVar }}
       className="comp-edge flex flex-col gap-3 rounded-xl bg-bg-elev p-4 shadow-e1 transition-colors hover:bg-bg-raised/60"
     >

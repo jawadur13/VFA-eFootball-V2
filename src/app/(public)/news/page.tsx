@@ -3,6 +3,8 @@ import { RemoteImage } from "@/components/public/remote-image";
 import { listNews } from "@/server/public/content";
 import { EmptyState } from "@/components/public/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
+import { FilterBar, SearchInput } from "@/components/ui/filters";
+import { matchesText } from "@/lib/filter";
 
 export const metadata = { title: "News — VFA" };
 
@@ -15,20 +17,46 @@ function formatDate(iso: string | null) {
   });
 }
 
-export default async function NewsPage() {
-  const articles = await listNews();
+export default async function NewsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string }>;
+}) {
+  const q = ((await searchParams).q ?? "").trim();
+  const all = await listNews();
+
+  // The standfirst as well as the headline — a headline is easy to forget.
+  const articles = all.filter((article) =>
+    matchesText([article.title, article.excerpt], q),
+  );
   const [lead, ...rest] = articles;
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="News" description="Announcements and reports from the VFA." />
+      <PageHeader
+        title="News"
+        description={
+          q
+            ? `${articles.length} of ${all.length} articles.`
+            : "Announcements and reports from the VFA."
+        }
+      />
+
+      <FilterBar params={["q"]}>
+        <SearchInput placeholder="Search news" />
+      </FilterBar>
 
       {articles.length === 0 ? (
-        <EmptyState>No articles published yet.</EmptyState>
+        <EmptyState>
+          {q
+            ? "No article matches that. Try a shorter search."
+            : "No articles published yet."}
+        </EmptyState>
       ) : (
         <div className="flex flex-col gap-6">
           <Link
             href={`/news/${lead.slug}`}
+            data-slot="news-card"
             className="flex flex-col gap-3 rounded-xl bg-bg-elev shadow-e1 p-5 transition-colors hover:bg-bg-hover"
           >
             {lead.coverUrl ? (
@@ -54,6 +82,7 @@ export default async function NewsPage() {
               {rest.map((article) => (
                 <Link
                   key={article.id}
+                  data-slot="news-card"
                   href={`/news/${article.slug}`}
                   className="flex flex-col gap-2 rounded-xl bg-bg-elev shadow-e1 p-4 transition-colors hover:bg-bg-hover"
                 >

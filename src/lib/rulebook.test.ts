@@ -4,6 +4,8 @@ import {
   flattenRulebook,
   countDescendants,
   countUnpublishedChanges,
+  filterRulebook,
+  countRules,
   planMove,
   subtreeOf,
   type MovePlan,
@@ -396,5 +398,99 @@ describe("ruleLabel", () => {
 
   it("names an empty point rather than rendering blank", () => {
     expect(ruleLabel(node({ position: 0, depth: 0 }))).toBe("Untitled point");
+  });
+});
+
+describe("filterRulebook", () => {
+  const tree = buildRulebook([
+    node({
+      id: "a",
+      position: 0,
+      depth: 0,
+      heading: "Competition format",
+      body: "How the season runs.",
+    }),
+    node({
+      id: "a1",
+      parentId: "a",
+      position: 0,
+      depth: 1,
+      heading: "Substitutions",
+      body: "Five substitutes per match.",
+    }),
+    node({
+      id: "a1a",
+      parentId: "a1",
+      position: 0,
+      depth: 2,
+      body: "A sixth is allowed in extra time.",
+    }),
+    node({
+      id: "b",
+      position: 1,
+      depth: 0,
+      heading: "Discipline",
+      body: "Conduct and sanctions.",
+    }),
+    node({
+      id: "b1",
+      parentId: "b",
+      position: 0,
+      depth: 1,
+      heading: "Bans",
+      body: "Two yellows is one match.",
+    }),
+  ]);
+
+  it("returns the whole book when nothing is searched", () => {
+    expect(filterRulebook(tree, "")).toBe(tree);
+    expect(filterRulebook(tree, "   ")).toBe(tree);
+  });
+
+  it("keeps a matched point together with everything under it", () => {
+    // A rule read without its sub-points is a rule half-read.
+    const found = filterRulebook(tree, "substitutes");
+    expect(countRules(found)).toBe(3);
+    expect(found[0].heading).toBe("Competition format");
+    expect(found[0].children[0].heading).toBe("Substitutions");
+    expect(found[0].children[0].children).toHaveLength(1);
+  });
+
+  it("keeps the ancestors of a match, so a number still means something", () => {
+    // "3.4.2" arriving without its section is a number with no referent.
+    const found = filterRulebook(tree, "extra time");
+    expect(found).toHaveLength(1);
+    expect(found[0].heading).toBe("Competition format");
+    expect(found[0].children[0].children[0].body).toContain("sixth");
+  });
+
+  it("drops a branch nothing in it matched", () => {
+    const found = filterRulebook(tree, "yellows");
+    expect(found).toHaveLength(1);
+    expect(found[0].heading).toBe("Discipline");
+  });
+
+  it("finds a rule by its number", () => {
+    const found = filterRulebook(tree, "1.1");
+    expect(countRules(found)).toBeGreaterThan(0);
+  });
+
+  it("requires every word, so a second word narrows rather than widens", () => {
+    expect(countRules(filterRulebook(tree, "five substitutes"))).toBe(3);
+    expect(filterRulebook(tree, "five bans")).toHaveLength(0);
+  });
+
+  it("ignores case and accents", () => {
+    expect(countRules(filterRulebook(tree, "SUBSTITUTES"))).toBe(3);
+  });
+
+  it("leaves the numbering alone, so a cited rule keeps its number", () => {
+    const full = filterRulebook(tree, "");
+    const found = filterRulebook(tree, "yellows");
+    expect(found[0].children[0].number).toBe(full[1].children[0].number);
+  });
+
+  it("returns nothing when nothing matches", () => {
+    expect(filterRulebook(tree, "zzqxwv")).toHaveLength(0);
   });
 });
