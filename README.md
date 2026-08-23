@@ -135,6 +135,7 @@ Open [http://localhost:3000](http://localhost:3000).
 | `npm run db:tiebreak-check` | A real tie, offered and resolved on screen |
 | `npm run db:rulebook-check` | A draft edit stays invisible until it is published |
 | `npm run db:permission-matrix` | Every capability, one admin at a time |
+| `npm run ui:contrast` | Every colour pair on screen, against WCAG 2.2 |
 
 ## Verification
 
@@ -153,6 +154,7 @@ through the UI.
 | `tiebreak-check.mjs` | Commits a genuine tie and renders the admin screen, which `engine-check` cannot do from inside a transaction. |
 | `rulebook-check.mjs` | That an admin can restructure the rules mid-season and nobody sees it until they publish. |
 | `permission-matrix-check.mjs` | One admin per capability, eleven times over — what each can do **and** what they cannot. It found a real hole the day it was written. |
+| `contrast-check.mjs` | 63 colour pairs against WCAG 2.2 — text 4.5:1, control boundaries 3:1. Needs no server. Thirteen failed the first time it ran, including the default button's own label. |
 
 Run them with the dev server up:
 
@@ -165,13 +167,46 @@ npm run db:season-close-check
 npm run db:tiebreak-check
 npm run db:rulebook-check
 npm run db:permission-matrix
+npm run ui:contrast             # this one needs no server
 ```
+
+Two things worth knowing about running them:
+
+- They point at `http://localhost:3000` unless `SMOKE_BASE_URL` says
+  otherwise, and each **identifies the app before it trusts it** — if another
+  project is on that port, the run fails loudly instead of passing on
+  somebody else's HTML.
+- A check that could not run for want of data is reported as `SKIPPED` and
+  fails the run. "37/37 passed" once meant six routes had quietly gone
+  untested.
 
 Vitest covers the pure logic: rulebook numbering, the markdown grammar, the
 round-robin scheduler, and invariants over the cache wiring.
 
 CI runs typecheck, lint and the unit tests on every push and pull request; the
 build and the database checks run where the project secrets exist.
+
+## Design
+
+Dark navy, single theme. The system is written down in
+[docs/08-design-system.md](./docs/08-design-system.md), and rendered by the
+site's own CSS at `/design-preview` in development — a written design system
+goes stale the moment a token moves, so the page is built from the same tokens
+the app is.
+
+Two rules carry most of it:
+
+- **Depth is the surface ramp, never a border as well.** A card is visible
+  because it is lighter than the page. Before the redesign the steps separated
+  by 1.11, so every card needed an outline to be seen, and every screen read as
+  a stack of equal boxes.
+- **Headings are chosen from roles, not sizes.** `text-display`,
+  `text-title`, `text-subtitle` — plus `text-score`, `text-stat` and
+  `text-rank`, which is why a scoreline stops being the same size as the club
+  name beside it.
+
+Why it is shaped this way, and what the build found that the plan did not:
+[docs/design.md](./docs/design.md).
 
 ## Project structure
 
@@ -244,6 +279,11 @@ accessibility pass; and the test and CI phase.
 The rulebook tree reorders by drag **and** by button. Both compute a target and
 hand it to one tested planner, so a drag can do nothing the keyboard cannot —
 and the buttons stay, because they are how this works on a phone.
+
+The interface has since been redesigned end to end — surfaces, type, the
+public site and the admin console — without a migration or a change to what any
+page does. What that cost and what it turned up is in
+[docs/design.md](./docs/design.md).
 
 The running record is in
 [§9 of the build execution plan](./docs/audit/14-build-execution-plan.md).

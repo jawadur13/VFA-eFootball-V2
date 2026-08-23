@@ -283,17 +283,40 @@ will add it as a phase.
 
 ---
 
-## 8 · Three decisions for you
+## 8 · Three decisions — answered
 
-1. **Direction.** Does "match day" — deeper surfaces, big numbers, competition
-   colour as a wayfinding signal — sound right? If you had a different look in
-   mind, describing one site you like is worth more than a page of my prose.
+1. **Direction.** "Match day" approved. Deeper surfaces, big numbers,
+   competition colour as a wayfinding signal.
 
-2. **Light theme.** In, out, or later? Currently out.
+2. **Light theme.** Out. Not later — out.
 
-3. **Wording.** May I rename labels where a clearer word exists ("Leaderboards"
-   → "Top scorers", "Gameweeks" stays), or should every word stay exactly as it
-   is? Renaming means updating test markers in the same commit.
+3. **Wording.** No renaming. Every label stays exactly as it is, so no test
+   marker moved for a cosmetic reason.
+
+### Where the phases landed
+
+| # | Phase | State |
+|---|---|---|
+| 0 | Preview page | Done, then repurposed — its "before and after" was comparing the new design against itself once the sweeps had restyled both halves. It is now the design system rendered by the site's own CSS. |
+| 1 | Tokens and type | Done |
+| 2 | Primitives | Done — `Surface`, `CompetitionSurface`, `StatTile`, `Toolbar`, `PageHeader`, `SectionHeader`, `EntityHeader`, `ProfilePhoto` |
+| 3 | Public core | Done — the hero is a band and the current Gameweek leads |
+| 4 | Public rest | Done |
+| 5 | Admin shell | Done — the sidebar is three groups, and the overview lists open loops rather than counting rows |
+| 6 | Admin screens | Done |
+| 7 | Polish | Done — `npm run ui:contrast`, focus, motion, 360px |
+
+Three things were found by finishing rather than by planning, and each is
+worth more than the phase it came out of:
+
+- **Thirteen colour pairs failed** the first contrast run, four of which §4.1
+  above had asserted were fine. See *What the measurement pass then found*.
+- **A smoke run printed "37/37 passed"** having silently skipped six
+  data-driven routes — three of them pages rewritten that same hour. A skip is
+  now named, listed and fatal.
+- **The check scripts pointed at `localhost:3000` by default**, which on this
+  machine is a different project. They now identify the app before trusting a
+  single assertion.
 
 ---
 
