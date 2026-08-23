@@ -1,91 +1,64 @@
 "use client";
 
-import { useRouter, useSearchParams } from "next/navigation";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+  FilterBar,
+  FilterSelect,
+  SearchInput,
+  type FilterOption,
+} from "@/components/ui/filters";
 
-type Option = { value: string; label: string };
-
-/** Competition · status · Gameweek, kept in the URL so a filtered list is linkable. */
+/**
+ * Club · competition · status · Gameweek.
+ *
+ * All of it in the URL, so "the three VPL matches still missing a result" is
+ * a link you can send someone rather than four clicks you have to describe.
+ *
+ * The controls themselves are the shared ones now — this file only says which
+ * filters this list has, and the reset button comes with the bar.
+ */
 export function MatchFilters({
   competitions,
   gameweeks,
-  competition,
-  status,
-  gameweek,
 }: {
-  competitions: Option[];
-  gameweeks: Option[];
-  competition: string;
-  status: string;
-  gameweek: string;
+  competitions: FilterOption[];
+  gameweeks: FilterOption[];
 }) {
-  const router = useRouter();
-  const params = useSearchParams();
-
-  function setParam(key: string, value: string) {
-    const next = new URLSearchParams(params.toString());
-    if (value === "all") next.delete(key);
-    else next.set(key, value);
-    const query = next.toString();
-    router.push(query ? `/admin/matches?${query}` : "/admin/matches");
-  }
-
   return (
-    <div className="flex flex-wrap gap-3">
-      <div className="w-full sm:w-64">
-        <Select value={competition} onValueChange={(v) => setParam("competition", v)}>
-          <SelectTrigger>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All competitions</SelectItem>
-            {competitions.map((c) => (
-              <SelectItem key={c.value} value={c.value}>
-                {c.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
+    <FilterBar params={["q", "competition", "status", "gameweek"]}>
+      <SearchInput placeholder="Search by club" />
 
-      <div className="w-full sm:w-44">
-        <Select value={status} onValueChange={(v) => setParam("status", v)}>
-          <SelectTrigger>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">Any status</SelectItem>
-            <SelectItem value="scheduled">Scheduled</SelectItem>
-            <SelectItem value="played">Played</SelectItem>
-            <SelectItem value="live">Live</SelectItem>
-            <SelectItem value="postponed">Postponed</SelectItem>
-            <SelectItem value="bye">BYE</SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
+      <FilterSelect
+        param="competition"
+        allLabel="All competitions"
+        label="Competition"
+        options={competitions}
+        className="sm:w-60"
+      />
 
-      <div className="w-full sm:w-56">
-        <Select value={gameweek} onValueChange={(v) => setParam("gameweek", v)}>
-          <SelectTrigger>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">Any Gameweek</SelectItem>
-            <SelectItem value="none">Not assigned</SelectItem>
-            {gameweeks.map((gw) => (
-              <SelectItem key={gw.value} value={gw.value}>
-                {gw.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
-    </div>
+      <FilterSelect
+        param="status"
+        allLabel="Any status"
+        label="Status"
+        options={[
+          { value: "scheduled", label: "Scheduled" },
+          { value: "played", label: "Played" },
+          { value: "live", label: "Live" },
+          { value: "postponed", label: "Postponed" },
+          { value: "bye", label: "BYE" },
+        ]}
+        className="sm:w-44"
+      />
+
+      <FilterSelect
+        param="gameweek"
+        allLabel="Any Gameweek"
+        label="Gameweek"
+        // "Not assigned" is a real answer here, not the absence of one: a
+        // fixture with no Gameweek is invisible on the public site, so it is
+        // the list an admin most often wants.
+        options={[{ value: "none", label: "Not assigned" }, ...gameweeks]}
+        className="sm:w-56"
+      />
+    </FilterBar>
   );
 }

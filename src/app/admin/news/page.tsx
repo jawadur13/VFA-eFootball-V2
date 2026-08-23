@@ -13,6 +13,14 @@ import { NewsDialog } from "./news-dialog";
 import { DeleteButton } from "@/components/delete-button";
 import { deleteNews } from "./actions";
 import { PageHeader } from "@/components/ui/page-header";
+import {
+  FilterBar,
+  FilterSelect,
+  SearchInput,
+  SortHeader,
+} from "@/components/ui/filters";
+import { EmptyState } from "@/components/public/empty-state";
+import { likePattern, parseListParams } from "@/lib/list-params";
 
 export const metadata = { title: "News — VFA Admin" };
 
@@ -22,15 +30,39 @@ const dateFmt = new Intl.DateTimeFormat("en-GB", {
   year: "numeric",
 });
 
-export default async function AdminNewsPage() {
+/** Newest first, because the article you want is nearly always the last one. */
+const SORTABLE = ["created_at", "title", "status", "published_at"] as const;
+
+export default async function AdminNewsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string; status?: string; sort?: string; dir?: string }>;
+}) {
   const actor = await requireAdmin();
   if (!can(actor, "news.manage")) return <NoAccess capability="news.manage" />;
   const supabase = await authedClient();
 
-  const { data: articles } = await supabase
+  const raw = await searchParams;
+  const { q, sort, ascending } = parseListParams(raw, {
+    sortable: SORTABLE,
+    defaultDir: "desc",
+  });
+
+  let query = supabase
     .from("news")
-    .select("id, title, status, published_at, created_at, excerpt, cover_url, body")
-    .order("created_at", { ascending: false });
+    .select("id, title, status, published_at, created_at, excerpt, cover_url, body");
+
+  // The excerpt too: a headline is easy to forget, the standfirst less so.
+  if (q) {
+    const pattern = likePattern(q);
+    query = query.or(`title.ilike.${pattern},excerpt.ilike.${pattern}`);
+  }
+  if (raw.status === "draft" || raw.status === "published") {
+    query = query.eq("status", raw.status);
+  }
+
+  const { data: articles } = await query.order(sort, { ascending, nullsFirst: false });
+  const filtered = Boolean(q || raw.status);
 
   return (
     <div className="flex flex-col gap-6">
@@ -38,19 +70,39 @@ export default async function AdminNewsPage() {
         title="News"
         description={
           <>
-            {articles?.length ?? 0} article {articles?.length === 1 ? "" : "s"}
+            {articles?.length ?? 0} article{articles?.length === 1 ? "" : "s"}
+            {filtered ? " matching" : ""}
           </>
         }
         action={<NewsDialog />}
       />
 
+      <FilterBar params={["q", "status"]}>
+        <SearchInput placeholder="Search headlines" />
+        <FilterSelect
+          param="status"
+          allLabel="Drafts and published"
+          label="Status"
+          options={[
+            { value: "draft", label: "Drafts only" },
+            { value: "published", label: "Published only" },
+          ]}
+        />
+      </FilterBar>
+
       <div className="overflow-x-auto rounded-xl bg-bg-elev shadow-e1">
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Title</TableHead>
-              <TableHead className="w-28">Status</TableHead>
-              <TableHead className="w-32">Date</TableHead>
+              <TableHead>
+                <SortHeader field="title">Title</SortHeader>
+              </TableHead>
+              <TableHead className="w-28">
+                <SortHeader field="status">Status</SortHeader>
+              </TableHead>
+              <TableHead className="w-32">
+                <SortHeader field="created_at">Date</SortHeader>
+              </TableHead>
               <TableHead className="w-24 text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
@@ -97,8 +149,12 @@ export default async function AdminNewsPage() {
               ))
             ) : (
               <TableRow>
-                <TableCell colSpan={4} className="py-10 text-center text-fg-muted">
-                  No articles yet. Publish one to feature it on the site.
+                <TableCell colSpan={4} className="p-0">
+                  <EmptyState>
+                    {filtered
+                      ? "No article matches that. Try a shorter search, or clear the filters."
+                      : "No articles yet. Publish one to feature it on the site."}
+                  </EmptyState>
                 </TableCell>
               </TableRow>
             )}

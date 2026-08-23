@@ -14,23 +14,51 @@ import { ManagerDialog } from "./manager-dialog";
 import { StatusToggle } from "@/components/admin/status-toggle";
 import { setManagerStatus } from "./actions";
 import { PageHeader } from "@/components/ui/page-header";
+import {
+  FilterBar,
+  FilterSelect,
+  SearchInput,
+  SortHeader,
+} from "@/components/ui/filters";
+import { EmptyState } from "@/components/public/empty-state";
+import { likePattern, parseListParams } from "@/lib/list-params";
 
 export const metadata = { title: "Managers — VFA Admin" };
 
-export default async function AdminManagersPage() {
+const SORTABLE = ["name", "nickname", "status"] as const;
+
+export default async function AdminManagersPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string; status?: string; sort?: string; dir?: string }>;
+}) {
   const actor = await requireAdmin();
   if (!can(actor, "managers.manage")) return <NoAccess capability="managers.manage" />;
   const supabase = await authedClient();
 
+  const raw = await searchParams;
+  const { q, sort, ascending } = parseListParams(raw, { sortable: SORTABLE });
+
+  let query = supabase
+    .from("managers")
+    .select("id, profile_id, name, nickname, bio, status, photo_url, teams(id, name)");
+
+  // Managers are as often known by their tag as by their name.
+  if (q) {
+    const pattern = likePattern(q);
+    query = query.or(`name.ilike.${pattern},nickname.ilike.${pattern}`);
+  }
+  if (raw.status === "active" || raw.status === "retired") {
+    query = query.eq("status", raw.status);
+  }
+
   const [{ data: managers }, { data: teams }] = await Promise.all([
-    supabase
-      .from("managers")
-      .select("id, profile_id, name, nickname, bio, status, photo_url, teams(id, name)")
-      .order("name"),
+    query.order(sort, { ascending, nullsFirst: false }),
     supabase.from("teams").select("id, name").order("name"),
   ]);
 
   const teamOptions = teams ?? [];
+  const filtered = Boolean(q || raw.status);
 
   return (
     <div className="flex flex-col gap-6">
@@ -38,18 +66,36 @@ export default async function AdminManagersPage() {
         title="Managers"
         description={
           <>
-            {managers?.length ?? 0} manager {managers?.length === 1 ? "" : "s"}
+            {managers?.length ?? 0} manager{managers?.length === 1 ? "" : "s"}
+            {filtered ? " matching" : ""}
           </>
         }
         action={<ManagerDialog teams={teamOptions} />}
       />
 
+      <FilterBar params={["q", "status"]}>
+        <SearchInput placeholder="Search managers" />
+        <FilterSelect
+          param="status"
+          allLabel="Active and retired"
+          label="Status"
+          options={[
+            { value: "active", label: "Active only" },
+            { value: "retired", label: "Retired only" },
+          ]}
+        />
+      </FilterBar>
+
       <div className="overflow-x-auto rounded-xl bg-bg-elev shadow-e1">
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Name</TableHead>
-              <TableHead>Nickname</TableHead>
+              <TableHead>
+                <SortHeader field="name">Name</SortHeader>
+              </TableHead>
+              <TableHead>
+                <SortHeader field="nickname">Nickname</SortHeader>
+              </TableHead>
               <TableHead>Team</TableHead>
               <TableHead className="w-24 text-right">Actions</TableHead>
             </TableRow>
@@ -102,8 +148,12 @@ export default async function AdminManagersPage() {
               })
             ) : (
               <TableRow>
-                <TableCell colSpan={4} className="py-10 text-center text-fg-muted">
-                  No managers yet. Create one to give a team owner a login.
+                <TableCell colSpan={4} className="p-0">
+                  <EmptyState>
+                    {filtered
+                      ? "No manager matches that. Try a shorter search, or clear the filters."
+                      : "No managers yet. Create one to give a team owner a login."}
+                  </EmptyState>
                 </TableCell>
               </TableRow>
             )}

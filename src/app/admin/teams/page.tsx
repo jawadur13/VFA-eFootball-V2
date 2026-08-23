@@ -14,17 +14,48 @@ import { TeamDialog } from "./team-dialog";
 import { StatusToggle } from "@/components/admin/status-toggle";
 import { setTeamStatus } from "./actions";
 import { PageHeader } from "@/components/ui/page-header";
+import {
+  FilterBar,
+  FilterSelect,
+  SearchInput,
+  SortHeader,
+} from "@/components/ui/filters";
+import { EmptyState } from "@/components/public/empty-state";
+import { likePattern, parseListParams } from "@/lib/list-params";
 
 export const metadata = { title: "Teams — VFA Admin" };
 
-export default async function AdminTeamsPage() {
+/** Ordering happens in the database, so it holds across the whole list. */
+const SORTABLE = ["name", "short_name", "status"] as const;
+
+export default async function AdminTeamsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string; status?: string; sort?: string; dir?: string }>;
+}) {
   const actor = await requireAdmin();
   if (!can(actor, "teams.manage")) return <NoAccess capability="teams.manage" />;
   const supabase = await authedClient();
-  const { data: teams } = await supabase
+
+  const raw = await searchParams;
+  const { q, sort, ascending } = parseListParams(raw, { sortable: SORTABLE });
+
+  let query = supabase
     .from("teams")
-    .select("id, name, short_name, founded, bio, manager_id, status, logo_url")
-    .order("name");
+    .select("id, name, short_name, founded, bio, manager_id, status, logo_url");
+
+  // A club is found by either name — "Real Madrid" or "RMA" — because which
+  // one you remember depends on where you last saw it.
+  if (q) {
+    const pattern = likePattern(q);
+    query = query.or(`name.ilike.${pattern},short_name.ilike.${pattern}`);
+  }
+  if (raw.status === "active" || raw.status === "retired") {
+    query = query.eq("status", raw.status);
+  }
+
+  const { data: teams } = await query.order(sort, { ascending });
+  const filtered = Boolean(q || raw.status);
 
   return (
     <div className="flex flex-col gap-6">
@@ -33,17 +64,35 @@ export default async function AdminTeamsPage() {
         description={
           <>
             {teams?.length ?? 0} team{teams?.length === 1 ? "" : "s"}
+            {filtered ? " matching" : ""}
           </>
         }
         action={<TeamDialog />}
       />
 
+      <FilterBar params={["q", "status"]}>
+        <SearchInput placeholder="Search clubs" />
+        <FilterSelect
+          param="status"
+          allLabel="Active and retired"
+          label="Status"
+          options={[
+            { value: "active", label: "Active only" },
+            { value: "retired", label: "Retired only" },
+          ]}
+        />
+      </FilterBar>
+
       <div className="overflow-x-auto rounded-xl bg-bg-elev shadow-e1">
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Name</TableHead>
-              <TableHead>Short</TableHead>
+              <TableHead>
+                <SortHeader field="name">Name</SortHeader>
+              </TableHead>
+              <TableHead>
+                <SortHeader field="short_name">Short</SortHeader>
+              </TableHead>
               <TableHead>Manager</TableHead>
               <TableHead className="w-24 text-right">Actions</TableHead>
             </TableRow>
@@ -80,8 +129,12 @@ export default async function AdminTeamsPage() {
               ))
             ) : (
               <TableRow>
-                <TableCell colSpan={4} className="py-10 text-center text-fg-muted">
-                  No teams yet. Create your first team to get started.
+                <TableCell colSpan={4} className="p-0">
+                  <EmptyState>
+                    {filtered
+                      ? "No club matches that. Try a shorter search, or clear the filters."
+                      : "No teams yet. Create your first team to get started."}
+                  </EmptyState>
                 </TableCell>
               </TableRow>
             )}

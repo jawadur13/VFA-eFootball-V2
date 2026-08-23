@@ -13,6 +13,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { PageHeader } from "@/components/ui/page-header";
+import { likePattern } from "@/lib/list-params";
+import { EmptyState } from "@/components/public/empty-state";
 
 export const metadata = { title: "Matches — VFA Admin" };
 
@@ -36,7 +38,12 @@ const COMPETITION_ORDER: Record<string, number> = { VPL: 1, VCL: 2, VCC: 3, VSS:
 export default async function AdminMatchesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ competition?: string; status?: string; gameweek?: string }>;
+  searchParams: Promise<{
+    competition?: string;
+    status?: string;
+    gameweek?: string;
+    q?: string;
+  }>;
 }) {
   const actor = await requireAdmin();
   const params = await searchParams;
@@ -79,6 +86,29 @@ export default async function AdminMatchesPage({
     query = query.eq("gameweek_id", params.gameweek);
   }
 
+  /**
+   * "Show me this club's matches", by name, from either side of the tie.
+   *
+   * The club names live on two separate joins, and PostgREST cannot `or` a
+   * filter across two referenced tables in one go. Resolving the name to ids
+   * first is one small extra query and an `in` on the columns that are
+   * actually on `matches` — which is also the pair the indexes cover.
+   */
+  const search = (params.q ?? "").trim();
+  if (search) {
+    const { data: matched } = await supabase
+      .from("teams")
+      .select("id")
+      .or(`name.ilike.${likePattern(search)},short_name.ilike.${likePattern(search)}`);
+    const ids = (matched ?? []).map((team) => team.id);
+    // No club by that name means no match by that name — say so, rather than
+    // dropping the filter and showing everything.
+    const list = ids.length > 0 ? ids : ["00000000-0000-0000-0000-000000000000"];
+    query = query.or(
+      `home_team_id.in.(${list.join(",")}),away_team_id.in.(${list.join(",")})`,
+    );
+  }
+
   const { data: matches } = await query;
 
   const rows = [...(matches ?? [])].sort((a, b) => {
@@ -94,6 +124,9 @@ export default async function AdminMatchesPage({
   });
 
   const unplayed = rows.filter((m) => m.status === "scheduled").length;
+  const filtered = Boolean(
+    search || params.competition || params.status || params.gameweek,
+  );
   const canEnterResults = can(actor, "results.enter");
 
   return (
@@ -119,9 +152,6 @@ export default async function AdminMatchesPage({
           value: gw.id,
           label: gw.name ? `GW${gw.number} — ${gw.name}` : `Gameweek ${gw.number}`,
         }))}
-        competition={params.competition ?? "all"}
-        status={params.status ?? "all"}
-        gameweek={params.gameweek ?? "all"}
       />
 
       <div className="overflow-x-auto rounded-xl bg-bg-elev shadow-e1">
@@ -182,8 +212,12 @@ export default async function AdminMatchesPage({
               })
             ) : (
               <TableRow>
-                <TableCell colSpan={6} className="py-10 text-center text-fg-muted">
-                  No matches for these filters.
+                <TableCell colSpan={6} className="p-0">
+                  <EmptyState>
+                    {filtered
+                      ? "No match for those filters. Clear them to see the whole season."
+                      : "No matches in this season yet."}
+                  </EmptyState>
                 </TableCell>
               </TableRow>
             )}
