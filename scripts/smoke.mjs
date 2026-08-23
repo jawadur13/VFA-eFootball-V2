@@ -68,6 +68,7 @@ const ADMIN_ROUTES = [
   { path: "/admin/stats", expect: "Leaderboards" },
   { path: "/admin/standings", expect: "Standings" },
   { path: "/admin/news", expect: "News" },
+  { path: "/admin/rules", expect: "Rulebook" },
   // The owner sees the close control, which means the pre-flight report built.
   { path: "/admin/seasons", expect: "Close season" },
   { path: "/admin/admins", expect: "Admins" },
@@ -210,6 +211,18 @@ for (const route of PUBLIC_ROUTES) await check(route);
         expect: "Results",
       });
     }
+  }
+
+  // An article renders through the shared markdown renderer, so a parser
+  // regression shows up as a broken page rather than as odd-looking text.
+  const { data: article } = await supabase
+    .from("news")
+    .select("slug")
+    .eq("status", "published")
+    .limit(1)
+    .maybeSingle();
+  if (article) {
+    await check({ path: `/news/${article.slug}`, expect: "All news" });
   }
 }
 

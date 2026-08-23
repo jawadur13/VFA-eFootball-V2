@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { MarkdownEditor } from "@/components/editor/markdown-editor";
 import {
   Select,
   SelectContent,
@@ -118,13 +119,15 @@ export function NewsDialog({ article }: { article?: Article }) {
 
           <div className="flex flex-col gap-2">
             <Label htmlFor="body">Body</Label>
-            <Textarea
+            {/* The same editor the rulebook uses (D25), with the block
+                controls a long-form article needs. */}
+            <MarkdownEditor
               id="body"
               name="body"
-              defaultValue={article?.body}
-              rows={10}
-              placeholder="Write the article. Blank lines separate paragraphs."
-              required
+              defaultValue={article?.body ?? ""}
+              rich
+              rows={12}
+              placeholder="Write the article. Select text and use the toolbar, or Ctrl+K to link to a club, player or rule."
             />
           </div>
 

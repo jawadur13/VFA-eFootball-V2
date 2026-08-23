@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Markdown } from "@/components/markdown";
 import { notFound } from "next/navigation";
 import { getArticle } from "@/server/public/content";
 
@@ -39,10 +40,6 @@ export default async function ArticlePage({
       })
     : null;
 
-  // Bodies are markdown (D25/D41). The shared renderer arrives with the editor
-  // in R4-3; until then paragraphs are split on blank lines.
-  const paragraphs = article.body.split(/\n{2,}/).filter(Boolean);
-
   return (
     <article className="mx-auto flex w-full max-w-3xl flex-col gap-6">
       <Link href="/news" className="text-sm text-fg-muted hover:text-fg">
@@ -73,11 +70,10 @@ export default async function ArticlePage({
         />
       ) : null}
 
-      <div className="flex flex-col gap-4 leading-relaxed text-fg-body">
-        {paragraphs.map((paragraph, index) => (
-          <p key={index}>{paragraph}</p>
-        ))}
-      </div>
+      {/* Bodies are markdown (D25/D41), rendered by the same component the
+          editor previews with — and with no HTML path at all, so a pasted
+          <script> is words. */}
+      <Markdown source={article.body} rich className="gap-4 leading-relaxed" />
     </article>
   );
 }

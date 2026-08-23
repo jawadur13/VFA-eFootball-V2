@@ -13,6 +13,7 @@ import {
   CalendarDays,
   BarChart3,
   Newspaper,
+  BookText,
   ListOrdered,
   RotateCcw,
   KeyRound,
@@ -30,6 +31,7 @@ export type NavIcon =
   | "stats"
   | "standings"
   | "news"
+  | "rules"
   | "season"
   | "admins";
 
@@ -50,6 +52,7 @@ const ICONS: Record<NavIcon, LucideIcon> = {
   stats: BarChart3,
   standings: ListOrdered,
   news: Newspaper,
+  rules: BookText,
   season: RotateCcw,
   admins: KeyRound,
 };
