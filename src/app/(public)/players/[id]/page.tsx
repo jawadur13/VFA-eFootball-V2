@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { RemoteImage } from "@/components/public/remote-image";
 import { notFound } from "next/navigation";
 import { getCurrentSeason } from "@/server/public/seasons";
 import { getPlayer } from "@/server/public/teams";
@@ -23,7 +24,20 @@ export async function generateMetadata({
 }) {
   const { id } = await params;
   const player = await getPlayer(id);
-  return { title: `${player?.name ?? "Player"} — VFA` };
+  const title = `${player?.name ?? "Player"} — VFA`;
+  const description = player
+    ? `${player.name} — ${player.position}${player.teams?.name ? ` for ${player.teams.name}` : ""}. Goals, assists and honours.`
+    : undefined;
+  return {
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+      type: "profile",
+      images: player?.photo_url ? [player.photo_url] : undefined,
+    },
+  };
 }
 
 function StatCard({ label, value }: { label: string; value: number }) {
@@ -58,10 +72,11 @@ export default async function PlayerPage({
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-border bg-bg-elev p-6">
         {player.photo_url ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
+          <RemoteImage
             src={player.photo_url}
             alt=""
+            width={80}
+            height={80}
             className="size-20 rounded-full object-cover"
           />
         ) : (

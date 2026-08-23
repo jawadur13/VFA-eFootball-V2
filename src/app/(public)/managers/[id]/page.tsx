@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { RemoteImage } from "@/components/public/remote-image";
 import { notFound } from "next/navigation";
 import { getManager } from "@/server/public/teams";
 import { TeamCrest } from "@/components/public/team-crest";
@@ -11,7 +12,20 @@ export async function generateMetadata({
 }) {
   const { id } = await params;
   const manager = await getManager(id);
-  return { title: `${manager?.name ?? "Manager"} — VFA` };
+  const title = `${manager?.name ?? "Manager"} — VFA`;
+  const description = manager
+    ? `${manager.name}${manager.nickname ? ` (${manager.nickname})` : ""} — VFA manager profile.`
+    : undefined;
+  return {
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+      type: "profile",
+      images: manager?.photo_url ? [manager.photo_url] : undefined,
+    },
+  };
 }
 
 export default async function ManagerPage({
@@ -31,10 +45,11 @@ export default async function ManagerPage({
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-border bg-bg-elev p-6">
         {manager.photo_url ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
+          <RemoteImage
             src={manager.photo_url}
             alt=""
+            width={80}
+            height={80}
             className="size-20 rounded-full object-cover"
           />
         ) : (

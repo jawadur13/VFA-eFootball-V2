@@ -19,6 +19,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     supabase.from("news").select("slug, published_at").eq("status", "published"),
   ]);
 
+  // Player and manager profiles are real destinations — a search for a player's
+  // name should find one (P6.5). Retired people keep their page (D30/D44), so
+  // they stay listed.
+  const [players, managers] = await Promise.all([
+    supabase.from("players").select("id"),
+    supabase.from("managers").select("id"),
+  ]);
+
   const competitions = season
     ? await supabase.from("competitions").select("slug").eq("season_id", season.id)
     : { data: [] };
@@ -77,6 +85,24 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: now,
       changeFrequency: "weekly",
       priority: 0.6,
+    });
+  }
+
+  for (const player of players.data ?? []) {
+    entries.push({
+      url: `${siteUrl}/players/${player.id}`,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.4,
+    });
+  }
+
+  for (const manager of managers.data ?? []) {
+    entries.push({
+      url: `${siteUrl}/managers/${manager.id}`,
+      lastModified: now,
+      changeFrequency: "monthly",
+      priority: 0.4,
     });
   }
 

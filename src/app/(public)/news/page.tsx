@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { RemoteImage } from "@/components/public/remote-image";
 import { listNews } from "@/server/public/content";
 import { EmptyState } from "@/components/public/empty-state";
 
@@ -33,10 +34,13 @@ export default async function NewsPage() {
             className="flex flex-col gap-3 rounded-xl border border-border bg-bg-elev p-5 transition-colors hover:bg-bg-hover"
           >
             {lead.coverUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
+              <RemoteImage
                 src={lead.coverUrl}
                 alt=""
+                width={1200}
+                height={675}
+                priority
+                sizes="(max-width: 1024px) 100vw, 800px"
                 className="aspect-video w-full rounded-lg object-cover"
               />
             ) : null}
@@ -54,10 +58,12 @@ export default async function NewsPage() {
                   className="flex flex-col gap-2 rounded-lg border border-border bg-bg-elev p-4 transition-colors hover:bg-bg-hover"
                 >
                   {article.coverUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
+                    <RemoteImage
                       src={article.coverUrl}
                       alt=""
+                      width={600}
+                      height={338}
+                      sizes="(max-width: 640px) 100vw, 320px"
                       className="aspect-video w-full rounded-md object-cover"
                     />
                   ) : null}

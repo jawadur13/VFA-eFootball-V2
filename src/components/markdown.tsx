@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ExternalLink } from "lucide-react";
 import { parseMarkdown, classifyHref, type Block, type Inline } from "@/lib/markdown";
+import { RemoteImage } from "@/components/public/remote-image";
 import { cn } from "@/lib/utils";
 
 /**
@@ -118,14 +119,14 @@ function Blocks({ blocks }: { blocks: Block[] }) {
             );
           case "image":
             return (
-              // Editor images are arbitrary URLs the admin pasted or uploaded,
-              // so next/image's allow-list would reject half of them.
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
+              <RemoteImage
                 key={index}
                 src={block.src}
                 alt={block.alt}
-                className="w-full rounded-lg border border-border"
+                width={1200}
+                height={675}
+                sizes="(max-width: 768px) 100vw, 768px"
+                className="h-auto w-full rounded-lg border border-border"
               />
             );
         }

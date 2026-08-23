@@ -11,9 +11,15 @@ export async function generateMetadata({
   const { slug } = await params;
   const season = await getCurrentSeason();
   const competition = season ? await getCompetition(season.id, slug) : null;
+  const title = `${competition?.name ?? "Competition"} — VFA`;
+  const description = competition
+    ? `Fixtures, results and standings for the ${competition.name}${season ? ` in ${season.name}` : ""}.`
+    : undefined;
   return {
-    title: `${competition?.name ?? "Competition"} — VFA`,
+    title,
+    description,
     icons: { icon: competition ? `/icons/${competition.slug}.png` : "/icon.png" },
+    openGraph: { title, description, type: "website" },
   };
 }
 

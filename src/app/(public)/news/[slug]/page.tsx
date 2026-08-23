@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { RemoteImage } from "@/components/public/remote-image";
 import { Markdown } from "@/components/markdown";
 import { notFound } from "next/navigation";
 import { getArticle } from "@/server/public/content";
@@ -62,10 +63,13 @@ export default async function ArticlePage({
       </header>
 
       {article.cover_url ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
+        <RemoteImage
           src={article.cover_url}
           alt=""
+          width={1200}
+          height={675}
+          priority
+          sizes="(max-width: 768px) 100vw, 768px"
           className="aspect-video w-full rounded-xl object-cover"
         />
       ) : null}

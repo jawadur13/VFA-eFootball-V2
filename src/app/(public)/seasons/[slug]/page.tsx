@@ -14,10 +14,11 @@ export async function generateMetadata({
 }) {
   const { slug } = await params;
   const season = await getSeasonBySlug(slug);
-  return {
-    title: `${season?.name ?? "Season"} — VFA`,
-    description: season ? `Champions, results and statistics from ${season.name}.` : undefined,
-  };
+  const title = `${season?.name ?? "Season"} — VFA`;
+  const description = season
+    ? `Champions, results and statistics from ${season.name}.`
+    : undefined;
+  return { title, description, openGraph: { title, description, type: "website" } };
 }
 
 export default async function ArchivedSeasonPage({

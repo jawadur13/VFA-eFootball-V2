@@ -63,6 +63,45 @@ export async function getFormGuides(
   return form;
 }
 
+const STANDING_COLUMNS =
+  "stage_id, group_id, team_id, rank, played, won, drawn, lost, goals_for, goals_against, goal_diff, points, teams(name, slug, logo_url)";
+
+type StandingQueryRow = {
+  team_id: string;
+  rank: number | null;
+  played: number;
+  won: number;
+  drawn: number;
+  lost: number;
+  goals_for: number;
+  goals_against: number;
+  goal_diff: number | null;
+  points: number;
+  teams: { name: string; slug: string | null; logo_url: string | null } | null;
+};
+
+function toStandingRow(
+  row: StandingQueryRow,
+  form: Map<string, Outcome[]>,
+): StandingRow {
+  return {
+    rank: row.rank,
+    teamId: row.team_id,
+    teamName: row.teams?.name ?? "—",
+    teamSlug: row.teams?.slug ?? null,
+    teamLogo: row.teams?.logo_url ?? null,
+    played: row.played,
+    won: row.won,
+    drawn: row.drawn,
+    lost: row.lost,
+    goalsFor: row.goals_for,
+    goalsAgainst: row.goals_against,
+    goalDiff: row.goal_diff ?? 0,
+    points: row.points,
+    form: form.get(row.team_id) ?? [],
+  };
+}
+
 /**
  * One table: a whole league stage, or a single group inside a group stage.
  * Rank comes from the database — points → GD → GF → head-to-head → the admin's
@@ -79,35 +118,23 @@ export async function getStandings(
   const supabase = publicClient();
   let query = supabase
     .from("standings")
-    .select(
-      "team_id, rank, played, won, drawn, lost, goals_for, goals_against, goal_diff, points, teams(name, slug, logo_url)",
-    )
+    .select(STANDING_COLUMNS)
     .eq("stage_id", stageId)
     .order("rank", { ascending: true });
 
   query = groupId ? query.eq("group_id", groupId) : query.is("group_id", null);
 
   const { data } = await query;
-
-  return (data ?? []).map((r) => ({
-    rank: r.rank,
-    teamId: r.team_id,
-    teamName: r.teams?.name ?? "—",
-    teamSlug: r.teams?.slug ?? null,
-    teamLogo: r.teams?.logo_url ?? null,
-    played: r.played,
-    won: r.won,
-    drawn: r.drawn,
-    lost: r.lost,
-    goalsFor: r.goals_for,
-    goalsAgainst: r.goals_against,
-    goalDiff: r.goal_diff ?? 0,
-    points: r.points,
-    form: form.get(r.team_id) ?? [],
-  }));
+  return (data ?? []).map((row) => toStandingRow(row, form));
 }
 
-/** Every table in a competition, labelled — one per league stage or group. */
+/**
+ * Every table in a competition, labelled — one per league stage or group.
+ *
+ * One query for all of them. The old version called getStandings() per group,
+ * so a competition with four groups scanned the standings four times and a
+ * page with several competitions multiplied that again (audit defect P2).
+ */
 export async function getCompetitionTables(competitionId: string): Promise<
   { label: string; rows: StandingRow[] }[]
 > {
@@ -124,22 +151,41 @@ export async function getCompetitionTables(competitionId: string): Promise<
 
   if (!stages || stages.length === 0) return [];
 
-  const form = await getFormGuides(competitionId);
-  const tables: { label: string; rows: StandingRow[] }[] = [];
+  const [form, { data: rows }] = await Promise.all([
+    getFormGuides(competitionId),
+    supabase
+      .from("standings")
+      .select(STANDING_COLUMNS)
+      .in(
+        "stage_id",
+        stages.map((stage) => stage.id),
+      )
+      .order("rank", { ascending: true }),
+  ]);
 
+  // Keyed by stage and group so a table is a lookup, not another round trip.
+  const byTable = new Map<string, StandingRow[]>();
+  for (const row of rows ?? []) {
+    const key = `${row.stage_id}|${row.group_id ?? ""}`;
+    const list = byTable.get(key) ?? [];
+    list.push(toStandingRow(row, form));
+    byTable.set(key, list);
+  }
+
+  const tables: { label: string; rows: StandingRow[] }[] = [];
   for (const stage of stages) {
     const groups = [...(stage.groups ?? [])].sort((a, b) => a.order - b.order);
     if (groups.length > 0) {
       for (const group of groups) {
         tables.push({
           label: `${stage.name} — ${group.name}`,
-          rows: await getStandings(stage.id, group.id, form),
+          rows: byTable.get(`${stage.id}|${group.id}`) ?? [],
         });
       }
     } else {
       tables.push({
         label: stages.length > 1 ? stage.name : "Standings",
-        rows: await getStandings(stage.id, null, form),
+        rows: byTable.get(`${stage.id}|`) ?? [],
       });
     }
   }

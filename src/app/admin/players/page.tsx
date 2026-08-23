@@ -13,15 +13,20 @@ import { Badge } from "@/components/ui/badge";
 import { PlayerDialog } from "./player-dialog";
 import { TeamFilter } from "./team-filter";
 import { RosterActions } from "./roster-actions";
+import { Pagination, parsePage } from "@/components/public/pagination";
 
 export const metadata = { title: "Players — VFA Admin" };
+
+/** Several hundred players across the league; a page is 50 of them. */
+const PER_PAGE = 50;
 
 export default async function AdminPlayersPage({
   searchParams,
 }: {
-  searchParams: Promise<{ team?: string }>;
+  searchParams: Promise<{ team?: string; page?: string }>;
 }) {
-  const { team: teamFilter } = await searchParams;
+  const { team: teamFilter, page: pageParam } = await searchParams;
+  const page = parsePage(pageParam);
   const actor = await requireAdmin();
   if (!can(actor, "players.manage")) return <NoAccess capability="players.manage" />;
   const supabase = await authedClient();
@@ -39,7 +44,12 @@ export default async function AdminPlayersPage({
 
   if (teamFilter) query = query.eq("team_id", teamFilter);
 
-  const { data: players } = await query;
+  // One more than we show, so the next-page link needs no second query.
+  query = query.range((page - 1) * PER_PAGE, page * PER_PAGE);
+
+  const { data: rows } = await query;
+  const players = (rows ?? []).slice(0, PER_PAGE);
+  const hasMore = (rows ?? []).length > PER_PAGE;
   const teamOptions = teams ?? [];
 
   return (
@@ -48,7 +58,7 @@ export default async function AdminPlayersPage({
         <div>
           <h1 className="font-display text-2xl font-bold text-fg">Players</h1>
           <p className="text-sm text-fg-muted">
-            {players?.length ?? 0} player{players?.length === 1 ? "" : "s"}
+            {players.length} player{players.length === 1 ? "" : "s"} on this page
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -121,6 +131,13 @@ export default async function AdminPlayersPage({
           </Table>
         </div>
       )}
+
+      <Pagination
+        basePath="/admin/players"
+        page={page}
+        hasMore={hasMore}
+        params={{ team: teamFilter }}
+      />
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { RemoteImage } from "@/components/public/remote-image";
 import Link from "next/link";
 import { getCurrentSeason } from "@/server/public/seasons";
 import { listCompetitions } from "@/server/public/competitions";
@@ -114,10 +115,12 @@ export default async function Home() {
                 className="flex flex-col gap-2 rounded-lg border border-border bg-bg-elev p-4 transition-colors hover:bg-bg-hover"
               >
                 {article.coverUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
+                  <RemoteImage
                     src={article.coverUrl}
                     alt=""
+                    width={600}
+                    height={338}
+                    sizes="(max-width: 640px) 100vw, 320px"
                     className="aspect-video w-full rounded-md object-cover"
                   />
                 ) : null}

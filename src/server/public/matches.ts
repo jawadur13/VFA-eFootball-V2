@@ -196,7 +196,7 @@ export async function withLegs(matches: PublicMatch[]): Promise<PublicMatch[]> {
  * D36: a fixture with no Gameweek is not published yet, so it stays hidden.
  * Played matches are never hidden — see getResults.
  */
-export async function getFixtures(seasonId: string, limit?: number) {
+export async function getFixtures(seasonId: string, limit?: number, offset = 0) {
   "use cache";
   cacheLife("minutes");
   cacheTag(TAG.matches);
@@ -206,23 +206,25 @@ export async function getFixtures(seasonId: string, limit?: number) {
     .not("gameweek_id", "is", null)
     .not("home_team_id", "is", null)
     .not("away_team_id", "is", null);
-  if (limit) query = query.limit(limit);
+  // The sort is applied after fetching (compareMatches), so a page is a slice
+  // of the ordered whole rather than a database range.
+  if (limit && offset === 0) query = query.limit(limit);
   const { data } = await query;
-  return mapRows(data);
+  const rows = mapRows(data);
+  return limit ? rows.slice(offset, offset + limit) : rows;
 }
 
 /** Played matches. Always visible, assigned to a Gameweek or not (D36). */
-export async function getResults(seasonId: string, limit?: number) {
+export async function getResults(seasonId: string, limit?: number, offset = 0) {
   "use cache";
   cacheLife("minutes");
   cacheTag(TAG.matches);
-  let query = matchQuery()
+  const { data } = await matchQuery()
     .eq("competitions.season_id", seasonId)
     .eq("status", "played");
-  if (limit) query = query.limit(limit);
-  const { data } = await query;
   // Most recent first: newest Gameweek at the top.
-  return mapRows(data).reverse();
+  const rows = mapRows(data).reverse();
+  return limit ? rows.slice(offset, offset + limit) : rows;
 }
 
 /** Everything in one competition — the hub needs fixtures, results and bracket. */
