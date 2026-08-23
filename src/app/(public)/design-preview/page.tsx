@@ -1,18 +1,25 @@
 import { notFound } from "next/navigation";
 import { COMPETITION_META } from "@/lib/competitions";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 
 export const metadata = { title: "Design preview — VFA" };
 
 /**
- * Phase 0 of the redesign (docs/design.md).
+ * The design system, on one page (docs/08-design-system.md).
  *
- * A visual design cannot be verified by reading about it, so this page shows
- * the new tokens and the compositions built on them side by side with what
- * they replace — before a single real screen is touched.
+ * It began as Phase 0 of the redesign — a way to judge the direction before
+ * a single real screen was touched — and showed each piece beside what it
+ * replaced. Those comparisons are gone: the sweeps that followed restyled
+ * their "Now" halves too, so they ended up comparing the new design against
+ * itself while still reading as evidence.
+ *
+ * What is left is worth keeping. A written design system goes stale the
+ * moment a token moves; this one is built from the same tokens the site is,
+ * so it cannot describe something the site no longer does.
  *
  * **Development only.** It renders nothing in production, so it can never
- * become a page a visitor stumbles onto, and it is deleted once the redesign
- * lands.
+ * become a page a visitor stumbles onto.
  */
 export default function DesignPreviewPage() {
   if (process.env.NODE_ENV === "production") notFound();
@@ -21,13 +28,12 @@ export default function DesignPreviewPage() {
     <div className="flex flex-col gap-10">
       <header className="flex flex-col gap-2">
         <span className="text-small tracking-wide text-fg-subtle uppercase">
-          Phase 0 · development only
+          Development only
         </span>
-        <h1 className="text-display font-display text-fg">Design preview</h1>
+        <h1 className="text-display font-display text-fg">Design system</h1>
         <p className="max-w-2xl text-body text-fg-muted">
-          The new tokens, and what they build. Nothing on the real site has
-          changed yet beyond the palette itself. Judge the direction here, not
-          the wording.
+          Every token the site is built from, rendered by the site itself. The colour
+          pairs here are the ones <code>npm run ui:contrast</code> measures.
         </p>
       </header>
 
@@ -43,8 +49,7 @@ export default function DesignPreviewPage() {
 
         <div className="rounded-xl bg-bg-elev p-4 shadow-e2">
           <p className="text-body text-fg-body">
-            A card with no border at all — depth from the surface and a soft
-            shadow.
+            A card with no border at all — depth from the surface and a soft shadow.
           </p>
           <div className="mt-3 rounded-lg bg-bg-raised p-3">
             <p className="text-small text-fg-subtle">
@@ -101,96 +106,111 @@ export default function DesignPreviewPage() {
       </Section>
 
       <Section
-        title="A match, before and after"
-        note="The score is the element. Everything else steps down around it."
+        title="A match"
+        note="The score is the element. Everything else steps down around it, and the left edge says which competition it belongs to."
       >
         <div className="grid gap-4 lg:grid-cols-2">
-          <Compare label="Now">
-            <div className="rounded-xl bg-bg-elev shadow-e1 p-4">
-              <div className="flex items-center justify-between gap-3 text-body">
-                <span className="text-fg-body">Astral Warriors</span>
-                <span className="tnum font-semibold text-fg">3 — 1</span>
-                <span className="text-fg-body">Beast Era FC</span>
-              </div>
-              <p className="mt-2 text-small text-fg-subtle">Gameweek 4 · VFA Premier League</p>
+          <div
+            style={{ ["--comp" as string]: COMPETITION_META.VPL.accentVar }}
+            className="comp-edge rounded-xl bg-bg-elev p-4 shadow-e1"
+          >
+            <p className="text-small text-fg-subtle">Gameweek 4 · VFA Premier League</p>
+            <div className="mt-3 grid grid-cols-[1fr_auto_1fr] items-center gap-4">
+              <span className="text-body font-medium text-fg">Astral Warriors</span>
+              <span className="text-score text-fg">3 — 1</span>
+              <span className="text-body text-right font-medium text-fg-muted">
+                Beast Era FC
+              </span>
             </div>
-          </Compare>
-
-          <Compare label="Proposed">
-            <div
-              style={{ ["--comp" as string]: COMPETITION_META.VPL.accentVar }}
-              className="comp-edge rounded-xl bg-bg-elev p-4 shadow-e1"
-            >
-              <p className="text-small text-fg-subtle">
-                Gameweek 4 · VFA Premier League
-              </p>
-              <div className="mt-3 grid grid-cols-[1fr_auto_1fr] items-center gap-4">
-                <span className="text-body font-medium text-fg">Astral Warriors</span>
-                <span className="text-score text-fg">3 — 1</span>
-                <span className="text-body text-right font-medium text-fg-muted">
-                  Beast Era FC
-                </span>
-              </div>
-            </div>
-          </Compare>
+          </div>
         </div>
       </Section>
 
       <Section
-        title="A table, before and after"
-        note="Zebra rows instead of a full grid of lines; the position and the points carry weight."
+        title="A table"
+        note="Zebra rows instead of a full grid of lines; the position and the points carry weight of their own."
       >
         <div className="grid gap-4 lg:grid-cols-2">
-          <Compare label="Now">
-            <div className="overflow-hidden rounded-xl bg-bg-elev shadow-e1">
-              <table className="w-full text-body">
-                <thead className="bg-[var(--table-header)]">
-                  <tr className="border-b border-border text-left">
-                    <th className="p-2 font-medium">#</th>
-                    <th className="p-2 font-medium">Club</th>
-                    <th className="p-2 text-center font-medium">Pts</th>
+          <div className="overflow-hidden rounded-xl bg-bg-elev shadow-e1">
+            <table className="w-full">
+              <thead>
+                <tr className="border-b border-border text-left">
+                  <th className="p-3 text-small font-medium text-fg-subtle">#</th>
+                  <th className="p-3 text-small font-medium text-fg-subtle">Club</th>
+                  <th className="p-3 text-center text-small font-medium text-fg-subtle">
+                    Pts
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {ROWS.map((row, index) => (
+                  <tr
+                    key={row.name}
+                    className={index % 2 === 1 ? "bg-bg-raised/40" : undefined}
+                  >
+                    <td className="p-3 text-rank text-fg-muted">{row.pos}</td>
+                    <td className="p-3 text-body text-fg">{row.name}</td>
+                    <td className="p-3 text-center text-stat text-fg">{row.pts}</td>
                   </tr>
-                </thead>
-                <tbody>
-                  {ROWS.map((row) => (
-                    <tr key={row.name} className="border-b border-border">
-                      <td className="tnum p-2 text-fg-muted">{row.pos}</td>
-                      <td className="p-2 text-fg-body">{row.name}</td>
-                      <td className="tnum p-2 text-center font-semibold">{row.pts}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </Compare>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </Section>
 
-          <Compare label="Proposed">
-            <div className="overflow-hidden rounded-xl bg-bg-elev shadow-e1">
-              <table className="w-full">
-                <thead>
-                  <tr className="border-b border-border text-left">
-                    <th className="p-3 text-small font-medium text-fg-subtle">#</th>
-                    <th className="p-3 text-small font-medium text-fg-subtle">Club</th>
-                    <th className="p-3 text-center text-small font-medium text-fg-subtle">
-                      Pts
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {ROWS.map((row, index) => (
-                    <tr
-                      key={row.name}
-                      className={index % 2 === 1 ? "bg-bg-raised/40" : undefined}
-                    >
-                      <td className="p-3 text-rank text-fg-muted">{row.pos}</td>
-                      <td className="p-3 text-body text-fg">{row.name}</td>
-                      <td className="p-3 text-center text-stat text-fg">{row.pts}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+      <Section
+        title="Controls and states"
+        note="Every pair here was measured. Six of them failed the first time the check ran, and the default button's own label was the worst of them at 2.54:1."
+      >
+        <div className="flex flex-col gap-4 rounded-xl bg-bg-elev p-5 shadow-e1">
+          <div className="flex flex-wrap items-center gap-3">
+            <Button>Default</Button>
+            <Button variant="secondary">Secondary</Button>
+            <Button variant="outline">Outline</Button>
+            <Button variant="ghost">Ghost</Button>
+            <Button variant="destructive">Destructive</Button>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge>Default</Badge>
+            <Badge variant="secondary">Secondary</Badge>
+            <Badge variant="outline">Outline</Badge>
+            <Badge variant="destructive">Destructive</Badge>
+          </div>
+          <div className="flex flex-wrap items-center gap-4">
+            <span className="text-body text-success">Won</span>
+            <span className="text-body text-danger">Error message</span>
+            <span className="text-body text-warning">Needs attention</span>
+            <a href="#" className="text-body text-accent-blue hover:underline">
+              A link inside a card
+            </a>
+          </div>
+          <div className="rounded-lg bg-bg-raised p-4">
+            <p className="text-small text-fg-subtle">
+              The same four again, on the surface they are hardest to read on — and on the
+              hover state above it.
+            </p>
+            <div className="mt-2 flex flex-wrap items-center gap-4">
+              <span className="text-body text-success">Won</span>
+              <span className="text-body text-danger">Error message</span>
+              <span className="text-body text-warning">Needs attention</span>
+              <a href="#" className="text-body text-accent-blue hover:underline">
+                A link
+              </a>
             </div>
-          </Compare>
+            <div className="mt-2 flex flex-wrap items-center gap-4 rounded-md bg-bg-hover p-2">
+              <span className="text-body text-success">Won</span>
+              <span className="text-body text-danger">Error message</span>
+              <span className="text-body text-warning">Needs attention</span>
+              <a href="#" className="text-body text-accent-blue hover:underline">
+                A link
+              </a>
+            </div>
+          </div>
+          <p className="text-small text-fg-subtle">
+            Tab through this section — the focus ring is 2px of --ring with a 2px offset,
+            and has to be findable on every one of these surfaces.
+          </p>
         </div>
       </Section>
 
@@ -254,15 +274,6 @@ function Surface({
       <span className="text-small text-fg">{name}</span>
       <span className="text-small text-fg-muted">{hint}</span>
       <span className="text-small text-fg-subtle">subtle text reads here</span>
-    </div>
-  );
-}
-
-function Compare({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="flex flex-col gap-2">
-      <span className="text-small tracking-wide text-fg-subtle uppercase">{label}</span>
-      {children}
     </div>
   );
 }

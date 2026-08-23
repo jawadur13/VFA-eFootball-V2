@@ -1,171 +1,254 @@
 # 08 · Design system
 
 > Part of the VFA documentation. See [00-overview.md](./00-overview.md) for the index.
-> The tokens below are the ones in `src/app/globals.css`.
+> The tokens below are the ones in `src/app/globals.css`, and `/design-preview`
+> renders every one of them in development.
 > Defines the visual language. Page structure lives in [06-ui-ux-structure.md](./06-ui-ux-structure.md).
+> Why the system is shaped this way: [design.md](./design.md).
 
 ## 1. Purpose
-A single source of truth for how the product looks and feels, so UI work stays
+
+A single source of truth for how the product looks, so UI work stays
 consistent and does not drift. Every screen in `06-ui-ux-structure.md` is built
-from the tokens and components defined here.
+from the tokens and components below.
 
-## 2. Brand Direction
+Two things keep this document honest, because a design system written only in
+prose goes stale the moment a token moves:
+
+- **`npm run ui:contrast`** measures 63 colour pairs against WCAG 2.2 and
+  exits non-zero if one fails. Every ratio quoted here comes from it.
+- **`/design-preview`** renders the tokens using the same CSS the site uses,
+  so it cannot show something the site no longer does. Development only.
+
+## 2. Brand direction
+
 - **Personality:** competitive, professional sports league — bold but clean.
-- **Tone:** modern eFootball/broadcast feel; strong contrast, confident type, data-first layouts.
-- **Inspiration reference:** Premier League / Champions League web tables and match centers (structured, scannable, dark-friendly).
+- **Tone:** modern eFootball/broadcast feel; strong contrast, confident type,
+  data-first layouts.
+- **Reference:** Premier League / Champions League tables and match centres —
+  structured, scannable, dark-friendly.
 
-## 3. Color Tokens
-The palette is **dark-navy, single theme** (premium esports look — no light theme).
-Defined as CSS variables and mapped to Tailwind theme colors.
+## 3. Colour
 
-### Brand
+Dark navy, single theme. No light theme — that was decided and is not open.
+
+### 3.1 The surface ramp
+
+Three steps, each about 1.26 lighter than the one below, plus a hover state.
+
 | Token | Role | Hex |
 |---|---|---|
-| `--brand-primary` | Primary brand / official VFA identity / active nav | `#0D1B3D` |
-| `--brand-primary-2` | Secondary navy (gradients, raised nav) | `#152A5A` |
-| `--brand-accent-blue` | Interactive accent / links / glow | `#2F8CFF` |
-| `--brand-gold` | Trophies, champions, achievements **only** | `#F4C542` |
-| `--border-color` | Dividers, table lines | `#294E8D` |
-| `--input` | Form-field boundaries | `#3D6BB8` |
+| `--bg` | The page | `#050D1A` |
+| `--bg-elev` | A card | `#132443` |
+| `--bg-raised` | A card on a card, a popover | `#20365C` |
+| `--bg-hover` | The hover state of any of them | `#233961` |
 
-### Surfaces
-| Token | Role | Hex |
-|---|---|---|
-| `--bg` | Main page background | `#071325` |
-| `--bg-elev` | Card / raised surface | `#0F1F45` |
-| `--bg-hover` | Hover surface | `#1A3170` |
+The steps are wide enough that **a card is visible because it is lighter than
+the page, not because it has a line around it.** The previous ramp separated by
+1.11, which is why every card needed an outline to be seen at all — and why
+almost every screen read as a stack of equal boxes.
 
-### Text
-| Token | Role | Hex |
-|---|---|---|
-| `--fg` | Primary text / headings | `#FFFFFF` |
-| `--fg-body` | Body / subheadings | `#D7E3FF` |
-| `--fg-muted` | Secondary text | `#A6B7D7` |
-| `--fg-subtle` | Muted / captions | `#8497BD` |
+The rule that follows from it: **nothing gets both a lighter surface and a
+border.** Depth is one mechanism or the other.
 
-### Measured contrast
+`--bg-hover` is a *state*, not a fourth rung. Text is tuned against the worst
+surface it can land on; a hover lighter than that worst case silently
+invalidates every value in the next table, which is how a card ends up
+readable right until you point at it.
 
-Not assumed — computed against the WCAG 2.1 formula and recorded here so a
-future palette change can be checked rather than eyeballed.
+### 3.2 Text
 
-| Token | On `--bg` | On `--bg-elev` |
-|---|---|---|
-| `--fg` | 18.60 | 16.13 |
-| `--fg-body` | 14.46 | 12.53 |
-| `--fg-muted` | 9.19 | 7.97 |
-| `--fg-subtle` | 6.33 | 5.48 |
-| `--brand-accent-blue` | 5.59 | — |
+Every value is measured against `--bg-raised`, the worst surface it can land on.
 
-`--fg-subtle` was `#7C8FB5`, which measured 4.96 on the raised surface: AA
-with no headroom at all. It was lifted rather than left at the line.
+| Token | Role | Hex | On raised |
+|---|---|---|---|
+| `--fg` | Headings, scores | `#FFFFFF` | 12.04 |
+| `--fg-body` | Prose, table cells | `#D7E3FF` | 9.36 |
+| `--fg-muted` | Secondary text | `#B3C2DE` | 6.70 |
+| `--fg-subtle` | Captions, metadata | `#98ADD4` | 5.31 |
 
-The decorative border measures 2.28, which is fine for a divider but below the
-3:1 that WCAG 1.4.11 asks of a boundary that carries meaning — so **`--input`
-has its own brighter value** (3.54 on `--bg`, 3.07 on `--bg-elev`) instead of
-lightening every card on the site.
+### 3.3 Brand and interaction
 
-### Semantic (result / status)
-| Token | Role | Hex |
-|---|---|---|
-| `--success` | Win / qualified | `#22C55E` |
-| `--danger` | Loss / eliminated / destructive | `#EF4444` |
-| `--warning` | Draw / warning | `#FBBF24` |
-| `--info` | Information | `#3B82F6` |
+| Token | Role | Hex | On raised |
+|---|---|---|---|
+| `--brand-primary` | Official identity, sidebar, hero | `#0D1B3D` | — |
+| `--brand-primary-2` | Secondary navy | `#152A5A` | — |
+| `--brand-accent-blue` | Links, focus ring, primary fill | `#5AA5FF` | 4.74 |
+| `--brand-gold` | Trophies and champions **only** | `#F4C542` | — |
+| `--border-color` | Dividers and table lines | `#2A4570` | 1.60 |
+| `--input` | Form-field boundaries | `#5389DC` | 3.43 |
 
-### Competition accents
-Each competition has its own accent token for badges, hub headers, and chips.
-| Competition | Token | Hex |
-|---|---|---|
-| VPL (Premier League) | `--comp-vpl` | `#2F8CFF` (blue) |
-| VCL (Champions League) | `--comp-vcl` | `#6D28D9` (purple) |
-| VCC (Crown Cup) | `--comp-vcc` | `#E0A82E` (bronze-gold) |
-| VSS (Super Shield) | `--comp-vss` | `#14B8A6` (teal) |
+A divider only separates data, so 1.60 is enough for it. A field's edge is how
+you know where the field is, so WCAG 1.4.11 asks 3:1 of it — which is why
+`--input` has its own brighter value instead of every card on the site being
+lightened to carry one control.
 
-- VCC uses a **bronze-gold** (`#E0A82E`), kept distinct from the pure trophy gold `#F4C542` so champion/achievement gold stays reserved (usage rules below).
+`--primary-foreground` is `var(--bg)`, not white: the brand blue has to stay
+bright enough to be a link inside a card, and white on it measures 2.54.
 
-### Gradients
-| Name | Stops |
+### 3.4 Semantic
+
+| Token | Role | Hex | On raised |
+|---|---|---|---|
+| `--success` | Win, qualified | `#22C55E` | 5.29 |
+| `--danger` | Loss, eliminated, **error text** | `#FF8A8A` | 5.31 |
+| `--warning` | Draw, needs attention | `#FBBF24` | 7.21 |
+| `--info` | Information | `#3B82F6` | — |
+| `--destructive` | The destructive **fill**, under a white label | `#DC2626` | 4.83 (white on it) |
+
+`--danger` and `--destructive` are split because they do opposite jobs. Nearly
+every use of `--danger` is an error message under `role="alert"` — the one
+string that most has to be readable — while `--destructive` is a button fill
+with white text on top. One value cannot serve both.
+
+### 3.5 Competition accents
+
+Each competition owns a colour. It names the competition in a chip on every
+match card, so it is **read as text** and measured as text.
+
+| Competition | Token | Hex | On raised |
+|---|---|---|---|
+| VPL — Premier League | `--comp-vpl` | `#6BADFF` | 5.19 |
+| VCL — Champions League | `--comp-vcl` | `#B79DFB` | 5.29 |
+| VCC — Crown Cup | `--comp-vcc` | `#E0A82E` | 5.63 |
+| VSS — Super Shield | `--comp-vss` | `#14B8A6` | 4.84 |
+
+VCC keeps a bronze-gold distinct from the trophy gold `#F4C542`, so champion
+gold stays rare enough to mean something.
+
+Two utilities carry the accent, both driven by a `--comp` custom property:
+
+- `.comp-wash` — a 14% gradient across the top of a surface.
+- `.comp-edge` — a 3px left border.
+
+Set `--comp` inline from `COMPETITION_META[code].accentVar` and the surface
+announces which competition it belongs to before a word is read.
+
+### 3.6 Tables
+
+Header `#0B1735` · row `#0F1F45` · row hover `#1A3170`.
+
+Zebra rows rather than a full grid of lines: the row separation comes from
+alternating fill, so the only borders left are the ones that group.
+
+## 4. Type
+
+Sora for display, Inter for everything else. The scale is a set of **roles**,
+not sizes — each carries its own size, line height and weight, so a heading is
+chosen by what it is rather than by how big it should be.
+
+| Role | Size | Line height | Weight | Use |
+|---|---|---|---|---|
+| `text-display` | 2.5rem | 1.1 | 700 | Page title |
+| `text-title` | 1.5rem | 1.33 | 700 | Section heading, article h2 |
+| `text-subtitle` | 1.125rem | 1.55 | 600 | Card heading, article h3 |
+| `text-body` | 0.9375rem | 1.6 | — | Prose, table cells |
+| `text-small` | 0.8125rem | 1.54 | — | Captions, metadata |
+| `text-score` | 2rem | 1 | 700 | A match score |
+| `text-stat` | 1.25rem | 1.2 | 600 | A points total, a goal count |
+| `text-rank` | 0.9375rem | 1.33 | 600 | A league position |
+
+The three numeric roles are the point. Before them a score was the same size
+as the club name beside it, and a table read like a spreadsheet. They set
+`font-variant-numeric: tabular-nums` themselves, so figures line up in a
+column without anyone remembering to ask.
+
+## 5. Spacing, radius, elevation, motion
+
+- **Space:** `--space-1..10` = 4, 8, 12, 16, 24, 32, 48px. Page sections sit at
+  `--space-8` or `--space-10`; the old layout used a uniform 24 everywhere,
+  which is why nothing read as grouped.
+- **Radius:** `--radius` 0.75rem, with `sm`/`md`/`lg`/`xl` derived from it.
+- **Elevation:** `--shadow-1..3`, exposed as `shadow-e1`/`e2`/`e3`. A surface
+  step *plus* a soft shadow — never a shadow and a border.
+- **Motion:** one easing (`--ease`) and two durations — `--duration-state`
+  150ms for hover and focus, `--duration-entry` 200ms for something arriving.
+  A `prefers-reduced-motion` block reduces all of it to near zero.
+
+## 6. Components
+
+### 6.1 Layout primitives
+
+| Component | What it is |
 |---|---|
-| Hero background | `#071325 → #152A5A` |
-| Card gradient | `#0F1F45 → #152A5A` |
-| Primary button | `#2F8CFF → #0F6BFF` (hover `#57A5FF → #2F8CFF`) |
-| Gold button | `#F4C542 → #D9A404` |
-| Champion | `#FFD54A → #B8860B` |
+| `PageHeader` | The top of a page: title, one sentence, one action, optional badges, optional back link |
+| `SectionHeader` | The same shape one step down, inside a page |
+| `EntityHeader` | A profile banner — club, player, manager, competition — with its crest or photo and the facts that qualify it |
+| `Surface` | A raised surface: `level` 1 sits on the page, 2 sits on a level-1 surface |
+| `CompetitionSurface` | A `Surface` washed and edged with a competition's colour |
+| `StatTile` | One number with its label |
+| `Toolbar` | Filters left, actions right, wrapping sensibly on a phone |
+| `ProfilePhoto` | A photo, or the initial or shirt number that stands in for one |
 
-### Tables & badges
-- Header bg `#0B1735` · row bg `#0F1F45` · row hover `#1A3170` · divider `#294E8D`.
-- Badges — champion `#F4C542` · qualification `#22C55E` · playoff `#3B82F6` · eliminated `#EF4444`.
-- Chart series — blue `#2F8CFF`, gold `#F4C542`, purple `#6D28D9`, green `#22C55E`, red `#EF4444`, orange `#F97316`.
+These exist because the same thing was being built by hand in a dozen places
+and drifting each time — four profile banners with three different name sizes,
+eleven page headers with three different alignments.
 
-### Usage rules
-- **Blue** = official VFA identity; **Gold** = trophies/champions/achievements only (keep it rare for prestige); **Purple** = VCL only.
-- **Green** = win/qualified · **Yellow/amber** = draw/warning · **Red** = loss/eliminated.
-- **Semantic result colors** are reused across standings, form guides, and match cards.
-- Use blue glow **sparingly** to highlight interactive elements; keep backgrounds dark navy.
+### 6.2 shadcn/ui primitives
 
-## 4. Typography
-| Use | Choice |
-|---|---|
-| Display / headings | **Sora** (geometric, confident — SIL OFL, free) |
-| Body / UI | **Inter** (readable at small sizes for tables — SIL OFL, free) |
-| Numeric / stats | Inter with **tabular figures** (`font-feature-settings: "tnum"`) |
+Buttons, inputs, selects, dialogs, tabs, badges, tables, skeletons, toasts.
+Each needs **default, hover, focus-visible, active, disabled, loading**.
 
-- Type scale: `xs 12 · sm 14 · base 16 · lg 18 · xl 20 · 2xl 24 · 3xl 30 · 4xl 36`.
-- Always use **tabular figures** in standings, leaderboards, and scorelines.
+### 6.3 Domain components
 
-## 5. Spacing, Radius, Elevation
-- Spacing scale: 4px base (`1=4, 2=8, 3=12, 4=16, 6=24, 8=32, 12=48`).
-- Radius: `sm 6 · md 10 · lg 14 · full` (pills/avatars).
-- Shadows: subtle 2-level elevation only (cards, popovers). Avoid heavy shadows.
+- **Match card** — competition edge, clubs, score at `text-score`, status.
+- **Standings table** — position at `text-rank`, points at `text-stat`, form.
+- **Bracket node** — a knockout tie: two legs, aggregate, winner.
+- **Team crest** — falls back to initials.
+- **Form guide** — last five as W/D/L pills.
+- **Empty state** — every list has one.
 
-## 6. Core Components (shadcn/ui based)
-Each needs defined states: **default, hover, focus-visible, active, disabled, loading**.
-- **Buttons:** primary, secondary, ghost, destructive.
-- **Inputs / selects / date-time pickers** (for match kickoff & week deadlines).
-- **Tables:** standings, results, leaderboards — sticky header, zebra rows, tabular numbers.
-- **Match card:** teams, logos, score, agg score, ET/pens, status badge, week label.
-- **Bracket node:** knockout tie (two legs, aggregate, winner arrow).
-- **Badges/tags:** competition (VPL/VCL/VCC/VSS), status (scheduled/live/played/postponed).
-- **Team crest / avatar:** fallback initials when no logo.
-- **Tabs, filters, toasts, dialogs, empty states, skeletons.**
+## 7. Data-display patterns
 
-## 7. Data-Display Patterns
-- **Form guide:** last-5 W/D/L colored pills.
-- **Leaderboard row:** rank, player, team crest, metric value; supports per-competition and combined views (see `06`).
-- **Standings row:** pos, team, P W D L GF GA GD Pts, plus form.
-- **Empty state:** every list (no fixtures, no results yet, no stats) has a defined empty state.
+- **Leaderboard row:** rank, player, crest, metric — per competition or combined.
+- **Standings row:** pos, club, P W D L GF GA GD Pts, form. A points total
+  carrying an adjustment is marked with an asterisk and explained under the
+  table, never silently altered.
+- **Empty state:** no fixtures, no results, no stats — each says what would
+  make it fill.
 
-## 8. Iconography & Media
-- Icon set: lucide (ships with shadcn/ui).
-- Team logos / player photos: served from Supabase Storage; enforce aspect ratio and a crest fallback.
-- Image sizing per `06-ui-ux-structure.md`; never ship layout-shifting images (reserve space).
+## 8. Iconography and media
+
+- Icons: lucide.
+- Club crests and photos come from Supabase Storage; reserve their space so
+  nothing shifts as they load.
 
 ### Asset storage rule
+
 | Asset | Changes at runtime? | Where it lives | Reference |
 |---|---|---|---|
-| VFA logo | No | Project repo `/public/logos/` | bundled, CDN-served by Vercel |
-| 4 tournament logos (VPL/VCL/VCC/VSS) | No | Project repo `/public/logos/` | bundled |
-| Team logos | Yes (admin/manager) | Supabase Storage → URL in DB | `teams.logo_url` |
-| Player / manager photos | Yes | Supabase Storage → URL in DB | e.g. `players.photo_url` |
-| News cover images | Yes | Supabase Storage → URL in DB | `news.cover_url` |
+| VFA logo | No | `/public/logos/` | bundled, CDN-served |
+| Four competition logos | No | `/public/logos/` | bundled |
+| Club crests | Yes | Supabase Storage → URL in DB | `teams.logo_url` |
+| Player / manager photos | Yes | Supabase Storage → URL in DB | `players.photo_url` |
+| News covers | Yes | Supabase Storage → URL in DB | `news.cover_url` |
 
-- **Static brand assets** (VFA + tournament logos) are fixed, one-of-each, and version-controlled in the repo — no DB row, no Storage upload.
-- **Dynamic media** is uploaded to Supabase Storage; the database stores only the **path/URL string**, never binary. Bucket write policies: admin (all) + manager (own-team logo only).
-- Suggested `/public/logos/` filenames (actual): `VFA_logo.png`, `VFA_banner.png`, `VFA_Premier_League_logo.png`, `VFA_Champions_League_logo.png`, `VFA_Crown_Cup_logo.png`, `VFA_Super_Shield_logo.png`.
+Static brand assets are one-of-each and version-controlled. Dynamic media goes
+to Storage; the database stores the URL, never binary.
 
-## 9. Accessibility (visual)
-- Maintain WCAG AA contrast for text and UI on the dark theme (verify blue/gold on navy, and muted text tokens).
-- Visible `focus-visible` ring on all interactive elements.
-- Never encode meaning by color alone (pair result colors with letter/label).
-- Full a11y requirements live in [10-non-functional-requirements.md](./10-non-functional-requirements.md).
+## 9. Accessibility
+
+- **Contrast:** `npm run ui:contrast`. 63 pairs, WCAG 2.2 — text 4.5:1
+  (1.4.3), boundaries 3:1 (1.4.11). It is a check, not a claim: thirteen pairs
+  failed the first time it ran, four of which an earlier version of this
+  document had asserted were fine.
+- **Focus:** a 2px `--ring` outline at 2px offset, applied globally in
+  `globals.css` rather than per component, because several controls here are
+  plain links and buttons.
+- **Never colour alone:** result colours are always paired with a letter
+  (W / D / L) or a word.
+- **Motion:** honours `prefers-reduced-motion`.
+
+Full a11y requirements: [10-non-functional-requirements.md](./10-non-functional-requirements.md).
 
 ## 10. Settled
 
-- The muted text tokens were audited — see **Measured contrast** above.
-  `--fg-subtle` was lifted; the rest already had headroom.
-- Focus rings are applied globally in `globals.css`, not per component,
-  because several controls here are plain buttons and links.
-- Result colours are always paired with a letter (W / D / L), so nothing is
-  encoded by colour alone.
+- No light theme.
+- Depth comes from the surface ramp, never from a border as well.
+- Colour values are measured, not asserted; the measurement runs in CI-able
+  form as `npm run ui:contrast`.
+- Headings are chosen from roles, not sizes.
+- `--danger` is a text colour and `--destructive` is a fill; they are separate
+  tokens on purpose.
 
-Still open: logo lockup and spacing rules, once brand assets exist.
+Still open: logo lockup and spacing rules, once the brand assets exist.
