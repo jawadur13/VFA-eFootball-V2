@@ -179,10 +179,7 @@ function useCollapsed(): {
 }
 
 /** The tree as a list, skipping anything inside a collapsed point. */
-function flattenVisible(
-  tree: NumberedNode[],
-  collapsed: Set<string>,
-): NumberedNode[] {
+function flattenVisible(tree: NumberedNode[], collapsed: Set<string>): NumberedNode[] {
   const out: NumberedNode[] = [];
   const visit = (nodes: NumberedNode[]) => {
     for (const node of nodes) {
@@ -254,7 +251,19 @@ function projectDrop(
  *
  * Structure saves immediately; text saves when you press Save.
  */
-export function RuleTree({ tree }: { tree: NumberedNode[] }) {
+export function RuleTree({
+  tree,
+  reorderable = true,
+}: {
+  tree: NumberedNode[];
+  /**
+   * False while the tree is filtered. A move is defined against a point's
+   * siblings, and a filtered tree is missing some of them — so the answer to
+   * "move down" would differ between what the admin sees and what the planner
+   * computes. Editing and deleting stay on: those act on one point by id.
+   */
+  reorderable?: boolean;
+}) {
   const { collapsed, toggle, collapse } = useCollapsed();
   const [editing, setEditing] = useState<NumberedNode | null>(null);
   const [deleting, setDeleting] = useState<NumberedNode | null>(null);
@@ -262,10 +271,7 @@ export function RuleTree({ tree }: { tree: NumberedNode[] }) {
   const [drop, setDrop] = useState<Drop | null>(null);
   const [pending, startTransition] = useTransition();
 
-  const flatNodes = useMemo(
-    () => flattenVisible(tree, collapsed),
-    [tree, collapsed],
-  );
+  const flatNodes = useMemo(() => flattenVisible(tree, collapsed), [tree, collapsed]);
 
   /** The plain rows, for the planner — it does not care about numbering. */
   const asRuleNodes = useMemo<RuleNode[]>(
@@ -292,7 +298,7 @@ export function RuleTree({ tree }: { tree: NumberedNode[] }) {
     return flatNodes.filter((node) => !inside.has(node.id));
   }, [flatNodes, activeId, asRuleNodes]);
 
-  const active = activeId ? flatNodes.find((n) => n.id === activeId) ?? null : null;
+  const active = activeId ? (flatNodes.find((n) => n.id === activeId) ?? null) : null;
 
   const sensors = useSensors(
     // A few pixels of travel, so a click on a button is never read as a drag.
@@ -381,13 +387,12 @@ export function RuleTree({ tree }: { tree: NumberedNode[] }) {
   return (
     <>
       <p className="text-small text-fg-subtle">
-        Drag a point by its handle to move it — sideways to change its level.
-        Every move has a button too, which is what works on a phone and with a
-        keyboard.
+        Drag a point by its handle to move it — sideways to change its level. Every move
+        has a button too, which is what works on a phone and with a keyboard.
       </p>
 
       <DndContext
-        sensors={sensors}
+        sensors={reorderable ? sensors : []}
         collisionDetection={closestCenter}
         modifiers={[restrictToVerticalAxis]}
         accessibility={{ announcements }}
@@ -406,6 +411,7 @@ export function RuleTree({ tree }: { tree: NumberedNode[] }) {
           <ul className="flex flex-col rounded-xl bg-bg-elev shadow-e1 p-2">
             {dragItems.map((node) => (
               <SortableRow
+                reorderable={reorderable}
                 key={node.id}
                 node={node}
                 siblings={siblingsIn(dragItems, node)}
@@ -479,6 +485,7 @@ function siblingsIn(items: NumberedNode[], node: NumberedNode): NumberedNode[] {
 
 function SortableRow({
   node,
+  reorderable,
   siblings,
   collapsed,
   childCount,
@@ -490,6 +497,7 @@ function SortableRow({
   onRun,
 }: {
   node: NumberedNode;
+  reorderable: boolean;
   siblings: NumberedNode[];
   collapsed: boolean;
   childCount: number;
@@ -522,15 +530,20 @@ function SortableRow({
         className="group flex flex-wrap items-start gap-2 rounded-md px-2 py-1.5 hover:bg-bg-hover"
         style={{ marginLeft: `${depth * 1.25}rem` }}
       >
-        <button
-          type="button"
-          {...attributes}
-          {...listeners}
-          aria-label={`Move ${ruleLabel(node)}`}
-          className="mt-0.5 cursor-grab touch-none text-fg-subtle opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 active:cursor-grabbing"
-        >
-          <GripVertical className="size-4" />
-        </button>
+        {reorderable ? (
+          <button
+            type="button"
+            {...attributes}
+            {...listeners}
+            aria-label={`Move ${ruleLabel(node)}`}
+            className="mt-0.5 cursor-grab touch-none text-fg-subtle opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 active:cursor-grabbing"
+          >
+            <GripVertical className="size-4" />
+          </button>
+        ) : (
+          // Keeps the row's columns aligned with the unfiltered tree.
+          <span className="mt-0.5 size-4" aria-hidden="true" />
+        )}
 
         <button
           type="button"
@@ -567,49 +580,53 @@ function SortableRow({
         </span>
 
         <span className="flex shrink-0 flex-wrap items-center gap-0.5 opacity-60 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
-          <IconButton
-            label="Move up"
-            disabled={pending || index === 0}
-            onClick={() => onRun(moveRule, { id: node.id, direction: "up" })}
-          >
-            <ArrowUp className="size-4" />
-          </IconButton>
-          <IconButton
-            label="Move down"
-            disabled={pending || index === siblings.length - 1}
-            onClick={() => onRun(moveRule, { id: node.id, direction: "down" })}
-          >
-            <ArrowDown className="size-4" />
-          </IconButton>
-          <IconButton
-            label={
-              index === 0
-                ? "Nothing above to nest under"
-                : node.depth >= MAX_DEPTH
-                  ? "Already at the deepest level"
-                  : "Nest under the point above"
-            }
-            disabled={pending || index === 0 || node.depth >= MAX_DEPTH}
-            onClick={() => onRun(indentRule, { id: node.id })}
-          >
-            <IndentIncrease className="size-4" />
-          </IconButton>
-          <IconButton
-            label="Move out one level"
-            disabled={pending || node.depth === 0}
-            onClick={() => onRun(outdentRule, { id: node.id })}
-          >
-            <IndentDecrease className="size-4" />
-          </IconButton>
-          <IconButton
-            label="Add a point below"
-            disabled={pending}
-            onClick={() =>
-              onRun(addRule, { parent_id: node.parentId ?? "", after_id: node.id })
-            }
-          >
-            <Plus className="size-4" />
-          </IconButton>
+          {reorderable ? (
+            <>
+              <IconButton
+                label="Move up"
+                disabled={pending || index === 0}
+                onClick={() => onRun(moveRule, { id: node.id, direction: "up" })}
+              >
+                <ArrowUp className="size-4" />
+              </IconButton>
+              <IconButton
+                label="Move down"
+                disabled={pending || index === siblings.length - 1}
+                onClick={() => onRun(moveRule, { id: node.id, direction: "down" })}
+              >
+                <ArrowDown className="size-4" />
+              </IconButton>
+              <IconButton
+                label={
+                  index === 0
+                    ? "Nothing above to nest under"
+                    : node.depth >= MAX_DEPTH
+                      ? "Already at the deepest level"
+                      : "Nest under the point above"
+                }
+                disabled={pending || index === 0 || node.depth >= MAX_DEPTH}
+                onClick={() => onRun(indentRule, { id: node.id })}
+              >
+                <IndentIncrease className="size-4" />
+              </IconButton>
+              <IconButton
+                label="Move out one level"
+                disabled={pending || node.depth === 0}
+                onClick={() => onRun(outdentRule, { id: node.id })}
+              >
+                <IndentDecrease className="size-4" />
+              </IconButton>
+              <IconButton
+                label="Add a point below"
+                disabled={pending}
+                onClick={() =>
+                  onRun(addRule, { parent_id: node.parentId ?? "", after_id: node.id })
+                }
+              >
+                <Plus className="size-4" />
+              </IconButton>
+            </>
+          ) : null}
           <IconButton
             label={
               node.depth >= MAX_DEPTH ? "Already at the deepest level" : "Add a sub-point"
@@ -704,8 +721,8 @@ function EditDialog({
                 {node.number ? `Point ${node.number}` : "Rule point"}
               </DialogTitle>
               <DialogDescription>
-                A heading, some text, or both — the number is derived from where
-                this sits, so there is never one to type.
+                A heading, some text, or both — the number is derived from where this
+                sits, so there is never one to type.
               </DialogDescription>
             </DialogHeader>
 

@@ -210,6 +210,38 @@ if (team) {
   });
 }
 
+/**
+ * The draft rulebook: the same search over the editable tree, and the one
+ * place where a feature has to be *withdrawn* — a point can only be moved
+ * relative to siblings that are on screen, so a filtered tree cannot offer it.
+ */
+{
+  const full = await get("/admin/rules", cookie);
+  const hit = await get("/admin/rules?q=substitute", cookie);
+  const miss = await get("/admin/rules?q=" + NONSENSE, cookie);
+
+  check(
+    "/admin/rules: a search narrows the draft",
+    hit.status === 200 && hit.body.length < full.body.length / 2,
+    `${(full.body.length / 1024).toFixed(0)}kb → ${(hit.body.length / 1024).toFixed(0)}kb`,
+  );
+  check(
+    "/admin/rules: a term matching nothing says so",
+    miss.status === 200 && isEmpty(miss.body),
+    "empty state missing",
+  );
+  check(
+    "/admin/rules: reordering is offered on the whole draft",
+    full.body.includes("Move up") && full.body.includes("Move down"),
+    "move controls missing from the unfiltered tree",
+  );
+  check(
+    "/admin/rules: reordering is withdrawn while filtered",
+    !hit.body.includes("Move up") && !hit.body.includes("Move down"),
+    "a move would mean one thing on screen and another to the planner",
+  );
+}
+
 console.log("\nPublic lists\n");
 
 if (team) {

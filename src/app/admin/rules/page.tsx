@@ -1,6 +1,11 @@
 import { requireAdmin, can } from "@/server/auth";
 import { loadDraft, loadPublished } from "@/server/admin/rulebook";
-import { buildRulebook, countUnpublishedChanges } from "@/lib/rulebook";
+import {
+  buildRulebook,
+  countRules,
+  countUnpublishedChanges,
+  filterRulebook,
+} from "@/lib/rulebook";
 import { NoAccess } from "@/components/admin/no-access";
 import { RulebookView } from "@/components/public/rulebook-view";
 import { EmptyState } from "@/components/public/empty-state";
@@ -8,15 +13,22 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { RuleTree } from "./rule-tree";
 import { PublishButton } from "./publish-controls";
+import { FilterBar, SearchInput } from "@/components/ui/filters";
 
 export const metadata = { title: "Rulebook — VFA Admin" };
 
-export default async function AdminRulesPage() {
+export default async function AdminRulesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string }>;
+}) {
   const actor = await requireAdmin();
   if (!can(actor, "rules.manage")) return <NoAccess capability="rules.manage" />;
 
+  const q = ((await searchParams).q ?? "").trim();
   const [draft, published] = await Promise.all([loadDraft(), loadPublished()]);
-  const tree = buildRulebook(draft);
+  const full = buildRulebook(draft);
+  const tree = filterRulebook(full, q);
   const changes = countUnpublishedChanges(draft, published.nodes);
 
   return (
@@ -47,6 +59,15 @@ export default async function AdminRulesPage() {
         <PublishButton changes={changes} />
       </div>
 
+      <FilterBar params={["q"]}>
+        <SearchInput placeholder="Search the draft" className="sm:w-96" />
+        {q ? (
+          <span className="text-small text-fg-subtle">
+            {countRules(tree)} of {countRules(full)} points
+          </span>
+        ) : null}
+      </FilterBar>
+
       <Tabs defaultValue="edit">
         <TabsList>
           <TabsTrigger value="edit">Edit</TabsTrigger>
@@ -56,10 +77,27 @@ export default async function AdminRulesPage() {
         <TabsContent value="edit" className="flex flex-col gap-4">
           {tree.length === 0 ? (
             <EmptyState>
-              The rulebook is empty. Add a section to begin — it becomes point 1.
+              {q
+                ? `No point in the draft mentions "${q}".`
+                : "The rulebook is empty. Add a section to begin — it becomes point 1."}
             </EmptyState>
           ) : null}
-          <RuleTree tree={tree} />
+
+          {/*
+            Reordering is off while a search is on. A move is defined against a
+            point's siblings, and a filtered tree is missing some of them — so
+            "move down" would mean one thing on screen and another to the
+            planner. Editing and deleting stay: those act on one point by id.
+          */}
+          {q ? (
+            <p className="rounded-xl bg-bg-raised p-3 text-small text-fg-muted">
+              Showing what matches “{q}”. Editing and deleting work as usual; reordering
+              is off until you clear the search, because a point can only be moved
+              relative to siblings you can see.
+            </p>
+          ) : null}
+
+          <RuleTree tree={tree} reorderable={!q} />
         </TabsContent>
 
         <TabsContent value="preview">
