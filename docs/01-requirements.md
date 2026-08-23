@@ -1,143 +1,103 @@
-# VFA Platform — Product Requirements
+# 01 · Requirements
 
-> Part of the VFA project blueprint. See [00-overview.md](./00-overview.md) for the index.
+> Part of the VFA documentation. See [00-overview.md](./00-overview.md) for the index.
+> Describes what the platform does today. The reasoning behind each choice is in
+> [`docs/audit/06-decisions-and-revised-plan.md`](./audit/06-decisions-and-revised-plan.md) (D1–D50).
 
-## 1. Vision
+## 1 · The competitions
 
-The Virtual Football Association (VFA) website is the **central platform** for a
-competitive eFootball organization. It serves three audiences from one product:
+Four, always present in every season, though a season may run fewer:
 
-- **Public visitors** — browse all competition information without an account.
-- **Managers** — logged-in team owners with a private dashboard.
-- **Admins** — operators who control all competition data.
+| Code | Name | Format |
+|---|---|---|
+| **VPL** | VFA Premier League | Double round-robin, fixtures generated |
+| **VCL** | VFA Champions League | Swiss or groups, then a knockout |
+| **VCC** | VFA Crown Cup | Single-elimination bracket |
+| **VSS** | VFA Super Shield | Knockout |
 
-## 2. Core Domain Model (locked decisions)
+A competition is made of **stages** (`league`, `group`, `swiss`, `knockout`),
+and a knockout stage of **rounds**. Groups sit under a group stage.
 
-| Concept | Definition |
-|---|---|
-| **Team / Club** | A competing club. Has exactly **one Manager** and a **roster of in-game players**. |
-| **Manager** | A real human who owns/represents one team. **Admin-provisioned account.** Owns exactly one team. |
-| **Player** | An **in-game footballer** (data record, e.g. a player on the roster). **Not a user, never logs in.** |
-| **Competition** | One of four fixed VFA competitions (VPL, VCL, VCC, VSS). |
-| **Season** | **Single active season only.** No multi-season support — competition data resets when a season ends. Teams/players/managers **persist** across the reset. |
-| **Match** | A single fixture between two teams. Supports score, extra time, penalties, and **two-legged (aggregate) ties** (away-goals rule configurable). |
-| **Competition Week** | A unified weekly bucket with a start date and deadline; admin assigns matches from any competition to it. |
+## 2 · Matches
 
-### Key scope constraints
-- **Stats = match results + player goals/assists only.** No cards, clean sheets, ratings, or other advanced player-event stats in scope.
-- **Leaderboards** in scope: top scorers, top assisters, and goal involvement (`goals + assists`), derived from player goal/assist data. These must be available **per competition** and as one **combined all-competitions leaderboard** with filtering.
-- **No multi-season / historical archive.** One live season; reset on completion.
-- Player stats reset with the competition/season data when the season is reset.
-- **Season reset preserves** teams, players, and managers; only competition-scoped data is cleared. Rosters can be **added/edited/deleted at the start of a new season**.
-- Before or during season reset, admins can **download/export the ending season's data** as a backup.
-- **No trophy/champion record** in the platform for now (kept separately by the admin, added later).
-- **Managers are admin-created.** No public signup.
+- A match belongs to one competition and one stage, and optionally to a group, a
+  round and a **Gameweek**.
+- **Gameweeks are season-scoped and competition-agnostic** (D1/D26): one
+  numbered week covers every competition at once, with a single deadline.
+  Exactly one is current, and an admin says which — it is never derived from
+  dates (D32).
+- A deadline is **informational** (D6). A late result is still recorded; a match
+  may be marked postponed at the admins' discretion.
+- Knockout ties may be **two-legged** (D3). The aggregate, the away-goals rule
+  where enabled, and penalties are all applied by the database — the winner is
+  never typed in.
+- A fixture with no Gameweek is unpublished and stays off the public fixtures
+  page; a **played** match is always visible (D36).
 
-## 3. The Four Competitions
+## 3 · Results and statistics
 
-Reference specs: [references/tournaments/](./references/tournaments/00-index.md) — one file per competition.
+- Admins enter the score. Everything else follows: winner, standings, rank,
+  bracket advancement, and its **retraction** if the result is corrected.
+- Player statistics are **goals and assists only** (D4) — no line-ups, no
+  appearances. A player can only be credited in a match one of their clubs
+  played.
+- Leaderboards exist per competition and combined across the season, as top
+  scorers, top assisters and goal involvement (D49).
 
-### 3.1 VFA Premier League (VPL)
-- **Format:** Double round-robin (each club plays every other twice, home & away).
-- **Teams:** Configurable (typically 10–20).
-- **Automation:** System **auto-generates rounds** — balanced home/away, one match per club per round, BYE if odd team count.
-- **Table tie-breakers (in order):** Points → Goal Difference → Goals Scored → Head-to-Head → additional admin-defined tie-breakers.
-- **Outcome:** Final standings determine the League Champion.
+## 4 · Standings
 
-### 3.2 VFA Champions League (VCL)
-Admin selects **one of two formats** when creating the competition:
-- **Option 1 — Swiss League + Knockout:** Admin **manually defines all league-stage matchups** (system does NOT generate them). System records results, updates a single Swiss table, applies tie-breakers. Knockout stage is a **fully admin-controlled bracket**.
-- **Option 2 — Groups + Knockout:** Admin creates groups manually (name, size, member clubs). System **auto-generates group-stage fixtures** and rounds, updates per-group standings. Knockout stage is a **fully admin-controlled bracket**.
+Ranked by points → goal difference → goals scored → head-to-head among the
+teams that are level → **the admins' decision** → club name, which is stable.
 
-### 3.3 VFA Crown Cup (VCC)
-- **Format:** Single-elimination knockout.
-- **Automation:** None. Admin has **complete control** — selects teams, creates any rounds, places teams, defines every matchup. System displays the bracket, records results, advances winners.
+The manual decision (D19–D21) applies only while the teams remain exactly
+level, and the engine discards it automatically the moment a result separates
+them. Nothing marks it on the public table.
 
-### 3.4 VFA Super Shield (VSS)
-- **Format:** Knockout curtain-raiser (traditionally 4 clubs, configurable).
-- **Automation:** None. Fully admin-controlled bracket, same as VCC. System stores competition history for the current season.
+## 5 · Seasons
 
-> **Automation summary:** Only two auto-generators exist — **round-robin** (VPL) and **group-stage round-robin** (VCL Option 2). All Swiss and knockout structures are **admin-authored**.
+- Seasons are **kept, not reset** (D12/D14). Clubs, players and managers carry
+  across; only competition data belongs to a season.
+- Numbers are explicit, never "previous + 1", so VFA can start at 9 and
+  back-fill 1–8 later (D38/D46).
+- Exactly one season is active at a time.
+- **Closing** a season writes its honours and squad snapshots, stores the
+  published rulebook against it, and then locks it: the database refuses every
+  write to that season's competitions, matches, legs, stats, Gameweeks and
+  overrides (D18).
+- **Reopening** is the owner's alone (D37), and is written to the audit log.
 
-## 4. Feature Inventory
+## 6 · Honours
 
-### 4.1 Public (no account)
-- Homepage (hero, latest news, upcoming fixtures, recent results, standings snapshot)
-- News & announcements (list + article)
-- Competitions overview + per-competition pages (VPL, VCL, VCC, VSS)
-- Match schedule / fixtures
-- Results
-- League & group standings, knockout brackets
-- Team profiles (info + roster + fixtures/results)
-- Player profiles (in-game footballers)
-- Manager profiles
-- Statistics (team/competition level + player goals/assists leaderboards, both per competition and combined)
-- Rules & regulations
-- **Weekly schedule** — unified competition-week view (name, dates, deadline, assigned matches + status) across all competitions
+Champion, runner-up, top scorer and most assists — per competition, plus a
+season-wide Golden Boot and assists award (D16/D39/D49). Ties are stored as
+joint winners, never forced to one. Names are recorded as they were at the time,
+so a rename or a transfer never rewrites history.
 
-### 4.2 Manager (authenticated)
-- Log in / log out
-- Private team dashboard (own team only)
-- Edit **bio/branding only** — team bio, socials, logo. (No roster or competition editing in MVP.)
-- View squad / roster status (read-only)
-- *(Phase 2)* Transfer features — requirements TBD
+## 7 · People and clubs
 
-### 4.3 Admin (authenticated)
-- Manage the four competitions (create, configure format, set participants, close/reset)
-- Manage teams, players (rosters), managers (accounts)
-- Generate VPL rounds; generate VCL group fixtures; build brackets manually
-- Enter & edit match results (score, ET, penalties, aggregate legs; away-goals rule configurable)
-- Standings auto-recompute from results; configure tie-breakers
-- Enter player goals and assists for played matches; system calculates top scorers, top assisters, and goal involvement
-- **Weekly Deadline Management** — create competition weeks (start date + deadline), assign/reassign matches from any competition to a week, update deadlines, mark a week completed
-- Publish & manage news
-- Reset the season (clears competition data; preserves teams/players/managers), **export/download the ending season's data first**, and edit rosters at season start
-- Full control over all competition-related data
+- Clubs, players and managers are **never deleted** (D30/D34). A club that
+  leaves is retired: it disappears from participant pickers and stays visible in
+  the archive. A player who leaves is unassigned and retired, keeping every goal
+  they ever scored.
+- A player may be hard-deleted **only** when they have no recorded statistics —
+  a fresh typo, nothing more.
+- A manager without a club keeps their login and their profile page (D44).
+- Squad membership is logged continuously (D43), so an archived squad shows who
+  was actually there in Gameweek 5, not whoever happened to remain at the end.
 
-## 5. User Stories (MVP)
+## 8 · Content
 
-### Public
-- As a visitor, I can view the current standings for each competition so I know who is winning.
-- As a visitor, I can see upcoming fixtures and past results.
-- As a visitor, I can open a team profile to see its manager, roster, and matches.
-- As a visitor, I can read news/announcements.
-- As a visitor, I can view the knockout bracket for VCC/VSS/VCL.
-- As a visitor, I can view the weekly schedule and each week's deadline and matches.
-- As a visitor, I can view top scorers, top assisters, and goal involvement leaderboards for a competition.
-- As a visitor, I can switch to an overall combined leaderboard across all competitions and filter it.
+- **News** is markdown, written in the shared editor, with internal links to
+  clubs, players, competitions, articles and rule points (D25/D41).
+- **The rulebook** is a tree, numbered by position rather than by hand, edited
+  as a draft and published as a whole document (D8/D22/D23/D24). Every point has
+  a permanent anchor, so a rule can be cited in a dispute.
 
-### Manager
-- As a manager, I can log in with credentials given by an admin.
-- As a manager, I can view my team's private dashboard.
-- As a manager, I can edit my team's bio, social links, and logo.
-- As a manager, I can view my squad (read-only).
-- As a manager, I **cannot** see or edit any other team's private data.
+## 9 · Administration
 
-### Admin
-- As an admin, I can create a competition and choose its format.
-- As an admin, I can assign participating teams to a competition.
-- As an admin, I can auto-generate VPL rounds.
-- As an admin, I can define VCL groups and auto-generate their fixtures.
-- As an admin, I can manually build a knockout bracket and place teams.
-- As an admin, I can enter/edit a match result and see standings update automatically.
-- As an admin, I can record which players scored goals and made assists in a match.
-- As an admin, I can create a manager account and link it to a team.
-- As an admin, I can create competition weeks with a start date and deadline, and assign matches from any competition to a week.
-- As an admin, I can reassign a match to a different week and mark a week completed.
-- As an admin, I can publish news.
-- As an admin, I can export the ending season's data before reset, then reset the season (teams/players/managers persist), and add/edit/delete rosters at the start of a new season.
-
-## 6. Out of Scope (MVP)
-- Player-level statistics beyond **goals and assists** (cards, clean sheets, ratings, awards, etc.)
-- Multi-season support, promotion/relegation, historical archives
-- Automatic cross-competition qualification (admin selects participants manually)
-- Transfer system (Phase 2)
-- Community features, comments, notifications
-- Public user accounts / fan registration
-
-## 7. Non-Functional Requirements
-- **SEO:** Public pages server-rendered and indexable.
-- **Performance:** Public content cached; fast first load.
-- **Security:** Role-based access enforced at app + database (RLS) layers.
-- **Responsive:** Mobile-first; usable on phone and desktop.
-- **Data integrity:** Standings derived from results, never hand-edited.
+- Three tiers — owner, super admin, admin — and fourteen capabilities. See
+  [02-roles-permissions.md](./02-roles-permissions.md).
+- Every change is recorded in an append-only audit log (D42).
+- Images are uploaded rather than linked (D2/D33), with type and size limits
+  enforced by the storage bucket itself.
+- A season can be exported as JSON at any time (D12).

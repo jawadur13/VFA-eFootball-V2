@@ -1,119 +1,103 @@
-# VFA Platform — UI/UX Structure
+# 06 · UI structure
 
-> Part of the VFA project blueprint. See [00-overview.md](./00-overview.md) for the index.
+> Part of the VFA documentation. See [00-overview.md](./00-overview.md) for the index.
 
-## 1. Sitemap
+## 1 · The URL scheme
+
+The live season sits on the short paths, so a link shared today still works next
+season (D15). Closed seasons get their own permanent addresses.
 
 ```
-PUBLIC
-  /                         Homepage
-  /news                     News list
-  /news/[slug]              Article
-  /competitions             Overview of VPL, VCL, VCC, VSS
-  /competitions/[slug]      Competition hub (tabs below)
-      ├─ Standings / Groups
-      ├─ Fixtures
-      ├─ Results
-      └─ Bracket (knockout)
-  /fixtures                 Global schedule (all competitions)
-  /schedule                 Weekly schedule (competition weeks + deadlines)
-  /results                  Global results
-  /standings                Combined standings entry
-  /teams                    Team directory
-  /teams/[slug]             Team profile (info, roster, fixtures, results)
-  /players/[id]             Player profile
-  /managers/[id]            Manager profile
-  /stats                    Statistics (per-competition + combined filtered leaderboards)
-  /rules                    Rules & regulations
-  /login                    Login (manager/admin)
-
-MANAGER  (auth)
-  /dashboard                Overview of own team
-  /dashboard/team           Edit bio / socials / logo
-  /dashboard/squad          View squad (read-only)
-
-ADMIN  (auth)
-  /admin                    Admin home / summary
-  /admin/competitions       List + configure the four competitions
-  /admin/competitions/[id]  Format, participants, stages, brackets
-  /admin/teams              Manage teams
-  /admin/players            Manage rosters
-  /admin/managers           Manage managers + accounts
-  /admin/matches            Fixtures & results entry
-  /admin/weeks              Weekly deadline management (weeks + match assignment)
-  /admin/news               Manage news
-  /admin/season             Export + reset season
+/                                  Homepage — current season
+/news  /news/<slug>                News
+/competitions                      The four competitions
+/competitions/<slug>               Standings · fixtures · results · bracket
+/fixtures  /results                Across all competitions, paginated
+/schedule                          Gameweeks and their deadlines
+/standings                         Every league and group table
+/teams  /teams/<slug>              Clubs, squads, form, trophies
+/players/<id>  /managers/<id>      Profiles
+/stats                             Leaderboards, filterable
+/honours                           Every champion, ever
+/seasons                           The archive index
+/seasons/<slug>                    A closed season: honours + competitions
+/seasons/<slug>/competitions|standings|results|stats
+/rules                             The published rulebook, with anchors
+/login
 ```
 
-## 2. Navigation
+A **season switcher** appears on standings, results and stats, and in the
+archive's own sub-navigation, so moving between seasons keeps you on the page
+you were reading.
 
-- **Public top nav:** Home · News · Competitions · Fixtures · Schedule · Results · Standings · Teams · Stats · Rules · [Login].
-- **Competition hub** uses a tabbed sub-nav (Standings/Groups · Fixtures · Results · Bracket) shown contextually per format.
-- **Manager nav** (post-login): Dashboard · Team · Squad · Logout.
-- **Admin nav:** sidebar with the admin sections above.
+Archived seasons show results, standings, stats, brackets and squads — but not
+"fixtures", because every match was played, and not Gameweek deadlines as if
+they were live.
 
-## 3. Key Page Layouts (wireframe notes)
+## 2 · The admin console
 
-### Homepage
-- Hero (branding + current/next big fixture, or the current-season champion highlight once a competition is completed).
-- Latest news (3–4 cards).
-- Upcoming fixtures strip.
-- Recent results strip.
-- Standings snapshot (VPL top few) with link to full table.
+```
+/admin                    Overview
+/admin/teams              Clubs, crests, retirement
+/admin/players            Squads, transfers, photos — paginated, filterable
+/admin/managers           Accounts, club assignment
+/admin/competitions       The four, per season
+/admin/competitions/<slug>  Config · stages · groups · participants · fixtures
+/admin/matches            Every match, filterable by status and competition
+/admin/matches/<id>       Result, legs, penalties, goals and assists
+/admin/gameweeks          Create, set current, complete
+/admin/stats              Leaderboards as the admins see them
+/admin/standings          Clubs the database cannot separate
+/admin/news               Draft and publish
+/admin/rules              The rulebook tree, preview, publish
+/admin/seasons            Create · activate · close · export · reopen
+/admin/admins             Accounts and capabilities
+```
 
-### Competition hub (`/competitions/[slug]`)
-- Header: competition name, format badge, status.
-- Format-aware body:
-  - `round_robin` → single standings table + fixtures/results.
-  - `groups_ko` → group tables + group fixtures, then bracket tab.
-  - `swiss_ko` → single Swiss table, then bracket tab.
-  - `knockout` → bracket only.
+The sidebar lists only what the signed-in admin can open. Opening something they
+cannot shows a `NoAccess` panel — a refusal, not an error.
 
-### Team profile (`/teams/[slug]`)
-- Header: logo, name, manager link, socials.
-- Tabs: Overview (bio) · Squad (roster grid) · Fixtures · Results.
+## 3 · The manager dashboard
 
-### Stats page (`/stats`)
-- View toggle: **Per Competition** / **Overall Combined**.
-- Competition switcher and filters.
-- Leaderboards for **Top Scorers**, **Top Assisters**, and **Goal Involvement**.
-- Built from player goal/assist totals with both competition-scoped and all-competitions aggregation.
+```
+/dashboard          Their club at a glance
+/dashboard/team     Bio, socials, crest
+/dashboard/squad    Read-only
+```
 
-### Manager dashboard
-- Team summary card.
-- Quick edit access to bio/branding.
-- Squad list (read-only).
-- Clear "you can only edit branding" affordance.
+## 4 · Components worth knowing
 
-### Admin — match results entry
-- Filterable match list (by competition/stage/round).
-- Inline result editor: score, ET toggle, penalties, two-leg entry.
-- Secondary player-stat entry for goals and assists after saving the match result.
-- Save → visible standings/bracket update confirmation.
+| Component | Does |
+|---|---|
+| `MatchCard` / `MatchList` | A match, including a two-legged tie's aggregate and both legs |
+| `StandingsTable` | A table with form; scrolls rather than squeezes on a phone |
+| `Bracket` | A knockout, with TBD slots that do not pretend to be decided |
+| `TeamCrest` | A crest, or initials when there is none |
+| `MarkdownEditor` | The shared editor — toolbar, link picker, live preview |
+| `Markdown` / `MarkdownInline` | Renders that markdown, with no HTML path at all |
+| `RulebookView` | The rulebook, used by `/rules` **and** the admin preview |
+| `HonoursStrip` | Trophies on a club or player page |
+| `ImageUpload` | Upload instead of pasting a URL |
+| `Pagination` | Prev/next as plain links, so a paged list stays prerenderable |
+| `RemoteImage` | Optimises what it can, falls back rather than crashing |
+| `NoAccess` | "You do not have access", said politely |
 
-### Admin — bracket builder
-- Visual bracket; drag/select teams into slots; wire advancement (`next_match_id`).
-- For VPL/VCL groups: a "Generate rounds" action instead.
+## 5 · Responsiveness
 
-### Weekly schedule (public `/schedule`)
-- List of competition weeks; each shows name/number, start date, deadline, and its matches (cross-competition) with status badges (Not Played / Completed / Postponed).
+Built mobile-first. Every wide element — standings, the fixtures grid, the
+bracket, the admin tables — sits inside its own `overflow-x-auto` container, so
+the page itself never scrolls sideways, checked down to 360px. The admin
+sidebar collapses into a sheet; the public nav into a menu.
 
-### Admin — weekly deadline manager (`/admin/weeks`)
-- Create/edit weeks (number, start date, deadline); mark completed.
-- Assign/reassign matches from any competition to a week; update match status.
+## 6 · Accessibility
 
-### Admin — season reset (`/admin/season`)
-- Export/download ending season data before reset.
-- Clear confirmation explaining that competition data, weekly schedules, standings, and player stats will reset, while teams/managers/players remain.
-
-## 4. UX Principles
-- **Public-first & fast:** anonymous users reach any info in ≤2 clicks; server-rendered for SEO.
-- **Format-aware UI:** the same competition page adapts to league/group/knockout.
-- **Clear role affordances:** managers never see controls they can't use.
-- **Mobile-first:** tables become horizontally scrollable/condensed; brackets scroll.
-- **Consistency:** shadcn/ui components, one design language across public/admin.
-
-## 5. Design System (to define at build time)
-- Color palette + VFA branding, typography scale, logo usage.
-- Component inventory: cards, tables, tabs, bracket, badges (status/format), forms.
-- Empty/loading/error states for each data view.
+- A visible focus ring on everything reachable by keyboard, because several
+  controls are plain buttons and links and the browser default all but
+  disappears on navy.
+- A skip link on both shells.
+- Column headers are `scope="col"`, so a screen reader announces "Points" with
+  each number.
+- Contrast measured, not assumed: the weakest text token is 5.48:1 against the
+  raised surface, and form-field borders have their own brighter value to meet
+  the 3:1 that a meaningful boundary needs.
+- Every icon-only control has an accessible name.

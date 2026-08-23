@@ -1,78 +1,83 @@
-# VFA Platform — Environment & DevOps
+# 09 · Environment and DevOps
 
-> Part of the VFA project blueprint. See [00-overview.md](./00-overview.md) for the index.
-> This is the M0 scaffold: everything that must exist before feature code.
+> Part of the VFA documentation. See [00-overview.md](./00-overview.md) for the index.
+> Running the project locally is in [the README](../README.md); this is the
+> operational picture.
 
-## 1. Environments
-| Environment | Web | Database/Auth/Storage | Purpose |
-|---|---|---|---|
-| **Local dev** | Next.js dev server | Supabase local (CLI) **or** a dedicated dev project | Day-to-day development, seeded sample data. |
-| **Production** | Vercel | Production Supabase project | Live site. |
+## 1 · Environments
 
-- **Two Supabase projects** (dev + prod) is the recommended minimum so migrations and seed data never touch live data. A single project with care is acceptable for a solo build but riskier.
-- No shared secrets between environments.
-
-## 2. Environment Variables
-Managed via `.env.local` (dev, git-ignored) and Vercel project settings (prod).
-
-| Variable | Scope | Notes |
+| Environment | Runs on | Data |
 |---|---|---|
-| `NEXT_PUBLIC_SUPABASE_URL` | client | Public. |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | client | Public; RLS-guarded reads only. |
-| `SUPABASE_SERVICE_ROLE_KEY` | **server only** | Never exposed to the browser; used only in server actions/route handlers where required. |
-| `SUPABASE_DB_URL` | tooling | For migrations/CI. |
-| `NEXT_PUBLIC_SITE_URL` | client | Canonical URL for SEO/metadata. |
+| Local | `npm run dev` | The hosted Supabase project — there is no local Postgres |
+| Production | Vercel | The same Supabase project |
 
-- Provide a committed **`.env.example`** listing every key (no values).
-- Rotate keys if ever leaked; service role key never appears in client bundles.
+Working against the real database locally is a deliberate trade: it means no
+Docker and no schema drift between machines, and it means **being careful**. The
+verification scripts all create their own throwaway rows and remove them, and
+`engine-check` runs entirely inside a rolled-back transaction.
 
-## 3. Source Control & Branching
-- Git from day one. Single `main` branch that always deploys to production.
-- Short-lived feature branches → PR → merge to `main`.
-- Conventional-ish commit messages (`feat:`, `fix:`, `chore:`, `docs:`).
-- `.gitignore`: `node_modules`, `.env*` (except `.env.example`), `.next`, build output, local Supabase volumes.
+## 2 · Configuration
 
-## 4. Database Migrations
-- **Every schema change is a versioned migration file** (Supabase CLI / SQL).
-- Migrations are the source of truth for schema — no manual edits in the dashboard on prod.
-- Order: write migration → apply to dev → verify → commit → apply to prod on deploy.
-- Includes RLS policies and the standings recompute function/trigger.
-- Seed script kept separate from migrations (see [13-data-seeding-content.md](./13-data-seeding-content.md)).
+| Variable | Purpose |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | Project URL |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Browser-safe key — only ever exposes RLS-guarded reads |
+| `NEXT_PUBLIC_SITE_URL` | Canonical origin, for metadata, sitemap and robots |
+| `SUPABASE_SECRET_KEY` | **Server only.** Bypasses RLS |
+| `SUPABASE_DB_URL` | Direct Postgres connection, for the migration runner |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | The owner account; also used by the verification scripts |
+| `CRON_SECRET` | Shared secret for the keep-alive route |
+| `ERROR_WEBHOOK_URL` | Optional. Server-side failures are POSTed here as well as logged |
+| `SMOKE_BASE_URL` | Optional. Where the scripts point; defaults to localhost:3000 |
+| `SMOKE_MANAGER_EMAIL` / `SMOKE_MANAGER_PASSWORD` | Optional. Includes the manager dashboard in the smoke run |
 
-## 5. CI (pre-merge checks)
-Run on every PR (GitHub Actions or equivalent):
-1. `install` (clean, locked deps).
-2. **Typecheck** (`tsc --noEmit`).
-3. **Lint** (ESLint) + **format check** (Prettier).
-4. **Tests** (unit + RLS/integration — see [11-testing-strategy.md](./11-testing-strategy.md)).
-5. Build (`next build`) to catch build-time errors.
+Supabase's newer key naming is used throughout: `sb_publishable_…` and
+`sb_secret_…`, not the legacy anon/service-role names.
 
-Merges to `main` are blocked if any check fails.
+## 3 · Migrations
 
-## 6. CD (deployment)
-- **Vercel** auto-deploys `main` (production) and gives preview deploys per PR.
-- Preview deploys point at the **dev** Supabase project, never prod.
-- Production migrations applied as part of the release step (manual gate or CI job) **before** the new code goes live.
-- Rollback: Vercel instant rollback for code; DB rollbacks handled via forward-fix migrations (avoid destructive down-migrations on prod).
+```bash
+npm run db:migrate     # apply what is pending
+npm run db:status      # list applied / pending, change nothing
+npm run db:types       # regenerate src/lib/database.types.ts
+```
 
-## 7. Tooling Baseline
-- Node LTS (pin version via `.nvmrc` / `engines`).
-- Package manager pinned (npm/pnpm — pick one, commit the lockfile).
-- ESLint + Prettier + TypeScript strict mode.
-- Supabase CLI for local stack + migrations.
+`scripts/db-migrate.mjs` connects directly with `pg` over `SUPABASE_DB_URL` — no
+Docker, no Supabase CLI login. Each file runs in its own transaction and is
+recorded in `public.schema_migrations` by name and hash, so re-running applies
+only what is new and an edited file is noticed.
 
-## 8. Monitoring & Ops (lightweight for MVP)
-- Vercel Analytics + runtime logs for the web app.
-- Supabase dashboard for DB/auth/storage health and logs.
-- Error tracking (e.g. Sentry) optional in MVP, recommended before launch (M5).
-- Uptime check on the production URL.
+`scripts/gen-types.mjs` generates the typed client by querying the catalog
+directly, for the same reason: `supabase gen types` needs Docker.
 
-## 9. Backups
-- Supabase provides managed DB backups (verify retention on the chosen plan).
-- Application-level **season export** (admin action) is a separate, product feature — see [04-architecture.md](./04-architecture.md) §8 and roadmap M5.
+Migrations are **append-only**. An applied file is never edited; a correction is
+a new file. `0007_drop_player_rating.sql` and `0010_match_write_capabilities.sql`
+both exist for exactly that reason.
 
-## 10. M0 Definition of Done
-- Repo initialized; CI green on an empty scaffold.
-- Dev + prod Supabase projects created; env vars set in both places.
-- Initial migration (schema + RLS + standings fn) applies cleanly to dev.
-- App boots locally and on a Vercel preview; admin can log in.
+## 4 · Deployment
+
+Vercel, building from `main`. The build prerenders public pages, which reads the
+database, so the Supabase variables must exist in the Vercel project.
+
+A Vercel cron calls `/api/keep-alive` so the free-tier database is not paused
+for inactivity. It authenticates with `CRON_SECRET`.
+
+## 5 · Continuous integration
+
+`.github/workflows/ci.yml`, in three jobs:
+
+| Job | Runs | When |
+|---|---|---|
+| **static** | typecheck → lint → unit tests | Every push and pull request |
+| **build** | `next build` | When the Supabase secrets exist — a fork's PR cannot have them, and the job says so rather than failing for a reason nobody can fix |
+| **verify** | engine check, permission matrix | Pushes to `main` only, with secrets |
+
+The static job is the gate that must stay green; it needs no credentials, so it
+is the same for everyone.
+
+## 6 · Backups
+
+A season can be exported as JSON from `/admin/seasons` at any time, and the
+close dialog offers it before locking anything. Beyond that, Supabase's own
+backups apply — this project adds no separate backup mechanism, which is worth
+knowing rather than assuming.

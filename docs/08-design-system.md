@@ -1,6 +1,7 @@
-# VFA Platform — Design System
+# 08 · Design system
 
-> Part of the VFA project blueprint. See [00-overview.md](./00-overview.md) for the index.
+> Part of the VFA documentation. See [00-overview.md](./00-overview.md) for the index.
+> The tokens below are the ones in `src/app/globals.css`.
 > Defines the visual language. Page structure lives in [06-ui-ux-structure.md](./06-ui-ux-structure.md).
 
 ## 1. Purpose
@@ -24,8 +25,8 @@ Defined as CSS variables and mapped to Tailwind theme colors.
 | `--brand-primary-2` | Secondary navy (gradients, raised nav) | `#152A5A` |
 | `--brand-accent-blue` | Interactive accent / links / glow | `#2F8CFF` |
 | `--brand-gold` | Trophies, champions, achievements **only** | `#F4C542` |
-| `--border` | Dividers, table lines | `#294E8D` |
-| `--border-strong` | Emphasized borders | `#294E8D` |
+| `--border-color` | Dividers, table lines | `#294E8D` |
+| `--input` | Form-field boundaries | `#3D6BB8` |
 
 ### Surfaces
 | Token | Role | Hex |
@@ -40,7 +41,28 @@ Defined as CSS variables and mapped to Tailwind theme colors.
 | `--fg` | Primary text / headings | `#FFFFFF` |
 | `--fg-body` | Body / subheadings | `#D7E3FF` |
 | `--fg-muted` | Secondary text | `#A6B7D7` |
-| `--fg-subtle` | Muted / captions | `#7C8FB5` |
+| `--fg-subtle` | Muted / captions | `#8497BD` |
+
+### Measured contrast
+
+Not assumed — computed against the WCAG 2.1 formula and recorded here so a
+future palette change can be checked rather than eyeballed.
+
+| Token | On `--bg` | On `--bg-elev` |
+|---|---|---|
+| `--fg` | 18.60 | 16.13 |
+| `--fg-body` | 14.46 | 12.53 |
+| `--fg-muted` | 9.19 | 7.97 |
+| `--fg-subtle` | 6.33 | 5.48 |
+| `--brand-accent-blue` | 5.59 | — |
+
+`--fg-subtle` was `#7C8FB5`, which measured 4.96 on the raised surface: AA
+with no headroom at all. It was lifted rather than left at the line.
+
+The decorative border measures 2.28, which is fine for a divider but below the
+3:1 that WCAG 1.4.11 asks of a boundary that carries meaning — so **`--input`
+has its own brighter value** (3.54 on `--bg`, 3.07 on `--bg-elev`) instead of
+lightening every card on the site.
 
 ### Semantic (result / status)
 | Token | Role | Hex |
@@ -137,6 +159,13 @@ Each needs defined states: **default, hover, focus-visible, active, disabled, lo
 - Never encode meaning by color alone (pair result colors with letter/label).
 - Full a11y requirements live in [10-non-functional-requirements.md](./10-non-functional-requirements.md).
 
-## 10. Open Items (resolve in M1)
-- Contrast-audit the muted text tokens (`--fg-muted`, `--fg-subtle`) against `--bg` / `--bg-elev` for AA.
-- Logo lockups / spacing rules once brand assets are provided.
+## 10. Settled
+
+- The muted text tokens were audited — see **Measured contrast** above.
+  `--fg-subtle` was lifted; the rest already had headroom.
+- Focus rings are applied globally in `globals.css`, not per component,
+  because several controls here are plain buttons and links.
+- Result colours are always paired with a letter (W / D / L), so nothing is
+  encoded by colour alone.
+
+Still open: logo lockup and spacing rules, once brand assets exist.

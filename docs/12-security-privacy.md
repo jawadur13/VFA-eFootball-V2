@@ -1,58 +1,90 @@
-# VFA Platform — Security & Privacy
+# 12 · Security and privacy
 
-> Part of the VFA project blueprint. See [00-overview.md](./00-overview.md) for the index.
-> Extends the RLS design in [02-roles-permissions.md](./02-roles-permissions.md) with operational security and data-handling rules.
+> Part of the VFA documentation. See [00-overview.md](./00-overview.md) for the index.
+> The permission model is [02-roles-permissions.md](./02-roles-permissions.md);
+> this is everything around it.
 
-## 1. Authentication
-- **Supabase Auth (email/password), admin-provisioned only** — no public signup.
-- Admin creates a manager account and links it to exactly one team (roadmap M1).
-- Sessions are JWT-based; tokens carry the user id, and role is resolved from `profiles`.
-- Enforce a **password policy** on account creation (min length, complexity) and support password reset for provisioned users.
-- Admin account(s) protected; consider a strong unique password and, if available, MFA on the admin email.
+## 1 · Authentication
 
-## 2. Authorization (two layers)
-1. **App layer:** server actions / route handlers verify session + role before acting (fast rejection, good UX).
-2. **Database layer (authoritative):** **Row-Level Security** re-validates on every query regardless of client. RLS is the real boundary — the app layer is convenience, not the gate.
-- Managers are scoped to **own-team, column-limited** writes (branding only). Ownership is enforced by RLS, never assumed from the client.
-- Derived data (standings, leaderboards) is not writable by managers or the public.
+Supabase Auth, email and password. There is **no public sign-up**: an admin
+creates every account, which is right for a closed league and removes an entire
+class of abuse.
 
-## 3. Key & Secret Management
-- **Anon key** (public): only ever exposes RLS-guarded public reads.
-- **Service role key:** server-side only, never in the client bundle, never in git. Used only where strictly necessary.
-- All secrets via env vars (see [09-environment-devops.md](./09-environment-devops.md) §2); `.env*` git-ignored; rotate on suspected leak.
+The session lives in a cookie written by `@supabase/ssr`. `src/proxy.ts` refreshes
+it on every matched request and applies role guards — `/admin/*` for admins,
+`/dashboard/*` for managers, and a signed-in visitor is bounced away from
+`/login`. Those guards are defence in depth; the real gates are
+`requireCapability()` in each action and RLS underneath.
 
-## 4. Input Validation & Abuse Prevention
-- Validate/sanitize all writes on the server (types, ranges — e.g. scores ≥ 0, a player stat belongs to one of the two teams in that match).
-- Escape/handle user-provided content (bios, news) to prevent stored XSS.
-- **Rate-limit** auth (login/reset) and mutation endpoints to deter brute force/abuse.
-- File uploads (logos/photos): restrict type and size, store in Supabase Storage with admin/own-team write policies only.
+Sign-in is rate-limited: ten attempts per quarter hour from one address, cleared
+by a correct password. That counter is per server instance — see
+[10-non-functional-requirements.md](./10-non-functional-requirements.md) §3 for
+what that does and does not buy.
 
-## 5. Data Privacy (PII)
-- **Minimize PII.** In-game **players are data, not users** — store only what the product needs (name, photo, stats). Avoid real-world personal data for players.
-- The only real accounts are **admins and managers** (email + auth credentials). Do not collect unnecessary personal fields.
-- Public pages expose only intentionally public info (team/player profiles, results, stats).
-- Manager emails and auth data are never publicly exposed.
+## 2 · Authorization
 
-## 6. Season Export / Backup Handling
-- The season **export** (admin-only) may contain the full dataset — treat the generated file as sensitive.
-- Download is restricted to admins (enforced server-side + RLS on any temp records).
-- Do not leave export artifacts in a public Storage bucket; generate on demand and deliver directly to the admin, or store in a private, admin-only location.
+Every table has RLS enabled and explicit policies. `authenticated` has no blanket
+grants: writes to `standings` are revoked outright, and `audit_log` is not
+writable by anyone but the service role.
 
-## 7. Transport & Storage Security
-- HTTPS everywhere (Vercel + Supabase default).
-- Storage buckets: public-read only for **published media**; all writes admin/own-team restricted.
-- Managed DB backups enabled (see devops §9).
+The service key is used in exactly two places — the audit log, and creating or
+deleting accounts — and never reaches the browser. Everything else runs as the
+signed-in user, so a mistake in the app cannot exceed what that person is
+allowed to do.
 
-## 8. Logging & Incident Basics
-- Do not log secrets, tokens, or full PII.
-- Keep auth and error logs (Vercel + Supabase) for troubleshooting.
-- On suspected key compromise: rotate keys, invalidate sessions, review logs.
+## 3 · Uploads
 
-## 9. Pre-Launch Security Checklist (M5)
-- [ ] Service role key absent from client bundle (verified).
-- [ ] Full RLS matrix passes (see [11-testing-strategy.md](./11-testing-strategy.md)).
-- [ ] Rate limiting on auth + mutations.
-- [ ] Upload type/size limits enforced.
-- [ ] Export download restricted to admins; no public export artifacts.
-- [ ] No sensitive data in logs.
-- [ ] Password policy + reset flow working.
+One public bucket, four folders: `teams/`, `players/`, `managers/`, `news/`.
+
+- The bucket itself enforces **2 MB** and an image allow-list, so a bad upload is
+  rejected before it reaches the app.
+- `can_write_media()` decides the folder: `teams/<id>/` accepts an admin with
+  `teams.manage` **or that club's own manager**, and the other folders accept
+  only the matching capability.
+- Files travel from the browser straight to Storage, so the same JWT and the
+  same policies apply as anywhere else.
+
+`rls-check` proves this rather than assuming it: a manager can upload their own
+club's crest, cannot touch another club's, cannot upload player photos, and a
+results-only admin cannot upload at all.
+
+## 4 · Content safety
+
+The markdown editor stores markdown and the renderer builds React elements. It
+has **no HTML path at all** — nothing in it can emit markup — so a rule point
+containing `<script>` renders as those words. Stored XSS is impossible by
+construction rather than by remembering to turn a sanitiser on.
+
+Link targets are restricted to site-relative paths, in-page anchors and
+`http(s)`. Anything else is refused on save and would not be followed if it
+somehow got in, which rules out `javascript:` and `data:` without a blocklist
+that has to be kept current.
+
+SVG crests are optimised by `next/image`, which is off by default because SVG can
+carry scripts. It is enabled together with the hardening Next documents: served
+as an attachment, under a CSP that forbids scripts and sandboxes the document.
+
+## 5 · Accountability
+
+`audit_log` records actor, action, entity, before and after, append-only. With
+several admins, an irreversible season close and an owner-only reopen, "who
+changed that score?" is a real question.
+
+Auditing never breaks the thing it describes: a failure to write a log entry is
+logged to the console and swallowed.
+
+## 6 · Data held
+
+Managers: name, nickname, optional bio, socials, photo. Players: name, position,
+shirt number, optional photo. Accounts: an email address, held by Supabase Auth.
+No addresses, no payment data, nothing special-category.
+
+Neither people nor clubs are ever deleted, because their history is the point —
+they are retired instead. A player with no recorded statistics can be hard
+deleted, which covers the typo case without endangering an archive.
+
+## 7 · Secrets
+
+`.env.local` is git-ignored and `.env.example` carries no values. Production
+secrets live in Vercel; CI reads them from repository secrets and skips the jobs
+that need them when they are absent, rather than failing.

@@ -1,96 +1,94 @@
-# VFA Platform — System Architecture
+# 04 · Architecture
 
-> Part of the VFA project blueprint. See [00-overview.md](./00-overview.md) for the index.
+> Part of the VFA documentation. See [00-overview.md](./00-overview.md) for the index.
 
-## 1. Technology Stack
+## 1 · Stack
 
-| Layer | Choice | Rationale |
+- **Next.js 16** (App Router, Turbopack, Cache Components) + **React 19** + **TypeScript** strict
+- **Tailwind CSS v4** — CSS-first `@theme`, no config file — with **shadcn/ui** (new-york)
+- **Supabase** — Postgres 17, Auth, Storage, Row-Level Security
+- **Vercel** for hosting, hosted Supabase for data
+
+> Next.js 16 renames `middleware` → `proxy`. The root `src/proxy.ts` refreshes
+> the session and applies role guards.
+
+## 2 · Layout
+
+```
+src/
+  app/
+    (auth)/            Login. Reads nothing about the request, so it is static.
+    (public)/          The site everyone sees
+    admin/             The admin console
+    dashboard/         The manager dashboard
+    api/keep-alive/    Cron ping that stops the free tier pausing
+  proxy.ts             Session refresh + role guards
+  server/
+    db.ts              The only place a database client is constructed
+    auth.ts            Actor, capabilities, requireX guards
+    audit.ts           Who changed what
+    cache.ts           Cache tags, and which tables invalidate which
+    rate-limit.ts      Fixed-window limiter
+    observability.ts   One reportError() seam
+    public/            The cached read layer for the public site
+    admin/             Season close, tie-breaks, rulebook, shared helpers
+  components/
+    public/            Public UI, incl. season/ views shared by live and archive
+    admin/             Admin-only UI
+    editor/            The shared markdown editor
+    ui/                shadcn/ui primitives
+  lib/                 Pure logic: rulebook numbering, markdown, fixtures, utils
+```
+
+## 3 · The three clients
+
+`src/server/db.ts` is the only module that constructs a Supabase client:
+
+| Client | Identity | Used for |
 |---|---|---|
-| Framework | **Next.js (App Router) + TypeScript** | One codebase; SSR/ISR for SEO-heavy public pages; server actions for protected writes. |
-| UI | **Tailwind CSS + shadcn/ui** | Fast, consistent, accessible components. |
-| Database | **PostgreSQL (Supabase)** | Relational competition data, strong constraints, SQL for standings computation. |
-| Auth | **Supabase Auth (JWT)** | Email/password, admin-provisioned; role in `profiles`. |
-| Authorization | **Postgres Row-Level Security** | Authoritative permission boundary at the data layer. |
-| Storage | **Supabase Storage** | Team logos, player/manager photos, news covers. |
-| Hosting | **Vercel** (web) + Supabase (backend) | Managed, scalable, minimal ops. |
+| `publicClient()` | anonymous, **cookie-free** | Every public read. Touching no cookies is what lets these be cached. |
+| `authedClient()` | the signed-in user | Everything an admin or manager does — RLS applies as them |
+| `serviceClient()` | service role | The audit log, and account administration only |
 
-## 2. High-Level Architecture
+Pages never import from `db.ts`. They call named functions in
+`src/server/public/*` and `src/server/admin/*`. That seam is what made the
+caching layer possible without touching a single page.
 
+## 4 · Caching
+
+Cache Components is on, so **everything is dynamic unless it opts in**.
+
+- Every read in `src/server/public/*` is a `use cache` scope with a lifetime
+  matched to how often that data moves — minutes for results and tables, hours
+  for squads and competitions, days for honours and the rulebook — and each is
+  tagged.
+- Admin actions name the **tables** they wrote; `expire()` maps those to tags.
+  So entering a result expires the match, the table and the leaderboards without
+  the action needing to know which pages show them.
+- Anything that depends on the request — the nav highlighting the current
+  section, the admin sidebar, the signed-in name — suspends, so a static shell
+  renders while it resolves.
+
+`src/server/cache.test.ts` holds the wiring honest: every action that
+revalidates also expires, every table an action writes is in the tag map, and
+every public read is cached and tagged.
+
+## 5 · Writes
+
+Every mutation is a **server action** that starts the same way:
+
+```ts
+const actor = await requireCapability("results.enter");
+const supabase = await authedClient();
 ```
-                       ┌─────────────────────────────┐
-                       │           Browser            │
-                       │  Public pages · Dashboards   │
-                       └──────────────┬──────────────┘
-                                      │ HTTPS
-                       ┌──────────────▼──────────────┐
-                       │        Next.js (Vercel)      │
-                       │  ┌────────────┬────────────┐ │
-                       │  │  Public    │  Auth-gated │ │
-                       │  │  (SSR/ISR) │  dashboards │ │
-                       │  └────────────┴────────────┘ │
-                       │  Server actions / route      │
-                       │  handlers (role checks)      │
-                       └──────────────┬──────────────┘
-                                      │ Supabase client (JWT)
-          ┌───────────────────────────▼───────────────────────────┐
-          │                        Supabase                        │
-          │  Auth (JWT)   Postgres + RLS   Storage   Auto REST      │
-          │        standings fn / triggers + player stat queries   │
-          └────────────────────────────────────────────────────────┘
-```
 
-## 3. Data Flow Patterns
+and is wrapped in `guarded()`, which rate-limits, turns a thrown error or a
+database refusal into a message the form can show, and reports the unexpected
+ones. Actions return `{ error: string | null }` — one shape, everywhere.
 
-### Public read (SEO)
-Public pages render on the server (SSR or ISR-cached). They read published data
-directly via the Supabase client using the anon key, constrained by
-"public read" RLS policies. Cached and revalidated for speed and indexability.
+## 6 · Rendering
 
-### Authenticated write (admin/manager)
-Mutations go through **Next.js server actions / route handlers** that:
-1. Verify the session JWT and role.
-2. Call Supabase with the user's token.
-3. RLS re-validates ownership/role at the database — the final gate.
-
-### Standings recompute
-A Postgres function/trigger recalculates the affected stage/group standings when
-a match result is saved, so tables are always consistent and derived — never
-hand-edited.
-
-### Player stats aggregation
-After a played match is saved, admins can enter player goals and assists for
-that match. Competition leaderboards (top scorers, top assisters, goal
-involvement) are aggregated from `player_match_stats`. The stats layer supports
-both **per-competition** aggregation and one **combined all-competitions**
-leaderboard with filters.
-
-## 4. Module Boundaries (web app)
-- `public/` — homepage, news, competitions, fixtures, results, standings, brackets, profiles, stats, rules.
-- `dashboard/` — manager area (own team, squad view, bio/branding edit).
-- `admin/` — competition management, teams/players/managers, fixtures/brackets, results entry, player stat entry, news, season export/reset.
-- `lib/` — Supabase clients (server/browser), auth helpers, standings logic, player-stat aggregation, fixture-generation logic, types.
-
-## 5. Fixture-Generation Logic (server-side)
-Only two generators required:
-- **Round-robin** (VPL, double): circle method; balanced home/away; BYE handling for odd counts; second half mirrors first with venues swapped.
-- **Group round-robin** (VCL Option 2): apply the same generator per group. Group stages may be generated as single **or** double round-robin (admin choice; single is the default).
-
-Swiss league matchups and all knockout brackets are **admin-authored** — stored, displayed, and progressed via `winner_team_id` / `next_match_id`, no generation needed. Swiss is a distinct `stage_type = 'swiss'`: it computes standings like a league table but never auto-generates fixtures (matches and rounds are created manually on the Fixtures tab).
-
-## 6. Security Notes
-- Anon (public) key only ever exposes RLS-guarded public reads.
-- Admin/manager actions require a valid session; RLS enforces scope regardless of client.
-- Secrets/service keys live only in server environment, never shipped to the browser.
-- Storage buckets: public-read for published media; writes restricted to admins (and managers for own-team logo).
-- **Static brand assets** (VFA logo + the 4 tournament logos) live in the repo at `/public/logos/`, not Storage. Dynamic media (team logos, player/manager photos, news covers) go to Supabase Storage with only the URL stored in the DB. See [08-design-system.md](./08-design-system.md) §8.
-
-## 7. Environments
-- **Local dev** — Supabase local or a dev project; seeded sample data.
-- **Production** — Vercel + production Supabase project.
-- Schema changes managed via migration files (see roadmap M0).
-
-## 8. Backup Export
-Before or during season reset, the app should offer an admin-only export action
-that downloads the ending season's data set (for example as JSON, CSV bundle, or
-zipped export). This export should include competitions, structure, matches,
-standings, weekly deadlines, and player goal/assist stats.
+Public pages are static or partially prerendered. Admin and manager pages are
+dynamic by nature: they read a session. Client components exist only where
+something must be interactive — dialogs, filters, the editor, the tree — and
+they are leaves, not wrappers.

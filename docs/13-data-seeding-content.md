@@ -1,57 +1,72 @@
-# VFA Platform — Data Seeding & Content Plan
+# 13 · Data and content
 
-> Part of the VFA project blueprint. See [00-overview.md](./00-overview.md) for the index.
-> Defines what data goes in — for development, for testing, and for real launch.
+> Part of the VFA documentation. See [00-overview.md](./00-overview.md) for the index.
 
-## 1. Two Kinds of Data
-| Kind | Purpose | Where |
+## 1 · Three kinds of data
+
+| Kind | What | Where it comes from |
 |---|---|---|
-| **Seed / demo data** | Dev + automated tests; deterministic and disposable. | Seed script (not a migration). |
-| **Real launch data** | Actual VFA teams, players, competitions entered by the admin. | Entered via admin UI (M1–M2). |
+| **Structural** | The season and its four competitions | `0006_seed.sql` |
+| **Content** | The rulebook | `0009_seed_rulebook.sql`, then edited in the admin |
+| **Real** | Clubs, players, managers, fixtures, results | Entered by admins |
 
-Seed data must **never** be run against production.
+There is no fourth kind. Demo data was created once and the script deleted — see
+§3.
 
-## 2. Seed Data Set (dev + tests)
-A small, deterministic fixture reused by integration and E2E tests (see [11-testing-strategy.md](./11-testing-strategy.md)):
-- 1 admin account; 2–3 manager accounts.
-- ~8 teams, each with a small roster of players.
-- One configured **VPL** with a generated double round-robin and a few entered results (to exercise standings + tie-breakers).
-- One small **knockout** bracket (VCC or VSS) with two-leg ties (to exercise aggregate/away-goals).
-- A few player goals/assists (to exercise per-competition + combined leaderboards).
-- 1–2 competition weeks with deadlines and assigned matches.
-- A couple of news articles.
+## 2 · What the migrations seed
 
-Fixed IDs/slugs so tests can assert against known values.
+`0006_seed.sql` creates **Season 09** as the active season with its four
+competitions in draft. The season number is explicit, not derived, so seasons
+1–8 can be back-filled later.
 
-## 3. Real Launch Content (entered by admin, not seeded)
-Decide the source and entry method for each before M2 launch:
-| Content | Source | Entry method |
-|---|---|---|
-| Teams (name, crest, colors) | VFA records | Admin UI (M1); logos to Storage. |
-| Players / rosters | VFA records | Admin UI (M1). |
-| Managers | VFA records | Admin creates accounts, links to teams (M1). |
-| Competition config (format, participants, tie-breakers) | Admin decision | Admin UI (M2). |
-| VPL fixtures | Auto-generated round-robin | Generator (M2). |
-| VCL / VCC / VSS brackets & Swiss | Admin-authored | Admin UI (M2). |
-| Weekly deadlines | Admin decision | Admin UI (M2). |
-| News / rules pages | VFA | Admin UI (M2–M3). |
+`0009_seed_rulebook.sql` moves the rulebook out of a React component and into
+the tree, then publishes it — so `/rules` was not empty on the day the editor
+shipped. It only runs on an empty rulebook, so it can never overwrite real
+editing.
 
-## 4. Bulk vs. Manual Entry — DECIDED
-- **Launch volume (Season 1):** ~12 teams, ~350 players, 2–3 admins.
-- **Entry method: manual via admin UI.** No bulk/CSV import in scope.
-- Add a CSV/bulk import later only if a future season makes manual entry painful.
+`npm run seed:admin` creates the owner account from `ADMIN_EMAIL` and
+`ADMIN_PASSWORD`. It is idempotent.
 
-## 5. Media Assets
-- Team crests, player photos, news covers → Supabase Storage (public-read published, admin/own-team write).
-- Enforce type/size limits (see [12-security-privacy.md](./12-security-privacy.md) §4).
-- Provide crest/photo fallbacks (design system §6/§8) so missing media never breaks layout.
+## 3 · Demo data
 
-## 6. Season Reset & Export Interaction
-- On season reset, competition data (fixtures, results, standings, weekly deadlines, player stats) is cleared; **teams/players/managers persist** and rosters are editable at the new season's start.
-- **Export before reset** produces the backup file (see architecture §8, security §6).
-- Seed script can re-populate a fresh dev season quickly after a reset for testing.
+Demo managers, clubs and players were created once — eFootball-style club names,
+real footballer names, 20–30 players per club — and **the script that made them
+was deleted afterwards**, deliberately, so it cannot fire again by accident.
 
-## 7. Acceptance
-- Seed script produces a fully browsable dev environment (public + admin + manager flows) in one command.
-- Test suites run against the seed set deterministically.
-- Launch-content entry paths all exist in the admin UI by end of M2.
+That is worth knowing before wanting more demo data: recreating it means writing
+a fresh script, not re-running an old one. The trade was made knowingly — a
+re-runnable seed that can double a roster is worse than a one-off.
+
+## 4 · Club crests
+
+`scripts/generate-crests.mjs` produced the SVG crests that were uploaded to
+Storage. Crests are now uploaded through the admin panel like any other image;
+the script remains as a record of how the originals were made.
+
+## 5 · The rulebook
+
+The live tree in `rule_nodes` is a draft only admins can read. The public sees
+the latest row in `rule_publications`, which holds the whole document
+serialised.
+
+Publishing the document whole rather than node by node is what keeps the
+numbering coherent — a half-published rulebook would have gaps. Every
+publication is kept, so previous versions can be read back, and closing a season
+copies the current one into that season's snapshot.
+
+## 6 · News
+
+Markdown, written in the shared editor, with a cover image and an excerpt.
+Drafts are invisible until published. The link picker searches clubs, players,
+managers, competitions, articles and rule points, so an article can cite rule
+3.2 by its number without anyone typing a URL.
+
+## 7 · Exports
+
+Any season, open or closed, can be exported as JSON from `/admin/seasons`:
+competitions, stages, groups, rounds, Gameweeks, matches, legs, player
+statistics, standings, roster memberships, snapshots and awards — plus the
+clubs, players and managers needed to read it.
+
+It is generated on demand and streamed straight to the admin, never written to
+Storage, so no copy of the full dataset is left lying around.

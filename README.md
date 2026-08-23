@@ -24,7 +24,7 @@ Two principles run through the whole thing:
 
 ## Tech stack
 
-- **Next.js 16** (App Router, Turbopack) + **React 19** + **TypeScript** (strict)
+- **Next.js 16** (App Router, Turbopack, Cache Components) + **React 19** + **TypeScript** (strict)
 - **Tailwind CSS v4** (CSS-first `@theme`, no config file) + **shadcn/ui** (new-york)
 - **Supabase** — Postgres 17, Auth, Storage, Row-Level Security
 - Fonts: **Sora** (display) + **Inter** (body)
@@ -133,6 +133,8 @@ Open [http://localhost:3000](http://localhost:3000).
 | `npm run smoke` | Fetch every route and assert it rendered |
 | `npm run db:season-close-check` | Season close, the read-only lock, and reopen |
 | `npm run db:tiebreak-check` | A real tie, offered and resolved on screen |
+| `npm run db:rulebook-check` | A draft edit stays invisible until it is published |
+| `npm run db:permission-matrix` | Every capability, one admin at a time |
 
 ## Verification
 
@@ -149,6 +151,8 @@ through the UI.
 | `smoke.mjs` | Every route fetched and asserted, signed out **and** signed in as the owner and a manager. Anonymous requests never reach admin pages, so that second pass is the only thing that executes them. |
 | `season-close-check.mjs` | The close sequence in the order the action writes it: everything lands before the lock, nothing after it, and the honours page reads the archive back. |
 | `tiebreak-check.mjs` | Commits a genuine tie and renders the admin screen, which `engine-check` cannot do from inside a transaction. |
+| `rulebook-check.mjs` | That an admin can restructure the rules mid-season and nobody sees it until they publish. |
+| `permission-matrix-check.mjs` | One admin per capability, eleven times over — what each can do **and** what they cannot. It found a real hole the day it was written. |
 
 Run them with the dev server up:
 
@@ -159,9 +163,15 @@ npm run db:rls-check
 npm run smoke
 npm run db:season-close-check
 npm run db:tiebreak-check
+npm run db:rulebook-check
+npm run db:permission-matrix
 ```
 
-`src/lib/utils.test.ts` covers the pure helpers under Vitest.
+Vitest covers the pure logic: rulebook numbering, the markdown grammar, the
+round-robin scheduler, and invariants over the cache wiring.
+
+CI runs typecheck, lint and the unit tests on every push and pull request; the
+build and the database checks run where the project secrets exist.
 
 ## Project structure
 
@@ -192,7 +202,7 @@ src/
 supabase/
   migrations/         0001 schema · 0002 engine · 0003 RLS · 0004 views ·
                       0005 storage · 0006 seed · 0007 drop rating ·
-                      0008 level teams
+                      0008 level teams · 0009 rulebook · 0010 match writes
 scripts/              Migration runner, type generator, verification harnesses
 docs/                 Original blueprint (00–13) + docs/audit (the rebuild)
 ```
@@ -217,19 +227,24 @@ the UI never offers a control that will refuse, and in Postgres via
   rulebook CMS and admin permissions, and
   [the build execution plan](./docs/audit/14-build-execution-plan.md) with its
   progress log.
-- [`docs/00`–`docs/13`](./docs/00-overview.md) — the original blueprint. Parts of
-  it predate the rebuild and are scheduled to be rewritten (P7.5); where the two
-  disagree, `docs/audit/` is right.
+- [`docs/00`–`docs/13`](./docs/00-overview.md) — what exists: requirements,
+  permissions, schema, architecture, routes, design tokens, environment, testing,
+  security and content. Rewritten against the built system. `docs/audit/` is the
+  decision record; these are the description; `supabase/migrations/` wins over
+  both.
 
 ## Status
 
-Shipped: the schema, engine and permission boundary; the public site and manager
-dashboard; the admin console including fixtures, results, Gameweeks and the match
-list; club crests and per-page favicons; a responsive pass across all three
-surfaces; admin permission management; season close/reopen; honours; the season
-archive and switcher; standings tie resolution.
+Everything planned is built: the schema, engine and permission boundary; the
+public site, manager dashboard and admin console; seasons with close, lock and
+owner-only reopen; honours and the archive; standings tie resolution; the shared
+markdown editor and the rulebook CMS; image uploads; caching, SEO and an
+accessibility pass; and the test and CI phase.
 
-Still to come: the shared markdown editor, the rulebook CMS, upload controls in
-place of URL fields, then caching/SEO/accessibility and the test-and-CI phase.
-The live list lives in
+One item was consciously left: drag-and-drop reordering in the rulebook tree.
+Every structural move already has a button — which is what makes it work on a
+phone and with a keyboard — and drag would sit on top of that rather than
+replace it.
+
+The running record is in
 [§9 of the build execution plan](./docs/audit/14-build-execution-plan.md).

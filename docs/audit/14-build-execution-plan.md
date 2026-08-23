@@ -214,9 +214,9 @@ Updated as I go. Status: ⬜ not started · 🔄 in progress · ✅ done · ⚠�
 | P2 Apply + seed | ⚠️ | commits `4e508f7`, `4dfdd40`. Types, owner, rls-check 18/18, keep-alive cron done. **Dev seed data (P2.5) deferred into P3** — it needs the same shapes the server layer defines. |
 | P3 DAL + app | ✅ | commit `bde78e4`. tsc/eslint/build clean; smoke 15/15, engine 14/14, rls 18/18. **11 public routes became static** — the cookie-free read layer made prerendering possible. |
 | P4 Correctness | ✅ | Shipped across `94ee0fe`…`5c4a676` but never ticked here. Re-checked P4.1–P4.10 in the code on 2026-08-23: two-leg UI, bracket TBD, BYE rows, server-side player-stat validation (club must be in the match), format/stage guards, Gameweek `is_current`, participant-removal guard, no Apps column, `/admin/matches`. |
-| P5 Features | 🔄 | Admin permissions `edb2039` · season close/reopen `4cf0f28` · honours `1c4c344` · season archive `8ef6441` · tie resolution `b41d367`. Checks: engine 14/14, rls 22/22, season-close 16/16, tiebreak 5/5, smoke 38/38. Next: shared markdown editor, rulebook CMS, upload UI. |
-| P6 Perf/SEO | ⬜ | |
-| P7 Tests/CI/docs | ⬜ | |
+| P5 Features | ⚠️ | Permissions `edb2039` · season close `4cf0f28` · honours `1c4c344` · archive `8ef6441` · tie resolution `b41d367` · editor + rulebook `542a36d` · uploads `db535ef`. **P5.8 (rulebook drag-and-drop) deliberately not built** — the spec allows it, every structural move already has a button, and buttons are what make it work on a phone and with a keyboard. |
+| P6 Perf/SEO | ✅ | Cache Components + tagged expiry `8ea10e1` · N+1, pagination, images, SEO, limits `4eb7a89` · accessibility `84227bb`. Caching verified against a **production** server, since dev invalidates every entry per request. |
+| P7 Tests/CI/docs | ✅ | Permission matrix + scheduler tests `509155a`, which found the match column guard running only on UPDATE (migration 0010). CI in `.github/workflows/ci.yml`. docs/00–13 rewritten against the built system. |
 
 ### Deviations from this plan
 
@@ -231,6 +231,16 @@ Updated as I go. Status: ⬜ not started · 🔄 in progress · ✅ done · ⚠�
   the schema now uses the word everyone actually says.
 
 ### Traps worth remembering
+
+- **A heredoc collapses `\n` in generated code.** Writing a patch script through
+  a shell heredoc turned `"\nStorage uploads"` into a real line break, producing
+  an unterminated string — twice, hours apart. Worse, the same collapse made a
+  *search* string silently fail to match, so a patch reported success and changed
+  nothing. Use the file-writing tools for anything containing an escape.
+- **Cache Components hides nothing in dev.** `use cache` entries are invalidated
+  on every request while developing, so a probe there proves neither that the
+  cache works nor that invalidation does. Build and start a production server to
+  check it.
 
 - **An UPDATE blocked by RLS returns no error** — it matches zero rows. Assert on
   the data, never on the absence of an error.

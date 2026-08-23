@@ -1,70 +1,100 @@
-# VFA Platform — User Roles & Permissions
+# 02 · Roles and permissions
 
-> Part of the VFA project blueprint. See [00-overview.md](./00-overview.md) for the index.
+> Part of the VFA documentation. See [00-overview.md](./00-overview.md) for the index.
+> The full design is [`docs/audit/11-spec-admin-permissions.md`](./audit/11-spec-admin-permissions.md).
+> The enforcement is `supabase/migrations/0003_rls.sql` and `src/server/auth.ts`.
 
-## 1. Roles
+## 1 · Roles
 
-| Role | Account? | Created by | Scope |
-|---|---|---|---|
-| **Visitor** | No | — | Read-only access to all public content. |
-| **Manager** | Yes | **Admin** (no self-signup) | Owns exactly one team; private dashboard for that team only. |
-| **Admin** | Yes | Admin / initial seed | Full control over all data. |
+Two roles on `profiles.role`:
 
-There is no "player" role — players are data records, not users.
+| Role | Reaches |
+|---|---|
+| `admin` | `/admin/*`, subject to capabilities |
+| `manager` | `/dashboard/*`, and only their own club |
 
-## 2. Permission Matrix
+Everyone else is anonymous and reads the public site.
 
-| Capability | Visitor | Manager | Admin |
-|---|:--:|:--:|:--:|
-| Browse public content (news, fixtures, results, standings, profiles, stats, rules) | ✅ | ✅ | ✅ |
-| Log in / log out | ❌ | ✅ | ✅ |
-| View **own** team private dashboard | ❌ | ✅ *(own only)* | ✅ *(all)* |
-| Edit own team **bio / socials / logo** | ❌ | ✅ *(own only)* | ✅ |
-| View own squad (read-only) | ❌ | ✅ *(own only)* | ✅ |
-| Edit rosters / add-remove players | ❌ | ❌ | ✅ |
-| Create / configure competitions | ❌ | ❌ | ✅ |
-| Assign participants to competitions | ❌ | ❌ | ✅ |
-| Generate VPL rounds / VCL group fixtures | ❌ | ❌ | ✅ |
-| Build / edit knockout brackets | ❌ | ❌ | ✅ |
-| Enter / edit match results | ❌ | ❌ | ✅ |
-| Enter player goals / assists for matches | ❌ | ❌ | ✅ |
-| Recompute / configure standings & tie-breakers | ❌ | ❌ | ✅ |
-| Export ending season data before reset | ❌ | ❌ | ✅ |
-| Publish / edit news | ❌ | ❌ | ✅ |
-| Create manager accounts & link to teams | ❌ | ❌ | ✅ |
-| Reset the season | ❌ | ❌ | ✅ |
+## 2 · Tiers
 
-## 3. Two-Layer Enforcement
+Within `admin`, two flags decide how far a person gets before capabilities are
+consulted at all:
 
-Permissions are enforced **twice** for defense in depth:
+| Tier | Holds | How many |
+|---|---|---|
+| **Owner** (`is_owner`) | Everything, including reopening a closed season | Exactly one — a partial unique index enforces it |
+| **Super admin** (`is_super_admin`) | Everything **except** reopening a closed season | As many as the owner promotes |
+| **Admin** | Only what has been granted | The rest |
 
-1. **Application layer** — route guards / middleware in the web app redirect
-   unauthenticated or unauthorized users away from protected routes and hide
-   admin/manager UI.
-2. **Database layer (Row-Level Security)** — Postgres RLS policies ensure that
-   even a crafted API request cannot read or write data outside the caller's
-   role and ownership. This is the authoritative boundary.
+Promotion to super admin is the owner's alone, and is a deliberate act on
+`/admin/admins` rather than a tick on the capability grid (D35).
 
-### RLS policy intent (per table, summarized)
+## 3 · Capabilities
 
-| Table | Public read | Manager write | Admin |
-|---|---|---|---|
-| `news` (published) | ✅ | ❌ | full |
-| `teams` | ✅ | update own team's bio/socials/logo only | full |
-| `players` | ✅ | ❌ | full |
-| `managers` | ✅ | update own profile fields only | full |
-| `competitions`, `stages`, `groups` | ✅ | ❌ | full |
-| `matches` | ✅ | ❌ | full |
-| `player_match_stats` | ✅ | ❌ | full |
-| `standings` (view/table) | ✅ | ❌ | full (system-computed) |
-| `profiles` | own row | own row | full |
+Fourteen values of the `admin_capability` enum. Eleven can be granted; three are
+reserved and can never be handed out.
 
-**Ownership rule for managers:** a manager may modify a `teams` row only where
-`teams.manager_id` maps to the authenticated user's manager profile. Column-level
-restriction limits them to bio/branding fields.
+| Capability | Lets you |
+|---|---|
+| `teams.manage` | Create and edit clubs, retire them |
+| `players.manage` | Sign, edit, transfer and retire players |
+| `managers.manage` | Create and edit managers, assign them to clubs |
+| `competitions.manage` | Configure competitions, stages, groups, participants |
+| `fixtures.manage` | Create, move and delete fixtures; build brackets |
+| `results.enter` | Enter scores, legs, penalties, goals and assists |
+| `gameweeks.manage` | Create Gameweeks and assign matches to them |
+| `standings.resolve` | Order clubs that are still exactly level |
+| `news.manage` | Write and publish news |
+| `rules.manage` | Edit and publish the rulebook |
+| `season.manage` | Create, activate and export seasons |
+| **`season.close`** | Close a season — *reserved, owner and super admin* |
+| **`season.reopen`** | Reopen a closed season — *reserved, owner only* |
+| **`admins.manage`** | Create admins and grant capabilities — *reserved* |
 
-## 4. Auth Model
-- Credentials-based login (email + password) issued by admins.
-- Session via signed JWT; role stored on the user's `profiles` record and read
-  into RLS policies.
-- No password self-registration flow in MVP; admins set/reset credentials.
+## 4 · How it is enforced
+
+Three layers, and only one of them is authoritative.
+
+1. **The database.** `public.has_capability(cap)` is the single source of truth:
+   the owner holds everything, a super admin holds everything except
+   `season.reopen`, and everyone else holds what is in `admin_capabilities`.
+   Every RLS policy calls it.
+2. **The app.** `can(actor, cap)` in `src/server/auth.ts` mirrors that function
+   exactly, so the UI never offers a control that would be refused, and
+   `requireCapability()` fails before a request reaches the database.
+3. **The screen.** Being refused is rendered as a `NoAccess` panel, not thrown —
+   a refusal is a normal outcome of a permission system, and should read like
+   one. The sidebar only lists what the signed-in admin can open.
+
+Two guards go further than row-level policies can:
+
+- **Column split on `matches`.** Three capabilities write that table, so a
+  trigger checks *which columns* changed: fixture columns need
+  `fixtures.manage`, score columns need `results.enter`, the Gameweek column
+  needs `gameweeks.manage`. It runs on insert and delete too — creating or
+  removing a fixture is a fixture operation (migration 0010).
+- **Column split on `teams`.** A manager may edit their own club's bio, socials
+  and crest, and nothing else — not its name, not its manager.
+
+## 5 · Managers
+
+A manager reaches only their own club, resolved through
+`public.current_manager_id()`. They can edit branding and read their squad. They
+cannot sign players, enter results, or touch another club — including that
+club's folder in Storage.
+
+## 6 · How this is verified
+
+Not by reading policies. Two scripts run against the real project with real
+JWTs:
+
+- `npm run db:rls-check` — anonymous, a manager, a results-only admin and the
+  owner, including that admin pages refuse politely and the sidebar hides what
+  it should. 26 assertions.
+- `npm run db:permission-matrix` — one admin per capability, eleven times over,
+  each checked for what they can do *and* what they cannot, plus that the three
+  reserved capabilities cannot be granted. 25 assertions.
+
+The matrix check earned its place immediately: it found that the column guard on
+`matches` ran only on update, so a results-only admin could create or delete
+fixtures. Migration 0010 closed it.

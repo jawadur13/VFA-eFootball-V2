@@ -1,60 +1,85 @@
-# VFA Platform — Non-Functional Requirements
+# 10 · Non-functional
 
-> Part of the VFA project blueprint. See [00-overview.md](./00-overview.md) for the index.
-> The "how well" targets that constrain every feature. Cheap now, expensive to retrofit.
+> Part of the VFA documentation. See [00-overview.md](./00-overview.md) for the index.
+> The "how well" side. Where a number appears here it was measured, not hoped
+> for; where something is a known limit it is named as one.
 
-## 1. Performance
-Public pages are SEO-critical and content-heavy (tables, fixtures).
-- **SSR/ISR** for all public pages; cache and revalidate on data change.
-- Target **Largest Contentful Paint < 2.5s** on a mid-range mobile / 4G.
-- Target **Lighthouse ≥ 90** for Performance, SEO, and Accessibility on key public pages (home, competition hub, standings, match, stats).
-- No layout shift (**CLS < 0.1**): reserve space for logos/photos.
-- Standings/leaderboards read from precomputed/derived data — no heavy per-request aggregation on the hot path where avoidable.
+## 1 · Performance
 
-## 2. SEO
-- Server-rendered HTML for all public content.
-- Per-page metadata (title, description, Open Graph) for home, competitions, matches, teams, players, news.
-- Clean, human-readable slugs (competition/team/player).
-- `sitemap.xml` + `robots.txt`; structured data (schema.org SportsEvent/Organization) where it adds value.
-- Auth-gated pages excluded from indexing.
+**Caching.** Cache Components is on. Public reads are `use cache` scopes with a
+lifetime matched to how often the data actually moves:
 
-## 3. Accessibility
-- Target **WCAG 2.1 AA**.
-- Full keyboard operability; visible focus states.
-- Semantic HTML; correct table markup for standings/leaderboards.
-- Color never the sole carrier of meaning (see design system §9).
-- Respect `prefers-reduced-motion`. (Single dark theme — see [08-design-system.md](./08-design-system.md) §3; no light/dark toggle.)
+| Data | Lifetime |
+|---|---|
+| Results, fixtures, standings, leaderboards | minutes |
+| Seasons, competitions, squads, news | hours |
+| Honours, the rulebook | days |
 
-## 4. Responsiveness & Support
-- **Mobile-first**; layouts validated at ~360px, tablet, and desktop.
-- Wide tables (standings/results) use responsive patterns (horizontal scroll or stacked) rather than breaking.
-- **Browser support:** latest 2 versions of Chrome, Edge, Firefox, Safari (desktop + mobile). No IE.
+Admin actions expire tags rather than waiting for a lifetime to lapse, so a
+saved result is visible immediately. This was verified against a **production**
+server, not the dev server: in dev, every cache entry is invalidated on each
+request, so a check there proves nothing.
 
-## 5. Reliability & Data Integrity
-- Standings and leaderboards are **always derived** from match/stat data — never hand-edited — so they can be recomputed deterministically.
-- Match/aggregate/knockout rules enforced at the DB via constraints where possible.
-- Season **export** must succeed and be verified **before** a destructive reset.
-- Graceful empty/loading/error states on every data view.
+**Queries.** The read layer avoids the N+1s the audit found:
 
-## 6. Security & Privacy (summary)
-- RLS is the authoritative permission boundary; see [12-security-privacy.md](./12-security-privacy.md).
-- Least-privilege keys; service role key server-only.
-- Minimal PII (see privacy doc).
+- One query per competition for all its tables, not one per group.
+- One windowed query for every club's form guide, not one scan per table.
+- Two-legged ties fetch their legs in one query for the whole list.
 
-## 7. Scalability (right-sized)
-- Expected scale is modest (tens of teams, hundreds of players, a few thousand visitors) — **no premature scaling work**.
-- Design must not preclude growth: indexed queries, cached public reads, stateless web tier (Vercel).
+**Payload.** Long lists are paginated — fixtures, results, the archive's
+results, and the admin player list, which was the heaviest page in the app at
+1087kb and is now 350kb. Each page fetches one row more than it shows, so "is
+there a next page" costs no second query.
 
-## 8. Maintainability
-- TypeScript strict; shared types generated from the DB schema where possible.
-- Clear module boundaries (see architecture §4).
-- Every schema change is a migration; every non-trivial rule has a test.
+**Images.** Crests and photos are served from Supabase Storage through
+`next/image`. An admin-supplied address on another host falls back to a plain
+tag rather than throwing, because `next/image` refuses hosts that are not
+allow-listed and a broken link should not take a page down.
 
-## 9. Observability
-- Web + DB logs accessible (Vercel + Supabase).
-- Error tracking before launch (M5).
+## 2 · Availability
 
-## 10. Acceptance Signals
-- Lighthouse targets met on the 5 key public pages.
-- Keyboard-only pass of primary flows succeeds.
-- Mobile layout verified at 360px with no horizontal overflow (except intentional table scroll).
+The free-tier database pauses when idle, so a Vercel cron pings
+`/api/keep-alive`. If that ever stops, the symptom is a cold database on the
+first request after a quiet period, not data loss.
+
+## 3 · Limits worth knowing
+
+- **The rate limiter counts per server instance.** On a platform that runs
+  several, it is a speed bump rather than a wall, and a restart forgets
+  everything. It stops a naive password-guessing loop and a runaway client;
+  it is not a defence against a distributed attempt. RLS remains the real
+  boundary. A shared store would fix it and the interface would not change.
+- **There is no separate backup mechanism** beyond Supabase's own and the JSON
+  season export.
+- **Error tracking is a seam, not a service.** `reportError()` writes one
+  structured line and optionally posts to a webhook. Pointing it at Sentry is a
+  change in one file.
+
+## 4 · Accessibility
+
+Targeting WCAG 2.1 AA, and measured:
+
+- Text contrast: the weakest token is **5.48:1** on the raised surface; the rest
+  are 7.97 and above.
+- Form-field boundaries: **3.07:1**, meeting 1.4.11 for a boundary that carries
+  meaning. Decorative dividers stay softer on purpose.
+- A visible focus ring on everything reachable by keyboard.
+- A skip link on both shells; column headers scoped; every icon-only control
+  named.
+- Checked down to 360px: every wide element scrolls inside its own container, so
+  the page never scrolls sideways.
+
+## 5 · SEO
+
+- Per-page titles, descriptions and OpenGraph on competitions, clubs, players,
+  managers, seasons and articles.
+- A sitemap of 200+ URLs: static pages, the live competitions, every archived
+  season and its sections, clubs, players, managers and articles.
+- Archived seasons are self-canonical, and the live season keeps the short path,
+  so a shared link does not rot when the season turns over.
+
+## 6 · Browser support
+
+Current Chrome, Edge, Firefox and Safari, desktop and mobile. No IE, no
+polyfills. The site is server-rendered, so the content is there before any
+JavaScript runs.

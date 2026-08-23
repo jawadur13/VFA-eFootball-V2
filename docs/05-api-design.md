@@ -1,111 +1,92 @@
-# VFA Platform — API Design
+# 05 · Data access
 
-> Part of the VFA project blueprint. See [00-overview.md](./00-overview.md) for the index.
-> Convention: resource-oriented. Public GETs open (RLS-guarded); writes require
-> a session JWT + role. In the Next.js/Supabase stack these map to server
-> actions / route handlers and Supabase queries; the contract below is the
-> logical API.
+> Part of the VFA documentation. See [00-overview.md](./00-overview.md) for the index.
+> There is no REST API. This describes the two seams the app actually has.
 
-## 1. Auth Boundaries
-- **Public:** read-only GETs on published data.
-- **Manager:** read own team private data; update own team bio/branding.
-- **Admin:** full CRUD on all resources.
-- Every non-public call carries the session token; **RLS is the final authority**.
+## 1 · Why there is no API
 
-## 2. Public Endpoints (read-only)
+Every reader and every writer is the app itself. A public HTTP surface would be
+a second boundary to secure, a second contract to version, and a second place
+for permissions to drift out of step. Reads go through a typed server module;
+writes go through server actions. Both are guarded by the same RLS that would
+have guarded an API.
 
-| Method | Path | Description |
-|---|---|---|
-| GET | `/api/competitions` | List the four competitions + status. |
-| GET | `/api/competitions/:slug` | Competition detail (format, participants). |
-| GET | `/api/competitions/:slug/standings` | League/group standings (ranked). |
-| GET | `/api/competitions/:slug/fixtures` | Fixtures/schedule for a competition. |
-| GET | `/api/competitions/:slug/results` | Played matches. |
-| GET | `/api/competitions/:slug/bracket` | Knockout bracket structure. |
-| GET | `/api/fixtures?from=&to=` | Global fixture list (date-filtered). |
-| GET | `/api/results?from=&to=` | Global results. |
-| GET | `/api/teams` | Team directory. |
-| GET | `/api/teams/:slug` | Team profile + roster + fixtures/results. |
-| GET | `/api/players/:id` | Player profile. |
-| GET | `/api/managers/:id` | Manager profile. |
-| GET | `/api/news?status=published` | News list. |
-| GET | `/api/news/:slug` | News article. |
-| GET | `/api/stats/competitions/:slug` | Competition stats including top scorers, top assisters, and goal involvement. |
-| GET | `/api/stats/overall` | Combined all-competitions leaderboard with filters (`competition`, `team`, metric, etc.). |
-| GET | `/api/rules` | Rules & regulations content. |
-| GET | `/api/weeks` | Weekly schedule: all competition weeks + assigned matches & status. |
-| GET | `/api/weeks/:number` | A single week's details (dates, deadline, matches). |
+The one HTTP endpoint is `/api/keep-alive`, a cron ping that stops the free tier
+pausing the database. It authenticates with `CRON_SECRET`.
 
-## 3. Manager Endpoints (auth: manager, own team only)
+## 2 · The read layer
 
-| Method | Path | Description |
-|---|---|---|
-| GET | `/api/me` | Current profile + linked team. |
-| GET | `/api/me/team` | Own team private dashboard data. |
-| PATCH | `/api/me/team` | Update **bio, socials, logo only**. |
-| GET | `/api/me/team/squad` | Own squad (read-only). |
+`src/server/public/*` — one module per subject, every function cached and
+tagged.
 
-Attempts to access another team → RLS denies (404/403).
+| Module | Reads |
+|---|---|
+| `seasons.ts` | The live season, one by slug, the archive index, the switcher list |
+| `competitions.ts` | Competitions, stages, groups, participants |
+| `matches.ts` | Fixtures, results, a competition's matches, a club's season, Gameweek matches |
+| `standings.ts` | Tables and form guides |
+| `stats.ts` | Leaderboards and a player's season |
+| `teams.ts` | Clubs, squads, players, managers |
+| `gameweeks.ts` | Gameweeks and the current one |
+| `content.ts` | News, and the published rulebook |
+| `honours.ts` | The honours board, the most-titles table, a club's or player's trophies |
 
-## 4. Admin Endpoints (auth: admin)
+Rules for this layer:
 
-### Teams / Players / Managers
-| Method | Path | Description |
-|---|---|---|
-| POST/PATCH/DELETE | `/api/admin/teams[/:id]` | Manage teams. |
-| POST/PATCH/DELETE | `/api/admin/players[/:id]` | Manage rosters. |
-| POST/PATCH/DELETE | `/api/admin/managers[/:id]` | Manage manager records. |
-| POST | `/api/admin/managers/:id/account` | Create/reset manager login & link to team. |
+- It uses `publicClient()`, which never touches cookies — that is what makes the
+  results cacheable.
+- Every exported function is a `use cache` scope with a `cacheLife` and a
+  `cacheTag`.
+- It returns app-shaped objects (`teamSlug`, `goalDiff`), not database rows, so
+  a column rename does not reach the pages.
+- Match ordering lives in one comparator: Gameweek → competition → round → home
+  club name.
 
-### Competitions & structure
-| Method | Path | Description |
-|---|---|---|
-| PATCH | `/api/admin/competitions/:id` | Configure format, status, tie-breakers, config. |
-| POST/DELETE | `/api/admin/competitions/:id/teams` | Add/remove participants. |
-| POST | `/api/admin/competitions/:id/stages` | Create a stage (league/group/knockout/swiss). |
-| POST | `/api/admin/stages/:id/groups` | Create groups; assign teams. |
-| POST | `/api/admin/stages/:id/generate-rounds` | **Auto-generate** round-robin (VPL / VCL groups; single or double). Rejected for knockout/swiss. |
-| POST | `/api/admin/stages/:id/rounds` | Create a round (number + label) — manual rounds for knockout/swiss. |
-| PATCH | `/api/admin/rounds/:id` | Rename/renumber a round (`number`, `label`). |
-| DELETE | `/api/admin/rounds/:id` | Delete a round (its matches' `round_id` → null, i.e. unassigned). |
-| POST | `/api/admin/stages/:id/matches` | Manually create a match (Swiss/knockout). |
-| PATCH | `/api/admin/matches/:id/round` | Move a match to another round (`round_id`; `__none__` → null). |
-| PATCH | `/api/admin/matches/:id/bracket` | Wire `next_match_id` / bracket slot. |
+## 3 · Server actions
 
-### Results
-| Method | Path | Description |
-|---|---|---|
-| PATCH | `/api/admin/matches/:id/result` | Enter/edit score, ET, penalties. Triggers standings recompute. |
-| PATCH | `/api/admin/matches/:id/legs/:leg` | Enter a leg result (two-legged ties). |
-| PATCH | `/api/admin/matches/:id/player-stats` | Enter/edit player goals and assists for a played match. |
+Grouped beside the screens that use them:
 
-### Weekly Deadline Management
-| Method | Path | Description |
-|---|---|---|
-| POST | `/api/admin/weeks` | Create a competition week (number/name, start date, deadline). |
-| PATCH | `/api/admin/weeks/:id` | Update a week's dates/deadline; mark completed. |
-| DELETE | `/api/admin/weeks/:id` | Remove a week (unassigns its matches). |
-| PATCH | `/api/admin/matches/:id/week` | Assign or reassign a match to a week (`week_id`). |
-| PATCH | `/api/admin/rounds/:id/week` | Bulk-assign every match in a round to a week (`week_id`; `__none__` → null). |
-| PATCH | `/api/admin/matches/:id/status` | Update match status (e.g. `postponed`). |
+| Module | Actions |
+|---|---|
+| `app/(auth)/actions.ts` | `login`, `logout` |
+| `app/admin/teams/actions.ts` | Create, update, retire a club |
+| `app/admin/players/actions.ts` | Sign, edit, transfer, release, clear a roster |
+| `app/admin/managers/actions.ts` | Create, edit, assign, retire |
+| `app/admin/competitions/[slug]/actions.ts` | Config, stages, groups, participants |
+| `app/admin/competitions/[slug]/fixtures-actions.ts` | Generate, edit, delete fixtures; build brackets |
+| `app/admin/matches/[id]/actions.ts` | Results, legs, penalties, goals and assists |
+| `app/admin/gameweeks/actions.ts` | Create, edit, set current, complete |
+| `app/admin/standings/actions.ts` | Record and clear a tie decision |
+| `app/admin/news/actions.ts` | Draft, publish, delete |
+| `app/admin/rules/actions.ts` | Add, edit, move, indent, outdent, delete, publish |
+| `app/admin/seasons/actions.ts` | Create, activate, export |
+| `app/admin/seasons/close-actions.ts` | Close, reopen |
+| `app/admin/admins/actions.ts` | Create admins, grant capabilities, promote, delete |
+| `app/dashboard/actions.ts` | A manager's own branding |
 
-### News
-| Method | Path | Description |
-|---|---|---|
-| POST/PATCH/DELETE | `/api/admin/news[/:id]` | Manage news; publish/unpublish. |
+## 4 · The shape of an action
 
-### Season
-| Method | Path | Description |
-|---|---|---|
-| GET | `/api/admin/season/export` | Download/export the ending season's data as a backup. |
-| POST | `/api/admin/season/reset` | Clear competition-scoped data (see database doc §6). |
+```ts
+export async function updateTeam(_prev: ActionResult, formData: FormData) {
+  return guarded(async () => {
+    const actor = await requireCapability("teams.manage");
+    const supabase = await authedClient();
+    // …validate, write, audit…
+    expire("teams");
+    revalidatePath("/admin/teams");
+    return ok;
+  });
+}
+```
 
-## 5. Response & Error Conventions
-- JSON responses; lists support pagination (`?page=&limit=`) where large.
-- Errors: standard HTTP codes — `401` unauthenticated, `403` unauthorized, `404` not found/hidden by RLS, `422` validation.
-- Write responses return the affected resource for optimistic UI updates.
+`guarded()` rate-limits the caller, catches both thrown guards and Postgres
+refusals, reports the unexpected ones through `reportError()`, and returns
+`{ error }` — so a form shows a sentence rather than a stack trace.
 
-## 6. Notes
-- No public/fan write endpoints in MVP.
-- Standings and brackets are computed/derived server-side; there is no endpoint to hand-set standing points.
-- Player leaderboards are computed from match-level goal/assist data, not hand-edited totals.
+## 5 · Storage
+
+Uploads go **straight from the browser** to Supabase Storage rather than through
+an action — routing megabytes through the server would double the transfer for
+no benefit. The bucket's own policy (`can_write_media`) is what decides, so a
+manager can write to their own club's folder and nowhere else. What reaches the
+form is a plain URL.

@@ -1,70 +1,89 @@
-# VFA Platform — Testing Strategy
+# 11 · Testing
 
-> Part of the VFA project blueprint. See [00-overview.md](./00-overview.md) for the index.
-> Decide *what* is tested and *how* before M0 scaffolding, so tests grow with the code.
+> Part of the VFA documentation. See [00-overview.md](./00-overview.md) for the index.
 
-## 1. Principles
-- **Test the risky, derived logic hardest** — standings, aggregate/knockout resolution, and RLS. These are where bugs are silent and costly.
-- Not chasing 100% coverage. Prioritize correctness of the competition engine and the permission boundary.
-- Every non-trivial rule or bug fix gets a test.
+## 1 · The principle
 
-## 2. Test Layers
+Most of what can go wrong here is invisible to a type-checker: a trigger that
+ranks a table wrongly, an RLS policy a shade too generous, an admin page that
+renders for the owner and explodes for everyone else. So the testing weight sits
+on **scripted checks against the real project**, not on mocked unit tests of
+code that mostly delegates to Postgres.
 
-### Unit tests (fast, pure logic)
-- **Round-robin generator:** correct number of rounds, each pair plays twice (double), balanced home/away, correct BYE handling for odd team counts, second half mirrors first with venues swapped.
-- **Standings computation:** points, GF/GA/GD, and **tie-breakers including head-to-head** across constructed scenarios.
-- **Aggregate/two-leg resolution:** aggregate winner, **configurable away-goals** on/off, extra time, penalties.
-- **Leaderboard aggregation:** per-competition totals and the **combined all-competitions** totals with filters; correct goal-involvement math.
+A lesson the project learned the hard way, and which shaped the rest: `tsc`,
+ESLint, the production build and an anonymous smoke run were all green while an
+admin page threw on every request — because an anonymous request never reaches
+an admin page. Green checks are only as good as what they execute.
 
-### Integration tests (DB + RLS) — **critical**
-Run against a real Postgres (Supabase local) with policies applied.
-- **Public/anon:** can read published data; cannot read/write protected data.
-- **Manager:** can edit **own team** branding only; **cannot** touch another team (ownership enforced by RLS, not app code).
-- **Admin:** full access where intended.
-- **Derived tables** (standings, leaderboards) not directly writable by non-admins.
-- Standings **recompute trigger/function** produces correct rows after a saved result.
+## 2 · Unit tests — Vitest
 
-### End-to-end tests (key flows only)
-Playwright (or similar) on the main journeys:
-1. Admin: create team → add players → create manager account linked to team.
-2. Admin: generate a VPL round-robin → enter results → standings correct.
-3. Admin: build a knockout bracket → enter results → winner advances via `next_match_id`.
-4. Admin: enter player goals/assists → leaderboards (per-competition + combined) correct.
-5. Admin: assign matches to a competition week + deadline → public weekly schedule reflects it.
-6. Manager: log in → edit branding → **blocked** from another team.
-7. Anonymous visitor: reach all public info; pages server-rendered.
-8. Admin: **export season data → verify → reset** clears competition data.
+For pure logic, where a property can be stated and held:
 
-## 3. RLS Test Matrix (must-pass gate)
-| Actor | Own team | Other team | Derived data (standings/stats) | Admin entities |
-|---|---|---|---|---|
-| Anon | read published | read published | read | ✗ |
-| Manager | edit branding | ✗ | read | ✗ |
-| Admin | full | full | full | full |
+| File | Covers |
+|---|---|
+| `src/lib/rulebook.test.ts` | Numbering: nesting, bullets that consume no number, reorder, delete, inherited numbers, unique anchors, unpublished-change counting |
+| `src/lib/markdown.test.ts` | The grammar: marks, escapes, word-boundary underscores, refused link schemes, and that angle brackets are never markup |
+| `src/lib/fixtures.test.ts` | The scheduler: round counts, every pair meets once, nobody plays twice in a round, each team rests exactly once, and a double season reverses the venue with even home/away counts |
+| `src/server/cache.test.ts` | Invariants over the source: every action that revalidates also expires, every table an action writes is in the tag map, every public read is cached and tagged |
+| `src/lib/utils.test.ts` | Helpers |
 
-RLS tests are **required to pass** before merge (CI gate).
+```bash
+npm test
+```
 
-> **Implemented:** the manager-ownership row of this matrix is covered by a
-> pgTAP test at `supabase/tests/rls_manager_ownership_test.sql` (impersonates a
-> manager via JWT claims; asserts own-team edit succeeds, foreign-team edit is
-> blocked by RLS, the branding column guard fires, and admin-only writes are
-> denied). Run it with `npx supabase test db` against a local stack (Docker).
+`cache.test.ts` is the unusual one: it asserts over the source files rather than
+over behaviour, because "someone added an action and forgot to expire a tag" is
+a mistake that lives in the source and shows up nowhere else. It found two real
+gaps the day it was written.
 
-## 4. What We Do *Not* Test Heavily (MVP)
-- Pixel-perfect visual regression (manual review + design system suffices for now).
-- Exhaustive UI unit tests for presentational components.
-- Load/stress testing (scale is modest — see NFR §7).
+## 3 · The five harnesses
 
-## 5. Tooling
-- **Unit:** Vitest (or Jest).
-- **Integration:** Vitest + Supabase local, seeded fixtures, per-role JWTs.
-- **E2E:** Playwright against a preview/dev deploy.
-- Runs in CI on every PR (see [09-environment-devops.md](./09-environment-devops.md) §5).
+Each runs against the real Supabase project, creates what it needs, and removes
+it.
 
-## 6. Test Data
-- Deterministic seed set (see [13-data-seeding-content.md](./13-data-seeding-content.md)) reused by integration/E2E so results are reproducible.
+| Script | Proves |
+|---|---|
+| `db:engine-check` | Standings, head-to-head, the manual override and its auto-discard, two-legged aggregates, away goals, bracket advancement **and retraction**. One rolled-back transaction — nothing is left behind. |
+| `db:rls-check` | The boundary as anon / a manager / a results-only admin / the owner, through PostgREST with real JWTs. Includes Storage uploads, and that admin pages refuse politely rather than crashing. |
+| `db:permission-matrix` | One admin per capability, eleven times over: what each can do **and** what they cannot, plus that the three reserved capabilities cannot be granted. |
+| `db:season-close-check` | The close sequence in the order the action writes it, the lock in both directions, owner-only reopen, and that the honours page reads the archive back. |
+| `db:tiebreak-check` | Commits a real tie and renders `/admin/standings` — which `engine-check` cannot do from inside a transaction. |
+| `db:rulebook-check` | That a draft edit is invisible on `/rules` until it is published, and visible immediately after. |
+| `smoke` | Every route fetched and asserted — signed out, and signed in as the owner and a manager. |
 
-## 7. Acceptance
-- Round-robin, standings, aggregate, and leaderboard unit suites green.
-- Full RLS matrix green.
-- The 8 E2E flows pass on a preview deploy before M5 launch.
+```bash
+npm run dev            # one terminal
+npm run smoke          # another
+npm run db:engine-check
+npm run db:rls-check
+npm run db:permission-matrix
+npm run db:season-close-check
+npm run db:tiebreak-check
+npm run db:rulebook-check
+```
+
+## 4 · What these have caught
+
+Not hypothetical:
+
+- A results-only admin could **create and delete fixtures** — the column guard
+  ran only on update. Found by the permission matrix, fixed in migration 0010.
+- Editing a club **erased its crest**, because the form had no crest field while
+  the action still read one.
+- An RLS assertion that was passing for the wrong reason: an UPDATE refused by
+  RLS returns no error, just zero rows, so the check had to read the row back.
+- A bulk insert silently dropping two matches, because PostgREST fills missing
+  keys with NULL rather than column defaults.
+
+## 5 · What is not covered
+
+Stated plainly rather than left to be discovered:
+
+- **No browser-level end-to-end tests.** Interactions are exercised by rendering
+  pages over HTTP and asserting their markup, which catches a broken page but
+  not a broken click.
+- **`updateTag` invalidation is verified by inspection**, not end-to-end: a
+  server action cannot be invoked over plain HTTP without its build-specific id.
+  What *is* verified is that the cache is genuinely live in production, and that
+  every action calls `expire()` with the right tables.
+- **Visual regression** is not tested at all.
