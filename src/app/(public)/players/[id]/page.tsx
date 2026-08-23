@@ -88,7 +88,13 @@ export default async function PlayerPage({
 
       <HonoursStrip honours={honours} />
 
-      <div className="grid grid-cols-3 gap-3">
+      {/*
+        Two on a phone, three from 640px. At 360px three tracks leave 69px of
+        content inside each tile, and "Involvement" is one unbreakable word
+        about 76px wide — a grid track cannot shrink below that, so the row
+        grew past the page and took the whole document sideways with it.
+      */}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <StatTile label="Goals" value={stats.goals} />
         <StatTile label="Assists" value={stats.assists} />
         <StatTile label="Involvement" value={stats.involvement} />

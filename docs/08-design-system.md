@@ -240,6 +240,11 @@ to Storage; the database stores the URL, never binary.
 - **Never colour alone:** result colours are always paired with a letter
   (W / D / L) or a word.
 - **Motion:** honours `prefers-reduced-motion`.
+- **360px:** `npm run ui:responsive` reads every rendered page for what would
+  push it wider than the narrowest phone worth supporting. Two columns there is
+  a layout and is reported as a note; three is a hazard, because three tracks
+  leave about 69px of content each and a grid track cannot shrink below its
+  longest unbreakable word.
 
 Full a11y requirements: [10-non-functional-requirements.md](./10-non-functional-requirements.md).
 
