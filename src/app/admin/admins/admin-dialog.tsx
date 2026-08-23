@@ -18,6 +18,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { PasswordInput } from "@/components/ui/password-input";
 
 const initial: ActionResult = { error: null };
 
@@ -119,9 +120,7 @@ export function AdminDialog({
         </DialogHeader>
 
         <form action={action} className="flex flex-col gap-4">
-          {editing ? (
-            <input type="hidden" name="profile_id" value={admin!.id} />
-          ) : null}
+          {editing ? <input type="hidden" name="profile_id" value={admin!.id} /> : null}
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="flex flex-col gap-2">
@@ -131,7 +130,7 @@ export function AdminDialog({
             {editing ? (
               <div className="flex flex-col gap-2">
                 <Label htmlFor="password">New password (optional)</Label>
-                <Input id="password" name="password" type="password" minLength={8} />
+                <PasswordInput id="password" name="password" minLength={8} />
               </div>
             ) : (
               <div className="flex flex-col gap-2">
@@ -144,7 +143,7 @@ export function AdminDialog({
           {!editing ? (
             <div className="flex flex-col gap-2">
               <Label htmlFor="password">Password</Label>
-              <Input id="password" name="password" type="password" minLength={8} required />
+              <PasswordInput id="password" name="password" minLength={8} required />
             </div>
           ) : null}
 
