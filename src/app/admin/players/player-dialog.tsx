@@ -7,6 +7,7 @@ import type { ActionResult } from "@/server/admin/shared";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { ImageUpload } from "@/components/admin/image-upload";
 import {
   Select,
   SelectContent,
@@ -30,6 +31,7 @@ type Player = {
   name: string;
   position: string;
   jersey_no: number | null;
+  photo_url: string | null;
 };
 
 const POSITIONS = ["GK", "DF", "MF", "FW"];
@@ -83,6 +85,17 @@ export function PlayerDialog({
           {editing ? (
             <input type="hidden" name="id" value={player!.id} />
           ) : null}
+
+          <div className="flex flex-col gap-2">
+            <Label>Photo</Label>
+            <ImageUpload
+              name="photo_url"
+              folder="players"
+              ownerId={player?.id}
+              defaultValue={player?.photo_url}
+              label="Photo"
+            />
+          </div>
 
           <div className="flex flex-col gap-2">
             <Label htmlFor="name">Name</Label>

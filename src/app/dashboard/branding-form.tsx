@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { ImageUpload } from "@/components/admin/image-upload";
 
 type Socials = { twitter?: string; youtube?: string; discord?: string };
 type Team = {
@@ -49,13 +50,15 @@ export function BrandingForm({ team }: { team: Team }) {
       </div>
 
       <div className="flex flex-col gap-2">
-        <Label htmlFor="logo_url">Logo URL</Label>
-        <Input
-          id="logo_url"
+        <Label>Club crest</Label>
+        {/* Storage RLS lets a manager write only to their own club's folder,
+            so this is the same control the admin uses, safely. */}
+        <ImageUpload
           name="logo_url"
-          type="url"
-          defaultValue={team.logo_url ?? ""}
-          placeholder="https://…/logo.png"
+          folder="teams"
+          ownerId={team.id}
+          defaultValue={team.logo_url}
+          label="Crest"
         />
       </div>
 

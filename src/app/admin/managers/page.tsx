@@ -24,7 +24,7 @@ export default async function AdminManagersPage() {
   const [{ data: managers }, { data: teams }] = await Promise.all([
     supabase
       .from("managers")
-      .select("id, profile_id, name, nickname, bio, status, teams(id, name)")
+      .select("id, profile_id, name, nickname, bio, status, photo_url, teams(id, name)")
       .order("name"),
     supabase.from("teams").select("id, name").order("name"),
   ]);
@@ -87,6 +87,7 @@ export default async function AdminManagersPage() {
                             nickname: manager.nickname,
                             bio: manager.bio,
                             team_id: team?.id ?? null,
+                            photo_url: manager.photo_url,
                           }}
                         />
                         <StatusToggle

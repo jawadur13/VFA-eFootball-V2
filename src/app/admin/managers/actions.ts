@@ -89,7 +89,12 @@ export async function createManager(
 
     const { data: manager, error: managerError } = await service
       .from("managers")
-      .insert({ profile_id: userId, name, nickname: nickname || null })
+      .insert({
+        profile_id: userId,
+        name,
+        nickname: nickname || null,
+        photo_url: String(formData.get("photo_url") ?? "").trim() || null,
+      })
       .select("id")
       .single();
     if (managerError || !manager) {
@@ -143,7 +148,12 @@ export async function updateManager(
 
     const { error: managerError } = await service
       .from("managers")
-      .update({ name, nickname: nickname || null, bio: bio || null })
+      .update({
+        name,
+        nickname: nickname || null,
+        bio: bio || null,
+        photo_url: String(formData.get("photo_url") ?? "").trim() || null,
+      })
       .eq("id", id);
     if (managerError) return fail(managerError.message);
 

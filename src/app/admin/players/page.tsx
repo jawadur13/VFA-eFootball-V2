@@ -33,7 +33,7 @@ export default async function AdminPlayersPage({
 
   let query = supabase
     .from("players")
-    .select("id, team_id, name, position, jersey_no, status, teams(name)")
+    .select("id, team_id, name, position, jersey_no, status, photo_url, teams(name)")
     .eq("status", "active")
     .order("name");
 
@@ -99,6 +99,7 @@ export default async function AdminPlayersPage({
                             name: p.name,
                             position: p.position,
                             jersey_no: p.jersey_no,
+                            photo_url: p.photo_url,
                           }}
                         />
                         <RosterActions playerId={p.id} playerName={p.name} />

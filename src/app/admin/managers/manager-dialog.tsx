@@ -7,6 +7,7 @@ import type { ActionResult } from "@/server/admin/shared";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { ImageUpload } from "@/components/admin/image-upload";
 import { Textarea } from "@/components/ui/textarea";
 import {
   Select,
@@ -32,6 +33,7 @@ type Manager = {
   nickname: string | null;
   bio: string | null;
   team_id: string | null;
+  photo_url: string | null;
 };
 
 const NO_TEAM = "__none__";
@@ -90,6 +92,17 @@ export function ManagerDialog({
               />
             </>
           ) : null}
+
+          <div className="flex flex-col gap-2">
+            <Label>Photo</Label>
+            <ImageUpload
+              name="photo_url"
+              folder="managers"
+              ownerId={manager?.id}
+              defaultValue={manager?.photo_url}
+              label="Photo"
+            />
+          </div>
 
           <div className="flex flex-col gap-2">
             <Label htmlFor="name">Full name</Label>

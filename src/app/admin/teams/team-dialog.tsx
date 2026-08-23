@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { ImageUpload } from "@/components/admin/image-upload";
 import {
   Dialog,
   DialogContent,
@@ -23,6 +24,7 @@ type Team = {
   short_name: string;
   founded: string | null;
   bio: string | null;
+  logo_url: string | null;
 };
 
 const initial: ActionResult = { error: null };
@@ -67,6 +69,17 @@ export function TeamDialog({ team }: { team?: Team }) {
           {editing ? (
             <input type="hidden" name="id" value={team!.id} />
           ) : null}
+
+          <div className="flex flex-col gap-2">
+            <Label>Crest</Label>
+            <ImageUpload
+              name="logo_url"
+              folder="teams"
+              ownerId={team?.id}
+              defaultValue={team?.logo_url}
+              label="Crest"
+            />
+          </div>
 
           <div className="flex flex-col gap-2">
             <Label htmlFor="name">Name</Label>

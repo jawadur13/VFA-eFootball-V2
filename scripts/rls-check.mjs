@@ -32,7 +32,7 @@ const anon = () =>
   });
 
 const PASSWORD = "RlsCheck!2026x";
-const created = { users: [], teams: [], stages: [], matches: [], news: [], managers: [] };
+const created = { users: [], teams: [], stages: [], matches: [], news: [], managers: [], media: [] };
 
 let passed = 0;
 const failures = [];
@@ -246,6 +246,47 @@ async function main() {
     .insert({ profile_id: scorerId, capability: "teams.manage" });
   check("cannot grant itself more capabilities", Boolean(capErr), "insert succeeded");
 
+  // --- Storage --------------------------------------------------------------
+  // Uploads go straight from the browser to Storage, so the bucket policy is
+  // the only thing standing between a manager and another club's crest.
+  console.log("\nStorage uploads");
+
+  const png = new Blob(
+    [Buffer.from("89504e470d0a1a0a0000000d49484452", "hex")],
+    { type: "image/png" },
+  );
+  const upload = (client, path) =>
+    client.storage.from("media").upload(path, png, { upsert: true });
+
+  const ownCrest = await upload(mgr, `teams/${teamA.id}/rlscheck-${stamp}.png`);
+  check(
+    "a manager can upload their own club's crest",
+    !ownCrest.error,
+    ownCrest.error?.message,
+  );
+  if (!ownCrest.error) created.media.push(`teams/${teamA.id}/rlscheck-${stamp}.png`);
+
+  const foreignCrest = await upload(mgr, `teams/${teamB.id}/rlscheck-${stamp}.png`);
+  check(
+    "a manager cannot upload to another club",
+    Boolean(foreignCrest.error),
+    "upload succeeded",
+  );
+
+  const managerPlayerPhoto = await upload(mgr, `players/${teamA.id}/rlscheck-${stamp}.png`);
+  check(
+    "a manager cannot upload player photos",
+    Boolean(managerPlayerPhoto.error),
+    "upload succeeded",
+  );
+
+  const scorerCrest = await upload(scorer, `teams/${teamA.id}/rlscheck-scorer-${stamp}.png`);
+  check(
+    "a results-only admin cannot upload a crest",
+    Boolean(scorerCrest.error),
+    "upload succeeded",
+  );
+
   // --- what a limited admin actually SEES ----------------------------------
   console.log("\nAdmin pages, as a results-only admin");
 
@@ -354,6 +395,7 @@ async function cleanup() {
   for (const id of created.matches) await admin.from("matches").delete().eq("id", id);
   for (const id of created.stages) await admin.from("stages").delete().eq("id", id);
   for (const id of created.news) await admin.from("news").delete().eq("id", id);
+  if (created.media.length > 0) await admin.storage.from("media").remove(created.media);
   for (const id of created.teams) await admin.from("teams").delete().eq("id", id);
   for (const id of created.managers) await admin.from("managers").delete().eq("id", id);
   for (const id of created.users) await admin.auth.admin.deleteUser(id);

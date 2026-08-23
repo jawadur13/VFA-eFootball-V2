@@ -86,6 +86,7 @@ export async function createPlayer(
         name,
         position,
         jersey_no: parseOptionalInt(formData.get("jersey_no")),
+        photo_url: String(formData.get("photo_url") ?? "").trim() || null,
       })
       .select("id, name, position, jersey_no")
       .single();
@@ -135,6 +136,7 @@ export async function updatePlayer(
         name,
         position,
         jersey_no: jerseyNo,
+        photo_url: String(formData.get("photo_url") ?? "").trim() || null,
       })
       .eq("id", id);
 

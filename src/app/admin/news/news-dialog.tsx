@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { MarkdownEditor } from "@/components/editor/markdown-editor";
+import { ImageUpload } from "@/components/admin/image-upload";
 import {
   Select,
   SelectContent,
@@ -107,13 +108,14 @@ export function NewsDialog({ article }: { article?: Article }) {
           </div>
 
           <div className="flex flex-col gap-2">
-            <Label htmlFor="cover_url">Cover image URL (optional)</Label>
-            <Input
-              id="cover_url"
+            <Label>Cover image (optional)</Label>
+            <ImageUpload
               name="cover_url"
-              type="url"
-              defaultValue={article?.cover_url ?? ""}
-              placeholder="https://…"
+              folder="news"
+              ownerId={article?.id}
+              defaultValue={article?.cover_url}
+              label="Cover"
+              shape="wide"
             />
           </div>
 
