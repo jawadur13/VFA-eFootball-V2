@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { expire } from "@/server/admin/expire";
+import { roundRobin, BYE } from "@/lib/fixtures";
 import { requireCapability } from "@/server/auth";
 import { authedClient, serviceClient } from "@/server/db";
 
@@ -25,61 +26,6 @@ function revalidateCompetition(slug: string) {
   revalidatePath("/schedule");
   expire("matches", "rounds", "stages");
   revalidatePath("/");
-}
-
-type Pairing = { home: string; away: string };
-
-/**
- * Circle-method round-robin scheduler.
- *
- * Fixes team[0], rotates the rest. For an odd count we add a BYE marker so
- * every team sits out exactly once. `doubleRound` appends the reverse fixtures
- * (swapped home/away) as the second half of the season. Home/away is alternated
- * per round to keep the schedule balanced.
- *
- * Returns rounds: an array (per matchday) of pairings. A pairing whose home or
- * away is the BYE marker is dropped (that team has a bye that round).
- */
-const BYE = "__bye__";
-
-function roundRobin(teamIds: string[], doubleRound: boolean): { pairings: Pairing[]; byeTeam: string | null }[] {
-  const teams = [...teamIds];
-  if (teams.length % 2 === 1) {
-    teams.push(BYE);
-  }
-
-  const n = teams.length;
-  const half = n / 2;
-  const rounds: { pairings: Pairing[]; byeTeam: string | null }[] = [];
-  const rotating = teams.slice(1);
-
-  for (let r = 0; r < n - 1; r++) {
-    const order = [teams[0], ...rotating];
-    const pairings: Pairing[] = [];
-    let roundBye: string | null = null;
-    for (let i = 0; i < half; i++) {
-      const a = order[i];
-      const b = order[n - 1 - i];
-      if (a === BYE || b === BYE) {
-        roundBye = a === BYE ? b : a;
-        continue;
-      }
-      const pairing =
-        r % 2 === 0 ? { home: a, away: b } : { home: b, away: a };
-      pairings.push(pairing);
-    }
-    rounds.push({ pairings, byeTeam: roundBye });
-    rotating.unshift(rotating.pop()!);
-  }
-
-  if (doubleRound) {
-    const second = rounds.map((r) => ({
-      pairings: r.pairings.map((p) => ({ home: p.away, away: p.home })),
-      byeTeam: r.byeTeam,
-    }));
-    return [...rounds, ...second];
-  }
-  return rounds;
 }
 
 /**
