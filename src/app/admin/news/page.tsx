@@ -12,6 +12,7 @@ import {
 import { NewsDialog } from "./news-dialog";
 import { DeleteButton } from "@/components/delete-button";
 import { deleteNews } from "./actions";
+import { PageHeader } from "@/components/ui/page-header";
 
 export const metadata = { title: "News — VFA Admin" };
 
@@ -33,16 +34,15 @@ export default async function AdminNewsPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-title font-display text-fg">News</h1>
-          <p className="text-body text-fg-muted">
-            {articles?.length ?? 0} article
-            {articles?.length === 1 ? "" : "s"}
-          </p>
-        </div>
-        <NewsDialog />
-      </div>
+      <PageHeader
+        title="News"
+        description={
+          <>
+            {articles?.length ?? 0} article {articles?.length === 1 ? "" : "s"}
+          </>
+        }
+        action={<NewsDialog />}
+      />
 
       <div className="overflow-x-auto rounded-xl bg-bg-elev shadow-e1">
         <Table>
@@ -58,9 +58,7 @@ export default async function AdminNewsPage() {
             {articles && articles.length > 0 ? (
               articles.map((a) => (
                 <TableRow key={a.id}>
-                  <TableCell className="font-medium text-fg">
-                    {a.title}
-                  </TableCell>
+                  <TableCell className="font-medium text-fg">{a.title}</TableCell>
                   <TableCell>
                     {a.status === "published" ? (
                       <span className="rounded-full bg-success/15 px-2 py-0.5 text-small font-medium text-success">

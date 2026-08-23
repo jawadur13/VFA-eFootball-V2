@@ -12,6 +12,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { PageHeader } from "@/components/ui/page-header";
 
 export const metadata = { title: "Matches — VFA Admin" };
 
@@ -51,10 +52,7 @@ export default async function AdminMatchesPage({
   }
 
   const [{ data: competitions }, { data: gameweeks }] = await Promise.all([
-    supabase
-      .from("competitions")
-      .select("id, code, name")
-      .eq("season_id", season.id),
+    supabase.from("competitions").select("id, code, name").eq("season_id", season.id),
     supabase
       .from("gameweeks")
       .select("id, number, name")
@@ -100,14 +98,16 @@ export default async function AdminMatchesPage({
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-title font-display text-fg">Matches</h1>
-        <p className="text-body text-fg-muted">
-          {season.name} — {rows.length} match{rows.length === 1 ? "" : "es"}
-          {unplayed > 0 ? `, ${unplayed} still to play` : ""}.
-          {canEnterResults ? " Open one to enter its result." : ""}
-        </p>
-      </div>
+      <PageHeader
+        title="Matches"
+        description={
+          <>
+            {season.name} — {rows.length} match{rows.length === 1 ? "" : "es"}{" "}
+            {unplayed > 0 ? `, ${unplayed} still to play` : ""}.{" "}
+            {canEnterResults ? " Open one to enter its result." : ""}
+          </>
+        }
+      />
 
       <MatchFilters
         competitions={(competitions ?? [])

@@ -1,16 +1,11 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAdmin, can } from "@/server/auth";
 import { authedClient } from "@/server/db";
 import { getCurrentSeason } from "@/server/public/seasons";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import {
-  ResultForm,
-  LegForm,
-  PlayerStatForm,
-  GameweekAssignForm,
-} from "./match-forms";
+import { ResultForm, LegForm, PlayerStatForm, GameweekAssignForm } from "./match-forms";
+import { PageHeader } from "@/components/ui/page-header";
 
 export const metadata = { title: "Match — VFA Admin" };
 
@@ -108,27 +103,31 @@ export default async function MatchDetailPage({
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <Link
-          href={`/admin/competitions/${match.competitions?.slug ?? ""}`}
-          className="text-body text-fg-muted hover:text-fg"
-        >
-          ← {match.competitions?.name ?? "Competition"}
-        </Link>
-        <h1 className="mt-1 text-subtitle font-display break-words text-fg sm:text-2xl">
-          {homeName} <span className="text-fg-subtle">vs</span> {awayName}
-        </h1>
-        <div className="mt-2 flex flex-wrap items-center gap-2">
-          <Badge variant={match.status === "played" ? "default" : "secondary"}>
-            {match.status}
-          </Badge>
-          {match.is_two_legged ? <Badge variant="outline">Two legs</Badge> : null}
-          {context ? <span className="text-body text-fg-subtle">{context}</span> : null}
-          {winnerName ? (
-            <span className="text-body text-success">Winner: {winnerName}</span>
-          ) : null}
-        </div>
-      </div>
+      <PageHeader
+        back={{
+          href: `/admin/competitions/${match.competitions?.slug ?? ""}`,
+          label: match.competitions?.name ?? "Competition",
+        }}
+        title={
+          <>
+            {homeName} <span className="text-fg-subtle">vs</span> {awayName}
+          </>
+        }
+        meta={
+          <>
+            <Badge variant={match.status === "played" ? "default" : "secondary"}>
+              {match.status}
+            </Badge>
+            {match.is_two_legged ? <Badge variant="outline">Two legs</Badge> : null}
+            {context ? (
+              <span className="text-small text-fg-subtle">{context}</span>
+            ) : null}
+            {winnerName ? (
+              <span className="text-small text-success">Winner: {winnerName}</span>
+            ) : null}
+          </>
+        }
+      />
 
       {match.home_team_id && match.away_team_id ? (
         <>
@@ -161,8 +160,8 @@ export default async function MatchDetailPage({
                 })}
                 <p className="text-small text-fg-subtle">
                   Enter both legs, then set the tie to Played below. The aggregate,
-                  away-goals rule and penalties resolve automatically — the summary
-                  score is derived, never typed.
+                  away-goals rule and penalties resolve automatically — the summary score
+                  is derived, never typed.
                 </p>
               </CardContent>
             </Card>
@@ -239,8 +238,8 @@ export default async function MatchDetailPage({
       ) : (
         <Card>
           <CardContent className="py-6 text-body text-fg-muted">
-            This tie still has an undecided participant. Wire the bracket, or enter
-            the result of the match that feeds this slot.
+            This tie still has an undecided participant. Wire the bracket, or enter the
+            result of the match that feeds this slot.
           </CardContent>
         </Card>
       )}
@@ -257,8 +256,8 @@ export default async function MatchDetailPage({
               gameweeks={gameweekOptions}
             />
             <p className="text-small text-fg-subtle">
-              A fixture with no Gameweek stays off the public site until it is
-              assigned. Played matches are always shown.
+              A fixture with no Gameweek stays off the public site until it is assigned.
+              Played matches are always shown.
             </p>
           </CardContent>
         </Card>

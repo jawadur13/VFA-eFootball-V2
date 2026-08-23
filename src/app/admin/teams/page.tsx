@@ -13,6 +13,7 @@ import {
 import { TeamDialog } from "./team-dialog";
 import { StatusToggle } from "@/components/admin/status-toggle";
 import { setTeamStatus } from "./actions";
+import { PageHeader } from "@/components/ui/page-header";
 
 export const metadata = { title: "Teams — VFA Admin" };
 
@@ -27,15 +28,15 @@ export default async function AdminTeamsPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-title font-display text-fg">Teams</h1>
-          <p className="text-body text-fg-muted">
+      <PageHeader
+        title="Teams"
+        description={
+          <>
             {teams?.length ?? 0} team{teams?.length === 1 ? "" : "s"}
-          </p>
-        </div>
-        <TeamDialog />
-      </div>
+          </>
+        }
+        action={<TeamDialog />}
+      />
 
       <div className="overflow-x-auto rounded-xl bg-bg-elev shadow-e1">
         <Table>
@@ -59,9 +60,7 @@ export default async function AdminTeamsPage() {
                       ) : null}
                     </span>
                   </TableCell>
-                  <TableCell className="text-fg-muted">
-                    {team.short_name}
-                  </TableCell>
+                  <TableCell className="text-fg-muted">{team.short_name}</TableCell>
                   <TableCell className="text-fg-muted">
                     {team.manager_id ? "Assigned" : "—"}
                   </TableCell>
@@ -81,10 +80,7 @@ export default async function AdminTeamsPage() {
               ))
             ) : (
               <TableRow>
-                <TableCell
-                  colSpan={4}
-                  className="py-10 text-center text-fg-muted"
-                >
+                <TableCell colSpan={4} className="py-10 text-center text-fg-muted">
                   No teams yet. Create your first team to get started.
                 </TableCell>
               </TableRow>

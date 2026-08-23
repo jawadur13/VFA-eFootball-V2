@@ -7,6 +7,7 @@ import { NoAccess } from "@/components/admin/no-access";
 import { EmptyState } from "@/components/public/empty-state";
 import { TieCard } from "./tie-card";
 import { AdjustmentsPanel } from "./adjustments-panel";
+import { PageHeader } from "@/components/ui/page-header";
 
 export const metadata = { title: "Standings — VFA Admin" };
 
@@ -33,24 +34,19 @@ export default async function AdminStandingsPage() {
 
   return (
     <div className="flex flex-col gap-8">
-      <div>
-        <h1 className="text-title font-display text-fg">Standings</h1>
-        <p className="max-w-2xl text-body text-fg-muted">
-          Tables are derived from results and rank themselves. The two things an
-          admin decides are here: the order of clubs the database cannot
-          separate, and points docked or awarded by ruling.
-        </p>
-      </div>
+      <PageHeader
+        title="Standings"
+        description="Tables are derived from results and rank themselves. The two things an admin decides are here: the order of clubs the database cannot separate, and points docked or awarded by ruling."
+      />
 
       {mayResolve ? (
         <section className="flex flex-col gap-4">
           <div>
             <h2 className="text-subtitle font-display text-fg">Clubs that are level</h2>
             <p className="max-w-2xl text-body text-fg-muted">
-              Only clubs still exactly level after points, goal difference, goals
-              scored and head-to-head appear here — and a decision is dropped
-              automatically once a result separates them, so nothing outlives its
-              reason.
+              Only clubs still exactly level after points, goal difference, goals scored
+              and head-to-head appear here — and a decision is dropped automatically once
+              a result separates them, so nothing outlives its reason.
             </p>
           </div>
 
@@ -60,8 +56,8 @@ export default async function AdminStandingsPage() {
             <>
               {undecided.length > 0 ? (
                 <p className="rounded-lg border border-warning/40 bg-warning/5 p-3 text-body text-fg-body">
-                  {undecided.length} tie{undecided.length === 1 ? "" : "s"} still
-                  ordered alphabetically. Until you decide, that is what{" "}
+                  {undecided.length} tie{undecided.length === 1 ? "" : "s"} still ordered
+                  alphabetically. Until you decide, that is what{" "}
                   <Link href="/standings" className="underline">
                     the public table
                   </Link>{" "}
@@ -84,10 +80,10 @@ export default async function AdminStandingsPage() {
           <div>
             <h2 className="text-subtitle font-display text-fg">Points adjustments</h2>
             <p className="max-w-2xl text-body text-fg-muted">
-              Dock a club points, or award some back (rulebook §15.2). The
-              deduction shows on the public table with an asterisk and the reason
-              is printed underneath, because a table whose points do not follow
-              from its own results reads as a bug.
+              Dock a club points, or award some back (rulebook §15.2). The deduction shows
+              on the public table with an asterisk and the reason is printed underneath,
+              because a table whose points do not follow from its own results reads as a
+              bug.
             </p>
           </div>
 

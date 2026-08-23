@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAdmin, can } from "@/server/auth";
 import { authedClient } from "@/server/db";
@@ -11,6 +10,7 @@ import { ConfigForm } from "./config-form";
 import { ParticipantsManager } from "./participants-manager";
 import { StagesManager } from "./stages-manager";
 import { FixturesManager } from "./fixtures-manager";
+import { PageHeader } from "@/components/ui/page-header";
 
 export async function generateMetadata({
   params,
@@ -87,10 +87,7 @@ export default async function CompetitionDetailPage({
     .select("stage_id")
     .eq("competition_id", competition.id);
   for (const row of stageMatchCounts ?? []) {
-    matchCountByStage.set(
-      row.stage_id,
-      (matchCountByStage.get(row.stage_id) ?? 0) + 1,
-    );
+    matchCountByStage.set(row.stage_id, (matchCountByStage.get(row.stage_id) ?? 0) + 1);
   }
 
   const participants = (participantRows ?? []).map((p) => ({
@@ -156,24 +153,15 @@ export default async function CompetitionDetailPage({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <div className="flex items-center gap-3">
-            <Link
-              href="/admin/competitions"
-              className="text-body text-fg-muted hover:text-fg"
-            >
-              ← Competitions
-            </Link>
-          </div>
-          <h1 className="mt-1 text-title font-display text-fg">
-            {competition.name}
-          </h1>
-        </div>
-        <Badge variant={competition.status === "active" ? "default" : "outline"}>
-          {competition.status}
-        </Badge>
-      </div>
+      <PageHeader
+        back={{ href: "/admin/competitions", label: "Competitions" }}
+        title={competition.name}
+        meta={
+          <Badge variant={competition.status === "active" ? "default" : "outline"}>
+            {competition.status}
+          </Badge>
+        }
+      />
 
       <Tabs defaultValue="settings">
         <TabsList className="max-w-full overflow-x-auto">
@@ -182,9 +170,7 @@ export default async function CompetitionDetailPage({
             Participants ({participants.length})
           </TabsTrigger>
           <TabsTrigger value="stages">Stages</TabsTrigger>
-          <TabsTrigger value="fixtures">
-            Fixtures ({matches.length})
-          </TabsTrigger>
+          <TabsTrigger value="fixtures">Fixtures ({matches.length})</TabsTrigger>
         </TabsList>
 
         <TabsContent value="settings">

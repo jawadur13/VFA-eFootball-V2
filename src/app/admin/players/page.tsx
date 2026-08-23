@@ -14,6 +14,7 @@ import { PlayerDialog } from "./player-dialog";
 import { TeamFilter } from "./team-filter";
 import { RosterActions } from "./roster-actions";
 import { Pagination, parsePage } from "@/components/public/pagination";
+import { PageHeader } from "@/components/ui/page-header";
 
 export const metadata = { title: "Players — VFA Admin" };
 
@@ -31,10 +32,7 @@ export default async function AdminPlayersPage({
   if (!can(actor, "players.manage")) return <NoAccess capability="players.manage" />;
   const supabase = await authedClient();
 
-  const { data: teams } = await supabase
-    .from("teams")
-    .select("id, name")
-    .order("name");
+  const { data: teams } = await supabase.from("teams").select("id, name").order("name");
 
   let query = supabase
     .from("players")
@@ -54,18 +52,20 @@ export default async function AdminPlayersPage({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-title font-display text-fg">Players</h1>
-          <p className="text-body text-fg-muted">
+      <PageHeader
+        title="Players"
+        description={
+          <>
             {players.length} player{players.length === 1 ? "" : "s"} on this page
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <TeamFilter teams={teamOptions} />
-          <PlayerDialog teams={teamOptions} defaultTeamId={teamFilter} />
-        </div>
-      </div>
+          </>
+        }
+        action={
+          <>
+            <TeamFilter teams={teamOptions} />
+            <PlayerDialog teams={teamOptions} defaultTeamId={teamFilter} />
+          </>
+        }
+      />
 
       {teamOptions.length === 0 ? (
         <p className="rounded-xl bg-bg-elev shadow-e1 p-6 text-body text-fg-muted">
@@ -90,9 +90,7 @@ export default async function AdminPlayersPage({
                     <TableCell className="text-fg-muted tnum">
                       {p.jersey_no ?? "—"}
                     </TableCell>
-                    <TableCell className="font-medium text-fg">
-                      {p.name}
-                    </TableCell>
+                    <TableCell className="font-medium text-fg">{p.name}</TableCell>
                     <TableCell>
                       <Badge variant="secondary">{p.position}</Badge>
                     </TableCell>
@@ -119,10 +117,7 @@ export default async function AdminPlayersPage({
                 ))
               ) : (
                 <TableRow>
-                  <TableCell
-                    colSpan={6}
-                    className="py-10 text-center text-fg-muted"
-                  >
+                  <TableCell colSpan={6} className="py-10 text-center text-fg-muted">
                     No players{teamFilter ? " for this team" : ""} yet.
                   </TableCell>
                 </TableRow>

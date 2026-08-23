@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { cn } from "@/lib/utils";
 
 /**
@@ -13,6 +14,7 @@ export function PageHeader({
   description,
   action,
   meta,
+  back,
   className,
 }: {
   title: React.ReactNode;
@@ -21,11 +23,21 @@ export function PageHeader({
   action?: React.ReactNode;
   /** Badges or a switcher that qualify the title. */
   meta?: React.ReactNode;
+  /** Where this page sits — the one screen up from it. */
+  back?: { href: string; label: React.ReactNode };
   className?: string;
 }) {
   return (
     <div className={cn("flex flex-wrap items-start justify-between gap-4", className)}>
       <div className="flex min-w-0 flex-col gap-2">
+        {back ? (
+          <Link
+            href={back.href}
+            className="text-small text-fg-subtle transition-colors hover:text-fg"
+          >
+            ← {back.label}
+          </Link>
+        ) : null}
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="text-title font-display text-fg sm:text-display">{title}</h1>
           {meta}

@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { PageHeader } from "@/components/ui/page-header";
 
 export const metadata = { title: "Competitions — VFA Admin" };
 
@@ -31,7 +32,8 @@ const STATUS_VARIANT: Record<string, "secondary" | "default" | "outline"> = {
 
 export default async function AdminCompetitionsPage() {
   const actor = await requireAdmin();
-  if (!can(actor, "competitions.manage")) return <NoAccess capability="competitions.manage" />;
+  if (!can(actor, "competitions.manage"))
+    return <NoAccess capability="competitions.manage" />;
   const supabase = await authedClient();
   const season = await getCurrentSeason();
 
@@ -43,13 +45,10 @@ export default async function AdminCompetitionsPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-title font-display text-fg">Competitions</h1>
-        <p className="text-body text-fg-muted">
-          Configure format, participants, stages and fixtures for each of the
-          four VFA competitions.
-        </p>
-      </div>
+      <PageHeader
+        title="Competitions"
+        description="Configure format, participants, stages and fixtures for each of the four VFA competitions."
+      />
 
       <div className="overflow-x-auto rounded-xl bg-bg-elev shadow-e1">
         <Table>

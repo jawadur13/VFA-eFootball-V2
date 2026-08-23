@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { DeleteButton } from "@/components/delete-button";
 import { GameweekDialog } from "./gameweek-dialog";
 import { deleteGameweek, makeCurrentGameweek } from "./actions";
+import { PageHeader } from "@/components/ui/page-header";
 
 export const metadata = { title: "Gameweeks — VFA Admin" };
 
@@ -63,17 +64,17 @@ export default async function AdminGameweeksPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-title font-display text-fg">Gameweeks</h1>
-          <p className="max-w-2xl text-body text-fg-muted">
+      <PageHeader
+        title="Gameweeks"
+        description={
+          <>
             {season.name} — one calendar across all four competitions. Assign a whole
-            round from a competition&apos;s Fixtures tab, or a single match from its
-            own page. A fixture with no Gameweek stays off the public site.
-          </p>
-        </div>
-        <GameweekDialog />
-      </div>
+            round from a competition&apos;s Fixtures tab, or a single match from its own
+            page. A fixture with no Gameweek stays off the public site.
+          </>
+        }
+        action={<GameweekDialog />}
+      />
 
       {!gameweeks || gameweeks.length === 0 ? (
         <p className="rounded-xl bg-bg-elev shadow-e1 p-8 text-center text-fg-muted">
@@ -89,9 +90,7 @@ export default async function AdminGameweeksPage() {
                   <CardTitle className="flex flex-wrap items-center gap-2">
                     Gameweek {gameweek.number}
                     {gameweek.name ? (
-                      <span className="font-normal text-fg-muted">
-                        — {gameweek.name}
-                      </span>
+                      <span className="font-normal text-fg-muted">— {gameweek.name}</span>
                     ) : null}
                     {gameweek.is_current ? <Badge>Current</Badge> : null}
                     <Badge
@@ -139,9 +138,7 @@ export default async function AdminGameweeksPage() {
                             className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-body"
                           >
                             <span className="flex flex-wrap items-center gap-2">
-                              <Badge variant="outline">
-                                {match.competitions?.code}
-                              </Badge>
+                              <Badge variant="outline">{match.competitions?.code}</Badge>
                               {context ? (
                                 <span className="text-fg-subtle">{context}</span>
                               ) : null}

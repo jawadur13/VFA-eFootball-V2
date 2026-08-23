@@ -36,9 +36,9 @@ export default async function AdminRulesPage() {
             )}
           </h1>
           <p className="max-w-2xl text-body text-fg-muted">
-            Numbers are worked out from where a point sits, so there is never one
-            to type — move a section and everything below it renumbers. Nothing
-            here is visible on the site until you publish.
+            Numbers are worked out from where a point sits, so there is never one to type
+            — move a section and everything below it renumbers. Nothing here is visible on
+            the site until you publish.
             {published.publishedAt
               ? ` Last published ${new Date(published.publishedAt).toLocaleDateString()}.`
               : ""}

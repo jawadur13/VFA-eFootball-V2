@@ -13,6 +13,7 @@ import {
 import { ManagerDialog } from "./manager-dialog";
 import { StatusToggle } from "@/components/admin/status-toggle";
 import { setManagerStatus } from "./actions";
+import { PageHeader } from "@/components/ui/page-header";
 
 export const metadata = { title: "Managers — VFA Admin" };
 
@@ -33,16 +34,15 @@ export default async function AdminManagersPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-title font-display text-fg">Managers</h1>
-          <p className="text-body text-fg-muted">
-            {managers?.length ?? 0} manager
-            {managers?.length === 1 ? "" : "s"}
-          </p>
-        </div>
-        <ManagerDialog teams={teamOptions} />
-      </div>
+      <PageHeader
+        title="Managers"
+        description={
+          <>
+            {managers?.length ?? 0} manager {managers?.length === 1 ? "" : "s"}
+          </>
+        }
+        action={<ManagerDialog teams={teamOptions} />}
+      />
 
       <div className="overflow-x-auto rounded-xl bg-bg-elev shadow-e1">
         <Table>
@@ -73,9 +73,7 @@ export default async function AdminManagersPage() {
                     <TableCell className="text-fg-muted">
                       {manager.nickname ?? "—"}
                     </TableCell>
-                    <TableCell className="text-fg-muted">
-                      {team?.name ?? "—"}
-                    </TableCell>
+                    <TableCell className="text-fg-muted">{team?.name ?? "—"}</TableCell>
                     <TableCell>
                       <div className="flex justify-end gap-1">
                         <ManagerDialog
@@ -104,10 +102,7 @@ export default async function AdminManagersPage() {
               })
             ) : (
               <TableRow>
-                <TableCell
-                  colSpan={4}
-                  className="py-10 text-center text-fg-muted"
-                >
+                <TableCell colSpan={4} className="py-10 text-center text-fg-muted">
                   No managers yet. Create one to give a team owner a login.
                 </TableCell>
               </TableRow>

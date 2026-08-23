@@ -13,6 +13,7 @@ import { DeleteButton } from "@/components/delete-button";
 import { deleteAdmin } from "./actions";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { PageHeader } from "@/components/ui/page-header";
 
 export const metadata = { title: "Admins — VFA Admin" };
 
@@ -38,23 +39,21 @@ export default async function AdminAdminsPage() {
   }
 
   const admins = (profiles ?? []).sort((a, b) => {
-    const tier = (b.is_owner ? 2 : b.is_super_admin ? 1 : 0) - (a.is_owner ? 2 : a.is_super_admin ? 1 : 0);
+    const tier =
+      (b.is_owner ? 2 : b.is_super_admin ? 1 : 0) -
+      (a.is_owner ? 2 : a.is_super_admin ? 1 : 0);
     return tier !== 0 ? tier : a.display_name.localeCompare(b.display_name);
   });
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-title font-display text-fg">Admins</h1>
-          <p className="max-w-2xl text-body text-fg-muted">
-            Each admin reaches only what they are given. Permissions are enforced by
-            the database, not by hidden buttons — a revoked permission stops working
-            on the next request even if someone kept the page open.
-          </p>
-        </div>
-        <AdminDialog grantable={GRANTABLE_CAPABILITIES} labels={CAPABILITY_LABELS} />
-      </div>
+      <PageHeader
+        title="Admins"
+        description="Each admin reaches only what they are given. Permissions are enforced by the database, not by hidden buttons — a revoked permission stops working on the next request even if someone kept the page open."
+        action={
+          <AdminDialog grantable={GRANTABLE_CAPABILITIES} labels={CAPABILITY_LABELS} />
+        }
+      />
 
       <div className="flex flex-col gap-4">
         {admins.map((admin) => {
@@ -73,7 +72,11 @@ export default async function AdminAdminsPage() {
                   {admin.display_name}
                   <Badge
                     variant={
-                      admin.is_owner ? "default" : admin.is_super_admin ? "secondary" : "outline"
+                      admin.is_owner
+                        ? "default"
+                        : admin.is_super_admin
+                          ? "secondary"
+                          : "outline"
                     }
                   >
                     {tier}

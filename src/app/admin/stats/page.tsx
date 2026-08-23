@@ -11,6 +11,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { PageHeader } from "@/components/ui/page-header";
 
 export const metadata = { title: "Leaderboards — VFA Admin" };
 
@@ -42,12 +43,12 @@ export default async function AdminStatsPage({
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-title font-display text-fg">Leaderboards</h1>
-        <p className="text-body text-fg-muted">
-          {season.name} — computed from the goals and assists entered on each match.
-        </p>
-      </div>
+      <PageHeader
+        title="Leaderboards"
+        description={
+          <>{season.name} — computed from the goals and assists entered on each match.</>
+        }
+      />
 
       <LeaderboardFilters
         competitions={competitions.map((c) => ({

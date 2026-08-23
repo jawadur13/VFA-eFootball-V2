@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { ExportButton, ActivateButton, NewSeasonDialog } from "./season-controls";
 import { CloseSeasonDialog, ReopenSeasonDialog } from "./close-controls";
 import { buildSeasonCloseReport, closePhrase } from "@/server/admin/season-close";
+import { PageHeader } from "@/components/ui/page-header";
 
 export const metadata = { title: "Seasons — VFA Admin" };
 
@@ -34,7 +35,10 @@ export default async function AdminSeasonsPage() {
     const { count } = await supabase
       .from("matches")
       .select("id", { count: "exact", head: true })
-      .in("competition_id", ids.length > 0 ? ids : ["00000000-0000-0000-0000-000000000000"]);
+      .in(
+        "competition_id",
+        ids.length > 0 ? ids : ["00000000-0000-0000-0000-000000000000"],
+      );
     counts.set(season.id, { matches: count ?? 0, competitions: ids.length });
   }
 
@@ -42,17 +46,11 @@ export default async function AdminSeasonsPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-title font-display text-fg">Seasons</h1>
-          <p className="max-w-2xl text-body text-fg-muted">
-            Seasons are kept, not reset — old ones stay browsable in the archive.
-            Clubs, players and managers carry across; only competition data belongs
-            to a season.
-          </p>
-        </div>
-        <NewSeasonDialog suggestedNumber={highest + 1} />
-      </div>
+      <PageHeader
+        title="Seasons"
+        description="Seasons are kept, not reset — old ones stay browsable in the archive. Clubs, players and managers carry across; only competition data belongs to a season."
+        action={<NewSeasonDialog suggestedNumber={highest + 1} />}
+      />
 
       <div className="flex flex-col gap-4">
         {seasons.map((season) => {
@@ -91,9 +89,7 @@ export default async function AdminSeasonsPage() {
                     />
                   ) : null}
                   {season.status === "completed" && actor.isOwner ? (
-                    <ReopenSeasonDialog
-                      season={{ id: season.id, name: season.name }}
-                    />
+                    <ReopenSeasonDialog season={{ id: season.id, name: season.name }} />
                   ) : null}
                   <ExportButton seasonId={season.id} seasonSlug={season.slug} />
                 </div>
@@ -114,9 +110,7 @@ export default async function AdminSeasonsPage() {
                   </div>
                   <div className="flex flex-col gap-1">
                     <dt className="text-small text-fg-muted">Started</dt>
-                    <dd className="text-body text-fg-body">
-                      {season.started_on ?? "—"}
-                    </dd>
+                    <dd className="text-body text-fg-body">{season.started_on ?? "—"}</dd>
                   </div>
                   <div className="flex flex-col gap-1">
                     <dt className="text-small text-fg-muted">Ended</dt>
@@ -130,9 +124,9 @@ export default async function AdminSeasonsPage() {
       </div>
 
       <p className="rounded-xl bg-bg-elev shadow-e1 p-4 text-body text-fg-muted">
-        Closing a season writes its honours and squad snapshots, then locks it in
-        the database — results, standings, brackets and Gameweeks stop accepting
-        writes. Only the owner can reopen one.
+        Closing a season writes its honours and squad snapshots, then locks it in the
+        database — results, standings, brackets and Gameweeks stop accepting writes. Only
+        the owner can reopen one.
       </p>
     </div>
   );
