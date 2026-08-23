@@ -82,6 +82,20 @@ const MANAGER_ROUTES = [
 
 const results = [];
 
+const skipped = [];
+
+/**
+ * A route we could not build because the data it needs was not there.
+ *
+ * Worth its own channel: a run that quietly dropped six data-driven routes
+ * still printed "37/37 passed", which reads exactly like a clean run — and is
+ * how an untested page reaches a commit message as a verified one.
+ */
+function skip(what, why) {
+  skipped.push({ what, why });
+  console.log(`SKIP  ${what.padEnd(46)}        ${why}`);
+}
+
 function record(route, ok, ms, detail) {
   results.push({ route, ok, ms, detail });
   console.log(`${ok ? "PASS" : "FAIL"}  ${route.padEnd(46)} ${String(ms).padStart(5)}ms  ${detail}`);
@@ -210,7 +224,11 @@ for (const route of PUBLIC_ROUTES) await check(route);
         path: `/seasons/${season.slug}/competitions/${competition.slug}`,
         expect: "Results",
       });
+    } else {
+      skip("/seasons/:slug/competitions/:slug", "no competition in that season");
     }
+  } else {
+    skip("/seasons/:slug (5 routes)", "no season that is not upcoming");
   }
 
   // The three profile pages — a club, a player, a manager. They share one
@@ -222,6 +240,7 @@ for (const route of PUBLIC_ROUTES) await check(route);
     .limit(1)
     .maybeSingle();
   if (team) await check({ path: `/teams/${team.slug}`, expect: "Squad" });
+  else skip("/teams/:slug", "no club in the database");
 
   const { data: player } = await supabase
     .from("players")
@@ -229,6 +248,7 @@ for (const route of PUBLIC_ROUTES) await check(route);
     .limit(1)
     .maybeSingle();
   if (player) await check({ path: `/players/${player.id}`, expect: player.name });
+  else skip("/players/:id", "no player in the database");
 
   const { data: manager } = await supabase
     .from("managers")
@@ -236,6 +256,7 @@ for (const route of PUBLIC_ROUTES) await check(route);
     .limit(1)
     .maybeSingle();
   if (manager) await check({ path: `/managers/${manager.id}`, expect: manager.name });
+  else skip("/managers/:id", "no manager in the database");
 
   // An article renders through the shared markdown renderer, so a parser
   // regression shows up as a broken page rather than as odd-looking text.
@@ -247,6 +268,8 @@ for (const route of PUBLIC_ROUTES) await check(route);
     .maybeSingle();
   if (article) {
     await check({ path: `/news/${article.slug}`, expect: "All news" });
+  } else {
+    skip("/news/:slug", "no published article");
   }
 }
 
@@ -289,4 +312,13 @@ if (managerCookie) {
 
 const failed = results.filter((r) => !r.ok);
 console.log(`\n${results.length - failed.length}/${results.length} passed against ${BASE}`);
-if (failed.length > 0) process.exitCode = 1;
+
+// Loudly, and non-zero: the seed data is meant to be there, so a route that
+// could not be built is a broken environment, not a smaller suite.
+if (skipped.length > 0) {
+  const plural = skipped.length === 1 ? "" : "s";
+  console.log(`\n${skipped.length} check${plural} SKIPPED — the suite did not cover:`);
+  for (const s of skipped) console.log(`  ${s.what} — ${s.why}`);
+}
+
+if (failed.length > 0 || skipped.length > 0) process.exitCode = 1;

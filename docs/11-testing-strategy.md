@@ -49,7 +49,7 @@ it.
 | `db:season-close-check` | The close sequence in the order the action writes it, the lock in both directions, owner-only reopen, and that the honours page reads the archive back. |
 | `db:tiebreak-check` | Commits a real tie and renders `/admin/standings` — which `engine-check` cannot do from inside a transaction. |
 | `db:rulebook-check` | That a draft edit is invisible on `/rules` until it is published, and visible immediately after — plus that the rows a move writes are ones the database depth guard accepts. |
-| `smoke` | Every route fetched and asserted — signed out, and signed in as the owner and a manager. |
+| `smoke` | Every route fetched and asserted — signed out, and signed in as the owner and a manager. A route it could not build for want of data is reported as SKIPPED and fails the run, because "37/37 passed" once meant six routes had quietly gone untested. |
 
 ```bash
 npm run dev            # one terminal
