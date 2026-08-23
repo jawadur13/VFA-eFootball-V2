@@ -3,6 +3,7 @@ import { getFixtures } from "@/server/public/matches";
 import { MatchList } from "@/components/public/match-list";
 import { EmptyState } from "@/components/public/empty-state";
 import { Pagination, parsePage } from "@/components/public/pagination";
+import { PageHeader } from "@/components/ui/page-header";
 
 export const metadata = { title: "Fixtures — VFA" };
 
@@ -26,12 +27,10 @@ export default async function FixturesPage({
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="font-display text-3xl font-bold text-fg">Fixtures</h1>
-        <p className="text-fg-muted">
-          Upcoming matches across all competitions — {season.name}.
-        </p>
-      </div>
+      <PageHeader
+        title="Fixtures"
+        description={<>Upcoming matches across all competitions — {season.name}.</>}
+      />
       <MatchList
         matches={fixtures}
         empty="No fixtures published yet. Matches appear here once they are assigned to a Gameweek."

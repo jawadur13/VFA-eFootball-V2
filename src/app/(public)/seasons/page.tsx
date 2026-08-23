@@ -3,6 +3,7 @@ import { listSeasons } from "@/server/public/seasons";
 import { listSeasonHonours } from "@/server/public/honours";
 import { EmptyState } from "@/components/public/empty-state";
 import { Badge } from "@/components/ui/badge";
+import { PageHeader } from "@/components/ui/page-header";
 
 export const metadata = {
   title: "Seasons — VFA",
@@ -25,13 +26,10 @@ export default async function SeasonsIndexPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="font-display text-3xl font-bold text-fg">Seasons</h1>
-        <p className="text-fg-muted">
-          The live season sits on the normal pages; closed ones keep their own
-          permanent addresses here.
-        </p>
-      </div>
+      <PageHeader
+        title="Seasons"
+        description="The live season sits on the normal pages; closed ones keep their own permanent addresses here."
+      />
 
       {shown.length === 0 ? (
         <EmptyState>No season has started yet.</EmptyState>

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { RemoteImage } from "@/components/public/remote-image";
 import { listNews } from "@/server/public/content";
 import { EmptyState } from "@/components/public/empty-state";
+import { PageHeader } from "@/components/ui/page-header";
 
 export const metadata = { title: "News — VFA" };
 
@@ -20,10 +21,7 @@ export default async function NewsPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="font-display text-3xl font-bold text-fg">News</h1>
-        <p className="text-fg-muted">Announcements and reports from the VFA.</p>
-      </div>
+      <PageHeader title="News" description="Announcements and reports from the VFA." />
 
       {articles.length === 0 ? (
         <EmptyState>No articles published yet.</EmptyState>
@@ -44,7 +42,9 @@ export default async function NewsPage() {
                 className="aspect-video w-full rounded-lg object-cover"
               />
             ) : null}
-            <span className="text-small text-fg-subtle">{formatDate(lead.publishedAt)}</span>
+            <span className="text-small text-fg-subtle">
+              {formatDate(lead.publishedAt)}
+            </span>
             <h2 className="font-display text-2xl font-bold text-fg">{lead.title}</h2>
             {lead.excerpt ? <p className="text-fg-body">{lead.excerpt}</p> : null}
           </Link>
@@ -72,7 +72,9 @@ export default async function NewsPage() {
                   </span>
                   <h3 className="font-display font-bold text-fg">{article.title}</h3>
                   {article.excerpt ? (
-                    <p className="line-clamp-3 text-body text-fg-muted">{article.excerpt}</p>
+                    <p className="line-clamp-3 text-body text-fg-muted">
+                      {article.excerpt}
+                    </p>
                   ) : null}
                 </Link>
               ))}

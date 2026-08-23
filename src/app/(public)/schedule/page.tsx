@@ -4,6 +4,7 @@ import { getGameweekMatches } from "@/server/public/matches";
 import { MatchCard } from "@/components/public/match-card";
 import { EmptyState } from "@/components/public/empty-state";
 import { Badge } from "@/components/ui/badge";
+import { PageHeader } from "@/components/ui/page-header";
 
 export const metadata = { title: "Gameweeks — VFA" };
 
@@ -34,13 +35,15 @@ export default async function SchedulePage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="font-display text-3xl font-bold text-fg">Gameweeks</h1>
-        <p className="text-fg-muted">
-          {season.name} — every competition on one calendar, with each Gameweek&apos;s
-          submission deadline.
-        </p>
-      </div>
+      <PageHeader
+        title="Gameweeks"
+        description={
+          <>
+            {season.name} — every competition on one calendar, with each Gameweek&apos;s
+            submission deadline.
+          </>
+        }
+      />
 
       {gameweeks.length === 0 ? (
         <EmptyState>No Gameweeks scheduled yet.</EmptyState>

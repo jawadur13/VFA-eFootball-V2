@@ -3,6 +3,7 @@ import { listTeams } from "@/server/public/teams";
 import { TeamCrest } from "@/components/public/team-crest";
 import { EmptyState } from "@/components/public/empty-state";
 import { Badge } from "@/components/ui/badge";
+import { PageHeader } from "@/components/ui/page-header";
 
 export const metadata = { title: "Teams — VFA" };
 
@@ -11,10 +12,7 @@ export default async function TeamsPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="font-display text-3xl font-bold text-fg">Teams</h1>
-        <p className="text-fg-muted">Every club in the association.</p>
-      </div>
+      <PageHeader title="Teams" description="Every club in the association." />
 
       {teams.length === 0 ? (
         <EmptyState>No clubs registered yet.</EmptyState>

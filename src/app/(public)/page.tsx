@@ -39,39 +39,105 @@ export default async function Home() {
   const vplTop = vplTables[0]?.rows.slice(0, 5) ?? [];
 
   const formatDeadline = (iso: string) =>
-    new Date(iso).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
+    new Date(iso).toLocaleString("en-GB", {
+      dateStyle: "medium",
+      timeStyle: "short",
+    });
 
   return (
-    <div className="flex flex-col gap-12">
-      {/* Hero */}
-      <section className="relative overflow-hidden rounded-2xl border border-border bg-gradient-to-br from-[var(--brand-primary)] to-[var(--brand-primary-2)] px-4 py-10 text-center sm:px-6 sm:py-14">
-        <div className="flex flex-col items-center gap-5">
-          <Image src="/logos/VFA_logo.webp" alt="VFA" width={96} height={96} priority />
-          <h1 className="font-display text-3xl font-bold text-fg sm:text-4xl md:text-5xl">
-            Virtual Football Alliance
-          </h1>
-          <p className="max-w-xl text-lg text-fg-body">
-            The official home of VFA eFootball — tournaments, leagues, fixtures,
-            standings and player stats.
-          </p>
-          <div className="flex flex-wrap items-center justify-center gap-3">
-            <Badge variant="secondary">{season.name}</Badge>
-            {gameweek ? (
-              <Badge>
-                Gameweek {gameweek.number} · deadline {formatDeadline(gameweek.deadline)}
-              </Badge>
-            ) : null}
-          </div>
-          <div className="flex flex-wrap justify-center gap-3">
-            <Button asChild>
-              <Link href="/competitions">Explore competitions</Link>
-            </Button>
-            <Button asChild variant="secondary">
-              <Link href="/standings">View standings</Link>
-            </Button>
+    <div className="flex flex-col gap-10">
+      {/*
+        A band rather than a splash screen. The old hero spent the whole first
+        screen on a logo and a sentence describing what the nav above it
+        already says, and pushed the actual football below the fold.
+      */}
+      <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-gradient-to-br from-[var(--brand-primary)] to-[var(--brand-primary-2)] px-5 py-6 shadow-e2 sm:px-8">
+        <div className="flex items-center gap-4">
+          <Image src="/logos/VFA_logo.webp" alt="VFA" width={56} height={56} priority />
+          <div className="flex flex-col gap-1">
+            <h1 className="text-title font-display text-fg sm:text-display">
+              Virtual Football Alliance
+            </h1>
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge variant="secondary">{season.name}</Badge>
+              {gameweek ? (
+                <span className="text-small text-fg-muted">
+                  Deadline {formatDeadline(gameweek.deadline)}
+                </span>
+              ) : null}
+            </div>
           </div>
         </div>
+        <div className="flex flex-wrap gap-2">
+          <Button asChild>
+            <Link href="/standings">Standings</Link>
+          </Button>
+          <Button asChild variant="secondary">
+            <Link href="/competitions">Competitions</Link>
+          </Button>
+        </div>
       </section>
+
+      {/* What is happening now — the reason most people open the site. */}
+      {fixtures.length > 0 || results.length > 0 ? (
+        <section className="flex flex-col gap-4">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 className="text-title font-display text-fg">
+                {gameweek ? (gameweek.name ?? `Gameweek ${gameweek.number}`) : "Matches"}
+              </h2>
+              {gameweek ? (
+                <p className="text-small text-fg-muted">
+                  Deadline {formatDeadline(gameweek.deadline)}
+                </p>
+              ) : null}
+            </div>
+            <div className="flex flex-wrap gap-4">
+              <Link
+                href="/results"
+                className="text-body text-accent-blue hover:underline"
+              >
+                All results →
+              </Link>
+              <Link
+                href="/fixtures"
+                className="text-body text-accent-blue hover:underline"
+              >
+                All fixtures →
+              </Link>
+              <Link
+                href="/schedule"
+                className="text-body text-accent-blue hover:underline"
+              >
+                Schedule →
+              </Link>
+            </div>
+          </div>
+
+          <div className="grid gap-4 lg:grid-cols-2">
+            <div className="flex flex-col gap-3">
+              <h3 className="text-small font-medium tracking-wide text-fg-subtle uppercase">
+                Latest results
+              </h3>
+              {results.length > 0 ? (
+                results.map((match) => <MatchCard key={match.id} match={match} />)
+              ) : (
+                <EmptyState>No results yet.</EmptyState>
+              )}
+            </div>
+            <div className="flex flex-col gap-3">
+              <h3 className="text-small font-medium tracking-wide text-fg-subtle uppercase">
+                Next up
+              </h3>
+              {fixtures.length > 0 ? (
+                fixtures.map((match) => <MatchCard key={match.id} match={match} />)
+              ) : (
+                <EmptyState>No fixtures published.</EmptyState>
+              )}
+            </div>
+          </div>
+        </section>
+      ) : null}
 
       {/* Competition tiles */}
       {competitions.length > 0 ? (
@@ -126,52 +192,15 @@ export default async function Home() {
                 ) : null}
                 <h3 className="font-display font-bold text-fg">{article.title}</h3>
                 {article.excerpt ? (
-                  <p className="line-clamp-2 text-body text-fg-muted">{article.excerpt}</p>
+                  <p className="line-clamp-2 text-body text-fg-muted">
+                    {article.excerpt}
+                  </p>
                 ) : null}
               </Link>
             ))}
           </div>
         </section>
       ) : null}
-
-      {/* Fixtures and results */}
-      <section className="grid gap-8 lg:grid-cols-2">
-        <div className="flex flex-col gap-4">
-          <div className="flex items-center justify-between">
-            <h2 className="font-display text-2xl font-bold text-fg">Upcoming</h2>
-            <Link href="/fixtures" className="text-body text-accent-blue hover:underline">
-              All fixtures →
-            </Link>
-          </div>
-          {fixtures.length > 0 ? (
-            <div className="flex flex-col gap-3">
-              {fixtures.map((match) => (
-                <MatchCard key={match.id} match={match} />
-              ))}
-            </div>
-          ) : (
-            <EmptyState>No fixtures published yet.</EmptyState>
-          )}
-        </div>
-
-        <div className="flex flex-col gap-4">
-          <div className="flex items-center justify-between">
-            <h2 className="font-display text-2xl font-bold text-fg">Recent results</h2>
-            <Link href="/results" className="text-body text-accent-blue hover:underline">
-              All results →
-            </Link>
-          </div>
-          {results.length > 0 ? (
-            <div className="flex flex-col gap-3">
-              {results.map((match) => (
-                <MatchCard key={match.id} match={match} />
-              ))}
-            </div>
-          ) : (
-            <EmptyState>No results recorded yet.</EmptyState>
-          )}
-        </div>
-      </section>
 
       {/* League snapshot */}
       {vplTop.length > 0 && vpl ? (

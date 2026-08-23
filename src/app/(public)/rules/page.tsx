@@ -4,6 +4,7 @@ import { buildRulebook } from "@/lib/rulebook";
 import { COMPETITION_META } from "@/lib/competitions";
 import { RulebookView, RulebookContents } from "@/components/public/rulebook-view";
 import { EmptyState } from "@/components/public/empty-state";
+import { PageHeader } from "@/components/ui/page-header";
 
 export const metadata = {
   title: "Rules & Regulations — VFA",
@@ -16,17 +17,17 @@ export default async function RulesPage() {
 
   return (
     <div className="flex flex-col gap-8">
-      <div>
-        <h1 className="font-display text-3xl font-bold text-fg">
-          Rules &amp; Regulations
-        </h1>
-        <p className="text-fg-muted">
-          How VFA competitions are run, scored and decided.
-          {published.publishedAt
-            ? ` Last updated ${new Date(published.publishedAt).toLocaleDateString()}.`
-            : ""}
-        </p>
-      </div>
+      <PageHeader
+        title="Rules &amp; Regulations"
+        description={
+          <>
+            How VFA competitions are run, scored and decided.{" "}
+            {published.publishedAt
+              ? ` Last updated ${new Date(published.publishedAt).toLocaleDateString()}.`
+              : ""}
+          </>
+        }
+      />
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {(
@@ -52,8 +53,8 @@ export default async function RulesPage() {
 
       {tree.length === 0 ? (
         <EmptyState>
-          The rulebook has not been published yet. Competition formats are
-          described on each competition page in the meantime.
+          The rulebook has not been published yet. Competition formats are described on
+          each competition page in the meantime.
         </EmptyState>
       ) : (
         <div className="flex flex-col gap-8 lg:flex-row lg:items-start">

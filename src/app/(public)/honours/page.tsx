@@ -11,6 +11,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { PageHeader } from "@/components/ui/page-header";
 
 export const metadata = {
   title: "Honours — VFA",
@@ -55,18 +56,14 @@ export default async function HonoursPage() {
 
   return (
     <div className="flex flex-col gap-8">
-      <div>
-        <h1 className="font-display text-3xl font-bold text-fg">Honours</h1>
-        <p className="text-fg-muted">
-          Every champion, runner-up and award winner, recorded as the season
-          closed — names are kept as they were at the time.
-        </p>
-      </div>
+      <PageHeader
+        title="Honours"
+        description="Every champion, runner-up and award winner, recorded as the season closed — names are kept as they were at the time."
+      />
 
       {seasons.length === 0 ? (
         <EmptyState>
-          No season has been closed yet. Honours appear here the moment the first
-          one is.
+          No season has been closed yet. Honours appear here the moment the first one is.
         </EmptyState>
       ) : (
         <>
