@@ -164,7 +164,7 @@ export default async function CompetitionDetailPage({
       />
 
       <Tabs defaultValue="settings">
-        <TabsList className="max-w-full overflow-x-auto">
+        <TabsList>
           <TabsTrigger value="settings">Settings</TabsTrigger>
           <TabsTrigger value="participants">
             Participants ({participants.length})

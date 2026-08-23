@@ -287,15 +287,46 @@
   }
 
   /*
+    Scrolls, without drawing the bar.
+
+    For a row that is obviously a row — tabs, a nav strip — where the contents
+    themselves show there is more to the side. Windows and Linux give a
+    scrollbar real width rather than floating it over the content, so an
+    8-to-16px trough appears inside the control and pushes its last item over.
+
+    Never put this on a table or a bracket: there the bar is the only thing
+    telling you the rest of the data exists.
+  */
+  .no-scrollbar {
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* old Edge */
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  /*
     A competition's colour as a wash and an edge, so anything belonging to a
     competition says so without a label. Set --comp on any ancestor.
   */
+  /*
+    The @supports is written out rather than left to the build. Given one
+    declaration, Lightning CSS generates a no-color-mix fallback by dropping
+    the mix and keeping `var(--comp)` — the competition colour at full
+    strength, which is a slab of colour rather than a wash. No wash is the
+    better failure.
+  */
   .comp-wash {
-    background-image: linear-gradient(
-      120deg,
-      color-mix(in srgb, var(--comp) 14%, transparent),
-      transparent 65%
-    );
+    background-image: none;
+  }
+  @supports (color: color-mix(in srgb, red, red)) {
+    .comp-wash {
+      background-image: linear-gradient(
+        120deg,
+        color-mix(in srgb, var(--comp) 14%, transparent),
+        transparent 65%
+      );
+    }
   }
   .comp-edge {
     border-left: 3px solid var(--comp);

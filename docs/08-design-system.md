@@ -191,6 +191,17 @@ eleven page headers with three different alignments.
 Buttons, inputs, selects, dialogs, tabs, badges, tables, skeletons, toasts.
 Each needs **default, hover, focus-visible, active, disabled, loading**.
 
+A tab is 40px tall with 16px of side padding, and the selected one steps *up*
+the ramp with a shadow. Two things worth keeping from fixing it:
+
+- **Never give a scrolling row a fixed height.** `overflow-x: auto` makes the
+  other axis `auto` too, so a few pixels of vertical overflow become a
+  scrollbar beside the last tab — very visible on Windows, where a scrollbar
+  takes real width rather than floating over the content.
+- **`.no-scrollbar` belongs on a row whose own contents show there is more to
+  the side**, never on a table or the bracket, where the bar is the only sign
+  the rest of the data exists.
+
 ### 6.3 Domain components
 
 - **Match card** — competition edge, clubs, score at `text-score`, status.

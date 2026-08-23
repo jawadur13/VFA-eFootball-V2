@@ -87,7 +87,7 @@ export async function CompetitionView({
       />
 
       <Tabs defaultValue={defaultTab}>
-        <TabsList className="max-w-full overflow-x-auto">
+        <TabsList>
           {showTables ? (
             <TabsTrigger value="standings">
               {tables.length > 1 ? "Groups" : "Standings"}

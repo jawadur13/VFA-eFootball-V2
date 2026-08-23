@@ -87,7 +87,7 @@ export default async function TeamProfilePage({
       />
 
       <Tabs defaultValue="overview">
-        <TabsList className="max-w-full overflow-x-auto">
+        <TabsList>
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="squad">Squad ({squad.length})</TabsTrigger>
           <TabsTrigger value="fixtures">Fixtures</TabsTrigger>

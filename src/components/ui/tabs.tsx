@@ -18,6 +18,20 @@ function Tabs({
   )
 }
 
+/**
+ * The row of tabs.
+ *
+ * The height is not fixed. It was `h-9` — 36px, with 4px of padding and a
+ * 32px trigger inside it, so the content was 4px taller than the box. That
+ * alone would have been invisible, but `overflow-x-auto` makes the *other*
+ * axis compute to `auto` as well, so the browser fitted a vertical scrollbar
+ * beside the last tab. On Windows, where scrollbars take up space rather than
+ * floating over the content, it was plainly visible.
+ *
+ * It still scrolls sideways, because four competition tabs do not fit a phone
+ * — `no-scrollbar` keeps that without drawing the bar, since the tabs
+ * themselves already show there is more to the right.
+ */
 function TabsList({
   className,
   ...props
@@ -26,7 +40,7 @@ function TabsList({
     <TabsPrimitive.List
       data-slot="tabs-list"
       className={cn(
-        "bg-bg-elev text-fg-muted inline-flex h-9 w-fit max-w-full items-center justify-center overflow-x-auto rounded-xl bg-bg-elev shadow-e1 p-1",
+        "no-scrollbar inline-flex w-fit max-w-full items-center justify-center gap-1 overflow-x-auto overflow-y-hidden rounded-xl bg-bg-elev p-1.5 text-fg-muted shadow-e1",
         className
       )}
       {...props}
@@ -34,6 +48,15 @@ function TabsList({
   )
 }
 
+/**
+ * One tab.
+ *
+ * Bigger than it was: 40px tall and 16px of side padding, so it is a target
+ * you can hit rather than a word you have to aim at. The selected one steps
+ * *up* the surface ramp and takes a shadow, the way everything raised in this
+ * design does — it used to go darker than the row it sits in, which is the one
+ * direction that does not read as selected.
+ */
 function TabsTrigger({
   className,
   ...props
@@ -42,7 +65,7 @@ function TabsTrigger({
     <TabsPrimitive.Trigger
       data-slot="tabs-trigger"
       className={cn(
-        "data-[state=active]:bg-brand data-[state=active]:text-fg inline-flex flex-1 items-center justify-center gap-1.5 rounded-md px-3 py-1 text-body font-medium whitespace-nowrap transition-colors focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50",
+        "inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-lg px-4 text-body font-medium whitespace-nowrap transition-colors hover:text-fg data-[state=active]:bg-bg-raised data-[state=active]:text-fg data-[state=active]:shadow-e1 disabled:pointer-events-none disabled:opacity-50",
         className
       )}
       {...props}
