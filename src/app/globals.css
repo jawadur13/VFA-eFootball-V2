@@ -23,7 +23,9 @@
   --fg: #ffffff;
   --fg-body: #d7e3ff;
   --fg-muted: #a6b7d7;
-  --fg-subtle: #7c8fb5;
+  /* Lifted from #7c8fb5: that measured 4.96 against --bg-elev, which passes
+     AA with no headroom. This is 5.48 there and 6.33 on --bg. */
+  --fg-subtle: #8497bd;
 
   /* Borders */
   --border-color: #294e8d;
@@ -64,7 +66,10 @@
   --destructive: var(--danger);
   --destructive-foreground: #ffffff;
   --border: var(--border-color);
-  --input: var(--border-color);
+  /* A form field's boundary carries meaning, so WCAG 1.4.11 asks for 3:1 —
+     the decorative border is 2.28. Inputs get their own, brighter value
+     (3.54 on --bg, 3.07 on --bg-elev) rather than lightening every card. */
+  --input: #3d6bb8;
   --ring: var(--brand-accent-blue);
   --sidebar: var(--brand-primary);
   --sidebar-foreground: var(--fg-body);
@@ -142,6 +147,19 @@
 @layer base {
   * {
     @apply border-border outline-ring/50;
+  }
+
+  /*
+    A visible focus ring on everything reachable by keyboard.
+
+    The browser default is a thin dark outline that all but disappears on a
+    navy background, and several controls here are plain <button>s and <a>s
+    rather than the shadcn primitives that carry their own ring.
+  */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
   }
   body {
     @apply bg-background text-foreground;

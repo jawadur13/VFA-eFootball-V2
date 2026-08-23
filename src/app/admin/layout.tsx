@@ -90,6 +90,12 @@ function NavSkeleton() {
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-svh">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-bg-elev focus:px-3 focus:py-2 focus:text-sm focus:text-fg"
+      >
+        Skip to content
+      </a>
       <aside className="hidden w-60 shrink-0 flex-col border-r border-sidebar-border bg-sidebar px-3 py-4 md:flex">
         <Link href="/admin" className="mb-6 flex items-center gap-2 px-2">
           <Image src="/logos/VFA_logo.webp" alt="VFA" width={32} height={32} />
@@ -110,7 +116,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </div>
           <LogoutButton />
         </header>
-        <main className="flex-1 p-4 sm:p-6">{children}</main>
+        <main id="main" className="flex-1 p-4 sm:p-6">
+          {children}
+        </main>
       </div>
     </div>
   );
