@@ -30,7 +30,7 @@ function TeamRow({
 }) {
   const label = name ?? "TBD";
   const inner = (
-    <span className="flex items-center gap-2 truncate">
+    <span className="flex min-w-0 items-center gap-2">
       <TeamCrest name={label} logoUrl={logo} size={26} />
       <span className={bold ? "truncate font-semibold text-fg" : "truncate text-fg-body"}>
         {label}
@@ -41,7 +41,7 @@ function TeamRow({
   return (
     <>
       {slug ? (
-        <Link href={`/teams/${slug}`} className="hover:underline">
+        <Link href={`/teams/${slug}`} className="min-w-0 hover:underline">
           {inner}
         </Link>
       ) : (

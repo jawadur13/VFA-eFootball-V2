@@ -159,7 +159,7 @@ export function CloseSeasonDialog({
               {report.competitions.map((competition) => (
                 <div
                   key={competition.id}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border px-3 py-2"
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-bg-raised px-3 py-2"
                 >
                   <span className="text-body text-fg-body">{competition.name}</span>
                   <span className="flex items-center gap-2 text-small text-fg-muted">
@@ -194,7 +194,7 @@ export function CloseSeasonDialog({
             {report.competitions.map((competition) => (
               <div
                 key={competition.id}
-                className="flex flex-col gap-3 rounded-lg border border-border p-3"
+                className="flex flex-col gap-3 rounded-lg bg-bg-raised p-3"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-medium text-fg">{competition.name}</span>

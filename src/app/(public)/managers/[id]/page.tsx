@@ -84,7 +84,7 @@ export default async function ManagerPage({
               href={value}
               target="_blank"
               rel="noopener noreferrer"
-              className="rounded-md border border-border px-3 py-1.5 text-body text-fg-body hover:bg-bg-elev"
+              className="rounded-md border border-input px-3 py-1.5 text-body text-fg-body hover:bg-bg-elev"
             >
               {key}
             </a>

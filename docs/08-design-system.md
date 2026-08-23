@@ -76,12 +76,14 @@ Every value is measured against `--bg-raised`, the worst surface it can land on.
 | `--brand-accent-blue` | Links, focus ring, primary fill | `#5AA5FF` | 4.74 |
 | `--brand-gold` | Trophies and champions **only** | `#F4C542` | — |
 | `--border-color` | Dividers and table lines | `#2A4570` | 1.60 |
-| `--input` | Form-field boundaries | `#5389DC` | 3.43 |
+| `--input` | Boundaries of controls — fields, and buttons drawn as an outline | `#5389DC` | 3.43 |
 
-A divider only separates data, so 1.60 is enough for it. A field's edge is how
-you know where the field is, so WCAG 1.4.11 asks 3:1 of it — which is why
-`--input` has its own brighter value instead of every card on the site being
-lightened to carry one control.
+A divider only separates data, so 1.60 is enough for it. A control's edge is
+how you know where the control is, so WCAG 1.4.11 asks 3:1 of it — which is
+why `--input` has its own brighter value instead of every card on the site
+being lightened to carry one control. Anything outlined *as* a control takes
+`border-input`, not `border-border`: a field, and a button drawn as an outline
+rather than a fill.
 
 `--primary-foreground` is `var(--bg)`, not white: the brand blue has to stay
 bright enough to be a link inside a card, and white on it measures 2.54.

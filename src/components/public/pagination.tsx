@@ -46,7 +46,7 @@ export function Pagination({
         <Link
           href={href(page - 1)}
           rel="prev"
-          className="flex items-center gap-1 rounded-md border border-border px-3 py-1.5 text-body text-fg-body hover:bg-bg-hover"
+          className="flex items-center gap-1 rounded-md border border-input px-3 py-1.5 text-body text-fg-body hover:bg-bg-hover"
         >
           <ChevronLeft className="size-4" />
           Newer
@@ -61,7 +61,7 @@ export function Pagination({
         <Link
           href={href(page + 1)}
           rel="next"
-          className="flex items-center gap-1 rounded-md border border-border px-3 py-1.5 text-body text-fg-body hover:bg-bg-hover"
+          className="flex items-center gap-1 rounded-md border border-input px-3 py-1.5 text-body text-fg-body hover:bg-bg-hover"
         >
           Older
           <ChevronRight className="size-4" />

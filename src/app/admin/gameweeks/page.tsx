@@ -124,7 +124,7 @@ export default async function AdminGameweeksPage() {
                   {assigned.length === 0 ? (
                     <p className="text-body text-fg-subtle">No matches assigned yet.</p>
                   ) : (
-                    <ul className="divide-y divide-border rounded-md border border-border">
+                    <ul className="divide-y divide-border rounded-md bg-bg-raised">
                       {assigned.map((match) => {
                         const round = match.rounds
                           ? (match.rounds.label ?? `Round ${match.rounds.number}`)

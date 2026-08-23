@@ -45,7 +45,7 @@ export function ParticipantsManager({
       />
 
       {participants.length > 0 ? (
-        <ul className="divide-y divide-border rounded-md border border-border">
+        <ul className="divide-y divide-border rounded-md bg-bg-raised">
           {participants.map((p) => (
             <li
               key={p.id}

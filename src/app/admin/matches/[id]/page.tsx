@@ -206,7 +206,7 @@ export default async function MatchDetailPage({
                     existing={existing}
                   />
                   {stats && stats.length > 0 ? (
-                    <ul className="divide-y divide-border rounded-md border border-border text-body">
+                    <ul className="divide-y divide-border rounded-md bg-bg-raised text-body">
                       {stats.map((stat) => (
                         <li
                           key={stat.player_id}

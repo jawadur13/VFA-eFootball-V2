@@ -109,7 +109,7 @@ export default async function TeamProfilePage({
                   href={value}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="rounded-md border border-border px-3 py-1.5 text-body text-fg-body hover:bg-bg-hover"
+                  className="rounded-md border border-input px-3 py-1.5 text-body text-fg-body hover:bg-bg-hover"
                 >
                   {key}
                 </a>

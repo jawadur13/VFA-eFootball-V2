@@ -118,7 +118,7 @@ function CreateStage({
   return (
     <form
       action={action}
-      className="flex flex-wrap items-end gap-2 rounded-md border border-border p-3"
+      className="flex flex-wrap items-end gap-2 rounded-md bg-bg-raised p-3"
     >
       <input type="hidden" name="competition_id" value={competitionId} />
       <input type="hidden" name="slug" value={slug} />
@@ -308,7 +308,7 @@ function GroupBlock({
   const available = participants.filter((t) => !assigned.has(t.id));
 
   return (
-    <div className="rounded-md border border-border p-3">
+    <div className="rounded-md bg-bg-raised p-3">
       <p className="mb-2 text-body font-medium text-fg">{group.name}</p>
       <div className="flex flex-wrap gap-2">
         {group.teams.map((t) => (
@@ -318,7 +318,7 @@ function GroupBlock({
             <input type="hidden" name="slug" value={slug} />
             <button
               type="submit"
-              className="flex items-center gap-1 rounded-full border border-border px-2 py-0.5 text-small text-fg-muted hover:border-danger hover:text-danger"
+              className="flex items-center gap-1 rounded-full border border-input px-2 py-0.5 text-small text-fg-muted hover:border-danger hover:text-danger"
             >
               {t.team_name}
               <Trash2 className="size-3" />

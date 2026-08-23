@@ -62,7 +62,7 @@ export function PublicNav() {
         <div className="flex items-center gap-2">
           <Link
             href="/login"
-            className="hidden rounded-md border border-border px-3 py-1.5 text-body text-fg-body hover:bg-bg-elev sm:inline-block"
+            className="hidden rounded-md border border-input px-3 py-1.5 text-body text-fg-body hover:bg-bg-elev sm:inline-block"
           >
             Login
           </Link>
