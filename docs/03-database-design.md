@@ -32,6 +32,8 @@
 | `0008_level_teams.sql` | `stage_level_rows()`, and the ranking pass rebuilt on it |
 | `0009_seed_rulebook.sql` | The rulebook, moved out of a React component |
 | `0010_match_write_capabilities.sql` | The match column guard, extended to insert and delete |
+| `0011_standings_adjust_capability.sql` | The `standings.adjust` capability, alone in its own file |
+| `0012_points_adjustments.sql` | Points rulings, and the engine ranking on the adjusted total |
 
 Applied by `npm run db:migrate`, which connects directly over `SUPABASE_DB_URL`
 — no Docker, no CLI login. Each file runs in its own transaction and is recorded
@@ -54,8 +56,12 @@ so a player can be unassigned without losing their record.
 **Play** — `gameweeks` (season-scoped, `is_current` behind a partial unique
 index), `matches`, `match_legs`, `player_match_stats`.
 
-**Derived** — `standings`, `standings_overrides` (the admins' decision, kept in
-its own table so it survives the delete-and-insert of a recompute).
+**Derived** — `standings` (carrying `points` earned, an `adjustment`, and a
+generated `total_points`), plus two tables of admin decisions that live outside
+it **because a recompute deletes and re-inserts every standings row**:
+`standings_overrides` (the order of clubs that are level) and
+`standings_adjustments` (points docked or awarded, one row per ruling, with the
+reason).
 
 **Archive** — `roster_memberships` (a live log with `joined_on` / `left_on`, not
 a photograph), `season_team_snapshots`, `season_awards`.
@@ -76,8 +82,10 @@ In `0002_engine.sql` and `0008_level_teams.sql`:
   head-to-head **once**, and both the ranking pass and the admin's tie-break
   screen read it — so the screen and the table can never disagree about who is
   level.
-- `rank_stage_standings(stage)` applies points → GD → GF → head-to-head →
+- `rank_stage_standings(stage)` applies total points → GD → GF → head-to-head →
   override → name, and prunes any override whose teams are no longer level.
+- `apply_stage_adjustments(stage)` folds the rulings back in after each rebuild,
+  so a deduction outlives every later result.
 - `trg_match_resolve` derives the winner, and for a two-legged tie writes the
   aggregate back to the parent match.
 - `trg_match_advance` moves the winner into the next round **and retracts it**
@@ -102,8 +110,8 @@ In `0002_engine.sql` and `0008_level_teams.sql`:
 
 `npm run db:engine-check` exercises the derived logic inside one rolled-back
 transaction: standings, head-to-head, the manual override and its auto-discard,
-two-legged aggregates, away goals, and bracket advancement **and retraction**.
-14 assertions, no data left behind.
+points adjustments surviving a later result, two-legged aggregates, away goals,
+and bracket advancement **and retraction**. 20 assertions, no data left behind.
 
 `npm run db:season-close-check` replays the close sequence against the real
 project and asserts the lock in both directions.

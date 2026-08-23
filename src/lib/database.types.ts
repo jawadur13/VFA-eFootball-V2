@@ -1086,6 +1086,8 @@ export type Database = {
           goal_diff: number | null
           points: number
           rank: number | null
+          adjustment: number
+          total_points: number | null
         }
         Insert: {
           id?: string
@@ -1100,6 +1102,7 @@ export type Database = {
           goals_against?: number
           points?: number
           rank?: number | null
+          adjustment?: number
         }
         Update: {
           id?: string
@@ -1114,6 +1117,7 @@ export type Database = {
           goals_against?: number
           points?: number
           rank?: number | null
+          adjustment?: number
         }
         Relationships: [
           {
@@ -1132,6 +1136,68 @@ export type Database = {
           },
           {
             foreignKeyName: "standings_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      standings_adjustments: {
+        Row: {
+          id: string
+          stage_id: string
+          group_id: string | null
+          team_id: string
+          points: number
+          reason: string
+          created_by: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          stage_id: string
+          group_id?: string | null
+          team_id: string
+          points: number
+          reason: string
+          created_by?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          stage_id?: string
+          group_id?: string | null
+          team_id?: string
+          points?: number
+          reason?: string
+          created_by?: string | null
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "standings_adjustments_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "standings_adjustments_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "groups"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "standings_adjustments_stage_id_fkey"
+            columns: ["stage_id"]
+            isOneToOne: false
+            referencedRelation: "stages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "standings_adjustments_team_id_fkey"
             columns: ["team_id"]
             isOneToOne: false
             referencedRelation: "teams"
@@ -1275,6 +1341,10 @@ export type Database = {
       }
     }
     Functions: {
+      apply_stage_adjustments: {
+        Args: { p_stage_id: string }
+        Returns: undefined
+      }
       can_write_media: {
         Args: { object_name: string }
         Returns: Json
@@ -1317,7 +1387,7 @@ export type Database = {
       }
     }
     Enums: {
-      admin_capability: "teams.manage" | "players.manage" | "managers.manage" | "competitions.manage" | "fixtures.manage" | "results.enter" | "gameweeks.manage" | "standings.resolve" | "news.manage" | "rules.manage" | "season.manage" | "season.close" | "season.reopen" | "admins.manage"
+      admin_capability: "teams.manage" | "players.manage" | "managers.manage" | "competitions.manage" | "fixtures.manage" | "results.enter" | "gameweeks.manage" | "standings.resolve" | "news.manage" | "rules.manage" | "season.manage" | "season.close" | "season.reopen" | "admins.manage" | "standings.adjust"
       award_kind: "champion" | "runner_up" | "top_scorer" | "top_assister"
       competition_code: "VPL" | "VCL" | "VCC" | "VSS"
       competition_format: "round_robin" | "swiss_ko" | "groups_ko" | "knockout"
@@ -1417,7 +1487,7 @@ export type Enums<
 export const Constants = {
   public: {
     Enums: {
-      admin_capability: ["teams.manage", "players.manage", "managers.manage", "competitions.manage", "fixtures.manage", "results.enter", "gameweeks.manage", "standings.resolve", "news.manage", "rules.manage", "season.manage", "season.close", "season.reopen", "admins.manage"],
+      admin_capability: ["teams.manage", "players.manage", "managers.manage", "competitions.manage", "fixtures.manage", "results.enter", "gameweeks.manage", "standings.resolve", "news.manage", "rules.manage", "season.manage", "season.close", "season.reopen", "admins.manage", "standings.adjust"],
       award_kind: ["champion", "runner_up", "top_scorer", "top_assister"],
       competition_code: ["VPL", "VCL", "VCC", "VSS"],
       competition_format: ["round_robin", "swiss_ko", "groups_ko", "knockout"],

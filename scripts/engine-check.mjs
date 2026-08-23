@@ -169,6 +169,107 @@ async function main() {
   check("override auto-discards once the tie breaks", leftovers[0].n === 0,
     `${leftovers[0].n} left`);
 
+  // --- points adjustments --------------------------------------------------
+  console.log("\nPoints adjustments");
+
+  const adj = await one(
+    `insert into stages (competition_id, name, type, "order")
+     values ($1, 'Test Adjust', 'league', 3) returning id`,
+    [vpl.id],
+  );
+  // A beats B, so A has 3 points and B has 0.
+  await play(adj.id, "A", "B", 2, 0);
+  await play(adj.id, "A", "C", 2, 0);
+  await play(adj.id, "B", "C", 2, 0);
+
+  const beforeAdj = await q(
+    `select t.name, s.points, s.adjustment, s.total_points, s.rank
+       from standings s join teams t on t.id = s.team_id
+      where s.stage_id = $1 order by s.rank`,
+    [adj.id],
+  );
+  const earned = Object.fromEntries(beforeAdj.map((r) => [r.name, r.points]));
+  check(
+    "the table starts with no adjustment",
+    beforeAdj.every((r) => r.adjustment === 0 && r.total_points === r.points),
+    JSON.stringify(beforeAdj),
+  );
+
+  // Dock the leader enough to drop it behind.
+  await client.query(
+    `insert into standings_adjustments (stage_id, team_id, points, reason)
+     values ($1, $2, -6, 'Fielding an ineligible player')`,
+    [adj.id, teams.A],
+  );
+
+  const afterAdj = await q(
+    `select t.name, s.points, s.adjustment, s.total_points, s.rank
+       from standings s join teams t on t.id = s.team_id
+      where s.stage_id = $1 order by s.rank`,
+    [adj.id],
+  );
+  const alpha = afterAdj.find((r) => r.name === 'Test Alpha');
+  check(
+    "the deduction lowers the total but not the points earned",
+    alpha.points === earned['Test Alpha'] && alpha.adjustment === -6 &&
+      alpha.total_points === alpha.points - 6,
+    JSON.stringify(alpha),
+  );
+  // Alpha led on 6 points; docked to 0 it falls behind Bravo. It stays above
+  // Charlie, who is also on 0 but with a far worse goal difference — the
+  // deduction changes the total, and the usual tiebreakers still decide the
+  // rest.
+  check(
+    "the table re-ranks on the adjusted total",
+    beforeAdj[0].name === 'Test Alpha' &&
+      afterAdj[0].name === 'Test Bravo' &&
+      afterAdj.find((r) => r.name === 'Test Alpha').rank > 1,
+    afterAdj.map((r) => `${r.rank}:${r.name}(${r.total_points})`).join(" "),
+  );
+
+  // The reason this design exists: entering another result rebuilds the whole
+  // table, and a deduction stored on the standings row would vanish here.
+  await play(adj.id, "C", "D", 1, 0);
+  const afterRecompute = await one(
+    `select s.adjustment, s.total_points, s.points
+       from standings s join teams t on t.id = s.team_id
+      where s.stage_id = $1 and t.name = 'Test Alpha'`,
+    [adj.id],
+  );
+  check(
+    "the deduction survives a later result",
+    afterRecompute.adjustment === -6 &&
+      afterRecompute.total_points === afterRecompute.points - 6,
+    JSON.stringify(afterRecompute),
+  );
+
+  // Two rulings against one club add up.
+  await client.query(
+    `insert into standings_adjustments (stage_id, team_id, points, reason)
+     values ($1, $2, -1, 'Late result submission')`,
+    [adj.id, teams.A],
+  );
+  const combined = await one(
+    `select s.adjustment from standings s join teams t on t.id = s.team_id
+      where s.stage_id = $1 and t.name = 'Test Alpha'`,
+    [adj.id],
+  );
+  check("two rulings sum", combined.adjustment === -7, `${combined.adjustment}`);
+
+  // Lifting them restores the club.
+  await client.query("delete from standings_adjustments where stage_id = $1", [adj.id]);
+  const lifted = await one(
+    `select s.adjustment, s.total_points, s.points
+       from standings s join teams t on t.id = s.team_id
+      where s.stage_id = $1 and t.name = 'Test Alpha'`,
+    [adj.id],
+  );
+  check(
+    "lifting a ruling restores the total",
+    lifted.adjustment === 0 && lifted.total_points === lifted.points,
+    JSON.stringify(lifted),
+  );
+
   // --- two-legged aggregate ------------------------------------------------
   console.log("\nTwo-legged ties (B1)");
 

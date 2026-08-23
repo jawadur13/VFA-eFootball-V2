@@ -6,6 +6,14 @@ import { TAG } from "@/server/cache";
 import { publicClient } from "@/server/db";
 import { outcome, type Outcome } from "@/lib/competitions";
 
+/** Points an admin docked or awarded, and why. */
+export type Adjustment = {
+  teamId: string;
+  teamName: string;
+  points: number;
+  reason: string;
+};
+
 export type StandingRow = {
   rank: number | null;
   teamId: string;
@@ -19,7 +27,12 @@ export type StandingRow = {
   goalsFor: number;
   goalsAgainst: number;
   goalDiff: number;
+  /** Earned on the pitch. */
   points: number;
+  /** Docked or awarded by an admin — zero for almost every club. */
+  adjustment: number;
+  /** What the table is ranked on, and what the Pts column shows. */
+  totalPoints: number;
   form: Outcome[];
 };
 
@@ -64,7 +77,7 @@ export async function getFormGuides(
 }
 
 const STANDING_COLUMNS =
-  "stage_id, group_id, team_id, rank, played, won, drawn, lost, goals_for, goals_against, goal_diff, points, teams(name, slug, logo_url)";
+  "stage_id, group_id, team_id, rank, played, won, drawn, lost, goals_for, goals_against, goal_diff, points, adjustment, total_points, teams(name, slug, logo_url)";
 
 type StandingQueryRow = {
   team_id: string;
@@ -77,6 +90,8 @@ type StandingQueryRow = {
   goals_against: number;
   goal_diff: number | null;
   points: number;
+  adjustment: number;
+  total_points: number | null;
   teams: { name: string; slug: string | null; logo_url: string | null } | null;
 };
 
@@ -98,6 +113,8 @@ function toStandingRow(
     goalsAgainst: row.goals_against,
     goalDiff: row.goal_diff ?? 0,
     points: row.points,
+    adjustment: row.adjustment,
+    totalPoints: row.total_points ?? row.points,
     form: form.get(row.team_id) ?? [],
   };
 }
@@ -129,6 +146,37 @@ export async function getStandings(
 }
 
 /**
+ * Points an admin docked or awarded, keyed by stage and group.
+ *
+ * Public on purpose: a table whose points do not follow from its own W/D/L
+ * reads as a bug unless it says why (rulebook §15.2).
+ */
+async function adjustmentsFor(
+  stageIds: string[],
+): Promise<Map<string, Adjustment[]>> {
+  const supabase = publicClient();
+  const { data } = await supabase
+    .from("standings_adjustments")
+    .select("stage_id, group_id, team_id, points, reason, teams(name)")
+    .in("stage_id", stageIds)
+    .order("created_at");
+
+  const byTable = new Map<string, Adjustment[]>();
+  for (const row of data ?? []) {
+    const key = `${row.stage_id}|${row.group_id ?? ""}`;
+    const list = byTable.get(key) ?? [];
+    list.push({
+      teamId: row.team_id,
+      teamName: row.teams?.name ?? "—",
+      points: row.points,
+      reason: row.reason,
+    });
+    byTable.set(key, list);
+  }
+  return byTable;
+}
+
+/**
  * Every table in a competition, labelled — one per league stage or group.
  *
  * One query for all of them. The old version called getStandings() per group,
@@ -136,7 +184,7 @@ export async function getStandings(
  * page with several competitions multiplied that again (audit defect P2).
  */
 export async function getCompetitionTables(competitionId: string): Promise<
-  { label: string; rows: StandingRow[] }[]
+  { label: string; rows: StandingRow[]; adjustments: Adjustment[] }[]
 > {
   "use cache";
   cacheLife("minutes");
@@ -151,16 +199,15 @@ export async function getCompetitionTables(competitionId: string): Promise<
 
   if (!stages || stages.length === 0) return [];
 
-  const [form, { data: rows }] = await Promise.all([
+  const stageIds = stages.map((stage) => stage.id);
+  const [form, { data: rows }, adjustments] = await Promise.all([
     getFormGuides(competitionId),
     supabase
       .from("standings")
       .select(STANDING_COLUMNS)
-      .in(
-        "stage_id",
-        stages.map((stage) => stage.id),
-      )
+      .in("stage_id", stageIds)
       .order("rank", { ascending: true }),
+    adjustmentsFor(stageIds),
   ]);
 
   // Keyed by stage and group so a table is a lookup, not another round trip.
@@ -172,7 +219,7 @@ export async function getCompetitionTables(competitionId: string): Promise<
     byTable.set(key, list);
   }
 
-  const tables: { label: string; rows: StandingRow[] }[] = [];
+  const tables: { label: string; rows: StandingRow[]; adjustments: Adjustment[] }[] = [];
   for (const stage of stages) {
     const groups = [...(stage.groups ?? [])].sort((a, b) => a.order - b.order);
     if (groups.length > 0) {
@@ -180,12 +227,14 @@ export async function getCompetitionTables(competitionId: string): Promise<
         tables.push({
           label: `${stage.name} — ${group.name}`,
           rows: byTable.get(`${stage.id}|${group.id}`) ?? [],
+          adjustments: adjustments.get(`${stage.id}|${group.id}`) ?? [],
         });
       }
     } else {
       tables.push({
         label: stages.length > 1 ? stage.name : "Standings",
         rows: byTable.get(`${stage.id}|`) ?? [],
+        adjustments: adjustments.get(`${stage.id}|`) ?? [],
       });
     }
   }

@@ -35,7 +35,7 @@ const NAV: (NavItem & { needs: AdminCapability[] | null })[] = [
     href: "/admin/standings",
     label: "Standings",
     icon: "standings",
-    needs: ["standings.resolve"],
+    needs: ["standings.resolve", "standings.adjust"],
   },
   { href: "/admin/news", label: "News", icon: "news", needs: ["news.manage"] },
   { href: "/admin/rules", label: "Rulebook", icon: "rules", needs: ["rules.manage"] },

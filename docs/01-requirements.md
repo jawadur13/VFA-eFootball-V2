@@ -53,6 +53,12 @@ The manual decision (D19–D21) applies only while the teams remain exactly
 level, and the engine discards it automatically the moment a result separates
 them. Nothing marks it on the public table.
 
+An admin holding `standings.adjust` may also **dock or award points** by ruling
+(rulebook §15.2). The Pts column shows the adjusted total with an asterisk and
+the reason is printed under the table — a table whose points do not follow from
+its own results reads as a bug unless it says why. Rulings are stored apart from
+the derived standings, so they survive every later result.
+
 ## 5 · Seasons
 
 - Seasons are **kept, not reset** (D12/D14). Clubs, players and managers carry
@@ -95,7 +101,7 @@ so a rename or a transfer never rewrites history.
 
 ## 9 · Administration
 
-- Three tiers — owner, super admin, admin — and fourteen capabilities. See
+- Three tiers — owner, super admin, admin — and fifteen capabilities. See
   [02-roles-permissions.md](./02-roles-permissions.md).
 - Every change is recorded in an append-only audit log (D42).
 - Images are uploaded rather than linked (D2/D33), with type and size limits

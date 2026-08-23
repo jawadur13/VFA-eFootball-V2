@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { TeamCrest } from "./team-crest";
 import { FormGuide } from "./form-guide";
-import type { StandingRow } from "@/server/public/standings";
+import type { Adjustment, StandingRow } from "@/server/public/standings";
 import {
   Table,
   TableBody,
@@ -13,12 +13,21 @@ import {
 
 export type { StandingRow };
 
-/** Standings table: pos, team, P W D L GF GA GD Pts, and last-5 form. */
+/**
+ * Standings table: pos, team, P W D L GF GA GD Pts, and last-5 form.
+ *
+ * The points column shows the **total**, which is what the table is ranked on.
+ * Where an admin has docked or awarded points it carries an asterisk and the
+ * ruling is spelled out under the table — a table whose points do not follow
+ * from its own W/D/L reads as a bug unless it says why.
+ */
 export function StandingsTable({
   rows,
+  adjustments = [],
   showForm = true,
 }: {
   rows: StandingRow[];
+  adjustments?: Adjustment[];
   showForm?: boolean;
 }) {
   if (rows.length === 0) {
@@ -93,7 +102,16 @@ export function StandingsTable({
                 {r.goalDiff > 0 ? `+${r.goalDiff}` : r.goalDiff}
               </TableCell>
               <TableCell className="tnum text-center font-semibold text-fg">
-                {r.points}
+                {r.totalPoints}
+                {r.adjustment !== 0 ? (
+                  <span
+                    aria-hidden
+                    className="text-warning"
+                    title={`${r.adjustment > 0 ? "+" : ""}${r.adjustment} points — see below`}
+                  >
+                    *
+                  </span>
+                ) : null}
               </TableCell>
               {showForm ? (
                 <TableCell className="hidden md:table-cell">
@@ -104,6 +122,24 @@ export function StandingsTable({
           ))}
         </TableBody>
       </Table>
+
+      {adjustments.length > 0 ? (
+        <ul className="flex flex-col gap-1 border-t border-border px-3 py-2 text-xs text-fg-muted">
+          {adjustments.map((adjustment, index) => (
+            <li key={index}>
+              <span aria-hidden className="text-warning">
+                *
+              </span>{" "}
+              <span className="font-medium text-fg-body">{adjustment.teamName}</span>{" "}
+              <span className="tnum">
+                {adjustment.points > 0 ? "+" : ""}
+                {adjustment.points}
+              </span>{" "}
+              {Math.abs(adjustment.points) === 1 ? "point" : "points"} — {adjustment.reason}
+            </li>
+          ))}
+        </ul>
+      ) : null}
     </div>
   );
 }

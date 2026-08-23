@@ -31,7 +31,7 @@ Promotion to super admin is the owner's alone, and is a deliberate act on
 
 ## 3 · Capabilities
 
-Fourteen values of the `admin_capability` enum. Eleven can be granted; three are
+Fifteen values of the `admin_capability` enum. Twelve can be granted; three are
 reserved and can never be handed out.
 
 | Capability | Lets you |
@@ -44,6 +44,7 @@ reserved and can never be handed out.
 | `results.enter` | Enter scores, legs, penalties, goals and assists |
 | `gameweeks.manage` | Create Gameweeks and assign matches to them |
 | `standings.resolve` | Order clubs that are still exactly level |
+| `standings.adjust` | Dock or award points, with a published reason |
 | `news.manage` | Write and publish news |
 | `rules.manage` | Edit and publish the rulebook |
 | `season.manage` | Create, activate and export seasons |
@@ -91,9 +92,9 @@ JWTs:
 - `npm run db:rls-check` — anonymous, a manager, a results-only admin and the
   owner, including that admin pages refuse politely and the sidebar hides what
   it should. 26 assertions.
-- `npm run db:permission-matrix` — one admin per capability, eleven times over,
+- `npm run db:permission-matrix` — one admin per capability, twelve times over,
   each checked for what they can do *and* what they cannot, plus that the three
-  reserved capabilities cannot be granted. 25 assertions.
+  reserved capabilities cannot be granted. 28 assertions.
 
 The matrix check earned its place immediately: it found that the column guard on
 `matches` ran only on update, so a results-only admin could create or delete

@@ -43,7 +43,7 @@ it.
 
 | Script | Proves |
 |---|---|
-| `db:engine-check` | Standings, head-to-head, the manual override and its auto-discard, two-legged aggregates, away goals, bracket advancement **and retraction**. One rolled-back transaction — nothing is left behind. |
+| `db:engine-check` | Standings, head-to-head, the manual override and its auto-discard, points adjustments **surviving a later result**, two-legged aggregates, away goals, bracket advancement **and retraction**. One rolled-back transaction — nothing is left behind. |
 | `db:rls-check` | The boundary as anon / a manager / a results-only admin / the owner, through PostgREST with real JWTs. Includes Storage uploads, and that admin pages refuse politely rather than crashing. |
 | `db:permission-matrix` | One admin per capability, eleven times over: what each can do **and** what they cannot, plus that the three reserved capabilities cannot be granted. |
 | `db:season-close-check` | The close sequence in the order the action writes it, the lock in both directions, owner-only reopen, and that the honours page reads the archive back. |

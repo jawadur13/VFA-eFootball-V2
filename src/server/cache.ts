@@ -51,6 +51,7 @@ export const TAGS_FOR_TABLE: Record<string, CacheTag[]> = {
   player_match_stats: [TAG.stats],
   standings: [TAG.standings],
   standings_overrides: [TAG.standings],
+  standings_adjustments: [TAG.standings],
   teams: [TAG.teams, TAG.matches, TAG.standings],
   players: [TAG.players, TAG.teams, TAG.stats],
   managers: [TAG.managers, TAG.teams],

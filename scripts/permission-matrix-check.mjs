@@ -342,6 +342,55 @@ async function main() {
       );
     }
 
+    // standings.adjust
+    {
+      const client = await adminWith("standings.adjust", stamp);
+      check(
+        "standings.adjust can dock points",
+        await allowed(
+          client
+            .from("standings_adjustments")
+            .insert({
+              stage_id: stage.id,
+              group_id: null,
+              team_id: teamA.id,
+              points: -3,
+              reason: "Matrix check",
+            })
+            .select("id"),
+        ),
+      );
+      check(
+        "standings.adjust cannot order level clubs",
+        !(await allowed(
+          client
+            .from("standings_overrides")
+            .insert({ stage_id: stage.id, group_id: null, team_id: teamB.id, position: 1 })
+            .select("id"),
+        )),
+      );
+    }
+
+    // The neighbouring capability must not reach the other way either.
+    {
+      const client = await adminWith("standings.resolve", `${stamp}r`);
+      check(
+        "standings.resolve cannot dock points",
+        !(await allowed(
+          client
+            .from("standings_adjustments")
+            .insert({
+              stage_id: stage.id,
+              group_id: null,
+              team_id: teamB.id,
+              points: -3,
+              reason: "Should be refused",
+            })
+            .select("id"),
+        )),
+      );
+    }
+
     // news.manage
     {
       const client = await adminWith("news.manage", stamp);

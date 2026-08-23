@@ -47,7 +47,7 @@ they were live.
 /admin/matches/<id>       Result, legs, penalties, goals and assists
 /admin/gameweeks          Create, set current, complete
 /admin/stats              Leaderboards as the admins see them
-/admin/standings          Clubs the database cannot separate
+/admin/standings          Clubs the database cannot separate · points rulings
 /admin/news               Draft and publish
 /admin/rules              The rulebook tree, preview, publish
 /admin/seasons            Create · activate · close · export · reopen

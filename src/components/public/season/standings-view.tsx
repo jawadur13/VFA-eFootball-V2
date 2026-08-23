@@ -56,7 +56,7 @@ export async function StandingsView({
                   {table.label}
                 </h3>
               ) : null}
-              <StandingsTable rows={table.rows} />
+              <StandingsTable rows={table.rows} adjustments={table.adjustments} />
             </div>
           ))}
         </section>
