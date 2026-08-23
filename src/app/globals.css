@@ -11,24 +11,40 @@
   /* Brand */
   --brand-primary: #0d1b3d;
   --brand-primary-2: #152a5a;
-  --brand-accent-blue: #2f8cff;
+  /* Was #2f8cff — 3.62 on --bg-raised, so any link inside a card failed AA. */
+  --brand-accent-blue: #5aa5ff;
   --brand-gold: #f4c542;
 
-  /* Surfaces */
-  --bg: #071325;
-  --bg-elev: #0f1f45;
-  --bg-hover: #1a3170;
+  /*
+    Surfaces — a three-step ramp, each step ~1.26 lighter than the one below.
 
-  /* Text */
+    Wide enough that a card is visible because it is lighter than the page,
+    not because it has a line around it. The previous ramp separated by 1.11,
+    which is why every card needed an outline to be seen at all.
+  */
+  --bg: #050d1a;
+  --bg-elev: #132443;
+  --bg-raised: #20365c;
+  --bg-hover: #2a4570;
+
+  /*
+    Text — every value measured against the *worst* surface it can land on,
+    which is now --bg-raised. Lifting the surfaces pushed three tokens below
+    AA there, so the ramp and these values are one decision, not two.
+    Ratios on --bg-raised: fg 15.5 · body 12.0 · muted 6.70 · subtle 5.31.
+  */
   --fg: #ffffff;
   --fg-body: #d7e3ff;
-  --fg-muted: #a6b7d7;
-  /* Lifted from #7c8fb5: that measured 4.96 against --bg-elev, which passes
-     AA with no headroom. This is 5.48 there and 6.33 on --bg. */
-  --fg-subtle: #8497bd;
+  /* Was #a6b7d7 — 5.95 on raised, too close to subtle to stay distinct. */
+  --fg-muted: #b3c2de;
+  /* Was #8497bd — 4.10 on raised, below AA. */
+  --fg-subtle: #98add4;
 
-  /* Borders */
-  --border-color: #294e8d;
+  /*
+    Borders — quieter now that they no longer carry depth. 1.60 against
+    --bg-raised: a line you can see, doing only the job of separating data.
+  */
+  --border-color: #2a4570;
 
   /* Semantic (result / status) */
   --success: #22c55e;
@@ -47,13 +63,39 @@
   --table-row: #0f1f45;
   --table-row-hover: #1a3170;
 
+  /*
+    Space — one rhythm, so a gap is chosen from a scale rather than guessed.
+    Page sections sit at --space-8 or --space-10; the old layout used a
+    uniform 24px everywhere, which is why nothing read as grouped.
+  */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 3rem;
+
+  /*
+    Elevation — a surface step plus a soft shadow. Nothing gets both a shadow
+    and a border; depth is one mechanism or the other.
+  */
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.28);
+  --shadow-2: 0 4px 12px rgb(0 0 0 / 0.34);
+  --shadow-3: 0 12px 32px rgb(0 0 0 / 0.40);
+
+  /* Motion — one duration for state, one for entry, both easing out. */
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --duration-state: 150ms;
+  --duration-entry: 200ms;
+
   /* ---- shadcn/ui semantic layer (mapped to VFA palette) ---- */
-  --radius: 0.625rem;
+  --radius: 0.75rem;
   --background: var(--bg);
   --foreground: var(--fg-body);
   --card: var(--bg-elev);
   --card-foreground: var(--fg-body);
-  --popover: var(--bg-elev);
+  --popover: var(--bg-raised);
   --popover-foreground: var(--fg-body);
   --primary: var(--brand-accent-blue);
   --primary-foreground: #ffffff;
@@ -66,10 +108,11 @@
   --destructive: var(--danger);
   --destructive-foreground: #ffffff;
   --border: var(--border-color);
-  /* A form field's boundary carries meaning, so WCAG 1.4.11 asks for 3:1 —
-     the decorative border is 2.28. Inputs get their own, brighter value
-     (3.54 on --bg, 3.07 on --bg-elev) rather than lightening every card. */
-  --input: #3d6bb8;
+  /* A form field's boundary carries meaning, so WCAG 1.4.11 asks for 3:1.
+     The divider border is far below that, so inputs keep their own brighter
+     value — 3.43 against --bg-raised, the worst surface a field sits on.
+     The previous #3d6bb8 measured 2.94 there. */
+  --input: #5389dc;
   --ring: var(--brand-accent-blue);
   --sidebar: var(--brand-primary);
   --sidebar-foreground: var(--fg-body);
@@ -90,6 +133,7 @@
 
   --color-bg: var(--bg);
   --color-bg-elev: var(--bg-elev);
+  --color-bg-raised: var(--bg-raised);
   --color-bg-hover: var(--bg-hover);
 
   --color-fg: var(--fg);
@@ -109,6 +153,45 @@
 
   --font-sans: var(--font-inter);
   --font-display: var(--font-sora);
+
+  /*
+    Type — an explicit scale. The three numeric roles are the new part, and
+    the reason scores and league positions stop being the same size as the
+    prose around them.
+  */
+  --text-display: 2.5rem;
+  --text-display--line-height: 1.1;
+  --text-display--font-weight: 700;
+
+  --text-title: 1.5rem;
+  --text-title--line-height: 1.33;
+  --text-title--font-weight: 700;
+
+  --text-subtitle: 1.125rem;
+  --text-subtitle--line-height: 1.55;
+  --text-subtitle--font-weight: 600;
+
+  --text-body: 0.9375rem;
+  --text-body--line-height: 1.6;
+
+  --text-small: 0.8125rem;
+  --text-small--line-height: 1.54;
+
+  --text-score: 2rem;
+  --text-score--line-height: 1;
+  --text-score--font-weight: 700;
+
+  --text-stat: 1.25rem;
+  --text-stat--line-height: 1.2;
+  --text-stat--font-weight: 600;
+
+  --text-rank: 0.9375rem;
+  --text-rank--line-height: 1.33;
+  --text-rank--font-weight: 600;
+
+  --shadow-e1: var(--shadow-1);
+  --shadow-e2: var(--shadow-2);
+  --shadow-e3: var(--shadow-3);
 
   /* shadcn/ui token bindings */
   --radius-sm: calc(var(--radius) - 4px);
@@ -170,4 +253,43 @@
 /* Tabular figures for scores, standings, leaderboards */
 .tnum {
   font-feature-settings: "tnum";
+}
+
+@layer utilities {
+  /*
+    The numeric roles always want tabular figures — a column of scores that
+    shifts as the digits change is the thing that makes a table look homemade.
+  */
+  .text-score,
+  .text-stat,
+  .text-rank {
+    font-feature-settings: "tnum";
+    font-variant-numeric: tabular-nums;
+  }
+
+  /*
+    A competition's colour as a wash and an edge, so anything belonging to a
+    competition says so without a label. Set --comp on any ancestor.
+  */
+  .comp-wash {
+    background-image: linear-gradient(
+      120deg,
+      color-mix(in srgb, var(--comp) 14%, transparent),
+      transparent 65%
+    );
+  }
+  .comp-edge {
+    border-left: 3px solid var(--comp);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
