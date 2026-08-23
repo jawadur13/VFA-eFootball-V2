@@ -2,10 +2,12 @@
  * Import a rulebook written as markdown into the rule_nodes tree.
  *
  *   node scripts/import-rulebook.mjs "docs/references/VFA - eFootball Rulebook.md"
- *   node scripts/import-rulebook.mjs "…file.md" --replace   (writes; destructive)
+ *   node scripts/import-rulebook.mjs "…file.md" --replace            (writes a draft)
+ *   node scripts/import-rulebook.mjs "…file.md" --replace --publish  (and makes it live)
  *
  * Without --replace it **only prints** the tree it would create, so the parse
- * can be read before anything is written.
+ * can be read before anything is written. --replace leaves the result as a
+ * draft that only admins can see; --publish also puts it on /rules.
  *
  * The numbering is done by the app's own `buildRulebook`, not a copy of it, so
  * the preview is exactly what /rules will render. The script then checks every
@@ -19,6 +21,7 @@ import { buildRulebook, flattenRulebook, MAX_DEPTH } from "../src/lib/rulebook.t
 
 const file = process.argv[2];
 const write = process.argv.includes("--replace");
+const publish = process.argv.includes("--publish");
 if (!file) {
   console.error('Usage: node scripts/import-rulebook.mjs "path/to/rulebook.md" [--replace]');
   process.exit(1);
@@ -353,4 +356,40 @@ for (const node of nodes) {
 }
 
 console.log(`Imported ${nodes.length} rule points as a draft.`);
-console.log("Nothing is public yet — open /admin/rules, check it, then Publish.\n");
+
+if (!publish) {
+  console.log("Nothing is public yet — open /admin/rules, check it, then Publish.\n");
+  process.exit(0);
+}
+
+// Publishing is one row holding the whole document, exactly as the publish
+// action writes it: the flat node list, so feeding it back through
+// buildRulebook numbers identically to the draft it came from.
+const { data: stored, error: readError } = await service
+  .from("rule_nodes")
+  .select("id, parent_id, position, depth, style, heading, body");
+if (readError) throw readError;
+
+const { error: publishError } = await service.from("rule_publications").insert({
+  content: {
+    version: 1,
+    nodes: stored.map((row) => ({
+      id: row.id,
+      parentId: row.parent_id,
+      position: row.position,
+      depth: row.depth,
+      style: row.style,
+      heading: row.heading,
+      body: row.body,
+    })),
+  },
+});
+if (publishError) throw publishError;
+
+console.log(`Published ${stored.length} rule points — /rules now serves them.`);
+console.log(
+  "In a production build the /rules cache is tagged and expires on a publish\n" +
+    "made through the admin panel; this wrote to the database directly, so a\n" +
+    "running production server may serve the previous version until that tag\n" +
+    "lapses. In dev it is immediate.\n",
+);
