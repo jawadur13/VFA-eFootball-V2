@@ -1,10 +1,10 @@
 /**
  * Tie-resolution verification against the real project.
  *
- * engine-check proves the ranking rule inside a rolled-back transaction, which
- * no HTTP request can see. This one commits a genuine tie, renders
- * /admin/standings as the owner, and asserts the screen actually offers it —
- * the gap where "no ties today" would quietly pass any smoke test.
+ * engine-check proves the ranking rules inside a rolled-back transaction, which
+ * no HTTP request can see. This one commits a genuine tie and a genuine points
+ * deduction, renders both screens, and asserts they actually show — the gap
+ * where "nothing to decide today" would quietly pass any smoke test.
  *
  *   node scripts/tiebreak-check.mjs
  *
@@ -183,6 +183,67 @@ async function main() {
       after.status === 200 && after.body.includes("decided"),
       `status ${after.status}`,
     );
+    // --- points adjustments, on the page ----------------------------------
+    // The engine proves the arithmetic; only a rendered page proves a reader
+    // is told why the table disagrees with its own W/D/L.
+    console.log("\nA points deduction reaches the reader");
+
+    const reason = `Tiebreak check ${Date.now().toString(36)}`;
+    const { data: docked, error: dockError } = await service
+      .from("standings_adjustments")
+      .insert({
+        stage_id: stageId,
+        group_id: null,
+        team_id: a.id,
+        points: -5,
+        reason,
+      })
+      .select("id")
+      .single();
+    check("a deduction can be recorded", !dockError, dockError?.message);
+
+    if (docked) {
+      const { data: row } = await service
+        .from("standings")
+        .select("points, adjustment, total_points")
+        .eq("stage_id", stageId)
+        .eq("team_id", a.id)
+        .single();
+      check(
+        "the table keeps the points earned and shows a lower total",
+        row.adjustment === -5 && row.total_points === row.points - 5,
+        JSON.stringify(row),
+      );
+
+      const publicPage = await fetch(`${BASE}/standings`, { cache: "no-store" });
+      const publicBody = await publicPage.text();
+      check(
+        "the reason is printed for the public",
+        publicBody.includes(reason),
+        `status ${publicPage.status}`,
+      );
+      check(
+        "the deduction is marked on the club's points",
+        publicBody.includes("-5 points — see below"),
+        "no asterisk on the adjusted row",
+      );
+
+      const adminAfter = await page("/admin/standings");
+      check(
+        "the admin screen lists the ruling",
+        adminAfter.body.includes(reason) &&
+          adminAfter.body.includes("Points adjustments"),
+        `status ${adminAfter.status}`,
+      );
+
+      await service.from("standings_adjustments").delete().eq("id", docked.id);
+      const lifted = await fetch(`${BASE}/standings`, { cache: "no-store" });
+      check(
+        "lifting it takes the note off the page",
+        !(await lifted.text()).includes(reason),
+        "the reason outlived the ruling",
+      );
+    }
   } finally {
     if (stageId) await service.from("stages").delete().eq("id", stageId);
   }

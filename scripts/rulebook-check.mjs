@@ -96,9 +96,12 @@ async function main() {
     console.log("\nThe published rulebook is what readers get");
 
     const before = await get("/rules");
+    // Content-independent on purpose: the rulebook is the league own document
+    // and its wording changes. What must hold is that a publication renders
+    // with numbered top-level sections.
     check(
       "/rules renders the published rulebook",
-      before.status === 200 && before.body.includes("Season structure"),
+      before.status === 200 && /id="\d+"/.test(before.body),
       `status ${before.status}`,
     );
     check(
@@ -106,15 +109,16 @@ async function main() {
       before.body.includes("Contents"),
       "no contents block",
     );
+    const deepAnchors = before.body.match(/id="\d+-\d+-\d+"/g) ?? [];
     check(
-      "rule points carry their derived anchors",
-      before.body.includes('id="1-2-1"'),
-      "no deep-link target found",
+      "rule points carry derived deep-link anchors",
+      deepAnchors.length > 0,
+      "no three-level anchor on the page",
     );
     check(
-      "inline marks are rendered, not shown as asterisks",
-      before.body.includes("<strong") && !before.body.includes("**Premier League**"),
-      "markdown leaked through",
+      "no raw markdown leaks into the page",
+      !/\*\*[^*\n]+\*\*/.test(before.body),
+      "asterisks reached the reader",
     );
 
     // --- moving a point, the way a drag does ------------------------------
@@ -248,7 +252,7 @@ async function main() {
         depth: 0,
         style: "numbered",
         heading: marker,
-        body: "Temporary point added by rulebook-check.",
+        body: "Added by rulebook-check with **bold text** and a [club link](/teams).",
       })
       .select("id")
       .single();
@@ -283,6 +287,18 @@ async function main() {
       "the new point is on /rules once published",
       afterPublish.body.includes(marker),
       "publish did not reach the public page",
+    );
+    check(
+      "bold is rendered rather than printed",
+      afterPublish.body.includes("bold text") &&
+        !afterPublish.body.includes("**bold text**"),
+      "the asterisks survived to the page",
+    );
+    check(
+      "a link becomes a link",
+      afterPublish.body.includes("club link") &&
+        !afterPublish.body.includes("[club link](/teams)"),
+      "the markdown link was printed literally",
     );
 
     const cleanAdmin = await get("/admin/rules", cookie);
