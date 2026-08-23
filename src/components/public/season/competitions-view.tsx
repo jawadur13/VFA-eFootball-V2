@@ -27,10 +27,8 @@ export async function CompetitionsView({
           <Link
             key={competition.id}
             href={`${basePath}/competitions/${competition.slug}`}
-            className="flex items-center gap-4 rounded-xl border border-border p-5 transition-colors hover:bg-bg-hover"
-            style={{
-              background: `linear-gradient(120deg, ${meta.accentVar}18, var(--bg-elev))`,
-            }}
+            style={{ ["--comp" as string]: meta.accentVar }}
+            className="comp-wash comp-edge flex items-center gap-4 overflow-hidden rounded-xl bg-bg-elev p-5 shadow-e1 transition-colors hover:bg-bg-raised"
           >
             <Image src={meta.logo} alt="" width={56} height={56} />
             <div className="flex flex-col gap-1">

@@ -25,7 +25,15 @@
   --bg: #050d1a;
   --bg-elev: #132443;
   --bg-raised: #20365c;
-  --bg-hover: #2a4570;
+  /*
+    Hover is a state on top of the ramp, not a fourth step in it. The old
+    #2a4570 was lighter than --bg-raised by a full step, which meant pointing
+    at a card dropped its quieter text and its links below AA — a link at
+    3.78:1 that was 4.74:1 a moment earlier. This value is the lightest a
+    hovered surface can be while everything printed on it stays legible;
+    scripts/contrast-check.mjs is where that number comes from.
+  */
+  --bg-hover: #233961;
 
   /*
     Text — every value measured against the *worst* surface it can land on,
@@ -48,13 +56,20 @@
 
   /* Semantic (result / status) */
   --success: #22c55e;
-  --danger: #ef4444;
+  /* Was #ef4444, which is a fill colour being used as text: 3.20 on
+     --bg-raised. Nearly every use of it is an error message under
+     role="alert", so it is tuned as text and --destructive carries the fill. */
+  --danger: #ff8a8a;
   --warning: #fbbf24;
   --info: #3b82f6;
 
   /* Competition accents */
-  --comp-vpl: #2f8cff;
-  --comp-vcl: #6d28d9;
+  /* These name a competition in the chip on every match card, so they are
+     read as text and were measured as such. #2f8cff managed 3.62 inside a
+     card and #6d28d9 managed 1.70 — the deep purple was effectively
+     unreadable wherever it was not sitting on the page background. */
+  --comp-vpl: #6badff;
+  --comp-vcl: #b79dfb;
   --comp-vcc: #e0a82e;
   --comp-vss: #14b8a6;
 
@@ -98,14 +113,18 @@
   --popover: var(--bg-raised);
   --popover-foreground: var(--fg-body);
   --primary: var(--brand-accent-blue);
-  --primary-foreground: #ffffff;
+  /* The brand blue has to stay bright enough to be a link on a card, which
+     leaves white on top of it at 2.54. The label goes dark instead — the page
+     background, on the button, at 7.66. */
+  --primary-foreground: var(--bg);
   --secondary: var(--brand-primary-2);
   --secondary-foreground: var(--fg);
   --muted: var(--brand-primary-2);
   --muted-foreground: var(--fg-muted);
   --accent: var(--bg-hover);
   --accent-foreground: var(--fg);
-  --destructive: var(--danger);
+  /* A fill, not a text colour: white has to sit on it. */
+  --destructive: #dc2626;
   --destructive-foreground: #ffffff;
   --border: var(--border-color);
   /* A form field's boundary carries meaning, so WCAG 1.4.11 asks for 3:1.
@@ -117,7 +136,7 @@
   --sidebar: var(--brand-primary);
   --sidebar-foreground: var(--fg-body);
   --sidebar-primary: var(--brand-accent-blue);
-  --sidebar-primary-foreground: #ffffff;
+  --sidebar-primary-foreground: var(--bg);
   --sidebar-accent: var(--bg-hover);
   --sidebar-accent-foreground: var(--fg);
   --sidebar-border: var(--border-color);

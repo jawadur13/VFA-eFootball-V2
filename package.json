@@ -20,7 +20,8 @@
     "db:season-close-check": "node scripts/season-close-check.mjs",
     "db:tiebreak-check": "node scripts/tiebreak-check.mjs",
     "db:rulebook-check": "node scripts/rulebook-check.mjs",
-    "db:permission-matrix": "node scripts/permission-matrix-check.mjs"
+    "db:permission-matrix": "node scripts/permission-matrix-check.mjs",
+    "ui:contrast": "node scripts/contrast-check.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

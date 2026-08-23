@@ -120,7 +120,7 @@ tokens are one decision, not two.**
 | `--bg` | `#071325` | `#050D1A` | — |
 | `--bg-elev` | `#0F1F45` | `#132443` | 1.26 above `--bg` |
 | `--bg-raised` | *(new)* | `#20365C` | 1.28 above `--bg-elev` |
-| `--bg-hover` | `#1A3170` | `#2A4570` | a step above whatever it covers |
+| `--bg-hover` | `#1A3170` | `#233961` | a state, not a step — see below |
 
 **Foreground** — every value re-measured against the *worst* surface it can
 land on, which is now `--bg-raised`:
@@ -146,6 +146,29 @@ surface, which is a line you can see without it doing the job of depth.
 Competition accents keep their hues and gain two derived tokens each: a
 `-wash` (≈12% over the surface) for headers, and a `-edge` for the 3px left
 border. Each gets the same measurement pass before it ships.
+
+#### What the measurement pass then found
+
+Phase 7 turned the table above into `scripts/contrast-check.mjs` — 63 pairs,
+`npm run ui:contrast`, red if any of them fails. Writing it down as prose was
+not enough: **thirteen pairs failed the first time it ran**, including four
+this plan had asserted were fine.
+
+| Token | Was | Worst pair | Now | Why |
+|---|---|---|---|---|
+| `--bg-hover` | `#2A4570` | link on it, **3.78 ✗** | `#233961` | A hover state that drops the card's own text below AA. A card you can read until you point at it. |
+| `--danger` | `#EF4444` | text on raised, **3.20 ✗** | `#FF8A8A` | It is a fill colour, and nearly every use of it is an error message under `role="alert"` — the one string that most has to be readable. |
+| `--destructive` | `= --danger` | white label, **3.76 ✗** | `#DC2626` | Split from it: this one *is* a fill, and white sits on it. |
+| `--primary-foreground` | `#FFFFFF` | on the button, **2.54 ✗** | `var(--bg)` | The brand blue has to stay bright to be a link inside a card, so the button's label goes dark instead. |
+| `--comp-vpl` | `#2F8CFF` | chip on raised, **3.62 ✗** | `#6BADFF` | The chip names the competition on every match card. |
+| `--comp-vcl` | `#6D28D9` | chip on raised, **1.70 ✗** | `#B79DFB` | Unreadable anywhere but the page background. |
+
+The hover one is the interesting failure. The plan treated `--bg-hover` as a
+fourth rung of the ramp; it is not. Text is tuned against the worst surface it
+can land on, and a hover state that lifts the surface *above* that worst case
+quietly invalidates every value in the table. Hover now sits just above
+`--bg-raised` — the lightest a hovered surface can be while everything printed
+on it stays legible.
 
 ### 4.2 Type
 
