@@ -21,7 +21,6 @@ import { BASE, assertOurApp } from "./lib/base-url.mjs";
 
 loadEnv();
 
-
 /** Text that means a page blew up into an error boundary. */
 const FAILURE_MARKERS = [
   "Something went wrong",
@@ -71,7 +70,7 @@ const ADMIN_ROUTES = [
 ];
 
 const MANAGER_ROUTES = [
-  { path: "/dashboard", expect: "" },
+  { path: "/dashboard", expect: "Squad" },
   { path: "/dashboard/team", expect: "Club branding" },
   { path: "/dashboard/squad", expect: "Squad" },
 ];
@@ -87,14 +86,36 @@ const skipped = [];
  * still printed "37/37 passed", which reads exactly like a clean run — and is
  * how an untested page reaches a commit message as a verified one.
  */
-function skip(what, why) {
-  skipped.push({ what, why });
+function skip(what, why, { fatal = true } = {}) {
+  skipped.push({ what, why, fatal });
   console.log(`SKIP  ${what.padEnd(46)}        ${why}`);
+}
+
+/**
+ * Run a lookup that decides whether a dynamic route can be built.
+ *
+ * The point is the error branch. `const { data } = await query` reads a failed
+ * query as an empty one, which is how a run loses six checks and still prints
+ * a clean summary.
+ */
+async function one(what, ifEmpty, query) {
+  const { data, error } = await query;
+  if (error) {
+    skip(what, `lookup failed — ${error.message}`);
+    return null;
+  }
+  if (!data) {
+    skip(what, ifEmpty);
+    return null;
+  }
+  return data;
 }
 
 function record(route, ok, ms, detail) {
   results.push({ route, ok, ms, detail });
-  console.log(`${ok ? "PASS" : "FAIL"}  ${route.padEnd(46)} ${String(ms).padStart(5)}ms  ${detail}`);
+  console.log(
+    `${ok ? "PASS" : "FAIL"}  ${route.padEnd(46)} ${String(ms).padStart(5)}ms  ${detail}`,
+  );
 }
 
 async function check(route, cookie) {
@@ -112,7 +133,14 @@ async function check(route, cookie) {
       const ok =
         [301, 302, 303, 307, 308].includes(response.status) &&
         location.includes(route.redirectsTo);
-      record(route.path, ok, ms, ok ? `→ ${route.redirectsTo}` : `status ${response.status} → ${location || "(none)"}`);
+      record(
+        route.path,
+        ok,
+        ms,
+        ok
+          ? `→ ${route.redirectsTo}`
+          : `status ${response.status} → ${location || "(none)"}`,
+      );
       return;
     }
 
@@ -200,73 +228,71 @@ for (const route of PUBLIC_ROUTES) await check(route);
     process.env.SUPABASE_SECRET_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
     { auth: { persistSession: false } },
   );
-  const { data: season } = await supabase
-    .from("seasons")
-    .select("id, slug")
-    .neq("status", "upcoming")
-    .limit(1)
-    .maybeSingle();
+  const season = await one(
+    "/seasons/:slug (5 routes)",
+    "no season that is not upcoming",
+    supabase
+      .from("seasons")
+      .select("id, slug")
+      .neq("status", "upcoming")
+      .limit(1)
+      .maybeSingle(),
+  );
   if (season) {
     for (const section of ["", "/competitions", "/standings", "/results", "/stats"]) {
       await check({ path: `/seasons/${season.slug}${section}`, expect: "Overview" });
     }
-    const { data: competition } = await supabase
-      .from("competitions")
-      .select("slug")
-      .eq("season_id", season.id)
-      .limit(1)
-      .maybeSingle();
+    const competition = await one(
+      "/seasons/:slug/competitions/:slug",
+      "no competition in that season",
+      supabase
+        .from("competitions")
+        .select("slug")
+        .eq("season_id", season.id)
+        .limit(1)
+        .maybeSingle(),
+    );
     if (competition) {
       await check({
         path: `/seasons/${season.slug}/competitions/${competition.slug}`,
         expect: "Results",
       });
-    } else {
-      skip("/seasons/:slug/competitions/:slug", "no competition in that season");
     }
-  } else {
-    skip("/seasons/:slug (5 routes)", "no season that is not upcoming");
   }
 
   // The three profile pages — a club, a player, a manager. They share one
   // header component now, so a mistake in it breaks all three at once and
   // nothing else in this file would have noticed.
-  const { data: team } = await supabase
-    .from("teams")
-    .select("slug")
-    .limit(1)
-    .maybeSingle();
+  const team = await one(
+    "/teams/:slug",
+    "no club in the database",
+    supabase.from("teams").select("slug").limit(1).maybeSingle(),
+  );
   if (team) await check({ path: `/teams/${team.slug}`, expect: "Squad" });
-  else skip("/teams/:slug", "no club in the database");
 
-  const { data: player } = await supabase
-    .from("players")
-    .select("id, name")
-    .limit(1)
-    .maybeSingle();
+  const player = await one(
+    "/players/:id",
+    "no player in the database",
+    supabase.from("players").select("id, name").limit(1).maybeSingle(),
+  );
   if (player) await check({ path: `/players/${player.id}`, expect: player.name });
-  else skip("/players/:id", "no player in the database");
 
-  const { data: manager } = await supabase
-    .from("managers")
-    .select("id, name")
-    .limit(1)
-    .maybeSingle();
+  const manager = await one(
+    "/managers/:id",
+    "no manager in the database",
+    supabase.from("managers").select("id, name").limit(1).maybeSingle(),
+  );
   if (manager) await check({ path: `/managers/${manager.id}`, expect: manager.name });
-  else skip("/managers/:id", "no manager in the database");
 
   // An article renders through the shared markdown renderer, so a parser
   // regression shows up as a broken page rather than as odd-looking text.
-  const { data: article } = await supabase
-    .from("news")
-    .select("slug")
-    .eq("status", "published")
-    .limit(1)
-    .maybeSingle();
+  const article = await one(
+    "/news/:slug",
+    "no published article",
+    supabase.from("news").select("slug").eq("status", "published").limit(1).maybeSingle(),
+  );
   if (article) {
     await check({ path: `/news/${article.slug}`, expect: "All news" });
-  } else {
-    skip("/news/:slug", "no published article");
   }
 }
 
@@ -282,20 +308,31 @@ if (adminCookie) {
     process.env.SUPABASE_SECRET_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
     { auth: { persistSession: false } },
   );
-  const { data: competition } = await supabase
-    .from("competitions")
-    .select("slug")
-    .limit(1)
-    .maybeSingle();
+  const competition = await one(
+    "/admin/competitions/:slug",
+    "no competition in the database",
+    supabase.from("competitions").select("slug").limit(1).maybeSingle(),
+  );
   if (competition) {
-    await check({ path: `/admin/competitions/${competition.slug}`, expect: "Settings" }, adminCookie);
+    await check(
+      { path: `/admin/competitions/${competition.slug}`, expect: "Settings" },
+      adminCookie,
+    );
   }
-  const { data: match } = await supabase.from("matches").select("id").limit(1).maybeSingle();
+  const match = await one(
+    "/admin/matches/:id",
+    "no match in the database",
+    supabase.from("matches").select("id").limit(1).maybeSingle(),
+  );
   if (match) {
     await check({ path: `/admin/matches/${match.id}`, expect: "Gameweek" }, adminCookie);
   }
 } else {
-  console.log("\n  SKIP admin pass — set ADMIN_EMAIL and ADMIN_PASSWORD to render admin routes");
+  skip(
+    `admin pass (${ADMIN_ROUTES.length} routes + 2 dynamic)`,
+    "could not sign in — set ADMIN_EMAIL and ADMIN_PASSWORD",
+    { fatal: false },
+  );
 }
 
 const managerCookie = await signIn(
@@ -305,17 +342,30 @@ const managerCookie = await signIn(
 if (managerCookie) {
   console.log("\nSigned in as a manager\n");
   for (const route of MANAGER_ROUTES) await check(route, managerCookie);
+} else {
+  skip(
+    `manager pass (${MANAGER_ROUTES.length} routes)`,
+    "could not sign in — set SMOKE_MANAGER_EMAIL and SMOKE_MANAGER_PASSWORD",
+    { fatal: false },
+  );
 }
 
 const failed = results.filter((r) => !r.ok);
-console.log(`\n${results.length - failed.length}/${results.length} passed against ${BASE}`);
+console.log(
+  `\n${results.length - failed.length}/${results.length} passed against ${BASE}`,
+);
 
-// Loudly, and non-zero: the seed data is meant to be there, so a route that
-// could not be built is a broken environment, not a smaller suite.
+// A pass rate means nothing without the denominator it was measured over,
+// so anything not covered is named right under it.
 if (skipped.length > 0) {
   const plural = skipped.length === 1 ? "" : "s";
-  console.log(`\n${skipped.length} check${plural} SKIPPED — the suite did not cover:`);
-  for (const s of skipped) console.log(`  ${s.what} — ${s.why}`);
+  console.log(`\n${skipped.length} check${plural} NOT COVERED:`);
+  for (const s of skipped) {
+    console.log(`  ${s.fatal ? "✗" : "·"} ${s.what} — ${s.why}`);
+  }
 }
 
-if (failed.length > 0 || skipped.length > 0) process.exitCode = 1;
+// Seed data that is missing is a broken environment. Credentials that were
+// never provided are documented as optional, so they warn instead.
+const fatalSkips = skipped.filter((s) => s.fatal);
+if (failed.length > 0 || fatalSkips.length > 0) process.exitCode = 1;

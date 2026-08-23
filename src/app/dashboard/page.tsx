@@ -3,8 +3,9 @@ import { getManagerContext, getManagerOverview } from "@/server/manager";
 import { MatchCard } from "@/components/public/match-card";
 import { TeamCrest } from "@/components/public/team-crest";
 import { EmptyState } from "@/components/public/empty-state";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { EntityHeader, PageHeader, SectionHeader } from "@/components/ui/page-header";
+import { StatTile } from "@/components/ui/surface";
 
 export const metadata = { title: "Dashboard — VFA Manager" };
 
@@ -13,88 +14,68 @@ export default async function DashboardPage() {
 
   if (!team) {
     return (
-      <div className="flex flex-col gap-2">
-        <h1 className="text-title font-display text-fg">
-          Welcome, {managerName}
-        </h1>
-        <p className="text-fg-muted">
-          You do not have a club assigned yet. An admin will link your account to
-          one shortly.
-        </p>
-      </div>
+      <PageHeader
+        title={`Welcome, ${managerName}`}
+        description="You do not have a club assigned yet. An admin will link your account to one shortly."
+      />
     );
   }
 
-  const { season, standing, fixtures, results, squadSize } =
-    await getManagerOverview(team.id);
+  const { season, standing, fixtures, results, squadSize } = await getManagerOverview(
+    team.id,
+  );
 
   return (
     <div className="flex flex-col gap-8">
-      <div className="flex items-center gap-4">
-        <TeamCrest name={team.name} logoUrl={team.logoUrl} size={56} />
-        <div>
-          <h1 className="text-title font-display text-fg">{team.name}</h1>
-          <p className="text-body text-fg-muted">
+      <EntityHeader
+        media={<TeamCrest name={team.name} logoUrl={team.logoUrl} size={56} />}
+        title={team.name}
+        meta={
+          <span>
             {managerName}
             {season ? ` · ${season.name}` : ""}
-          </p>
-        </div>
-      </div>
+          </span>
+        }
+      />
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-body font-medium text-fg-muted">
-              League position
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <span className="tnum text-display font-display text-fg">
-              {standing?.rank ?? "—"}
-            </span>
-            {standing ? (
-              <p className="text-small text-fg-subtle">
-                {standing.points} pts from {standing.played} played
-              </p>
-            ) : (
-              <p className="text-small text-fg-subtle">No table yet</p>
-            )}
-          </CardContent>
-        </Card>
+        <StatTile
+          label="League position"
+          value={standing?.rank ?? "—"}
+          hint={
+            standing
+              ? `${standing.points} pts from ${standing.played} played`
+              : "No table yet"
+          }
+        />
 
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-body font-medium text-fg-muted">Squad</CardTitle>
-          </CardHeader>
-          <CardContent className="flex items-baseline justify-between">
-            <span className="tnum text-display font-display text-fg">
-              {squadSize}
-            </span>
-            <Button asChild variant="ghost" size="sm">
-              <Link href="/dashboard/squad">View</Link>
+        <StatTile
+          label="Squad"
+          value={squadSize}
+          hint={
+            <Button asChild variant="link" size="sm" className="h-auto p-0">
+              <Link href="/dashboard/squad">View squad</Link>
             </Button>
-          </CardContent>
-        </Card>
+          }
+        />
 
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-body font-medium text-fg-muted">
-              Club branding
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="flex items-baseline justify-between">
+        <StatTile
+          label="Club branding"
+          value={
             <span className="text-body text-fg-body">
               {team.bio ? "Bio set" : "No bio yet"}
             </span>
-            <Button asChild variant="ghost" size="sm">
-              <Link href="/dashboard/team">Edit</Link>
+          }
+          hint={
+            <Button asChild variant="link" size="sm" className="h-auto p-0">
+              <Link href="/dashboard/team">Edit branding</Link>
             </Button>
-          </CardContent>
-        </Card>
+          }
+        />
       </div>
 
       <section className="flex flex-col gap-3">
-        <h2 className="text-subtitle font-display text-fg">Next up</h2>
+        <SectionHeader title="Next up" />
         {fixtures.length > 0 ? (
           <div className="grid gap-3 sm:grid-cols-2">
             {fixtures.map((match) => (
@@ -107,7 +88,7 @@ export default async function DashboardPage() {
       </section>
 
       <section className="flex flex-col gap-3">
-        <h2 className="text-subtitle font-display text-fg">Recent results</h2>
+        <SectionHeader title="Recent results" />
         {results.length > 0 ? (
           <div className="grid gap-3 sm:grid-cols-2">
             {results.map((match) => (

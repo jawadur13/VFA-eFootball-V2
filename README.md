@@ -176,9 +176,10 @@ Two things worth knowing about running them:
   otherwise, and each **identifies the app before it trusts it** — if another
   project is on that port, the run fails loudly instead of passing on
   somebody else's HTML.
-- A check that could not run for want of data is reported as `SKIPPED` and
-  fails the run. "37/37 passed" once meant six routes had quietly gone
-  untested.
+- Anything a run could not cover is named under the pass rate. Missing seed
+  data fails the run; missing optional credentials only warn. "37/37 passed"
+  once meant six routes had quietly gone untested — the lookups behind them
+  were dropping their errors and reading a failed query as an empty table.
 
 Vitest covers the pure logic: rulebook numbering, the markdown grammar, the
 round-robin scheduler, and invariants over the cache wiring.

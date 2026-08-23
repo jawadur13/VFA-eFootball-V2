@@ -9,6 +9,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { PageHeader } from "@/components/ui/page-header";
 
 export const metadata = { title: "Squad — VFA Manager" };
 
@@ -28,13 +29,15 @@ export default async function DashboardSquadPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-title font-display text-fg">Squad</h1>
-        <p className="text-body text-fg-muted">
-          {squad.length} player{squad.length === 1 ? "" : "s"} — read only. Ask an
-          admin to add, remove or edit anyone.
-        </p>
-      </div>
+      <PageHeader
+        title="Squad"
+        description={
+          <>
+            {squad.length} player{squad.length === 1 ? "" : "s"} — read only. Ask an admin
+            to add, remove or edit anyone.
+          </>
+        }
+      />
 
       {squad.length === 0 ? (
         <EmptyState>No players on your roster yet.</EmptyState>
