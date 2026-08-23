@@ -1,5 +1,8 @@
 import "server-only";
 
+import { cacheLife, cacheTag } from "next/cache";
+import { TAG } from "@/server/cache";
+
 import { publicClient } from "@/server/db";
 import type { Database } from "@/lib/database.types";
 
@@ -163,6 +166,9 @@ function matchQuery() {
 
 /** Attach legs to two-legged ties so the aggregate can be shown broken down. */
 export async function withLegs(matches: PublicMatch[]): Promise<PublicMatch[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(TAG.matches);
   const twoLegged = matches.filter((m) => m.isTwoLegged);
   if (twoLegged.length === 0) return matches;
 
@@ -191,6 +197,9 @@ export async function withLegs(matches: PublicMatch[]): Promise<PublicMatch[]> {
  * Played matches are never hidden — see getResults.
  */
 export async function getFixtures(seasonId: string, limit?: number) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(TAG.matches);
   let query = matchQuery()
     .eq("competitions.season_id", seasonId)
     .in("status", ["scheduled", "live", "postponed"])
@@ -204,6 +213,9 @@ export async function getFixtures(seasonId: string, limit?: number) {
 
 /** Played matches. Always visible, assigned to a Gameweek or not (D36). */
 export async function getResults(seasonId: string, limit?: number) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(TAG.matches);
   let query = matchQuery()
     .eq("competitions.season_id", seasonId)
     .eq("status", "played");
@@ -215,12 +227,18 @@ export async function getResults(seasonId: string, limit?: number) {
 
 /** Everything in one competition — the hub needs fixtures, results and bracket. */
 export async function getCompetitionMatches(competitionId: string) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(TAG.matches);
   const { data } = await matchQuery().eq("competition_id", competitionId);
   return withLegs(mapRows(data));
 }
 
 /** A club's season: fixtures and results, both directions. */
 export async function getTeamMatches(teamId: string, seasonId: string) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(TAG.matches);
   const { data } = await matchQuery()
     .eq("competitions.season_id", seasonId)
     .or(`home_team_id.eq.${teamId},away_team_id.eq.${teamId}`);
@@ -229,6 +247,9 @@ export async function getTeamMatches(teamId: string, seasonId: string) {
 
 /** Matches assigned to Gameweeks, for the public schedule. */
 export async function getGameweekMatches(seasonId: string) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(TAG.matches);
   const { data } = await matchQuery()
     .eq("competitions.season_id", seasonId)
     .not("gameweek_id", "is", null);

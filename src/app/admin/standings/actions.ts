@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { expire } from "@/server/admin/expire";
 import { requireCapability } from "@/server/auth";
 import { authedClient } from "@/server/db";
 import { writeAudit } from "@/server/audit";
@@ -53,7 +54,9 @@ export async function resolveTie(
       after: { group_id: groupId, order },
     });
 
+    expire("standings_overrides");
     revalidatePath("/admin/standings");
+    expire("standings_overrides");
     revalidatePath("/standings");
     return ok;
   });
@@ -94,7 +97,9 @@ export async function clearTie(
       before: { group_id: groupId, teams: teamIds },
     });
 
+    expire("standings_overrides");
     revalidatePath("/admin/standings");
+    expire("standings_overrides");
     revalidatePath("/standings");
     return ok;
   });

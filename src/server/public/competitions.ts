@@ -1,5 +1,8 @@
 import "server-only";
 
+import { cacheLife, cacheTag } from "next/cache";
+import { TAG } from "@/server/cache";
+
 import { publicClient } from "@/server/db";
 import type { Database } from "@/lib/database.types";
 
@@ -56,6 +59,9 @@ const COMPETITION_COLUMNS =
   "id, season_id, code, name, slug, format, status, champion_team_id";
 
 export async function listCompetitions(seasonId: string): Promise<Competition[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(TAG.competitions);
   const supabase = publicClient();
   const { data } = await supabase
     .from("competitions")
@@ -72,6 +78,9 @@ export async function getCompetition(
   seasonId: string,
   slug: string,
 ): Promise<Competition | null> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(TAG.competitions);
   const supabase = publicClient();
   const { data } = await supabase
     .from("competitions")
@@ -83,6 +92,9 @@ export async function getCompetition(
 }
 
 export async function getStages(competitionId: string): Promise<Stage[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(TAG.competitions);
   const supabase = publicClient();
   const { data } = await supabase
     .from("stages")
@@ -100,6 +112,9 @@ export async function getStages(competitionId: string): Promise<Stage[]> {
 }
 
 export async function getParticipants(competitionId: string) {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(TAG.competitions);
   const supabase = publicClient();
   const { data } = await supabase
     .from("competition_teams")

@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { expire } from "@/server/admin/expire";
 import { requireCapability } from "@/server/auth";
 import { authedClient } from "@/server/db";
 import { writeAudit } from "@/server/audit";
@@ -8,8 +9,11 @@ import { guarded, ok, fail, isUniqueViolation, type ActionResult } from "@/serve
 import { getCurrentSeason } from "@/server/public/seasons";
 
 function revalidateGameweeks() {
+  expire("gameweeks");
   revalidatePath("/admin/gameweeks");
+  expire("gameweeks");
   revalidatePath("/schedule");
+  expire("gameweeks");
   revalidatePath("/");
 }
 

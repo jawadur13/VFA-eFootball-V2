@@ -1,6 +1,4 @@
 import Image from "next/image";
-import { redirect } from "next/navigation";
-import { getActor } from "@/server/auth";
 import {
   Card,
   CardContent,
@@ -14,13 +12,14 @@ export const metadata = {
   title: "Sign in — VFA",
 };
 
-export default async function LoginPage() {
-  // Already signed in? Send them to their area.
-  const actor = await getActor();
-  if (actor) {
-    redirect(actor.role === "admin" ? "/admin" : "/dashboard");
-  }
-
+/**
+ * Deliberately reads nothing about the request, so the page is static.
+ *
+ * Bouncing an already signed-in visitor to their own area is the proxy's job
+ * (src/utils/supabase/middleware.ts) — doing it here as well made the login
+ * page wait on a session lookup for no gain.
+ */
+export default function LoginPage() {
   return (
     <main className="flex flex-1 items-center justify-center px-4 py-12 sm:px-6 sm:py-16">
       <Card className="w-full max-w-sm">

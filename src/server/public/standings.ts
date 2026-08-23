@@ -1,5 +1,8 @@
 import "server-only";
 
+import { cacheLife, cacheTag } from "next/cache";
+import { TAG } from "@/server/cache";
+
 import { publicClient } from "@/server/db";
 import { outcome, type Outcome } from "@/lib/competitions";
 
@@ -30,6 +33,9 @@ export type StandingRow = {
 export async function getFormGuides(
   competitionId: string,
 ): Promise<Map<string, Outcome[]>> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(TAG.standings);
   const supabase = publicClient();
   const { data } = await supabase
     .from("matches")
@@ -67,6 +73,9 @@ export async function getStandings(
   groupId: string | null,
   form: Map<string, Outcome[]>,
 ): Promise<StandingRow[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(TAG.standings);
   const supabase = publicClient();
   let query = supabase
     .from("standings")
@@ -102,6 +111,9 @@ export async function getStandings(
 export async function getCompetitionTables(competitionId: string): Promise<
   { label: string; rows: StandingRow[] }[]
 > {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(TAG.standings);
   const supabase = publicClient();
   const { data: stages } = await supabase
     .from("stages")

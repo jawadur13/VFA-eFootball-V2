@@ -1,20 +1,29 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { expire } from "@/server/admin/expire";
 import { requireCapability } from "@/server/auth";
 import { authedClient, serviceClient } from "@/server/db";
 
 import { ok, fail, type ActionResult } from "@/server/admin/shared";
 
 function revalidateCompetition(slug: string) {
+  expire("matches", "rounds", "stages");
   revalidatePath(`/admin/competitions/${slug}`);
   // The public pages are prerendered now, so they only refresh when told to.
+  expire("matches", "rounds", "stages");
   revalidatePath(`/competitions/${slug}`);
+  expire("matches", "rounds", "stages");
   revalidatePath("/competitions");
+  expire("matches", "rounds", "stages");
   revalidatePath("/standings");
+  expire("matches", "rounds", "stages");
   revalidatePath("/fixtures");
+  expire("matches", "rounds", "stages");
   revalidatePath("/results");
+  expire("matches", "rounds", "stages");
   revalidatePath("/schedule");
+  expire("matches", "rounds", "stages");
   revalidatePath("/");
 }
 

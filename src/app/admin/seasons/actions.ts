@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { expire } from "@/server/admin/expire";
 import { requireCapability } from "@/server/auth";
 import { authedClient } from "@/server/db";
 import { writeAudit } from "@/server/audit";
@@ -203,6 +204,7 @@ export async function createSeason(
       entityId: data.id,
       after: { number, name },
     });
+    expire("seasons");
     revalidatePath("/admin/seasons");
     return ok;
   });
@@ -246,7 +248,9 @@ export async function activateSeason(
       entity: "seasons",
       entityId: id,
     });
+    expire("seasons");
     revalidatePath("/admin/seasons");
+    expire("seasons");
     revalidatePath("/", "layout");
     return ok;
   });

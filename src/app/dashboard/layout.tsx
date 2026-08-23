@@ -1,16 +1,28 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Suspense } from "react";
 import { requireManager } from "@/server/auth";
 import { LogoutButton } from "@/components/logout-button";
 import { DashboardNav } from "./dashboard-nav";
 
-export default async function DashboardLayout({
+/**
+ * Who is signed in is request data, so it suspends on its own rather than
+ * holding the whole dashboard back.
+ */
+async function ManagerName() {
+  const actor = await requireManager();
+  return (
+    <span className="hidden text-sm text-fg-muted sm:inline">
+      {actor.displayName}
+    </span>
+  );
+}
+
+export default function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const actor = await requireManager();
-
   return (
     <div className="flex min-h-svh flex-col">
       <header className="flex h-14 items-center justify-between border-b border-border bg-brand px-4 sm:px-6">
@@ -19,9 +31,9 @@ export default async function DashboardLayout({
           <span className="font-display font-bold text-fg">VFA Manager</span>
         </Link>
         <div className="flex items-center gap-3">
-          <span className="hidden text-sm text-fg-muted sm:inline">
-            {actor.displayName}
-          </span>
+          <Suspense fallback={null}>
+            <ManagerName />
+          </Suspense>
           <LogoutButton />
         </div>
       </header>

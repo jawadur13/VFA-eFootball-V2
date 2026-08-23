@@ -1,5 +1,8 @@
 import "server-only";
 
+import { cacheLife, cacheTag } from "next/cache";
+import { TAG } from "@/server/cache";
+
 import { publicClient } from "@/server/db";
 
 /** News and the published rulebook — the two content surfaces. */
@@ -14,6 +17,9 @@ export type NewsSummary = {
 };
 
 export async function listNews(limit?: number): Promise<NewsSummary[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(TAG.news, TAG.rules);
   const supabase = publicClient();
   let query = supabase
     .from("news")
@@ -34,6 +40,9 @@ export async function listNews(limit?: number): Promise<NewsSummary[]> {
 }
 
 export async function getArticle(slug: string) {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(TAG.news, TAG.rules);
   const supabase = publicClient();
   const { data } = await supabase
     .from("news")
@@ -53,6 +62,9 @@ export async function getPublishedRulebook(): Promise<{
   content: unknown;
   publishedAt: string;
 } | null> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(TAG.rules);
   const supabase = publicClient();
   const { data } = await supabase
     .from("rule_publications")

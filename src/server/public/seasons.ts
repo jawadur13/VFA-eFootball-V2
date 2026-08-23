@@ -1,5 +1,8 @@
 import "server-only";
 
+import { cacheLife, cacheTag } from "next/cache";
+import { TAG } from "@/server/cache";
+
 import { publicClient } from "@/server/db";
 import type { Database } from "@/lib/database.types";
 
@@ -11,6 +14,9 @@ export type Season = Database["public"]["Tables"]["seasons"]["Row"];
  * under `/seasons/<slug>` (D15).
  */
 export async function getCurrentSeason(): Promise<Season | null> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(TAG.seasons);
   const supabase = publicClient();
   const { data } = await supabase
     .from("seasons")
@@ -21,6 +27,9 @@ export async function getCurrentSeason(): Promise<Season | null> {
 }
 
 export async function getSeasonBySlug(slug: string): Promise<Season | null> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(TAG.seasons);
   const supabase = publicClient();
   const { data } = await supabase
     .from("seasons")
@@ -32,6 +41,9 @@ export async function getSeasonBySlug(slug: string): Promise<Season | null> {
 
 /** Newest first — the archive index. */
 export async function listSeasons(): Promise<Season[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(TAG.seasons);
   const supabase = publicClient();
   const { data } = await supabase
     .from("seasons")
@@ -62,5 +74,8 @@ export async function listSwitchableSeasons(): Promise<
  * Returns null only when the database has no season at all.
  */
 export async function resolveSeason(slug?: string): Promise<Season | null> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(TAG.seasons);
   return slug ? getSeasonBySlug(slug) : getCurrentSeason();
 }

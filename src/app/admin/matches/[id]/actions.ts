@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { expire } from "@/server/admin/expire";
 import { requireCapability } from "@/server/auth";
 import { authedClient } from "@/server/db";
 import { writeAudit } from "@/server/audit";
@@ -18,9 +19,13 @@ function parseScore(value: FormDataEntryValue | null): number | null {
 }
 
 function revalidateMatch(id: string) {
+  expire("matches", "match_legs", "player_match_stats");
   revalidatePath(`/admin/matches/${id}`);
+  expire("matches", "match_legs", "player_match_stats");
   revalidatePath("/results");
+  expire("matches", "match_legs", "player_match_stats");
   revalidatePath("/standings");
+  expire("matches", "match_legs", "player_match_stats");
   revalidatePath("/");
 }
 
@@ -217,6 +222,7 @@ export async function savePlayerStat(
       after: { player: player.name, goals, assists },
     });
     revalidateMatch(matchId);
+    expire("matches", "match_legs", "player_match_stats");
     revalidatePath("/stats");
     return ok;
   });
@@ -249,7 +255,9 @@ export async function assignGameweek(
       after: { gameweek_id: gameweekId },
     });
     revalidateMatch(id);
+    expire("matches", "match_legs", "player_match_stats");
     revalidatePath("/schedule");
+    expire("matches", "match_legs", "player_match_stats");
     revalidatePath("/fixtures");
     return ok;
   });

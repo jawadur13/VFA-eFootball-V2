@@ -1,5 +1,8 @@
 import "server-only";
 
+import { cacheLife, cacheTag } from "next/cache";
+import { TAG } from "@/server/cache";
+
 import { publicClient } from "@/server/db";
 
 /**
@@ -44,6 +47,9 @@ export async function getLeaderboard(options: {
   metric: Metric;
   limit?: number;
 }): Promise<LeaderboardRow[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(TAG.stats);
   const supabase = publicClient();
   const { seasonId, competitionId, teamId, metric, limit = 50 } = options;
 
@@ -90,6 +96,9 @@ export async function getLeaderboard(options: {
 
 /** A player's season totals, broken down per competition. */
 export async function getPlayerStats(playerId: string, seasonId: string) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(TAG.stats);
   const supabase = publicClient();
   const { data } = await supabase
     .from("player_match_stats")

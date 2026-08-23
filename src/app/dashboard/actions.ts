@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { expire } from "@/server/admin/expire";
 import { requireManager } from "@/server/auth";
 import { authedClient } from "@/server/db";
 import { guarded, ok, fail, type ActionResult } from "@/server/admin/shared";
@@ -45,8 +46,11 @@ export async function updateTeamBranding(
 
     if (error) return fail(error.message);
 
+    expire("teams");
     revalidatePath("/dashboard");
+    expire("teams");
     revalidatePath("/dashboard/team");
+    expire("teams");
     revalidatePath("/teams");
     return ok;
   });

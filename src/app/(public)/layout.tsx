@@ -1,5 +1,21 @@
 import Link from "next/link";
+import { Suspense } from "react";
+import { cacheLife } from "next/cache";
 import { PublicNav } from "@/components/public/public-nav";
+
+/**
+ * The copyright year.
+ *
+ * Under Cache Components, reading the clock in a server component is an error
+ * unless the scope is cached — otherwise a prerendered page would freeze
+ * whatever year it was built in. A day-long cache is the honest lifetime for
+ * something that changes once a year.
+ */
+async function Year() {
+  "use cache";
+  cacheLife("days");
+  return <>{new Date().getFullYear()}</>;
+}
 
 export default function PublicLayout({
   children,
@@ -8,14 +24,19 @@ export default function PublicLayout({
 }) {
   return (
     <div className="flex min-h-full flex-col">
-      <PublicNav />
+      {/* The nav highlights the current section, which means reading the URL —
+          request data. Suspending it lets the rest of the page prerender
+          instead of the whole route going dynamic for a bold link. */}
+      <Suspense fallback={<div className="h-14 border-b border-border bg-bg" />}>
+        <PublicNav />
+      </Suspense>
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:py-8">
         {children}
       </main>
       <footer className="border-t border-border bg-bg-elev">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-6 text-sm text-fg-muted sm:flex-row sm:items-center sm:justify-between">
           <p>
-            © {new Date().getFullYear()} Virtual Football Association. All
+            © <Year /> Virtual Football Association. All
             rights reserved.
           </p>
           <div className="flex gap-4">

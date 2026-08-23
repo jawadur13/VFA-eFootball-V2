@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { expire } from "@/server/admin/expire";
 import { requireCapability } from "@/server/auth";
 import { authedClient } from "@/server/db";
 import { writeAudit } from "@/server/audit";
@@ -108,6 +109,7 @@ export async function addRule(
       entityId: data.id,
       after: { parent_id: parentId, depth },
     });
+    expire("rule_nodes", "rule_publications");
     revalidatePath("/admin/rules");
     return ok;
   });
@@ -150,6 +152,7 @@ export async function updateRule(
       entityId: id,
       after: { style, heading: heading || null },
     });
+    expire("rule_nodes", "rule_publications");
     revalidatePath("/admin/rules");
     return ok;
   });
@@ -188,6 +191,7 @@ export async function moveRule(
       entityId: id,
       after: { direction },
     });
+    expire("rule_nodes", "rule_publications");
     revalidatePath("/admin/rules");
     return ok;
   });
@@ -251,6 +255,7 @@ export async function indentRule(
       entityId: id,
       after: { parent_id: newParent.id },
     });
+    expire("rule_nodes", "rule_publications");
     revalidatePath("/admin/rules");
     return ok;
   });
@@ -309,6 +314,7 @@ export async function outdentRule(
       entityId: id,
       after: { parent_id: parent.parentId },
     });
+    expire("rule_nodes", "rule_publications");
     revalidatePath("/admin/rules");
     return ok;
   });
@@ -345,6 +351,7 @@ export async function deleteRule(
       entityId: id,
       before: { removed },
     });
+    expire("rule_nodes", "rule_publications");
     revalidatePath("/admin/rules");
     return ok;
   });
@@ -378,7 +385,9 @@ export async function publishRulebook(): Promise<ActionResult> {
       after: { nodes: nodes.length },
     });
 
+    expire("rule_nodes", "rule_publications");
     revalidatePath("/admin/rules");
+    expire("rule_nodes", "rule_publications");
     revalidatePath("/rules");
     return ok;
   });

@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { expire } from "@/server/admin/expire";
 import { requireCapability } from "@/server/auth";
 import { authedClient } from "@/server/db";
 import type { Database } from "@/lib/database.types";
@@ -30,14 +31,22 @@ const STAGE_TYPES_BY_FORMAT: Record<string, StageType[]> = {
 };
 
 function revalidateCompetition(slug: string) {
+  expire("competitions", "competition_teams", "stages", "groups");
   revalidatePath(`/admin/competitions/${slug}`);
   // The public pages are prerendered now, so they only refresh when told to.
+  expire("competitions", "competition_teams", "stages", "groups");
   revalidatePath(`/competitions/${slug}`);
+  expire("competitions", "competition_teams", "stages", "groups");
   revalidatePath("/competitions");
+  expire("competitions", "competition_teams", "stages", "groups");
   revalidatePath("/standings");
+  expire("competitions", "competition_teams", "stages", "groups");
   revalidatePath("/fixtures");
+  expire("competitions", "competition_teams", "stages", "groups");
   revalidatePath("/results");
+  expire("competitions", "competition_teams", "stages", "groups");
   revalidatePath("/schedule");
+  expire("competitions", "competition_teams", "stages", "groups");
   revalidatePath("/");
 }
 

@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { expire } from "@/server/admin/expire";
 import { requireCapability } from "@/server/auth";
 import { authedClient } from "@/server/db";
 import { writeAudit } from "@/server/audit";
@@ -8,7 +9,9 @@ import { guarded, ok, fail, isUniqueViolation, type ActionResult } from "@/serve
 import { slugify } from "@/lib/utils";
 
 function revalidateTeams() {
+  expire("teams");
   revalidatePath("/admin/teams");
+  expire("teams");
   revalidatePath("/teams");
 }
 

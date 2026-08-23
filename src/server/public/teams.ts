@@ -1,5 +1,8 @@
 import "server-only";
 
+import { cacheLife, cacheTag } from "next/cache";
+import { TAG } from "@/server/cache";
+
 import { publicClient } from "@/server/db";
 import type { Database } from "@/lib/database.types";
 
@@ -35,6 +38,9 @@ export function sortSquad(players: SquadPlayer[]): SquadPlayer[] {
 
 /** The club directory. Retired clubs stay listed but are marked (D30). */
 export async function listTeams(): Promise<TeamSummary[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(TAG.teams, TAG.players);
   const supabase = publicClient();
   const { data } = await supabase
     .from("teams")
@@ -53,6 +59,9 @@ export async function listTeams(): Promise<TeamSummary[]> {
 }
 
 export async function getTeamBySlug(slug: string) {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(TAG.teams, TAG.players);
   const supabase = publicClient();
   const { data } = await supabase
     .from("teams")
@@ -66,6 +75,9 @@ export async function getTeamBySlug(slug: string) {
 
 /** The current squad. Retired players are unassigned, so they drop out here. */
 export async function getSquad(teamId: string): Promise<SquadPlayer[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(TAG.teams, TAG.players);
   const supabase = publicClient();
   const { data } = await supabase
     .from("players")
@@ -85,6 +97,9 @@ export async function getSquad(teamId: string): Promise<SquadPlayer[]> {
 }
 
 export async function getPlayer(id: string) {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(TAG.teams, TAG.players);
   const supabase = publicClient();
   const { data } = await supabase
     .from("players")
@@ -97,6 +112,9 @@ export async function getPlayer(id: string) {
 }
 
 export async function getManager(id: string) {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(TAG.teams, TAG.players);
   const supabase = publicClient();
   const { data } = await supabase
     .from("managers")

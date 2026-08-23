@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { expire } from "@/server/admin/expire";
 import { requireCapability } from "@/server/auth";
 import { authedClient } from "@/server/db";
 import { writeAudit } from "@/server/audit";
@@ -12,7 +13,9 @@ type Position = Database["public"]["Enums"]["player_position"];
 const POSITIONS: Position[] = ["GK", "DF", "MF", "FW"];
 
 function revalidatePlayers() {
+  expire("players", "roster_memberships");
   revalidatePath("/admin/players");
+  expire("players", "roster_memberships");
   revalidatePath("/teams");
 }
 

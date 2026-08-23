@@ -1,6 +1,13 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  /**
+   * Cache Components (Next 16). Everything is dynamic unless it opts in with
+   * "use cache", so the public read layer in src/server/public/* is cached and
+   * tagged, and admin actions expire exactly the tags they touch.
+   */
+  cacheComponents: true,
+
   images: {
     /**
      * Remote images are blocked unless allow-listed, so an admin pasting a team

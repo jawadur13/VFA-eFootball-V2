@@ -1,5 +1,8 @@
 import "server-only";
 
+import { cacheLife, cacheTag } from "next/cache";
+import { TAG } from "@/server/cache";
+
 import { publicClient } from "@/server/db";
 import type { Database } from "@/lib/database.types";
 
@@ -91,6 +94,9 @@ async function allHonours(): Promise<Honour[]> {
 
 /** Every closed season, newest first, grouped by competition. */
 export async function listSeasonHonours(): Promise<SeasonHonours[]> {
+  "use cache";
+  cacheLife("days");
+  cacheTag(TAG.honours);
   const honours = await allHonours();
   const seasons = new Map<string, SeasonHonours>();
 
@@ -151,6 +157,9 @@ export type TitleRow = {
  * history — the newest name it appears under is the one shown.
  */
 export async function getTitleTable(): Promise<TitleRow[]> {
+  "use cache";
+  cacheLife("days");
+  cacheTag(TAG.honours);
   const honours = await allHonours();
   const rows = new Map<string, TitleRow>();
   const latestSeason = new Map<string, number>();
@@ -196,6 +205,9 @@ export async function getTitleTable(): Promise<TitleRow[]> {
 
 /** The trophy row on a club page. */
 export async function getTeamHonours(teamId: string): Promise<Honour[]> {
+  "use cache";
+  cacheLife("days");
+  cacheTag(TAG.honours);
   const supabase = publicClient();
   const { data } = await supabase
     .from("season_awards")
@@ -212,6 +224,9 @@ export async function getTeamHonours(teamId: string): Promise<Honour[]> {
 
 /** Honours on a player page — Golden Boots and most-assists awards. */
 export async function getPlayerHonours(playerId: string): Promise<Honour[]> {
+  "use cache";
+  cacheLife("days");
+  cacheTag(TAG.honours);
   const supabase = publicClient();
   const { data } = await supabase
     .from("season_awards")
