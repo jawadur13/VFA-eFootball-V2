@@ -48,7 +48,7 @@ it.
 | `db:permission-matrix` | One admin per capability, eleven times over: what each can do **and** what they cannot, plus that the three reserved capabilities cannot be granted. |
 | `db:season-close-check` | The close sequence in the order the action writes it, the lock in both directions, owner-only reopen, and that the honours page reads the archive back. |
 | `db:tiebreak-check` | Commits a real tie and renders `/admin/standings` — which `engine-check` cannot do from inside a transaction. |
-| `db:rulebook-check` | That a draft edit is invisible on `/rules` until it is published, and visible immediately after. |
+| `db:rulebook-check` | That a draft edit is invisible on `/rules` until it is published, and visible immediately after — plus that the rows a move writes are ones the database depth guard accepts. |
 | `smoke` | Every route fetched and asserted — signed out, and signed in as the owner and a manager. |
 
 ```bash

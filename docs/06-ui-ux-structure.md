@@ -81,6 +81,7 @@ cannot shows a `NoAccess` panel — a refusal, not an error.
 | `Pagination` | Prev/next as plain links, so a paged list stays prerenderable |
 | `RemoteImage` | Optimises what it can, falls back rather than crashing |
 | `NoAccess` | "You do not have access", said politely |
+| `RuleTree` | The rulebook tree — drag by the handle, or move with buttons |
 
 ## 5 · Responsiveness
 

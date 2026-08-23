@@ -4,6 +4,9 @@ import {
   flattenRulebook,
   countDescendants,
   countUnpublishedChanges,
+  planMove,
+  subtreeOf,
+  type MovePlan,
   ruleLabel,
   type RuleNode,
   type RuleStyle,
@@ -180,6 +183,170 @@ describe("countDescendants", () => {
     ];
     expect(countDescendants(nodes, "a")).toBe(3);
     expect(countDescendants(nodes, "b")).toBe(0);
+  });
+});
+
+describe("planMove", () => {
+  /**
+   * Every structural edit — drag, indent, outdent, nudge — routes through this
+   * one function, so it is the piece that has to refuse the impossible rather
+   * than write a broken tree and find out later.
+   */
+
+  /** Apply a plan so assertions can read the resulting tree, not the diff. */
+  function apply(nodes: RuleNode[], plan: MovePlan): RuleNode[] {
+    if (!plan.ok) throw new Error("expected a plan, got: " + plan.reason);
+    const byId = new Map(nodes.map((n) => [n.id, { ...n }]));
+    for (const update of plan.updates) {
+      Object.assign(byId.get(update.id)!, update);
+    }
+    return [...byId.values()];
+  }
+
+  const tree = () => [
+    node({ id: "a", position: 0, depth: 0, heading: "A" }),
+    node({ id: "a1", parentId: "a", position: 0, depth: 1, heading: "A1" }),
+    node({ id: "a2", parentId: "a", position: 1, depth: 1, heading: "A2" }),
+    node({ id: "b", position: 1, depth: 0, heading: "B" }),
+    node({ id: "b1", parentId: "b", position: 0, depth: 1, heading: "B1" }),
+  ];
+
+  it("reorders within one parent", () => {
+    const nodes = tree();
+    const moved = apply(nodes, planMove(nodes, "a2", { parentId: "a", index: 0 }));
+    expect(numbers(moved)).toEqual(["1", "1.1", "1.2", "2", "2.1"]);
+    expect(buildRulebook(moved)[0].children.map((c) => c.heading)).toEqual(["A2", "A1"]);
+  });
+
+  it("moves a point to another parent and closes both lists", () => {
+    const nodes = tree();
+    const moved = apply(nodes, planMove(nodes, "a1", { parentId: "b", index: 0 }));
+    const built = buildRulebook(moved);
+
+    expect(built[0].children.map((c) => c.heading)).toEqual(["A2"]);
+    expect(built[1].children.map((c) => c.heading)).toEqual(["A1", "B1"]);
+    // The list it left is gap-free, not left with a hole at 0.
+    expect(built[0].children.map((c) => c.position)).toEqual([0]);
+    expect(built[1].children.map((c) => c.position)).toEqual([0, 1]);
+  });
+
+  it("promotes a point to the top level", () => {
+    const nodes = tree();
+    const moved = apply(nodes, planMove(nodes, "a1", { parentId: null, index: 0 }));
+    expect(buildRulebook(moved).map((n) => n.heading)).toEqual(["A1", "A", "B"]);
+    expect(moved.find((n) => n.id === "a1")!.depth).toBe(0);
+  });
+
+  it("carries the subtree and shifts its depth", () => {
+    const nodes = [
+      node({ id: "a", position: 0, depth: 0 }),
+      node({ id: "b", position: 1, depth: 0 }),
+      node({ id: "b1", parentId: "b", position: 0, depth: 1 }),
+      node({ id: "b1a", parentId: "b1", position: 0, depth: 2 }),
+    ];
+    const moved = apply(nodes, planMove(nodes, "b", { parentId: "a", index: 0 }));
+    expect(moved.find((n) => n.id === "b")!.depth).toBe(1);
+    expect(moved.find((n) => n.id === "b1")!.depth).toBe(2);
+    expect(moved.find((n) => n.id === "b1a")!.depth).toBe(3);
+    expect(numbers(moved)).toEqual(["1", "1.1", "1.1.1", "1.1.1.1"]);
+  });
+
+  it("refuses to nest a point inside itself", () => {
+    const nodes = tree();
+    expect(planMove(nodes, "a", { parentId: "a", index: 0 })).toMatchObject({
+      ok: false,
+    });
+  });
+
+  it("refuses to nest a point inside its own descendant", () => {
+    const nodes = [
+      node({ id: "a", position: 0, depth: 0 }),
+      node({ id: "a1", parentId: "a", position: 0, depth: 1 }),
+      node({ id: "a1a", parentId: "a1", position: 0, depth: 2 }),
+    ];
+    // This is the move that would silently orphan the whole branch.
+    expect(planMove(nodes, "a", { parentId: "a1a", index: 0 })).toMatchObject({
+      ok: false,
+    });
+  });
+
+  it("refuses a move that would push a descendant past the deepest level", () => {
+    const nodes = [
+      node({ id: "a", position: 0, depth: 0 }),
+      node({ id: "a1", parentId: "a", position: 0, depth: 1 }),
+      node({ id: "a1a", parentId: "a1", position: 0, depth: 2 }),
+      node({ id: "b", position: 1, depth: 0 }),
+      node({ id: "b1", parentId: "b", position: 0, depth: 1 }),
+    ];
+    // "a" is three levels tall; under b1 (depth 1) its deepest child would be 4.
+    const plan = planMove(nodes, "a", { parentId: "b1", index: 0 });
+    expect(plan.ok).toBe(false);
+    if (!plan.ok) expect(plan.reason).toMatch(/1\.2\.3\.4/);
+  });
+
+  it("allows a move that lands exactly on the deepest level", () => {
+    const nodes = [
+      node({ id: "leaf", position: 0, depth: 0 }),
+      node({ id: "b", position: 1, depth: 0 }),
+      node({ id: "b1", parentId: "b", position: 0, depth: 1 }),
+      node({ id: "b1a", parentId: "b1", position: 0, depth: 2 }),
+    ];
+    // A childless point under b1a (depth 2) lands at depth 3 — 1.2.3.4 exactly,
+    // which is the deepest legal level rather than one past it.
+    const moved = apply(nodes, planMove(nodes, "leaf", { parentId: "b1a", index: 0 }));
+    expect(moved.find((n) => n.id === "leaf")!.depth).toBe(3);
+    expect(numbers(moved)).toEqual(["1", "1.1", "1.1.1", "1.1.1.1"]);
+  });
+
+  it("refuses one level past the deepest", () => {
+    const nodes = [
+      node({ id: "leaf", position: 0, depth: 0 }),
+      node({ id: "b", position: 1, depth: 0 }),
+      node({ id: "b1", parentId: "b", position: 0, depth: 1 }),
+      node({ id: "b1a", parentId: "b1", position: 0, depth: 2 }),
+      node({ id: "b1a1", parentId: "b1a", position: 0, depth: 3 }),
+    ];
+    expect(planMove(nodes, "leaf", { parentId: "b1a1", index: 0 })).toMatchObject({
+      ok: false,
+    });
+  });
+
+  it("refuses a point that no longer exists", () => {
+    expect(planMove(tree(), "ghost", { parentId: null, index: 0 })).toMatchObject({
+      ok: false,
+    });
+  });
+
+  it("clamps an index past the end rather than leaving a gap", () => {
+    const nodes = tree();
+    const moved = apply(nodes, planMove(nodes, "a1", { parentId: "b", index: 99 }));
+    const children = buildRulebook(moved)[1].children;
+    expect(children.map((c) => c.heading)).toEqual(["B1", "A1"]);
+    expect(children.map((c) => c.position)).toEqual([0, 1]);
+  });
+
+  it("writes nothing when the node is dropped back where it was", () => {
+    const nodes = tree();
+    const plan = planMove(nodes, "a1", { parentId: "a", index: 0 });
+    expect(plan).toMatchObject({ ok: true });
+    if (plan.ok) {
+      // Only the node itself is touched, and with the values it already had.
+      expect(plan.updates).toEqual([
+        { id: "a1", parentId: "a", depth: 1, position: 0 },
+      ]);
+    }
+  });
+});
+
+describe("subtreeOf", () => {
+  it("returns descendants, not the node itself", () => {
+    const nodes = [
+      node({ id: "a", position: 0, depth: 0 }),
+      node({ id: "a1", parentId: "a", position: 0, depth: 1 }),
+      node({ id: "a1a", parentId: "a1", position: 0, depth: 2 }),
+    ];
+    expect(subtreeOf(nodes, "a").map((n) => n.id)).toEqual(["a1", "a1a"]);
+    expect(subtreeOf(nodes, "a1a")).toEqual([]);
   });
 });
 

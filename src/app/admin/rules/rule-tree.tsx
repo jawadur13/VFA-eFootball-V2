@@ -1,11 +1,40 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import {
+  useCallback,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+  useTransition,
+} from "react";
+import {
+  DndContext,
+  DragOverlay,
+  KeyboardSensor,
+  PointerSensor,
+  closestCenter,
+  useSensor,
+  useSensors,
+  type Announcements,
+  type DragEndEvent,
+  type DragMoveEvent,
+  type DragStartEvent,
+} from "@dnd-kit/core";
+import { restrictToVerticalAxis } from "@dnd-kit/modifiers";
+import {
+  SortableContext,
+  arrayMove,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
 import {
   ChevronDown,
   ChevronRight,
   ArrowUp,
   ArrowDown,
+  GripVertical,
   IndentIncrease,
   IndentDecrease,
   Plus,
@@ -18,12 +47,21 @@ import {
   addRule,
   updateRule,
   moveRule,
+  moveRuleTo,
   indentRule,
   outdentRule,
   deleteRule,
 } from "./actions";
 import type { ActionResult } from "@/server/admin/shared";
-import { MAX_DEPTH, ruleLabel, type NumberedNode, type RuleStyle } from "@/lib/rulebook";
+import {
+  MAX_DEPTH,
+  planMove,
+  ruleLabel,
+  subtreeOf,
+  type NumberedNode,
+  type RuleNode,
+  type RuleStyle,
+} from "@/lib/rulebook";
 import { MarkdownEditor } from "@/components/editor/markdown-editor";
 import { MarkdownInline } from "@/components/markdown";
 import { Button } from "@/components/ui/button";
@@ -50,49 +88,217 @@ import { cn } from "@/lib/utils";
 const initial: ActionResult = { error: null };
 const COLLAPSED_KEY = "vfa.rules.collapsed";
 
+/** One level of nesting, in pixels — the unit a horizontal drag is measured in. */
+const INDENT = 24;
+
 const STYLE_LABEL: Record<RuleStyle, string> = {
   numbered: "Numbered",
   bullet: "Bullet",
   plain: "Plain paragraph",
 };
 
+type Drop = { parentId: string | null; depth: number; index: number };
+
+/** Fired on write, so every mounted tree stays in step with the stored set. */
+const COLLAPSED_EVENT = "vfa:rules-collapsed";
+
+function readCollapsed(): string {
+  try {
+    return window.localStorage.getItem(COLLAPSED_KEY) ?? "[]";
+  } catch {
+    // A blocked or full store is not worth failing the page over.
+    return "[]";
+  }
+}
+
+/**
+ * Which points are collapsed — a per-person convenience, so it lives in the
+ * browser rather than the database.
+ *
+ * `useSyncExternalStore` rather than an effect: localStorage is exactly the
+ * "external system" it exists for, it cannot be read while rendering on the
+ * server, and hydrating it in an effect would cost a second render on every
+ * mount.
+ */
+function useCollapsed(): {
+  collapsed: Set<string>;
+  toggle: (id: string) => void;
+  collapse: (id: string) => void;
+} {
+  const raw = useSyncExternalStore(
+    (onChange) => {
+      window.addEventListener(COLLAPSED_EVENT, onChange);
+      window.addEventListener("storage", onChange);
+      return () => {
+        window.removeEventListener(COLLAPSED_EVENT, onChange);
+        window.removeEventListener("storage", onChange);
+      };
+    },
+    readCollapsed,
+    // The server has no store, so nothing is collapsed in the first paint.
+    () => "[]",
+  );
+
+  const collapsed = useMemo(() => {
+    try {
+      const parsed: unknown = JSON.parse(raw);
+      return new Set(Array.isArray(parsed) ? (parsed as string[]) : []);
+    } catch {
+      return new Set<string>();
+    }
+  }, [raw]);
+
+  const write = useCallback((next: Set<string>) => {
+    try {
+      window.localStorage.setItem(COLLAPSED_KEY, JSON.stringify([...next]));
+    } catch {
+      // Ignore — the tree still works, it just will not remember.
+    }
+    window.dispatchEvent(new Event(COLLAPSED_EVENT));
+  }, []);
+
+  const toggle = useCallback(
+    (id: string) => {
+      const next = new Set(collapsed);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      write(next);
+    },
+    [collapsed, write],
+  );
+
+  const collapse = useCallback(
+    (id: string) => {
+      if (collapsed.has(id)) return;
+      write(new Set(collapsed).add(id));
+    },
+    [collapsed, write],
+  );
+
+  return { collapsed, toggle, collapse };
+}
+
+/** The tree as a list, skipping anything inside a collapsed point. */
+function flattenVisible(
+  tree: NumberedNode[],
+  collapsed: Set<string>,
+): NumberedNode[] {
+  const out: NumberedNode[] = [];
+  const visit = (nodes: NumberedNode[]) => {
+    for (const node of nodes) {
+      out.push(node);
+      if (!collapsed.has(node.id)) visit(node.children);
+    }
+  };
+  visit(tree);
+  return out;
+}
+
+/**
+ * Where a drag would land: which parent, at which index, at what depth.
+ *
+ * Vertical position picks the neighbours; the **horizontal** offset picks the
+ * depth, clamped to what the neighbours allow — you cannot nest under a point
+ * that is not directly above you, and you cannot outdent past the point below.
+ */
+function projectDrop(
+  items: NumberedNode[],
+  activeId: string,
+  overId: string,
+  offsetX: number,
+): Drop | null {
+  const activeIndex = items.findIndex((item) => item.id === activeId);
+  const overIndex = items.findIndex((item) => item.id === overId);
+  if (activeIndex === -1 || overIndex === -1) return null;
+
+  const active = items[activeIndex];
+  const moved = arrayMove(items, activeIndex, overIndex);
+  const previous = moved[overIndex - 1];
+  const next = moved[overIndex + 1];
+
+  const wanted = active.depth + Math.round(offsetX / INDENT);
+  const highest = previous ? previous.depth + 1 : 0;
+  const lowest = next ? next.depth : 0;
+  const depth = Math.min(MAX_DEPTH, Math.max(lowest, Math.min(wanted, highest)));
+
+  let parentId: string | null = null;
+  if (depth > 0 && previous) {
+    if (depth === previous.depth) parentId = previous.parentId;
+    else if (depth > previous.depth) parentId = previous.id;
+    else {
+      // Dropped shallower than the point above: inherit from the nearest
+      // earlier point that already sits at this depth.
+      parentId =
+        moved
+          .slice(0, overIndex)
+          .reverse()
+          .find((item) => item.depth === depth)?.parentId ?? null;
+    }
+  }
+
+  const index = moved
+    .slice(0, overIndex)
+    .filter((item) => item.parentId === parentId && item.id !== activeId).length;
+
+  return { parentId, depth, index };
+}
+
 /**
  * The rulebook tree editor (spec 08 §5).
  *
- * Every structural move is a button, not a drag: that is what makes the feature
- * usable on a phone and with a keyboard, and it is the layer drag-and-drop
- * would sit on top of rather than replace. Structure saves immediately; text
- * saves when you press Save.
+ * Dragging and the buttons are the same operation. Both work out a target and
+ * hand it to `planMove`, so a drag can do nothing the keyboard cannot, and
+ * neither can produce a tree the other would refuse. The buttons are not a
+ * fallback — they are how this works on a phone and with a keyboard, which is
+ * why they were built first and why they stay.
+ *
+ * Structure saves immediately; text saves when you press Save.
  */
 export function RuleTree({ tree }: { tree: NumberedNode[] }) {
-  const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
+  const { collapsed, toggle, collapse } = useCollapsed();
   const [editing, setEditing] = useState<NumberedNode | null>(null);
   const [deleting, setDeleting] = useState<NumberedNode | null>(null);
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const [drop, setDrop] = useState<Drop | null>(null);
   const [pending, startTransition] = useTransition();
 
-  // Collapsed state is a per-person convenience, so it lives in the browser.
-  useEffect(() => {
-    try {
-      const stored = window.localStorage.getItem(COLLAPSED_KEY);
-      if (stored) setCollapsed(new Set(JSON.parse(stored) as string[]));
-    } catch {
-      // A blocked or full store is not worth failing the page over.
-    }
-  }, []);
+  const flatNodes = useMemo(
+    () => flattenVisible(tree, collapsed),
+    [tree, collapsed],
+  );
 
-  function toggle(id: string) {
-    setCollapsed((current) => {
-      const next = new Set(current);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      try {
-        window.localStorage.setItem(COLLAPSED_KEY, JSON.stringify([...next]));
-      } catch {
-        // Ignore — the tree still works, it just will not remember.
-      }
-      return next;
-    });
-  }
+  /** The plain rows, for the planner — it does not care about numbering. */
+  const asRuleNodes = useMemo<RuleNode[]>(
+    () =>
+      flattenVisible(tree, new Set()).map((node) => ({
+        id: node.id,
+        parentId: node.parentId,
+        position: node.position,
+        depth: node.depth,
+        style: node.style,
+        heading: node.heading,
+        body: node.body,
+      })),
+    [tree],
+  );
+
+  /**
+   * While dragging, a point's own descendants leave the list: you cannot drop
+   * something inside itself, so it should not be a target either.
+   */
+  const dragItems = useMemo(() => {
+    if (!activeId) return flatNodes;
+    const inside = new Set(subtreeOf(asRuleNodes, activeId).map((n) => n.id));
+    return flatNodes.filter((node) => !inside.has(node.id));
+  }, [flatNodes, activeId, asRuleNodes]);
+
+  const active = activeId ? flatNodes.find((n) => n.id === activeId) ?? null : null;
+
+  const sensors = useSensors(
+    // A few pixels of travel, so a click on a button is never read as a drag.
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  );
 
   function run(
     action: (prev: ActionResult, formData: FormData) => Promise<ActionResult>,
@@ -108,136 +314,127 @@ export function RuleTree({ tree }: { tree: NumberedNode[] }) {
     });
   }
 
-  function Row({ node, siblings }: { node: NumberedNode; siblings: NumberedNode[] }) {
-    const index = siblings.findIndex((s) => s.id === node.id);
-    const isCollapsed = collapsed.has(node.id);
-    const marker = node.number ?? (node.style === "bullet" ? "•" : "¶");
+  function onDragStart(event: DragStartEvent) {
+    setActiveId(String(event.active.id));
+    setDrop(null);
+    // Collapse the dragged point so its subtree travels as one block.
+    collapse(String(event.active.id));
+  }
 
-    return (
-      <li>
-        <div
-          className="group flex flex-wrap items-start gap-2 rounded-md px-2 py-1.5 hover:bg-bg-hover"
-          style={{ marginLeft: `${node.depth * 1.25}rem` }}
-        >
-          <button
-            type="button"
-            onClick={() => toggle(node.id)}
-            disabled={node.children.length === 0}
-            aria-label={isCollapsed ? "Expand" : "Collapse"}
-            className="mt-0.5 text-fg-subtle disabled:opacity-0"
-          >
-            {isCollapsed ? (
-              <ChevronRight className="size-4" />
-            ) : (
-              <ChevronDown className="size-4" />
-            )}
-          </button>
-
-          <span className="tnum mt-0.5 min-w-8 shrink-0 text-sm font-medium text-fg-muted">
-            {marker}
-          </span>
-
-          <span className="min-w-40 flex-1 text-sm text-fg-body">
-            {node.heading ? (
-              <span className="font-medium text-fg">{node.heading}</span>
-            ) : null}
-            {node.heading && node.body.trim() ? " — " : ""}
-            {node.body.trim() ? <MarkdownInline source={node.body} /> : null}
-            {!node.heading && !node.body.trim() ? (
-              <span className="text-fg-subtle">Empty point</span>
-            ) : null}
-            {node.children.length > 0 && isCollapsed ? (
-              <Badge variant="outline" className="ml-2">
-                {node.children.length} inside
-              </Badge>
-            ) : null}
-          </span>
-
-          <span className="flex shrink-0 flex-wrap items-center gap-0.5 opacity-60 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
-            <IconButton
-              label="Move up"
-              disabled={pending || index === 0}
-              onClick={() => run(moveRule, { id: node.id, direction: "up" })}
-            >
-              <ArrowUp className="size-4" />
-            </IconButton>
-            <IconButton
-              label="Move down"
-              disabled={pending || index === siblings.length - 1}
-              onClick={() => run(moveRule, { id: node.id, direction: "down" })}
-            >
-              <ArrowDown className="size-4" />
-            </IconButton>
-            <IconButton
-              label={
-                index === 0
-                  ? "Nothing above to nest under"
-                  : node.depth >= MAX_DEPTH
-                    ? "Already at the deepest level"
-                    : "Nest under the point above"
-              }
-              disabled={pending || index === 0 || node.depth >= MAX_DEPTH}
-              onClick={() => run(indentRule, { id: node.id })}
-            >
-              <IndentIncrease className="size-4" />
-            </IconButton>
-            <IconButton
-              label="Move out one level"
-              disabled={pending || node.depth === 0}
-              onClick={() => run(outdentRule, { id: node.id })}
-            >
-              <IndentDecrease className="size-4" />
-            </IconButton>
-            <IconButton
-              label="Add a point below"
-              disabled={pending}
-              onClick={() =>
-                run(addRule, { parent_id: node.parentId ?? "", after_id: node.id })
-              }
-            >
-              <Plus className="size-4" />
-            </IconButton>
-            <IconButton
-              label={
-                node.depth >= MAX_DEPTH ? "Already at the deepest level" : "Add a sub-point"
-              }
-              disabled={pending || node.depth >= MAX_DEPTH}
-              onClick={() => run(addRule, { parent_id: node.id })}
-            >
-              <CornerDownRight className="size-4" />
-            </IconButton>
-            <IconButton label="Edit" disabled={pending} onClick={() => setEditing(node)}>
-              <Pencil className="size-4" />
-            </IconButton>
-            <IconButton
-              label="Delete"
-              disabled={pending}
-              onClick={() => setDeleting(node)}
-              danger
-            >
-              <Trash2 className="size-4" />
-            </IconButton>
-          </span>
-        </div>
-
-        {node.children.length > 0 && !isCollapsed ? (
-          <ul className="flex flex-col">
-            {node.children.map((child) => (
-              <Row key={child.id} node={child} siblings={node.children} />
-            ))}
-          </ul>
-        ) : null}
-      </li>
+  function onDragMove(event: DragMoveEvent) {
+    if (!event.over) return setDrop(null);
+    setDrop(
+      projectDrop(
+        dragItems,
+        String(event.active.id),
+        String(event.over.id),
+        event.delta.x,
+      ),
     );
   }
 
+  function onDragEnd(event: DragEndEvent) {
+    const id = String(event.active.id);
+    const target = event.over
+      ? projectDrop(dragItems, id, String(event.over.id), event.delta.x)
+      : null;
+
+    setActiveId(null);
+    setDrop(null);
+    if (!target) return;
+
+    const node = asRuleNodes.find((candidate) => candidate.id === id);
+    if (node && node.parentId === target.parentId && node.position === target.index) {
+      return; // Dropped back where it started.
+    }
+
+    // The same check the server will make — refuse here so an impossible drop
+    // says why instead of making a round trip to be told no.
+    const plan = planMove(asRuleNodes, id, {
+      parentId: target.parentId,
+      index: target.index,
+    });
+    if (!plan.ok) {
+      toast.error(plan.reason);
+      return;
+    }
+
+    run(moveRuleTo, {
+      id,
+      parent_id: target.parentId ?? "",
+      index: String(target.index),
+    });
+  }
+
+  const announcements: Announcements = {
+    onDragStart: ({ active: dragged }) =>
+      `Picked up ${label(flatNodes, String(dragged.id))}. Use the arrow keys to move it, space to drop.`,
+    onDragOver: () =>
+      drop
+        ? `Will drop at level ${drop.depth + 1}, position ${drop.index + 1}.`
+        : undefined,
+    onDragEnd: ({ active: dragged }) =>
+      `Dropped ${label(flatNodes, String(dragged.id))}.`,
+    onDragCancel: () => "Move cancelled.",
+  };
+
   return (
     <>
-      <ul className="flex flex-col rounded-lg border border-border bg-bg-elev p-2">
-        {tree.map((node) => (
-          <Row key={node.id} node={node} siblings={tree} />
-        ))}
-      </ul>
+      <p className="text-xs text-fg-subtle">
+        Drag a point by its handle to move it — sideways to change its level.
+        Every move has a button too, which is what works on a phone and with a
+        keyboard.
+      </p>
+
+      <DndContext
+        sensors={sensors}
+        collisionDetection={closestCenter}
+        modifiers={[restrictToVerticalAxis]}
+        accessibility={{ announcements }}
+        onDragStart={onDragStart}
+        onDragMove={onDragMove}
+        onDragEnd={onDragEnd}
+        onDragCancel={() => {
+          setActiveId(null);
+          setDrop(null);
+        }}
+      >
+        <SortableContext
+          items={dragItems.map((node) => node.id)}
+          strategy={verticalListSortingStrategy}
+        >
+          <ul className="flex flex-col rounded-lg border border-border bg-bg-elev p-2">
+            {dragItems.map((node) => (
+              <SortableRow
+                key={node.id}
+                node={node}
+                siblings={siblingsIn(dragItems, node)}
+                collapsed={collapsed.has(node.id)}
+                childCount={node.children.length}
+                pending={pending}
+                dropDepth={activeId === node.id ? (drop?.depth ?? null) : null}
+                onToggle={() => toggle(node.id)}
+                onEdit={() => setEditing(node)}
+                onDelete={() => setDeleting(node)}
+                onRun={run}
+              />
+            ))}
+          </ul>
+        </SortableContext>
+
+        {/* What the cursor carries, so the row itself can stay in place. */}
+        <DragOverlay>
+          {active ? (
+            <div className="flex items-center gap-2 rounded-md border border-accent-blue bg-bg-elev px-3 py-1.5 text-sm text-fg shadow-lg">
+              <GripVertical className="size-4 text-fg-subtle" />
+              <span className="tnum text-fg-muted">
+                {active.number ?? (active.style === "bullet" ? "•" : "¶")}
+              </span>
+              <span className="max-w-80 truncate">{ruleLabel(active)}</span>
+            </div>
+          ) : null}
+        </DragOverlay>
+      </DndContext>
 
       <div>
         <Button
@@ -267,6 +464,170 @@ export function RuleTree({ tree }: { tree: NumberedNode[] }) {
         }}
       />
     </>
+  );
+}
+
+function label(nodes: NumberedNode[], id: string): string {
+  const node = nodes.find((candidate) => candidate.id === id);
+  return node ? `${node.number ?? "point"} ${ruleLabel(node)}` : "point";
+}
+
+/** The visible points sharing this one's parent, for the up/down buttons. */
+function siblingsIn(items: NumberedNode[], node: NumberedNode): NumberedNode[] {
+  return items.filter((item) => item.parentId === node.parentId);
+}
+
+function SortableRow({
+  node,
+  siblings,
+  collapsed,
+  childCount,
+  pending,
+  dropDepth,
+  onToggle,
+  onEdit,
+  onDelete,
+  onRun,
+}: {
+  node: NumberedNode;
+  siblings: NumberedNode[];
+  collapsed: boolean;
+  childCount: number;
+  pending: boolean;
+  /** Set while this row is being dragged: where it would land. */
+  dropDepth: number | null;
+  onToggle: () => void;
+  onEdit: () => void;
+  onDelete: () => void;
+  onRun: (
+    action: (prev: ActionResult, formData: FormData) => Promise<ActionResult>,
+    fields: Record<string, string>,
+    success?: string,
+  ) => void;
+}) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
+    useSortable({ id: node.id });
+
+  const index = siblings.findIndex((sibling) => sibling.id === node.id);
+  const marker = node.number ?? (node.style === "bullet" ? "•" : "¶");
+  const depth = dropDepth ?? node.depth;
+
+  return (
+    <li
+      ref={setNodeRef}
+      style={{ transform: CSS.Translate.toString(transform), transition }}
+      className={isDragging ? "opacity-40" : undefined}
+    >
+      <div
+        className="group flex flex-wrap items-start gap-2 rounded-md px-2 py-1.5 hover:bg-bg-hover"
+        style={{ marginLeft: `${depth * 1.25}rem` }}
+      >
+        <button
+          type="button"
+          {...attributes}
+          {...listeners}
+          aria-label={`Move ${ruleLabel(node)}`}
+          className="mt-0.5 cursor-grab touch-none text-fg-subtle opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 active:cursor-grabbing"
+        >
+          <GripVertical className="size-4" />
+        </button>
+
+        <button
+          type="button"
+          onClick={onToggle}
+          disabled={childCount === 0}
+          aria-label={collapsed ? "Expand" : "Collapse"}
+          className="mt-0.5 text-fg-subtle disabled:opacity-0"
+        >
+          {collapsed ? (
+            <ChevronRight className="size-4" />
+          ) : (
+            <ChevronDown className="size-4" />
+          )}
+        </button>
+
+        <span className="tnum mt-0.5 min-w-8 shrink-0 text-sm font-medium text-fg-muted">
+          {marker}
+        </span>
+
+        <span className="min-w-40 flex-1 text-sm text-fg-body">
+          {node.heading ? (
+            <span className="font-medium text-fg">{node.heading}</span>
+          ) : null}
+          {node.heading && node.body.trim() ? " — " : ""}
+          {node.body.trim() ? <MarkdownInline source={node.body} /> : null}
+          {!node.heading && !node.body.trim() ? (
+            <span className="text-fg-subtle">Empty point</span>
+          ) : null}
+          {childCount > 0 && collapsed ? (
+            <Badge variant="outline" className="ml-2">
+              {childCount} inside
+            </Badge>
+          ) : null}
+        </span>
+
+        <span className="flex shrink-0 flex-wrap items-center gap-0.5 opacity-60 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
+          <IconButton
+            label="Move up"
+            disabled={pending || index === 0}
+            onClick={() => onRun(moveRule, { id: node.id, direction: "up" })}
+          >
+            <ArrowUp className="size-4" />
+          </IconButton>
+          <IconButton
+            label="Move down"
+            disabled={pending || index === siblings.length - 1}
+            onClick={() => onRun(moveRule, { id: node.id, direction: "down" })}
+          >
+            <ArrowDown className="size-4" />
+          </IconButton>
+          <IconButton
+            label={
+              index === 0
+                ? "Nothing above to nest under"
+                : node.depth >= MAX_DEPTH
+                  ? "Already at the deepest level"
+                  : "Nest under the point above"
+            }
+            disabled={pending || index === 0 || node.depth >= MAX_DEPTH}
+            onClick={() => onRun(indentRule, { id: node.id })}
+          >
+            <IndentIncrease className="size-4" />
+          </IconButton>
+          <IconButton
+            label="Move out one level"
+            disabled={pending || node.depth === 0}
+            onClick={() => onRun(outdentRule, { id: node.id })}
+          >
+            <IndentDecrease className="size-4" />
+          </IconButton>
+          <IconButton
+            label="Add a point below"
+            disabled={pending}
+            onClick={() =>
+              onRun(addRule, { parent_id: node.parentId ?? "", after_id: node.id })
+            }
+          >
+            <Plus className="size-4" />
+          </IconButton>
+          <IconButton
+            label={
+              node.depth >= MAX_DEPTH ? "Already at the deepest level" : "Add a sub-point"
+            }
+            disabled={pending || node.depth >= MAX_DEPTH}
+            onClick={() => onRun(addRule, { parent_id: node.id })}
+          >
+            <CornerDownRight className="size-4" />
+          </IconButton>
+          <IconButton label="Edit" disabled={pending} onClick={onEdit}>
+            <Pencil className="size-4" />
+          </IconButton>
+          <IconButton label="Delete" disabled={pending} onClick={onDelete} danger>
+            <Trash2 className="size-4" />
+          </IconButton>
+        </span>
+      </div>
+    </li>
   );
 }
 

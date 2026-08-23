@@ -90,7 +90,7 @@ async function main() {
   if (!cookie) throw new Error("could not sign the owner in");
 
   const marker = `Rulebook check ${Date.now().toString(36)}`;
-  const created = { nodeId: null, publicationIds: [] };
+  const created = { nodeId: null, publicationIds: [], moveIds: [] };
 
   try {
     console.log("\nThe published rulebook is what readers get");
@@ -115,6 +115,122 @@ async function main() {
       "inline marks are rendered, not shown as asterisks",
       before.body.includes("<strong") && !before.body.includes("**Premier League**"),
       "markdown leaked through",
+    );
+
+    // --- moving a point, the way a drag does ------------------------------
+    // planMove is unit-tested, but only the database can say whether the rows
+    // it produces are acceptable: rule_nodes_depth_guard fires on a parent_id
+    // change and insists depth = parent.depth + 1, so a move that got the
+    // arithmetic or the write order wrong is rejected here and nowhere else.
+    console.log("\nA move writes rows the depth guard accepts");
+
+    const { count: roots } = await service
+      .from("rule_nodes")
+      .select("id", { count: "exact", head: true })
+      .is("parent_id", null);
+
+    const { data: host, error: hostErr } = await service
+      .from("rule_nodes")
+      .insert({
+        parent_id: null,
+        position: roots ?? 0,
+        depth: 0,
+        style: "numbered",
+        heading: `${marker} host`,
+      })
+      .select("id")
+      .single();
+    if (hostErr) throw hostErr;
+    created.moveIds.push(host.id);
+
+    const { data: mover, error: moverErr } = await service
+      .from("rule_nodes")
+      .insert({
+        parent_id: null,
+        position: (roots ?? 0) + 1,
+        depth: 0,
+        style: "numbered",
+        heading: `${marker} mover`,
+      })
+      .select("id")
+      .single();
+    if (moverErr) throw moverErr;
+    created.moveIds.push(mover.id);
+
+    const { data: child, error: childErr } = await service
+      .from("rule_nodes")
+      .insert({
+        parent_id: mover.id,
+        position: 0,
+        depth: 1,
+        style: "numbered",
+        heading: `${marker} child`,
+      })
+      .select("id")
+      .single();
+    if (childErr) throw childErr;
+    created.moveIds.push(child.id);
+
+    // Exactly what moveRuleTo writes: the node re-parented with its new depth,
+    // then the subtree shifted down a level.
+    const { error: reparentErr } = await service
+      .from("rule_nodes")
+      .update({ parent_id: host.id, depth: 1, position: 0 })
+      .eq("id", mover.id);
+    check("the moved point is re-parented", !reparentErr, reparentErr?.message);
+
+    const { error: shiftErr } = await service
+      .from("rule_nodes")
+      .update({ depth: 2 })
+      .eq("id", child.id);
+    check("its subtree shifts down a level", !shiftErr, shiftErr?.message);
+
+    const { data: after } = await service
+      .from("rule_nodes")
+      .select("id, parent_id, depth")
+      .in("id", [mover.id, child.id]);
+    const movedRow = after?.find((r) => r.id === mover.id);
+    const childRow = after?.find((r) => r.id === child.id);
+    check(
+      "the tree is consistent afterwards",
+      movedRow?.parent_id === host.id &&
+        movedRow?.depth === 1 &&
+        childRow?.parent_id === mover.id &&
+        childRow?.depth === 2,
+      JSON.stringify(after),
+    );
+
+    // The guard does not reject a wrong depth — it overwrites it with
+    // parent.depth + 1. Worth pinning down, because it means a re-parenting
+    // write can never store an inconsistent depth even if the caller asks for
+    // one, while a depth-only write (a descendant) is NOT corrected and has to
+    // be right on its own. That asymmetry is exactly why planMove computes the
+    // whole subtree rather than leaving it to the database.
+    await service
+      .from("rule_nodes")
+      .update({ parent_id: host.id, depth: 3 })
+      .eq("id", mover.id);
+    const { data: corrected } = await service
+      .from("rule_nodes")
+      .select("depth")
+      .eq("id", mover.id)
+      .single();
+    check(
+      "a re-parenting write cannot store a wrong depth",
+      corrected?.depth === 1,
+      `stored depth ${corrected?.depth}`,
+    );
+
+    await service.from("rule_nodes").update({ depth: 3 }).eq("id", child.id);
+    const { data: uncorrected } = await service
+      .from("rule_nodes")
+      .select("depth")
+      .eq("id", child.id)
+      .single();
+    check(
+      "a depth-only write is taken at its word, so the planner must be right",
+      uncorrected?.depth === 3,
+      `stored depth ${uncorrected?.depth}`,
     );
 
     console.log("\nA draft edit stays invisible until it is published");
@@ -177,6 +293,8 @@ async function main() {
     );
   } finally {
     if (created.nodeId) await service.from("rule_nodes").delete().eq("id", created.nodeId);
+    // Children first would be tidier, but the cascade handles the subtree.
+    for (const id of created.moveIds) await service.from("rule_nodes").delete().eq("id", id);
     for (const id of created.publicationIds) {
       await service.from("rule_publications").delete().eq("id", id);
     }

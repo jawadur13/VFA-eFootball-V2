@@ -121,6 +121,118 @@ export function countDescendants(nodes: RuleNode[], id: string): number {
   return total;
 }
 
+/** Where a node ends up: its new parent, and its index among that parent's children. */
+export type MoveTarget = { parentId: string | null; index: number };
+
+/** One row the server has to write. */
+export type RuleUpdate = {
+  id: string;
+  parentId?: string | null;
+  depth?: number;
+  position?: number;
+};
+
+export type MovePlan =
+  | { ok: true; updates: RuleUpdate[] }
+  | { ok: false; reason: string };
+
+/** Children of one parent, in order. */
+function siblingsOf(nodes: RuleNode[], parentId: string | null): RuleNode[] {
+  return nodes
+    .filter((node) => node.parentId === parentId)
+    .sort((a, b) => a.position - b.position);
+}
+
+/** A node and everything beneath it. */
+export function subtreeOf(nodes: RuleNode[], id: string): RuleNode[] {
+  const out: RuleNode[] = [];
+  const visit = (parentId: string) => {
+    for (const child of nodes.filter((node) => node.parentId === parentId)) {
+      out.push(child);
+      visit(child.id);
+    }
+  };
+  visit(id);
+  return out;
+}
+
+/**
+ * Work out every row a move has to change — dragging, indenting, outdenting and
+ * nudging up or down are all this one operation.
+ *
+ * Pure and total: it refuses rather than throws, and it produces the *whole*
+ * ordered list for both affected sibling groups, so positions stay gap-free and
+ * "move between parents" is just two renumbered lists (spec 08 §2). Depth is
+ * carried down the subtree, and a move that would push any descendant past
+ * 1.2.3.4 is refused before anything is written.
+ */
+export function planMove(
+  nodes: RuleNode[],
+  id: string,
+  target: MoveTarget,
+): MovePlan {
+  const node = nodes.find((candidate) => candidate.id === id);
+  if (!node) return { ok: false, reason: "That rule point no longer exists." };
+
+  const parent = target.parentId
+    ? nodes.find((candidate) => candidate.id === target.parentId)
+    : null;
+  if (target.parentId && !parent)
+    return { ok: false, reason: "That section no longer exists." };
+
+  // Dropping a point inside its own subtree would detach the whole branch from
+  // the tree — it would still exist, and nothing would ever render it again.
+  const descendants = subtreeOf(nodes, id);
+  if (target.parentId === id || descendants.some((d) => d.id === target.parentId))
+    return { ok: false, reason: "A point cannot be nested inside itself." };
+
+  const newDepth = parent ? parent.depth + 1 : 0;
+  const deepest = descendants.reduce((max, d) => Math.max(max, d.depth), node.depth);
+  if (newDepth + (deepest - node.depth) > MAX_DEPTH)
+    return {
+      ok: false,
+      reason: "Nesting this any deeper would pass 1.2.3.4, the deepest level.",
+    };
+
+  const sameParent = node.parentId === target.parentId;
+  const updates = new Map<string, RuleUpdate>();
+  const set = (update: RuleUpdate) => {
+    updates.set(update.id, { ...updates.get(update.id), ...update });
+  };
+
+  // The destination list, with the node inserted where it was dropped.
+  const destination = siblingsOf(nodes, target.parentId).filter((s) => s.id !== id);
+  const index = Math.max(0, Math.min(target.index, destination.length));
+  destination.splice(index, 0, node);
+
+  destination.forEach((sibling, position) => {
+    if (sibling.id === id) {
+      set({ id, parentId: target.parentId, depth: newDepth, position });
+    } else if (sibling.position !== position) {
+      set({ id: sibling.id, position });
+    }
+  });
+
+  // The list it left, closed up.
+  if (!sameParent) {
+    siblingsOf(nodes, node.parentId)
+      .filter((sibling) => sibling.id !== id)
+      .forEach((sibling, position) => {
+        if (sibling.position !== position) set({ id: sibling.id, position });
+      });
+  }
+
+  // The subtree keeps its shape; every node in it simply changes level.
+  const shift = newDepth - node.depth;
+  if (shift !== 0) {
+    for (const descendant of descendants) {
+      set({ id: descendant.id, depth: descendant.depth + shift });
+    }
+  }
+
+  return { ok: true, updates: [...updates.values()] };
+}
+
 /** A short label for a node, used in menus and confirmations. */
 export function ruleLabel(node: RuleNode): string {
   const text = (node.heading ?? node.body).trim();

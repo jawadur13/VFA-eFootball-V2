@@ -34,25 +34,30 @@ new schema. Everything below is in `main`.
   discarded automatically when a result separates them
 - **The shared editor** — markdown behind a toolbar, an internal link picker,
   and a renderer with no HTML path at all
-- **The rulebook CMS** — a numbered tree, draft → preview → publish
+- **The rulebook CMS** — a numbered tree, draft → preview → publish, reordered
+  by drag or by button
 - **Uploads** — every image field, with the bucket enforcing type and size
 
-## Deliberately not done
+## On the drag-and-drop (P5.8)
 
-**Drag-and-drop in the rulebook tree (P5.8).** The spec allows shipping without
-it: every structural move already has a button, which is what makes the feature
-work on a phone and with a keyboard, and drag would sit on top of that rather
-than replace it. It is the one item consciously left, not forgotten.
+It landed last, and **on top of** the buttons rather than instead of them. Both
+work out where a point should end up and hand that to one `planMove`, which is
+unit-tested for the things a tree gets wrong: dropping a point inside its own
+subtree, pushing a descendant past 1.2.3.4, and leaving a gap in the list a
+point came from.
+
+The buttons are not a fallback. They are how this works on a phone and with a
+keyboard, and they stay for that reason — the drag is shorthand for people with
+a mouse.
 
 ## What would come next
 
 Nothing is blocking. In rough order of value:
 
-1. **Drag-and-drop** on the rulebook tree, on top of the existing button ops.
-2. **A real rate-limit store.** The current limiter counts per server instance,
+1. **A real rate-limit store.** The current limiter counts per server instance,
    which is honest in its comment and enough for a naive loop, but a shared
    store would make it a wall rather than a speed bump.
-3. **Error tracking.** `reportError()` is the seam; pointing it at Sentry is a
+2. **Error tracking.** `reportError()` is the seam; pointing it at Sentry is a
    change in one file.
-4. **Season-over-season comparisons** on club and player pages, once there is
+3. **Season-over-season comparisons** on club and player pages, once there is
    more than one closed season to compare.

@@ -7,7 +7,15 @@ import { authedClient } from "@/server/db";
 import { writeAudit } from "@/server/audit";
 import { guarded, ok, fail, type ActionResult } from "@/server/admin/shared";
 import { loadDraft } from "@/server/admin/rulebook";
-import { MAX_DEPTH, countDescendants, type RuleNode, type RuleStyle } from "@/lib/rulebook";
+import {
+  MAX_DEPTH,
+  countDescendants,
+  planMove,
+  type MoveTarget,
+  type RuleNode,
+  type RuleStyle,
+  type RuleUpdate,
+} from "@/lib/rulebook";
 import { invalidLinks } from "@/lib/markdown";
 
 /**
@@ -28,18 +36,6 @@ function childrenOf(nodes: RuleNode[], parentId: string | null): RuleNode[] {
   return nodes
     .filter((node) => node.parentId === parentId)
     .sort((a, b) => a.position - b.position);
-}
-
-function subtree(nodes: RuleNode[], id: string): RuleNode[] {
-  const out: RuleNode[] = [];
-  const visit = (parentId: string) => {
-    for (const child of nodes.filter((node) => node.parentId === parentId)) {
-      out.push(child);
-      visit(child.id);
-    }
-  };
-  visit(id);
-  return out;
 }
 
 /** Rewrite one sibling group as 0..n-1. */
@@ -158,42 +154,98 @@ export async function updateRule(
   });
 }
 
+/**
+ * Apply a plan the planner produced.
+ *
+ * Positions are not unique-constrained, so an intermediate duplicate while the
+ * rows are written one at a time is harmless — the whole group is rewritten
+ * before anyone reads it again.
+ */
+async function applyPlan(
+  supabase: Awaited<ReturnType<typeof authedClient>>,
+  updates: RuleUpdate[],
+): Promise<string | null> {
+  for (const update of updates) {
+    const patch: {
+      parent_id?: string | null;
+      depth?: number;
+      position?: number;
+    } = {};
+    if (update.parentId !== undefined) patch.parent_id = update.parentId;
+    if (update.depth !== undefined) patch.depth = update.depth;
+    if (update.position !== undefined) patch.position = update.position;
+    if (Object.keys(patch).length === 0) continue;
+
+    const { error } = await supabase.from("rule_nodes").update(patch).eq("id", update.id);
+    if (error) return error.message;
+  }
+  return null;
+}
+
+/**
+ * Every structural move goes through here.
+ *
+ * Nudging up, indenting, outdenting and dragging differ only in how they work
+ * out the target — the validation, the renumbering of both sibling lists and
+ * the depth shift down the subtree are one tested function (`planMove`), so
+ * they cannot disagree about what is legal.
+ */
+async function performMove(
+  id: string,
+  toTarget: (nodes: RuleNode[]) => MoveTarget | { error: string } | null,
+  action: string,
+): Promise<ActionResult> {
+  const actor = await requireCapability("rules.manage");
+  const supabase = await authedClient();
+
+  const nodes = await loadDraft();
+  const target = toTarget(nodes);
+  // null means "nothing to do" — already at the top, already at the end.
+  if (target === null) return ok;
+  if ("error" in target) return fail(target.error);
+
+  const plan = planMove(nodes, id, target);
+  if (!plan.ok) return fail(plan.reason);
+
+  const error = await applyPlan(supabase, plan.updates);
+  if (error) return fail(error);
+
+  await writeAudit(actor, {
+    action,
+    entity: "rule_nodes",
+    entityId: id,
+    after: { parent_id: target.parentId, index: target.index },
+  });
+  expire("rule_nodes", "rule_publications");
+  revalidatePath("/admin/rules");
+  return ok;
+}
+
 export async function moveRule(
   _prev: ActionResult,
   formData: FormData,
 ): Promise<ActionResult> {
   return guarded(async () => {
-    const actor = await requireCapability("rules.manage");
-    const supabase = await authedClient();
-
     const id = String(formData.get("id") ?? "");
     const direction = String(formData.get("direction") ?? "");
     if (!id || (direction !== "up" && direction !== "down"))
       return fail("Missing rule point or direction.");
 
-    const nodes = await loadDraft();
-    const node = nodes.find((candidate) => candidate.id === id);
-    if (!node) return fail("That rule point no longer exists.");
+    return performMove(
+      id,
+      (nodes) => {
+        const node = nodes.find((candidate) => candidate.id === id);
+        if (!node) return { error: "That rule point no longer exists." };
 
-    const siblings = childrenOf(nodes, node.parentId);
-    const index = siblings.findIndex((candidate) => candidate.id === id);
-    const target = direction === "up" ? index - 1 : index + 1;
-    if (target < 0 || target >= siblings.length) return ok; // already at the end
+        const siblings = childrenOf(nodes, node.parentId);
+        const index = siblings.findIndex((candidate) => candidate.id === id);
+        const to = direction === "up" ? index - 1 : index + 1;
+        if (to < 0 || to >= siblings.length) return null;
 
-    const reordered = [...siblings];
-    [reordered[index], reordered[target]] = [reordered[target], reordered[index]];
-    const error = await renumber(supabase, reordered);
-    if (error) return fail(error);
-
-    await writeAudit(actor, {
-      action: "rules.move",
-      entity: "rule_nodes",
-      entityId: id,
-      after: { direction },
-    });
-    expire("rule_nodes", "rule_publications");
-    revalidatePath("/admin/rules");
-    return ok;
+        return { parentId: node.parentId, index: to };
+      },
+      "rules.move",
+    );
   });
 }
 
@@ -203,61 +255,28 @@ export async function indentRule(
   formData: FormData,
 ): Promise<ActionResult> {
   return guarded(async () => {
-    const actor = await requireCapability("rules.manage");
-    const supabase = await authedClient();
-
     const id = String(formData.get("id") ?? "");
     if (!id) return fail("Missing rule point.");
 
-    const nodes = await loadDraft();
-    const node = nodes.find((candidate) => candidate.id === id);
-    if (!node) return fail("That rule point no longer exists.");
+    return performMove(
+      id,
+      (nodes) => {
+        const node = nodes.find((candidate) => candidate.id === id);
+        if (!node) return { error: "That rule point no longer exists." };
 
-    const siblings = childrenOf(nodes, node.parentId);
-    const index = siblings.findIndex((candidate) => candidate.id === id);
-    if (index === 0)
-      return fail("There is no point above this one to nest it under.");
+        const siblings = childrenOf(nodes, node.parentId);
+        const index = siblings.findIndex((candidate) => candidate.id === id);
+        if (index === 0)
+          return { error: "There is no point above this one to nest it under." };
 
-    const newParent = siblings[index - 1];
-    const descendants = subtree(nodes, id);
-    const deepest = descendants.reduce((max, d) => Math.max(max, d.depth), node.depth);
-    if (deepest + 1 > MAX_DEPTH)
-      return fail("Nesting this any deeper would pass 1.2.3.4, the deepest level.");
-
-    const newSiblings = childrenOf(nodes, newParent.id);
-    const { error } = await supabase
-      .from("rule_nodes")
-      .update({
-        parent_id: newParent.id,
-        depth: newParent.depth + 1,
-        position: newSiblings.length,
-      })
-      .eq("id", id);
-    if (error) return fail(error.message);
-
-    // The subtree keeps its shape; every node in it simply drops a level.
-    const shift = newParent.depth + 1 - node.depth;
-    for (const descendant of descendants) {
-      const { error: depthError } = await supabase
-        .from("rule_nodes")
-        .update({ depth: descendant.depth + shift })
-        .eq("id", descendant.id);
-      if (depthError) return fail(depthError.message);
-    }
-
-    const remaining = siblings.filter((candidate) => candidate.id !== id);
-    const renumberError = await renumber(supabase, remaining);
-    if (renumberError) return fail(renumberError);
-
-    await writeAudit(actor, {
-      action: "rules.indent",
-      entity: "rule_nodes",
-      entityId: id,
-      after: { parent_id: newParent.id },
-    });
-    expire("rule_nodes", "rule_publications");
-    revalidatePath("/admin/rules");
-    return ok;
+        const newParent = siblings[index - 1];
+        return {
+          parentId: newParent.id,
+          index: childrenOf(nodes, newParent.id).length,
+        };
+      },
+      "rules.indent",
+    );
   });
 }
 
@@ -267,56 +286,53 @@ export async function outdentRule(
   formData: FormData,
 ): Promise<ActionResult> {
   return guarded(async () => {
-    const actor = await requireCapability("rules.manage");
-    const supabase = await authedClient();
-
     const id = String(formData.get("id") ?? "");
     if (!id) return fail("Missing rule point.");
 
-    const nodes = await loadDraft();
-    const node = nodes.find((candidate) => candidate.id === id);
-    if (!node) return fail("That rule point no longer exists.");
-    if (node.parentId === null) return fail("This is already a top-level section.");
+    return performMove(
+      id,
+      (nodes) => {
+        const node = nodes.find((candidate) => candidate.id === id);
+        if (!node) return { error: "That rule point no longer exists." };
+        if (node.parentId === null)
+          return { error: "This is already a top-level section." };
 
-    const parent = nodes.find((candidate) => candidate.id === node.parentId);
-    if (!parent) return fail("That section no longer exists.");
+        const parent = nodes.find((candidate) => candidate.id === node.parentId);
+        if (!parent) return { error: "That section no longer exists." };
 
-    const uncles = childrenOf(nodes, parent.parentId);
-    const parentIndex = uncles.findIndex((candidate) => candidate.id === parent.id);
+        const uncles = childrenOf(nodes, parent.parentId);
+        const parentIndex = uncles.findIndex((candidate) => candidate.id === parent.id);
+        return { parentId: parent.parentId, index: parentIndex + 1 };
+      },
+      "rules.outdent",
+    );
+  });
+}
 
-    const { error } = await supabase
-      .from("rule_nodes")
-      .update({ parent_id: parent.parentId, depth: parent.depth, position: parentIndex + 1 })
-      .eq("id", id);
-    if (error) return fail(error.message);
+/**
+ * Drop a point somewhere else entirely — the drag-and-drop layer's action.
+ *
+ * The buttons above are not a fallback for this; this is the shorthand for
+ * them. Both end up in the same planner, so a drag can do nothing a keyboard
+ * cannot, and neither can produce a tree the other would reject.
+ */
+export async function moveRuleTo(
+  _prev: ActionResult,
+  formData: FormData,
+): Promise<ActionResult> {
+  return guarded(async () => {
+    const id = String(formData.get("id") ?? "");
+    const parentRaw = String(formData.get("parent_id") ?? "");
+    const index = Number(formData.get("index") ?? 0);
 
-    const shift = parent.depth - node.depth;
-    for (const descendant of subtree(nodes, id)) {
-      const { error: depthError } = await supabase
-        .from("rule_nodes")
-        .update({ depth: descendant.depth + shift })
-        .eq("id", descendant.id);
-      if (depthError) return fail(depthError.message);
-    }
+    if (!id) return fail("Missing rule point.");
+    if (!Number.isInteger(index) || index < 0) return fail("Missing position.");
 
-    const reordered = [...uncles];
-    reordered.splice(parentIndex + 1, 0, { ...node, parentId: parent.parentId });
-    const renumberError = await renumber(supabase, reordered);
-    if (renumberError) return fail(renumberError);
-
-    const oldSiblings = childrenOf(nodes, node.parentId).filter((c) => c.id !== id);
-    const siblingError = await renumber(supabase, oldSiblings);
-    if (siblingError) return fail(siblingError);
-
-    await writeAudit(actor, {
-      action: "rules.outdent",
-      entity: "rule_nodes",
-      entityId: id,
-      after: { parent_id: parent.parentId },
-    });
-    expire("rule_nodes", "rule_publications");
-    revalidatePath("/admin/rules");
-    return ok;
+    return performMove(
+      id,
+      () => ({ parentId: parentRaw === "" ? null : parentRaw, index }),
+      "rules.drag",
+    );
   });
 }
 

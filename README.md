@@ -241,10 +241,9 @@ owner-only reopen; honours and the archive; standings tie resolution; the shared
 markdown editor and the rulebook CMS; image uploads; caching, SEO and an
 accessibility pass; and the test and CI phase.
 
-One item was consciously left: drag-and-drop reordering in the rulebook tree.
-Every structural move already has a button — which is what makes it work on a
-phone and with a keyboard — and drag would sit on top of that rather than
-replace it.
+The rulebook tree reorders by drag **and** by button. Both compute a target and
+hand it to one tested planner, so a drag can do nothing the keyboard cannot —
+and the buttons stay, because they are how this works on a phone.
 
 The running record is in
 [§9 of the build execution plan](./docs/audit/14-build-execution-plan.md).
