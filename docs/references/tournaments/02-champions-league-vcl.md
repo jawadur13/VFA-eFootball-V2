@@ -1,6 +1,7 @@
 # VFA Champions League (VCL)
 
-> Source reference for the VFA blueprint. See [../../00-overview.md](../../00-overview.md).
+> The VFA's own rules, not a description of the software. See
+> [the folder README](../README.md) for how these relate to what was built.
 
 ## Overview
 
@@ -67,3 +68,18 @@ The system is responsible for:
 - Format (Option 1 vs Option 2) is chosen by the admin at competition creation and stored as `competitions.format` (`swiss_ko` / `groups_ko`).
 - Knockout ties may be single-leg or **two-legged** (aggregate), configurable per competition.
 - Away-goals rule for two-legged ties is **configurable** via `competitions.config`.
+
+---
+
+## As built
+
+- Both options exist as `competitions.format`: `swiss_ko` and `groups_ko`.
+- Swiss league-stage matchups are admin-authored, as specified — the system
+  records results and maintains the table but generates no fixtures.
+- Group fixtures **are** generated once the groups are configured.
+- The knockout bracket is fully admin-authored. The system displays it, records
+  results, advances the winner — and **retracts** that advance if the result is
+  later corrected or cleared, which the original wording did not ask for but
+  which any bracket needs.
+- Two-legged ties and the away-goals rule are per-competition config, and the
+  aggregate is derived in the database rather than typed in.

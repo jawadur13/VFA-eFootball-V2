@@ -220,6 +220,14 @@ Updated as I go. Status: ⬜ not started · 🔄 in progress · ✅ done · ⚠�
 
 ### Deviations from this plan
 
+- **`supabase/tests/` was deleted, not kept.** P1.7 said to keep the pgTAP
+  ownership test. It needs Docker, nothing referenced it, and it was never run
+  once the scripted harnesses existed — `rls-check` covers the same ground with
+  26 assertions instead of 6, and `permission-matrix` covers all fourteen
+  capabilities. Keeping a test nobody runs is worse than not having it, because
+  it reads as coverage. `docs/implementation-handoffs/` went the same way: its
+  conclusions became D1, D6, D26 and D32, so the brief was a second, staler
+  copy of decisions that now live in one place.
 - **P2.5 dev seed → one-off demo seed, then deleted.** Rather than keeping a
   re-runnable seed script, the demo data was created once and the script removed
   at your request, so it cannot fire again by accident. Recreating demo data

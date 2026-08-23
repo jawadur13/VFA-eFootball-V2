@@ -1,6 +1,7 @@
 # VFA Crown Cup (VCC)
 
-> Source reference for the VFA blueprint. See [../../00-overview.md](../../00-overview.md).
+> The VFA's own rules, not a description of the software. See
+> [the folder README](../README.md) for how these relate to what was built.
 
 ## Overview
 
@@ -30,3 +31,11 @@ The system will:
 ## Notes
 - Ties may be single-leg or **two-legged** (aggregate), configurable per competition.
 - Away-goals rule for two-legged ties is **configurable** via `competitions.config`.
+
+---
+
+## As built
+
+`competitions.format = 'knockout'`. The bracket is admin-authored end to end;
+the system records results, advances winners, and retracts an advance when a
+result changes. Ties may be single-leg or two-legged per competition config.

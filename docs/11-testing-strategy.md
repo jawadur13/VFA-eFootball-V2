@@ -36,7 +36,7 @@ over behaviour, because "someone added an action and forgot to expire a tag" is
 a mistake that lives in the source and shows up nowhere else. It found two real
 gaps the day it was written.
 
-## 3 · The five harnesses
+## 3 · The harnesses
 
 Each runs against the real Supabase project, creates what it needs, and removes
 it.

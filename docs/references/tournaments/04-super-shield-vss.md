@@ -1,6 +1,7 @@
 # VFA Super Shield (VSS)
 
-> Source reference for the VFA blueprint. See [../../00-overview.md](../../00-overview.md).
+> The VFA's own rules, not a description of the software. See
+> [the folder README](../README.md) for how these relate to what was built.
 
 ## Overview
 
@@ -31,3 +32,11 @@ The system will:
 ## Notes
 - Ties may be single-leg or **two-legged** (aggregate), configurable per competition.
 - Away-goals rule for two-legged ties is **configurable** via `competitions.config`.
+
+---
+
+## As built
+
+`competitions.format = 'knockout'`, the same engine as the Crown Cup. It exists
+in every season alongside the other three; a season that does not run it simply
+leaves it in draft.

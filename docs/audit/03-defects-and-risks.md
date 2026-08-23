@@ -1,5 +1,13 @@
 # 3 · Defects & Risks
 
+> **Historical.** This is the audit of the codebase *as it was before the
+> rebuild*. Its file links — `0004_competition_engine.sql`,
+> `src/lib/public-queries.ts`, `src/app/admin/weeks/` — deliberately no longer
+> resolve: those files were replaced. The document is kept as the record of
+> what was found and why the rebuild happened, not as a map of the code.
+> Every item here is either fixed or accounted for in
+> [06-decisions-and-revised-plan.md](./06-decisions-and-revised-plan.md).
+
 > Part of the [audit pack](./README.md). Every item below was read in the source,
 > not inferred. Severity:
 > **P0** blocks launch / corrupts data · **P1** wrong behaviour users will hit ·

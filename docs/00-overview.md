@@ -33,6 +33,7 @@ Three audiences:
 
 | Question | Read |
 |---|---|
+| What are the competitions, really? | [`docs/references/`](./references/README.md) — the VFA's own rules |
 | Why is it built this way? | [`docs/audit/`](./audit/README.md) — the audit, decisions D1–D50, and the specs |
 | What is built, and what is left? | [14-build-execution-plan.md](./audit/14-build-execution-plan.md) §9 |
 | How do I run it? | [The README](../README.md) |
@@ -58,6 +59,10 @@ migrations win.
 | [08](./08-design-system.md) | Design system | Tokens, type, components |
 | [09](./09-environment-devops.md) | Environment & DevOps | Config, migrations, deployment, CI |
 | [10](./10-non-functional-requirements.md) | Non-functional | Performance, caching, accessibility |
-| [11](./11-testing-strategy.md) | Testing | The five harnesses and what each proves |
+| [11](./11-testing-strategy.md) | Testing | The harnesses, and what each one proves |
 | [12](./12-security-privacy.md) | Security & privacy | Auth, storage, uploads, audit log |
 | [13](./13-data-seeding-content.md) | Data & content | Seeding, demo data, the rulebook |
+
+Two folders sit outside that list: [`references/`](./references/README.md) holds
+the VFA's own competition rules, and [`audit/`](./audit/README.md) holds the
+decision record.
