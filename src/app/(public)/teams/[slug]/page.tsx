@@ -18,6 +18,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { EntityHeader } from "@/components/ui/page-header";
 
 export async function generateMetadata({
   params,
@@ -64,13 +65,11 @@ export default async function TeamProfilePage({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center gap-4 rounded-2xl bg-bg-elev shadow-e2 p-6">
-        <TeamCrest name={team.name} logoUrl={team.logo_url} size={72} />
-        <div className="flex flex-col gap-1">
-          <h1 className="font-display text-2xl font-bold break-words text-fg sm:text-3xl">
-            {team.name}
-          </h1>
-          <div className="flex flex-wrap items-center gap-3 text-body text-fg-muted">
+      <EntityHeader
+        media={<TeamCrest name={team.name} logoUrl={team.logo_url} size={72} />}
+        title={team.name}
+        meta={
+          <>
             <span>{team.short_name}</span>
             {manager ? (
               <Link
@@ -82,12 +81,10 @@ export default async function TeamProfilePage({
               </Link>
             ) : null}
             {team.founded ? <span>Est. {team.founded}</span> : null}
-            {team.status === "retired" ? (
-              <Badge variant="outline">Retired</Badge>
-            ) : null}
-          </div>
-        </div>
-      </div>
+            {team.status === "retired" ? <Badge variant="outline">Retired</Badge> : null}
+          </>
+        }
+      />
 
       <Tabs defaultValue="overview">
         <TabsList className="max-w-full overflow-x-auto">

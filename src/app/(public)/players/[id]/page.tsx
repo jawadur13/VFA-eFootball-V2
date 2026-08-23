@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { RemoteImage } from "@/components/public/remote-image";
 import { notFound } from "next/navigation";
 import { getCurrentSeason } from "@/server/public/seasons";
 import { getPlayer } from "@/server/public/teams";
@@ -16,12 +15,11 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { EntityHeader } from "@/components/ui/page-header";
+import { ProfilePhoto } from "@/components/public/profile-photo";
+import { StatTile } from "@/components/ui/surface";
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const player = await getPlayer(id);
   const title = `${player?.name ?? "Player"} — VFA`;
@@ -38,15 +36,6 @@ export async function generateMetadata({
       images: player?.photo_url ? [player.photo_url] : undefined,
     },
   };
-}
-
-function StatCard({ label, value }: { label: string; value: number }) {
-  return (
-    <div className="flex flex-col gap-1 rounded-xl bg-bg-elev shadow-e1 p-4">
-      <span className="text-small text-fg-muted">{label}</span>
-      <span className="tnum font-display text-2xl font-bold text-fg">{value}</span>
-    </div>
-  );
 }
 
 export default async function PlayerPage({
@@ -70,25 +59,16 @@ export default async function PlayerPage({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center gap-4 rounded-2xl bg-bg-elev shadow-e2 p-6">
-        {player.photo_url ? (
-          <RemoteImage
+      <EntityHeader
+        media={
+          <ProfilePhoto
             src={player.photo_url}
-            alt=""
-            width={80}
-            height={80}
-            className="size-20 rounded-full object-cover"
+            fallback={player.jersey_no ?? player.name.charAt(0)}
           />
-        ) : (
-          <span className="flex size-20 items-center justify-center rounded-full border border-border bg-bg-hover font-display text-2xl font-bold text-fg-body">
-            {player.jersey_no ?? player.name.charAt(0)}
-          </span>
-        )}
-        <div className="flex flex-col gap-1">
-          <h1 className="font-display text-2xl font-bold break-words text-fg sm:text-3xl">
-            {player.name}
-          </h1>
-          <div className="flex flex-wrap items-center gap-2 text-body text-fg-muted">
+        }
+        title={player.name}
+        meta={
+          <>
             <Badge variant="outline">{player.position}</Badge>
             {player.jersey_no ? <span>#{player.jersey_no}</span> : null}
             {team ? (
@@ -102,16 +82,16 @@ export default async function PlayerPage({
             ) : (
               <span>No club — free agent</span>
             )}
-          </div>
-        </div>
-      </div>
+          </>
+        }
+      />
 
       <HonoursStrip honours={honours} />
 
       <div className="grid grid-cols-3 gap-3">
-        <StatCard label="Goals" value={stats.goals} />
-        <StatCard label="Assists" value={stats.assists} />
-        <StatCard label="Involvement" value={stats.involvement} />
+        <StatTile label="Goals" value={stats.goals} />
+        <StatTile label="Assists" value={stats.assists} />
+        <StatTile label="Involvement" value={stats.involvement} />
       </div>
 
       {stats.perCompetition.length > 0 ? (

@@ -66,3 +66,54 @@ export function SectionHeader({
     </div>
   );
 }
+
+/**
+ * The top of a profile: a club, a player, a manager, a competition. The crest
+ * or photo, the name, and the few facts that qualify it.
+ *
+ * Those four pages each built this banner themselves, which is why the name
+ * was three different sizes and the avatar fell back three different ways.
+ */
+export function EntityHeader({
+  media,
+  title,
+  meta,
+  action,
+  accent,
+  className,
+}: {
+  media?: React.ReactNode;
+  title: React.ReactNode;
+  /** The facts under the name — a club link, a position, a season. */
+  meta?: React.ReactNode;
+  action?: React.ReactNode;
+  /** A competition colour, which washes the surface and edges it. */
+  accent?: string;
+  className?: string;
+}) {
+  return (
+    <div
+      style={accent ? { ["--comp" as string]: accent } : undefined}
+      className={cn(
+        "flex flex-wrap items-center gap-4 overflow-hidden rounded-2xl bg-bg-elev p-5 shadow-e2 sm:p-6",
+        accent && "comp-wash comp-edge",
+        className,
+      )}
+    >
+      {media}
+      <div className="flex min-w-0 flex-col gap-1">
+        <h1 className="text-title font-display break-words text-fg sm:text-display">
+          {title}
+        </h1>
+        {meta ? (
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-body text-fg-muted">
+            {meta}
+          </div>
+        ) : null}
+      </div>
+      {action ? (
+        <div className="ml-auto flex shrink-0 items-center gap-2">{action}</div>
+      ) : null}
+    </div>
+  );
+}

@@ -1,15 +1,12 @@
 import Link from "next/link";
-import { RemoteImage } from "@/components/public/remote-image";
 import { notFound } from "next/navigation";
 import { getManager } from "@/server/public/teams";
 import { TeamCrest } from "@/components/public/team-crest";
 import { Badge } from "@/components/ui/badge";
+import { EntityHeader } from "@/components/ui/page-header";
+import { ProfilePhoto } from "@/components/public/profile-photo";
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const manager = await getManager(id);
   const title = `${manager?.name ?? "Manager"} — VFA`;
@@ -43,30 +40,20 @@ export default async function ManagerPage({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center gap-4 rounded-2xl bg-bg-elev shadow-e2 p-6">
-        {manager.photo_url ? (
-          <RemoteImage
-            src={manager.photo_url}
-            alt=""
-            width={80}
-            height={80}
-            className="size-20 rounded-full object-cover"
-          />
-        ) : (
-          <span className="flex size-20 items-center justify-center rounded-full border border-border bg-bg-hover font-display text-2xl font-bold text-fg-body">
-            {manager.name.charAt(0)}
-          </span>
-        )}
-        <div className="flex flex-col gap-1">
-          <h1 className="font-display text-2xl font-bold break-words text-fg sm:text-3xl">
+      <EntityHeader
+        media={<ProfilePhoto src={manager.photo_url} fallback={manager.name.charAt(0)} />}
+        title={
+          <>
             {manager.name}
             {manager.nickname ? (
               <span className="ml-2 font-normal text-fg-muted">
                 &ldquo;{manager.nickname}&rdquo;
               </span>
             ) : null}
-          </h1>
-          <div className="flex flex-wrap items-center gap-2 text-body text-fg-muted">
+          </>
+        }
+        meta={
+          <>
             {team ? (
               <Link
                 href={`/teams/${team.slug}`}
@@ -81,9 +68,9 @@ export default async function ManagerPage({
             {manager.status === "retired" ? (
               <Badge variant="outline">Retired</Badge>
             ) : null}
-          </div>
-        </div>
-      </div>
+          </>
+        }
+      />
 
       {manager.bio ? (
         <p className="whitespace-pre-line text-fg-body">{manager.bio}</p>

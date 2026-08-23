@@ -9,6 +9,7 @@ import { StandingsTable } from "@/components/public/standings-table";
 import { MatchList } from "@/components/public/match-list";
 import { Bracket, type BracketMatch } from "@/components/public/bracket";
 import { EmptyState } from "@/components/public/empty-state";
+import { EntityHeader } from "@/components/ui/page-header";
 
 /**
  * One competition, live or archived.
@@ -70,28 +71,20 @@ export async function CompetitionView({
 
   return (
     <div className="flex flex-col gap-6">
-      <div
-        className="flex flex-wrap items-center gap-4 rounded-2xl border border-border p-6"
-        style={{
-          background: `linear-gradient(120deg, ${meta.accentVar}22, var(--bg-elev))`,
-        }}
-      >
-        <Image src={meta.logo} alt="" width={72} height={72} />
-        <div className="flex flex-col gap-1">
-          <h1 className="font-display text-2xl font-bold break-words text-fg sm:text-3xl">
-            {competition.name}
-          </h1>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-body text-fg-muted">
-              {FORMAT_LABEL[competition.format]}
-            </span>
+      <EntityHeader
+        accent={meta.accentVar}
+        media={<Image src={meta.logo} alt="" width={72} height={72} />}
+        title={competition.name}
+        meta={
+          <>
+            <span>{FORMAT_LABEL[competition.format]}</span>
             <Badge variant={competition.status === "active" ? "default" : "outline"}>
               {competition.status}
             </Badge>
-            <span className="text-body text-fg-subtle">{seasonName}</span>
-          </div>
-        </div>
-      </div>
+            <span className="text-fg-subtle">{seasonName}</span>
+          </>
+        }
+      />
 
       <Tabs defaultValue={defaultTab}>
         <TabsList className="max-w-full overflow-x-auto">

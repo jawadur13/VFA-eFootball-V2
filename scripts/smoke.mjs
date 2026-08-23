@@ -213,6 +213,30 @@ for (const route of PUBLIC_ROUTES) await check(route);
     }
   }
 
+  // The three profile pages — a club, a player, a manager. They share one
+  // header component now, so a mistake in it breaks all three at once and
+  // nothing else in this file would have noticed.
+  const { data: team } = await supabase
+    .from("teams")
+    .select("slug")
+    .limit(1)
+    .maybeSingle();
+  if (team) await check({ path: `/teams/${team.slug}`, expect: "Squad" });
+
+  const { data: player } = await supabase
+    .from("players")
+    .select("id, name")
+    .limit(1)
+    .maybeSingle();
+  if (player) await check({ path: `/players/${player.id}`, expect: player.name });
+
+  const { data: manager } = await supabase
+    .from("managers")
+    .select("id, name")
+    .limit(1)
+    .maybeSingle();
+  if (manager) await check({ path: `/managers/${manager.id}`, expect: manager.name });
+
   // An article renders through the shared markdown renderer, so a parser
   // regression shows up as a broken page rather than as odd-looking text.
   const { data: article } = await supabase
