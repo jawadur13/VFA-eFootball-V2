@@ -1,6 +1,6 @@
 # VFA Platform
 
-The official website for the **Virtual Football Association (VFA)** — a competitive
+The official website for the **Virtual Football Alliance (VFA)** — a competitive
 eFootball organization running professionally managed leagues, cups and tournaments.
 
 The platform serves three audiences:

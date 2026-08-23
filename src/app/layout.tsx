@@ -14,9 +14,9 @@ const sora = Sora({
 });
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
-const siteName = "Virtual Football Association";
+const siteName = "Virtual Football Alliance";
 const description =
-  "The official platform of the Virtual Football Association: tournaments, leagues, fixtures, standings, and stats.";
+  "The official platform of the Virtual Football Alliance: tournaments, leagues, fixtures, standings, and stats.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -26,19 +26,19 @@ export const metadata: Metadata = {
     icon: "/icon.png",
     apple: "/apple-icon.png",
   },
-  title: "VFA — Virtual Football Association",
+  title: "VFA — Virtual Football Alliance",
   description,
   applicationName: siteName,
   openGraph: {
     type: "website",
     siteName,
-    title: "VFA — Virtual Football Association",
+    title: "VFA — Virtual Football Alliance",
     description,
     url: siteUrl,
   },
   twitter: {
     card: "summary_large_image",
-    title: "VFA — Virtual Football Association",
+    title: "VFA — Virtual Football Alliance",
     description,
   },
 };

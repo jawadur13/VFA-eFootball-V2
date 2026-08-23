@@ -3,7 +3,7 @@
 > The VFA's own rules, not a description of the software. See
 > [the folder README](../README.md) for how these relate to what was built.
 
-The Virtual Football Association (VFA) runs **four official competitions** each
+The Virtual Football Alliance (VFA) runs **four official competitions** each
 season. Each has its own format and rules, but they share the same clubs,
 players, managers, and statistics database.
 

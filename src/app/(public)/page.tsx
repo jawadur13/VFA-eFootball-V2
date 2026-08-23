@@ -48,7 +48,7 @@ export default async function Home() {
         <div className="flex flex-col items-center gap-5">
           <Image src="/logos/VFA_logo.webp" alt="VFA" width={96} height={96} priority />
           <h1 className="font-display text-3xl font-bold text-fg sm:text-4xl md:text-5xl">
-            Virtual Football Association
+            Virtual Football Alliance
           </h1>
           <p className="max-w-xl text-lg text-fg-body">
             The official home of VFA eFootball — tournaments, leagues, fixtures,

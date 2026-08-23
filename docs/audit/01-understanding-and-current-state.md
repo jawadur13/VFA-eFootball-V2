@@ -8,7 +8,7 @@
 
 ### A.1 The product in one sentence
 
-A single Next.js + Supabase web platform for the **Virtual Football Association**,
+A single Next.js + Supabase web platform for the **Virtual Football Alliance**,
 an eFootball organisation that runs four fixed competitions per season, serving
 three audiences from one codebase: anonymous **visitors** (read everything),
 **team managers** (one private dashboard, branding edits only), and **admins**

@@ -36,7 +36,7 @@ const FAILURE_MARKERS = [
 ];
 
 const PUBLIC_ROUTES = [
-  { path: "/", expect: "Virtual Football Association" },
+  { path: "/", expect: "Virtual Football Alliance" },
   { path: "/news", expect: "News" },
   { path: "/competitions", expect: "Competitions" },
   { path: "/fixtures", expect: "Fixtures" },

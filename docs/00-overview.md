@@ -1,6 +1,6 @@
 # 00 · Overview
 
-> Documentation for the **Virtual Football Association (VFA)** platform.
+> Documentation for the **Virtual Football Alliance (VFA)** platform.
 > Status: **built**. The public site, manager dashboard and admin console are
 > complete, including seasons, honours, the archive, permissions and the
 > rulebook CMS. What remains is listed in
