@@ -13,6 +13,7 @@
  */
 import { createClient } from "@supabase/supabase-js";
 import { loadEnv, requireEnv } from "./lib/env.mjs";
+import { BASE, assertOurApp } from "./lib/base-url.mjs";
 import { signInCookie } from "./lib/session.mjs";
 
 loadEnv();
@@ -34,7 +35,6 @@ const service = createClient(NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SECRET_KEY, {
   auth: { autoRefreshToken: false, persistSession: false },
 });
 
-const BASE = process.env.SMOKE_BASE_URL ?? "http://localhost:3000";
 
 let passed = 0;
 const failures = [];
@@ -138,6 +138,7 @@ async function main() {
     console.log("\nThe admin screen offers the decision");
 
     const page = async () => {
+      await assertOurApp();
       const response = await fetch(`${BASE}/admin/standings`, {
         headers: { cookie },
         cache: "no-store",

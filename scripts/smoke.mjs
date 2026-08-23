@@ -17,14 +17,10 @@
  */
 import { createClient } from "@supabase/supabase-js";
 import { loadEnv } from "./lib/env.mjs";
+import { BASE, assertOurApp } from "./lib/base-url.mjs";
 
 loadEnv();
 
-const baseIndex = process.argv.indexOf("--base");
-const BASE =
-  (baseIndex !== -1 ? process.argv[baseIndex + 1] : null) ??
-  process.env.SMOKE_BASE_URL ??
-  "http://localhost:3000";
 
 /** Text that means a page blew up into an error boundary. */
 const FAILURE_MARKERS = [
@@ -104,6 +100,7 @@ function record(route, ok, ms, detail) {
 async function check(route, cookie) {
   const started = Date.now();
   try {
+    await assertOurApp();
     const response = await fetch(`${BASE}${route.path}`, {
       redirect: "manual",
       headers: cookie ? { cookie } : {},

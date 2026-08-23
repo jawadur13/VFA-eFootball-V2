@@ -16,6 +16,7 @@
  */
 import { createClient } from "@supabase/supabase-js";
 import { loadEnv, requireEnv } from "./lib/env.mjs";
+import { BASE, assertOurApp } from "./lib/base-url.mjs";
 
 loadEnv();
 const {
@@ -231,7 +232,8 @@ async function main() {
     // An empty honours page passes any smoke test, so prove it with real rows.
     console.log("\nThe honours page shows what was archived");
 
-    const base = process.env.SMOKE_BASE_URL ?? "http://localhost:3000";
+    const base = BASE;
+    await assertOurApp(base);
     try {
       const response = await fetch(`${base}/honours`, { cache: "no-store" });
       const body = await response.text();

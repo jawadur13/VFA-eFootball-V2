@@ -13,6 +13,7 @@
  */
 import { createClient } from "@supabase/supabase-js";
 import { loadEnv, requireEnv } from "./lib/env.mjs";
+import { BASE, assertOurApp } from "./lib/base-url.mjs";
 
 loadEnv();
 const { NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, SUPABASE_SECRET_KEY } =
@@ -290,7 +291,8 @@ async function main() {
   // --- what a limited admin actually SEES ----------------------------------
   console.log("\nAdmin pages, as a results-only admin");
 
-  const base = process.env.SMOKE_BASE_URL ?? "http://localhost:3000";
+  const base = BASE;
+  await assertOurApp(base);
   const scorerSession = await (async () => {
     const c = anon();
     const { data } = await c.auth.signInWithPassword({
