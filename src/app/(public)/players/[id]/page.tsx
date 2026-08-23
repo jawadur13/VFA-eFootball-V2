@@ -42,8 +42,8 @@ export async function generateMetadata({
 
 function StatCard({ label, value }: { label: string; value: number }) {
   return (
-    <div className="flex flex-col gap-1 rounded-lg border border-border bg-bg-elev p-4">
-      <span className="text-xs text-fg-muted">{label}</span>
+    <div className="flex flex-col gap-1 rounded-xl bg-bg-elev shadow-e1 p-4">
+      <span className="text-small text-fg-muted">{label}</span>
       <span className="tnum font-display text-2xl font-bold text-fg">{value}</span>
     </div>
   );
@@ -70,7 +70,7 @@ export default async function PlayerPage({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-border bg-bg-elev p-6">
+      <div className="flex flex-wrap items-center gap-4 rounded-2xl bg-bg-elev shadow-e2 p-6">
         {player.photo_url ? (
           <RemoteImage
             src={player.photo_url}
@@ -88,7 +88,7 @@ export default async function PlayerPage({
           <h1 className="font-display text-2xl font-bold break-words text-fg sm:text-3xl">
             {player.name}
           </h1>
-          <div className="flex flex-wrap items-center gap-2 text-sm text-fg-muted">
+          <div className="flex flex-wrap items-center gap-2 text-body text-fg-muted">
             <Badge variant="outline">{player.position}</Badge>
             {player.jersey_no ? <span>#{player.jersey_no}</span> : null}
             {team ? (
@@ -117,7 +117,7 @@ export default async function PlayerPage({
       {stats.perCompetition.length > 0 ? (
         <section className="flex flex-col gap-3">
           <h2 className="font-display text-xl font-bold text-fg">By competition</h2>
-          <div className="overflow-x-auto rounded-lg border border-border">
+          <div className="overflow-x-auto rounded-xl bg-bg-elev shadow-e1">
             <Table>
               <TableHeader>
                 <TableRow>

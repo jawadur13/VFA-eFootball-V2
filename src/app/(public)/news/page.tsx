@@ -31,7 +31,7 @@ export default async function NewsPage() {
         <div className="flex flex-col gap-6">
           <Link
             href={`/news/${lead.slug}`}
-            className="flex flex-col gap-3 rounded-xl border border-border bg-bg-elev p-5 transition-colors hover:bg-bg-hover"
+            className="flex flex-col gap-3 rounded-xl bg-bg-elev shadow-e1 p-5 transition-colors hover:bg-bg-hover"
           >
             {lead.coverUrl ? (
               <RemoteImage
@@ -44,7 +44,7 @@ export default async function NewsPage() {
                 className="aspect-video w-full rounded-lg object-cover"
               />
             ) : null}
-            <span className="text-xs text-fg-subtle">{formatDate(lead.publishedAt)}</span>
+            <span className="text-small text-fg-subtle">{formatDate(lead.publishedAt)}</span>
             <h2 className="font-display text-2xl font-bold text-fg">{lead.title}</h2>
             {lead.excerpt ? <p className="text-fg-body">{lead.excerpt}</p> : null}
           </Link>
@@ -55,7 +55,7 @@ export default async function NewsPage() {
                 <Link
                   key={article.id}
                   href={`/news/${article.slug}`}
-                  className="flex flex-col gap-2 rounded-lg border border-border bg-bg-elev p-4 transition-colors hover:bg-bg-hover"
+                  className="flex flex-col gap-2 rounded-xl bg-bg-elev shadow-e1 p-4 transition-colors hover:bg-bg-hover"
                 >
                   {article.coverUrl ? (
                     <RemoteImage
@@ -67,12 +67,12 @@ export default async function NewsPage() {
                       className="aspect-video w-full rounded-md object-cover"
                     />
                   ) : null}
-                  <span className="text-xs text-fg-subtle">
+                  <span className="text-small text-fg-subtle">
                     {formatDate(article.publishedAt)}
                   </span>
                   <h3 className="font-display font-bold text-fg">{article.title}</h3>
                   {article.excerpt ? (
-                    <p className="line-clamp-3 text-sm text-fg-muted">{article.excerpt}</p>
+                    <p className="line-clamp-3 text-body text-fg-muted">{article.excerpt}</p>
                   ) : null}
                 </Link>
               ))}

@@ -141,7 +141,7 @@ export function MarkdownEditor({
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex flex-wrap items-center gap-1 rounded-md border border-border bg-bg-elev p-1">
+      <div className="flex flex-wrap items-center gap-1 rounded-lg bg-bg-elev shadow-e1 p-1">
         <ToolbarButton label="Bold (Ctrl+B)" onClick={() => surround("**")}>
           <Bold className="size-4" />
         </ToolbarButton>
@@ -204,14 +204,14 @@ export function MarkdownEditor({
           value={value}
           onChange={(event) => setValue(event.target.value)}
           onKeyDown={onKeyDown}
-          className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm text-fg-body shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-body text-fg-body shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
         />
       </div>
 
       {preview ? (
-        <div className="min-h-24 rounded-md border border-border bg-bg-elev p-3">
+        <div className="min-h-24 rounded-lg bg-bg-elev shadow-e1 p-3">
           {value.trim().length === 0 ? (
-            <p className="text-sm text-fg-subtle">Nothing to preview yet.</p>
+            <p className="text-body text-fg-subtle">Nothing to preview yet.</p>
           ) : (
             <Markdown source={value} rich={rich} />
           )}
@@ -219,7 +219,7 @@ export function MarkdownEditor({
       ) : null}
 
       {broken.length > 0 ? (
-        <p className="text-xs text-danger" role="alert">
+        <p className="text-small text-danger" role="alert">
           {broken.length === 1 ? "This link target" : "These link targets"} will not be
           followed: {broken.join(", ")}. Use a site path like /teams/aurora or a full
           https:// address.
@@ -346,17 +346,17 @@ function LinkDialog({
             />
             <div className="flex max-h-56 flex-col gap-1 overflow-y-auto">
               {pending && results.length === 0 ? (
-                <p className="text-sm text-fg-subtle">Searching…</p>
+                <p className="text-body text-fg-subtle">Searching…</p>
               ) : null}
               {!pending && query.trim().length >= 2 && results.length === 0 ? (
-                <p className="text-sm text-fg-subtle">Nothing matched.</p>
+                <p className="text-body text-fg-subtle">Nothing matched.</p>
               ) : null}
               {results.map((suggestion) => (
                 <button
                   key={`${suggestion.kind}-${suggestion.href}`}
                   type="button"
                   onClick={() => choose(suggestion)}
-                  className="flex items-center justify-between gap-2 rounded-md px-2 py-1.5 text-left text-sm text-fg-body hover:bg-bg-hover"
+                  className="flex items-center justify-between gap-2 rounded-md px-2 py-1.5 text-left text-body text-fg-body hover:bg-bg-hover"
                 >
                   <span className="truncate">{suggestion.label}</span>
                   <Badge variant="outline">{suggestion.kind}</Badge>
@@ -375,7 +375,7 @@ function LinkDialog({
               autoComplete="off"
             />
             {href.length > 0 && !manualValid ? (
-              <p className="text-xs text-danger">
+              <p className="text-small text-danger">
                 Only site paths and https:// addresses can be linked.
               </p>
             ) : null}

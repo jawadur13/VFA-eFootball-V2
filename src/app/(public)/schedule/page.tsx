@@ -61,7 +61,7 @@ export default async function SchedulePage() {
                   <Badge variant={gw.status === "completed" ? "secondary" : "outline"}>
                     {gw.status === "completed" ? "Completed" : "Active"}
                   </Badge>
-                  <span className="text-sm text-fg-subtle">
+                  <span className="text-body text-fg-subtle">
                     Deadline {formatDeadline(gw.deadline)}
                   </span>
                 </div>
@@ -72,7 +72,7 @@ export default async function SchedulePage() {
                     ))}
                   </div>
                 ) : (
-                  <p className="text-sm text-fg-subtle">
+                  <p className="text-body text-fg-subtle">
                     No matches assigned to this Gameweek yet.
                   </p>
                 )}

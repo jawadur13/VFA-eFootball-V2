@@ -72,7 +72,7 @@ export function AdjustmentsPanel({
 
   if (tables.length === 0) {
     return (
-      <p className="rounded-lg border border-border bg-bg-elev p-6 text-sm text-fg-muted">
+      <p className="rounded-xl bg-bg-elev shadow-e1 p-6 text-body text-fg-muted">
         No table to adjust yet. Points can only be docked where standings exist —
         a league, group or Swiss stage with results in it.
       </p>
@@ -81,7 +81,7 @@ export function AdjustmentsPanel({
 
   return (
     <div className="flex flex-col gap-4">
-      <form action={submit} className="flex flex-col gap-4 rounded-lg border border-border bg-bg-elev p-4">
+      <form action={submit} className="flex flex-col gap-4 rounded-xl bg-bg-elev shadow-e1 p-4">
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="flex flex-col gap-2">
             <Label htmlFor="adjust-table">Table</Label>
@@ -161,13 +161,13 @@ export function AdjustmentsPanel({
           </div>
         </div>
 
-        <p className="text-xs text-fg-subtle">
+        <p className="text-small text-fg-subtle">
           The reason appears under the public table. Write it for a reader, not
           for the record.
         </p>
 
         {error ? (
-          <p className="text-sm text-danger" role="alert">
+          <p className="text-body text-danger" role="alert">
             {error}
           </p>
         ) : null}
@@ -181,13 +181,13 @@ export function AdjustmentsPanel({
       </form>
 
       {adjustments.length === 0 ? (
-        <p className="text-sm text-fg-subtle">No points have been adjusted this season.</p>
+        <p className="text-body text-fg-subtle">No points have been adjusted this season.</p>
       ) : (
         <ul className="flex flex-col gap-2">
           {adjustments.map((adjustment) => (
             <li
               key={adjustment.id}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-bg-elev px-4 py-3"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-bg-elev shadow-e1 px-4 py-3"
             >
               <div className="flex flex-col gap-1">
                 <span className="flex flex-wrap items-center gap-2">
@@ -196,12 +196,12 @@ export function AdjustmentsPanel({
                     {adjustment.points > 0 ? "+" : ""}
                     {adjustment.points}
                   </Badge>
-                  <span className="text-xs text-fg-subtle">
+                  <span className="text-small text-fg-subtle">
                     {labelFor(adjustment.key)}
                   </span>
                 </span>
-                <span className="text-sm text-fg-muted">{adjustment.reason}</span>
-                <span className="text-xs text-fg-subtle">
+                <span className="text-body text-fg-muted">{adjustment.reason}</span>
+                <span className="text-small text-fg-subtle">
                   {new Date(adjustment.createdAt).toLocaleDateString()}
                   {adjustment.by ? ` · ${adjustment.by}` : ""}
                 </span>
@@ -221,7 +221,7 @@ export function AdjustmentsPanel({
         </ul>
       )}
 
-      <p className="flex items-start gap-2 text-xs text-fg-subtle">
+      <p className="flex items-start gap-2 text-small text-fg-subtle">
         <PlusCircle className="mt-0.5 size-3.5 shrink-0" />
         Adjustments survive every later result: the table is rebuilt from the
         matches each time a score is entered, and these are folded back in.

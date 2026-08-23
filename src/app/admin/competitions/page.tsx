@@ -45,13 +45,13 @@ export default async function AdminCompetitionsPage() {
     <div className="flex flex-col gap-6">
       <div>
         <h1 className="font-display text-2xl font-bold text-fg">Competitions</h1>
-        <p className="text-sm text-fg-muted">
+        <p className="text-body text-fg-muted">
           Configure format, participants, stages and fixtures for each of the
           four VFA competitions.
         </p>
       </div>
 
-      <div className="overflow-x-auto rounded-lg border border-border bg-bg-elev">
+      <div className="overflow-x-auto rounded-xl bg-bg-elev shadow-e1">
         <Table>
           <TableHeader>
             <TableRow>

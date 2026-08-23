@@ -37,7 +37,7 @@ export default async function RulesPage() {
         ).map(([code, meta]) => (
           <div
             key={code}
-            className="flex flex-col gap-1 rounded-lg border border-border bg-bg-elev p-4"
+            className="flex flex-col gap-1 rounded-xl bg-bg-elev shadow-e1 p-4"
           >
             <span
               style={{ color: meta.accentVar }}
@@ -45,7 +45,7 @@ export default async function RulesPage() {
             >
               {code}
             </span>
-            <span className="text-sm text-fg-muted">{meta.short}</span>
+            <span className="text-body text-fg-muted">{meta.short}</span>
           </div>
         ))}
       </div>
@@ -66,7 +66,7 @@ export default async function RulesPage() {
         </div>
       )}
 
-      <p className="text-sm text-fg-muted">
+      <p className="text-body text-fg-muted">
         Full competition formats are described on each{" "}
         <Link href="/competitions" className="text-accent-blue hover:underline">
           competition page

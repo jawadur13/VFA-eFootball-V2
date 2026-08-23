@@ -147,7 +147,7 @@ export function ManagerDialog({
                   minLength={8}
                   required
                 />
-                <p className="text-xs text-fg-muted">
+                <p className="text-small text-fg-muted">
                   Share these credentials with the manager so they can sign in.
                 </p>
               </div>
@@ -198,7 +198,7 @@ export function ManagerDialog({
           ) : null}
 
           {error ? (
-            <p className="text-sm text-danger" role="alert">
+            <p className="text-body text-danger" role="alert">
               {error}
             </p>
           ) : null}

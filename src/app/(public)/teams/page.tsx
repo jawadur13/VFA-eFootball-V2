@@ -24,7 +24,7 @@ export default async function TeamsPage() {
             <Link
               key={team.id}
               href={`/teams/${team.slug}`}
-              className="flex items-center gap-3 rounded-lg border border-border bg-bg-elev p-4 transition-colors hover:bg-bg-hover"
+              className="flex items-center gap-3 rounded-xl bg-bg-elev shadow-e1 p-4 transition-colors hover:bg-bg-hover"
             >
               <TeamCrest name={team.name} logoUrl={team.logoUrl} size={44} />
               <div className="flex min-w-0 flex-col">
@@ -36,7 +36,7 @@ export default async function TeamsPage() {
                     </Badge>
                   ) : null}
                 </span>
-                <span className="truncate text-sm text-fg-muted">
+                <span className="truncate text-body text-fg-muted">
                   {team.managerName ?? "No manager assigned"}
                 </span>
               </div>

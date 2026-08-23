@@ -57,7 +57,7 @@ export default async function AdminPlayersPage({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="font-display text-2xl font-bold text-fg">Players</h1>
-          <p className="text-sm text-fg-muted">
+          <p className="text-body text-fg-muted">
             {players.length} player{players.length === 1 ? "" : "s"} on this page
           </p>
         </div>
@@ -68,11 +68,11 @@ export default async function AdminPlayersPage({
       </div>
 
       {teamOptions.length === 0 ? (
-        <p className="rounded-lg border border-border bg-bg-elev p-6 text-sm text-fg-muted">
+        <p className="rounded-xl bg-bg-elev shadow-e1 p-6 text-body text-fg-muted">
           Create a team first — players must belong to a team.
         </p>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-border bg-bg-elev">
+        <div className="overflow-x-auto rounded-xl bg-bg-elev shadow-e1">
           <Table>
             <TableHeader>
               <TableRow>

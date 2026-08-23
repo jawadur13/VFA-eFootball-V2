@@ -43,7 +43,7 @@ export default async function SeasonsIndexPage() {
               <Link
                 key={season.id}
                 href={season.status === "active" ? "/" : `/seasons/${season.slug}`}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-bg-elev p-5 transition-colors hover:bg-bg-hover"
+                className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-bg-elev shadow-e1 p-5 transition-colors hover:bg-bg-hover"
               >
                 <div className="flex flex-col gap-1">
                   <span className="flex flex-wrap items-center gap-2">
@@ -54,7 +54,7 @@ export default async function SeasonsIndexPage() {
                       {season.status === "active" ? "live" : "archived"}
                     </Badge>
                   </span>
-                  <span className="text-sm text-fg-muted">
+                  <span className="text-body text-fg-muted">
                     {season.started_on ?? "—"}
                     {season.ended_on ? ` → ${season.ended_on}` : ""}
                   </span>

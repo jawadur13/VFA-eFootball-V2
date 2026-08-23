@@ -43,7 +43,7 @@ export default async function ManagerPage({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-border bg-bg-elev p-6">
+      <div className="flex flex-wrap items-center gap-4 rounded-2xl bg-bg-elev shadow-e2 p-6">
         {manager.photo_url ? (
           <RemoteImage
             src={manager.photo_url}
@@ -66,7 +66,7 @@ export default async function ManagerPage({
               </span>
             ) : null}
           </h1>
-          <div className="flex flex-wrap items-center gap-2 text-sm text-fg-muted">
+          <div className="flex flex-wrap items-center gap-2 text-body text-fg-muted">
             {team ? (
               <Link
                 href={`/teams/${team.slug}`}
@@ -97,7 +97,7 @@ export default async function ManagerPage({
               href={value}
               target="_blank"
               rel="noopener noreferrer"
-              className="rounded-md border border-border px-3 py-1.5 text-sm text-fg-body hover:bg-bg-elev"
+              className="rounded-md border border-border px-3 py-1.5 text-body text-fg-body hover:bg-bg-elev"
             >
               {key}
             </a>

@@ -82,13 +82,13 @@ export async function CompetitionView({
             {competition.name}
           </h1>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-sm text-fg-muted">
+            <span className="text-body text-fg-muted">
               {FORMAT_LABEL[competition.format]}
             </span>
             <Badge variant={competition.status === "active" ? "default" : "outline"}>
               {competition.status}
             </Badge>
-            <span className="text-sm text-fg-subtle">{seasonName}</span>
+            <span className="text-body text-fg-subtle">{seasonName}</span>
           </div>
         </div>
       </div>
@@ -115,7 +115,7 @@ export async function CompetitionView({
               tables.map((table) => (
                 <div key={table.label} className="flex flex-col gap-2">
                   {tables.length > 1 ? (
-                    <h3 className="font-display text-sm font-bold text-fg-body">
+                    <h3 className="font-display text-body font-bold text-fg-body">
                       {table.label}
                     </h3>
                   ) : null}

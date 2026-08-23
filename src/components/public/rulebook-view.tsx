@@ -72,7 +72,7 @@ export function RulebookContents({ tree }: { tree: NumberedNode[] }) {
   if (tree.length === 0) return null;
   return (
     <nav aria-label="Contents" className="flex flex-col gap-2">
-      <span className="text-xs font-medium tracking-wide text-fg-subtle uppercase">
+      <span className="text-small font-medium tracking-wide text-fg-subtle uppercase">
         Contents
       </span>
       <ol className="flex flex-col gap-1">
@@ -80,7 +80,7 @@ export function RulebookContents({ tree }: { tree: NumberedNode[] }) {
           <li key={node.id}>
             <a
               href={`#${node.anchor}`}
-              className="flex gap-2 text-sm text-fg-muted hover:text-fg hover:underline"
+              className="flex gap-2 text-body text-fg-muted hover:text-fg hover:underline"
             >
               {node.number ? <span className="tnum">{node.number}</span> : null}
               <span className="truncate">

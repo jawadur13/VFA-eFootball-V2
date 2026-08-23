@@ -41,6 +41,17 @@ export type NavItem = {
   icon?: NavIcon;
 };
 
+/**
+ * A titled run of links.
+ *
+ * Thirteen items at one level gave no sense of which were daily work and which
+ * were season setup, so the sidebar now groups them and says so.
+ */
+export type NavGroup = {
+  title: string;
+  items: NavItem[];
+};
+
 const ICONS: Record<NavIcon, LucideIcon> = {
   overview: LayoutDashboard,
   teams: Shield,
@@ -57,31 +68,47 @@ const ICONS: Record<NavIcon, LucideIcon> = {
   admins: KeyRound,
 };
 
-export function SidebarNav({ items }: { items: NavItem[] }) {
+export function SidebarNav({ groups }: { groups: NavGroup[] }) {
   const pathname = usePathname();
 
   return (
-    <nav className="flex flex-col gap-1">
-      {items.map((item) => {
-        const active =
-          pathname === item.href || pathname.startsWith(item.href + "/");
-        const Icon = item.icon ? ICONS[item.icon] : undefined;
-        return (
-          <Link
-            key={item.href}
-            href={item.href}
-            className={cn(
-              "flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors",
-              active
-                ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium"
-                : "text-fg-muted hover:bg-sidebar-accent/60 hover:text-fg",
-            )}
-          >
-            {Icon ? <Icon className="size-4" /> : null}
-            {item.label}
-          </Link>
-        );
-      })}
+    <nav className="flex flex-col gap-6">
+      {groups.map((group) => (
+        <div key={group.title} className="flex flex-col gap-1">
+          <span className="px-3 pb-1 text-small font-medium tracking-wide text-fg-subtle uppercase">
+            {group.title}
+          </span>
+          {group.items.map((item) => {
+            // "/admin" would otherwise light up for every page beneath it.
+            const active =
+              pathname === item.href ||
+              (item.href !== "/admin" && pathname.startsWith(item.href + "/"));
+            const Icon = item.icon ? ICONS[item.icon] : undefined;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "relative flex items-center gap-3 rounded-lg px-3 py-2 text-body transition-colors",
+                  active
+                    ? "bg-sidebar-accent font-medium text-sidebar-accent-foreground"
+                    : "text-fg-muted hover:bg-sidebar-accent/60 hover:text-fg",
+                )}
+              >
+                {active ? (
+                  <span
+                    aria-hidden
+                    className="absolute top-1/2 left-0 h-5 w-0.5 -translate-y-1/2 rounded-r bg-accent-blue"
+                  />
+                ) : null}
+                {Icon ? <Icon className="size-4 shrink-0" /> : null}
+                {item.label}
+              </Link>
+            );
+          })}
+        </div>
+      ))}
     </nav>
   );
 }

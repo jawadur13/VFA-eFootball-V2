@@ -12,7 +12,7 @@ import { DashboardNav } from "./dashboard-nav";
 async function ManagerName() {
   const actor = await requireManager();
   return (
-    <span className="hidden text-sm text-fg-muted sm:inline">
+    <span className="hidden text-body text-fg-muted sm:inline">
       {actor.displayName}
     </span>
   );

@@ -128,7 +128,7 @@ export function GameweekDialog({ gameweek }: { gameweek?: Gameweek }) {
               defaultValue={gameweek ? toLocalInput(gameweek.deadline) : ""}
               required
             />
-            <p className="text-xs text-fg-subtle">
+            <p className="text-small text-fg-subtle">
               Shown to everyone, but nothing is enforced — results can be entered at
               any time.
             </p>
@@ -150,7 +150,7 @@ export function GameweekDialog({ gameweek }: { gameweek?: Gameweek }) {
           ) : null}
 
           {error ? (
-            <p className="text-sm text-danger" role="alert">
+            <p className="text-body text-danger" role="alert">
               {error}
             </p>
           ) : null}

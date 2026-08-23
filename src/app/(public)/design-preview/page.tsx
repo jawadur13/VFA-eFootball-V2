@@ -106,13 +106,13 @@ export default function DesignPreviewPage() {
       >
         <div className="grid gap-4 lg:grid-cols-2">
           <Compare label="Now">
-            <div className="rounded-lg border border-border bg-bg-elev p-4">
-              <div className="flex items-center justify-between gap-3 text-sm">
+            <div className="rounded-xl bg-bg-elev shadow-e1 p-4">
+              <div className="flex items-center justify-between gap-3 text-body">
                 <span className="text-fg-body">Astral Warriors</span>
                 <span className="tnum font-semibold text-fg">3 — 1</span>
                 <span className="text-fg-body">Beast Era FC</span>
               </div>
-              <p className="mt-2 text-xs text-fg-subtle">Gameweek 4 · VFA Premier League</p>
+              <p className="mt-2 text-small text-fg-subtle">Gameweek 4 · VFA Premier League</p>
             </div>
           </Compare>
 
@@ -142,8 +142,8 @@ export default function DesignPreviewPage() {
       >
         <div className="grid gap-4 lg:grid-cols-2">
           <Compare label="Now">
-            <div className="overflow-hidden rounded-lg border border-border">
-              <table className="w-full text-sm">
+            <div className="overflow-hidden rounded-xl bg-bg-elev shadow-e1">
+              <table className="w-full text-body">
                 <thead className="bg-[var(--table-header)]">
                   <tr className="border-b border-border text-left">
                     <th className="p-2 font-medium">#</th>

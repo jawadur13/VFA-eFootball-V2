@@ -73,7 +73,7 @@ export default async function HonoursPage() {
           {titles.length > 0 ? (
             <section className="flex flex-col gap-3">
               <h2 className="font-display text-xl font-bold text-fg">Most titles</h2>
-              <div className="overflow-x-auto rounded-lg border border-border">
+              <div className="overflow-x-auto rounded-xl bg-bg-elev shadow-e1">
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -134,7 +134,7 @@ export default async function HonoursPage() {
                 {season.competitions.map((competition) => (
                   <div
                     key={competition.competitionId ?? "combined"}
-                    className="flex flex-col gap-2 rounded-lg border border-border bg-bg-elev p-4"
+                    className="flex flex-col gap-2 rounded-xl bg-bg-elev shadow-e1 p-4"
                   >
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-medium text-fg">
@@ -155,14 +155,14 @@ export default async function HonoursPage() {
                     ) : null}
 
                     {competition.runnerUp ? (
-                      <p className="flex items-center gap-2 text-sm text-fg-muted">
+                      <p className="flex items-center gap-2 text-body text-fg-muted">
                         <Medal className="size-4 shrink-0 text-fg-subtle" />
                         <Club honour={competition.runnerUp} />
                       </p>
                     ) : null}
 
                     {competition.topScorers.length > 0 ? (
-                      <p className="text-sm text-fg-muted">
+                      <p className="text-body text-fg-muted">
                         <span className="text-fg-subtle">
                           {competition.competitionId ? "Top scorer" : "Golden Boot"}:
                         </span>{" "}
@@ -171,7 +171,7 @@ export default async function HonoursPage() {
                     ) : null}
 
                     {competition.topAssisters.length > 0 ? (
-                      <p className="text-sm text-fg-muted">
+                      <p className="text-body text-fg-muted">
                         <span className="text-fg-subtle">Most assists:</span>{" "}
                         <Players honours={competition.topAssisters} />
                       </p>

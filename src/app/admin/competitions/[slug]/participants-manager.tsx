@@ -49,7 +49,7 @@ export function ParticipantsManager({
           {participants.map((p) => (
             <li
               key={p.id}
-              className="flex items-center justify-between px-3 py-2 text-sm"
+              className="flex items-center justify-between px-3 py-2 text-body"
             >
               <span className="text-fg">{p.team_name}</span>
               <RemoveParticipant id={p.id} slug={slug} />
@@ -57,7 +57,7 @@ export function ParticipantsManager({
           ))}
         </ul>
       ) : (
-        <p className="text-sm text-fg-muted">No participants yet.</p>
+        <p className="text-body text-fg-muted">No participants yet.</p>
       )}
     </div>
   );
@@ -101,7 +101,7 @@ function AddParticipant({
                 </SelectItem>
               ))
             ) : (
-              <div className="px-2 py-1.5 text-sm text-fg-muted">
+              <div className="px-2 py-1.5 text-body text-fg-muted">
                 All teams added
               </div>
             )}

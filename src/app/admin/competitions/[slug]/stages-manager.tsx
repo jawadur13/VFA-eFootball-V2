@@ -84,7 +84,7 @@ export function StagesManager({
     <div className="flex flex-col gap-5">
       <CreateStage competitionId={competitionId} slug={slug} competitionFormat={competitionFormat} />
       {stages.length === 0 ? (
-        <p className="text-sm text-fg-muted">
+        <p className="text-body text-fg-muted">
           No stages yet. Add a league, group, or knockout stage above.
         </p>
       ) : (
@@ -124,7 +124,7 @@ function CreateStage({
       <input type="hidden" name="slug" value={slug} />
       <input type="hidden" name="type" value={type} />
       <div className="flex flex-col gap-1">
-        <Label htmlFor="stage-name" className="text-xs">
+        <Label htmlFor="stage-name" className="text-small">
           Stage name
         </Label>
         <Input
@@ -137,7 +137,7 @@ function CreateStage({
       </div>
       {stageTypes.length > 1 ? (
       <div className="flex flex-col gap-1">
-        <Label className="text-xs">Type</Label>
+        <Label className="text-small">Type</Label>
         <Select value={type} onValueChange={setType}>
           <SelectTrigger className="w-full sm:w-44">
             <SelectValue />
@@ -155,7 +155,7 @@ function CreateStage({
         <input type="hidden" name="type" value={type} />
       )}
       <div className="flex flex-col gap-1">
-        <Label htmlFor="stage-order" className="text-xs">
+        <Label htmlFor="stage-order" className="text-small">
           Order
         </Label>
         <Input
@@ -199,12 +199,12 @@ function StageCard({
   const generationAllowed = canGenerateFixtures(competitionCode, stage.type);
 
   return (
-    <div className="rounded-lg border border-border bg-bg-elev p-4">
+    <div className="rounded-xl bg-bg-elev shadow-e1 p-4">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <h3 className="font-medium text-fg">{stage.name}</h3>
           <Badge variant="secondary">{stage.type}</Badge>
-          <span className="text-xs text-fg-muted">
+          <span className="text-small text-fg-muted">
             {stage.matchCount} match{stage.matchCount === 1 ? "" : "es"}
           </span>
         </div>
@@ -245,7 +245,7 @@ function StageCard({
           {stage.type === "league" ? (
             <>
               <input type="hidden" name="double_round" value="on" />
-              <span className="text-sm text-fg-muted">
+              <span className="text-body text-fg-muted">
                 Double round-robin (home &amp; away)
               </span>
             </>
@@ -254,12 +254,12 @@ function StageCard({
             <Wand2 className="size-4" />
             {genPending ? "Generating…" : "Generate fixtures"}
           </Button>
-          <span className="text-xs text-fg-subtle">
+          <span className="text-small text-fg-subtle">
             Regenerating replaces existing fixtures for this stage.
           </span>
         </form>
       ) : stage.type === "swiss" || stage.type === "knockout" ? (
-        <p className="mt-3 text-xs text-fg-subtle">
+        <p className="mt-3 text-small text-fg-subtle">
           {stage.type === "swiss"
             ? "Swiss stages use manual match creation on the Fixtures tab."
             : "Knockout stages use manual match creation on the Fixtures tab."}
@@ -309,7 +309,7 @@ function GroupBlock({
 
   return (
     <div className="rounded-md border border-border p-3">
-      <p className="mb-2 text-sm font-medium text-fg">{group.name}</p>
+      <p className="mb-2 text-body font-medium text-fg">{group.name}</p>
       <div className="flex flex-wrap gap-2">
         {group.teams.map((t) => (
           <form key={t.team_id} action={removeAction}>
@@ -318,7 +318,7 @@ function GroupBlock({
             <input type="hidden" name="slug" value={slug} />
             <button
               type="submit"
-              className="flex items-center gap-1 rounded-full border border-border px-2 py-0.5 text-xs text-fg-muted hover:border-danger hover:text-danger"
+              className="flex items-center gap-1 rounded-full border border-border px-2 py-0.5 text-small text-fg-muted hover:border-danger hover:text-danger"
             >
               {t.team_name}
               <Trash2 className="size-3" />
@@ -326,7 +326,7 @@ function GroupBlock({
           </form>
         ))}
         {group.teams.length === 0 ? (
-          <span className="text-xs text-fg-subtle">No teams assigned.</span>
+          <span className="text-small text-fg-subtle">No teams assigned.</span>
         ) : null}
       </div>
       <form action={assignAction} className="mt-3 flex items-end gap-2">

@@ -82,7 +82,7 @@ export default async function Home() {
               <Link
                 key={competition.id}
                 href={`/competitions/${competition.slug}`}
-                className="flex flex-col items-center gap-3 rounded-xl border border-border bg-bg-elev p-5 text-center transition-colors hover:bg-bg-hover"
+                className="flex flex-col items-center gap-3 rounded-xl bg-bg-elev shadow-e1 p-5 text-center transition-colors hover:bg-bg-hover"
               >
                 <Image src={meta.logo} alt="" width={56} height={56} />
                 <span
@@ -91,7 +91,7 @@ export default async function Home() {
                 >
                   {competition.code}
                 </span>
-                <span className="text-xs text-fg-muted">{meta.short}</span>
+                <span className="text-small text-fg-muted">{meta.short}</span>
               </Link>
             );
           })}
@@ -103,7 +103,7 @@ export default async function Home() {
         <section className="flex flex-col gap-4">
           <div className="flex items-center justify-between">
             <h2 className="font-display text-2xl font-bold text-fg">Latest news</h2>
-            <Link href="/news" className="text-sm text-accent-blue hover:underline">
+            <Link href="/news" className="text-body text-accent-blue hover:underline">
               All news →
             </Link>
           </div>
@@ -112,7 +112,7 @@ export default async function Home() {
               <Link
                 key={article.id}
                 href={`/news/${article.slug}`}
-                className="flex flex-col gap-2 rounded-lg border border-border bg-bg-elev p-4 transition-colors hover:bg-bg-hover"
+                className="flex flex-col gap-2 rounded-xl bg-bg-elev shadow-e1 p-4 transition-colors hover:bg-bg-hover"
               >
                 {article.coverUrl ? (
                   <RemoteImage
@@ -126,7 +126,7 @@ export default async function Home() {
                 ) : null}
                 <h3 className="font-display font-bold text-fg">{article.title}</h3>
                 {article.excerpt ? (
-                  <p className="line-clamp-2 text-sm text-fg-muted">{article.excerpt}</p>
+                  <p className="line-clamp-2 text-body text-fg-muted">{article.excerpt}</p>
                 ) : null}
               </Link>
             ))}
@@ -139,7 +139,7 @@ export default async function Home() {
         <div className="flex flex-col gap-4">
           <div className="flex items-center justify-between">
             <h2 className="font-display text-2xl font-bold text-fg">Upcoming</h2>
-            <Link href="/fixtures" className="text-sm text-accent-blue hover:underline">
+            <Link href="/fixtures" className="text-body text-accent-blue hover:underline">
               All fixtures →
             </Link>
           </div>
@@ -157,7 +157,7 @@ export default async function Home() {
         <div className="flex flex-col gap-4">
           <div className="flex items-center justify-between">
             <h2 className="font-display text-2xl font-bold text-fg">Recent results</h2>
-            <Link href="/results" className="text-sm text-accent-blue hover:underline">
+            <Link href="/results" className="text-body text-accent-blue hover:underline">
               All results →
             </Link>
           </div>
@@ -180,7 +180,7 @@ export default async function Home() {
             <h2 className="font-display text-2xl font-bold text-fg">{vpl.name}</h2>
             <Link
               href={`/competitions/${vpl.slug}`}
-              className="text-sm text-accent-blue hover:underline"
+              className="text-body text-accent-blue hover:underline"
             >
               Full table →
             </Link>

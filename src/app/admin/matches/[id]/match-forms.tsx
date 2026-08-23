@@ -70,8 +70,8 @@ export function ResultForm({
 
       {match.is_two_legged ? (
         // The aggregate is derived from the legs, so it is shown, never typed.
-        <div className="flex items-center justify-between rounded-md border border-border bg-bg px-3 py-2">
-          <span className="text-sm text-fg-muted">Aggregate</span>
+        <div className="flex items-center justify-between rounded-lg bg-bg-raised px-3 py-2">
+          <span className="text-body text-fg-muted">Aggregate</span>
           <span className="tnum font-display text-lg font-bold text-fg">
             {match.home_score ?? "–"} – {match.away_score ?? "–"}
           </span>
@@ -122,7 +122,7 @@ export function ResultForm({
       </div>
 
       <div className="flex flex-wrap gap-4">
-        <label className="flex items-center gap-2 text-sm text-fg-muted">
+        <label className="flex items-center gap-2 text-body text-fg-muted">
           <input
             type="checkbox"
             name="extra_time"
@@ -131,7 +131,7 @@ export function ResultForm({
           />
           Extra time
         </label>
-        <label className="flex items-center gap-2 text-sm text-fg-muted">
+        <label className="flex items-center gap-2 text-body text-fg-muted">
           <input
             type="checkbox"
             name="penalties"
@@ -204,9 +204,9 @@ export function LegForm({
       <input type="hidden" name="leg" value={leg} />
       <input type="hidden" name="home_team_id" value={homeTeamId} />
       <input type="hidden" name="away_team_id" value={awayTeamId} />
-      <span className="pb-2 text-sm font-medium text-fg">Leg {leg}</span>
+      <span className="pb-2 text-body font-medium text-fg">Leg {leg}</span>
       <div className="flex flex-col gap-1">
-        <Label className="text-xs">{homeName} (H)</Label>
+        <Label className="text-small">{homeName} (H)</Label>
         <Input
           name="home_score"
           type="number"
@@ -216,7 +216,7 @@ export function LegForm({
         />
       </div>
       <div className="flex flex-col gap-1">
-        <Label className="text-xs">{awayName} (A)</Label>
+        <Label className="text-small">{awayName} (A)</Label>
         <Input
           name="away_score"
           type="number"
@@ -257,7 +257,7 @@ export function PlayerStatForm({
       <input type="hidden" name="team_id" value={selected?.team_id ?? ""} />
 
       <div className="flex flex-col gap-1">
-        <Label className="text-xs">Player</Label>
+        <Label className="text-small">Player</Label>
         <Select value={playerId} onValueChange={setPlayerId}>
           <SelectTrigger className="w-full sm:w-56">
             <SelectValue placeholder="Select player…" />
@@ -272,7 +272,7 @@ export function PlayerStatForm({
         </Select>
       </div>
       <div className="flex flex-col gap-1">
-        <Label className="text-xs">Goals</Label>
+        <Label className="text-small">Goals</Label>
         <Input
           name="goals"
           type="number"
@@ -283,7 +283,7 @@ export function PlayerStatForm({
         />
       </div>
       <div className="flex flex-col gap-1">
-        <Label className="text-xs">Assists</Label>
+        <Label className="text-small">Assists</Label>
         <Input
           name="assists"
           type="number"
@@ -317,7 +317,7 @@ export function GameweekAssignForm({
       <input type="hidden" name="id" value={matchId} />
       <input type="hidden" name="gameweek_id" value={weekId} />
       <div className="flex flex-col gap-1">
-        <Label className="text-xs">Gameweek</Label>
+        <Label className="text-small">Gameweek</Label>
         <Select value={weekId} onValueChange={setWeekId}>
           <SelectTrigger className="w-full sm:w-56">
             <SelectValue />

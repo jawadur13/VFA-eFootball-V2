@@ -34,7 +34,7 @@ export default async function DashboardPage() {
         <TeamCrest name={team.name} logoUrl={team.logoUrl} size={56} />
         <div>
           <h1 className="font-display text-2xl font-bold text-fg">{team.name}</h1>
-          <p className="text-sm text-fg-muted">
+          <p className="text-body text-fg-muted">
             {managerName}
             {season ? ` · ${season.name}` : ""}
           </p>
@@ -44,7 +44,7 @@ export default async function DashboardPage() {
       <div className="grid gap-4 sm:grid-cols-3">
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-fg-muted">
+            <CardTitle className="text-body font-medium text-fg-muted">
               League position
             </CardTitle>
           </CardHeader>
@@ -53,18 +53,18 @@ export default async function DashboardPage() {
               {standing?.rank ?? "—"}
             </span>
             {standing ? (
-              <p className="text-xs text-fg-subtle">
+              <p className="text-small text-fg-subtle">
                 {standing.points} pts from {standing.played} played
               </p>
             ) : (
-              <p className="text-xs text-fg-subtle">No table yet</p>
+              <p className="text-small text-fg-subtle">No table yet</p>
             )}
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-fg-muted">Squad</CardTitle>
+            <CardTitle className="text-body font-medium text-fg-muted">Squad</CardTitle>
           </CardHeader>
           <CardContent className="flex items-baseline justify-between">
             <span className="tnum font-display text-3xl font-bold text-fg">
@@ -78,12 +78,12 @@ export default async function DashboardPage() {
 
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-fg-muted">
+            <CardTitle className="text-body font-medium text-fg-muted">
               Club branding
             </CardTitle>
           </CardHeader>
           <CardContent className="flex items-baseline justify-between">
-            <span className="text-sm text-fg-body">
+            <span className="text-body text-fg-body">
               {team.bio ? "Bio set" : "No bio yet"}
             </span>
             <Button asChild variant="ghost" size="sm">

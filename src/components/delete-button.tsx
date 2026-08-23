@@ -75,7 +75,7 @@ export function DeleteButton({
         <form action={formAction}>
           <input type="hidden" name="id" value={id} />
           {error ? (
-            <p className="mb-3 text-sm text-danger" role="alert">
+            <p className="mb-3 text-body text-danger" role="alert">
               {error}
             </p>
           ) : null}

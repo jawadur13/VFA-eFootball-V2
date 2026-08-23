@@ -48,7 +48,7 @@ export function PublicNav() {
               key={l.href}
               href={l.href}
               className={cn(
-                "rounded-md px-3 py-1.5 text-sm transition-colors",
+                "rounded-md px-3 py-1.5 text-body transition-colors",
                 isActive(l.href)
                   ? "bg-bg-hover font-medium text-fg"
                   : "text-fg-muted hover:bg-bg-elev hover:text-fg",
@@ -62,7 +62,7 @@ export function PublicNav() {
         <div className="flex items-center gap-2">
           <Link
             href="/login"
-            className="hidden rounded-md border border-border px-3 py-1.5 text-sm text-fg-body hover:bg-bg-elev sm:inline-block"
+            className="hidden rounded-md border border-border px-3 py-1.5 text-body text-fg-body hover:bg-bg-elev sm:inline-block"
           >
             Login
           </Link>
@@ -85,7 +85,7 @@ export function PublicNav() {
               href={l.href}
               onClick={() => setOpen(false)}
               className={cn(
-                "block rounded-md px-3 py-2 text-sm",
+                "block rounded-md px-3 py-2 text-body",
                 isActive(l.href)
                   ? "bg-bg-hover font-medium text-fg"
                   : "text-fg-muted hover:bg-bg-elev hover:text-fg",

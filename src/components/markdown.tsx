@@ -126,7 +126,7 @@ function Blocks({ blocks }: { blocks: Block[] }) {
                 width={1200}
                 height={675}
                 sizes="(max-width: 768px) 100vw, 768px"
-                className="h-auto w-full rounded-lg border border-border"
+                className="h-auto w-full rounded-xl bg-bg-elev shadow-e1"
               />
             );
         }

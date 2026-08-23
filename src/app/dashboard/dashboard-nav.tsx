@@ -24,7 +24,7 @@ export function DashboardNav() {
             href={link.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "rounded-md px-3 py-1.5 text-sm transition-colors",
+              "rounded-md px-3 py-1.5 text-body transition-colors",
               active
                 ? "bg-bg-hover font-medium text-fg"
                 : "text-fg-muted hover:bg-bg-elev hover:text-fg",

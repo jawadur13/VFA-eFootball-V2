@@ -64,13 +64,13 @@ export default async function TeamProfilePage({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-border bg-bg-elev p-6">
+      <div className="flex flex-wrap items-center gap-4 rounded-2xl bg-bg-elev shadow-e2 p-6">
         <TeamCrest name={team.name} logoUrl={team.logo_url} size={72} />
         <div className="flex flex-col gap-1">
           <h1 className="font-display text-2xl font-bold break-words text-fg sm:text-3xl">
             {team.name}
           </h1>
-          <div className="flex flex-wrap items-center gap-3 text-sm text-fg-muted">
+          <div className="flex flex-wrap items-center gap-3 text-body text-fg-muted">
             <span>{team.short_name}</span>
             {manager ? (
               <Link
@@ -112,7 +112,7 @@ export default async function TeamProfilePage({
                   href={value}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="rounded-md border border-border px-3 py-1.5 text-sm text-fg-body hover:bg-bg-hover"
+                  className="rounded-md border border-border px-3 py-1.5 text-body text-fg-body hover:bg-bg-hover"
                 >
                   {key}
                 </a>
@@ -125,7 +125,7 @@ export default async function TeamProfilePage({
           {squad.length === 0 ? (
             <EmptyState>No players on the roster yet.</EmptyState>
           ) : (
-            <div className="overflow-x-auto rounded-lg border border-border">
+            <div className="overflow-x-auto rounded-xl bg-bg-elev shadow-e1">
               <Table>
                 <TableHeader>
                   <TableRow>

@@ -2,14 +2,14 @@
 
 import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
-import { SidebarNav, type NavItem } from "@/components/sidebar-nav";
+import { SidebarNav, type NavGroup } from "@/components/sidebar-nav";
 
 /**
  * Mobile-only slide-out drawer for the admin navigation.
  * Renders a hamburger button that opens an overlay drawer containing the
  * same SidebarNav used on desktop. Hidden at md+ where the static sidebar shows.
  */
-export function AdminMobileNav({ items }: { items: NavItem[] }) {
+export function AdminMobileNav({ groups }: { groups: NavGroup[] }) {
   const [open, setOpen] = useState(false);
 
   // Escape closes the drawer, and the page behind it should not scroll while
@@ -63,7 +63,7 @@ export function AdminMobileNav({ items }: { items: NavItem[] }) {
               </button>
             </div>
             <div onClick={() => setOpen(false)}>
-              <SidebarNav items={items} />
+              <SidebarNav groups={groups} />
             </div>
           </div>
         </div>

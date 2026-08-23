@@ -43,7 +43,7 @@ export default async function ArticlePage({
 
   return (
     <article className="mx-auto flex w-full max-w-3xl flex-col gap-6">
-      <Link href="/news" className="text-sm text-fg-muted hover:text-fg">
+      <Link href="/news" className="text-body text-fg-muted hover:text-fg">
         ← All news
       </Link>
 
@@ -51,7 +51,7 @@ export default async function ArticlePage({
         <h1 className="font-display text-3xl font-bold text-fg sm:text-4xl">
           {article.title}
         </h1>
-        <div className="flex flex-wrap items-center gap-2 text-sm text-fg-subtle">
+        <div className="flex flex-wrap items-center gap-2 text-body text-fg-subtle">
           {publishedAt ? <span>{publishedAt}</span> : null}
           {article.profiles?.display_name ? (
             <>

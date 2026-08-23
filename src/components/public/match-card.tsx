@@ -2,6 +2,7 @@ import Link from "next/link";
 import { TeamCrest } from "./team-crest";
 import { CompetitionBadge } from "./competition-badge";
 import { Badge } from "@/components/ui/badge";
+import { COMPETITION_META } from "@/lib/competitions";
 import type { PublicMatch } from "@/server/public/matches";
 
 const STATUS_LABEL: Record<PublicMatch["status"], string> = {
@@ -30,7 +31,7 @@ function TeamRow({
   const label = name ?? "TBD";
   const inner = (
     <span className="flex items-center gap-2 truncate">
-      <TeamCrest name={label} logoUrl={logo} size={22} />
+      <TeamCrest name={label} logoUrl={logo} size={26} />
       <span className={bold ? "truncate font-semibold text-fg" : "truncate text-fg-body"}>
         {label}
       </span>
@@ -46,9 +47,8 @@ function TeamRow({
       ) : (
         inner
       )}
-      <span className="tnum text-right font-semibold text-fg">
-        {showScore ? score : ""}
-      </span>
+      {/* The score is the element on this card, not a cell beside the name. */}
+      <span className="text-score text-right text-fg">{showScore ? score : ""}</span>
     </>
   );
 }
@@ -71,17 +71,20 @@ export function MatchCard({ match }: { match: PublicMatch }) {
   const context = [match.roundLabel, match.groupName].filter(Boolean).join(" · ");
 
   return (
-    <div className="flex flex-col gap-2 rounded-lg border border-border bg-bg-elev p-3">
+    <div
+      style={{ ["--comp" as string]: COMPETITION_META[match.competitionCode].accentVar }}
+      className="comp-edge flex flex-col gap-3 rounded-xl bg-bg-elev p-4 shadow-e1 transition-colors hover:bg-bg-raised/60"
+    >
       <div className="flex items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
           <CompetitionBadge code={match.competitionCode} slug={match.competitionSlug} />
           {context ? (
-            <span className="truncate text-xs text-fg-subtle">{context}</span>
+            <span className="truncate text-small text-fg-subtle">{context}</span>
           ) : null}
         </div>
         <div className="flex shrink-0 items-center gap-2">
           {match.gameweekLabel ? (
-            <span className="text-xs text-fg-subtle">{match.gameweekLabel}</span>
+            <span className="text-small text-fg-subtle">{match.gameweekLabel}</span>
           ) : null}
           <Badge variant={played ? "default" : "secondary"}>
             {STATUS_LABEL[match.status]}
@@ -101,10 +104,10 @@ export function MatchCard({ match }: { match: PublicMatch }) {
               (match.homeName ?? "TBD")
             )}
           </span>
-          <span className="text-sm text-fg-subtle">— rests this round</span>
+          <span className="text-small text-fg-subtle">— rests this round</span>
         </div>
       ) : (
-        <div className="grid grid-cols-[1fr_auto] items-center gap-x-2 gap-y-1">
+        <div className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2">
           <TeamRow
             name={match.homeName}
             slug={match.homeSlug}
@@ -125,7 +128,7 @@ export function MatchCard({ match }: { match: PublicMatch }) {
       )}
 
       {played && match.isTwoLegged ? (
-        <p className="text-right text-xs text-fg-subtle">
+        <p className="text-right text-small text-fg-subtle">
           Aggregate
           {match.legs.length > 0
             ? ` · ${match.legs
@@ -136,7 +139,7 @@ export function MatchCard({ match }: { match: PublicMatch }) {
       ) : null}
 
       {played && match.penalties && match.homePens !== null ? (
-        <p className="text-right text-xs text-fg-subtle">
+        <p className="text-right text-small text-fg-subtle">
           Penalties {match.homePens}–{match.awayPens}
         </p>
       ) : null}

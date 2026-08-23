@@ -36,7 +36,7 @@ export default async function AdminManagersPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="font-display text-2xl font-bold text-fg">Managers</h1>
-          <p className="text-sm text-fg-muted">
+          <p className="text-body text-fg-muted">
             {managers?.length ?? 0} manager
             {managers?.length === 1 ? "" : "s"}
           </p>
@@ -44,7 +44,7 @@ export default async function AdminManagersPage() {
         <ManagerDialog teams={teamOptions} />
       </div>
 
-      <div className="overflow-x-auto rounded-lg border border-border bg-bg-elev">
+      <div className="overflow-x-auto rounded-xl bg-bg-elev shadow-e1">
         <Table>
           <TableHeader>
             <TableRow>

@@ -100,8 +100,8 @@ export function ConfigForm({ competition }: { competition: Competition }) {
       </div>
 
       <fieldset className="flex flex-col gap-3">
-        <legend className="text-sm font-medium text-fg">Knockout rules</legend>
-        <label className="flex items-center gap-2 text-sm text-fg-muted">
+        <legend className="text-body font-medium text-fg">Knockout rules</legend>
+        <label className="flex items-center gap-2 text-body text-fg-muted">
           <input
             type="checkbox"
             name="two_legged_ko"
@@ -110,7 +110,7 @@ export function ConfigForm({ competition }: { competition: Competition }) {
           />
           Two-legged knockout ties (aggregate)
         </label>
-        <label className="flex items-center gap-2 text-sm text-fg-muted">
+        <label className="flex items-center gap-2 text-body text-fg-muted">
           <input
             type="checkbox"
             name="away_goals"

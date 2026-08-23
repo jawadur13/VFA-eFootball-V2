@@ -30,14 +30,14 @@ export default async function AdminTeamsPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="font-display text-2xl font-bold text-fg">Teams</h1>
-          <p className="text-sm text-fg-muted">
+          <p className="text-body text-fg-muted">
             {teams?.length ?? 0} team{teams?.length === 1 ? "" : "s"}
           </p>
         </div>
         <TeamDialog />
       </div>
 
-      <div className="overflow-x-auto rounded-lg border border-border bg-bg-elev">
+      <div className="overflow-x-auto rounded-xl bg-bg-elev shadow-e1">
         <Table>
           <TableHeader>
             <TableRow>

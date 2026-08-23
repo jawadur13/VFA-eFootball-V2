@@ -32,21 +32,21 @@ export function StandingsTable({
 }) {
   if (rows.length === 0) {
     return (
-      <p className="rounded-lg border border-border bg-bg-elev p-6 text-center text-sm text-fg-muted">
+      <p className="rounded-xl bg-bg-elev p-6 text-center text-body text-fg-muted">
         No standings yet — they appear once matches are played.
       </p>
     );
   }
 
   return (
-    <div className="overflow-x-auto rounded-lg border border-border">
+    <div className="overflow-x-auto rounded-xl bg-bg-elev shadow-e1">
       {/* Wide by nature: scroll rather than squeeze, and drop the form guide
           on small screens where it is the least useful column. */}
       <Table className="min-w-[560px]">
         <TableHeader>
           <TableRow>
-            <TableHead className="w-10">#</TableHead>
-            <TableHead>Team</TableHead>
+            <TableHead className="w-12 text-small text-fg-subtle">#</TableHead>
+            <TableHead className="text-small text-fg-subtle">Team</TableHead>
             <TableHead className="w-10 text-center">P</TableHead>
             <TableHead className="w-10 text-center">W</TableHead>
             <TableHead className="w-10 text-center">D</TableHead>
@@ -63,7 +63,7 @@ export function StandingsTable({
         <TableBody>
           {rows.map((r) => (
             <TableRow key={r.teamId}>
-              <TableCell className="tnum text-fg-muted">
+              <TableCell className="text-rank text-fg-muted">
                 {r.rank ?? "—"}
               </TableCell>
               <TableCell>
@@ -101,7 +101,7 @@ export function StandingsTable({
               <TableCell className="tnum text-center">
                 {r.goalDiff > 0 ? `+${r.goalDiff}` : r.goalDiff}
               </TableCell>
-              <TableCell className="tnum text-center font-semibold text-fg">
+              <TableCell className="text-stat text-center text-fg">
                 {r.totalPoints}
                 {r.adjustment !== 0 ? (
                   <span
@@ -124,7 +124,7 @@ export function StandingsTable({
       </Table>
 
       {adjustments.length > 0 ? (
-        <ul className="flex flex-col gap-1 border-t border-border px-3 py-2 text-xs text-fg-muted">
+        <ul className="flex flex-col gap-1 border-t border-border px-4 py-3 text-small text-fg-muted">
           {adjustments.map((adjustment, index) => (
             <li key={index}>
               <span aria-hidden className="text-warning">

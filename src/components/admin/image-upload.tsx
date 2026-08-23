@@ -100,7 +100,7 @@ export function ImageUpload({
       <div className="flex flex-wrap items-center gap-3">
         <div
           className={cn(
-            "relative flex shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-bg-elev",
+            "relative flex shrink-0 items-center justify-center overflow-hidden rounded-xl bg-bg-elev shadow-e1",
             shape === "wide" ? "h-16 w-28" : "size-16",
           )}
         >
@@ -110,7 +110,7 @@ export function ImageUpload({
             // eslint-disable-next-line @next/next/no-img-element
             <img src={url} alt="" className="size-full object-contain" />
           ) : (
-            <span className="text-xs text-fg-subtle">None</span>
+            <span className="text-small text-fg-subtle">None</span>
           )}
         </div>
 
@@ -174,12 +174,12 @@ export function ImageUpload({
         />
       ) : null}
 
-      <p className="text-xs text-fg-subtle">
+      <p className="text-small text-fg-subtle">
         PNG, JPEG, WebP, AVIF or SVG, up to 2 MB.
       </p>
 
       {error ? (
-        <p className="text-xs text-danger" role="alert">
+        <p className="text-small text-danger" role="alert">
           {error}
         </p>
       ) : null}

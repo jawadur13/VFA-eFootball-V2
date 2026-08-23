@@ -36,7 +36,7 @@ export default async function AdminNewsPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="font-display text-2xl font-bold text-fg">News</h1>
-          <p className="text-sm text-fg-muted">
+          <p className="text-body text-fg-muted">
             {articles?.length ?? 0} article
             {articles?.length === 1 ? "" : "s"}
           </p>
@@ -44,7 +44,7 @@ export default async function AdminNewsPage() {
         <NewsDialog />
       </div>
 
-      <div className="overflow-x-auto rounded-lg border border-border bg-bg-elev">
+      <div className="overflow-x-auto rounded-xl bg-bg-elev shadow-e1">
         <Table>
           <TableHeader>
             <TableRow>
@@ -63,11 +63,11 @@ export default async function AdminNewsPage() {
                   </TableCell>
                   <TableCell>
                     {a.status === "published" ? (
-                      <span className="rounded-full bg-success/15 px-2 py-0.5 text-xs font-medium text-success">
+                      <span className="rounded-full bg-success/15 px-2 py-0.5 text-small font-medium text-success">
                         Published
                       </span>
                     ) : (
-                      <span className="rounded-full bg-bg-hover px-2 py-0.5 text-xs font-medium text-fg-muted">
+                      <span className="rounded-full bg-bg-hover px-2 py-0.5 text-small font-medium text-fg-muted">
                         Draft
                       </span>
                     )}

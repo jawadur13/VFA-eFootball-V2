@@ -38,7 +38,7 @@ const STEPS = ["Check", "Honours", "Confirm"] as const;
 function AwardLine({ label, awards }: { label: string; awards: PlayerAward[] }) {
   if (awards.length === 0) return null;
   return (
-    <p className="text-sm text-fg-muted">
+    <p className="text-body text-fg-muted">
       <span className="text-fg-subtle">{label}:</span>{" "}
       <span className="text-fg-body">
         {awards.map((a) => `${a.name} (${a.value})`).join(", ")}
@@ -132,23 +132,23 @@ export function CloseSeasonDialog({
           {/* --- 1 · pre-flight ------------------------------------------- */}
           <div hidden={step !== 0} className="flex flex-col gap-4">
             {problems.length === 0 ? (
-              <p className="flex items-start gap-2 rounded-lg border border-border bg-bg-elev p-3 text-sm text-fg-body">
+              <p className="flex items-start gap-2 rounded-xl bg-bg-elev shadow-e1 p-3 text-body text-fg-body">
                 <Check className="mt-0.5 size-4 shrink-0 text-success" />
                 Everything is finished — no unplayed matches, no open Gameweeks,
                 every competition has a champion.
               </p>
             ) : (
               <div className="flex flex-col gap-2 rounded-lg border border-warning/40 bg-warning/5 p-3">
-                <p className="flex items-center gap-2 text-sm font-medium text-fg">
+                <p className="flex items-center gap-2 text-body font-medium text-fg">
                   <AlertTriangle className="size-4 text-warning" />
                   Worth a look before you close
                 </p>
-                <ul className="list-inside list-disc text-sm text-fg-muted">
+                <ul className="list-inside list-disc text-body text-fg-muted">
                   {problems.map((line) => (
                     <li key={line}>{line}</li>
                   ))}
                 </ul>
-                <p className="text-xs text-fg-subtle">
+                <p className="text-small text-fg-subtle">
                   None of this blocks the close — it is here so nothing is
                   archived by accident.
                 </p>
@@ -161,8 +161,8 @@ export function CloseSeasonDialog({
                   key={competition.id}
                   className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border px-3 py-2"
                 >
-                  <span className="text-sm text-fg-body">{competition.name}</span>
-                  <span className="flex items-center gap-2 text-xs text-fg-muted">
+                  <span className="text-body text-fg-body">{competition.name}</span>
+                  <span className="flex items-center gap-2 text-small text-fg-muted">
                     <span className="tnum">
                       {competition.totalMatches - competition.unplayedMatches}/
                       {competition.totalMatches} played
@@ -175,8 +175,8 @@ export function CloseSeasonDialog({
               ))}
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 rounded-lg border border-border bg-bg-elev p-3">
-              <span className="text-sm text-fg-muted">
+            <div className="flex flex-wrap items-center gap-2 rounded-xl bg-bg-elev shadow-e1 p-3">
+              <span className="text-body text-fg-muted">
                 Take a copy of the season before it is locked.
               </span>
               <ExportButton seasonId={season.id} seasonSlug={season.slug} />
@@ -185,7 +185,7 @@ export function CloseSeasonDialog({
 
           {/* --- 2 · honours ---------------------------------------------- */}
           <div hidden={step !== 1} className="flex flex-col gap-3">
-            <p className="text-sm text-fg-muted">
+            <p className="text-body text-fg-muted">
               Confirm who won what. The picks below are computed — from the
               final for a knockout, from the table for a league — and are yours
               to change.
@@ -198,7 +198,7 @@ export function CloseSeasonDialog({
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-medium text-fg">{competition.name}</span>
-                  <span className="text-xs text-fg-subtle">
+                  <span className="text-small text-fg-subtle">
                     {competition.source === "final"
                       ? "from the final"
                       : competition.source === "table"
@@ -253,13 +253,13 @@ export function CloseSeasonDialog({
               </div>
             ))}
 
-            <div className="flex flex-col gap-1 rounded-lg border border-border bg-bg-elev p-3">
-              <span className="text-sm font-medium text-fg">Season-wide</span>
+            <div className="flex flex-col gap-1 rounded-xl bg-bg-elev shadow-e1 p-3">
+              <span className="text-body font-medium text-fg">Season-wide</span>
               <AwardLine label="Golden Boot" awards={report.combinedTopScorers} />
               <AwardLine label="Most assists" awards={report.combinedTopAssisters} />
               {report.combinedTopScorers.length === 0 &&
               report.combinedTopAssisters.length === 0 ? (
-                <span className="text-sm text-fg-subtle">
+                <span className="text-body text-fg-subtle">
                   No goals or assists were recorded this season.
                 </span>
               ) : null}
@@ -269,11 +269,11 @@ export function CloseSeasonDialog({
           {/* --- 3 · confirm ---------------------------------------------- */}
           <div hidden={step !== 2} className="flex flex-col gap-4">
             <div className="flex flex-col gap-2 rounded-lg border border-danger/40 bg-danger/5 p-3">
-              <p className="flex items-center gap-2 text-sm font-medium text-fg">
+              <p className="flex items-center gap-2 text-body font-medium text-fg">
                 <AlertTriangle className="size-4 text-danger" />
                 What closing does
               </p>
-              <ul className="list-inside list-disc text-sm text-fg-muted">
+              <ul className="list-inside list-disc text-body text-fg-muted">
                 <li>
                   Results, standings, stats, brackets and Gameweeks for{" "}
                   {season.name} become read-only — the database refuses the
@@ -303,7 +303,7 @@ export function CloseSeasonDialog({
           </div>
 
           {error ? (
-            <p className="text-sm text-danger" role="alert">
+            <p className="text-body text-danger" role="alert">
               {error}
             </p>
           ) : null}
@@ -394,7 +394,7 @@ export function ReopenSeasonDialog({
         </DialogHeader>
         <form action={action} className="flex flex-col gap-4">
           <input type="hidden" name="id" value={season.id} />
-          <ul className="list-inside list-disc rounded-lg border border-border bg-bg-elev p-3 text-sm text-fg-muted">
+          <ul className="list-inside list-disc rounded-xl bg-bg-elev shadow-e1 p-3 text-body text-fg-muted">
             <li>The season becomes editable again and its competitions active.</li>
             <li>
               Its honours and squad snapshots are removed — closing again rebuilds
@@ -419,7 +419,7 @@ export function ReopenSeasonDialog({
             />
           </div>
           {error ? (
-            <p className="text-sm text-danger" role="alert">
+            <p className="text-body text-danger" role="alert">
               {error}
             </p>
           ) : null}

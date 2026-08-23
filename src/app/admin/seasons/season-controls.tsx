@@ -131,7 +131,7 @@ export function NewSeasonDialog({ suggestedNumber }: { suggestedNumber: number }
             <Input id="name" name="name" placeholder="Season 10" />
           </div>
           {error ? (
-            <p className="text-sm text-danger" role="alert">
+            <p className="text-body text-danger" role="alert">
               {error}
             </p>
           ) : null}

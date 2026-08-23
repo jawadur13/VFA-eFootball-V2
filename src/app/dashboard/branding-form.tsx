@@ -63,7 +63,7 @@ export function BrandingForm({ team }: { team: Team }) {
       </div>
 
       <fieldset className="flex flex-col gap-3">
-        <legend className="text-sm font-medium text-fg">Socials</legend>
+        <legend className="text-body font-medium text-fg">Socials</legend>
         <div className="flex flex-col gap-2">
           <Label htmlFor="twitter">Twitter / X</Label>
           <Input

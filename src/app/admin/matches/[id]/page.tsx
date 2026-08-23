@@ -111,7 +111,7 @@ export default async function MatchDetailPage({
       <div>
         <Link
           href={`/admin/competitions/${match.competitions?.slug ?? ""}`}
-          className="text-sm text-fg-muted hover:text-fg"
+          className="text-body text-fg-muted hover:text-fg"
         >
           ← {match.competitions?.name ?? "Competition"}
         </Link>
@@ -123,9 +123,9 @@ export default async function MatchDetailPage({
             {match.status}
           </Badge>
           {match.is_two_legged ? <Badge variant="outline">Two legs</Badge> : null}
-          {context ? <span className="text-sm text-fg-subtle">{context}</span> : null}
+          {context ? <span className="text-body text-fg-subtle">{context}</span> : null}
           {winnerName ? (
-            <span className="text-sm text-success">Winner: {winnerName}</span>
+            <span className="text-body text-success">Winner: {winnerName}</span>
           ) : null}
         </div>
       </div>
@@ -159,7 +159,7 @@ export default async function MatchDetailPage({
                     />
                   );
                 })}
-                <p className="text-xs text-fg-subtle">
+                <p className="text-small text-fg-subtle">
                   Enter both legs, then set the tie to Played below. The aggregate,
                   away-goals rule and penalties resolve automatically — the summary
                   score is derived, never typed.
@@ -207,7 +207,7 @@ export default async function MatchDetailPage({
                     existing={existing}
                   />
                   {stats && stats.length > 0 ? (
-                    <ul className="divide-y divide-border rounded-md border border-border text-sm">
+                    <ul className="divide-y divide-border rounded-md border border-border text-body">
                       {stats.map((stat) => (
                         <li
                           key={stat.player_id}
@@ -221,7 +221,7 @@ export default async function MatchDetailPage({
                       ))}
                     </ul>
                   ) : (
-                    <p className="text-sm text-fg-subtle">
+                    <p className="text-body text-fg-subtle">
                       No goals or assists recorded yet.
                     </p>
                   )}
@@ -230,7 +230,7 @@ export default async function MatchDetailPage({
             </>
           ) : (
             <Card>
-              <CardContent className="py-6 text-sm text-fg-muted">
+              <CardContent className="py-6 text-body text-fg-muted">
                 You do not have permission to enter results for this match.
               </CardContent>
             </Card>
@@ -238,7 +238,7 @@ export default async function MatchDetailPage({
         </>
       ) : (
         <Card>
-          <CardContent className="py-6 text-sm text-fg-muted">
+          <CardContent className="py-6 text-body text-fg-muted">
             This tie still has an undecided participant. Wire the bracket, or enter
             the result of the match that feeds this slot.
           </CardContent>
@@ -256,7 +256,7 @@ export default async function MatchDetailPage({
               currentGameweekId={match.gameweek_id}
               gameweeks={gameweekOptions}
             />
-            <p className="text-xs text-fg-subtle">
+            <p className="text-small text-fg-subtle">
               A fixture with no Gameweek stays off the public site until it is
               assigned. Played matches are always shown.
             </p>

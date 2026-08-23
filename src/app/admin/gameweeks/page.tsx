@@ -29,7 +29,7 @@ export default async function AdminGameweeksPage() {
 
   if (!season) {
     return (
-      <p className="rounded-lg border border-border bg-bg-elev p-8 text-center text-fg-muted">
+      <p className="rounded-xl bg-bg-elev shadow-e1 p-8 text-center text-fg-muted">
         Create a season before adding Gameweeks.
       </p>
     );
@@ -66,7 +66,7 @@ export default async function AdminGameweeksPage() {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="font-display text-2xl font-bold text-fg">Gameweeks</h1>
-          <p className="max-w-2xl text-sm text-fg-muted">
+          <p className="max-w-2xl text-body text-fg-muted">
             {season.name} — one calendar across all four competitions. Assign a whole
             round from a competition&apos;s Fixtures tab, or a single match from its
             own page. A fixture with no Gameweek stays off the public site.
@@ -76,7 +76,7 @@ export default async function AdminGameweeksPage() {
       </div>
 
       {!gameweeks || gameweeks.length === 0 ? (
-        <p className="rounded-lg border border-border bg-bg-elev p-8 text-center text-fg-muted">
+        <p className="rounded-xl bg-bg-elev shadow-e1 p-8 text-center text-fg-muted">
           No Gameweeks yet.
         </p>
       ) : (
@@ -99,7 +99,7 @@ export default async function AdminGameweeksPage() {
                     >
                       {gameweek.status === "completed" ? "Completed" : "Active"}
                     </Badge>
-                    <span className="text-sm font-normal text-fg-subtle">
+                    <span className="text-body font-normal text-fg-subtle">
                       Deadline {formatDeadline(gameweek.deadline)}
                     </span>
                   </CardTitle>
@@ -123,7 +123,7 @@ export default async function AdminGameweeksPage() {
                 </CardHeader>
                 <CardContent>
                   {assigned.length === 0 ? (
-                    <p className="text-sm text-fg-subtle">No matches assigned yet.</p>
+                    <p className="text-body text-fg-subtle">No matches assigned yet.</p>
                   ) : (
                     <ul className="divide-y divide-border rounded-md border border-border">
                       {assigned.map((match) => {
@@ -136,7 +136,7 @@ export default async function AdminGameweeksPage() {
                         return (
                           <li
                             key={match.id}
-                            className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-sm"
+                            className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-body"
                           >
                             <span className="flex flex-wrap items-center gap-2">
                               <Badge variant="outline">

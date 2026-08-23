@@ -47,7 +47,7 @@ export default async function AdminAdminsPage() {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="font-display text-2xl font-bold text-fg">Admins</h1>
-          <p className="max-w-2xl text-sm text-fg-muted">
+          <p className="max-w-2xl text-body text-fg-muted">
             Each admin reaches only what they are given. Permissions are enforced by
             the database, not by hidden buttons — a revoked permission stops working
             on the next request even if someone kept the page open.
@@ -79,7 +79,7 @@ export default async function AdminAdminsPage() {
                     {tier}
                   </Badge>
                   {admin.id === actor.id ? (
-                    <span className="text-sm font-normal text-fg-subtle">you</span>
+                    <span className="text-body font-normal text-fg-subtle">you</span>
                   ) : null}
                 </CardTitle>
                 <div className="flex flex-wrap items-center gap-1">
@@ -113,14 +113,14 @@ export default async function AdminAdminsPage() {
               </CardHeader>
               <CardContent>
                 {admin.is_owner || admin.is_super_admin ? (
-                  <p className="text-sm text-fg-muted">
+                  <p className="text-body text-fg-muted">
                     Holds every permission
                     {admin.is_owner
                       ? ", including reopening a closed season."
                       : " except reopening a closed season."}
                   </p>
                 ) : capabilities.length === 0 ? (
-                  <p className="text-sm text-fg-subtle">
+                  <p className="text-body text-fg-subtle">
                     No permissions yet — they can sign in but cannot reach anything.
                   </p>
                 ) : (

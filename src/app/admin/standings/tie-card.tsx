@@ -54,14 +54,14 @@ export function TieCard({ cluster }: { cluster: LevelCluster }) {
   }
 
   return (
-    <div className="flex flex-col gap-3 rounded-lg border border-border bg-bg-elev p-4">
+    <div className="flex flex-col gap-3 rounded-xl bg-bg-elev shadow-e1 p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="flex flex-col gap-1">
           <span className="font-medium text-fg">
             {cluster.competitionName}
             {cluster.groupName ? ` — ${cluster.groupName}` : ""}
           </span>
-          <span className="text-xs text-fg-subtle">
+          <span className="text-small text-fg-subtle">
             {cluster.stageName} · {cluster.points} pts · GD {cluster.goalDiff} · GF{" "}
             {cluster.goalsFor} · head-to-head {cluster.h2hPts}
           </span>
@@ -75,11 +75,11 @@ export function TieCard({ cluster }: { cluster: LevelCluster }) {
         {order.map((team, index) => (
           <li
             key={team.teamId}
-            className="flex items-center gap-3 rounded-md border border-border bg-bg px-3 py-2"
+            className="flex items-center gap-3 rounded-lg bg-bg-raised px-3 py-2"
           >
-            <span className="tnum w-5 text-sm text-fg-muted">{index + 1}</span>
+            <span className="tnum w-5 text-body text-fg-muted">{index + 1}</span>
             <TeamCrest name={team.name} logoUrl={team.logoUrl} size={20} />
-            <span className="flex-1 text-sm text-fg-body">{team.name}</span>
+            <span className="flex-1 text-body text-fg-body">{team.name}</span>
             <span className="flex gap-1">
               <Button
                 type="button"
@@ -107,7 +107,7 @@ export function TieCard({ cluster }: { cluster: LevelCluster }) {
       </ol>
 
       {error ? (
-        <p className="text-sm text-danger" role="alert">
+        <p className="text-body text-danger" role="alert">
           {error}
         </p>
       ) : null}

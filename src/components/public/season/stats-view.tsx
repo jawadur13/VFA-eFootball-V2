@@ -54,7 +54,7 @@ export async function StatsView({
           No {METRIC_LABEL[metric].toLowerCase()} recorded yet.
         </EmptyState>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-border">
+        <div className="overflow-x-auto rounded-xl bg-bg-elev shadow-e1">
           <Table>
             <TableHeader>
               <TableRow>

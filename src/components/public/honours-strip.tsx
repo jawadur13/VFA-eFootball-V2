@@ -36,7 +36,7 @@ export function HonoursStrip({ honours }: { honours: Honour[] }) {
           return (
             <li
               key={`${honour.seasonSlug}-${honour.competitionId ?? "all"}-${honour.kind}-${index}`}
-              className="flex items-center gap-2 rounded-md border border-border bg-bg-elev px-3 py-1.5 text-sm"
+              className="flex items-center gap-2 rounded-lg bg-bg-elev shadow-e1 px-3 py-1.5 text-body"
             >
               <Icon
                 className={
@@ -52,7 +52,7 @@ export function HonoursStrip({ honours }: { honours: Honour[] }) {
               </span>
               <Link
                 href="/honours"
-                className="text-xs text-fg-subtle hover:text-fg-muted hover:underline"
+                className="text-small text-fg-subtle hover:text-fg-muted hover:underline"
               >
                 {honour.seasonName}
               </Link>

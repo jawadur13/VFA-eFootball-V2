@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { requireAdmin, can, type AdminCapability } from "@/server/auth";
-import { SidebarNav, type NavItem } from "@/components/sidebar-nav";
+import { SidebarNav, type NavGroup, type NavItem } from "@/components/sidebar-nav";
 import { AdminMobileNav } from "@/components/admin-mobile-nav";
 import { LogoutButton } from "@/components/logout-button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -11,47 +11,93 @@ import { Skeleton } from "@/components/ui/skeleton";
  * The sidebar shows only what this admin can actually open (spec 11 §2.3), so
  * nobody clicks into a screen that will refuse them. `needs: null` means any
  * admin may see it.
+ *
+ * Grouped rather than a flat list of thirteen: what you touch on a match day,
+ * who is in the league, and the things you set up once. Empty groups disappear,
+ * so an admin with one capability sees one heading, not three.
  */
-const NAV: (NavItem & { needs: AdminCapability[] | null })[] = [
-  { href: "/admin", label: "Overview", icon: "overview", needs: null },
-  { href: "/admin/teams", label: "Teams", icon: "teams", needs: ["teams.manage"] },
-  { href: "/admin/players", label: "Players", icon: "players", needs: ["players.manage"] },
-  { href: "/admin/managers", label: "Managers", icon: "managers", needs: ["managers.manage"] },
+type NavEntry = NavItem & { needs: AdminCapability[] | null };
+
+const NAV: { title: string; items: NavEntry[] }[] = [
   {
-    href: "/admin/competitions",
-    label: "Competitions",
-    icon: "competitions",
-    needs: ["competitions.manage"],
+    title: "Match day",
+    items: [
+      { href: "/admin", label: "Overview", icon: "overview", needs: null },
+      {
+        href: "/admin/matches",
+        label: "Matches",
+        icon: "matches",
+        needs: ["results.enter", "fixtures.manage", "gameweeks.manage"],
+      },
+      {
+        href: "/admin/gameweeks",
+        label: "Gameweeks",
+        icon: "weeks",
+        needs: ["gameweeks.manage"],
+      },
+      {
+        href: "/admin/standings",
+        label: "Standings",
+        icon: "standings",
+        needs: ["standings.resolve", "standings.adjust"],
+      },
+      { href: "/admin/stats", label: "Leaderboards", icon: "stats", needs: null },
+    ],
   },
   {
-    href: "/admin/matches",
-    label: "Matches",
-    icon: "matches",
-    needs: ["results.enter", "fixtures.manage", "gameweeks.manage"],
+    title: "The league",
+    items: [
+      { href: "/admin/teams", label: "Teams", icon: "teams", needs: ["teams.manage"] },
+      {
+        href: "/admin/players",
+        label: "Players",
+        icon: "players",
+        needs: ["players.manage"],
+      },
+      {
+        href: "/admin/managers",
+        label: "Managers",
+        icon: "managers",
+        needs: ["managers.manage"],
+      },
+      {
+        href: "/admin/competitions",
+        label: "Competitions",
+        icon: "competitions",
+        needs: ["competitions.manage"],
+      },
+    ],
   },
-  { href: "/admin/gameweeks", label: "Gameweeks", icon: "weeks", needs: ["gameweeks.manage"] },
-  { href: "/admin/stats", label: "Leaderboards", icon: "stats", needs: null },
   {
-    href: "/admin/standings",
-    label: "Standings",
-    icon: "standings",
-    needs: ["standings.resolve", "standings.adjust"],
+    title: "Setup",
+    items: [
+      { href: "/admin/news", label: "News", icon: "news", needs: ["news.manage"] },
+      { href: "/admin/rules", label: "Rulebook", icon: "rules", needs: ["rules.manage"] },
+      {
+        href: "/admin/seasons",
+        label: "Seasons",
+        icon: "season",
+        needs: ["season.manage"],
+      },
+      { href: "/admin/admins", label: "Admins", icon: "admins", needs: ["admins.manage"] },
+    ],
   },
-  { href: "/admin/news", label: "News", icon: "news", needs: ["news.manage"] },
-  { href: "/admin/rules", label: "Rulebook", icon: "rules", needs: ["rules.manage"] },
-  { href: "/admin/seasons", label: "Seasons", icon: "season", needs: ["season.manage"] },
-  { href: "/admin/admins", label: "Admins", icon: "admins", needs: ["admins.manage"] },
 ];
 
-/** What this particular admin may open. */
-async function visibleNav(): Promise<{ items: NavItem[]; name: string }> {
+/** What this particular admin may open, with empty groups dropped. */
+async function visibleNav(): Promise<{ groups: NavGroup[]; name: string }> {
   const actor = await requireAdmin();
-  return {
-    items: NAV.filter(
-      (item) => item.needs === null || item.needs.some((capability) => can(actor, capability)),
-    ).map(({ href, label, icon }) => ({ href, label, icon })),
-    name: actor.displayName,
-  };
+  const groups = NAV.map((group) => ({
+    title: group.title,
+    items: group.items
+      .filter(
+        (item) =>
+          item.needs === null || item.needs.some((capability) => can(actor, capability)),
+      )
+      .map(({ href, label, icon }) => ({ href, label, icon })),
+  })).filter((group) => group.items.length > 0);
+
+  return { groups, name: actor.displayName };
 }
 
 /**
@@ -60,12 +106,12 @@ async function visibleNav(): Promise<{ items: NavItem[]; name: string }> {
  * instead of the whole admin area waiting on a session lookup.
  */
 async function SidebarSection() {
-  const { items, name } = await visibleNav();
+  const { groups, name } = await visibleNav();
   return (
     <>
-      <SidebarNav items={items} />
+      <SidebarNav groups={groups} />
       <div className="mt-auto flex flex-col gap-2 border-t border-sidebar-border pt-3">
-        <span className="px-3 text-xs text-fg-subtle">{name}</span>
+        <span className="px-3 text-small text-fg-subtle">{name}</span>
         <LogoutButton />
       </div>
     </>
@@ -73,8 +119,8 @@ async function SidebarSection() {
 }
 
 async function MobileNavSection() {
-  const { items } = await visibleNav();
-  return <AdminMobileNav items={items} />;
+  const { groups } = await visibleNav();
+  return <AdminMobileNav groups={groups} />;
 }
 
 function NavSkeleton() {
@@ -92,7 +138,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     <div className="flex min-h-svh">
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-bg-elev focus:px-3 focus:py-2 focus:text-sm focus:text-fg"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-bg-elev focus:px-3 focus:py-2 focus:text-body focus:text-fg"
       >
         Skip to content
       </a>

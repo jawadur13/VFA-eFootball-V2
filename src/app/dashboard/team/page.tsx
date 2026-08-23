@@ -20,7 +20,7 @@ export default async function DashboardTeamPage() {
     <div className="flex flex-col gap-6">
       <div>
         <h1 className="font-display text-2xl font-bold text-fg">Club branding</h1>
-        <p className="text-sm text-fg-muted">
+        <p className="text-body text-fg-muted">
           Bio, social links and crest for {team.name}. Everything else about the club
           — its name, squad and fixtures — is managed by the VFA admins.
         </p>

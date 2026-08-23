@@ -35,7 +35,7 @@ export default async function AdminRulesPage() {
               <Badge variant="outline">Never published</Badge>
             )}
           </h1>
-          <p className="max-w-2xl text-sm text-fg-muted">
+          <p className="max-w-2xl text-body text-fg-muted">
             Numbers are worked out from where a point sits, so there is never one
             to type — move a section and everything below it renumbers. Nothing
             here is visible on the site until you publish.
@@ -66,7 +66,7 @@ export default async function AdminRulesPage() {
           {tree.length === 0 ? (
             <EmptyState>Nothing to preview yet.</EmptyState>
           ) : (
-            <div className="rounded-lg border border-border bg-bg-elev p-4 sm:p-6">
+            <div className="rounded-xl bg-bg-elev shadow-e1 p-4 sm:p-6">
               <RulebookView tree={tree} />
             </div>
           )}

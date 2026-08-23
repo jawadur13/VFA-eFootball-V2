@@ -94,7 +94,7 @@ export function FixturesManager({
           participants={participants}
         />
       ) : (
-        <p className="text-sm text-fg-muted">
+        <p className="text-body text-fg-muted">
           Add a group or knockout stage to create matches manually. League
           fixtures are auto-generated from the Stages tab.
         </p>
@@ -113,7 +113,7 @@ export function FixturesManager({
           ))}
         </div>
       ) : (
-        <p className="text-sm text-fg-muted">No matches yet.</p>
+        <p className="text-body text-fg-muted">No matches yet.</p>
       )}
 
       {matches.length > 1 ? (
@@ -143,7 +143,7 @@ function StageFixtures({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="font-medium text-fg">
           {stage.name}{" "}
-          <span className="text-xs font-normal text-fg-subtle">
+          <span className="text-small font-normal text-fg-subtle">
             ({stage.type})
           </span>
         </h3>
@@ -163,7 +163,7 @@ function StageFixtures({
 
       {unassigned.length > 0 ? (
         <div className="flex flex-col gap-2 rounded-md border border-dashed border-border p-3">
-          <p className="text-sm font-medium text-fg-muted">Unassigned</p>
+          <p className="text-body font-medium text-fg-muted">Unassigned</p>
           <MatchTable
             slug={slug}
             matches={unassigned}
@@ -173,7 +173,7 @@ function StageFixtures({
       ) : null}
 
       {stage.rounds.length === 0 && unassigned.length === 0 ? (
-        <p className="text-sm text-fg-subtle">No matches in this stage.</p>
+        <p className="text-body text-fg-subtle">No matches in this stage.</p>
       ) : null}
     </div>
   );
@@ -196,7 +196,7 @@ function RoundGroup({
   return (
     <div className="flex flex-col gap-2 rounded-md border border-border p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-sm font-medium text-fg">{round.label ?? `Round ${round.number}`}</span>
+        <span className="text-body font-medium text-fg">{round.label ?? `Round ${round.number}`}</span>
         <div className="flex flex-wrap items-center gap-2">
           <AssignRoundToGameweek slug={slug} round={round} gameweeks={gameweeks} />
           <EditRound slug={slug} round={round} />
@@ -210,7 +210,7 @@ function RoundGroup({
           roundOptions={roundOptions}
         />
       ) : (
-        <p className="text-xs text-fg-subtle">No matches in this round.</p>
+        <p className="text-small text-fg-subtle">No matches in this round.</p>
       )}
     </div>
   );
@@ -227,8 +227,8 @@ function MatchTable({
   roundOptions: RoundOption[];
 }) {
   return (
-    <div className="overflow-x-auto rounded-lg border border-border">
-      <table className="w-full min-w-[36rem] text-sm">
+    <div className="overflow-x-auto rounded-xl bg-bg-elev shadow-e1">
+      <table className="w-full min-w-[36rem] text-body">
         <thead className="bg-bg-elev text-left text-fg-muted">
           <tr>
             <th className="px-3 py-2 font-medium">Match</th>
@@ -251,7 +251,7 @@ function MatchTable({
                   </Badge>
                 ) : null}
                 {m.bracket_slot ? (
-                  <span className="ml-2 text-xs text-fg-subtle">
+                  <span className="ml-2 text-small text-fg-subtle">
                     [{m.bracket_slot}]
                   </span>
                 ) : null}
@@ -322,7 +322,7 @@ function CreateMatch({
       <input type="hidden" name="away_team_id" value={away} />
 
       <div className="flex w-full flex-col gap-1 sm:w-auto">
-        <Label className="text-xs">Stage</Label>
+        <Label className="text-small">Stage</Label>
         <Select value={stageId} onValueChange={setStageId}>
           <SelectTrigger className="w-full sm:w-40">
             <SelectValue />
@@ -338,7 +338,7 @@ function CreateMatch({
       </div>
 
       <div className="flex w-full flex-col gap-1 sm:w-auto">
-        <Label className="text-xs">{isSwiss ? "Home (required)" : "Home (optional / TBD)"}</Label>
+        <Label className="text-small">{isSwiss ? "Home (required)" : "Home (optional / TBD)"}</Label>
         <Select value={home} onValueChange={setHome}>
           <SelectTrigger className="w-full sm:w-40">
             <SelectValue placeholder={isSwiss ? "Select home team" : "TBD"} />
@@ -354,7 +354,7 @@ function CreateMatch({
       </div>
 
       <div className="flex w-full flex-col gap-1 sm:w-auto">
-        <Label className="text-xs">{isSwiss ? "Away (required)" : "Away (optional / TBD)"}</Label>
+        <Label className="text-small">{isSwiss ? "Away (required)" : "Away (optional / TBD)"}</Label>
         <Select value={away} onValueChange={setAway}>
           <SelectTrigger className="w-full sm:w-40">
             <SelectValue placeholder={isSwiss ? "Select away team" : "TBD"} />
@@ -370,7 +370,7 @@ function CreateMatch({
       </div>
 
       <div className="flex flex-col gap-1">
-        <Label htmlFor="bracket_slot" className="text-xs">
+        <Label htmlFor="bracket_slot" className="text-small">
           Bracket label
         </Label>
         <Input
@@ -381,7 +381,7 @@ function CreateMatch({
         />
       </div>
 
-      <label className="flex items-center gap-2 pb-2 text-sm text-fg-muted">
+      <label className="flex items-center gap-2 pb-2 text-body text-fg-muted">
         <input
           type="checkbox"
           name="is_two_legged"
@@ -467,7 +467,7 @@ function CreateRound({ slug, stageId }: { slug: string; stageId: string }) {
       <input type="hidden" name="stage_id" value={stageId} />
       <input type="hidden" name="slug" value={slug} />
       <div className="flex flex-col gap-1">
-        <Label className="text-xs">No.</Label>
+        <Label className="text-small">No.</Label>
         <Input
           name="number"
           type="number"
@@ -478,7 +478,7 @@ function CreateRound({ slug, stageId }: { slug: string; stageId: string }) {
         />
       </div>
       <div className="flex flex-col gap-1">
-        <Label className="text-xs">Label (optional)</Label>
+        <Label className="text-small">Label (optional)</Label>
         <Input name="label" placeholder="Round 1" className="w-36" />
       </div>
       <Button type="submit" variant="secondary" size="sm" disabled={pending}>
@@ -615,11 +615,11 @@ function BracketWiring({
       <input type="hidden" name="id" value={source} />
       <input type="hidden" name="next_match_id" value={target} />
       <input type="hidden" name="next_slot" value={slot} />
-      <p className="w-full text-xs font-medium text-fg-muted">
+      <p className="w-full text-small font-medium text-fg-muted">
         Bracket wiring — send a match&apos;s winner into another match&apos;s slot.
       </p>
       <div className="flex flex-col gap-1">
-        <Label className="text-xs">Winner of</Label>
+        <Label className="text-small">Winner of</Label>
         <Select value={source} onValueChange={setSource}>
           <SelectTrigger className="w-full sm:w-56">
             <SelectValue placeholder="Source match" />
@@ -634,7 +634,7 @@ function BracketWiring({
         </Select>
       </div>
       <div className="flex flex-col gap-1">
-        <Label className="text-xs">Advances to</Label>
+        <Label className="text-small">Advances to</Label>
         <Select value={target} onValueChange={setTarget}>
           <SelectTrigger className="w-full sm:w-56">
             <SelectValue placeholder="Target match" />
@@ -651,7 +651,7 @@ function BracketWiring({
         </Select>
       </div>
       <div className="flex flex-col gap-1">
-        <Label className="text-xs">Slot</Label>
+        <Label className="text-small">Slot</Label>
         <Select value={slot} onValueChange={setSlot}>
           <SelectTrigger className="w-28">
             <SelectValue />

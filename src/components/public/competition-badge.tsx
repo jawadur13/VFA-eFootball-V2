@@ -20,7 +20,7 @@ export function CompetitionBadge({
     <span
       style={{ color: meta.accentVar, borderColor: meta.accentVar }}
       className={cn(
-        "inline-flex items-center rounded-full border px-2 py-0.5 font-display text-xs font-bold",
+        "inline-flex items-center rounded-full border px-2 py-0.5 font-display text-small font-bold",
         className,
       )}
     >

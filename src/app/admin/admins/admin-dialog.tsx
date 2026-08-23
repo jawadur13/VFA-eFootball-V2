@@ -151,7 +151,7 @@ export function AdminDialog({
           <div className="flex flex-col gap-3">
             <div className="flex flex-wrap items-center gap-2">
               <Label>Permissions</Label>
-              <span className="text-xs text-fg-subtle">
+              <span className="text-small text-fg-subtle">
                 {selected.length} of {grantable.length}
               </span>
             </div>
@@ -192,7 +192,7 @@ export function AdminDialog({
               {grantable.map((capability) => (
                 <label
                   key={capability}
-                  className="flex items-center gap-2 rounded-md px-2 py-1.5 text-sm text-fg-body hover:bg-bg-hover"
+                  className="flex items-center gap-2 rounded-md px-2 py-1.5 text-body text-fg-body hover:bg-bg-hover"
                 >
                   <input
                     type="checkbox"
@@ -209,7 +209,7 @@ export function AdminDialog({
           </div>
 
           {error ? (
-            <p className="text-sm text-danger" role="alert">
+            <p className="text-body text-danger" role="alert">
               {error}
             </p>
           ) : null}

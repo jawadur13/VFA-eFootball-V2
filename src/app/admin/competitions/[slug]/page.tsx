@@ -161,7 +161,7 @@ export default async function CompetitionDetailPage({
           <div className="flex items-center gap-3">
             <Link
               href="/admin/competitions"
-              className="text-sm text-fg-muted hover:text-fg"
+              className="text-body text-fg-muted hover:text-fg"
             >
               ← Competitions
             </Link>

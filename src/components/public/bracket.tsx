@@ -39,11 +39,11 @@ function Side({
     >
       <span className="flex items-center gap-2 truncate">
         <TeamCrest name={name ?? "TBD"} logoUrl={logo} size={18} />
-        <span className={cn("truncate text-sm", isWinner && "font-semibold")}>
+        <span className={cn("truncate text-body", isWinner && "font-semibold")}>
           {name ?? "TBD"}
         </span>
       </span>
-      <span className="tnum text-sm">{played ? score : "–"}</span>
+      <span className="tnum text-body">{played ? score : "–"}</span>
     </div>
   );
 }
@@ -59,7 +59,7 @@ export function Bracket({
 }) {
   if (stages.every((s) => s.matches.length === 0)) {
     return (
-      <p className="rounded-lg border border-border bg-bg-elev p-6 text-center text-sm text-fg-muted">
+      <p className="rounded-xl bg-bg-elev shadow-e1 p-6 text-center text-body text-fg-muted">
         The bracket will appear once knockout ties are created.
       </p>
     );
@@ -69,7 +69,7 @@ export function Bracket({
     <div className="flex gap-6 overflow-x-auto pb-4">
       {stages.map((stage) => (
         <div key={stage.name} className="flex min-w-56 flex-col gap-3">
-          <h3 className="font-display text-sm font-bold text-fg-body">
+          <h3 className="font-display text-body font-bold text-fg-body">
             {stage.name}
           </h3>
           <div className="flex flex-1 flex-col justify-around gap-4">
@@ -78,7 +78,7 @@ export function Bracket({
               return (
                 <div
                   key={m.id}
-                  className="divide-y divide-border rounded-lg border border-border bg-bg-elev"
+                  className="divide-y divide-border rounded-xl bg-bg-elev shadow-e1"
                 >
                   {m.bracketSlot ? (
                     <p className="px-2 py-1 text-[10px] uppercase tracking-wide text-fg-subtle">

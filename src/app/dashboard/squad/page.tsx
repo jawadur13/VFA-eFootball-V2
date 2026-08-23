@@ -30,7 +30,7 @@ export default async function DashboardSquadPage() {
     <div className="flex flex-col gap-6">
       <div>
         <h1 className="font-display text-2xl font-bold text-fg">Squad</h1>
-        <p className="text-sm text-fg-muted">
+        <p className="text-body text-fg-muted">
           {squad.length} player{squad.length === 1 ? "" : "s"} — read only. Ask an
           admin to add, remove or edit anyone.
         </p>
@@ -39,7 +39,7 @@ export default async function DashboardSquadPage() {
       {squad.length === 0 ? (
         <EmptyState>No players on your roster yet.</EmptyState>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-border bg-bg-elev">
+        <div className="overflow-x-auto rounded-xl bg-bg-elev shadow-e1">
           <Table>
             <TableHeader>
               <TableRow>

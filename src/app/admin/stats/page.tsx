@@ -29,7 +29,7 @@ export default async function AdminStatsPage({
   const season = await getCurrentSeason();
   if (!season) {
     return (
-      <p className="rounded-lg border border-border bg-bg-elev p-8 text-center text-fg-muted">
+      <p className="rounded-xl bg-bg-elev shadow-e1 p-8 text-center text-fg-muted">
         No active season.
       </p>
     );
@@ -44,7 +44,7 @@ export default async function AdminStatsPage({
     <div className="flex flex-col gap-6">
       <div>
         <h1 className="font-display text-2xl font-bold text-fg">Leaderboards</h1>
-        <p className="text-sm text-fg-muted">
+        <p className="text-body text-fg-muted">
           {season.name} — computed from the goals and assists entered on each match.
         </p>
       </div>
@@ -58,7 +58,7 @@ export default async function AdminStatsPage({
         competition={competitionId ?? "all"}
       />
 
-      <div className="overflow-x-auto rounded-lg border border-border bg-bg-elev">
+      <div className="overflow-x-auto rounded-xl bg-bg-elev shadow-e1">
         <Table>
           <TableHeader>
             <TableRow>

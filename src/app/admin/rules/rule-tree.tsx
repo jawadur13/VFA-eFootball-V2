@@ -380,7 +380,7 @@ export function RuleTree({ tree }: { tree: NumberedNode[] }) {
 
   return (
     <>
-      <p className="text-xs text-fg-subtle">
+      <p className="text-small text-fg-subtle">
         Drag a point by its handle to move it — sideways to change its level.
         Every move has a button too, which is what works on a phone and with a
         keyboard.
@@ -403,7 +403,7 @@ export function RuleTree({ tree }: { tree: NumberedNode[] }) {
           items={dragItems.map((node) => node.id)}
           strategy={verticalListSortingStrategy}
         >
-          <ul className="flex flex-col rounded-lg border border-border bg-bg-elev p-2">
+          <ul className="flex flex-col rounded-xl bg-bg-elev shadow-e1 p-2">
             {dragItems.map((node) => (
               <SortableRow
                 key={node.id}
@@ -425,7 +425,7 @@ export function RuleTree({ tree }: { tree: NumberedNode[] }) {
         {/* What the cursor carries, so the row itself can stay in place. */}
         <DragOverlay>
           {active ? (
-            <div className="flex items-center gap-2 rounded-md border border-accent-blue bg-bg-elev px-3 py-1.5 text-sm text-fg shadow-lg">
+            <div className="flex items-center gap-2 rounded-md border border-accent-blue bg-bg-elev px-3 py-1.5 text-body text-fg shadow-lg">
               <GripVertical className="size-4 text-fg-subtle" />
               <span className="tnum text-fg-muted">
                 {active.number ?? (active.style === "bullet" ? "•" : "¶")}
@@ -546,11 +546,11 @@ function SortableRow({
           )}
         </button>
 
-        <span className="tnum mt-0.5 min-w-8 shrink-0 text-sm font-medium text-fg-muted">
+        <span className="tnum mt-0.5 min-w-8 shrink-0 text-body font-medium text-fg-muted">
           {marker}
         </span>
 
-        <span className="min-w-40 flex-1 text-sm text-fg-body">
+        <span className="min-w-40 flex-1 text-body text-fg-body">
           {node.heading ? (
             <span className="font-medium text-fg">{node.heading}</span>
           ) : null}
@@ -751,7 +751,7 @@ function EditDialog({
               </div>
 
               {error ? (
-                <p className="text-sm text-danger" role="alert">
+                <p className="text-body text-danger" role="alert">
                   {error}
                 </p>
               ) : null}

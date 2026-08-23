@@ -44,7 +44,7 @@ export default async function AdminMatchesPage({
 
   if (!season) {
     return (
-      <p className="rounded-lg border border-border bg-bg-elev p-8 text-center text-fg-muted">
+      <p className="rounded-xl bg-bg-elev shadow-e1 p-8 text-center text-fg-muted">
         No active season.
       </p>
     );
@@ -102,7 +102,7 @@ export default async function AdminMatchesPage({
     <div className="flex flex-col gap-6">
       <div>
         <h1 className="font-display text-2xl font-bold text-fg">Matches</h1>
-        <p className="text-sm text-fg-muted">
+        <p className="text-body text-fg-muted">
           {season.name} — {rows.length} match{rows.length === 1 ? "" : "es"}
           {unplayed > 0 ? `, ${unplayed} still to play` : ""}.
           {canEnterResults ? " Open one to enter its result." : ""}
@@ -124,7 +124,7 @@ export default async function AdminMatchesPage({
         gameweek={params.gameweek ?? "all"}
       />
 
-      <div className="overflow-x-auto rounded-lg border border-border bg-bg-elev">
+      <div className="overflow-x-auto rounded-xl bg-bg-elev shadow-e1">
         <Table>
           <TableHeader>
             <TableRow>
@@ -158,7 +158,7 @@ export default async function AdminMatchesPage({
                         {match.home?.name ?? "TBD"} vs {match.away?.name ?? "TBD"}
                       </Link>
                       {match.is_two_legged ? (
-                        <span className="ml-2 text-xs text-fg-subtle">2 legs</span>
+                        <span className="ml-2 text-small text-fg-subtle">2 legs</span>
                       ) : null}
                     </TableCell>
                     <TableCell className="text-fg-muted">{context || "—"}</TableCell>

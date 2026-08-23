@@ -127,7 +127,7 @@ export function TeamDialog({ team }: { team?: Team }) {
           ) : null}
 
           {error ? (
-            <p className="text-sm text-danger" role="alert">
+            <p className="text-body text-danger" role="alert">
               {error}
             </p>
           ) : null}

@@ -45,7 +45,7 @@ export default async function AdminSeasonsPage() {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="font-display text-2xl font-bold text-fg">Seasons</h1>
-          <p className="max-w-2xl text-sm text-fg-muted">
+          <p className="max-w-2xl text-body text-fg-muted">
             Seasons are kept, not reset — old ones stay browsable in the archive.
             Clubs, players and managers carry across; only competition data belongs
             to a season.
@@ -101,26 +101,26 @@ export default async function AdminSeasonsPage() {
               <CardContent>
                 <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
                   <div className="flex flex-col gap-1">
-                    <dt className="text-xs text-fg-muted">Competitions</dt>
+                    <dt className="text-small text-fg-muted">Competitions</dt>
                     <dd className="tnum font-display text-xl font-bold text-fg">
                       {stats?.competitions ?? 0}
                     </dd>
                   </div>
                   <div className="flex flex-col gap-1">
-                    <dt className="text-xs text-fg-muted">Matches</dt>
+                    <dt className="text-small text-fg-muted">Matches</dt>
                     <dd className="tnum font-display text-xl font-bold text-fg">
                       {stats?.matches ?? 0}
                     </dd>
                   </div>
                   <div className="flex flex-col gap-1">
-                    <dt className="text-xs text-fg-muted">Started</dt>
-                    <dd className="text-sm text-fg-body">
+                    <dt className="text-small text-fg-muted">Started</dt>
+                    <dd className="text-body text-fg-body">
                       {season.started_on ?? "—"}
                     </dd>
                   </div>
                   <div className="flex flex-col gap-1">
-                    <dt className="text-xs text-fg-muted">Ended</dt>
-                    <dd className="text-sm text-fg-body">{season.ended_on ?? "—"}</dd>
+                    <dt className="text-small text-fg-muted">Ended</dt>
+                    <dd className="text-body text-fg-body">{season.ended_on ?? "—"}</dd>
                   </div>
                 </dl>
               </CardContent>
@@ -129,7 +129,7 @@ export default async function AdminSeasonsPage() {
         })}
       </div>
 
-      <p className="rounded-lg border border-border bg-bg-elev p-4 text-sm text-fg-muted">
+      <p className="rounded-xl bg-bg-elev shadow-e1 p-4 text-body text-fg-muted">
         Closing a season writes its honours and squad snapshots, then locks it in
         the database — results, standings, brackets and Gameweeks stop accepting
         writes. Only the owner can reopen one.

@@ -28,7 +28,7 @@ export default function PublicLayout({
           this is the way past them for anyone using a keyboard. */}
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-bg-elev focus:px-3 focus:py-2 focus:text-sm focus:text-fg"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-bg-elev focus:px-3 focus:py-2 focus:text-body focus:text-fg"
       >
         Skip to content
       </a>
@@ -42,7 +42,7 @@ export default function PublicLayout({
         {children}
       </main>
       <footer className="border-t border-border bg-bg-elev">
-        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-6 text-sm text-fg-muted sm:flex-row sm:items-center sm:justify-between">
+        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-6 text-body text-fg-muted sm:flex-row sm:items-center sm:justify-between">
           <p>
             © <Year /> Virtual Football Alliance. All
             rights reserved.

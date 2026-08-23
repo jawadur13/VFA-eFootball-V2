@@ -35,7 +35,7 @@ export default async function AdminStandingsPage() {
     <div className="flex flex-col gap-8">
       <div>
         <h1 className="font-display text-2xl font-bold text-fg">Standings</h1>
-        <p className="max-w-2xl text-sm text-fg-muted">
+        <p className="max-w-2xl text-body text-fg-muted">
           Tables are derived from results and rank themselves. The two things an
           admin decides are here: the order of clubs the database cannot
           separate, and points docked or awarded by ruling.
@@ -46,7 +46,7 @@ export default async function AdminStandingsPage() {
         <section className="flex flex-col gap-4">
           <div>
             <h2 className="font-display text-xl font-bold text-fg">Clubs that are level</h2>
-            <p className="max-w-2xl text-sm text-fg-muted">
+            <p className="max-w-2xl text-body text-fg-muted">
               Only clubs still exactly level after points, goal difference, goals
               scored and head-to-head appear here — and a decision is dropped
               automatically once a result separates them, so nothing outlives its
@@ -59,7 +59,7 @@ export default async function AdminStandingsPage() {
           ) : (
             <>
               {undecided.length > 0 ? (
-                <p className="rounded-lg border border-warning/40 bg-warning/5 p-3 text-sm text-fg-body">
+                <p className="rounded-lg border border-warning/40 bg-warning/5 p-3 text-body text-fg-body">
                   {undecided.length} tie{undecided.length === 1 ? "" : "s"} still
                   ordered alphabetically. Until you decide, that is what{" "}
                   <Link href="/standings" className="underline">
@@ -83,7 +83,7 @@ export default async function AdminStandingsPage() {
         <section className="flex flex-col gap-4">
           <div>
             <h2 className="font-display text-xl font-bold text-fg">Points adjustments</h2>
-            <p className="max-w-2xl text-sm text-fg-muted">
+            <p className="max-w-2xl text-body text-fg-muted">
               Dock a club points, or award some back (rulebook §15.2). The
               deduction shows on the public table with an asterisk and the reason
               is printed underneath, because a table whose points do not follow

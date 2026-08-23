@@ -52,7 +52,7 @@ export async function StandingsView({
           {tables.map((table) => (
             <div key={table.label} className="flex flex-col gap-2">
               {tables.length > 1 ? (
-                <h3 className="font-display text-sm font-bold text-fg-body">
+                <h3 className="font-display text-body font-bold text-fg-body">
                   {table.label}
                 </h3>
               ) : null}

@@ -24,7 +24,7 @@ export default async function AdminOverviewPage() {
     <div className="flex flex-col gap-6">
       <div>
         <h1 className="font-display text-2xl font-bold text-fg">Overview</h1>
-        <p className="text-sm text-fg-muted">
+        <p className="text-body text-fg-muted">
           Manage teams, players, and manager accounts.
         </p>
       </div>
@@ -34,7 +34,7 @@ export default async function AdminOverviewPage() {
           <Link key={href} href={href}>
             <Card className="transition-colors hover:bg-bg-hover">
               <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <CardTitle className="text-sm font-medium text-fg-muted">
+                <CardTitle className="text-body font-medium text-fg-muted">
                   {label}
                 </CardTitle>
                 <Icon className="size-4 text-accent-blue" />

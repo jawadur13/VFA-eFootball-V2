@@ -37,7 +37,7 @@ export async function CompetitionsView({
               <span className="font-display text-lg font-bold text-fg">
                 {competition.name}
               </span>
-              <span className="text-sm text-fg-muted">
+              <span className="text-body text-fg-muted">
                 {FORMAT_LABEL[competition.format]}
               </span>
               <Badge

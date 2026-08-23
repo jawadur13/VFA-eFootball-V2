@@ -12,7 +12,7 @@ export default function Loading() {
         {Array.from({ length: 6 }).map((_, i) => (
           <div
             key={i}
-            className="flex flex-col gap-3 rounded-lg border border-border bg-bg-elev p-4"
+            className="flex flex-col gap-3 rounded-xl bg-bg-elev shadow-e1 p-4"
           >
             <Skeleton className="aspect-video w-full" />
             <Skeleton className="h-4 w-24" />

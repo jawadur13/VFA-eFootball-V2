@@ -16,7 +16,7 @@ export function FormGuide({
   className?: string;
 }) {
   if (results.length === 0) {
-    return <span className="text-xs text-fg-subtle">—</span>;
+    return <span className="text-small text-fg-subtle">—</span>;
   }
   return (
     <div className={cn("flex gap-1", className)}>

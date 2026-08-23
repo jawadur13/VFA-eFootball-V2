@@ -159,7 +159,7 @@ export function PlayerDialog({
           </div>
 
           {error ? (
-            <p className="text-sm text-danger" role="alert">
+            <p className="text-body text-danger" role="alert">
               {error}
             </p>
           ) : null}
