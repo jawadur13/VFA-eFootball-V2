@@ -14,10 +14,18 @@ import { deleteAdmin } from "./actions";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
+import { FilterBar, SearchInput } from "@/components/ui/filters";
+import { EmptyState } from "@/components/public/empty-state";
+import { matchesText } from "@/lib/filter";
 
 export const metadata = { title: "Admins — VFA Admin" };
 
-export default async function AdminAdminsPage() {
+export default async function AdminAdminsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string }>;
+}) {
+  const q = ((await searchParams).q ?? "").trim();
   const actor = await requireAdmin();
   if (!can(actor, "admins.manage")) return <NoAccess capability="admins.manage" />;
   const supabase = await authedClient();
@@ -38,12 +46,14 @@ export default async function AdminAdminsPage() {
     byProfile.set(grant.profile_id, list);
   }
 
-  const admins = (profiles ?? []).sort((a, b) => {
-    const tier =
-      (b.is_owner ? 2 : b.is_super_admin ? 1 : 0) -
-      (a.is_owner ? 2 : a.is_super_admin ? 1 : 0);
-    return tier !== 0 ? tier : a.display_name.localeCompare(b.display_name);
-  });
+  const admins = (profiles ?? [])
+    .filter((profile) => matchesText([profile.display_name], q))
+    .sort((a, b) => {
+      const tier =
+        (b.is_owner ? 2 : b.is_super_admin ? 1 : 0) -
+        (a.is_owner ? 2 : a.is_super_admin ? 1 : 0);
+      return tier !== 0 ? tier : a.display_name.localeCompare(b.display_name);
+    });
 
   return (
     <div className="flex flex-col gap-6">
@@ -54,6 +64,12 @@ export default async function AdminAdminsPage() {
           <AdminDialog grantable={GRANTABLE_CAPABILITIES} labels={CAPABILITY_LABELS} />
         }
       />
+
+      <FilterBar params={["q"]}>
+        <SearchInput placeholder="Search admins" />
+      </FilterBar>
+
+      {admins.length === 0 ? <EmptyState>No admin matches “{q}”.</EmptyState> : null}
 
       <div className="flex flex-col gap-4">
         {admins.map((admin) => {

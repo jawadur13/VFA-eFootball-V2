@@ -1,67 +1,43 @@
 "use client";
 
-import { useRouter, useSearchParams } from "next/navigation";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+  FilterBar,
+  FilterSelect,
+  SearchInput,
+  type FilterOption,
+} from "@/components/ui/filters";
 
-type Option = { value: string; label: string };
-
-export function LeaderboardFilters({
-  competitions,
-  metric,
-  competition,
-}: {
-  competitions: Option[];
-  metric: string;
-  competition: string;
-}) {
-  const router = useRouter();
-  const params = useSearchParams();
-
-  function setParam(key: string, value: string) {
-    const next = new URLSearchParams(params.toString());
-    if (value === "all" || !value) next.delete(key);
-    else next.set(key, value);
-    router.push(`/admin/stats?${next.toString()}`);
-  }
-
+/**
+ * Which leaderboard, and who is on it.
+ *
+ * The controls are the shared ones, so this file only says which filters this
+ * page has — and the reset button comes with the bar rather than being
+ * reinvented per page.
+ */
+export function LeaderboardFilters({ competitions }: { competitions: FilterOption[] }) {
   return (
-    <div className="flex flex-wrap gap-3">
-      <div className="w-full sm:w-56">
-        <Select
-          value={competition}
-          onValueChange={(v) => setParam("competition", v)}
-        >
-          <SelectTrigger>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All competitions (combined)</SelectItem>
-            {competitions.map((c) => (
-              <SelectItem key={c.value} value={c.value}>
-                {c.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
-      <div className="w-full sm:w-48">
-        <Select value={metric} onValueChange={(v) => setParam("metric", v)}>
-          <SelectTrigger>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="goals">Top scorers</SelectItem>
-            <SelectItem value="assists">Top assisters</SelectItem>
-            <SelectItem value="involvement">Goal involvement</SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
-    </div>
+    <FilterBar params={["q", "competition", "metric"]}>
+      <SearchInput placeholder="Search players" />
+
+      <FilterSelect
+        param="competition"
+        allLabel="All competitions"
+        label="Competition"
+        options={competitions}
+        className="sm:w-60"
+      />
+
+      <FilterSelect
+        param="metric"
+        // The metric is never absent — "goals" is the leaderboard people mean.
+        allLabel="Goals"
+        label="Leaderboard"
+        options={[
+          { value: "assists", label: "Assists" },
+          { value: "involvement", label: "Goal involvement" },
+        ]}
+        className="sm:w-52"
+      />
+    </FilterBar>
   );
 }

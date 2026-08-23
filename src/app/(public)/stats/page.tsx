@@ -37,7 +37,7 @@ export default async function StatsPage({
         }
       />
 
-      <StatsView seasonId={season.id} basePath="" params={params} />
+      <StatsView seasonId={season.id} params={params} />
     </div>
   );
 }

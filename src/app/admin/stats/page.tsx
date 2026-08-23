@@ -12,13 +12,15 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { PageHeader } from "@/components/ui/page-header";
+import { EmptyState } from "@/components/public/empty-state";
+import { matchesText } from "@/lib/filter";
 
 export const metadata = { title: "Leaderboards — VFA Admin" };
 
 export default async function AdminStatsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ competition?: string; metric?: string }>;
+  searchParams: Promise<{ competition?: string; metric?: string; q?: string }>;
 }) {
   await requireAdmin();
 
@@ -36,10 +38,14 @@ export default async function AdminStatsPage({
     );
   }
 
-  const [competitions, rows] = await Promise.all([
+  const [competitions, all] = await Promise.all([
     listCompetitions(season.id),
     getLeaderboard({ seasonId: season.id, competitionId, metric, limit: 100 }),
   ]);
+
+  // The club too: "who is scoring for Real Madrid" is the same question.
+  const q = (params.q ?? "").trim();
+  const rows = all.filter((row) => matchesText([row.playerName, row.teamName], q));
 
   return (
     <div className="flex flex-col gap-6">
@@ -55,8 +61,6 @@ export default async function AdminStatsPage({
           value: c.id,
           label: `${c.code} — ${c.name}`,
         }))}
-        metric={metric}
-        competition={competitionId ?? "all"}
       />
 
       <div className="overflow-x-auto rounded-xl bg-bg-elev shadow-e1">
@@ -91,8 +95,12 @@ export default async function AdminStatsPage({
               ))
             ) : (
               <TableRow>
-                <TableCell colSpan={6} className="py-10 text-center text-fg-muted">
-                  No {METRIC_LABEL[metric].toLowerCase()} recorded yet.
+                <TableCell colSpan={6} className="p-0">
+                  <EmptyState>
+                    {q
+                      ? `No player on this leaderboard matches "${q}".`
+                      : `No ${METRIC_LABEL[metric].toLowerCase()} recorded yet.`}
+                  </EmptyState>
                 </TableCell>
               </TableRow>
             )}

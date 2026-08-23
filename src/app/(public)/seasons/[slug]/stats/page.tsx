@@ -25,11 +25,7 @@ export default async function ArchivedStatsPage({
 
   return (
     <div className="flex flex-col gap-6">
-      <StatsView
-        seasonId={season.id}
-        basePath={`/seasons/${slug}`}
-        params={query}
-      />
+      <StatsView seasonId={season.id} params={query} />
     </div>
   );
 }

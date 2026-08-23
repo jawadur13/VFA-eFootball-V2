@@ -13,45 +13,47 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { matchesText } from "@/lib/filter";
 
-/** Leaderboards for one season — live or archived (see StandingsView on basePath). */
+/** Leaderboards for one season — live or archived. */
 export async function StatsView({
   seasonId,
-  basePath,
   params,
 }: {
   seasonId: string;
-  basePath: string;
-  params: { competition?: string; metric?: string; team?: string };
+  params: { competition?: string; metric?: string; team?: string; q?: string };
 }) {
   const metric = parseMetric(params.metric);
   const competitionId =
     params.competition && params.competition !== "all" ? params.competition : null;
   const teamId = params.team && params.team !== "all" ? params.team : null;
 
-  const [competitions, teams, rows] = await Promise.all([
+  const [competitions, teams, all] = await Promise.all([
     listCompetitions(seasonId),
     listTeams(),
     getLeaderboard({ seasonId, competitionId, teamId, metric }),
   ]);
 
+  // The club as well: "who is scoring for Real Madrid" is the same question
+  // asked from the other end.
+  const q = (params.q ?? "").trim();
+  const rows = all.filter((row) => matchesText([row.playerName, row.teamName], q));
+
   return (
     <>
       <StatsFilters
-        basePath={`${basePath}/stats`}
         competitions={competitions.map((c) => ({
           value: c.id,
           label: `${c.code} — ${c.name}`,
         }))}
         teams={teams.map((t) => ({ value: t.id, label: t.name }))}
-        metric={metric}
-        competition={competitionId ?? "all"}
-        team={teamId ?? "all"}
       />
 
       {rows.length === 0 ? (
         <EmptyState>
-          No {METRIC_LABEL[metric].toLowerCase()} recorded yet.
+          {q
+            ? `No player on this leaderboard matches "${q}".`
+            : `No ${METRIC_LABEL[metric].toLowerCase()} recorded yet.`}
         </EmptyState>
       ) : (
         <div className="overflow-x-auto rounded-xl bg-bg-elev shadow-e1">

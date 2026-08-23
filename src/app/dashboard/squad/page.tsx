@@ -10,10 +10,17 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { PageHeader } from "@/components/ui/page-header";
+import { FilterBar, SearchInput } from "@/components/ui/filters";
+import { matchesText } from "@/lib/filter";
 
 export const metadata = { title: "Squad — VFA Manager" };
 
-export default async function DashboardSquadPage() {
+export default async function DashboardSquadPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string }>;
+}) {
+  const q = ((await searchParams).q ?? "").trim();
   const { team } = await getManagerContext();
 
   if (!team) {
@@ -25,7 +32,8 @@ export default async function DashboardSquadPage() {
     );
   }
 
-  const squad = await getManagerSquad(team.id);
+  const all = await getManagerSquad(team.id);
+  const squad = all.filter((player) => matchesText([player.name, player.position], q));
 
   return (
     <div className="flex flex-col gap-6">
@@ -39,8 +47,14 @@ export default async function DashboardSquadPage() {
         }
       />
 
+      <FilterBar params={["q"]}>
+        <SearchInput placeholder="Search your squad" />
+      </FilterBar>
+
       {squad.length === 0 ? (
-        <EmptyState>No players on your roster yet.</EmptyState>
+        <EmptyState>
+          {q ? `No player matches "${q}".` : "No players on your roster yet."}
+        </EmptyState>
       ) : (
         <div className="overflow-x-auto rounded-xl bg-bg-elev shadow-e1">
           <Table>
