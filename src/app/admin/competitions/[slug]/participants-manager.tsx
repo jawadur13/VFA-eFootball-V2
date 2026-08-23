@@ -1,27 +1,32 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useMemo, useState, useTransition } from "react";
 import { toast } from "sonner";
-import { Trash2 } from "lucide-react";
-import {
-  addParticipant,
-  removeParticipant,
-} from "./actions";
+import { Check, Search, X } from "lucide-react";
+import { setParticipants } from "./actions";
 import type { ActionResult } from "@/server/admin/shared";
 import { Button } from "@/components/ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { matchesText } from "@/lib/filter";
+import { cn } from "@/lib/utils";
 
 type Team = { id: string; name: string };
 type Participant = { id: string; team_id: string; team_name: string };
 
 const initial: ActionResult = { error: null };
 
+/**
+ * Who is in this competition — the whole list, ticked.
+ *
+ * It used to be a dropdown and an Add button: pick a club, submit, wait,
+ * repeat. Sixteen clubs meant sixteen round trips, and because each added club
+ * left the dropdown the list never sat still under the cursor.
+ *
+ * Now every club is on screen with a tick, so enrolling a group stage is a
+ * handful of clicks and one save. Nothing is written until you save, which is
+ * also what makes "select all" and a search worth having.
+ */
 export function ParticipantsManager({
   competitionId,
   slug,
@@ -33,112 +38,174 @@ export function ParticipantsManager({
   participants: Participant[];
   allTeams: Team[];
 }) {
-  const enrolledIds = new Set(participants.map((p) => p.team_id));
-  const available = allTeams.filter((t) => !enrolledIds.has(t.id));
-
-  return (
-    <div className="flex flex-col gap-4">
-      <AddParticipant
-        competitionId={competitionId}
-        slug={slug}
-        available={available}
-      />
-
-      {participants.length > 0 ? (
-        <ul className="divide-y divide-border rounded-md bg-bg-raised">
-          {participants.map((p) => (
-            <li
-              key={p.id}
-              className="flex items-center justify-between px-3 py-2 text-body"
-            >
-              <span className="text-fg">{p.team_name}</span>
-              <RemoveParticipant id={p.id} slug={slug} />
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="text-body text-fg-muted">No participants yet.</p>
-      )}
-    </div>
+  const enrolled = useMemo(
+    () => new Set(participants.map((participant) => participant.team_id)),
+    [participants],
   );
-}
 
-function AddParticipant({
-  competitionId,
-  slug,
-  available,
-}: {
-  competitionId: string;
-  slug: string;
-  available: Team[];
-}) {
-  const [teamId, setTeamId] = useState("");
+  const [selected, setSelected] = useState<Set<string>>(() => new Set(enrolled));
+  const [query, setQuery] = useState("");
   const [pending, startTransition] = useTransition();
+
+  const visible = allTeams.filter((team) => matchesText([team.name], query));
+
+  // What the save would actually do, so the button can say it.
+  const added = [...selected].filter((id) => !enrolled.has(id)).length;
+  const removed = [...enrolled].filter((id) => !selected.has(id)).length;
+  const dirty = added > 0 || removed > 0;
+
+  function toggle(id: string) {
+    setSelected((was) => {
+      const next = new Set(was);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
 
   function action(formData: FormData) {
     startTransition(async () => {
-      const result = await addParticipant(initial, formData);
-      if (result.error) toast.error(result.error);
-      else setTeamId("");
+      const result = await setParticipants(initial, formData);
+      // A refusal here is partial: the clubs that could be saved were saved,
+      // so the message names the ones that could not rather than implying
+      // nothing happened.
+      if (result.error) toast.error(result.error, { duration: 10000 });
+      else toast.success("Participants saved.");
     });
   }
 
   return (
-    <form action={action} className="flex items-end gap-2">
+    <form action={action} className="flex flex-col gap-4">
       <input type="hidden" name="competition_id" value={competitionId} />
       <input type="hidden" name="slug" value={slug} />
-      <input type="hidden" name="team_id" value={teamId} />
-      <div className="flex-1">
-        <Select value={teamId} onValueChange={setTeamId}>
-          <SelectTrigger>
-            <SelectValue placeholder="Add a participating team…" />
-          </SelectTrigger>
-          <SelectContent>
-            {available.length > 0 ? (
-              available.map((t) => (
-                <SelectItem key={t.id} value={t.id}>
-                  {t.name}
-                </SelectItem>
-              ))
-            ) : (
-              <div className="px-2 py-1.5 text-body text-fg-muted">
-                All teams added
-              </div>
-            )}
-          </SelectContent>
-        </Select>
+      {[...selected].map((id) => (
+        <input key={id} type="hidden" name="team_id" value={id} />
+      ))}
+
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="relative w-full sm:w-72">
+          <Search
+            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-fg-subtle"
+            aria-hidden="true"
+          />
+          <Input
+            type="search"
+            aria-label="Search clubs"
+            placeholder="Search clubs"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            className="pl-9"
+          />
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-small text-fg-subtle">
+            {selected.size} of {allTeams.length} selected
+          </span>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            // Select-all applies to what is on screen, so it composes with the
+            // search: filter to "United", tick all of them, clear the search.
+            onClick={() =>
+              setSelected((was) => new Set([...was, ...visible.map((team) => team.id)]))
+            }
+            disabled={visible.every((team) => selected.has(team.id))}
+          >
+            Select {query ? "these" : "all"}
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() =>
+              setSelected((was) => {
+                const next = new Set(was);
+                for (const team of visible) next.delete(team.id);
+                return next;
+              })
+            }
+            disabled={!visible.some((team) => selected.has(team.id))}
+          >
+            Clear {query ? "these" : "all"}
+          </Button>
+        </div>
       </div>
-      <Button type="submit" disabled={pending || !teamId}>
-        {pending ? "Adding…" : "Add"}
-      </Button>
-    </form>
-  );
-}
 
-function RemoveParticipant({ id, slug }: { id: string; slug: string }) {
-  const [pending, startTransition] = useTransition();
+      {visible.length === 0 ? (
+        <p className="rounded-md bg-bg-raised p-4 text-body text-fg-muted">
+          {allTeams.length === 0
+            ? "No clubs exist yet. Create one under Teams first."
+            : `No club matches “${query}”.`}
+        </p>
+      ) : (
+        <ul className="grid gap-1 sm:grid-cols-2 lg:grid-cols-3">
+          {visible.map((team) => {
+            const on = selected.has(team.id);
+            const wasEnrolled = enrolled.has(team.id);
+            return (
+              <li key={team.id}>
+                <label
+                  className={cn(
+                    "flex cursor-pointer items-center gap-2 rounded-md px-3 py-2 text-body transition-colors",
+                    on ? "bg-bg-raised text-fg" : "text-fg-body hover:bg-bg-hover",
+                  )}
+                >
+                  <input
+                    type="checkbox"
+                    checked={on}
+                    onChange={() => toggle(team.id)}
+                    className="size-4 shrink-0 accent-[var(--brand-accent-blue)]"
+                  />
+                  <span className="min-w-0 flex-1 truncate">{team.name}</span>
+                  {/* Which way this one is about to move, before you save. */}
+                  {on && !wasEnrolled ? (
+                    <Badge variant="secondary" className="shrink-0">
+                      adding
+                    </Badge>
+                  ) : null}
+                  {!on && wasEnrolled ? (
+                    <Badge variant="outline" className="shrink-0">
+                      removing
+                    </Badge>
+                  ) : null}
+                </label>
+              </li>
+            );
+          })}
+        </ul>
+      )}
 
-  function action(formData: FormData) {
-    startTransition(async () => {
-      const result = await removeParticipant(initial, formData);
-      if (result.error) toast.error(result.error);
-    });
-  }
+      <div className="flex flex-wrap items-center gap-3">
+        <Button type="submit" disabled={pending || !dirty}>
+          {pending ? "Saving…" : "Save participants"}
+        </Button>
+        {dirty ? (
+          <span className="flex items-center gap-3 text-small text-fg-muted">
+            {added > 0 ? <span>{added} to add</span> : null}
+            {removed > 0 ? <span>{removed} to remove</span> : null}
+            <button
+              type="button"
+              onClick={() => setSelected(new Set(enrolled))}
+              className="flex items-center gap-1 text-fg-subtle hover:text-fg"
+            >
+              <X className="size-3.5" aria-hidden="true" />
+              Undo
+            </button>
+          </span>
+        ) : (
+          <span className="flex items-center gap-1 text-small text-fg-subtle">
+            <Check className="size-4 text-success" aria-hidden="true" />
+            Saved
+          </span>
+        )}
+      </div>
 
-  return (
-    <form action={action}>
-      <input type="hidden" name="id" value={id} />
-      <input type="hidden" name="slug" value={slug} />
-      <Button
-        type="submit"
-        variant="ghost"
-        size="icon"
-        disabled={pending}
-        aria-label="Remove participant"
-        className="text-fg-muted hover:text-danger"
-      >
-        <Trash2 className="size-4" />
-      </Button>
+      <p className="text-small text-fg-subtle">
+        A club that already has fixtures here cannot be removed — its results and table
+        row would be left behind. Delete those matches first.
+      </p>
     </form>
   );
 }

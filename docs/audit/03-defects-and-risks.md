@@ -223,11 +223,16 @@ never check for duplicates or that `deadline >= start_date`
 ([weeks/actions.ts](../../src/app/admin/weeks/actions.ts)). Deadlines are displayed
 but never enforced or warned about anywhere in the product.
 
-### B17 · Removing a participant leaves their data behind
-`removeParticipant` deletes the `competition_teams` row only. Existing matches,
-group memberships and standings rows for that team in that competition survive, so
-a non-participant keeps appearing in tables and fixtures. Add a guard ("this team
-has N matches — remove them first") or a cascading cleanup.
+### B17 · Removing a participant leaves their data behind — fixed
+Was: deleting the `competition_teams` row left the club's matches, group place
+and standings row behind, so a non-participant kept appearing in tables and
+fixtures.
+
+Both halves are now in `setParticipants`: a club with matches in the
+competition is refused by name ("already has 6 fixtures — delete those first"),
+and one without has its group place cleared along with its entry. The refusal is
+per club rather than per submission, so removing eight clubs of which one has
+fixtures saves the other seven and says which one stayed.
 
 ---
 

@@ -3,7 +3,8 @@ import { requireAdmin, can } from "@/server/auth";
 import { authedClient } from "@/server/db";
 import { NoAccess } from "@/components/admin/no-access";
 import { getCurrentSeason } from "@/server/public/seasons";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { UrlTabs } from "@/components/ui/url-tabs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ConfigForm } from "./config-form";
@@ -163,7 +164,7 @@ export default async function CompetitionDetailPage({
         }
       />
 
-      <Tabs defaultValue="settings">
+      <UrlTabs defaultValue="settings">
         <TabsList>
           <TabsTrigger value="settings">Settings</TabsTrigger>
           <TabsTrigger value="participants">
@@ -244,7 +245,7 @@ export default async function CompetitionDetailPage({
             </CardContent>
           </Card>
         </TabsContent>
-      </Tabs>
+      </UrlTabs>
     </div>
   );
 }

@@ -7,6 +7,7 @@ import { authedClient } from "@/server/db";
 import type { Database } from "@/lib/database.types";
 
 import { ok, fail, type ActionResult } from "@/server/admin/shared";
+import { planParticipants } from "@/lib/participants";
 
 type Format = Database["public"]["Enums"]["competition_format"];
 type Status = Database["public"]["Enums"]["competition_status"];
@@ -103,7 +104,22 @@ export async function updateCompetitionConfig(
 // ---------------------------------------------------------------------------
 // Participants
 // ---------------------------------------------------------------------------
-export async function addParticipant(
+/**
+ * Enrol and drop clubs in one go.
+ *
+ * The old flow was one club per round trip: pick from a dropdown, press Add,
+ * wait, repeat — sixteen times for a group stage, and the dropdown got shorter
+ * each time so it never sat still. This takes the whole intended list and
+ * works out the difference.
+ *
+ * Dropping is where the care is. A club with fixtures cannot simply be
+ * removed: its results, table row and group place would stay behind and it
+ * would keep appearing in a competition it is no longer in. Those are refused
+ * *individually* and reported by name — the additions and the other removals
+ * still land, because failing the whole submission over one club would mean
+ * the admin has to work out which one and redo the rest.
+ */
+export async function setParticipants(
   _prev: ActionResult,
   formData: FormData,
 ): Promise<ActionResult> {
@@ -112,82 +128,100 @@ export async function addParticipant(
 
   const competitionId = String(formData.get("competition_id") ?? "");
   const slug = String(formData.get("slug") ?? "");
-  const teamId = String(formData.get("team_id") ?? "");
-  if (!competitionId || !teamId) return fail("Team is required.");
+  if (!competitionId) return fail("Missing competition.");
 
-  const { error } = await supabase
+  const wanted = new Set(formData.getAll("team_id").map(String).filter(Boolean));
+
+  const { data: current, error: readError } = await supabase
     .from("competition_teams")
-    .insert({ competition_id: competitionId, team_id: teamId });
+    .select("id, team_id, teams(name)")
+    .eq("competition_id", competitionId);
+  if (readError) return fail(readError.message);
 
-  if (error) {
-    if (error.code === "23505") return fail("Team is already a participant.");
-    return fail(error.message);
+  const enrolled = current ?? [];
+  const nameOf = new Map(
+    enrolled.map((row) => [row.team_id, row.teams?.name ?? "a club"]),
+  );
+
+  const { toAdd, toRemove } = planParticipants(
+    enrolled.map((row) => ({ id: row.id, teamId: row.team_id })),
+    wanted,
+  );
+
+  // Additions first: they cannot fail for a reason the admin can act on, and
+  // doing them first means a refused removal does not hold them up.
+  if (toAdd.length > 0) {
+    const { error } = await supabase
+      .from("competition_teams")
+      .insert(
+        toAdd.map((teamId) => ({ competition_id: competitionId, team_id: teamId })),
+      );
+    if (error) {
+      // 23505 means someone enrolled a club in another tab between the read
+      // and the write. Nothing is wrong with the result, so say nothing.
+      if (error.code !== "23505") return fail(error.message);
+    }
   }
+
+  const refused: string[] = [];
+  const removable: { id: string; teamId: string }[] = [];
+
+  for (const row of toRemove) {
+    const { count } = await supabase
+      .from("matches")
+      .select("id", { count: "exact", head: true })
+      .eq("competition_id", competitionId)
+      .or(`home_team_id.eq.${row.teamId},away_team_id.eq.${row.teamId}`);
+
+    if ((count ?? 0) > 0) {
+      const name = nameOf.get(row.teamId) ?? "a club";
+      refused.push(`${name} (${count} match${count === 1 ? "" : "es"})`);
+      continue;
+    }
+    removable.push(row);
+  }
+
+  if (removable.length > 0) {
+    // No matches, so any group place is safe to clear along with the entry.
+    const { data: groups } = await supabase
+      .from("groups")
+      .select("id, stages!inner(competition_id)")
+      .eq("stages.competition_id", competitionId);
+
+    if (groups && groups.length > 0) {
+      await supabase
+        .from("group_teams")
+        .delete()
+        .in(
+          "team_id",
+          removable.map((row) => row.teamId),
+        )
+        .in(
+          "group_id",
+          groups.map((group) => group.id),
+        );
+    }
+
+    const { error } = await supabase
+      .from("competition_teams")
+      .delete()
+      .in(
+        "id",
+        removable.map((row) => row.id),
+      );
+    if (error) return fail(error.message);
+  }
+
   revalidateCompetition(slug);
-  return ok;
-}
 
-export async function removeParticipant(
-  _prev: ActionResult,
-  formData: FormData,
-): Promise<ActionResult> {
-  await requireCapability("competitions.manage");
-  const supabase = await authedClient();
-
-  // DeleteButton submits the competition_teams row id under `id`.
-  const id = String(formData.get("id") ?? "");
-  const slug = String(formData.get("slug") ?? "");
-  if (!id) return fail("Missing participant id.");
-
-  const { data: participant } = await supabase
-    .from("competition_teams")
-    .select("competition_id, team_id, teams(name)")
-    .eq("id", id)
-    .maybeSingle();
-  if (!participant) return fail("Participant not found.");
-
-  // A club with fixtures cannot simply be dropped — its results, table row and
-  // group place would stay behind and it would keep showing up in a
-  // competition it is no longer part of.
-  const { count: matchCount } = await supabase
-    .from("matches")
-    .select("id", { count: "exact", head: true })
-    .eq("competition_id", participant.competition_id)
-    .or(`home_team_id.eq.${participant.team_id},away_team_id.eq.${participant.team_id}`);
-
-  if ((matchCount ?? 0) > 0) {
+  if (refused.length > 0) {
     return fail(
-      `${participant.teams?.name ?? "That club"} already has ${matchCount} ` +
-        "match(es) in this competition. Delete those fixtures first.",
+      `Saved, but these clubs stayed in because they already have fixtures: ${refused.join(", ")}. Delete those matches first.`,
     );
   }
-
-  // No matches, so any group place is safe to clear along with the entry.
-  const { data: groups } = await supabase
-    .from("groups")
-    .select("id, stages!inner(competition_id)")
-    .eq("stages.competition_id", participant.competition_id);
-
-  if (groups && groups.length > 0) {
-    await supabase
-      .from("group_teams")
-      .delete()
-      .eq("team_id", participant.team_id)
-      .in("group_id", groups.map((g) => g.id));
-  }
-
-  const { error } = await supabase
-    .from("competition_teams")
-    .delete()
-    .eq("id", id);
-  if (error) return fail(error.message);
-  revalidateCompetition(slug);
   return ok;
 }
 
-// ---------------------------------------------------------------------------
-// Stages & groups
-// ---------------------------------------------------------------------------
 export async function createStage(
   _prev: ActionResult,
   formData: FormData,

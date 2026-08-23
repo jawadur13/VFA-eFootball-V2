@@ -211,6 +211,56 @@ if (team) {
 }
 
 /**
+ * The participants picker.
+ *
+ * Every club on screen with a tick, and the enrolled ones already ticked —
+ * which is the whole difference from the dropdown it replaced. If the page
+ * ever renders only the enrolled ones, this is what says so.
+ */
+{
+  const { count: clubs } = await db
+    .from("teams")
+    .select("id", { count: "exact", head: true });
+  const { data: competition } = await db
+    .from("competitions")
+    .select("id, slug")
+    .limit(1)
+    .maybeSingle();
+
+  if (competition && clubs) {
+    const { count: enrolled } = await db
+      .from("competition_teams")
+      .select("id", { count: "exact", head: true })
+      .eq("competition_id", competition.id);
+
+    // The tab has to be named, because tabs only render the panel that is
+    // open — which is also why this is worth asserting from the server rather
+    // than trusting that the panel exists somewhere in the client bundle.
+    const page = await get(
+      "/admin/competitions/" + competition.slug + "?tab=participants",
+      cookie,
+    );
+    // Substring, not a regex over attribute syntax: the payload carries this
+    // as escaped JSON, so `type="checkbox"` never appears in that shape.
+    const occurrences = (needle) => page.body.split(needle).length - 1;
+    const boxes = occurrences("checkbox");
+    // React renders a checked box as the bare HTML attribute, `checked=""`.
+    const ticked = occurrences("checked=");
+
+    check(
+      "/admin/competitions/:slug: every club is on screen to tick",
+      page.status === 200 && boxes >= clubs,
+      boxes + " checkboxes for " + clubs + " clubs",
+    );
+    check(
+      "/admin/competitions/:slug: the enrolled ones arrive ticked",
+      ticked >= (enrolled ?? 0) && ticked <= clubs,
+      ticked + " ticked, " + enrolled + " enrolled",
+    );
+  }
+}
+
+/**
  * The activity log: the page that exists to answer "who changed that", so its
  * filters are the feature rather than a convenience on top of one.
  */
