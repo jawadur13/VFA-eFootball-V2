@@ -561,3 +561,66 @@ a champion and an empty or partial results list, which is the truth about them.
 
 Answer those three and I will write the importer, run the dry run, and show
 you what it would do before anything is written.
+
+---
+
+## 12 · Done — Seasons 1 to 7 are in
+
+Run on 2026-08-25 against the answers in §11: names zero-padded to
+**Season 01…07**, all 24 clubs **active** (retire any of them from the Teams
+list once you know which), and **Season 02 imported with its title and no
+matches**, since those results are gone for good.
+
+| | |
+|---|---|
+| Clubs | 24 new, 32 in total with the demo eight |
+| Seasons | 7, all `completed` and locked |
+| Matches | 603 |
+| Honours | 26 rows — 13 champions and 13 runners-up |
+
+Short names had to be invented; the old project has none. They follow the
+football habit of using a club's own word rather than its suffix — Astral
+Warriors is AST, FC Narsingdi Blasters is NAR, The Destroyers FC is DES — and
+Chaos FC is CHS because Chatgaiya already took CHA. All 24 are distinct, none
+is used as a key, and every one can be changed in the admin panel.
+
+### The tables built themselves
+
+Nothing about a league table was imported. Season 01's Premier League came out
+of the engine from 40 results:
+
+```
+ #  Club                     P   W  D  L   GF  GA  Pts
+ 1  Chatgaiya FC            10   8  0  2   25   7   24
+ 2  Ginger FC               10   6  3  1   21  12   21
+ 3  FC Narsingdi Blasters   10   5  3  2   17  10   18
+ …
+```
+
+### One thing worth a look
+
+**Season 01's champion is not the club at the top of its table.** The honours
+say FC Narsingdi Blasters; the table, built from the results, has Chatgaiya FC
+first on 24 points and Narsingdi third on 18.
+
+Both are shown, because both are what the data says. Seasons 04 to 07 all
+agree, so this is Season 01 alone. Two likely explanations:
+
+- the league was decided by a final or a playoff rather than by the table
+- Season 01's results are incomplete — clubs have played 8 or 10 matches, not
+  the same number, so it is not a finished round-robin either way
+
+Nothing to fix in the import: it carried faithfully what was there. But if you
+remember which it was, that is worth knowing before someone reads the page and
+reports it as a bug.
+
+> **আপনার উত্তর:**
+> <!-- Season 1 er champion table theke keno alada? -->
+
+### A note for the next import
+
+Writing straight to the database is the only way past the season lock, and it
+goes around the cache the public pages read through — so the site kept serving
+what it had cached until the dev server was restarted. The importer says so now
+when it commits. Not a defect, but the kind of thing that costs an hour if
+nobody writes it down.
