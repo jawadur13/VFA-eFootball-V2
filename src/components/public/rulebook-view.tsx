@@ -66,11 +66,46 @@ function Node({ node }: { node: NumberedNode }) {
 
 export function RulebookView({ tree }: { tree: NumberedNode[] }) {
   return (
-    <ul className="flex flex-col gap-6">
-      {tree.map((node) => (
-        <Node key={node.id} node={node} />
+    <ul className="flex flex-col">
+      {tree.map((node, index) => (
+        <li
+          key={node.id}
+          className={index === 0 ? "py-6 first:pt-0" : "border-t border-border py-6"}
+        >
+          <ul>
+            <Node node={node} />
+          </ul>
+        </li>
       ))}
     </ul>
+  );
+}
+
+/**
+ * The contents, folded away.
+ *
+ * On a phone the sticky sidebar is not sticky and not a sidebar — it is
+ * eighteen links standing between the top of the page and rule one. Closed by
+ * default there, and `<details>` rather than a component so it works with no
+ * JavaScript at all.
+ *
+ * Only the *contents* fold. The rules themselves stay in the document, which
+ * is what keeps find-in-page and every citation anchor working.
+ */
+export function RulebookContentsFold({ tree }: { tree: NumberedNode[] }) {
+  if (tree.length === 0) return null;
+  return (
+    <details className="rounded-xl bg-bg-elev px-4 py-3 shadow-e1">
+      <summary className="cursor-pointer list-none text-body font-medium text-fg">
+        <span className="flex items-center justify-between gap-2">
+          Contents
+          <span className="text-small text-fg-subtle">{tree.length} parts</span>
+        </span>
+      </summary>
+      <div className="pt-3">
+        <RulebookContents tree={tree} />
+      </div>
+    </details>
   );
 }
 

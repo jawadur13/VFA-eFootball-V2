@@ -2,7 +2,11 @@ import Link from "next/link";
 import { loadPublished } from "@/server/admin/rulebook";
 import { buildRulebook, countRules, filterRulebook } from "@/lib/rulebook";
 import { COMPETITION_META } from "@/lib/competitions";
-import { RulebookView, RulebookContents } from "@/components/public/rulebook-view";
+import {
+  RulebookView,
+  RulebookContents,
+  RulebookContentsFold,
+} from "@/components/public/rulebook-view";
 import { EmptyState } from "@/components/public/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { FilterBar, SearchInput } from "@/components/ui/filters";
@@ -91,7 +95,17 @@ export default async function RulesPage({
         </EmptyState>
       ) : (
         <div className="flex flex-col gap-8 lg:flex-row lg:items-start">
-          <aside className="lg:sticky lg:top-20 lg:w-56 lg:shrink-0">
+          {/*
+            Two renderings of the same list: folded on a phone, where it would
+            otherwise push rule one below eighteen links, and a sticky column
+            from 1024px where there is room beside the text. Duplicating
+            eighteen links costs about a kilobyte and avoids fighting the
+            browser's own styling of <details> at one width and not the other.
+          */}
+          <div className="lg:hidden">
+            <RulebookContentsFold tree={tree} />
+          </div>
+          <aside className="hidden lg:sticky lg:top-20 lg:block lg:w-56 lg:shrink-0">
             <RulebookContents tree={tree} />
           </aside>
           <div className="min-w-0 flex-1">

@@ -121,6 +121,31 @@ export function PublicNav() {
     };
   }, [menu, pathname]);
 
+  /**
+   * While the drawer is open, the page behind it does not scroll.
+   *
+   * Without this, opening the menu and flicking down scrolls the article
+   * underneath — so closing the menu leaves you somewhere you did not choose
+   * to be. Escape closes it too, which the desktop menus already did and the
+   * drawer, being the one more likely to be open by accident, did not.
+   */
+  useEffect(() => {
+    if (!open) return;
+
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setDrawer({ open: false, at: pathname });
+    };
+    document.addEventListener("keydown", onKeyDown);
+
+    return () => {
+      document.body.style.overflow = previous;
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open, pathname]);
+
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-bg/90 backdrop-blur">
       <div
