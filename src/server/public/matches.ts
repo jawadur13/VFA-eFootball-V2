@@ -5,6 +5,9 @@ import { TAG } from "@/server/cache";
 
 import { publicClient } from "@/server/db";
 import type { Database } from "@/lib/database.types";
+import { compareMatches } from "@/lib/match-order";
+
+export { compareMatches } from "@/lib/match-order";
 
 /**
  * Every match read on the public site goes through this module, so the shape is
@@ -51,6 +54,8 @@ export type PublicMatch = {
   homePens: number | null;
   awayPens: number | null;
   legs: MatchLeg[];
+  /** When the row was written — the last resort for ordering, see compareMatches. */
+  createdAt: string;
 };
 
 const MATCH_SELECT = `
@@ -94,16 +99,14 @@ type RawMatch = {
 };
 
 /** Display order of the four competitions (D28). */
-const COMPETITION_ORDER: Record<Code, number> = { VPL: 1, VCL: 2, VCC: 3, VSS: 4 };
 
 function toPublicMatch(m: RawMatch): PublicMatch {
-  const roundLabel = m.rounds
-    ? (m.rounds.label ?? `Round ${m.rounds.number}`)
-    : null;
+  const roundLabel = m.rounds ? (m.rounds.label ?? `Round ${m.rounds.number}`) : null;
 
   return {
     id: m.id,
     status: m.status,
+    createdAt: m.created_at,
     homeTeamId: m.home_team_id,
     awayTeamId: m.away_team_id,
     homeName: m.home?.name ?? null,
@@ -138,24 +141,6 @@ function toPublicMatch(m: RawMatch): PublicMatch {
   };
 }
 
-/**
- * D28: Gameweek → competition → round → home team name. There are no kickoff
- * times (D1), so this replaces "order by date" everywhere.
- */
-export function compareMatches(a: PublicMatch, b: PublicMatch): number {
-  const gw = (a.gameweekNumber ?? Infinity) - (b.gameweekNumber ?? Infinity);
-  if (gw !== 0) return gw;
-
-  const comp =
-    COMPETITION_ORDER[a.competitionCode] - COMPETITION_ORDER[b.competitionCode];
-  if (comp !== 0) return comp;
-
-  const round = (a.roundNumber ?? Infinity) - (b.roundNumber ?? Infinity);
-  if (round !== 0) return round;
-
-  return (a.homeName ?? "").localeCompare(b.homeName ?? "");
-}
-
 function mapRows(data: unknown): PublicMatch[] {
   return ((data ?? []) as RawMatch[]).map(toPublicMatch).sort(compareMatches);
 }
@@ -175,7 +160,10 @@ export async function withLegs(matches: PublicMatch[]): Promise<PublicMatch[]> {
   const { data } = await publicClient()
     .from("match_legs")
     .select("match_id, leg, home_score, away_score")
-    .in("match_id", twoLegged.map((m) => m.id))
+    .in(
+      "match_id",
+      twoLegged.map((m) => m.id),
+    )
     .order("leg");
 
   const byMatch = new Map<string, MatchLeg[]>();
@@ -302,15 +290,17 @@ export async function getMatchScorers(matchId: string): Promise<MatchScorer[]> {
     .select("player_id, team_id, goals, assists, players(name)")
     .eq("match_id", matchId);
 
-  return (data ?? [])
-    .map((row) => ({
-      playerId: row.player_id,
-      playerName: row.players?.name ?? "Unknown player",
-      teamId: row.team_id,
-      goals: row.goals,
-      assists: row.assists,
-    }))
-    // Scorers first, then by how much they did — the top line of a match
-    // report is who scored, not who is alphabetically first.
-    .sort((a, b) => b.goals - a.goals || b.assists - a.assists);
+  return (
+    (data ?? [])
+      .map((row) => ({
+        playerId: row.player_id,
+        playerName: row.players?.name ?? "Unknown player",
+        teamId: row.team_id,
+        goals: row.goals,
+        assists: row.assists,
+      }))
+      // Scorers first, then by how much they did — the top line of a match
+      // report is who scored, not who is alphabetically first.
+      .sort((a, b) => b.goals - a.goals || b.assists - a.assists)
+  );
 }

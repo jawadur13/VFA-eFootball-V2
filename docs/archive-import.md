@@ -12,12 +12,16 @@
 
 Jawadur has, for the seasons already played:
 
-- **every match result**
+- **every match result** — as a raw list: two clubs and a score
 - **every season's champion and runner-up**
 
 and does **not** have:
 
 - top scorers or assists — those were not kept, and are gone
+- **Gameweeks** — none were recorded
+- **which round a cup match belonged to** — for VCL, VCC and VSS nobody now
+  knows which results were group matches and which were knockout, or which
+  knockout round any of them was
 
 That last one is worth stating plainly because it decides the shape of
 everything below: **a result can be re-entered from anywhere; who scored
@@ -50,11 +54,33 @@ records the order, exactly as for a live season.
 | Results | ✅ every match | each match also gets its own page |
 | Standings | ✅ full tables | derived from the results |
 | Overview | ✅ champion, runner-up | |
-| Competitions | ✅ | stages, groups, brackets where they applied |
+| Competitions | ⚠️ partly | see the table below — cups get results, not brackets |
 | `/honours` | ✅ | and the "most titles" table starts accumulating |
 | Club pages | ✅ | old matches, honours strip |
 | Home page | ✅ | the champions shelf appears once one season is closed |
 | **Stats** | ❌ **empty** | no player data exists for those seasons |
+
+### What each competition can and cannot show
+
+The four competitions do not come out the same, because a league needs only
+results and a cup needs to know its shape.
+
+| | VPL (league) | VCL / VCC / VSS (cups) |
+|---|---|---|
+| Results | ✅ | ✅ |
+| League table | ✅ **built from the results** | — a cup has no table |
+| Group tables | — | ❌ you do not know which matches were group matches |
+| Bracket | — | ❌ you do not know the rounds |
+| Champion / runner-up | ✅ | ✅ |
+
+So the honest shape of an imported cup is **a list of results and a champion**,
+which is most of what anyone looks up anyway. The engine already refuses to
+invent the rest: `recompute_stage_standings` deletes and returns for a
+knockout stage rather than producing a table that would mean nothing.
+
+Practically, that means each old cup goes in as **one knockout stage holding
+every match**, with no rounds and no bracket wiring. Nothing on the page will
+claim to know more than you do.
 
 The Stats page now says so in as many words — "Goals and assists were not
 recorded for this season" — rather than "No goals recorded yet", which would
@@ -73,8 +99,8 @@ Minimum, in this order — each row depends on the ones above it.
 | 1 | `seasons` | number, name, slug, start/end dates | you |
 | 2 | `teams` | every club that played | mostly exist; departed clubs need creating and can be marked retired |
 | 3 | `competitions` | which of VPL/VCL/VCC/VSS ran, and the format | you |
-| 4 | `stages` | at least one per competition | a league needs one "League Stage"; a cup needs its knockout stage |
-| 5 | `rounds` | matchday 1, 2, 3 … | **see §5 — this is the one people skip and regret** |
+| 4 | `stages` | one per competition | VPL: a `league` stage, which produces the table. Cups: a single `knockout` stage holding every match, which correctly produces no table |
+| 5 | `rounds` | matchday 1, 2, 3 … | **skip it** — you do not know them, and §5 explains why it no longer matters |
 | 6 | `competition_teams` | who took part | you |
 | 7 | `matches` | both clubs, both scores, `status: 'played'` | you |
 | 8 | `season_awards` | champion, runner-up | you |
@@ -84,21 +110,33 @@ engine and importing it would only create something to contradict.
 
 ---
 
-## 5 · The one trap: ordering
+## 5 · Ordering, and a bug this found
 
-A match has no date. Nothing in VFA schedules by date — you confirmed that —
-so the archive orders matches by **Gameweek, then competition, then round**.
+A match has no date. Nothing in VFA schedules by date — you confirmed that — so
+matches are ordered by Gameweek, then competition, then round.
 
-An imported match with none of those falls through to the last resort, which
-is alphabetical by home club. A season's Results page would then read as a
-jumble: Arsenal's matches, then Bayern's, then Chelsea's, with no sense of a
-season progressing.
+An imported season has none of those. My first draft of this document said
+"give every match a round"; you cannot, because you do not know them. So the
+question became what happens when every rule ties.
 
-So give every imported match **a round** (or a Gameweek). One `rounds` row per
-matchday per stage is cheap, and it is the difference between an archive that
-reads like a season and one that reads like a spreadsheet sorted by accident.
+**The answer was: nothing sensible, because of a bug.** The comparison read
 
----
+```ts
+(a.gameweekNumber ?? Infinity) - (b.gameweekNumber ?? Infinity)
+```
+
+and `Infinity - Infinity` is **NaN**, not 0. NaN is `!== 0`, so the function
+returned NaN and every rule below it — competition, round, club name — never
+ran at all. Two matches with no Gameweek is not a corner case here: it is
+every match of every season you want to import.
+
+Fixed, with seven tests over it. The order now falls through to **the order the
+rows were written**, so an imported season comes back in the order you gave it.
+Which means:
+
+> **Import each season's matches in the order they were played**, and the
+> archive will read in that order. Nothing else is needed — no Gameweeks, no
+> rounds, no dates.
 
 ## 6 · What to keep from now on
 
@@ -140,7 +178,8 @@ Where old seasons will differ from new ones, and whether it matters:
 | Standings | ✅ derived | ✅ derived | consistent |
 | Champion / runner-up | ✅ | ✅ | consistent |
 | Top scorer / assists | ❌ gone | ✅ | **the one real gap** |
-| Gameweeks | probably none | ✅ | fine — rounds are enough for ordering |
+| Gameweeks | none | ✅ | fine — import order carries it, see §5 |
+| Rounds / bracket | none | ✅ | cups show results without a bracket |
 | Squads at the time | partial | ✅ | not displayed either way — see [reminders.md §2](./reminders.md) |
 | Crest / manager at the time | ❌ | ✅ snapshot | a renamed club will show its current crest on old pages |
 
