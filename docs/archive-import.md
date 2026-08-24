@@ -430,3 +430,134 @@ then import Seasons 1–7, then set up the real current season. If any of it is
 real, nothing is deleted and the import adds alongside it.
 
 Nothing will be removed from either database until you answer that.
+
+---
+
+## 11 · The plan for Seasons 1–7
+
+Settled by Jawadur on 2026-08-25:
+
+- **Season 09 as it stands is demo data and stays.** It is what he is testing
+  against. The real Season 9 starts later, and the demo is cleared then — not
+  now, and not by me.
+- **Season 8 is still being played**, on another site, and will be handed over
+  before Season 9 begins. Not part of this import.
+- **The Crown Cup has never been played.** It starts in Season 9. Its zero
+  matches are not missing data.
+- **The honours that exist are all the honours there were.** Nothing is absent
+  from `hall_of_fame`.
+- **Seasons 2 and 3 are missing match results permanently** — those records no
+  longer exist anywhere.
+
+So the job is Seasons 1 to 7, alongside the demo season, touching neither it
+nor the old database.
+
+### What gets written
+
+Into **this** database only. The old project is read and never written.
+
+**1 · Clubs — 24 new rows**
+
+None of the 24 exists here; the eight that do are demo clubs. Each gets a name,
+a slug and `status: 'active'`. All 24 slugs come out distinct, including
+`Reybon'$ XI` → `reybon-xi`.
+
+Whether any of them should be `retired` is a question I cannot answer from the
+data — see the decisions below.
+
+**2 · Seasons — 7 new rows**
+
+`number` 1–7, `status: 'completed'`, `closed_at` set.
+
+`started_on` and `ended_on` stay **null**. The only dates in the old project
+are `created_at` on the matches — 2026-02-27 to 2026-05-10 — and those are
+when rows were typed into the old site, not when seasons were played. A
+fabricated date is worse than none.
+
+**3 · Competitions — one per tournament that has anything that season**
+
+| Old name | Code | Format | Stage created |
+|---|---|---|---|
+| VFA Premier League | VPL | `round_robin` | one `league` stage → **produces the table** |
+| VFA Champions League | VCL | `swiss_ko` | one `knockout` stage → **no table** |
+| VFA Super Shield | VSS | `knockout` | one `knockout` stage → no table |
+| VFA Crown Cup | VCC | — | **not created** — never played |
+
+The Champions League choice is the one worth explaining. It clearly had a
+group or league phase and a knockout phase — 53 matches in Season 6 — but
+nothing records which match was which. One table over all of them would add
+group results and knockout results together and call it a standings table,
+which would be wrong in a way nobody could see. A `knockout` stage produces no
+table at all, and the engine enforces that itself.
+
+So an archived VCL season shows **its results and its champion**, and does not
+pretend to a table it cannot honestly build.
+
+**4 · Participants** — worked out from who actually appears in that
+competition's matches.
+
+**5 · Matches — 603 rows**
+
+`status: 'played'`, both scores, no Gameweek, no round.
+
+`created_at` is **carried across from the old row** rather than defaulted to
+now. That is what makes the archive read in the right order: §5's ordering
+falls through to write order, and copying the timestamps reproduces the
+original sequence exactly rather than approximately.
+
+**6 · Honours — 13 rows**
+
+Champion and runner-up per season and competition, with the club's name
+written as text at import time, the way a season close does it.
+
+Seasons 2 and 3 get their competition and their honour even though the matches
+are gone — an award has to hang on a competition row. Those seasons will show
+a champion and an empty or partial results list, which is the truth about them.
+
+### What the site will show afterwards
+
+- `/seasons` — 7 archived seasons and the demo one
+- Each: **Results** ✓, **Standings** ✓ for the Premier League only, **Overview**
+  with champion and runner-up ✓, **Stats** showing the "not recorded" line
+- `/honours` — 13 titles, and the "most titles" table starts working
+- The home page's champions shelf — Season 7, the most recent closed season
+- `/teams` — 32 clubs until the demo eight are cleared
+
+### How it will run
+
+1. **`--dry-run` first, and by default.** It reports every row it would write
+   and changes nothing.
+2. **One season at a time is possible** (`--season 4`), so a mistake is small.
+3. **Idempotent.** Re-running skips what is already there rather than
+   duplicating it, keyed on season number and old match id.
+4. **Reversible.** `--undo --season 4` removes exactly what that season's
+   import created. Nothing else is ever deleted.
+5. **The audit log records it**, like every other admin write.
+6. It runs against **this** project's service key, which is what gets past the
+   season lock — the lock exempts the service role, which is the same door
+   `season-close-check` uses.
+
+### What I need decided before writing a line
+
+1. **Season naming.** The old names are "Season 6"; this project uses
+   "Season 09" with a zero. Should the archive read **Season 01 … Season 07**
+   to match, or keep **Season 1 … Season 7** as they were?
+
+   > <!-- আপনার উত্তর: -->
+
+2. **The 24 clubs — all active?** They will all appear in `/teams` as current
+   clubs. Any that no longer exist should be `retired` instead, which keeps
+   their pages and their history but marks them departed. I cannot tell which
+   from the data. All active is the safe default and retiring later is one
+   click each.
+
+   > <!-- আপনার উত্তর: সব active, নাকি কিছু retired? -->
+
+3. **Season 2, which has a champion and no matches at all.** Import it as a
+   season with one competition, no results and a title? Or leave Season 2 out
+   until the results turn up?
+
+   > <!-- আপনার উত্তর: -->
+
+Answer those three and I will write the importer, run the dry run, and show
+you what it would do before anything is written.
