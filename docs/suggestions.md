@@ -33,15 +33,17 @@ Three things I noticed that are worth saying before the list:
    reading that file today would be misled about the state of the project.
    *Suggested: one pass to mark what is fixed, delete what no longer applies.*
 
-2. **`players.rating` (1–120) exists in the database and nothing reads or
-   writes it.** Either it is a feature nobody finished or a column nobody
-   needs. Both are worth resolving — see §D2.
+2. ~~**`players.rating` (1–120) exists in the database and nothing reads or
+   writes it.**~~ **Wrong — I made a mistake here.** The column was dropped in
+   migration `0007_drop_player_rating.sql` and is gone from the live database
+   and the generated types. I read `0001_schema.sql` and did not check the
+   twelve migrations after it. Nothing to do; the answer below is already the
+   state of things.
 
 3. **`public/logos/VFA_banner.webp` is a wide hero lockup that no page uses.**
    It was made for something. See §A1.
 
-> **Your answer / আপনার উত্তর:**
-> <!-- e.g. "audit doc update korte paro" -->
+> **Your answer / আপনার উত্তর: audit doc update korte paro, player rating dorkar nei, delete kore daw, banner ta homepage a use korte paro**
 
 ---
 
@@ -73,7 +75,7 @@ turns the home page into something that changes when the league does.
 **Effort:** small. **Needs from you:** nothing, unless you want a specific
 photo.
 
-> **Your answer / আপনার উত্তর:**
+> **Your answer / আপনার উত্তর: banner ta use koro, r try koro home page k koto sundor kore tola jay**
 > <!-- -->
 
 ### A2 · A live countdown to the Gameweek deadline
@@ -88,7 +90,7 @@ the layout when it hydrates.
 
 **Effort:** small.
 
-> **Your answer / আপনার উত্তর:**
+> **Your answer / আপনার উত্তর: ha eta dekhaw, r sathe try koro timer style a deadline ta dekhate parle valo hobe, jemon din na dekhiye hour min sec evabe ebong timer coundown cholte thakbe**
 > <!-- -->
 
 ### A3 · Top scorers on the front page
@@ -102,7 +104,7 @@ built; it is simply not shown where people look.
 
 **Effort:** tiny.
 
-> **Your answer / আপনার উত্তর:**
+> **Your answer / আপনার উত্তর: ha eta dekhaw, but full list na top 5 ta dekhaw, and ektu attractve kore banate hobe, r club er crest use korish**
 > <!-- -->
 
 ### A4 · Form and streaks — "who is hot"
@@ -113,7 +115,7 @@ arguing — which is what a league site is for.
 
 **Effort:** small.
 
-> **Your answer / আপনার উত্তর:**
+> **Your answer / আপনার উত্তর: ha eta dekhaw, r top 3 ta dekhaw, ektu attractve kore banate hobe, r eta tournament wise alada na dekhiye combined ekta dekhaw,  r club er crest use korish**
 > <!-- -->
 
 ### A5 · The champion's shelf
@@ -124,7 +126,7 @@ exactly once — gives the site a memory.
 
 **Effort:** tiny.
 
-> **Your answer / আপনার উত্তর:**
+> **Your answer / আপনার উত্তর: last season er ekta stats card dekhale val hoy, but akhon to ager season gulo add nei so akhon data nei, system kore rakhte paro. pore ami data dile dekhabe**
 > <!-- -->
 
 ### A6 · Section order
@@ -143,7 +145,7 @@ The reasoning: the Gameweek is why people come, the argument-starters
 (scorers, form) hold them, and the competition tiles are navigation — which
 belongs below the things worth reading, not above them.
 
-> **Your answer / আপনার উত্তর:**
+> **Your answer / আপনার উত্তর: dekho jei order a dile banale val lagbe but ektuattractive kore banate hobe **
 > <!-- -->
 
 ---
@@ -166,7 +168,7 @@ Everything on that list is already in the database. It has no page.
 
 **Effort:** medium. **Value:** the highest on this document.
 
-> **Your answer / আপনার উত্তর:**
+> **Your answer / আপনার উত্তর: baniye felo eta **
 > <!-- -->
 
 ### B2 · Head-to-head
@@ -179,7 +181,7 @@ from matches already recorded.
 
 **Effort:** small once B1 exists.
 
-> **Your answer / আপনার উত্তর:**
+> **Your answer / আপনার উত্তর: eta akhn dorkar nei, pura site ready howar por eta optional**
 > <!-- -->
 
 ### B3 · Global search
@@ -192,7 +194,7 @@ The per-list searches I built this week are the pieces; this joins them.
 
 **Effort:** medium.
 
-> **Your answer / আপনার উত্তর:**
+> **Your answer / আপনার উত্তর: ha banaw**
 > <!-- -->
 
 ### B4 · Social share cards (dynamic OG images)
@@ -206,7 +208,7 @@ almost entirely mechanical work.
 
 **Effort:** medium. **Visible everywhere the league is discussed.**
 
-> **Your answer / আপনার উত্তর:**
+> **Your answer / আপনার উত্তর: eta apatoto bad rakho, eta niye further discus korte hobe, pore amake mone koriye dio**
 > <!-- -->
 
 ### B5 · Player and club season-by-season history
@@ -218,7 +220,7 @@ in each season it has entered.
 
 **Effort:** small–medium. **Gets better every season.**
 
-> **Your answer / আপনার উত্তর:**
+> **Your answer / আপনার উত্তর: eta dorkar nei, r ami vabsi j team gulor puraton squad dekhano ta val lagbe na, just current season er ta dekhabo. but system ta akhoni bad dio na.. pore mone koriye dio**
 > <!-- -->
 
 ### B6 · Manager pages worth visiting
@@ -229,7 +231,7 @@ biggest win, the clubs they have run — all derivable from what is stored.
 
 **Effort:** small–medium.
 
-> **Your answer / আপনার উত্তর:**
+> **Your answer / আপনার উত্তর: apatoto dorkar nei, but system ta akhoni bad dio na.. pore mone koriye dio**
 > <!-- -->
 
 ### B7 · An installable app (PWA)
@@ -242,7 +244,7 @@ Offline support is a much larger job and I would not do it — just the install.
 
 **Effort:** tiny.
 
-> **Your answer / আপনার উত্তর:**
+> **Your answer / আপনার উত্তর: etaw amake pore mone koriye dio, karon eta korar age arekta mobile responsiveness er test korte hobe**
 > <!-- -->
 
 ### B8 · Live match day
@@ -257,7 +259,7 @@ I would skip it.
 
 **Effort:** medium. **Depends on your answer below.**
 
-> **Your answer — are results entered as matches finish, or in a batch later?**
+> **Your answer — match gulo match ses hole ekbare enter dewa hoy so live ststus er kaj ta nei apatoto**
 > <!-- -->
 
 ### B9 · Discipline: cards and suspensions
@@ -269,7 +271,7 @@ accumulated bans, and a "suspended this Gameweek" list are a real feature.
 This one needs a migration, so I would want to be sure it matters before
 building it.
 
-> **Your answer — does VFA track cards or bans at all?**
+> **Your answer — does VFA track cards or bans at all?**  nah dorkar nei eta
 > <!-- -->
 
 ### B10 · Man of the match / Team of the week
@@ -280,7 +282,7 @@ homepage and the match page.
 
 **Effort:** medium (needs a small table and an admin screen).
 
-> **Your answer / আপনার উত্তর:**
+> **Your answer / আপনার উত্তর: player of the match and player of the week dewa hoy, but eta niye pore discuss korbo, mone koriye dio**
 > <!-- -->
 
 ---
@@ -303,7 +305,7 @@ managers will submit them; commissioned key art per season.
 
 This is the one item on this list where the bottleneck is not code.
 
-> **Your answer — can you get images? Screenshots, artwork, anything?**
+> **Your answer — can you get images? Screenshots, artwork, anything? nah, image background dorkar nei**
 > <!-- -->
 
 ### C2 · Motion, used sparingly
@@ -317,7 +319,7 @@ Not worth having: anything that moves while you are trying to read a table.
 
 **Effort:** small.
 
-> **Your answer / আপনার উত্তর:**
+> **Your answer / আপনার উত্তর: emon kichu apatoto dorkar nei**
 > <!-- -->
 
 ### C3 · The standings table deserves better
@@ -330,7 +332,7 @@ row that highlights on hover across its full width.
 **Effort:** small–medium. Position movement needs one small table to remember
 last week's ranks.
 
-> **Your answer / আপনার উত্তর:**
+> **Your answer / আপনার উত্তর: etaw apatoto dorkar nei**
 > <!-- -->
 
 ### C4 · Empty states that offer something
@@ -341,7 +343,7 @@ here →".
 
 **Effort:** tiny, spread over a dozen files.
 
-> **Your answer / আপনার উত্তর:**
+> **Your answer / আপনার উত্তর: ha koro eta**
 > <!-- -->
 
 ### C5 · Trim the top navigation
@@ -357,7 +359,7 @@ easier to hit on a phone.
 This changes labels, which you asked me not to do before — so it is a question,
 not a plan.
 
-> **Your answer — may I regroup the nav? / ন্যাভ গুছিয়ে দেব?**
+> **Your answer — may I regroup the nav? / ন্যাভ গুছিয়ে দেব?** ha eta guchiye daw, sob option nav a thakte hobe but eguloke group kore kore dite paro, jeno ekta tap er niche sub tap er moto hoy.. r fotter ew kichu add kore dite paro jate footer taw ekta dedicated section mone hoy.
 > <!-- -->
 
 ### C6 · A footer worth having
@@ -368,7 +370,7 @@ links removed from the nav in C5 would live.
 
 **Effort:** tiny.
 
-> **Your answer / আপনার উত্তর:**
+> **Your answer / আপনার উত্তর: ha etai bollam, footer ta ektu detailed kore daw**
 > <!-- -->
 
 ---
@@ -388,17 +390,20 @@ will note it as settled. If matches are actually played at specific times, then
 this blocks: kickoff times on cards, a real calendar, "today's matches", and
 sorting fixtures by when they are played rather than when they were typed in.
 
-> **Your answer — does a match have its own date and time, or only a Gameweek?**
+> **Your answer — does a match have its own date and time, or only a Gameweek?** date time dorkar nei, only gameweek
 > <!-- -->
 
-### D2 · `players.rating` is dead
+### D2 · ~~`players.rating` is dead~~ — my error, already resolved
 
-The column exists, constrained to 1–120 — an eFootball rating. Nothing writes
-it, nothing reads it. Either wire it up (squad lists sorted by rating, a club's
-average rating, strongest XI) or drop the column so it stops looking like an
-unfinished feature.
+I claimed the column exists and is unused. It does not exist: migration
+`0007_drop_player_rating.sql` dropped it, for the reason you gave — the
+in-game rating is not part of what VFA tracks. Verified against the live
+database, which answers `column players.rating does not exist`.
 
-> **Your answer — use it or remove it?**
+The mistake was reading the original schema file and not the migrations that
+followed it. Nothing to build or delete.
+
+> **Your answer — use it or remove it?** etaw dorkar nei
 > <!-- -->
 
 ### D3 · Appearances are not recorded
@@ -410,7 +415,7 @@ shown, minutes cannot be shown, and goals-per-game cannot be computed.
 The fix is a lineup per match, which is real admin work at entry time. Worth it
 only if you want per-90 statistics.
 
-> **Your answer — do you want appearances / lineups?**
+> **Your answer — do you want appearances / lineups?** dorka nei
 > <!-- -->
 
 ---
@@ -425,7 +430,7 @@ file.
 
 **Effort:** tiny. **This is the one I would do first of everything in §E.**
 
-> **Your answer / আপনার উত্তর:**
+> **Your answer / আপনার উত্তর:** dorkar nei
 > <!-- -->
 
 ### E2 · Analytics
@@ -434,7 +439,7 @@ There is none. Which pages people actually open should decide what gets built
 next — otherwise this document is guesswork, including mine. A privacy-friendly
 option (Plausible, Umami) avoids a cookie banner.
 
-> **Your answer / আপনার উত্তর:**
+> **Your answer / আপনার উত্তর:** apatoto dorkar nei
 > <!-- -->
 
 ### E3 · The rate limiter counts per server instance
@@ -445,7 +450,7 @@ it a wall rather than a speed bump.
 
 **Effort:** small. **Priority:** low until the site is public.
 
-> **Your answer / আপনার উত্তর:**
+> **Your answer / আপনার উত্তর:** bujhini ki bolla, so apatoto kisu korar dorkar nei.
 > <!-- -->
 
 ### E4 · Production build has never been run here
@@ -455,7 +460,7 @@ shares `.next` with the dev server you were testing against. Type-checking and
 linting pass, but a production build catches things neither does. Worth doing
 once before any deploy.
 
-> **Your answer — shall I stop the dev server and run a build?**
+> **Your answer — shall I stop the dev server and run a build?** eta ami check kore nibo, tumi sudhu 3001 port a run kore rekho
 > <!-- -->
 
 ### E5 · Nothing is deployed
@@ -464,7 +469,7 @@ There is no live URL. Everything so far exists on your machine. Vercel plus the
 existing Supabase project is roughly an afternoon, and the CI secrets are
 already half-configured.
 
-> **Your answer / আপনার উত্তর:**
+> **Your answer / আপনার উত্তর: deploy kore felechi ami. ei link a live ache akhon https://vfa-efootball-v2beta.vercel.app/**
 > <!-- -->
 
 ### E6 · `/admin/rules` ships 6.8MB
@@ -476,7 +481,7 @@ or paginating by top-level part, would fix it.
 
 **Effort:** small. **Only matters on a slow connection.**
 
-> **Your answer / আপনার উত্তর:**
+> **Your answer / আপনার উত্তর: ha , eta pagination kore dile ektu fast hobe. **
 > <!-- -->
 
 ---
@@ -533,7 +538,11 @@ The first four are a weekend; the whole column is a couple of weeks.
 3. **Is there a season deadline** I should be building toward?
 4. **Is anything on this list already promised** to your community?
 
-> **Your answers / আপনার উত্তর:**
+> **Your answers / আপনার উত্তর: 
+> 1.Mostly for the managers, but spectators can also use it.
+> 2. 15-20 managers are currently active.but no one is in the website yet, they will be after all build is done.
+> 3. Not exactly a deadline, but it is ongoing.
+> 4. Not anything from this list, but we already have a Discord server for the community.**
 > <!-- 1. -->
 > <!-- 2. -->
 > <!-- 3. -->

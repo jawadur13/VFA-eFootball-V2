@@ -1,0 +1,180 @@
+# Reminders — things Jawadur asked me to bring up again
+
+> Parked, not dropped. Each of these was answered with "remind me later" or
+> "let's discuss this after", so nothing here is being built and nothing here
+> has been deleted either. When one becomes relevant I raise it, with what it
+> needs from you.
+>
+> **পরে মনে করিয়ে দেওয়ার তালিকা।** এগুলো বাদ দেওয়া হয়নি, থামিয়ে রাখা হয়েছে।
+> কোনোটাই এখন বানানো হচ্ছে না, আবার কোনো সিস্টেমও মুছে ফেলা হয়নি। সময় হলে
+> মনে করিয়ে দেব — সাথে কী কী সিদ্ধান্ত লাগবে সেটাও।
+
+Answers live in [suggestions.md](./suggestions.md); this file is only what was
+deferred.
+
+---
+
+## 1 · Social share cards (dynamic OG images) — `suggestions.md` §B4
+
+**You said:** park it, we need to discuss it further, remind me.
+
+**What it is.** Every link shared to WhatsApp, Discord or Facebook currently
+shows one generic card, whatever the page. Next can generate an image per page
+— two crests and the score for a match, a crest and name for a club, the cover
+image for an article.
+
+**Why it will matter to you specifically:** you have a Discord community and no
+one is on the site yet. Every link posted there is a first impression, and
+right now they all look the same.
+
+**When to raise it:** once match pages exist and you start posting links into
+Discord. That is the moment the generic card starts costing something.
+
+**What I will need from you:** whether the card should carry the VFA logo, the
+competition colour, or both; and whether a match card shows the score or hides
+it so the link is not a spoiler.
+
+---
+
+## 2 · Season-by-season history for players and clubs — §B5
+
+**You said:** not needed, and you are thinking that showing a club's *old*
+squads would not look good — only the current season's. But **do not remove
+the system yet.** Remind me.
+
+**Nothing has been removed.** `roster_memberships` and
+`season_team_snapshots` still record who was where under the name they had at
+the time, and every closed season keeps writing to them. That data is
+accumulating whether or not anything displays it, which is the right way round
+— you can turn the feature on later and it will have history to show. The
+reverse would not be recoverable.
+
+**A distinction worth keeping when we come back to it:** "which squad did this
+club have in Season 7" (you are unsure about) is a different feature from
+"which clubs has this player played for" (a player's career, which usually
+reads well). We can build the second without the first.
+
+**When to raise it:** after Season 9 closes and there is a second season to
+compare against. Before that it has nothing to show.
+
+---
+
+## 3 · Manager pages worth visiting — §B6
+
+**You said:** not needed for now, do not remove the system, remind me.
+
+**Nothing has been removed.** A manager page exists — name, photo, club. What
+was proposed was making it worth opening: win rate, seasons managed, trophies,
+biggest win, every club they have run. All of it is derivable from matches and
+awards already recorded; none of it needs a migration.
+
+**When to raise it:** when there is more than one season of results, or when
+managers start asking to see their own record. With 15–20 active managers this
+is the page most likely to be shared between them.
+
+---
+
+## 4 · Installable app / PWA — §B7
+
+**You said:** remind me, because another mobile-responsiveness test has to
+happen first.
+
+**Agreed, and that is the right order.** Installing a site that is awkward on a
+phone just makes the awkwardness permanent on the home screen.
+
+**What is already true:** `npm run ui:responsive` reports 0 hazards across 32
+pages at 360px, but that is a static check — it cannot lay a page out. The real
+test is you, on your phone. The site is live at
+<https://vfa-efootball-v2beta.vercel.app/>, so that test costs nothing now.
+
+**When to raise it:** right after you have gone through the site on a phone and
+told me what looks wrong. The PWA itself is about twenty lines.
+
+---
+
+## 5 · Player of the match / Player of the week — §B10
+
+**You said:** VFA *does* award these. Discuss later, remind me.
+
+**This changes the shape of it.** I had proposed it as an optional editorial
+flourish; if the awards are already part of how VFA runs, then the site should
+carry them, and the question becomes where they are decided rather than whether
+to have them.
+
+**What it would need:** a small table (award kind, Gameweek or match, player,
+optional note), an admin screen to pick, and a place on the homepage and the
+match page to show it. One migration.
+
+**What I will need from you:** who picks, how often (per match, per Gameweek,
+per month?), and whether past winners should be listed somewhere like the
+honours page.
+
+**When to raise it:** after match pages are live — that is the natural home for
+"player of the match".
+
+---
+
+## 6 · Head-to-head — §B2
+
+**You said:** not needed now; optional once the whole site is ready.
+
+Recorded here so it is not lost. The tie-break engine already computes
+head-to-head in SQL; as a *feature* — "how do these two clubs compare" — it
+does not exist. It is small work once match pages are in.
+
+---
+
+## 7 · Something I explained badly — §E3
+
+**You said:** "bujhini ki bolla" — so this is my fault, not yours. Here it is
+in plain terms.
+
+There is a limit on how many changes one person can make per minute, so a
+broken script cannot hammer the database. It works by counting requests in the
+server's memory. On Vercel your site runs on several servers at once, and each
+keeps its own count — so someone determined could get several times the
+intended limit by being spread across them.
+
+**Does it matter to you?** Almost certainly not. It matters when strangers can
+reach your admin panel; yours is 15–20 people you know, behind a login. I would
+leave it exactly as it is and revisit only if the league opens up.
+
+**No action needed.** This entry exists so the phrase in the audit docs is not
+a mystery next time you read it.
+
+---
+
+## 8 · Things settled, so they do not come back
+
+Recorded so nobody re-opens them by accident:
+
+| Question | Your answer |
+|---|---|
+| Does a match have its own date and time? | **No — Gameweek only.** The schema is correct as it stands. |
+| Keep `players.rating`? | **No** — and it was already gone: migration 0007 dropped it long before I raised it. My finding was wrong. |
+| Record appearances / lineups? | **No.** |
+| Track cards and bans? | **No.** |
+| Live match-day updates? | **No** — results are entered in one batch after the round. |
+| Background photography? | **No.** |
+| Animation and motion? | **No.** |
+| Standings table polish (bands, movement arrows)? | **Not now.** |
+| Error tracking (Sentry)? | **No.** |
+| Analytics? | **Not now.** |
+
+---
+
+## 9 · Context you gave me, which I am building against
+
+- **Who it is for:** managers first, spectators second.
+- **Scale:** 15–20 active managers. Nobody is on the site yet — they arrive
+  once the build is finished. So there is still room to change things without
+  breaking anyone's habits, and that room closes the day you share the link.
+- **Timeline:** ongoing, no fixed deadline.
+- **Community:** a Discord server already exists, and nothing on the
+  suggestions list has been promised to anyone.
+- **Live at:** <https://vfa-efootball-v2beta.vercel.app/>
+
+---
+
+*Nothing in this file is in progress. Ask me about any of it whenever you like
+— "reminders.md-er 4 nombor" is enough to start.*

@@ -18,6 +18,39 @@
 
 ---
 
+> ## Status, re-checked 2026-08-24
+>
+> This document is a **dated snapshot** — it records what was true on
+> 2026-08-20 at commit `4f2a05e`, and it is left intact so the record of what
+> was found stays readable. Much of it has since been fixed.
+>
+> What follows is a re-check against the code as it stands today. Anything not
+> listed was **not re-verified** and should be read as "unknown", not "still
+> broken".
+>
+> | # | Then | Now |
+> |---|---|---|
+> | A1 | Remote logos would break every crest | **Fixed** — `remotePatterns` in `next.config.ts` |
+> | A2 | Storage upload never built | **Fixed** — `components/admin/image-upload.tsx` |
+> | A3 | No `.env.example` | **Fixed** — the file exists and is committed |
+> | B1 | Aggregate never reached `matches` | **Fixed** — written by the engine; `engine-check` asserts it |
+> | B2 | Advancement never retracted | **Fixed** — `engine-check` asserts undo *and* replace |
+> | B4 | Matches have no date | **Settled, not a defect.** VFA schedules by Gameweek alone; `scheduled_at` was dropped. Confirmed by Jawadur, 2026-08-24 |
+> | B9 | BYE rendered as "Team vs TBD" | **Fixed** — `MatchCard` renders a bye as a bye |
+> | B11 | `config` clobbered wholesale | **Fixed** — merged, with the reason in a comment |
+> | B17 | Removing a participant left data behind | **Fixed** — refused per club, by name, with the group place cleared |
+> | P1 | No caching layer | **Fixed** — Cache Components; ten server modules use `"use cache"` |
+> | P3 | Brand logos 1.3–2.1 MB PNGs | **Fixed** — 16–20 KB webp |
+> | P5 | Five raw `<img>` tags | **Fixed but one**, deliberately: the upload preview shows a local blob URL, which `next/image` cannot optimise |
+> | S3 | No rate limiting | **Partly** — a limiter exists; it counts per server instance. Left as-is by decision, see [reminders.md §7](../reminders.md) |
+> | S4 | No error tracking | **Open by decision** — the `reportError()` seam exists and points nowhere |
+> | — | `players.rating` unused | Never a defect; dropped in migration `0007`. A later claim of mine that it still existed was **wrong** |
+>
+> Verification harnesses that did not exist when this was written now cover much
+> of it: `engine-check` (20), `rls-check` (26), `permission-matrix` (28),
+> `tiebreak-check` (11), `rulebook-check` (16), `season-close-check` (16),
+> `smoke` (44), `ui:filters` (55), `ui:contrast` (63), plus 163 unit tests.
+
 ## A · Launch blockers (P0)
 
 ### A1 · Remote team logos will break every page that renders a crest
