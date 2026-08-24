@@ -63,12 +63,14 @@ migrations win.
 | [12](./12-security-privacy.md) | Security & privacy | Auth, storage, uploads, audit log |
 | [13](./13-data-seeding-content.md) | Data & content | Seeding, demo data, the rulebook |
 
-Three loose files sit outside the numbered set:
+Several loose files sit outside the numbered set:
 [`design.md`](./design.md), which is why the interface looks the way it does,
 and [`suggestions.md`](./suggestions.md) — proposals for what to build next,
 with a box under each one for Jawadur to answer in — and
 [`archive-import.md`](./archive-import.md), what the finished seasons can
-show and what every season from here has to keep.
+show and what every season from here has to keep; and
+[`archive-plan.md`](./archive-plan.md), what to build now that Seasons 1–7
+are in.
 
 Two folders sit outside it too: [`references/`](./references/README.md) holds
 the VFA's own competition rules, and [`audit/`](./audit/README.md) holds the
