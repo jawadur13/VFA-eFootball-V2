@@ -1,0 +1,56 @@
+{
+  "source": "https://uxbxvndsjpwudtcamppi.supabase.co",
+  "takenAt": "2026-08-24T17:59:04.657Z",
+  "note": "Raw dump of the previous VFA Supabase project, before it was deleted. Unmapped and uncleaned on purpose — see docs/archive-import.md.",
+  "tables": [
+    {
+      "table": "seasons",
+      "rows": 7,
+      "columns": [
+        "id",
+        "name"
+      ]
+    },
+    {
+      "table": "tournaments",
+      "rows": 4,
+      "columns": [
+        "id",
+        "name"
+      ]
+    },
+    {
+      "table": "teams",
+      "rows": 24,
+      "columns": [
+        "id",
+        "name"
+      ]
+    },
+    {
+      "table": "matches",
+      "rows": 603,
+      "columns": [
+        "id",
+        "created_at",
+        "season_id",
+        "tournament_id",
+        "home_team_id",
+        "away_team_id",
+        "home_goals",
+        "away_goals"
+      ]
+    },
+    {
+      "table": "hall_of_fame",
+      "rows": 13,
+      "columns": [
+        "id",
+        "season_id",
+        "tournament_id",
+        "champion_id",
+        "runner_up_id"
+      ]
+    }
+  ]
+}

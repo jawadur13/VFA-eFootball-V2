@@ -1,0 +1,6032 @@
+[
+  {
+    "id": 1,
+    "created_at": "2026-02-27T18:58:17.976902+00:00",
+    "season_id": 1,
+    "tournament_id": 2,
+    "home_team_id": 2,
+    "away_team_id": 3,
+    "home_goals": 1,
+    "away_goals": 2
+  },
+  {
+    "id": 3,
+    "created_at": "2026-02-27T18:58:17.976902+00:00",
+    "season_id": 1,
+    "tournament_id": 2,
+    "home_team_id": 14,
+    "away_team_id": 7,
+    "home_goals": 3,
+    "away_goals": 3
+  },
+  {
+    "id": 4,
+    "created_at": "2026-02-27T18:58:17.976902+00:00",
+    "season_id": 1,
+    "tournament_id": 2,
+    "home_team_id": 4,
+    "away_team_id": 10,
+    "home_goals": 1,
+    "away_goals": 2
+  },
+  {
+    "id": 5,
+    "created_at": "2026-02-27T18:58:17.976902+00:00",
+    "season_id": 1,
+    "tournament_id": 2,
+    "home_team_id": 8,
+    "away_team_id": 13,
+    "home_goals": 2,
+    "away_goals": 4
+  },
+  {
+    "id": 6,
+    "created_at": "2026-02-27T18:58:17.976902+00:00",
+    "season_id": 1,
+    "tournament_id": 2,
+    "home_team_id": 9,
+    "away_team_id": 11,
+    "home_goals": 2,
+    "away_goals": 4
+  },
+  {
+    "id": 7,
+    "created_at": "2026-02-27T18:58:17.976902+00:00",
+    "season_id": 1,
+    "tournament_id": 2,
+    "home_team_id": 10,
+    "away_team_id": 13,
+    "home_goals": 4,
+    "away_goals": 2
+  },
+  {
+    "id": 8,
+    "created_at": "2026-02-27T18:58:17.976902+00:00",
+    "season_id": 1,
+    "tournament_id": 2,
+    "home_team_id": 7,
+    "away_team_id": 4,
+    "home_goals": 4,
+    "away_goals": 0
+  },
+  {
+    "id": 9,
+    "created_at": "2026-02-27T18:58:17.976902+00:00",
+    "season_id": 1,
+    "tournament_id": 2,
+    "home_team_id": 12,
+    "away_team_id": 2,
+    "home_goals": 6,
+    "away_goals": 1
+  },
+  {
+    "id": 10,
+    "created_at": "2026-02-27T18:58:17.976902+00:00",
+    "season_id": 1,
+    "tournament_id": 2,
+    "home_team_id": 1,
+    "away_team_id": 14,
+    "home_goals": 4,
+    "away_goals": 2
+  },
+  {
+    "id": 12,
+    "created_at": "2026-02-27T18:58:17.976902+00:00",
+    "season_id": 1,
+    "tournament_id": 2,
+    "home_team_id": 8,
+    "away_team_id": 9,
+    "home_goals": 3,
+    "away_goals": 0
+  },
+  {
+    "id": 13,
+    "created_at": "2026-02-27T18:58:17.976902+00:00",
+    "season_id": 1,
+    "tournament_id": 2,
+    "home_team_id": 3,
+    "away_team_id": 7,
+    "home_goals": 2,
+    "away_goals": 2
+  },
+  {
+    "id": 15,
+    "created_at": "2026-02-27T18:58:17.976902+00:00",
+    "season_id": 1,
+    "tournament_id": 2,
+    "home_team_id": 11,
+    "away_team_id": 2,
+    "home_goals": 3,
+    "away_goals": 2
+  },
+  {
+    "id": 16,
+    "created_at": "2026-02-27T18:58:17.976902+00:00",
+    "season_id": 1,
+    "tournament_id": 2,
+    "home_team_id": 12,
+    "away_team_id": 1,
+    "home_goals": 1,
+    "away_goals": 2
+  },
+  {
+    "id": 17,
+    "created_at": "2026-02-27T18:58:17.976902+00:00",
+    "season_id": 1,
+    "tournament_id": 2,
+    "home_team_id": 9,
+    "away_team_id": 13,
+    "home_goals": 0,
+    "away_goals": 3
+  },
+  {
+    "id": 18,
+    "created_at": "2026-02-27T18:58:17.976902+00:00",
+    "season_id": 1,
+    "tournament_id": 2,
+    "home_team_id": 14,
+    "away_team_id": 4,
+    "home_goals": 4,
+    "away_goals": 1
+  },
+  {
+    "id": 19,
+    "created_at": "2026-02-27T18:58:17.976902+00:00",
+    "season_id": 1,
+    "tournament_id": 2,
+    "home_team_id": 2,
+    "away_team_id": 1,
+    "home_goals": 7,
+    "away_goals": 3
+  },
+  {
+    "id": 21,
+    "created_at": "2026-02-27T18:58:17.976902+00:00",
+    "season_id": 1,
+    "tournament_id": 2,
+    "home_team_id": 11,
+    "away_team_id": 12,
+    "home_goals": 5,
+    "away_goals": 2
+  },
+  {
+    "id": 22,
+    "created_at": "2026-02-27T18:58:17.976902+00:00",
+    "season_id": 1,
+    "tournament_id": 2,
+    "home_team_id": 3,
+    "away_team_id": 14,
+    "home_goals": 0,
+    "away_goals": 2
+  },
+  {
+    "id": 23,
+    "created_at": "2026-02-27T18:58:17.976902+00:00",
+    "season_id": 1,
+    "tournament_id": 2,
+    "home_team_id": 9,
+    "away_team_id": 10,
+    "home_goals": 0,
+    "away_goals": 3
+  },
+  {
+    "id": 24,
+    "created_at": "2026-02-27T18:58:17.976902+00:00",
+    "season_id": 1,
+    "tournament_id": 2,
+    "home_team_id": 4,
+    "away_team_id": 8,
+    "home_goals": 2,
+    "away_goals": 4
+  },
+  {
+    "id": 25,
+    "created_at": "2026-02-27T18:58:17.976902+00:00",
+    "season_id": 1,
+    "tournament_id": 2,
+    "home_team_id": 10,
+    "away_team_id": 12,
+    "home_goals": 0,
+    "away_goals": 1
+  },
+  {
+    "id": 26,
+    "created_at": "2026-02-27T18:58:17.976902+00:00",
+    "season_id": 1,
+    "tournament_id": 2,
+    "home_team_id": 1,
+    "away_team_id": 3,
+    "home_goals": 1,
+    "away_goals": 1
+  },
+  {
+    "id": 27,
+    "created_at": "2026-02-27T18:58:17.976902+00:00",
+    "season_id": 1,
+    "tournament_id": 2,
+    "home_team_id": 4,
+    "away_team_id": 9,
+    "home_goals": 3,
+    "away_goals": 0
+  },
+  {
+    "id": 28,
+    "created_at": "2026-02-27T18:58:17.976902+00:00",
+    "season_id": 1,
+    "tournament_id": 2,
+    "home_team_id": 2,
+    "away_team_id": 14,
+    "home_goals": 1,
+    "away_goals": 2
+  },
+  {
+    "id": 29,
+    "created_at": "2026-02-27T18:58:17.976902+00:00",
+    "season_id": 1,
+    "tournament_id": 2,
+    "home_team_id": 7,
+    "away_team_id": 8,
+    "home_goals": 0,
+    "away_goals": 3
+  },
+  {
+    "id": 30,
+    "created_at": "2026-02-27T18:58:17.976902+00:00",
+    "season_id": 1,
+    "tournament_id": 2,
+    "home_team_id": 13,
+    "away_team_id": 11,
+    "home_goals": 2,
+    "away_goals": 3
+  },
+  {
+    "id": 31,
+    "created_at": "2026-02-27T18:58:17.976902+00:00",
+    "season_id": 1,
+    "tournament_id": 2,
+    "home_team_id": 11,
+    "away_team_id": 1,
+    "home_goals": 4,
+    "away_goals": 3
+  },
+  {
+    "id": 32,
+    "created_at": "2026-02-27T18:58:17.976902+00:00",
+    "season_id": 1,
+    "tournament_id": 2,
+    "home_team_id": 13,
+    "away_team_id": 12,
+    "home_goals": 4,
+    "away_goals": 6
+  },
+  {
+    "id": 34,
+    "created_at": "2026-02-27T18:58:17.976902+00:00",
+    "season_id": 1,
+    "tournament_id": 2,
+    "home_team_id": 8,
+    "away_team_id": 10,
+    "home_goals": 3,
+    "away_goals": 0
+  },
+  {
+    "id": 35,
+    "created_at": "2026-02-27T18:58:17.976902+00:00",
+    "season_id": 1,
+    "tournament_id": 2,
+    "home_team_id": 10,
+    "away_team_id": 11,
+    "home_goals": 0,
+    "away_goals": 3
+  },
+  {
+    "id": 37,
+    "created_at": "2026-02-27T18:58:17.976902+00:00",
+    "season_id": 1,
+    "tournament_id": 2,
+    "home_team_id": 7,
+    "away_team_id": 9,
+    "home_goals": 0,
+    "away_goals": 0
+  },
+  {
+    "id": 38,
+    "created_at": "2026-02-27T18:58:17.976902+00:00",
+    "season_id": 1,
+    "tournament_id": 2,
+    "home_team_id": 13,
+    "away_team_id": 2,
+    "home_goals": 0,
+    "away_goals": 3
+  },
+  {
+    "id": 39,
+    "created_at": "2026-02-27T18:58:17.976902+00:00",
+    "season_id": 1,
+    "tournament_id": 2,
+    "home_team_id": 12,
+    "away_team_id": 3,
+    "home_goals": 2,
+    "away_goals": 1
+  },
+  {
+    "id": 2,
+    "created_at": "2026-02-27T18:58:17.976902+00:00",
+    "season_id": 1,
+    "tournament_id": 2,
+    "home_team_id": 1,
+    "away_team_id": 5,
+    "home_goals": 5,
+    "away_goals": 1
+  },
+  {
+    "id": 14,
+    "created_at": "2026-02-27T18:58:17.976902+00:00",
+    "season_id": 1,
+    "tournament_id": 2,
+    "home_team_id": 5,
+    "away_team_id": 8,
+    "home_goals": 2,
+    "away_goals": 3
+  },
+  {
+    "id": 11,
+    "created_at": "2026-02-27T18:58:17.976902+00:00",
+    "season_id": 1,
+    "tournament_id": 2,
+    "home_team_id": 3,
+    "away_team_id": 5,
+    "home_goals": 3,
+    "away_goals": 2
+  },
+  {
+    "id": 20,
+    "created_at": "2026-02-27T18:58:17.976902+00:00",
+    "season_id": 1,
+    "tournament_id": 2,
+    "home_team_id": 5,
+    "away_team_id": 7,
+    "home_goals": 3,
+    "away_goals": 0
+  },
+  {
+    "id": 33,
+    "created_at": "2026-02-27T18:58:17.976902+00:00",
+    "season_id": 1,
+    "tournament_id": 2,
+    "home_team_id": 5,
+    "away_team_id": 4,
+    "home_goals": 3,
+    "away_goals": 0
+  },
+  {
+    "id": 36,
+    "created_at": "2026-02-27T18:58:17.976902+00:00",
+    "season_id": 1,
+    "tournament_id": 2,
+    "home_team_id": 14,
+    "away_team_id": 5,
+    "home_goals": 2,
+    "away_goals": 2
+  },
+  {
+    "id": 40,
+    "created_at": "2026-02-27T20:08:16.883347+00:00",
+    "season_id": 1,
+    "tournament_id": 2,
+    "home_team_id": 5,
+    "away_team_id": 1,
+    "home_goals": 4,
+    "away_goals": 2
+  },
+  {
+    "id": 41,
+    "created_at": "2026-02-27T20:08:16.883347+00:00",
+    "season_id": 1,
+    "tournament_id": 2,
+    "home_team_id": 1,
+    "away_team_id": 5,
+    "home_goals": 6,
+    "away_goals": 1
+  },
+  {
+    "id": 42,
+    "created_at": "2026-02-27T20:08:16.883347+00:00",
+    "season_id": 1,
+    "tournament_id": 2,
+    "home_team_id": 10,
+    "away_team_id": 3,
+    "home_goals": 0,
+    "away_goals": 3
+  },
+  {
+    "id": 43,
+    "created_at": "2026-02-27T20:08:16.883347+00:00",
+    "season_id": 1,
+    "tournament_id": 2,
+    "home_team_id": 3,
+    "away_team_id": 10,
+    "home_goals": 3,
+    "away_goals": 0
+  },
+  {
+    "id": 44,
+    "created_at": "2026-02-27T20:08:16.883347+00:00",
+    "season_id": 1,
+    "tournament_id": 2,
+    "home_team_id": 14,
+    "away_team_id": 1,
+    "home_goals": 0,
+    "away_goals": 3
+  },
+  {
+    "id": 45,
+    "created_at": "2026-02-27T20:08:16.883347+00:00",
+    "season_id": 1,
+    "tournament_id": 2,
+    "home_team_id": 1,
+    "away_team_id": 14,
+    "home_goals": 3,
+    "away_goals": 0
+  },
+  {
+    "id": 46,
+    "created_at": "2026-02-27T20:08:16.883347+00:00",
+    "season_id": 1,
+    "tournament_id": 2,
+    "home_team_id": 3,
+    "away_team_id": 12,
+    "home_goals": 3,
+    "away_goals": 2
+  },
+  {
+    "id": 47,
+    "created_at": "2026-02-27T20:08:16.883347+00:00",
+    "season_id": 1,
+    "tournament_id": 2,
+    "home_team_id": 12,
+    "away_team_id": 3,
+    "home_goals": 0,
+    "away_goals": 1
+  },
+  {
+    "id": 48,
+    "created_at": "2026-02-27T20:08:16.883347+00:00",
+    "season_id": 1,
+    "tournament_id": 2,
+    "home_team_id": 11,
+    "away_team_id": 1,
+    "home_goals": 0,
+    "away_goals": 3
+  },
+  {
+    "id": 49,
+    "created_at": "2026-02-27T20:08:16.883347+00:00",
+    "season_id": 1,
+    "tournament_id": 2,
+    "home_team_id": 1,
+    "away_team_id": 11,
+    "home_goals": 3,
+    "away_goals": 0
+  },
+  {
+    "id": 50,
+    "created_at": "2026-02-27T20:08:16.883347+00:00",
+    "season_id": 1,
+    "tournament_id": 2,
+    "home_team_id": 8,
+    "away_team_id": 3,
+    "home_goals": 1,
+    "away_goals": 3
+  },
+  {
+    "id": 51,
+    "created_at": "2026-02-27T20:08:16.883347+00:00",
+    "season_id": 1,
+    "tournament_id": 2,
+    "home_team_id": 3,
+    "away_team_id": 8,
+    "home_goals": 3,
+    "away_goals": 0
+  },
+  {
+    "id": 52,
+    "created_at": "2026-02-27T20:08:16.883347+00:00",
+    "season_id": 1,
+    "tournament_id": 2,
+    "home_team_id": 3,
+    "away_team_id": 1,
+    "home_goals": 2,
+    "away_goals": 2
+  },
+  {
+    "id": 53,
+    "created_at": "2026-02-27T20:08:16.883347+00:00",
+    "season_id": 1,
+    "tournament_id": 2,
+    "home_team_id": 8,
+    "away_team_id": 11,
+    "home_goals": 3,
+    "away_goals": 0
+  },
+  {
+    "id": 54,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 17,
+    "away_team_id": 19,
+    "home_goals": 0,
+    "away_goals": 1
+  },
+  {
+    "id": 55,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 16,
+    "away_team_id": 14,
+    "home_goals": 1,
+    "away_goals": 0
+  },
+  {
+    "id": 56,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 15,
+    "away_team_id": 1,
+    "home_goals": 1,
+    "away_goals": 1
+  },
+  {
+    "id": 57,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 18,
+    "away_team_id": 5,
+    "home_goals": 2,
+    "away_goals": 0
+  },
+  {
+    "id": 58,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 3,
+    "away_team_id": 2,
+    "home_goals": 5,
+    "away_goals": 1
+  },
+  {
+    "id": 59,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 20,
+    "away_team_id": 7,
+    "home_goals": 2,
+    "away_goals": 1
+  },
+  {
+    "id": 60,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 20,
+    "away_team_id": 18,
+    "home_goals": 2,
+    "away_goals": 3
+  },
+  {
+    "id": 61,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 7,
+    "away_team_id": 2,
+    "home_goals": 3,
+    "away_goals": 1
+  },
+  {
+    "id": 62,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 1,
+    "away_team_id": 17,
+    "home_goals": 6,
+    "away_goals": 0
+  },
+  {
+    "id": 63,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 19,
+    "away_team_id": 3,
+    "home_goals": 0,
+    "away_goals": 2
+  },
+  {
+    "id": 64,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 5,
+    "away_team_id": 16,
+    "home_goals": 2,
+    "away_goals": 5
+  },
+  {
+    "id": 65,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 14,
+    "away_team_id": 15,
+    "home_goals": 6,
+    "away_goals": 0
+  },
+  {
+    "id": 66,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 19,
+    "away_team_id": 15,
+    "home_goals": 2,
+    "away_goals": 2
+  },
+  {
+    "id": 67,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 14,
+    "away_team_id": 18,
+    "home_goals": 1,
+    "away_goals": 4
+  },
+  {
+    "id": 68,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 1,
+    "away_team_id": 16,
+    "home_goals": 0,
+    "away_goals": 4
+  },
+  {
+    "id": 69,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 5,
+    "away_team_id": 20,
+    "home_goals": 2,
+    "away_goals": 2
+  },
+  {
+    "id": 70,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 7,
+    "away_team_id": 3,
+    "home_goals": 3,
+    "away_goals": 2
+  },
+  {
+    "id": 71,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 2,
+    "away_team_id": 17,
+    "home_goals": 10,
+    "away_goals": 1
+  },
+  {
+    "id": 72,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 18,
+    "away_team_id": 1,
+    "home_goals": 1,
+    "away_goals": 2
+  },
+  {
+    "id": 73,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 15,
+    "away_team_id": 2,
+    "home_goals": 4,
+    "away_goals": 4
+  },
+  {
+    "id": 74,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 5,
+    "away_team_id": 7,
+    "home_goals": 3,
+    "away_goals": 2
+  },
+  {
+    "id": 75,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 17,
+    "away_team_id": 3,
+    "home_goals": 2,
+    "away_goals": 7
+  },
+  {
+    "id": 76,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 16,
+    "away_team_id": 19,
+    "home_goals": 3,
+    "away_goals": 1
+  },
+  {
+    "id": 77,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 20,
+    "away_team_id": 14,
+    "home_goals": 3,
+    "away_goals": 1
+  },
+  {
+    "id": 78,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 3,
+    "away_team_id": 5,
+    "home_goals": 2,
+    "away_goals": 1
+  },
+  {
+    "id": 79,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 17,
+    "away_team_id": 20,
+    "home_goals": 1,
+    "away_goals": 5
+  },
+  {
+    "id": 80,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 15,
+    "away_team_id": 18,
+    "home_goals": 1,
+    "away_goals": 0
+  },
+  {
+    "id": 81,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 7,
+    "away_team_id": 16,
+    "home_goals": 1,
+    "away_goals": 3
+  },
+  {
+    "id": 82,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 2,
+    "away_team_id": 14,
+    "home_goals": 3,
+    "away_goals": 3
+  },
+  {
+    "id": 83,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 19,
+    "away_team_id": 1,
+    "home_goals": 0,
+    "away_goals": 1
+  },
+  {
+    "id": 84,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 7,
+    "away_team_id": 15,
+    "home_goals": 1,
+    "away_goals": 4
+  },
+  {
+    "id": 85,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 2,
+    "away_team_id": 20,
+    "home_goals": 0,
+    "away_goals": 4
+  },
+  {
+    "id": 86,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 3,
+    "away_team_id": 18,
+    "home_goals": 1,
+    "away_goals": 5
+  },
+  {
+    "id": 87,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 17,
+    "away_team_id": 16,
+    "home_goals": 1,
+    "away_goals": 5
+  },
+  {
+    "id": 88,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 1,
+    "away_team_id": 14,
+    "home_goals": 4,
+    "away_goals": 1
+  },
+  {
+    "id": 89,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 19,
+    "away_team_id": 5,
+    "home_goals": 1,
+    "away_goals": 3
+  },
+  {
+    "id": 90,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 15,
+    "away_team_id": 17,
+    "home_goals": 3,
+    "away_goals": 2
+  },
+  {
+    "id": 91,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 14,
+    "away_team_id": 7,
+    "home_goals": 3,
+    "away_goals": 2
+  },
+  {
+    "id": 92,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 18,
+    "away_team_id": 2,
+    "home_goals": 0,
+    "away_goals": 1
+  },
+  {
+    "id": 93,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 20,
+    "away_team_id": 19,
+    "home_goals": 1,
+    "away_goals": 0
+  },
+  {
+    "id": 94,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 16,
+    "away_team_id": 3,
+    "home_goals": 4,
+    "away_goals": 2
+  },
+  {
+    "id": 95,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 5,
+    "away_team_id": 1,
+    "home_goals": 2,
+    "away_goals": 4
+  },
+  {
+    "id": 96,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 20,
+    "away_team_id": 3,
+    "home_goals": 4,
+    "away_goals": 2
+  },
+  {
+    "id": 97,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 16,
+    "away_team_id": 15,
+    "home_goals": 5,
+    "away_goals": 2
+  },
+  {
+    "id": 98,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 5,
+    "away_team_id": 2,
+    "home_goals": 3,
+    "away_goals": 1
+  },
+  {
+    "id": 99,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 18,
+    "away_team_id": 17,
+    "home_goals": 0,
+    "away_goals": 1
+  },
+  {
+    "id": 100,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 1,
+    "away_team_id": 7,
+    "home_goals": 4,
+    "away_goals": 0
+  },
+  {
+    "id": 101,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 14,
+    "away_team_id": 19,
+    "home_goals": 1,
+    "away_goals": 0
+  },
+  {
+    "id": 102,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 18,
+    "away_team_id": 16,
+    "home_goals": 0,
+    "away_goals": 5
+  },
+  {
+    "id": 103,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 1,
+    "away_team_id": 2,
+    "home_goals": 1,
+    "away_goals": 1
+  },
+  {
+    "id": 104,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 14,
+    "away_team_id": 3,
+    "home_goals": 3,
+    "away_goals": 2
+  },
+  {
+    "id": 105,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 20,
+    "away_team_id": 15,
+    "home_goals": 4,
+    "away_goals": 1
+  },
+  {
+    "id": 106,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 5,
+    "away_team_id": 17,
+    "home_goals": 5,
+    "away_goals": 2
+  },
+  {
+    "id": 107,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 19,
+    "away_team_id": 7,
+    "home_goals": 3,
+    "away_goals": 0
+  },
+  {
+    "id": 108,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 7,
+    "away_team_id": 17,
+    "home_goals": 0,
+    "away_goals": 1
+  },
+  {
+    "id": 109,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 19,
+    "away_team_id": 18,
+    "home_goals": 0,
+    "away_goals": 6
+  },
+  {
+    "id": 110,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 3,
+    "away_team_id": 15,
+    "home_goals": 1,
+    "away_goals": 0
+  },
+  {
+    "id": 111,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 2,
+    "away_team_id": 16,
+    "home_goals": 1,
+    "away_goals": 3
+  },
+  {
+    "id": 112,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 1,
+    "away_team_id": 20,
+    "home_goals": 3,
+    "away_goals": 0
+  },
+  {
+    "id": 113,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 14,
+    "away_team_id": 5,
+    "home_goals": 2,
+    "away_goals": 3
+  },
+  {
+    "id": 114,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 7,
+    "away_team_id": 20,
+    "home_goals": 0,
+    "away_goals": 3
+  },
+  {
+    "id": 115,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 14,
+    "away_team_id": 16,
+    "home_goals": 2,
+    "away_goals": 4
+  },
+  {
+    "id": 116,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 2,
+    "away_team_id": 3,
+    "home_goals": 0,
+    "away_goals": 2
+  },
+  {
+    "id": 117,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 1,
+    "away_team_id": 15,
+    "home_goals": 2,
+    "away_goals": 0
+  },
+  {
+    "id": 118,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 19,
+    "away_team_id": 17,
+    "home_goals": 1,
+    "away_goals": 0
+  },
+  {
+    "id": 119,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 5,
+    "away_team_id": 18,
+    "home_goals": 1,
+    "away_goals": 0
+  },
+  {
+    "id": 120,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 2,
+    "away_team_id": 7,
+    "home_goals": 1,
+    "away_goals": 1
+  },
+  {
+    "id": 121,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 18,
+    "away_team_id": 20,
+    "home_goals": 2,
+    "away_goals": 0
+  },
+  {
+    "id": 122,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 3,
+    "away_team_id": 19,
+    "home_goals": 4,
+    "away_goals": 0
+  },
+  {
+    "id": 123,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 15,
+    "away_team_id": 14,
+    "home_goals": 0,
+    "away_goals": 1
+  },
+  {
+    "id": 124,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 16,
+    "away_team_id": 5,
+    "home_goals": 2,
+    "away_goals": 3
+  },
+  {
+    "id": 125,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 17,
+    "away_team_id": 1,
+    "home_goals": 0,
+    "away_goals": 1
+  },
+  {
+    "id": 126,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 16,
+    "away_team_id": 2,
+    "home_goals": 3,
+    "away_goals": 1
+  },
+  {
+    "id": 127,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 15,
+    "away_team_id": 3,
+    "home_goals": 1,
+    "away_goals": 2
+  },
+  {
+    "id": 128,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 18,
+    "away_team_id": 19,
+    "home_goals": 0,
+    "away_goals": 1
+  },
+  {
+    "id": 129,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 17,
+    "away_team_id": 7,
+    "home_goals": 0,
+    "away_goals": 0
+  },
+  {
+    "id": 130,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 20,
+    "away_team_id": 1,
+    "home_goals": 3,
+    "away_goals": 1
+  },
+  {
+    "id": 131,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 5,
+    "away_team_id": 14,
+    "home_goals": 3,
+    "away_goals": 2
+  },
+  {
+    "id": 132,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 7,
+    "away_team_id": 18,
+    "home_goals": 2,
+    "away_goals": 1
+  },
+  {
+    "id": 133,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 15,
+    "away_team_id": 5,
+    "home_goals": 0,
+    "away_goals": 2
+  },
+  {
+    "id": 134,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 3,
+    "away_team_id": 1,
+    "home_goals": 2,
+    "away_goals": 1
+  },
+  {
+    "id": 135,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 16,
+    "away_team_id": 20,
+    "home_goals": 2,
+    "away_goals": 2
+  },
+  {
+    "id": 136,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 2,
+    "away_team_id": 19,
+    "home_goals": 2,
+    "away_goals": 1
+  },
+  {
+    "id": 137,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 17,
+    "away_team_id": 14,
+    "home_goals": 0,
+    "away_goals": 1
+  },
+  {
+    "id": 138,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 2,
+    "away_team_id": 15,
+    "home_goals": 3,
+    "away_goals": 2
+  },
+  {
+    "id": 139,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 3,
+    "away_team_id": 17,
+    "home_goals": 1,
+    "away_goals": 0
+  },
+  {
+    "id": 140,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 1,
+    "away_team_id": 18,
+    "home_goals": 1,
+    "away_goals": 0
+  },
+  {
+    "id": 141,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 7,
+    "away_team_id": 5,
+    "home_goals": 0,
+    "away_goals": 1
+  },
+  {
+    "id": 142,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 14,
+    "away_team_id": 20,
+    "home_goals": 3,
+    "away_goals": 4
+  },
+  {
+    "id": 143,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 19,
+    "away_team_id": 16,
+    "home_goals": 0,
+    "away_goals": 1
+  },
+  {
+    "id": 144,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 20,
+    "away_team_id": 5,
+    "home_goals": 3,
+    "away_goals": 1
+  },
+  {
+    "id": 145,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 17,
+    "away_team_id": 2,
+    "home_goals": 0,
+    "away_goals": 1
+  },
+  {
+    "id": 146,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 18,
+    "away_team_id": 14,
+    "home_goals": 0,
+    "away_goals": 1
+  },
+  {
+    "id": 147,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 3,
+    "away_team_id": 7,
+    "home_goals": 1,
+    "away_goals": 0
+  },
+  {
+    "id": 148,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 15,
+    "away_team_id": 19,
+    "home_goals": 1,
+    "away_goals": 0
+  },
+  {
+    "id": 149,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 16,
+    "away_team_id": 1,
+    "home_goals": 0,
+    "away_goals": 0
+  },
+  {
+    "id": 150,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 3,
+    "away_team_id": 16,
+    "home_goals": 3,
+    "away_goals": 2
+  },
+  {
+    "id": 151,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 17,
+    "away_team_id": 15,
+    "home_goals": 0,
+    "away_goals": 1
+  },
+  {
+    "id": 152,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 2,
+    "away_team_id": 18,
+    "home_goals": 1,
+    "away_goals": 0
+  },
+  {
+    "id": 153,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 1,
+    "away_team_id": 5,
+    "home_goals": 7,
+    "away_goals": 1
+  },
+  {
+    "id": 154,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 19,
+    "away_team_id": 20,
+    "home_goals": 0,
+    "away_goals": 1
+  },
+  {
+    "id": 155,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 7,
+    "away_team_id": 14,
+    "home_goals": 6,
+    "away_goals": 2
+  },
+  {
+    "id": 156,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 15,
+    "away_team_id": 16,
+    "home_goals": 1,
+    "away_goals": 3
+  },
+  {
+    "id": 157,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 7,
+    "away_team_id": 1,
+    "home_goals": 0,
+    "away_goals": 1
+  },
+  {
+    "id": 158,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 3,
+    "away_team_id": 20,
+    "home_goals": 0,
+    "away_goals": 3
+  },
+  {
+    "id": 159,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 2,
+    "away_team_id": 5,
+    "home_goals": 2,
+    "away_goals": 5
+  },
+  {
+    "id": 160,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 19,
+    "away_team_id": 14,
+    "home_goals": 0,
+    "away_goals": 1
+  },
+  {
+    "id": 161,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 17,
+    "away_team_id": 18,
+    "home_goals": 0,
+    "away_goals": 0
+  },
+  {
+    "id": 162,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 5,
+    "away_team_id": 3,
+    "home_goals": 1,
+    "away_goals": 0
+  },
+  {
+    "id": 163,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 18,
+    "away_team_id": 15,
+    "home_goals": 0,
+    "away_goals": 1
+  },
+  {
+    "id": 164,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 20,
+    "away_team_id": 17,
+    "home_goals": 1,
+    "away_goals": 0
+  },
+  {
+    "id": 165,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 14,
+    "away_team_id": 2,
+    "home_goals": 1,
+    "away_goals": 0
+  },
+  {
+    "id": 166,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 1,
+    "away_team_id": 19,
+    "home_goals": 1,
+    "away_goals": 0
+  },
+  {
+    "id": 167,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 16,
+    "away_team_id": 7,
+    "home_goals": 1,
+    "away_goals": 0
+  },
+  {
+    "id": 168,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 15,
+    "away_team_id": 7,
+    "home_goals": 0,
+    "away_goals": 2
+  },
+  {
+    "id": 169,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 16,
+    "away_team_id": 17,
+    "home_goals": 1,
+    "away_goals": 0
+  },
+  {
+    "id": 170,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 18,
+    "away_team_id": 3,
+    "home_goals": 0,
+    "away_goals": 1
+  },
+  {
+    "id": 171,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 14,
+    "away_team_id": 1,
+    "home_goals": 0,
+    "away_goals": 3
+  },
+  {
+    "id": 172,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 20,
+    "away_team_id": 2,
+    "home_goals": 3,
+    "away_goals": 0
+  },
+  {
+    "id": 173,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 5,
+    "away_team_id": 19,
+    "home_goals": 1,
+    "away_goals": 0
+  },
+  {
+    "id": 174,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 15,
+    "away_team_id": 20,
+    "home_goals": 0,
+    "away_goals": 5
+  },
+  {
+    "id": 175,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 17,
+    "away_team_id": 5,
+    "home_goals": 0,
+    "away_goals": 1
+  },
+  {
+    "id": 176,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 16,
+    "away_team_id": 18,
+    "home_goals": 1,
+    "away_goals": 0
+  },
+  {
+    "id": 177,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 2,
+    "away_team_id": 1,
+    "home_goals": 2,
+    "away_goals": 2
+  },
+  {
+    "id": 178,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 3,
+    "away_team_id": 14,
+    "home_goals": 4,
+    "away_goals": 1
+  },
+  {
+    "id": 179,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 7,
+    "away_team_id": 19,
+    "home_goals": 1,
+    "away_goals": 0
+  },
+  {
+    "id": 180,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 14,
+    "away_team_id": 17,
+    "home_goals": 1,
+    "away_goals": 0
+  },
+  {
+    "id": 181,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 18,
+    "away_team_id": 7,
+    "home_goals": 0,
+    "away_goals": 1
+  },
+  {
+    "id": 182,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 1,
+    "away_team_id": 3,
+    "home_goals": 3,
+    "away_goals": 0
+  },
+  {
+    "id": 183,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 20,
+    "away_team_id": 16,
+    "home_goals": 1,
+    "away_goals": 0
+  },
+  {
+    "id": 184,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 19,
+    "away_team_id": 2,
+    "home_goals": 0,
+    "away_goals": 1
+  },
+  {
+    "id": 185,
+    "created_at": "2026-02-28T18:58:10.173404+00:00",
+    "season_id": 3,
+    "tournament_id": 1,
+    "home_team_id": 5,
+    "away_team_id": 15,
+    "home_goals": 1,
+    "away_goals": 0
+  },
+  {
+    "id": 186,
+    "created_at": "2026-02-28T23:12:42.787481+00:00",
+    "season_id": 4,
+    "tournament_id": 1,
+    "home_team_id": 21,
+    "away_team_id": 3,
+    "home_goals": 0,
+    "away_goals": 1
+  },
+  {
+    "id": 187,
+    "created_at": "2026-02-28T23:12:42.787481+00:00",
+    "season_id": 4,
+    "tournament_id": 1,
+    "home_team_id": 16,
+    "away_team_id": 1,
+    "home_goals": 0,
+    "away_goals": 1
+  },
+  {
+    "id": 188,
+    "created_at": "2026-02-28T23:12:42.787481+00:00",
+    "season_id": 4,
+    "tournament_id": 1,
+    "home_team_id": 14,
+    "away_team_id": 5,
+    "home_goals": 1,
+    "away_goals": 4
+  },
+  {
+    "id": 189,
+    "created_at": "2026-02-28T23:12:42.787481+00:00",
+    "season_id": 4,
+    "tournament_id": 1,
+    "home_team_id": 5,
+    "away_team_id": 20,
+    "home_goals": 0,
+    "away_goals": 5
+  },
+  {
+    "id": 190,
+    "created_at": "2026-02-28T23:12:42.787481+00:00",
+    "season_id": 4,
+    "tournament_id": 1,
+    "home_team_id": 16,
+    "away_team_id": 14,
+    "home_goals": 0,
+    "away_goals": 1
+  },
+  {
+    "id": 191,
+    "created_at": "2026-02-28T23:12:42.787481+00:00",
+    "season_id": 4,
+    "tournament_id": 1,
+    "home_team_id": 21,
+    "away_team_id": 2,
+    "home_goals": 0,
+    "away_goals": 1
+  },
+  {
+    "id": 192,
+    "created_at": "2026-02-28T23:12:42.787481+00:00",
+    "season_id": 4,
+    "tournament_id": 1,
+    "home_team_id": 2,
+    "away_team_id": 16,
+    "home_goals": 1,
+    "away_goals": 0
+  },
+  {
+    "id": 193,
+    "created_at": "2026-02-28T23:12:42.787481+00:00",
+    "season_id": 4,
+    "tournament_id": 1,
+    "home_team_id": 14,
+    "away_team_id": 16,
+    "home_goals": 1,
+    "away_goals": 0
+  },
+  {
+    "id": 194,
+    "created_at": "2026-02-28T23:12:42.787481+00:00",
+    "season_id": 4,
+    "tournament_id": 1,
+    "home_team_id": 2,
+    "away_team_id": 5,
+    "home_goals": 3,
+    "away_goals": 0
+  },
+  {
+    "id": 195,
+    "created_at": "2026-02-28T23:12:42.787481+00:00",
+    "season_id": 4,
+    "tournament_id": 1,
+    "home_team_id": 3,
+    "away_team_id": 20,
+    "home_goals": 0,
+    "away_goals": 0
+  },
+  {
+    "id": 196,
+    "created_at": "2026-02-28T23:12:42.787481+00:00",
+    "season_id": 4,
+    "tournament_id": 1,
+    "home_team_id": 21,
+    "away_team_id": 1,
+    "home_goals": 0,
+    "away_goals": 1
+  },
+  {
+    "id": 197,
+    "created_at": "2026-02-28T23:12:42.787481+00:00",
+    "season_id": 4,
+    "tournament_id": 1,
+    "home_team_id": 5,
+    "away_team_id": 2,
+    "home_goals": 2,
+    "away_goals": 0
+  },
+  {
+    "id": 198,
+    "created_at": "2026-02-28T23:12:42.787481+00:00",
+    "season_id": 4,
+    "tournament_id": 1,
+    "home_team_id": 2,
+    "away_team_id": 15,
+    "home_goals": 2,
+    "away_goals": 2
+  },
+  {
+    "id": 199,
+    "created_at": "2026-02-28T23:12:42.787481+00:00",
+    "season_id": 4,
+    "tournament_id": 1,
+    "home_team_id": 3,
+    "away_team_id": 21,
+    "home_goals": 4,
+    "away_goals": 0
+  },
+  {
+    "id": 200,
+    "created_at": "2026-02-28T23:12:42.787481+00:00",
+    "season_id": 4,
+    "tournament_id": 1,
+    "home_team_id": 16,
+    "away_team_id": 15,
+    "home_goals": 0,
+    "away_goals": 1
+  },
+  {
+    "id": 201,
+    "created_at": "2026-02-28T23:12:42.787481+00:00",
+    "season_id": 4,
+    "tournament_id": 1,
+    "home_team_id": 16,
+    "away_team_id": 5,
+    "home_goals": 0,
+    "away_goals": 1
+  },
+  {
+    "id": 202,
+    "created_at": "2026-02-28T23:12:42.787481+00:00",
+    "season_id": 4,
+    "tournament_id": 1,
+    "home_team_id": 3,
+    "away_team_id": 14,
+    "home_goals": 1,
+    "away_goals": 1
+  },
+  {
+    "id": 203,
+    "created_at": "2026-02-28T23:12:42.787481+00:00",
+    "season_id": 4,
+    "tournament_id": 1,
+    "home_team_id": 20,
+    "away_team_id": 14,
+    "home_goals": 7,
+    "away_goals": 2
+  },
+  {
+    "id": 204,
+    "created_at": "2026-02-28T23:12:42.787481+00:00",
+    "season_id": 4,
+    "tournament_id": 1,
+    "home_team_id": 16,
+    "away_team_id": 3,
+    "home_goals": 0,
+    "away_goals": 1
+  },
+  {
+    "id": 205,
+    "created_at": "2026-02-28T23:12:42.787481+00:00",
+    "season_id": 4,
+    "tournament_id": 1,
+    "home_team_id": 2,
+    "away_team_id": 1,
+    "home_goals": 1,
+    "away_goals": 1
+  },
+  {
+    "id": 206,
+    "created_at": "2026-02-28T23:12:42.787481+00:00",
+    "season_id": 4,
+    "tournament_id": 1,
+    "home_team_id": 14,
+    "away_team_id": 21,
+    "home_goals": 0,
+    "away_goals": 1
+  },
+  {
+    "id": 207,
+    "created_at": "2026-02-28T23:12:42.787481+00:00",
+    "season_id": 4,
+    "tournament_id": 1,
+    "home_team_id": 21,
+    "away_team_id": 5,
+    "home_goals": 5,
+    "away_goals": 2
+  },
+  {
+    "id": 208,
+    "created_at": "2026-02-28T23:12:42.787481+00:00",
+    "season_id": 4,
+    "tournament_id": 1,
+    "home_team_id": 15,
+    "away_team_id": 20,
+    "home_goals": 1,
+    "away_goals": 5
+  },
+  {
+    "id": 209,
+    "created_at": "2026-02-28T23:12:42.787481+00:00",
+    "season_id": 4,
+    "tournament_id": 1,
+    "home_team_id": 3,
+    "away_team_id": 15,
+    "home_goals": 3,
+    "away_goals": 0
+  },
+  {
+    "id": 210,
+    "created_at": "2026-02-28T23:12:42.787481+00:00",
+    "season_id": 4,
+    "tournament_id": 1,
+    "home_team_id": 20,
+    "away_team_id": 16,
+    "home_goals": 1,
+    "away_goals": 0
+  },
+  {
+    "id": 211,
+    "created_at": "2026-02-28T23:12:42.787481+00:00",
+    "season_id": 4,
+    "tournament_id": 1,
+    "home_team_id": 21,
+    "away_team_id": 16,
+    "home_goals": 1,
+    "away_goals": 0
+  },
+  {
+    "id": 212,
+    "created_at": "2026-02-28T23:12:42.787481+00:00",
+    "season_id": 4,
+    "tournament_id": 1,
+    "home_team_id": 15,
+    "away_team_id": 2,
+    "home_goals": 0,
+    "away_goals": 5
+  },
+  {
+    "id": 213,
+    "created_at": "2026-02-28T23:12:42.787481+00:00",
+    "season_id": 4,
+    "tournament_id": 1,
+    "home_team_id": 1,
+    "away_team_id": 3,
+    "home_goals": 0,
+    "away_goals": 0
+  },
+  {
+    "id": 214,
+    "created_at": "2026-02-28T23:12:42.787481+00:00",
+    "season_id": 4,
+    "tournament_id": 1,
+    "home_team_id": 14,
+    "away_team_id": 2,
+    "home_goals": 1,
+    "away_goals": 3
+  },
+  {
+    "id": 215,
+    "created_at": "2026-02-28T23:12:42.787481+00:00",
+    "season_id": 4,
+    "tournament_id": 1,
+    "home_team_id": 1,
+    "away_team_id": 20,
+    "home_goals": 5,
+    "away_goals": 3
+  },
+  {
+    "id": 216,
+    "created_at": "2026-02-28T23:12:42.787481+00:00",
+    "season_id": 4,
+    "tournament_id": 1,
+    "home_team_id": 20,
+    "away_team_id": 21,
+    "home_goals": 2,
+    "away_goals": 0
+  },
+  {
+    "id": 217,
+    "created_at": "2026-02-28T23:12:42.787481+00:00",
+    "season_id": 4,
+    "tournament_id": 1,
+    "home_team_id": 2,
+    "away_team_id": 21,
+    "home_goals": 2,
+    "away_goals": 1
+  },
+  {
+    "id": 218,
+    "created_at": "2026-02-28T23:12:42.787481+00:00",
+    "season_id": 4,
+    "tournament_id": 1,
+    "home_team_id": 5,
+    "away_team_id": 3,
+    "home_goals": 0,
+    "away_goals": 0
+  },
+  {
+    "id": 219,
+    "created_at": "2026-02-28T23:12:42.787481+00:00",
+    "season_id": 4,
+    "tournament_id": 1,
+    "home_team_id": 3,
+    "away_team_id": 2,
+    "home_goals": 2,
+    "away_goals": 2
+  },
+  {
+    "id": 220,
+    "created_at": "2026-02-28T23:12:42.787481+00:00",
+    "season_id": 4,
+    "tournament_id": 1,
+    "home_team_id": 1,
+    "away_team_id": 14,
+    "home_goals": 2,
+    "away_goals": 2
+  },
+  {
+    "id": 221,
+    "created_at": "2026-02-28T23:12:42.787481+00:00",
+    "season_id": 4,
+    "tournament_id": 1,
+    "home_team_id": 5,
+    "away_team_id": 15,
+    "home_goals": 1,
+    "away_goals": 0
+  },
+  {
+    "id": 222,
+    "created_at": "2026-02-28T23:12:42.787481+00:00",
+    "season_id": 4,
+    "tournament_id": 1,
+    "home_team_id": 15,
+    "away_team_id": 14,
+    "home_goals": 0,
+    "away_goals": 1
+  },
+  {
+    "id": 223,
+    "created_at": "2026-02-28T23:12:42.787481+00:00",
+    "season_id": 4,
+    "tournament_id": 1,
+    "home_team_id": 1,
+    "away_team_id": 15,
+    "home_goals": 3,
+    "away_goals": 0
+  },
+  {
+    "id": 224,
+    "created_at": "2026-02-28T23:12:42.787481+00:00",
+    "season_id": 4,
+    "tournament_id": 1,
+    "home_team_id": 5,
+    "away_team_id": 1,
+    "home_goals": 2,
+    "away_goals": 3
+  },
+  {
+    "id": 225,
+    "created_at": "2026-02-28T23:12:42.787481+00:00",
+    "season_id": 4,
+    "tournament_id": 1,
+    "home_team_id": 20,
+    "away_team_id": 2,
+    "home_goals": 3,
+    "away_goals": 3
+  },
+  {
+    "id": 226,
+    "created_at": "2026-02-28T23:12:42.787481+00:00",
+    "season_id": 4,
+    "tournament_id": 1,
+    "home_team_id": 15,
+    "away_team_id": 21,
+    "home_goals": 3,
+    "away_goals": 1
+  },
+  {
+    "id": 227,
+    "created_at": "2026-02-28T23:12:42.787481+00:00",
+    "season_id": 4,
+    "tournament_id": 1,
+    "home_team_id": 14,
+    "away_team_id": 20,
+    "home_goals": 0,
+    "away_goals": 0
+  },
+  {
+    "id": 228,
+    "created_at": "2026-02-28T23:12:42.787481+00:00",
+    "season_id": 4,
+    "tournament_id": 1,
+    "home_team_id": 1,
+    "away_team_id": 21,
+    "home_goals": 3,
+    "away_goals": 0
+  },
+  {
+    "id": 229,
+    "created_at": "2026-02-28T23:12:42.787481+00:00",
+    "season_id": 4,
+    "tournament_id": 1,
+    "home_team_id": 2,
+    "away_team_id": 3,
+    "home_goals": 0,
+    "away_goals": 4
+  },
+  {
+    "id": 230,
+    "created_at": "2026-02-28T23:12:42.787481+00:00",
+    "season_id": 4,
+    "tournament_id": 1,
+    "home_team_id": 14,
+    "away_team_id": 15,
+    "home_goals": 5,
+    "away_goals": 1
+  },
+  {
+    "id": 231,
+    "created_at": "2026-02-28T23:12:42.787481+00:00",
+    "season_id": 4,
+    "tournament_id": 1,
+    "home_team_id": 5,
+    "away_team_id": 16,
+    "home_goals": 1,
+    "away_goals": 0
+  },
+  {
+    "id": 232,
+    "created_at": "2026-02-28T23:12:42.787481+00:00",
+    "season_id": 4,
+    "tournament_id": 1,
+    "home_team_id": 16,
+    "away_team_id": 2,
+    "home_goals": 0,
+    "away_goals": 1
+  },
+  {
+    "id": 233,
+    "created_at": "2026-02-28T23:12:42.787481+00:00",
+    "season_id": 4,
+    "tournament_id": 1,
+    "home_team_id": 15,
+    "away_team_id": 3,
+    "home_goals": 0,
+    "away_goals": 3
+  },
+  {
+    "id": 234,
+    "created_at": "2026-02-28T23:12:42.787481+00:00",
+    "season_id": 4,
+    "tournament_id": 1,
+    "home_team_id": 20,
+    "away_team_id": 1,
+    "home_goals": 3,
+    "away_goals": 1
+  },
+  {
+    "id": 235,
+    "created_at": "2026-02-28T23:12:42.787481+00:00",
+    "season_id": 4,
+    "tournament_id": 1,
+    "home_team_id": 5,
+    "away_team_id": 14,
+    "home_goals": 0,
+    "away_goals": 1
+  },
+  {
+    "id": 236,
+    "created_at": "2026-02-28T23:12:42.787481+00:00",
+    "season_id": 4,
+    "tournament_id": 1,
+    "home_team_id": 20,
+    "away_team_id": 3,
+    "home_goals": 1,
+    "away_goals": 0
+  },
+  {
+    "id": 237,
+    "created_at": "2026-02-28T23:12:42.787481+00:00",
+    "season_id": 4,
+    "tournament_id": 1,
+    "home_team_id": 20,
+    "away_team_id": 5,
+    "home_goals": 2,
+    "away_goals": 1
+  },
+  {
+    "id": 238,
+    "created_at": "2026-02-28T23:12:42.787481+00:00",
+    "season_id": 4,
+    "tournament_id": 1,
+    "home_team_id": 16,
+    "away_team_id": 21,
+    "home_goals": 0,
+    "away_goals": 1
+  },
+  {
+    "id": 239,
+    "created_at": "2026-02-28T23:12:42.787481+00:00",
+    "season_id": 4,
+    "tournament_id": 1,
+    "home_team_id": 14,
+    "away_team_id": 1,
+    "home_goals": 0,
+    "away_goals": 2
+  },
+  {
+    "id": 240,
+    "created_at": "2026-02-28T23:12:42.787481+00:00",
+    "season_id": 4,
+    "tournament_id": 1,
+    "home_team_id": 15,
+    "away_team_id": 1,
+    "home_goals": 3,
+    "away_goals": 5
+  },
+  {
+    "id": 241,
+    "created_at": "2026-02-28T23:12:42.787481+00:00",
+    "season_id": 4,
+    "tournament_id": 1,
+    "home_team_id": 15,
+    "away_team_id": 16,
+    "home_goals": 3,
+    "away_goals": 3
+  },
+  {
+    "id": 242,
+    "created_at": "2026-02-28T23:12:42.787481+00:00",
+    "season_id": 4,
+    "tournament_id": 1,
+    "home_team_id": 1,
+    "away_team_id": 16,
+    "home_goals": 3,
+    "away_goals": 2
+  },
+  {
+    "id": 243,
+    "created_at": "2026-02-28T23:12:42.787481+00:00",
+    "season_id": 4,
+    "tournament_id": 1,
+    "home_team_id": 3,
+    "away_team_id": 5,
+    "home_goals": 2,
+    "away_goals": 2
+  },
+  {
+    "id": 244,
+    "created_at": "2026-02-28T23:12:42.787481+00:00",
+    "season_id": 4,
+    "tournament_id": 1,
+    "home_team_id": 2,
+    "away_team_id": 14,
+    "home_goals": 2,
+    "away_goals": 2
+  },
+  {
+    "id": 245,
+    "created_at": "2026-02-28T23:12:42.787481+00:00",
+    "season_id": 4,
+    "tournament_id": 1,
+    "home_team_id": 21,
+    "away_team_id": 20,
+    "home_goals": 1,
+    "away_goals": 1
+  },
+  {
+    "id": 246,
+    "created_at": "2026-02-28T23:12:42.787481+00:00",
+    "season_id": 4,
+    "tournament_id": 1,
+    "home_team_id": 16,
+    "away_team_id": 20,
+    "home_goals": 1,
+    "away_goals": 3
+  },
+  {
+    "id": 247,
+    "created_at": "2026-02-28T23:12:42.787481+00:00",
+    "season_id": 4,
+    "tournament_id": 1,
+    "home_team_id": 15,
+    "away_team_id": 5,
+    "home_goals": 1,
+    "away_goals": 6
+  },
+  {
+    "id": 248,
+    "created_at": "2026-02-28T23:12:42.787481+00:00",
+    "season_id": 4,
+    "tournament_id": 1,
+    "home_team_id": 3,
+    "away_team_id": 1,
+    "home_goals": 1,
+    "away_goals": 2
+  },
+  {
+    "id": 249,
+    "created_at": "2026-02-28T23:12:42.787481+00:00",
+    "season_id": 4,
+    "tournament_id": 1,
+    "home_team_id": 21,
+    "away_team_id": 14,
+    "home_goals": 2,
+    "away_goals": 2
+  },
+  {
+    "id": 250,
+    "created_at": "2026-02-28T23:12:42.787481+00:00",
+    "season_id": 4,
+    "tournament_id": 1,
+    "home_team_id": 5,
+    "away_team_id": 21,
+    "home_goals": 2,
+    "away_goals": 1
+  },
+  {
+    "id": 251,
+    "created_at": "2026-02-28T23:12:42.787481+00:00",
+    "season_id": 4,
+    "tournament_id": 1,
+    "home_team_id": 1,
+    "away_team_id": 2,
+    "home_goals": 4,
+    "away_goals": 3
+  },
+  {
+    "id": 252,
+    "created_at": "2026-02-28T23:12:42.787481+00:00",
+    "season_id": 4,
+    "tournament_id": 1,
+    "home_team_id": 20,
+    "away_team_id": 15,
+    "home_goals": 4,
+    "away_goals": 0
+  },
+  {
+    "id": 253,
+    "created_at": "2026-02-28T23:12:42.787481+00:00",
+    "season_id": 4,
+    "tournament_id": 1,
+    "home_team_id": 14,
+    "away_team_id": 3,
+    "home_goals": 1,
+    "away_goals": 1
+  },
+  {
+    "id": 254,
+    "created_at": "2026-02-28T23:12:42.787481+00:00",
+    "season_id": 4,
+    "tournament_id": 1,
+    "home_team_id": 3,
+    "away_team_id": 16,
+    "home_goals": 3,
+    "away_goals": 2
+  },
+  {
+    "id": 255,
+    "created_at": "2026-02-28T23:12:42.787481+00:00",
+    "season_id": 4,
+    "tournament_id": 1,
+    "home_team_id": 1,
+    "away_team_id": 5,
+    "home_goals": 6,
+    "away_goals": 3
+  },
+  {
+    "id": 256,
+    "created_at": "2026-02-28T23:12:42.787481+00:00",
+    "season_id": 4,
+    "tournament_id": 1,
+    "home_team_id": 21,
+    "away_team_id": 15,
+    "home_goals": 3,
+    "away_goals": 1
+  },
+  {
+    "id": 257,
+    "created_at": "2026-02-28T23:12:42.787481+00:00",
+    "season_id": 4,
+    "tournament_id": 1,
+    "home_team_id": 2,
+    "away_team_id": 20,
+    "home_goals": 1,
+    "away_goals": 4
+  },
+  {
+    "id": 258,
+    "created_at": "2026-03-01T08:16:07.038124+00:00",
+    "season_id": 4,
+    "tournament_id": 2,
+    "home_team_id": 14,
+    "away_team_id": 21,
+    "home_goals": 2,
+    "away_goals": 2
+  },
+  {
+    "id": 259,
+    "created_at": "2026-03-01T08:16:07.038124+00:00",
+    "season_id": 4,
+    "tournament_id": 2,
+    "home_team_id": 3,
+    "away_team_id": 16,
+    "home_goals": 3,
+    "away_goals": 4
+  },
+  {
+    "id": 260,
+    "created_at": "2026-03-01T08:16:07.038124+00:00",
+    "season_id": 4,
+    "tournament_id": 2,
+    "home_team_id": 1,
+    "away_team_id": 15,
+    "home_goals": 2,
+    "away_goals": 0
+  },
+  {
+    "id": 261,
+    "created_at": "2026-03-01T08:16:07.038124+00:00",
+    "season_id": 4,
+    "tournament_id": 2,
+    "home_team_id": 16,
+    "away_team_id": 2,
+    "home_goals": 0,
+    "away_goals": 1
+  },
+  {
+    "id": 262,
+    "created_at": "2026-03-01T08:16:07.038124+00:00",
+    "season_id": 4,
+    "tournament_id": 2,
+    "home_team_id": 21,
+    "away_team_id": 5,
+    "home_goals": 1,
+    "away_goals": 2
+  },
+  {
+    "id": 263,
+    "created_at": "2026-03-01T08:16:07.038124+00:00",
+    "season_id": 4,
+    "tournament_id": 2,
+    "home_team_id": 15,
+    "away_team_id": 20,
+    "home_goals": 0,
+    "away_goals": 2
+  },
+  {
+    "id": 264,
+    "created_at": "2026-03-01T08:16:07.038124+00:00",
+    "season_id": 4,
+    "tournament_id": 2,
+    "home_team_id": 2,
+    "away_team_id": 3,
+    "home_goals": 2,
+    "away_goals": 2
+  },
+  {
+    "id": 265,
+    "created_at": "2026-03-01T08:16:07.038124+00:00",
+    "season_id": 4,
+    "tournament_id": 2,
+    "home_team_id": 5,
+    "away_team_id": 14,
+    "home_goals": 2,
+    "away_goals": 0
+  },
+  {
+    "id": 266,
+    "created_at": "2026-03-01T08:16:07.038124+00:00",
+    "season_id": 4,
+    "tournament_id": 2,
+    "home_team_id": 20,
+    "away_team_id": 1,
+    "home_goals": 3,
+    "away_goals": 2
+  },
+  {
+    "id": 267,
+    "created_at": "2026-03-01T08:16:07.038124+00:00",
+    "season_id": 4,
+    "tournament_id": 2,
+    "home_team_id": 16,
+    "away_team_id": 3,
+    "home_goals": 0,
+    "away_goals": 1
+  },
+  {
+    "id": 268,
+    "created_at": "2026-03-01T08:16:07.038124+00:00",
+    "season_id": 4,
+    "tournament_id": 2,
+    "home_team_id": 21,
+    "away_team_id": 14,
+    "home_goals": 2,
+    "away_goals": 1
+  },
+  {
+    "id": 269,
+    "created_at": "2026-03-01T08:16:07.038124+00:00",
+    "season_id": 4,
+    "tournament_id": 2,
+    "home_team_id": 20,
+    "away_team_id": 1,
+    "home_goals": 1,
+    "away_goals": 1
+  },
+  {
+    "id": 270,
+    "created_at": "2026-03-01T08:16:07.038124+00:00",
+    "season_id": 4,
+    "tournament_id": 2,
+    "home_team_id": 3,
+    "away_team_id": 2,
+    "home_goals": 1,
+    "away_goals": 0
+  },
+  {
+    "id": 271,
+    "created_at": "2026-03-01T08:16:07.038124+00:00",
+    "season_id": 4,
+    "tournament_id": 2,
+    "home_team_id": 14,
+    "away_team_id": 5,
+    "home_goals": 5,
+    "away_goals": 4
+  },
+  {
+    "id": 272,
+    "created_at": "2026-03-01T08:16:07.038124+00:00",
+    "season_id": 4,
+    "tournament_id": 2,
+    "home_team_id": 1,
+    "away_team_id": 15,
+    "home_goals": 3,
+    "away_goals": 0
+  },
+  {
+    "id": 273,
+    "created_at": "2026-03-01T08:16:07.038124+00:00",
+    "season_id": 4,
+    "tournament_id": 2,
+    "home_team_id": 2,
+    "away_team_id": 16,
+    "home_goals": 1,
+    "away_goals": 0
+  },
+  {
+    "id": 274,
+    "created_at": "2026-03-01T08:16:07.038124+00:00",
+    "season_id": 4,
+    "tournament_id": 2,
+    "home_team_id": 5,
+    "away_team_id": 21,
+    "home_goals": 1,
+    "away_goals": 1
+  },
+  {
+    "id": 275,
+    "created_at": "2026-03-01T08:16:07.038124+00:00",
+    "season_id": 4,
+    "tournament_id": 2,
+    "home_team_id": 20,
+    "away_team_id": 15,
+    "home_goals": 2,
+    "away_goals": 1
+  },
+  {
+    "id": 276,
+    "created_at": "2026-03-01T08:16:07.038124+00:00",
+    "season_id": 4,
+    "tournament_id": 2,
+    "home_team_id": 5,
+    "away_team_id": 20,
+    "home_goals": 2,
+    "away_goals": 5
+  },
+  {
+    "id": 277,
+    "created_at": "2026-03-01T08:16:07.038124+00:00",
+    "season_id": 4,
+    "tournament_id": 2,
+    "home_team_id": 20,
+    "away_team_id": 5,
+    "home_goals": 2,
+    "away_goals": 2
+  },
+  {
+    "id": 278,
+    "created_at": "2026-03-01T08:16:07.038124+00:00",
+    "season_id": 4,
+    "tournament_id": 2,
+    "home_team_id": 1,
+    "away_team_id": 3,
+    "home_goals": 2,
+    "away_goals": 1
+  },
+  {
+    "id": 279,
+    "created_at": "2026-03-01T08:16:07.038124+00:00",
+    "season_id": 4,
+    "tournament_id": 2,
+    "home_team_id": 3,
+    "away_team_id": 1,
+    "home_goals": 4,
+    "away_goals": 2
+  },
+  {
+    "id": 280,
+    "created_at": "2026-03-01T08:16:07.038124+00:00",
+    "season_id": 4,
+    "tournament_id": 2,
+    "home_team_id": 20,
+    "away_team_id": 3,
+    "home_goals": 5,
+    "away_goals": 2
+  },
+  {
+    "id": 281,
+    "created_at": "2026-03-01T09:25:37.880239+00:00",
+    "season_id": 4,
+    "tournament_id": 3,
+    "home_team_id": 20,
+    "away_team_id": 2,
+    "home_goals": 4,
+    "away_goals": 1
+  },
+  {
+    "id": 282,
+    "created_at": "2026-03-01T09:25:37.880239+00:00",
+    "season_id": 4,
+    "tournament_id": 3,
+    "home_team_id": 3,
+    "away_team_id": 1,
+    "home_goals": 0,
+    "away_goals": 1
+  },
+  {
+    "id": 283,
+    "created_at": "2026-03-01T09:25:37.880239+00:00",
+    "season_id": 4,
+    "tournament_id": 3,
+    "home_team_id": 1,
+    "away_team_id": 20,
+    "home_goals": 2,
+    "away_goals": 2
+  },
+  {
+    "id": 284,
+    "created_at": "2026-03-02T15:16:20.00163+00:00",
+    "season_id": 7,
+    "tournament_id": 1,
+    "home_team_id": 21,
+    "away_team_id": 2,
+    "home_goals": 3,
+    "away_goals": 1
+  },
+  {
+    "id": 285,
+    "created_at": "2026-03-02T15:16:20.00163+00:00",
+    "season_id": 7,
+    "tournament_id": 1,
+    "home_team_id": 22,
+    "away_team_id": 15,
+    "home_goals": 1,
+    "away_goals": 0
+  },
+  {
+    "id": 286,
+    "created_at": "2026-03-02T15:16:20.00163+00:00",
+    "season_id": 7,
+    "tournament_id": 1,
+    "home_team_id": 23,
+    "away_team_id": 19,
+    "home_goals": 0,
+    "away_goals": 1
+  },
+  {
+    "id": 287,
+    "created_at": "2026-03-02T15:16:20.00163+00:00",
+    "season_id": 7,
+    "tournament_id": 1,
+    "home_team_id": 17,
+    "away_team_id": 24,
+    "home_goals": 2,
+    "away_goals": 0
+  },
+  {
+    "id": 288,
+    "created_at": "2026-03-02T15:16:20.00163+00:00",
+    "season_id": 7,
+    "tournament_id": 1,
+    "home_team_id": 3,
+    "away_team_id": 17,
+    "home_goals": 0,
+    "away_goals": 2
+  },
+  {
+    "id": 289,
+    "created_at": "2026-03-02T15:16:20.00163+00:00",
+    "season_id": 7,
+    "tournament_id": 1,
+    "home_team_id": 19,
+    "away_team_id": 21,
+    "home_goals": 1,
+    "away_goals": 3
+  },
+  {
+    "id": 290,
+    "created_at": "2026-03-02T15:16:20.00163+00:00",
+    "season_id": 7,
+    "tournament_id": 1,
+    "home_team_id": 24,
+    "away_team_id": 22,
+    "home_goals": 0,
+    "away_goals": 4
+  },
+  {
+    "id": 291,
+    "created_at": "2026-03-02T15:16:20.00163+00:00",
+    "season_id": 7,
+    "tournament_id": 1,
+    "home_team_id": 15,
+    "away_team_id": 23,
+    "home_goals": 2,
+    "away_goals": 0
+  },
+  {
+    "id": 292,
+    "created_at": "2026-03-02T15:16:20.00163+00:00",
+    "season_id": 7,
+    "tournament_id": 1,
+    "home_team_id": 2,
+    "away_team_id": 19,
+    "home_goals": 1,
+    "away_goals": 2
+  },
+  {
+    "id": 293,
+    "created_at": "2026-03-02T15:16:20.00163+00:00",
+    "season_id": 7,
+    "tournament_id": 1,
+    "home_team_id": 22,
+    "away_team_id": 3,
+    "home_goals": 1,
+    "away_goals": 1
+  },
+  {
+    "id": 294,
+    "created_at": "2026-03-02T15:16:20.00163+00:00",
+    "season_id": 7,
+    "tournament_id": 1,
+    "home_team_id": 21,
+    "away_team_id": 15,
+    "home_goals": 2,
+    "away_goals": 1
+  },
+  {
+    "id": 295,
+    "created_at": "2026-03-02T15:16:20.00163+00:00",
+    "season_id": 7,
+    "tournament_id": 1,
+    "home_team_id": 23,
+    "away_team_id": 24,
+    "home_goals": 0,
+    "away_goals": 2
+  },
+  {
+    "id": 296,
+    "created_at": "2026-03-02T15:16:20.00163+00:00",
+    "season_id": 7,
+    "tournament_id": 1,
+    "home_team_id": 17,
+    "away_team_id": 22,
+    "home_goals": 2,
+    "away_goals": 3
+  },
+  {
+    "id": 297,
+    "created_at": "2026-03-02T15:16:20.00163+00:00",
+    "season_id": 7,
+    "tournament_id": 1,
+    "home_team_id": 15,
+    "away_team_id": 2,
+    "home_goals": 1,
+    "away_goals": 2
+  },
+  {
+    "id": 298,
+    "created_at": "2026-03-02T15:16:20.00163+00:00",
+    "season_id": 7,
+    "tournament_id": 1,
+    "home_team_id": 3,
+    "away_team_id": 23,
+    "home_goals": 3,
+    "away_goals": 0
+  },
+  {
+    "id": 299,
+    "created_at": "2026-03-02T15:16:20.00163+00:00",
+    "season_id": 7,
+    "tournament_id": 1,
+    "home_team_id": 24,
+    "away_team_id": 21,
+    "home_goals": 2,
+    "away_goals": 1
+  },
+  {
+    "id": 300,
+    "created_at": "2026-03-02T15:16:20.00163+00:00",
+    "season_id": 7,
+    "tournament_id": 1,
+    "home_team_id": 19,
+    "away_team_id": 15,
+    "home_goals": 5,
+    "away_goals": 2
+  },
+  {
+    "id": 301,
+    "created_at": "2026-03-02T15:16:20.00163+00:00",
+    "season_id": 7,
+    "tournament_id": 1,
+    "home_team_id": 23,
+    "away_team_id": 17,
+    "home_goals": 0,
+    "away_goals": 9
+  },
+  {
+    "id": 302,
+    "created_at": "2026-03-02T15:16:20.00163+00:00",
+    "season_id": 7,
+    "tournament_id": 1,
+    "home_team_id": 2,
+    "away_team_id": 24,
+    "home_goals": 2,
+    "away_goals": 0
+  },
+  {
+    "id": 303,
+    "created_at": "2026-03-02T15:16:20.00163+00:00",
+    "season_id": 7,
+    "tournament_id": 1,
+    "home_team_id": 21,
+    "away_team_id": 3,
+    "home_goals": 5,
+    "away_goals": 0
+  },
+  {
+    "id": 304,
+    "created_at": "2026-03-02T15:16:20.00163+00:00",
+    "season_id": 7,
+    "tournament_id": 1,
+    "home_team_id": 22,
+    "away_team_id": 23,
+    "home_goals": 2,
+    "away_goals": 1
+  },
+  {
+    "id": 305,
+    "created_at": "2026-03-02T15:16:20.00163+00:00",
+    "season_id": 7,
+    "tournament_id": 1,
+    "home_team_id": 24,
+    "away_team_id": 19,
+    "home_goals": 0,
+    "away_goals": 4
+  },
+  {
+    "id": 306,
+    "created_at": "2026-03-02T15:16:20.00163+00:00",
+    "season_id": 7,
+    "tournament_id": 1,
+    "home_team_id": 17,
+    "away_team_id": 21,
+    "home_goals": 1,
+    "away_goals": 2
+  },
+  {
+    "id": 307,
+    "created_at": "2026-03-02T15:16:20.00163+00:00",
+    "season_id": 7,
+    "tournament_id": 1,
+    "home_team_id": 3,
+    "away_team_id": 2,
+    "home_goals": 3,
+    "away_goals": 3
+  },
+  {
+    "id": 308,
+    "created_at": "2026-03-02T15:16:20.00163+00:00",
+    "season_id": 7,
+    "tournament_id": 1,
+    "home_team_id": 15,
+    "away_team_id": 24,
+    "home_goals": 1,
+    "away_goals": 3
+  },
+  {
+    "id": 309,
+    "created_at": "2026-03-02T15:16:20.00163+00:00",
+    "season_id": 7,
+    "tournament_id": 1,
+    "home_team_id": 21,
+    "away_team_id": 22,
+    "home_goals": 3,
+    "away_goals": 0
+  },
+  {
+    "id": 310,
+    "created_at": "2026-03-02T15:16:20.00163+00:00",
+    "season_id": 7,
+    "tournament_id": 1,
+    "home_team_id": 19,
+    "away_team_id": 3,
+    "home_goals": 0,
+    "away_goals": 0
+  },
+  {
+    "id": 311,
+    "created_at": "2026-03-02T15:16:20.00163+00:00",
+    "season_id": 7,
+    "tournament_id": 1,
+    "home_team_id": 2,
+    "away_team_id": 17,
+    "home_goals": 3,
+    "away_goals": 3
+  },
+  {
+    "id": 312,
+    "created_at": "2026-03-02T15:16:20.00163+00:00",
+    "season_id": 7,
+    "tournament_id": 1,
+    "home_team_id": 23,
+    "away_team_id": 21,
+    "home_goals": 0,
+    "away_goals": 2
+  },
+  {
+    "id": 313,
+    "created_at": "2026-03-02T15:16:20.00163+00:00",
+    "season_id": 7,
+    "tournament_id": 1,
+    "home_team_id": 3,
+    "away_team_id": 15,
+    "home_goals": 2,
+    "away_goals": 2
+  },
+  {
+    "id": 314,
+    "created_at": "2026-03-02T15:16:20.00163+00:00",
+    "season_id": 7,
+    "tournament_id": 1,
+    "home_team_id": 22,
+    "away_team_id": 2,
+    "home_goals": 2,
+    "away_goals": 2
+  },
+  {
+    "id": 315,
+    "created_at": "2026-03-02T15:16:20.00163+00:00",
+    "season_id": 7,
+    "tournament_id": 1,
+    "home_team_id": 17,
+    "away_team_id": 19,
+    "home_goals": 0,
+    "away_goals": 0
+  },
+  {
+    "id": 316,
+    "created_at": "2026-03-02T15:16:20.00163+00:00",
+    "season_id": 7,
+    "tournament_id": 1,
+    "home_team_id": 24,
+    "away_team_id": 3,
+    "home_goals": 0,
+    "away_goals": 1
+  },
+  {
+    "id": 317,
+    "created_at": "2026-03-02T15:16:20.00163+00:00",
+    "season_id": 7,
+    "tournament_id": 1,
+    "home_team_id": 2,
+    "away_team_id": 23,
+    "home_goals": 12,
+    "away_goals": 0
+  },
+  {
+    "id": 318,
+    "created_at": "2026-03-02T15:16:20.00163+00:00",
+    "season_id": 7,
+    "tournament_id": 1,
+    "home_team_id": 15,
+    "away_team_id": 17,
+    "home_goals": 3,
+    "away_goals": 1
+  },
+  {
+    "id": 319,
+    "created_at": "2026-03-02T15:16:20.00163+00:00",
+    "season_id": 7,
+    "tournament_id": 1,
+    "home_team_id": 19,
+    "away_team_id": 22,
+    "home_goals": 3,
+    "away_goals": 4
+  },
+  {
+    "id": 320,
+    "created_at": "2026-03-02T15:16:20.00163+00:00",
+    "season_id": 7,
+    "tournament_id": 1,
+    "home_team_id": 21,
+    "away_team_id": 2,
+    "home_goals": 4,
+    "away_goals": 0
+  },
+  {
+    "id": 321,
+    "created_at": "2026-03-02T15:16:20.00163+00:00",
+    "season_id": 7,
+    "tournament_id": 1,
+    "home_team_id": 19,
+    "away_team_id": 22,
+    "home_goals": 0,
+    "away_goals": 0
+  },
+  {
+    "id": 322,
+    "created_at": "2026-03-02T15:16:20.00163+00:00",
+    "season_id": 7,
+    "tournament_id": 1,
+    "home_team_id": 21,
+    "away_team_id": 19,
+    "home_goals": 0,
+    "away_goals": 1
+  },
+  {
+    "id": 323,
+    "created_at": "2026-03-02T15:16:20.00163+00:00",
+    "season_id": 7,
+    "tournament_id": 1,
+    "home_team_id": 22,
+    "away_team_id": 2,
+    "home_goals": 4,
+    "away_goals": 0
+  },
+  {
+    "id": 325,
+    "created_at": "2026-03-02T15:53:35.216052+00:00",
+    "season_id": 5,
+    "tournament_id": 2,
+    "home_team_id": 24,
+    "away_team_id": 14,
+    "home_goals": 0,
+    "away_goals": 1
+  },
+  {
+    "id": 326,
+    "created_at": "2026-03-02T15:53:35.216052+00:00",
+    "season_id": 5,
+    "tournament_id": 2,
+    "home_team_id": 21,
+    "away_team_id": 15,
+    "home_goals": 0,
+    "away_goals": 3
+  },
+  {
+    "id": 327,
+    "created_at": "2026-03-02T15:53:35.216052+00:00",
+    "season_id": 5,
+    "tournament_id": 2,
+    "home_team_id": 2,
+    "away_team_id": 17,
+    "home_goals": 1,
+    "away_goals": 5
+  },
+  {
+    "id": 328,
+    "created_at": "2026-03-02T15:53:35.216052+00:00",
+    "season_id": 5,
+    "tournament_id": 2,
+    "home_team_id": 2,
+    "away_team_id": 21,
+    "home_goals": 3,
+    "away_goals": 3
+  },
+  {
+    "id": 324,
+    "created_at": "2026-03-02T15:53:35.216052+00:00",
+    "season_id": 5,
+    "tournament_id": 2,
+    "home_team_id": 3,
+    "away_team_id": 22,
+    "home_goals": 1,
+    "away_goals": 0
+  },
+  {
+    "id": 329,
+    "created_at": "2026-03-02T15:53:35.216052+00:00",
+    "season_id": 5,
+    "tournament_id": 2,
+    "home_team_id": 22,
+    "away_team_id": 14,
+    "home_goals": 5,
+    "away_goals": 0
+  },
+  {
+    "id": 331,
+    "created_at": "2026-03-02T15:53:35.216052+00:00",
+    "season_id": 5,
+    "tournament_id": 2,
+    "home_team_id": 17,
+    "away_team_id": 15,
+    "home_goals": 2,
+    "away_goals": 3
+  },
+  {
+    "id": 332,
+    "created_at": "2026-03-02T15:53:35.216052+00:00",
+    "season_id": 5,
+    "tournament_id": 2,
+    "home_team_id": 15,
+    "away_team_id": 2,
+    "home_goals": 0,
+    "away_goals": 1
+  },
+  {
+    "id": 334,
+    "created_at": "2026-03-02T15:53:35.216052+00:00",
+    "season_id": 5,
+    "tournament_id": 2,
+    "home_team_id": 24,
+    "away_team_id": 22,
+    "home_goals": 0,
+    "away_goals": 1
+  },
+  {
+    "id": 335,
+    "created_at": "2026-03-02T15:53:35.216052+00:00",
+    "season_id": 5,
+    "tournament_id": 2,
+    "home_team_id": 21,
+    "away_team_id": 17,
+    "home_goals": 1,
+    "away_goals": 4
+  },
+  {
+    "id": 336,
+    "created_at": "2026-03-02T15:53:35.216052+00:00",
+    "season_id": 5,
+    "tournament_id": 2,
+    "home_team_id": 15,
+    "away_team_id": 21,
+    "home_goals": 2,
+    "away_goals": 0
+  },
+  {
+    "id": 337,
+    "created_at": "2026-03-02T15:53:35.216052+00:00",
+    "season_id": 5,
+    "tournament_id": 2,
+    "home_team_id": 14,
+    "away_team_id": 24,
+    "home_goals": 4,
+    "away_goals": 0
+  },
+  {
+    "id": 338,
+    "created_at": "2026-03-02T15:53:35.216052+00:00",
+    "season_id": 5,
+    "tournament_id": 2,
+    "home_team_id": 17,
+    "away_team_id": 2,
+    "home_goals": 2,
+    "away_goals": 4
+  },
+  {
+    "id": 340,
+    "created_at": "2026-03-02T15:53:35.216052+00:00",
+    "season_id": 5,
+    "tournament_id": 2,
+    "home_team_id": 21,
+    "away_team_id": 2,
+    "home_goals": 2,
+    "away_goals": 5
+  },
+  {
+    "id": 341,
+    "created_at": "2026-03-02T15:53:35.216052+00:00",
+    "season_id": 5,
+    "tournament_id": 2,
+    "home_team_id": 14,
+    "away_team_id": 22,
+    "home_goals": 3,
+    "away_goals": 2
+  },
+  {
+    "id": 343,
+    "created_at": "2026-03-02T15:53:35.216052+00:00",
+    "season_id": 5,
+    "tournament_id": 2,
+    "home_team_id": 15,
+    "away_team_id": 17,
+    "home_goals": 0,
+    "away_goals": 3
+  },
+  {
+    "id": 344,
+    "created_at": "2026-03-02T15:53:35.216052+00:00",
+    "season_id": 5,
+    "tournament_id": 2,
+    "home_team_id": 2,
+    "away_team_id": 15,
+    "home_goals": 4,
+    "away_goals": 2
+  },
+  {
+    "id": 346,
+    "created_at": "2026-03-02T15:53:35.216052+00:00",
+    "season_id": 5,
+    "tournament_id": 2,
+    "home_team_id": 17,
+    "away_team_id": 21,
+    "home_goals": 5,
+    "away_goals": 1
+  },
+  {
+    "id": 347,
+    "created_at": "2026-03-02T15:53:35.216052+00:00",
+    "season_id": 5,
+    "tournament_id": 2,
+    "home_team_id": 22,
+    "away_team_id": 24,
+    "home_goals": 1,
+    "away_goals": 0
+  },
+  {
+    "id": 348,
+    "created_at": "2026-03-02T15:53:35.216052+00:00",
+    "season_id": 5,
+    "tournament_id": 2,
+    "home_team_id": 2,
+    "away_team_id": 22,
+    "home_goals": 2,
+    "away_goals": 4
+  },
+  {
+    "id": 350,
+    "created_at": "2026-03-02T15:53:35.216052+00:00",
+    "season_id": 5,
+    "tournament_id": 2,
+    "home_team_id": 22,
+    "away_team_id": 17,
+    "home_goals": 4,
+    "away_goals": 3
+  },
+  {
+    "id": 330,
+    "created_at": "2026-03-02T15:53:35.216052+00:00",
+    "season_id": 5,
+    "tournament_id": 2,
+    "home_team_id": 3,
+    "away_team_id": 24,
+    "home_goals": 2,
+    "away_goals": 2
+  },
+  {
+    "id": 333,
+    "created_at": "2026-03-02T15:53:35.216052+00:00",
+    "season_id": 5,
+    "tournament_id": 2,
+    "home_team_id": 14,
+    "away_team_id": 3,
+    "home_goals": 0,
+    "away_goals": 1
+  },
+  {
+    "id": 339,
+    "created_at": "2026-03-02T15:53:35.216052+00:00",
+    "season_id": 5,
+    "tournament_id": 2,
+    "home_team_id": 22,
+    "away_team_id": 3,
+    "home_goals": 2,
+    "away_goals": 1
+  },
+  {
+    "id": 342,
+    "created_at": "2026-03-02T15:53:35.216052+00:00",
+    "season_id": 5,
+    "tournament_id": 2,
+    "home_team_id": 24,
+    "away_team_id": 3,
+    "home_goals": 0,
+    "away_goals": 3
+  },
+  {
+    "id": 345,
+    "created_at": "2026-03-02T15:53:35.216052+00:00",
+    "season_id": 5,
+    "tournament_id": 2,
+    "home_team_id": 3,
+    "away_team_id": 14,
+    "home_goals": 4,
+    "away_goals": 2
+  },
+  {
+    "id": 349,
+    "created_at": "2026-03-02T15:53:35.216052+00:00",
+    "season_id": 5,
+    "tournament_id": 2,
+    "home_team_id": 3,
+    "away_team_id": 17,
+    "home_goals": 0,
+    "away_goals": 1
+  },
+  {
+    "id": 351,
+    "created_at": "2026-04-16T11:08:00.283222+00:00",
+    "season_id": 3,
+    "tournament_id": 2,
+    "home_team_id": 1,
+    "away_team_id": 17,
+    "home_goals": 1,
+    "away_goals": 0
+  },
+  {
+    "id": 352,
+    "created_at": "2026-04-16T11:08:00.283222+00:00",
+    "season_id": 3,
+    "tournament_id": 2,
+    "home_team_id": 20,
+    "away_team_id": 14,
+    "home_goals": 3,
+    "away_goals": 1
+  },
+  {
+    "id": 353,
+    "created_at": "2026-04-16T11:08:00.283222+00:00",
+    "season_id": 3,
+    "tournament_id": 2,
+    "home_team_id": 3,
+    "away_team_id": 19,
+    "home_goals": 2,
+    "away_goals": 2
+  },
+  {
+    "id": 354,
+    "created_at": "2026-04-16T11:08:00.283222+00:00",
+    "season_id": 3,
+    "tournament_id": 2,
+    "home_team_id": 2,
+    "away_team_id": 5,
+    "home_goals": 2,
+    "away_goals": 0
+  },
+  {
+    "id": 355,
+    "created_at": "2026-04-16T11:08:00.283222+00:00",
+    "season_id": 3,
+    "tournament_id": 2,
+    "home_team_id": 15,
+    "away_team_id": 18,
+    "home_goals": 0,
+    "away_goals": 2
+  },
+  {
+    "id": 356,
+    "created_at": "2026-04-16T11:08:00.283222+00:00",
+    "season_id": 3,
+    "tournament_id": 2,
+    "home_team_id": 7,
+    "away_team_id": 16,
+    "home_goals": 0,
+    "away_goals": 1
+  },
+  {
+    "id": 357,
+    "created_at": "2026-04-16T11:08:00.283222+00:00",
+    "season_id": 3,
+    "tournament_id": 2,
+    "home_team_id": 19,
+    "away_team_id": 1,
+    "home_goals": 1,
+    "away_goals": 3
+  },
+  {
+    "id": 358,
+    "created_at": "2026-04-16T11:08:00.283222+00:00",
+    "season_id": 3,
+    "tournament_id": 2,
+    "home_team_id": 17,
+    "away_team_id": 2,
+    "home_goals": 3,
+    "away_goals": 4
+  },
+  {
+    "id": 359,
+    "created_at": "2026-04-16T11:08:00.283222+00:00",
+    "season_id": 3,
+    "tournament_id": 2,
+    "home_team_id": 14,
+    "away_team_id": 3,
+    "home_goals": 2,
+    "away_goals": 2
+  },
+  {
+    "id": 360,
+    "created_at": "2026-04-16T11:08:00.283222+00:00",
+    "season_id": 3,
+    "tournament_id": 2,
+    "home_team_id": 5,
+    "away_team_id": 20,
+    "home_goals": 1,
+    "away_goals": 1
+  },
+  {
+    "id": 361,
+    "created_at": "2026-04-16T11:08:00.283222+00:00",
+    "season_id": 3,
+    "tournament_id": 2,
+    "home_team_id": 18,
+    "away_team_id": 7,
+    "home_goals": 3,
+    "away_goals": 4
+  },
+  {
+    "id": 362,
+    "created_at": "2026-04-16T11:08:00.283222+00:00",
+    "season_id": 3,
+    "tournament_id": 2,
+    "home_team_id": 16,
+    "away_team_id": 15,
+    "home_goals": 5,
+    "away_goals": 0
+  },
+  {
+    "id": 363,
+    "created_at": "2026-04-16T11:08:00.283222+00:00",
+    "season_id": 3,
+    "tournament_id": 2,
+    "home_team_id": 16,
+    "away_team_id": 3,
+    "home_goals": 8,
+    "away_goals": 2
+  },
+  {
+    "id": 364,
+    "created_at": "2026-04-16T11:08:00.283222+00:00",
+    "season_id": 3,
+    "tournament_id": 2,
+    "home_team_id": 7,
+    "away_team_id": 20,
+    "home_goals": 0,
+    "away_goals": 4
+  },
+  {
+    "id": 365,
+    "created_at": "2026-04-16T11:08:00.283222+00:00",
+    "season_id": 3,
+    "tournament_id": 2,
+    "home_team_id": 15,
+    "away_team_id": 1,
+    "home_goals": 2,
+    "away_goals": 3
+  },
+  {
+    "id": 366,
+    "created_at": "2026-04-16T11:08:00.283222+00:00",
+    "season_id": 3,
+    "tournament_id": 2,
+    "home_team_id": 18,
+    "away_team_id": 2,
+    "home_goals": 5,
+    "away_goals": 4
+  },
+  {
+    "id": 367,
+    "created_at": "2026-04-16T11:08:00.283222+00:00",
+    "season_id": 3,
+    "tournament_id": 2,
+    "home_team_id": 14,
+    "away_team_id": 19,
+    "home_goals": 1,
+    "away_goals": 0
+  },
+  {
+    "id": 368,
+    "created_at": "2026-04-16T11:08:00.283222+00:00",
+    "season_id": 3,
+    "tournament_id": 2,
+    "home_team_id": 17,
+    "away_team_id": 5,
+    "home_goals": 5,
+    "away_goals": 1
+  },
+  {
+    "id": 369,
+    "created_at": "2026-04-16T11:08:00.283222+00:00",
+    "season_id": 3,
+    "tournament_id": 2,
+    "home_team_id": 1,
+    "away_team_id": 18,
+    "home_goals": 0,
+    "away_goals": 1
+  },
+  {
+    "id": 370,
+    "created_at": "2026-04-16T11:08:00.283222+00:00",
+    "season_id": 3,
+    "tournament_id": 2,
+    "home_team_id": 20,
+    "away_team_id": 16,
+    "home_goals": 2,
+    "away_goals": 1
+  },
+  {
+    "id": 371,
+    "created_at": "2026-04-16T11:08:00.283222+00:00",
+    "season_id": 3,
+    "tournament_id": 2,
+    "home_team_id": 2,
+    "away_team_id": 7,
+    "home_goals": 0,
+    "away_goals": 2
+  },
+  {
+    "id": 372,
+    "created_at": "2026-04-16T11:08:00.283222+00:00",
+    "season_id": 3,
+    "tournament_id": 2,
+    "home_team_id": 3,
+    "away_team_id": 15,
+    "home_goals": 4,
+    "away_goals": 1
+  },
+  {
+    "id": 373,
+    "created_at": "2026-04-16T11:08:00.283222+00:00",
+    "season_id": 3,
+    "tournament_id": 2,
+    "home_team_id": 19,
+    "away_team_id": 17,
+    "home_goals": 1,
+    "away_goals": 0
+  },
+  {
+    "id": 374,
+    "created_at": "2026-04-16T11:08:00.283222+00:00",
+    "season_id": 3,
+    "tournament_id": 2,
+    "home_team_id": 5,
+    "away_team_id": 14,
+    "home_goals": 5,
+    "away_goals": 1
+  },
+  {
+    "id": 375,
+    "created_at": "2026-04-16T11:08:00.283222+00:00",
+    "season_id": 3,
+    "tournament_id": 2,
+    "home_team_id": 19,
+    "away_team_id": 15,
+    "home_goals": 2,
+    "away_goals": 1
+  },
+  {
+    "id": 376,
+    "created_at": "2026-04-16T11:08:00.283222+00:00",
+    "season_id": 3,
+    "tournament_id": 2,
+    "home_team_id": 17,
+    "away_team_id": 18,
+    "home_goals": 1,
+    "away_goals": 0
+  },
+  {
+    "id": 377,
+    "created_at": "2026-04-16T11:08:00.283222+00:00",
+    "season_id": 3,
+    "tournament_id": 2,
+    "home_team_id": 14,
+    "away_team_id": 16,
+    "home_goals": 0,
+    "away_goals": 2
+  },
+  {
+    "id": 378,
+    "created_at": "2026-04-16T11:08:00.283222+00:00",
+    "season_id": 3,
+    "tournament_id": 2,
+    "home_team_id": 5,
+    "away_team_id": 7,
+    "home_goals": 1,
+    "away_goals": 3
+  },
+  {
+    "id": 379,
+    "created_at": "2026-04-16T11:08:00.283222+00:00",
+    "season_id": 3,
+    "tournament_id": 2,
+    "home_team_id": 1,
+    "away_team_id": 2,
+    "home_goals": 3,
+    "away_goals": 1
+  },
+  {
+    "id": 380,
+    "created_at": "2026-04-16T11:08:00.283222+00:00",
+    "season_id": 3,
+    "tournament_id": 2,
+    "home_team_id": 20,
+    "away_team_id": 3,
+    "home_goals": 3,
+    "away_goals": 1
+  },
+  {
+    "id": 381,
+    "created_at": "2026-04-16T11:08:00.283222+00:00",
+    "season_id": 3,
+    "tournament_id": 2,
+    "home_team_id": 7,
+    "away_team_id": 14,
+    "home_goals": 0,
+    "away_goals": 5
+  },
+  {
+    "id": 382,
+    "created_at": "2026-04-16T11:08:00.283222+00:00",
+    "season_id": 3,
+    "tournament_id": 2,
+    "home_team_id": 15,
+    "away_team_id": 17,
+    "home_goals": 0,
+    "away_goals": 2
+  },
+  {
+    "id": 383,
+    "created_at": "2026-04-16T11:08:00.283222+00:00",
+    "season_id": 3,
+    "tournament_id": 2,
+    "home_team_id": 18,
+    "away_team_id": 5,
+    "home_goals": 1,
+    "away_goals": 5
+  },
+  {
+    "id": 384,
+    "created_at": "2026-04-16T11:08:00.283222+00:00",
+    "season_id": 3,
+    "tournament_id": 2,
+    "home_team_id": 3,
+    "away_team_id": 1,
+    "home_goals": 0,
+    "away_goals": 2
+  },
+  {
+    "id": 385,
+    "created_at": "2026-04-16T11:08:00.283222+00:00",
+    "season_id": 3,
+    "tournament_id": 2,
+    "home_team_id": 2,
+    "away_team_id": 20,
+    "home_goals": 3,
+    "away_goals": 5
+  },
+  {
+    "id": 386,
+    "created_at": "2026-05-10T09:40:05.691119+00:00",
+    "season_id": 2,
+    "tournament_id": 1,
+    "home_team_id": 1,
+    "away_team_id": 2,
+    "home_goals": 1,
+    "away_goals": 1
+  },
+  {
+    "id": 387,
+    "created_at": "2026-05-10T09:40:05.691119+00:00",
+    "season_id": 2,
+    "tournament_id": 1,
+    "home_team_id": 7,
+    "away_team_id": 5,
+    "home_goals": 4,
+    "away_goals": 2
+  },
+  {
+    "id": 388,
+    "created_at": "2026-05-10T09:40:05.691119+00:00",
+    "season_id": 2,
+    "tournament_id": 1,
+    "home_team_id": 4,
+    "away_team_id": 6,
+    "home_goals": 1,
+    "away_goals": 5
+  },
+  {
+    "id": 389,
+    "created_at": "2026-05-10T09:40:05.691119+00:00",
+    "season_id": 2,
+    "tournament_id": 1,
+    "home_team_id": 2,
+    "away_team_id": 7,
+    "home_goals": 2,
+    "away_goals": 7
+  },
+  {
+    "id": 390,
+    "created_at": "2026-05-10T09:40:05.691119+00:00",
+    "season_id": 2,
+    "tournament_id": 1,
+    "home_team_id": 6,
+    "away_team_id": 3,
+    "home_goals": 4,
+    "away_goals": 1
+  },
+  {
+    "id": 391,
+    "created_at": "2026-05-10T09:40:05.691119+00:00",
+    "season_id": 2,
+    "tournament_id": 1,
+    "home_team_id": 5,
+    "away_team_id": 4,
+    "home_goals": 2,
+    "away_goals": 2
+  },
+  {
+    "id": 392,
+    "created_at": "2026-05-10T09:40:05.691119+00:00",
+    "season_id": 2,
+    "tournament_id": 1,
+    "home_team_id": 3,
+    "away_team_id": 5,
+    "home_goals": 2,
+    "away_goals": 1
+  },
+  {
+    "id": 393,
+    "created_at": "2026-05-10T09:40:05.691119+00:00",
+    "season_id": 2,
+    "tournament_id": 1,
+    "home_team_id": 4,
+    "away_team_id": 2,
+    "home_goals": 3,
+    "away_goals": 3
+  },
+  {
+    "id": 394,
+    "created_at": "2026-05-10T09:40:05.691119+00:00",
+    "season_id": 2,
+    "tournament_id": 1,
+    "home_team_id": 7,
+    "away_team_id": 1,
+    "home_goals": 4,
+    "away_goals": 0
+  },
+  {
+    "id": 395,
+    "created_at": "2026-05-10T09:40:05.691119+00:00",
+    "season_id": 2,
+    "tournament_id": 1,
+    "home_team_id": 2,
+    "away_team_id": 3,
+    "home_goals": 2,
+    "away_goals": 3
+  },
+  {
+    "id": 396,
+    "created_at": "2026-05-10T09:40:05.691119+00:00",
+    "season_id": 2,
+    "tournament_id": 1,
+    "home_team_id": 1,
+    "away_team_id": 4,
+    "home_goals": 2,
+    "away_goals": 1
+  },
+  {
+    "id": 397,
+    "created_at": "2026-05-10T09:40:05.691119+00:00",
+    "season_id": 2,
+    "tournament_id": 1,
+    "home_team_id": 5,
+    "away_team_id": 6,
+    "home_goals": 5,
+    "away_goals": 3
+  },
+  {
+    "id": 398,
+    "created_at": "2026-05-10T09:40:05.691119+00:00",
+    "season_id": 2,
+    "tournament_id": 1,
+    "home_team_id": 6,
+    "away_team_id": 2,
+    "home_goals": 5,
+    "away_goals": 3
+  },
+  {
+    "id": 399,
+    "created_at": "2026-05-10T09:40:05.691119+00:00",
+    "season_id": 2,
+    "tournament_id": 1,
+    "home_team_id": 3,
+    "away_team_id": 1,
+    "home_goals": 2,
+    "away_goals": 0
+  },
+  {
+    "id": 400,
+    "created_at": "2026-05-10T09:40:05.691119+00:00",
+    "season_id": 2,
+    "tournament_id": 1,
+    "home_team_id": 4,
+    "away_team_id": 7,
+    "home_goals": 1,
+    "away_goals": 3
+  },
+  {
+    "id": 401,
+    "created_at": "2026-05-10T09:40:05.691119+00:00",
+    "season_id": 2,
+    "tournament_id": 1,
+    "home_team_id": 2,
+    "away_team_id": 5,
+    "home_goals": 1,
+    "away_goals": 4
+  },
+  {
+    "id": 402,
+    "created_at": "2026-05-10T09:40:05.691119+00:00",
+    "season_id": 2,
+    "tournament_id": 1,
+    "home_team_id": 7,
+    "away_team_id": 3,
+    "home_goals": 1,
+    "away_goals": 2
+  },
+  {
+    "id": 403,
+    "created_at": "2026-05-10T09:40:05.691119+00:00",
+    "season_id": 2,
+    "tournament_id": 1,
+    "home_team_id": 1,
+    "away_team_id": 6,
+    "home_goals": 4,
+    "away_goals": 4
+  },
+  {
+    "id": 404,
+    "created_at": "2026-05-10T09:40:05.691119+00:00",
+    "season_id": 2,
+    "tournament_id": 1,
+    "home_team_id": 3,
+    "away_team_id": 4,
+    "home_goals": 1,
+    "away_goals": 1
+  },
+  {
+    "id": 405,
+    "created_at": "2026-05-10T09:40:05.691119+00:00",
+    "season_id": 2,
+    "tournament_id": 1,
+    "home_team_id": 6,
+    "away_team_id": 7,
+    "home_goals": 1,
+    "away_goals": 3
+  },
+  {
+    "id": 406,
+    "created_at": "2026-05-10T09:40:05.691119+00:00",
+    "season_id": 2,
+    "tournament_id": 1,
+    "home_team_id": 5,
+    "away_team_id": 1,
+    "home_goals": 0,
+    "away_goals": 3
+  },
+  {
+    "id": 407,
+    "created_at": "2026-05-10T09:40:05.691119+00:00",
+    "season_id": 2,
+    "tournament_id": 1,
+    "home_team_id": 2,
+    "away_team_id": 1,
+    "home_goals": 2,
+    "away_goals": 2
+  },
+  {
+    "id": 408,
+    "created_at": "2026-05-10T09:40:05.691119+00:00",
+    "season_id": 2,
+    "tournament_id": 1,
+    "home_team_id": 5,
+    "away_team_id": 7,
+    "home_goals": 2,
+    "away_goals": 5
+  },
+  {
+    "id": 409,
+    "created_at": "2026-05-10T09:40:05.691119+00:00",
+    "season_id": 2,
+    "tournament_id": 1,
+    "home_team_id": 6,
+    "away_team_id": 4,
+    "home_goals": 2,
+    "away_goals": 4
+  },
+  {
+    "id": 410,
+    "created_at": "2026-05-10T09:40:05.691119+00:00",
+    "season_id": 2,
+    "tournament_id": 1,
+    "home_team_id": 7,
+    "away_team_id": 2,
+    "home_goals": 1,
+    "away_goals": 2
+  },
+  {
+    "id": 411,
+    "created_at": "2026-05-10T09:40:05.691119+00:00",
+    "season_id": 2,
+    "tournament_id": 1,
+    "home_team_id": 3,
+    "away_team_id": 6,
+    "home_goals": 2,
+    "away_goals": 1
+  },
+  {
+    "id": 412,
+    "created_at": "2026-05-10T09:40:05.691119+00:00",
+    "season_id": 2,
+    "tournament_id": 1,
+    "home_team_id": 4,
+    "away_team_id": 5,
+    "home_goals": 2,
+    "away_goals": 5
+  },
+  {
+    "id": 413,
+    "created_at": "2026-05-10T09:40:05.691119+00:00",
+    "season_id": 2,
+    "tournament_id": 1,
+    "home_team_id": 5,
+    "away_team_id": 3,
+    "home_goals": 2,
+    "away_goals": 2
+  },
+  {
+    "id": 414,
+    "created_at": "2026-05-10T09:40:05.691119+00:00",
+    "season_id": 2,
+    "tournament_id": 1,
+    "home_team_id": 2,
+    "away_team_id": 4,
+    "home_goals": 2,
+    "away_goals": 3
+  },
+  {
+    "id": 415,
+    "created_at": "2026-05-10T09:40:05.691119+00:00",
+    "season_id": 2,
+    "tournament_id": 1,
+    "home_team_id": 1,
+    "away_team_id": 7,
+    "home_goals": 3,
+    "away_goals": 5
+  },
+  {
+    "id": 416,
+    "created_at": "2026-05-10T09:40:05.691119+00:00",
+    "season_id": 2,
+    "tournament_id": 1,
+    "home_team_id": 3,
+    "away_team_id": 2,
+    "home_goals": 2,
+    "away_goals": 2
+  },
+  {
+    "id": 417,
+    "created_at": "2026-05-10T09:40:05.691119+00:00",
+    "season_id": 2,
+    "tournament_id": 1,
+    "home_team_id": 4,
+    "away_team_id": 1,
+    "home_goals": 1,
+    "away_goals": 0
+  },
+  {
+    "id": 418,
+    "created_at": "2026-05-10T09:40:05.691119+00:00",
+    "season_id": 2,
+    "tournament_id": 1,
+    "home_team_id": 6,
+    "away_team_id": 5,
+    "home_goals": 3,
+    "away_goals": 2
+  },
+  {
+    "id": 419,
+    "created_at": "2026-05-10T09:40:05.691119+00:00",
+    "season_id": 2,
+    "tournament_id": 1,
+    "home_team_id": 2,
+    "away_team_id": 6,
+    "home_goals": 4,
+    "away_goals": 1
+  },
+  {
+    "id": 420,
+    "created_at": "2026-05-10T09:40:05.691119+00:00",
+    "season_id": 2,
+    "tournament_id": 1,
+    "home_team_id": 1,
+    "away_team_id": 3,
+    "home_goals": 3,
+    "away_goals": 2
+  },
+  {
+    "id": 421,
+    "created_at": "2026-05-10T09:40:05.691119+00:00",
+    "season_id": 2,
+    "tournament_id": 1,
+    "home_team_id": 7,
+    "away_team_id": 4,
+    "home_goals": 2,
+    "away_goals": 1
+  },
+  {
+    "id": 422,
+    "created_at": "2026-05-10T09:40:05.691119+00:00",
+    "season_id": 2,
+    "tournament_id": 1,
+    "home_team_id": 5,
+    "away_team_id": 2,
+    "home_goals": 4,
+    "away_goals": 0
+  },
+  {
+    "id": 423,
+    "created_at": "2026-05-10T09:40:05.691119+00:00",
+    "season_id": 2,
+    "tournament_id": 1,
+    "home_team_id": 3,
+    "away_team_id": 7,
+    "home_goals": 1,
+    "away_goals": 1
+  },
+  {
+    "id": 424,
+    "created_at": "2026-05-10T09:40:05.691119+00:00",
+    "season_id": 2,
+    "tournament_id": 1,
+    "home_team_id": 6,
+    "away_team_id": 1,
+    "home_goals": 3,
+    "away_goals": 3
+  },
+  {
+    "id": 425,
+    "created_at": "2026-05-10T09:40:05.691119+00:00",
+    "season_id": 2,
+    "tournament_id": 1,
+    "home_team_id": 4,
+    "away_team_id": 3,
+    "home_goals": 0,
+    "away_goals": 2
+  },
+  {
+    "id": 426,
+    "created_at": "2026-05-10T09:40:05.691119+00:00",
+    "season_id": 2,
+    "tournament_id": 1,
+    "home_team_id": 7,
+    "away_team_id": 6,
+    "home_goals": 0,
+    "away_goals": 0
+  },
+  {
+    "id": 427,
+    "created_at": "2026-05-10T09:40:05.691119+00:00",
+    "season_id": 2,
+    "tournament_id": 1,
+    "home_team_id": 1,
+    "away_team_id": 5,
+    "home_goals": 3,
+    "away_goals": 6
+  },
+  {
+    "id": 428,
+    "created_at": "2026-05-10T09:40:05.691119+00:00",
+    "season_id": 2,
+    "tournament_id": 2,
+    "home_team_id": 6,
+    "away_team_id": 2,
+    "home_goals": 7,
+    "away_goals": 2
+  },
+  {
+    "id": 429,
+    "created_at": "2026-05-10T09:40:05.691119+00:00",
+    "season_id": 2,
+    "tournament_id": 2,
+    "home_team_id": 7,
+    "away_team_id": 4,
+    "home_goals": 4,
+    "away_goals": 0
+  },
+  {
+    "id": 430,
+    "created_at": "2026-05-10T09:40:05.691119+00:00",
+    "season_id": 2,
+    "tournament_id": 2,
+    "home_team_id": 5,
+    "away_team_id": 7,
+    "home_goals": 1,
+    "away_goals": 3
+  },
+  {
+    "id": 431,
+    "created_at": "2026-05-10T09:40:05.691119+00:00",
+    "season_id": 2,
+    "tournament_id": 2,
+    "home_team_id": 3,
+    "away_team_id": 4,
+    "home_goals": 4,
+    "away_goals": 1
+  },
+  {
+    "id": 432,
+    "created_at": "2026-05-10T09:40:05.691119+00:00",
+    "season_id": 2,
+    "tournament_id": 2,
+    "home_team_id": 2,
+    "away_team_id": 1,
+    "home_goals": 3,
+    "away_goals": 2
+  },
+  {
+    "id": 433,
+    "created_at": "2026-05-10T09:40:05.691119+00:00",
+    "season_id": 2,
+    "tournament_id": 2,
+    "home_team_id": 4,
+    "away_team_id": 5,
+    "home_goals": 1,
+    "away_goals": 1
+  },
+  {
+    "id": 434,
+    "created_at": "2026-05-10T09:40:05.691119+00:00",
+    "season_id": 2,
+    "tournament_id": 2,
+    "home_team_id": 1,
+    "away_team_id": 6,
+    "home_goals": 3,
+    "away_goals": 2
+  },
+  {
+    "id": 435,
+    "created_at": "2026-05-10T09:40:05.691119+00:00",
+    "season_id": 2,
+    "tournament_id": 2,
+    "home_team_id": 7,
+    "away_team_id": 3,
+    "home_goals": 3,
+    "away_goals": 4
+  },
+  {
+    "id": 436,
+    "created_at": "2026-05-10T09:40:05.691119+00:00",
+    "season_id": 2,
+    "tournament_id": 2,
+    "home_team_id": 3,
+    "away_team_id": 6,
+    "home_goals": 2,
+    "away_goals": 0
+  },
+  {
+    "id": 437,
+    "created_at": "2026-05-10T09:40:05.691119+00:00",
+    "season_id": 2,
+    "tournament_id": 2,
+    "home_team_id": 4,
+    "away_team_id": 1,
+    "home_goals": 0,
+    "away_goals": 4
+  },
+  {
+    "id": 438,
+    "created_at": "2026-05-10T09:40:05.691119+00:00",
+    "season_id": 2,
+    "tournament_id": 2,
+    "home_team_id": 5,
+    "away_team_id": 2,
+    "home_goals": 3,
+    "away_goals": 1
+  },
+  {
+    "id": 439,
+    "created_at": "2026-05-10T09:40:05.691119+00:00",
+    "season_id": 2,
+    "tournament_id": 2,
+    "home_team_id": 1,
+    "away_team_id": 7,
+    "home_goals": 2,
+    "away_goals": 2
+  },
+  {
+    "id": 440,
+    "created_at": "2026-05-10T09:40:05.691119+00:00",
+    "season_id": 2,
+    "tournament_id": 2,
+    "home_team_id": 2,
+    "away_team_id": 3,
+    "home_goals": 0,
+    "away_goals": 3
+  },
+  {
+    "id": 441,
+    "created_at": "2026-05-10T09:40:05.691119+00:00",
+    "season_id": 2,
+    "tournament_id": 2,
+    "home_team_id": 6,
+    "away_team_id": 5,
+    "home_goals": 2,
+    "away_goals": 3
+  },
+  {
+    "id": 442,
+    "created_at": "2026-05-10T09:40:05.691119+00:00",
+    "season_id": 2,
+    "tournament_id": 2,
+    "home_team_id": 5,
+    "away_team_id": 3,
+    "home_goals": 1,
+    "away_goals": 2
+  },
+  {
+    "id": 443,
+    "created_at": "2026-05-10T09:40:05.691119+00:00",
+    "season_id": 2,
+    "tournament_id": 2,
+    "home_team_id": 1,
+    "away_team_id": 7,
+    "home_goals": 0,
+    "away_goals": 3
+  },
+  {
+    "id": 444,
+    "created_at": "2026-05-10T09:40:05.691119+00:00",
+    "season_id": 2,
+    "tournament_id": 2,
+    "home_team_id": 3,
+    "away_team_id": 5,
+    "home_goals": 2,
+    "away_goals": 3
+  },
+  {
+    "id": 445,
+    "created_at": "2026-05-10T09:40:05.691119+00:00",
+    "season_id": 2,
+    "tournament_id": 2,
+    "home_team_id": 7,
+    "away_team_id": 1,
+    "home_goals": 3,
+    "away_goals": 3
+  },
+  {
+    "id": 446,
+    "created_at": "2026-05-10T09:40:05.691119+00:00",
+    "season_id": 2,
+    "tournament_id": 2,
+    "home_team_id": 5,
+    "away_team_id": 1,
+    "home_goals": 2,
+    "away_goals": 2
+  },
+  {
+    "id": 447,
+    "created_at": "2026-05-10T09:40:05.691119+00:00",
+    "season_id": 2,
+    "tournament_id": 2,
+    "home_team_id": 3,
+    "away_team_id": 7,
+    "home_goals": 2,
+    "away_goals": 2
+  },
+  {
+    "id": 448,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 13,
+    "away_team_id": 12,
+    "home_goals": 4,
+    "away_goals": 2
+  },
+  {
+    "id": 449,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 1,
+    "away_team_id": 13,
+    "home_goals": 3,
+    "away_goals": 1
+  },
+  {
+    "id": 450,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 4,
+    "away_team_id": 11,
+    "home_goals": 3,
+    "away_goals": 5
+  },
+  {
+    "id": 451,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 7,
+    "away_team_id": 3,
+    "home_goals": 2,
+    "away_goals": 3
+  },
+  {
+    "id": 452,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 8,
+    "away_team_id": 14,
+    "home_goals": 5,
+    "away_goals": 3
+  },
+  {
+    "id": 453,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 2,
+    "away_team_id": 5,
+    "home_goals": 2,
+    "away_goals": 2
+  },
+  {
+    "id": 454,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 10,
+    "away_team_id": 9,
+    "home_goals": 2,
+    "away_goals": 0
+  },
+  {
+    "id": 455,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 11,
+    "away_team_id": 7,
+    "home_goals": 3,
+    "away_goals": 2
+  },
+  {
+    "id": 456,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 12,
+    "away_team_id": 8,
+    "home_goals": 2,
+    "away_goals": 1
+  },
+  {
+    "id": 457,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 3,
+    "away_team_id": 1,
+    "home_goals": 2,
+    "away_goals": 1
+  },
+  {
+    "id": 458,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 14,
+    "away_team_id": 2,
+    "home_goals": 1,
+    "away_goals": 4
+  },
+  {
+    "id": 459,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 12,
+    "away_team_id": 4,
+    "home_goals": 5,
+    "away_goals": 1
+  },
+  {
+    "id": 460,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 9,
+    "away_team_id": 13,
+    "home_goals": 1,
+    "away_goals": 1
+  },
+  {
+    "id": 461,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 5,
+    "away_team_id": 10,
+    "home_goals": 4,
+    "away_goals": 5
+  },
+  {
+    "id": 462,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 10,
+    "away_team_id": 4,
+    "home_goals": 6,
+    "away_goals": 0
+  },
+  {
+    "id": 463,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 9,
+    "away_team_id": 12,
+    "home_goals": 2,
+    "away_goals": 0
+  },
+  {
+    "id": 464,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 8,
+    "away_team_id": 1,
+    "home_goals": 2,
+    "away_goals": 5
+  },
+  {
+    "id": 465,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 5,
+    "away_team_id": 11,
+    "home_goals": 3,
+    "away_goals": 3
+  },
+  {
+    "id": 466,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 2,
+    "away_team_id": 7,
+    "home_goals": 1,
+    "away_goals": 2
+  },
+  {
+    "id": 467,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 14,
+    "away_team_id": 3,
+    "home_goals": 2,
+    "away_goals": 3
+  },
+  {
+    "id": 468,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 11,
+    "away_team_id": 13,
+    "home_goals": 2,
+    "away_goals": 1
+  },
+  {
+    "id": 469,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 12,
+    "away_team_id": 10,
+    "home_goals": 3,
+    "away_goals": 0
+  },
+  {
+    "id": 470,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 1,
+    "away_team_id": 7,
+    "home_goals": 1,
+    "away_goals": 2
+  },
+  {
+    "id": 471,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 3,
+    "away_team_id": 4,
+    "home_goals": 3,
+    "away_goals": 0
+  },
+  {
+    "id": 472,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 5,
+    "away_team_id": 8,
+    "home_goals": 4,
+    "away_goals": 3
+  },
+  {
+    "id": 473,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 9,
+    "away_team_id": 2,
+    "home_goals": 0,
+    "away_goals": 3
+  },
+  {
+    "id": 474,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 13,
+    "away_team_id": 3,
+    "home_goals": 0,
+    "away_goals": 2
+  },
+  {
+    "id": 475,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 7,
+    "away_team_id": 4,
+    "home_goals": 2,
+    "away_goals": 1
+  },
+  {
+    "id": 476,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 2,
+    "away_team_id": 12,
+    "home_goals": 1,
+    "away_goals": 2
+  },
+  {
+    "id": 477,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 10,
+    "away_team_id": 11,
+    "home_goals": 2,
+    "away_goals": 1
+  },
+  {
+    "id": 478,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 8,
+    "away_team_id": 9,
+    "home_goals": 3,
+    "away_goals": 0
+  },
+  {
+    "id": 479,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 4,
+    "away_team_id": 1,
+    "home_goals": 1,
+    "away_goals": 5
+  },
+  {
+    "id": 480,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 14,
+    "away_team_id": 5,
+    "home_goals": 3,
+    "away_goals": 4
+  },
+  {
+    "id": 481,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 4,
+    "away_team_id": 9,
+    "home_goals": 3,
+    "away_goals": 0
+  },
+  {
+    "id": 482,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 10,
+    "away_team_id": 14,
+    "home_goals": 3,
+    "away_goals": 0
+  },
+  {
+    "id": 483,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 13,
+    "away_team_id": 5,
+    "home_goals": 2,
+    "away_goals": 6
+  },
+  {
+    "id": 484,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 1,
+    "away_team_id": 11,
+    "home_goals": 2,
+    "away_goals": 3
+  },
+  {
+    "id": 485,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 2,
+    "away_team_id": 8,
+    "home_goals": 4,
+    "away_goals": 2
+  },
+  {
+    "id": 486,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 7,
+    "away_team_id": 12,
+    "home_goals": 2,
+    "away_goals": 3
+  },
+  {
+    "id": 487,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 1,
+    "away_team_id": 9,
+    "home_goals": 3,
+    "away_goals": 0
+  },
+  {
+    "id": 488,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 13,
+    "away_team_id": 8,
+    "home_goals": 0,
+    "away_goals": 3
+  },
+  {
+    "id": 489,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 7,
+    "away_team_id": 5,
+    "home_goals": 3,
+    "away_goals": 4
+  },
+  {
+    "id": 490,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 3,
+    "away_team_id": 12,
+    "home_goals": 3,
+    "away_goals": 2
+  },
+  {
+    "id": 491,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 10,
+    "away_team_id": 2,
+    "home_goals": 3,
+    "away_goals": 0
+  },
+  {
+    "id": 492,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 4,
+    "away_team_id": 14,
+    "home_goals": 1,
+    "away_goals": 3
+  },
+  {
+    "id": 493,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 9,
+    "away_team_id": 14,
+    "home_goals": 0,
+    "away_goals": 3
+  },
+  {
+    "id": 494,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 1,
+    "away_team_id": 14,
+    "home_goals": 10,
+    "away_goals": 4
+  },
+  {
+    "id": 495,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 7,
+    "away_team_id": 8,
+    "home_goals": 0,
+    "away_goals": 3
+  },
+  {
+    "id": 496,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 4,
+    "away_team_id": 2,
+    "home_goals": 0,
+    "away_goals": 1
+  },
+  {
+    "id": 497,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 13,
+    "away_team_id": 10,
+    "home_goals": 2,
+    "away_goals": 1
+  },
+  {
+    "id": 498,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 12,
+    "away_team_id": 11,
+    "home_goals": 0,
+    "away_goals": 3
+  },
+  {
+    "id": 499,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 3,
+    "away_team_id": 5,
+    "home_goals": 4,
+    "away_goals": 3
+  },
+  {
+    "id": 500,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 11,
+    "away_team_id": 9,
+    "home_goals": 3,
+    "away_goals": 0
+  },
+  {
+    "id": 501,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 14,
+    "away_team_id": 7,
+    "home_goals": 3,
+    "away_goals": 0
+  },
+  {
+    "id": 502,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 8,
+    "away_team_id": 4,
+    "home_goals": 2,
+    "away_goals": 0
+  },
+  {
+    "id": 503,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 9,
+    "away_team_id": 3,
+    "home_goals": 0,
+    "away_goals": 3
+  },
+  {
+    "id": 504,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 5,
+    "away_team_id": 1,
+    "home_goals": 6,
+    "away_goals": 2
+  },
+  {
+    "id": 505,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 2,
+    "away_team_id": 13,
+    "home_goals": 2,
+    "away_goals": 0
+  },
+  {
+    "id": 506,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 2,
+    "away_team_id": 3,
+    "home_goals": 4,
+    "away_goals": 5
+  },
+  {
+    "id": 507,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 8,
+    "away_team_id": 11,
+    "home_goals": 1,
+    "away_goals": 4
+  },
+  {
+    "id": 508,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 13,
+    "away_team_id": 7,
+    "home_goals": 3,
+    "away_goals": 0
+  },
+  {
+    "id": 509,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 5,
+    "away_team_id": 9,
+    "home_goals": 3,
+    "away_goals": 0
+  },
+  {
+    "id": 510,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 14,
+    "away_team_id": 12,
+    "home_goals": 1,
+    "away_goals": 2
+  },
+  {
+    "id": 511,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 10,
+    "away_team_id": 1,
+    "home_goals": 1,
+    "away_goals": 2
+  },
+  {
+    "id": 512,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 12,
+    "away_team_id": 5,
+    "home_goals": 4,
+    "away_goals": 4
+  },
+  {
+    "id": 513,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 11,
+    "away_team_id": 2,
+    "home_goals": 3,
+    "away_goals": 1
+  },
+  {
+    "id": 514,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 11,
+    "away_team_id": 14,
+    "home_goals": 3,
+    "away_goals": 2
+  },
+  {
+    "id": 515,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 7,
+    "away_team_id": 10,
+    "home_goals": 0,
+    "away_goals": 3
+  },
+  {
+    "id": 516,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 1,
+    "away_team_id": 2,
+    "home_goals": 2,
+    "away_goals": 3
+  },
+  {
+    "id": 517,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 3,
+    "away_team_id": 10,
+    "home_goals": 2,
+    "away_goals": 2
+  },
+  {
+    "id": 518,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 3,
+    "away_team_id": 8,
+    "home_goals": 3,
+    "away_goals": 0
+  },
+  {
+    "id": 519,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 4,
+    "away_team_id": 13,
+    "home_goals": 3,
+    "away_goals": 0
+  },
+  {
+    "id": 520,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 9,
+    "away_team_id": 7,
+    "home_goals": 0,
+    "away_goals": 0
+  },
+  {
+    "id": 521,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 14,
+    "away_team_id": 13,
+    "home_goals": 3,
+    "away_goals": 0
+  },
+  {
+    "id": 522,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 8,
+    "away_team_id": 10,
+    "home_goals": 3,
+    "away_goals": 0
+  },
+  {
+    "id": 523,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 5,
+    "away_team_id": 4,
+    "home_goals": 1,
+    "away_goals": 1
+  },
+  {
+    "id": 524,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 12,
+    "away_team_id": 1,
+    "home_goals": 1,
+    "away_goals": 4
+  },
+  {
+    "id": 525,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 11,
+    "away_team_id": 3,
+    "home_goals": 2,
+    "away_goals": 2
+  },
+  {
+    "id": 526,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 4,
+    "away_team_id": 12,
+    "home_goals": 1,
+    "away_goals": 6
+  },
+  {
+    "id": 527,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 12,
+    "away_team_id": 13,
+    "home_goals": 3,
+    "away_goals": 0
+  },
+  {
+    "id": 528,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 9,
+    "away_team_id": 10,
+    "home_goals": 0,
+    "away_goals": 0
+  },
+  {
+    "id": 529,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 11,
+    "away_team_id": 4,
+    "home_goals": 4,
+    "away_goals": 2
+  },
+  {
+    "id": 530,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 5,
+    "away_team_id": 2,
+    "home_goals": 3,
+    "away_goals": 4
+  },
+  {
+    "id": 531,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 3,
+    "away_team_id": 7,
+    "home_goals": 3,
+    "away_goals": 0
+  },
+  {
+    "id": 532,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 14,
+    "away_team_id": 8,
+    "home_goals": 3,
+    "away_goals": 0
+  },
+  {
+    "id": 533,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 13,
+    "away_team_id": 9,
+    "home_goals": 0,
+    "away_goals": 0
+  },
+  {
+    "id": 534,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 10,
+    "away_team_id": 5,
+    "home_goals": 0,
+    "away_goals": 3
+  },
+  {
+    "id": 535,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 7,
+    "away_team_id": 11,
+    "home_goals": 0,
+    "away_goals": 3
+  },
+  {
+    "id": 536,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 1,
+    "away_team_id": 3,
+    "home_goals": 0,
+    "away_goals": 1
+  },
+  {
+    "id": 537,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 2,
+    "away_team_id": 14,
+    "home_goals": 7,
+    "away_goals": 0
+  },
+  {
+    "id": 538,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 7,
+    "away_team_id": 2,
+    "home_goals": 0,
+    "away_goals": 3
+  },
+  {
+    "id": 539,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 4,
+    "away_team_id": 10,
+    "home_goals": 3,
+    "away_goals": 0
+  },
+  {
+    "id": 540,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 12,
+    "away_team_id": 9,
+    "home_goals": 3,
+    "away_goals": 0
+  },
+  {
+    "id": 541,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 1,
+    "away_team_id": 8,
+    "home_goals": 4,
+    "away_goals": 1
+  },
+  {
+    "id": 542,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 11,
+    "away_team_id": 5,
+    "home_goals": 3,
+    "away_goals": 2
+  },
+  {
+    "id": 543,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 3,
+    "away_team_id": 14,
+    "home_goals": 4,
+    "away_goals": 0
+  },
+  {
+    "id": 544,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 10,
+    "away_team_id": 12,
+    "home_goals": 0,
+    "away_goals": 3
+  },
+  {
+    "id": 545,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 13,
+    "away_team_id": 11,
+    "home_goals": 0,
+    "away_goals": 3
+  },
+  {
+    "id": 546,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 2,
+    "away_team_id": 9,
+    "home_goals": 3,
+    "away_goals": 0
+  },
+  {
+    "id": 547,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 7,
+    "away_team_id": 1,
+    "home_goals": 0,
+    "away_goals": 3
+  },
+  {
+    "id": 548,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 4,
+    "away_team_id": 3,
+    "home_goals": 0,
+    "away_goals": 3
+  },
+  {
+    "id": 549,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 8,
+    "away_team_id": 5,
+    "home_goals": 1,
+    "away_goals": 5
+  },
+  {
+    "id": 550,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 11,
+    "away_team_id": 10,
+    "home_goals": 3,
+    "away_goals": 0
+  },
+  {
+    "id": 551,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 12,
+    "away_team_id": 2,
+    "home_goals": 6,
+    "away_goals": 0
+  },
+  {
+    "id": 552,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 3,
+    "away_team_id": 13,
+    "home_goals": 3,
+    "away_goals": 0
+  },
+  {
+    "id": 553,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 9,
+    "away_team_id": 8,
+    "home_goals": 0,
+    "away_goals": 3
+  },
+  {
+    "id": 554,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 1,
+    "away_team_id": 4,
+    "home_goals": 4,
+    "away_goals": 2
+  },
+  {
+    "id": 555,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 5,
+    "away_team_id": 14,
+    "home_goals": 3,
+    "away_goals": 0
+  },
+  {
+    "id": 556,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 14,
+    "away_team_id": 1,
+    "home_goals": 0,
+    "away_goals": 3
+  },
+  {
+    "id": 557,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 8,
+    "away_team_id": 7,
+    "home_goals": 3,
+    "away_goals": 0
+  },
+  {
+    "id": 558,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 5,
+    "away_team_id": 3,
+    "home_goals": 4,
+    "away_goals": 2
+  },
+  {
+    "id": 559,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 9,
+    "away_team_id": 11,
+    "home_goals": 0,
+    "away_goals": 3
+  },
+  {
+    "id": 560,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 10,
+    "away_team_id": 13,
+    "home_goals": 0,
+    "away_goals": 0
+  },
+  {
+    "id": 561,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 2,
+    "away_team_id": 4,
+    "home_goals": 3,
+    "away_goals": 0
+  },
+  {
+    "id": 562,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 9,
+    "away_team_id": 4,
+    "home_goals": 0,
+    "away_goals": 3
+  },
+  {
+    "id": 563,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 5,
+    "away_team_id": 13,
+    "home_goals": 3,
+    "away_goals": 0
+  },
+  {
+    "id": 564,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 12,
+    "away_team_id": 7,
+    "home_goals": 3,
+    "away_goals": 0
+  },
+  {
+    "id": 565,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 14,
+    "away_team_id": 10,
+    "home_goals": 3,
+    "away_goals": 0
+  },
+  {
+    "id": 566,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 11,
+    "away_team_id": 1,
+    "home_goals": 2,
+    "away_goals": 2
+  },
+  {
+    "id": 567,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 8,
+    "away_team_id": 2,
+    "home_goals": 0,
+    "away_goals": 3
+  },
+  {
+    "id": 568,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 5,
+    "away_team_id": 7,
+    "home_goals": 3,
+    "away_goals": 0
+  },
+  {
+    "id": 569,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 9,
+    "away_team_id": 1,
+    "home_goals": 0,
+    "away_goals": 3
+  },
+  {
+    "id": 570,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 8,
+    "away_team_id": 13,
+    "home_goals": 3,
+    "away_goals": 0
+  },
+  {
+    "id": 571,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 12,
+    "away_team_id": 3,
+    "home_goals": 1,
+    "away_goals": 2
+  },
+  {
+    "id": 572,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 2,
+    "away_team_id": 10,
+    "home_goals": 3,
+    "away_goals": 0
+  },
+  {
+    "id": 573,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 14,
+    "away_team_id": 4,
+    "home_goals": 0,
+    "away_goals": 3
+  },
+  {
+    "id": 574,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 7,
+    "away_team_id": 14,
+    "home_goals": 0,
+    "away_goals": 3
+  },
+  {
+    "id": 575,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 1,
+    "away_team_id": 5,
+    "home_goals": 3,
+    "away_goals": 3
+  },
+  {
+    "id": 576,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 4,
+    "away_team_id": 8,
+    "home_goals": 3,
+    "away_goals": 0
+  },
+  {
+    "id": 577,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 3,
+    "away_team_id": 9,
+    "home_goals": 3,
+    "away_goals": 0
+  },
+  {
+    "id": 578,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 13,
+    "away_team_id": 2,
+    "home_goals": 0,
+    "away_goals": 3
+  },
+  {
+    "id": 579,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 11,
+    "away_team_id": 12,
+    "home_goals": 1,
+    "away_goals": 4
+  },
+  {
+    "id": 580,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 2,
+    "away_team_id": 11,
+    "home_goals": 3,
+    "away_goals": 0
+  },
+  {
+    "id": 581,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 10,
+    "away_team_id": 3,
+    "home_goals": 0,
+    "away_goals": 3
+  },
+  {
+    "id": 582,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 8,
+    "away_team_id": 12,
+    "home_goals": 0,
+    "away_goals": 3
+  },
+  {
+    "id": 583,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 13,
+    "away_team_id": 1,
+    "home_goals": 0,
+    "away_goals": 3
+  },
+  {
+    "id": 584,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 14,
+    "away_team_id": 9,
+    "home_goals": 3,
+    "away_goals": 0
+  },
+  {
+    "id": 585,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 4,
+    "away_team_id": 7,
+    "home_goals": 3,
+    "away_goals": 0
+  },
+  {
+    "id": 586,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 7,
+    "away_team_id": 9,
+    "home_goals": 0,
+    "away_goals": 0
+  },
+  {
+    "id": 587,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 13,
+    "away_team_id": 14,
+    "home_goals": 0,
+    "away_goals": 3
+  },
+  {
+    "id": 588,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 10,
+    "away_team_id": 8,
+    "home_goals": 0,
+    "away_goals": 3
+  },
+  {
+    "id": 589,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 3,
+    "away_team_id": 11,
+    "home_goals": 3,
+    "away_goals": 0
+  },
+  {
+    "id": 590,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 4,
+    "away_team_id": 5,
+    "home_goals": 2,
+    "away_goals": 6
+  },
+  {
+    "id": 591,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 1,
+    "away_team_id": 12,
+    "home_goals": 5,
+    "away_goals": 2
+  },
+  {
+    "id": 592,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 8,
+    "away_team_id": 3,
+    "home_goals": 2,
+    "away_goals": 5
+  },
+  {
+    "id": 593,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 14,
+    "away_team_id": 11,
+    "home_goals": 0,
+    "away_goals": 3
+  },
+  {
+    "id": 594,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 10,
+    "away_team_id": 7,
+    "home_goals": 0,
+    "away_goals": 0
+  },
+  {
+    "id": 595,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 13,
+    "away_team_id": 4,
+    "home_goals": 0,
+    "away_goals": 3
+  },
+  {
+    "id": 596,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 5,
+    "away_team_id": 12,
+    "home_goals": 6,
+    "away_goals": 3
+  },
+  {
+    "id": 597,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 3,
+    "away_team_id": 2,
+    "home_goals": 3,
+    "away_goals": 2
+  },
+  {
+    "id": 598,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 11,
+    "away_team_id": 8,
+    "home_goals": 3,
+    "away_goals": 0
+  },
+  {
+    "id": 599,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 1,
+    "away_team_id": 10,
+    "home_goals": 3,
+    "away_goals": 0
+  },
+  {
+    "id": 600,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 12,
+    "away_team_id": 14,
+    "home_goals": 3,
+    "away_goals": 0
+  },
+  {
+    "id": 601,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 7,
+    "away_team_id": 13,
+    "home_goals": 0,
+    "away_goals": 0
+  },
+  {
+    "id": 602,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 9,
+    "away_team_id": 5,
+    "home_goals": 0,
+    "away_goals": 3
+  },
+  {
+    "id": 603,
+    "created_at": "2026-05-10T10:18:08.384027+00:00",
+    "season_id": 1,
+    "tournament_id": 1,
+    "home_team_id": 2,
+    "away_team_id": 1,
+    "home_goals": 1,
+    "away_goals": 1
+  }
+]

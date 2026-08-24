@@ -345,3 +345,88 @@ the one gap in this whole document closing itself, and the answer changes.
 
 > **Your answer / আপনার উত্তর:**
 > <!-- পুরনো Supabase প্রজেক্টে কী কী টেবিল আছে জানেন? scorer ডেটা আছে কি? -->
+
+---
+
+## 10 · What the old project actually holds
+
+Read on 2026-08-25 with the anon key. Nothing was written to it, and nothing
+will be. **651 rows are already dumped to `legacy-data/`** — that folder is the
+copy that survives the project being deleted.
+
+### The schema
+
+Five tables, all keyed by integer id, every reference resolving inside the
+dump. It maps onto this project almost exactly:
+
+| Old table | Columns | Becomes |
+|---|---|---|
+| `seasons` | `id, name` | `seasons` |
+| `tournaments` | `id, name` | `competitions`, one per season |
+| `teams` | `id, name` | `teams` |
+| `matches` | `id, created_at, season_id, tournament_id, home_team_id, away_team_id, home_goals, away_goals` | `matches` + an invented stage |
+| `hall_of_fame` | `id, season_id, tournament_id, champion_id, runner_up_id` | `season_awards` |
+
+The four tournaments are the four that still run: Premier League, Champions
+League, Crown Cup, Super Shield.
+
+### The data is clean
+
+Checked, not assumed:
+
+- 603 matches, **no null scores**
+- **no match references a club that is missing** from the teams table
+- **no club plays itself**
+- every `hall_of_fame` row has both a champion and a runner-up
+- match `id` order is the same as `created_at` order — so importing in id
+  order reproduces the order they were entered, which §5 makes the order they
+  are displayed in
+
+### What is thin, and needs a decision
+
+| Season | Matches | Titles | |
+|---|---|---|---|
+| Season 1 | 40 | 1 | |
+| Season 2 | **0** | 1 | a Premier League champion is recorded, with no matches behind it |
+| Season 3 | 27 | 2 | a Premier League champion is recorded, but only Champions League matches exist |
+| Season 4 | 98 | 3 | |
+| Season 5 | 167 | 2 | |
+| Season 6 | 209 | 2 | |
+| Season 7 | 62 | 2 | |
+
+- **Crown Cup: 0 matches, ever.** Four seasons of it are missing entirely, or
+  it was never played.
+- **Super Shield: 3 matches**, all in Season 4.
+- **Season 8 is in neither database.** The old project ends at Season 7 and
+  this one starts at Season 09.
+
+None of that blocks an import. A season with a champion and no matches still
+shows its champion; a competition with no matches simply is not created for
+that season. But it is better to know now than to discover it on the site.
+
+### The thing that needs deciding first
+
+**The live database is demo data.** Its eight clubs are Bayern Munich, FC
+Barcelona, Inter Milan, Juventus, Liverpool, Manchester City, Paris
+Saint-Germain and Real Madrid — none of which is a VFA club. The real ones are
+the 24 in the old project: Astral Warriors, Blaze Dominion FC, VAR Team,
+Lieutenant FC, Apex Aces and the rest.
+
+So **not one of the 24 old clubs matches anything in the live database**, and
+the live Season 09 — 64 matches, 185 players, 6 Gameweeks — is placeholder
+too.
+
+That makes this a question about the live database rather than about the
+import, and it is not mine to answer:
+
+> **Is the current Season 09 real, or is it test data to be cleared before the
+> real history goes in?**
+>
+> **আপনার উত্তর:**
+> <!-- -->
+
+If it is test data, the clean order is: clear it, import the 24 real clubs,
+then import Seasons 1–7, then set up the real current season. If any of it is
+real, nothing is deleted and the import adds alongside it.
+
+Nothing will be removed from either database until you answer that.

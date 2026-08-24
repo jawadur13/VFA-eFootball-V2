@@ -1,0 +1,93 @@
+[
+  {
+    "id": 1,
+    "season_id": 7,
+    "tournament_id": 1,
+    "champion_id": 19,
+    "runner_up_id": 21
+  },
+  {
+    "id": 2,
+    "season_id": 6,
+    "tournament_id": 1,
+    "champion_id": 2,
+    "runner_up_id": 3
+  },
+  {
+    "id": 3,
+    "season_id": 5,
+    "tournament_id": 1,
+    "champion_id": 22,
+    "runner_up_id": 3
+  },
+  {
+    "id": 4,
+    "season_id": 5,
+    "tournament_id": 2,
+    "champion_id": 22,
+    "runner_up_id": 17
+  },
+  {
+    "id": 5,
+    "season_id": 4,
+    "tournament_id": 1,
+    "champion_id": 1,
+    "runner_up_id": 20
+  },
+  {
+    "id": 6,
+    "season_id": 4,
+    "tournament_id": 2,
+    "champion_id": 20,
+    "runner_up_id": 3
+  },
+  {
+    "id": 7,
+    "season_id": 4,
+    "tournament_id": 3,
+    "champion_id": 1,
+    "runner_up_id": 20
+  },
+  {
+    "id": 8,
+    "season_id": 3,
+    "tournament_id": 1,
+    "champion_id": 16,
+    "runner_up_id": 20
+  },
+  {
+    "id": 9,
+    "season_id": 3,
+    "tournament_id": 2,
+    "champion_id": 20,
+    "runner_up_id": 16
+  },
+  {
+    "id": 10,
+    "season_id": 1,
+    "tournament_id": 1,
+    "champion_id": 3,
+    "runner_up_id": 11
+  },
+  {
+    "id": 11,
+    "season_id": 1,
+    "tournament_id": 2,
+    "champion_id": 1,
+    "runner_up_id": 3
+  },
+  {
+    "id": 12,
+    "season_id": 2,
+    "tournament_id": 1,
+    "champion_id": 7,
+    "runner_up_id": 3
+  },
+  {
+    "id": 13,
+    "season_id": 2,
+    "tournament_id": 2,
+    "champion_id": 7,
+    "runner_up_id": 3
+  }
+]
