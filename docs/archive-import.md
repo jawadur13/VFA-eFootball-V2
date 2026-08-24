@@ -214,3 +214,77 @@ around the importer.
 
 > **Your answer / আপনার উত্তর:**
 > <!-- কোন ফরম্যাটে ডেটা আছে? কয়টা সিজন? -->
+
+---
+
+## 9 · Importing straight from the old Supabase project
+
+Yes — if the old data still lives in a Supabase project, it can be read from
+there and written into this one. That is a better starting point than a
+spreadsheet, because the shape is already relational and nothing has to be
+re-typed.
+
+### How to hand over access, safely
+
+**Never paste a key into a chat window.** Put it in `.env.local`, which is
+gitignored (`.env*` in `.gitignore`) and read straight off disk by the
+scripts:
+
+```
+LEGACY_SUPABASE_URL=https://<old-project-ref>.supabase.co
+LEGACY_SUPABASE_KEY=<key>
+```
+
+**Which key.** In order of preference:
+
+1. **The publishable / anon key**, if the old project's tables are readable
+   with it. Least power: it can only do what a visitor to that site could.
+   Try this first — `legacy-inspect.mjs` will say plainly if it is refused.
+2. **The `service_role` key**, if row-level security blocks the anon key.
+   This reads *and writes* everything in that project, so treat it as
+   temporary: add it, let the import run, remove the line, and rotate the key
+   in the Supabase dashboard afterwards. Nothing here ever writes to the old
+   project, but the key itself does not know that.
+
+**If you would rather share no key at all**, export the tables from the
+Supabase dashboard — SQL editor, or Table editor → Export CSV — and drop the
+files in the project. The importer can read files just as well; it only
+changes where the reading happens.
+
+### What happens then
+
+1. **`node scripts/legacy-inspect.mjs`** — connects, lists what it can read,
+   counts the rows, prints one of each so the columns are visible. It writes
+   nothing to either database. PostgREST has no catalogue to ask, so it
+   guesses the usual table names and reports the misses; `--table <name>`
+   covers anything it did not guess.
+2. **I write the mapping.** Old columns → this schema, decided against what
+   step 1 actually found rather than against what either of us assumes is
+   there.
+3. **A dry run.** The importer reports what it *would* create — how many
+   seasons, clubs, matches, awards, and every club name it could not match to
+   an existing one — and writes nothing.
+4. **The real run**, once the dry run reads correctly.
+
+### What will need your decisions, not mine
+
+- **Club names that do not match.** An old "Man City" against today's
+  "Manchester City" is one club; an old club that no longer exists needs
+  creating and marking retired. Only you know which is which, so the dry run
+  lists them and asks.
+- **Which competition an old tournament was.** If the old project names them
+  differently, the mapping to VPL/VCL/VCC/VSS is yours to confirm.
+- **Seasons that overlap.** If Season 8 exists in both, we decide whether to
+  import, skip, or merge before anything is written.
+
+### What it cannot recover
+
+Whatever the old project did not store. If it has no goalscorer table then the
+old seasons have no leaderboard, exactly as §3 describes — reading from a
+database rather than a spreadsheet does not create data that was never kept.
+
+Worth checking first, though: if the old project *does* have scorers, that is
+the one gap in this whole document closing itself, and the answer changes.
+
+> **Your answer / আপনার উত্তর:**
+> <!-- পুরনো Supabase প্রজেক্টে কী কী টেবিল আছে জানেন? scorer ডেটা আছে কি? -->
