@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getCurrentSeason, listSwitchableSeasons } from "@/server/public/seasons";
-import { getResults } from "@/server/public/matches";
+import { getAllResults, getResults } from "@/server/public/matches";
+import { listSeasons } from "@/server/public/seasons";
 import { MatchList } from "@/components/public/match-list";
 import { SeasonSwitcher } from "@/components/public/season/season-switcher";
 import { EmptyState } from "@/components/public/empty-state";
@@ -17,7 +18,12 @@ const PER_PAGE = 40;
 export default async function ResultsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ page?: string; q?: string; competition?: string }>;
+  searchParams: Promise<{
+    page?: string;
+    q?: string;
+    competition?: string;
+    season?: string;
+  }>;
 }) {
   const season = await getCurrentSeason();
   if (!season) {
@@ -35,10 +41,24 @@ export default async function ResultsPage({
     It stays one cache entry per season rather than one per search term,
     because the filtering happens here rather than in the cached fetch.
   */
-  const [all, seasons, competitions] = await Promise.all([
-    getResults(season.id),
+  /*
+    "All seasons" reaches the archive; a named season reaches that one.
+
+    Both are the whole set before filtering, because the filtering happens
+    here and the paging after it — see the note above. Six hundred matches is
+    a few hundred kilobytes of rows, fetched once and cached, which is the
+    trade for a page that can answer "when did we last beat them".
+  */
+  const everySeason = params.season === "all";
+  const chosen = params.season
+    ? (await listSeasons()).find((s) => s.slug === params.season)
+    : null;
+
+  const [all, seasons, competitions, seasonList] = await Promise.all([
+    everySeason ? getAllResults() : getResults(chosen ? chosen.id : season.id),
     listSwitchableSeasons(),
     listCompetitions(season.id),
+    listSeasons(),
   ]);
 
   const q = (params.q ?? "").trim();
@@ -49,19 +69,41 @@ export default async function ResultsPage({
 
   const results = matches.slice((page - 1) * PER_PAGE, page * PER_PAGE);
   const hasMore = matches.length > page * PER_PAGE;
-  const filtered = Boolean(q || params.competition);
+  const filtered = Boolean(q || params.competition || params.season);
 
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Results"
-        description={<>Completed matches across all competitions — {season.name}.</>}
+        description={
+          everySeason ? (
+            <>
+              Every match VFA has played — {all.length} of them, across{" "}
+              {seasonList.length} seasons.
+            </>
+          ) : (
+            <>
+              Completed matches across all competitions — {chosen?.name ?? season.name}.
+            </>
+          )
+        }
         action={
           <SeasonSwitcher seasons={seasons} current={season.slug} section="results" />
         }
       />
-      <FilterBar params={["q", "competition"]}>
+      <FilterBar params={["q", "competition", "season"]}>
         <SearchInput placeholder="Search by club" />
+        <FilterSelect
+          param="season"
+          allLabel={`${season.name} (current)`}
+          label="Season"
+          options={[
+            { value: "all", label: "All seasons" },
+            ...seasonList
+              .filter((entry) => entry.slug !== season.slug)
+              .map((entry) => ({ value: entry.slug, label: entry.name })),
+          ]}
+        />
         <FilterSelect
           param="competition"
           allLabel="All competitions"
@@ -93,7 +135,11 @@ export default async function ResultsPage({
         basePath="/results"
         page={page}
         hasMore={hasMore}
-        params={{ q: q || undefined, competition: params.competition }}
+        params={{
+          q: q || undefined,
+          competition: params.competition,
+          season: params.season,
+        }}
       />
     </div>
   );

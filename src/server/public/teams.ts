@@ -7,6 +7,7 @@ import { publicClient } from "@/server/db";
 import type { Database } from "@/lib/database.types";
 
 type Position = Database["public"]["Enums"]["player_position"];
+type Code = Database["public"]["Enums"]["competition_code"];
 
 export type TeamSummary = {
   id: string;
@@ -118,8 +119,188 @@ export async function getManager(id: string) {
   const supabase = publicClient();
   const { data } = await supabase
     .from("managers")
-    .select("id, name, nickname, bio, socials, photo_url, status, teams(name, slug, logo_url)")
+    .select(
+      "id, name, nickname, bio, socials, photo_url, status, teams(name, slug, logo_url)",
+    )
     .eq("id", id)
     .maybeSingle();
   return data ?? null;
+}
+
+export type ClubRecord = {
+  played: number;
+  won: number;
+  drawn: number;
+  lost: number;
+  goalsFor: number;
+  goalsAgainst: number;
+  goalDiff: number;
+  winRate: number;
+};
+
+export type ClubSeason = {
+  seasonId: string;
+  seasonNumber: number;
+  seasonName: string;
+  seasonSlug: string;
+  competitionCode: Code;
+  competitionName: string;
+  competitionSlug: string;
+  /** Where they finished, when the competition had a table. */
+  rank: number | null;
+  record: ClubRecord;
+  /** "champion" or "runner_up", if they won something. */
+  honour: string | null;
+};
+
+/** Nothing played is a record of nothing, not a division by zero. */
+function toRecord(rows: {
+  won: number;
+  drawn: number;
+  lost: number;
+  goalsFor: number;
+  goalsAgainst: number;
+}): ClubRecord {
+  const played = rows.won + rows.drawn + rows.lost;
+  return {
+    played,
+    won: rows.won,
+    drawn: rows.drawn,
+    lost: rows.lost,
+    goalsFor: rows.goalsFor,
+    goalsAgainst: rows.goalsAgainst,
+    goalDiff: rows.goalsFor - rows.goalsAgainst,
+    winRate: played > 0 ? (rows.won / played) * 100 : 0,
+  };
+}
+
+/**
+ * A club's whole record, and its season-by-season history.
+ *
+ * Counted from the matches rather than summed from the standings tables, and
+ * the difference matters: a knockout stage has no table, so a club's cup runs
+ * would be missing entirely from a sum of tables. This is every competitive
+ * match the club has played — which is what "all competitions" means and what
+ * the season tables deliberately are not.
+ */
+export async function getClubHistory(teamId: string): Promise<{
+  allTime: ClubRecord;
+  seasons: ClubSeason[];
+}> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(TAG.matches, TAG.teams, TAG.honours);
+
+  const supabase = publicClient();
+
+  const [{ data: matches }, { data: awards }, { data: standings }] = await Promise.all([
+    supabase
+      .from("matches")
+      .select(
+        "home_team_id, away_team_id, home_score, away_score, competitions!inner(id, code, name, slug, season_id, seasons!inner(id, number, name, slug))",
+      )
+      .eq("status", "played")
+      .not("home_score", "is", null)
+      .not("away_score", "is", null)
+      .or(`home_team_id.eq.${teamId},away_team_id.eq.${teamId}`),
+    supabase
+      .from("season_awards")
+      .select("kind, season_id, competition_id")
+      .eq("team_id", teamId),
+    supabase
+      .from("standings")
+      .select("rank, stages!inner(competition_id)")
+      .eq("team_id", teamId),
+  ]);
+
+  const rankByCompetition = new Map<string, number>();
+  for (const row of standings ?? []) {
+    const competitionId = row.stages?.competition_id;
+    // A club can appear in more than one stage of a competition; the league
+    // table is the one worth quoting, and it is the one with a rank.
+    if (competitionId && row.rank !== null && !rankByCompetition.has(competitionId)) {
+      rankByCompetition.set(competitionId, row.rank);
+    }
+  }
+
+  const honourByCompetition = new Map<string, string>();
+  for (const award of awards ?? []) {
+    if (!award.competition_id) continue;
+    // A champion outranks a runner-up if somehow both are recorded.
+    if (award.kind === "champion" || !honourByCompetition.has(award.competition_id)) {
+      honourByCompetition.set(award.competition_id, award.kind);
+    }
+  }
+
+  type Tally = {
+    won: number;
+    drawn: number;
+    lost: number;
+    goalsFor: number;
+    goalsAgainst: number;
+  };
+  const blank = (): Tally => ({
+    won: 0,
+    drawn: 0,
+    lost: 0,
+    goalsFor: 0,
+    goalsAgainst: 0,
+  });
+
+  const overall = blank();
+  const byCompetition = new Map<
+    string,
+    { tally: Tally; row: Omit<ClubSeason, "record"> }
+  >();
+
+  for (const match of matches ?? []) {
+    const competition = match.competitions;
+    if (!competition || match.home_score === null || match.away_score === null) continue;
+
+    const home = match.home_team_id === teamId;
+    const scored = home ? match.home_score : match.away_score;
+    const conceded = home ? match.away_score : match.home_score;
+
+    const add = (tally: Tally) => {
+      tally.goalsFor += scored;
+      tally.goalsAgainst += conceded;
+      if (scored > conceded) tally.won++;
+      else if (scored < conceded) tally.lost++;
+      else tally.drawn++;
+    };
+
+    add(overall);
+
+    let entry = byCompetition.get(competition.id);
+    if (!entry) {
+      const season = competition.seasons;
+      entry = {
+        tally: blank(),
+        row: {
+          seasonId: season.id,
+          seasonNumber: season.number,
+          seasonName: season.name,
+          seasonSlug: season.slug,
+          competitionCode: competition.code,
+          competitionName: competition.name,
+          competitionSlug: competition.slug,
+          rank: rankByCompetition.get(competition.id) ?? null,
+          honour: honourByCompetition.get(competition.id) ?? null,
+        },
+      };
+      byCompetition.set(competition.id, entry);
+    }
+    add(entry.tally);
+  }
+
+  const seasons = [...byCompetition.values()]
+    .map(({ tally, row }) => ({ ...row, record: toRecord(tally) }))
+    // Newest season first, and within it the competitions in their usual order.
+    .sort(
+      (a, b) =>
+        b.seasonNumber - a.seasonNumber ||
+        a.competitionCode.localeCompare(b.competitionCode),
+    );
+
+  return { allTime: toRecord(overall), seasons };
 }

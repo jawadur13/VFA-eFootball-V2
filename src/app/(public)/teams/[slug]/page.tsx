@@ -1,14 +1,17 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCurrentSeason } from "@/server/public/seasons";
-import { getTeamBySlug, getSquad } from "@/server/public/teams";
-import { getTeamMatches } from "@/server/public/matches";
+import { getTeamBySlug, getSquad, getClubHistory } from "@/server/public/teams";
+import { getTeamMatches, getTeamMatchesAllTime } from "@/server/public/matches";
+import { StatTile } from "@/components/ui/surface";
+import { UrlTabs } from "@/components/ui/url-tabs";
+import { COMPETITION_META } from "@/lib/competitions";
 import { getTeamHonours } from "@/server/public/honours";
 import { HonoursStrip } from "@/components/public/honours-strip";
 import { TeamCrest } from "@/components/public/team-crest";
 import { MatchList } from "@/components/public/match-list";
 import { EmptyState } from "@/components/public/empty-state";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import {
   Table,
@@ -50,14 +53,26 @@ export default async function TeamProfilePage({
   if (!team) notFound();
 
   const season = await getCurrentSeason();
-  const [squad, matches, honours] = await Promise.all([
+  const [squad, matches, honours, history, allMatches] = await Promise.all([
     getSquad(team.id),
     season ? getTeamMatches(team.id, season.id) : Promise.resolve([]),
     getTeamHonours(team.id),
+    getClubHistory(team.id),
+    getTeamMatchesAllTime(team.id),
   ]);
 
   const fixtures = matches.filter((m) => m.status !== "played");
   const results = matches.filter((m) => m.status === "played");
+
+  /*
+    The current season is kept apart from everything before it.
+
+    A club with seven seasons behind it would otherwise bury this week's fixture
+    under six hundred old results — so "This season" is its own tab and stays
+    the one that opens, and the archive is a second tab that holds the lot,
+    current season included, for when you want the whole record.
+  */
+  const past = allMatches.filter((m) => m.seasonNumber !== (season?.number ?? -1));
 
   const manager = team.managers;
   const socials = (team.socials ?? {}) as Record<string, string>;
@@ -86,12 +101,41 @@ export default async function TeamProfilePage({
         }
       />
 
-      <Tabs defaultValue="overview">
+      {/*
+        Counted from matches, not summed from tables — a knockout stage has no
+        table, so a sum of tables would lose every cup run the club ever had.
+      */}
+      {history.allTime.played > 0 ? (
+        <section className="flex flex-col gap-2">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="text-subtitle font-display text-fg">All-time record</h2>
+            <span className="text-small text-fg-subtle">
+              {`All competitions, ${history.seasons.length} campaign${
+                history.seasons.length === 1 ? "" : "s"
+              }`}
+            </span>
+          </div>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
+            <StatTile label="Played" value={history.allTime.played} />
+            <StatTile label="Won" value={history.allTime.won} />
+            <StatTile label="Drawn" value={history.allTime.drawn} />
+            <StatTile label="Lost" value={history.allTime.lost} />
+            <StatTile label="Scored" value={history.allTime.goalsFor} />
+            <StatTile label="Conceded" value={history.allTime.goalsAgainst} />
+            <StatTile label="Win rate" value={`${history.allTime.winRate.toFixed(0)}%`} />
+          </div>
+        </section>
+      ) : null}
+
+      <UrlTabs defaultValue="overview">
         <TabsList>
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="squad">Squad ({squad.length})</TabsTrigger>
           <TabsTrigger value="fixtures">Fixtures</TabsTrigger>
-          <TabsTrigger value="results">Results</TabsTrigger>
+          <TabsTrigger value="results">This season</TabsTrigger>
+          {past.length > 0 ? (
+            <TabsTrigger value="history">History ({past.length})</TabsTrigger>
+          ) : null}
         </TabsList>
 
         <TabsContent value="overview" className="flex flex-col gap-4">
@@ -161,9 +205,107 @@ export default async function TeamProfilePage({
         </TabsContent>
 
         <TabsContent value="results">
-          <MatchList matches={results} empty="No results yet." />
+          <MatchList
+            matches={results}
+            empty={
+              past.length > 0
+                ? "Nothing this season yet — the History tab has everything before it."
+                : "No results yet."
+            }
+          />
         </TabsContent>
-      </Tabs>
+
+        {past.length > 0 ? (
+          <TabsContent value="history" className="flex flex-col gap-6">
+            {/* Season by season first: the shape of a career, before the detail. */}
+            <section className="flex flex-col gap-3">
+              <h3 className="text-subtitle font-display text-fg">Season by season</h3>
+              <div className="overflow-x-auto rounded-xl bg-bg-elev shadow-e1">
+                <Table className="min-w-[640px]">
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Season</TableHead>
+                      <TableHead>Competition</TableHead>
+                      <TableHead className="w-16 text-center">Pos</TableHead>
+                      <TableHead className="w-12 text-center">P</TableHead>
+                      <TableHead className="w-12 text-center">W</TableHead>
+                      <TableHead className="w-12 text-center">D</TableHead>
+                      <TableHead className="w-12 text-center">L</TableHead>
+                      <TableHead className="w-14 text-center">GF</TableHead>
+                      <TableHead className="w-14 text-center">GA</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {history.seasons.map((row) => {
+                      const meta = COMPETITION_META[row.competitionCode];
+                      return (
+                        <TableRow key={`${row.seasonId}-${row.competitionSlug}`}>
+                          <TableCell className="font-medium text-fg">
+                            <Link
+                              href={`/seasons/${row.seasonSlug}`}
+                              className="hover:underline"
+                            >
+                              {row.seasonName}
+                            </Link>
+                          </TableCell>
+                          <TableCell>
+                            <span className="flex flex-wrap items-center gap-2">
+                              <span
+                                style={{ color: meta.accentVar }}
+                                className="text-small font-display font-bold"
+                              >
+                                {row.competitionCode}
+                              </span>
+                              <span className="text-fg-muted">{row.competitionName}</span>
+                              {row.honour === "champion" ? (
+                                <Badge>Champion</Badge>
+                              ) : row.honour === "runner_up" ? (
+                                <Badge variant="outline">Runner-up</Badge>
+                              ) : null}
+                            </span>
+                          </TableCell>
+                          {/* A knockout has no table, so no position to quote. */}
+                          <TableCell className="text-center text-rank text-fg">
+                            {row.rank ?? "—"}
+                          </TableCell>
+                          <TableCell className="text-center tabular-nums">
+                            {row.record.played}
+                          </TableCell>
+                          <TableCell className="text-center tabular-nums">
+                            {row.record.won}
+                          </TableCell>
+                          <TableCell className="text-center tabular-nums">
+                            {row.record.drawn}
+                          </TableCell>
+                          <TableCell className="text-center tabular-nums">
+                            {row.record.lost}
+                          </TableCell>
+                          <TableCell className="text-center tabular-nums">
+                            {row.record.goalsFor}
+                          </TableCell>
+                          <TableCell className="text-center tabular-nums">
+                            {row.record.goalsAgainst}
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
+                  </TableBody>
+                </Table>
+              </div>
+            </section>
+
+            <section className="flex flex-col gap-3">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h3 className="text-subtitle font-display text-fg">Every match</h3>
+                <span className="text-small text-fg-subtle">
+                  {allMatches.length} in all, newest first
+                </span>
+              </div>
+              <MatchList matches={allMatches} empty="No matches on record." />
+            </section>
+          </TabsContent>
+        ) : null}
+      </UrlTabs>
     </div>
   );
 }

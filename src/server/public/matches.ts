@@ -41,6 +41,10 @@ export type PublicMatch = {
   competitionCode: Code;
   competitionName: string;
   competitionSlug: string;
+  /** Which season it belongs to — a club page spans several. */
+  seasonNumber: number | null;
+  seasonName: string | null;
+  seasonSlug: string | null;
   stageId: string | null;
   stageName: string | null;
   groupName: string | null;
@@ -62,7 +66,7 @@ const MATCH_SELECT = `
   id, status, home_score, away_score, penalties, home_pens, away_pens,
   is_two_legged, bracket_slot, winner_team_id, home_team_id, away_team_id,
   stage_id, group_id, round_id, gameweek_id, created_at,
-  competitions!inner(code, name, slug, season_id),
+  competitions!inner(code, name, slug, season_id, seasons!inner(number, name, slug)),
   gameweeks(number, name),
   rounds(number, label),
   stages(name),
@@ -89,7 +93,13 @@ type RawMatch = {
   round_id: string | null;
   gameweek_id: string | null;
   created_at: string;
-  competitions: { code: Code; name: string; slug: string; season_id: string } | null;
+  competitions: {
+    code: Code;
+    name: string;
+    slug: string;
+    season_id: string;
+    seasons: { number: number; name: string; slug: string } | null;
+  } | null;
   gameweeks: { number: number; name: string | null } | null;
   rounds: { number: number; label: string | null } | null;
   stages: { name: string } | null;
@@ -121,6 +131,9 @@ function toPublicMatch(m: RawMatch): PublicMatch {
     competitionCode: m.competitions?.code ?? "VPL",
     competitionName: m.competitions?.name ?? "",
     competitionSlug: m.competitions?.slug ?? "",
+    seasonNumber: m.competitions?.seasons?.number ?? null,
+    seasonName: m.competitions?.seasons?.name ?? null,
+    seasonSlug: m.competitions?.seasons?.slug ?? null,
     stageId: m.stage_id,
     stageName: m.stages?.name ?? null,
     groupName: m.groups?.name ?? null,
@@ -303,4 +316,51 @@ export async function getMatchScorers(matchId: string): Promise<MatchScorer[]> {
       // report is who scored, not who is alphabetically first.
       .sort((a, b) => b.goals - a.goals || b.assists - a.assists)
   );
+}
+
+/**
+ * Every match a club has ever played, newest season first.
+ *
+ * `getTeamMatches` is scoped to one season, which is right for "what is this
+ * club doing now" and wrong for a club page: a club that played Seasons 4 to 6
+ * and not the current one showed a trophy cabinet above two empty tabs.
+ */
+export async function getTeamMatchesAllTime(teamId: string) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(TAG.matches);
+
+  const { data } = await matchQuery().or(
+    `home_team_id.eq.${teamId},away_team_id.eq.${teamId}`,
+  );
+
+  const rows = mapRows(data);
+
+  // mapRows orders within a season; across seasons the newest comes first,
+  // which is the opposite of how a single season reads.
+  return rows.sort((a, b) => {
+    const season = (b.seasonNumber ?? 0) - (a.seasonNumber ?? 0);
+    return season !== 0 ? season : compareMatches(a, b);
+  });
+}
+
+/**
+ * Every played match in VFA history, newest season first.
+ *
+ * The results page was scoped to the current season, which left 603 imported
+ * matches unreachable from the one page whose job is finding a result. This is
+ * the "All seasons" option behind that filter.
+ */
+export async function getAllResults() {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(TAG.matches);
+
+  const { data } = await matchQuery().eq("status", "played");
+
+  return mapRows(data).sort((a, b) => {
+    const season = (b.seasonNumber ?? 0) - (a.seasonNumber ?? 0);
+    // Within a season the newest first, matching the single-season page.
+    return season !== 0 ? season : compareMatches(b, a);
+  });
 }
