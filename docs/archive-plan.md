@@ -13,14 +13,14 @@
 
 <https://vfa-efootball.pro.bd/archive> is one long page with six sections:
 
-| Section | What it offers |
-|---|---|
-| Database coverage | Total seasons · matches · goals · teams |
-| All-time records | Most dominant team, most trophies, most runners-up, best home record, best away record, biggest win, highest-scoring match, most goals in a season |
-| Team analytics | Pick a club, filter by season and tournament → P, W, D, L, GF, GA, GD, trophies, runner-ups |
-| Head-to-head | Pick two clubs → meetings, wins each, goals each |
-| Match explorer | Filter by season, tournament, club → search results |
-| Hall of Fame | Champions and runners-up |
+| Section           | What it offers                                                                                                                                     |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Database coverage | Total seasons · matches · goals · teams                                                                                                            |
+| All-time records  | Most dominant team, most trophies, most runners-up, best home record, best away record, biggest win, highest-scoring match, most goals in a season |
+| Team analytics    | Pick a club, filter by season and tournament → P, W, D, L, GF, GA, GD, trophies, runner-ups                                                        |
+| Head-to-head      | Pick two clubs → meetings, wins each, goals each                                                                                                   |
+| Match explorer    | Filter by season, tournament, club → search results                                                                                                |
+| Hall of Fame      | Champions and runners-up                                                                                                                           |
 
 ## 2 · Can we answer all of it? Yes — every single item
 
@@ -53,15 +53,15 @@ neither can we is goalscorers, for the reason in
 
 ## 3 · Where our site stands
 
-| | Data | On our site |
-|---|---|---|
-| Hall of Fame | ✓ | ✓ `/honours`, with a most-titles table |
-| Per-season standings, results, competitions | ✓ | ✓ `/seasons/season-04/…` |
-| Match explorer | ✓ | **partly** — `/results` filters by competition and club, but only the current season |
-| Team analytics | ✓ | **partly** — a club page shows honours but no history |
-| Coverage totals | ✓ | ✗ |
-| All-time records | ✓ | ✗ |
-| Head-to-head | ✓ | ✗ |
+|                                             | Data | On our site                                                                          |
+| ------------------------------------------- | ---- | ------------------------------------------------------------------------------------ |
+| Hall of Fame                                | ✓    | ✓ `/honours`, with a most-titles table                                               |
+| Per-season standings, results, competitions | ✓    | ✓ `/seasons/season-04/…`                                                             |
+| Match explorer                              | ✓    | **partly** — `/results` filters by competition and club, but only the current season |
+| Team analytics                              | ✓    | **partly** — a club page shows honours but no history                                |
+| Coverage totals                             | ✓    | ✗                                                                                    |
+| All-time records                            | ✓    | ✗                                                                                    |
+| Head-to-head                                | ✓    | ✗                                                                                    |
 
 ### One thing is actually broken
 
@@ -85,7 +85,7 @@ question.
 I would put each answer where the question is already being asked, and keep
 one page for the sweep of history.
 
-### 4.1 · Fix the club page — *first, and it is a bug*
+### 4.1 · Fix the club page — _first, and it is a bug_
 
 A club page becomes the club's whole record:
 
@@ -135,8 +135,8 @@ Two rules I would hold to, both of which the old page breaks:
 ### 4.3 · Head-to-head, where two clubs already meet
 
 Not a page with two dropdowns — a block on the match page, which already names
-both clubs: *"They have met 14 times. Astral Warriors have won 8, Athletico
-Madrid 4, with 2 draws."* and the last five meetings underneath.
+both clubs: _"They have met 14 times. Astral Warriors have won 8, Athletico
+Madrid 4, with 2 draws."_ and the last five meetings underneath.
 
 Plus a comparison on the club page against any other club, for when nobody is
 looking at a specific match.
@@ -147,7 +147,7 @@ matches there is now something to compare.
 
 **Effort:** small — the aggregation is a few lines.
 
-> **আপনার উত্তর: head to head must be needed..  kon page a thakbe ektu bhabte hobe.. but it must be added. tumi vebe ekta page a diye daw jekhane valo hoy, amar further motamt ei bisoye dorkar nai.**
+> **আপনার উত্তর: head to head must be needed.. kon page a thakbe ektu bhabte hobe.. but it must be added. tumi vebe ekta page a diye daw jekhane valo hoy, amar further motamt ei bisoye dorkar nai.**
 > <!-- এখন করব, নাকি পরে? -->
 
 ### 4.4 · Make the match explorer reach the archive
@@ -179,13 +179,13 @@ roll of honour, then the seasons.
 
 ## 5 · Order I would do it in
 
-| | What | Why here | Size |
-|---|---|---|---|
-| 1 | Club page history (4.1) | It is a bug: three trophies and no matches | medium |
-| 2 | Season filter on results (4.4) | 603 matches currently unreachable from the main results page | small |
-| 3 | `/records` (4.2) | The page that makes the archive worth having | medium |
-| 4 | Head-to-head (4.3) | Best after match pages and club pages are complete | small |
-| 5 | `/seasons` front door (4.5) | Ties it together, once there is something to tie | small |
+|     | What                           | Why here                                                     | Size   |
+| --- | ------------------------------ | ------------------------------------------------------------ | ------ |
+| 1   | Club page history (4.1)        | It is a bug: three trophies and no matches                   | medium |
+| 2   | Season filter on results (4.4) | 603 matches currently unreachable from the main results page | small  |
+| 3   | `/records` (4.2)               | The page that makes the archive worth having                 | medium |
+| 4   | Head-to-head (4.3)             | Best after match pages and club pages are complete           | small  |
+| 5   | `/seasons` front door (4.5)    | Ties it together, once there is something to tie             | small  |
 
 The first two are repairs — things that are wrong now that the archive exists.
 The last three are new.
@@ -212,13 +212,13 @@ tables be what they are.
 
 All five, in the order above.
 
-| | What | Where | Commit |
-|---|---|---|---|
-| 1 | Club page history | `/teams/[slug]` — all-time strip, History and Opponents tabs | `c0a2020` |
-| 2 | Season filter on results | `/results?season=all` — 623 matches, searchable by club | `c0a2020` |
-| 3 | All-time records | `/records` | `645805a` |
-| 4 | Head to head | match page block, plus Opponents on the club page | `0713572` |
-| 5 | Archive front door | `/seasons` | `b63362b` |
+|     | What                     | Where                                                        | Commit    |
+| --- | ------------------------ | ------------------------------------------------------------ | --------- |
+| 1   | Club page history        | `/teams/[slug]` — all-time strip, History and Opponents tabs | `c0a2020` |
+| 2   | Season filter on results | `/results?season=all` — 623 matches, searchable by club      | `c0a2020` |
+| 3   | All-time records         | `/records`                                                   | `645805a` |
+| 4   | Head to head             | match page block, plus Opponents on the club page            | `0713572` |
+| 5   | Archive front door       | `/seasons`                                                   | `b63362b` |
 
 Three things worth knowing afterwards:
 
