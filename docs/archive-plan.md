@@ -205,3 +205,35 @@ tables be what they are.
 
 > **আপনার উত্তর: ha koro**
 > <!-- -->
+
+---
+
+## 7 · What was built (25 August 2026)
+
+All five, in the order above.
+
+| | What | Where | Commit |
+|---|---|---|---|
+| 1 | Club page history | `/teams/[slug]` — all-time strip, History and Opponents tabs | `c0a2020` |
+| 2 | Season filter on results | `/results?season=all` — 623 matches, searchable by club | `c0a2020` |
+| 3 | All-time records | `/records` | `645805a` |
+| 4 | Head to head | match page block, plus Opponents on the club page | `0713572` |
+| 5 | Archive front door | `/seasons` | `b63362b` |
+
+Three things worth knowing afterwards:
+
+**Everything is counted from matches, never summed from standings.** A
+knockout stage has no table, so a sum of tables loses every cup match ever
+played. The club record, the all-time table, head-to-head and the coverage
+line all use the same pass.
+
+**A level score is a draw, whatever settled the tie.** Penalties send a club
+through; they do not rewrite the scoreline. Two records disagreeing on that
+would read as a bug, so the shoot-out is named against the meeting instead.
+
+**Seven seasons, not eight.** `/records` counts seasons that have matches;
+Season 02 has champions and no surviving results, so the page says so rather
+than letting its total quietly contradict the seasons list.
+
+The only thing still missing is what was always missing: goalscorers before
+Season 09, for the reason in [archive-import.md §3](./archive-import.md).
