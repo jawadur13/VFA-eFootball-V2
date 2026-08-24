@@ -62,11 +62,15 @@ const GROUPS: NavGroup[] = [
   },
 ];
 
-/** Every link, flattened — the phone menu shows them all without a submenu. */
-const ALL_GROUPS: NavGroup[] = [
-  { label: "News", href: "/news", links: [NEWS] },
-  ...GROUPS,
-];
+/**
+ * Every link, in order, for the phone menu.
+ *
+ * Flat rather than grouped. Headings are what make a *row* of five items
+ * legible across the top of a wide screen; in a narrow list where everything
+ * is visible at once they only add five rows of their own and push the last
+ * links below the fold. The order still carries the grouping.
+ */
+const ALL_LINKS: NavLink[] = [NEWS, ...GROUPS.flatMap((group) => group.links)];
 
 export function PublicNav() {
   const pathname = usePathname();
@@ -274,13 +278,12 @@ export function PublicNav() {
       </div>
 
       {/*
-        On a phone every link is listed under its heading rather than hidden
-        behind a second tap: a menu inside a menu is where things go missing.
+        On a phone every link is listed rather than hidden behind a second
+        tap: a menu inside a menu is where things go missing.
 
-        Two columns, because one was eleven links and five headings stacked to
-        about 700px — taller than the drawer, so the last group was always
-        below the fold and reached by scrolling. Paired up it fits on screen
-        at once, which is the whole point of showing every group open.
+        Two columns and no headings. One column with headings ran to about
+        700px — taller than the drawer, so the last links sat below the fold.
+        This is six rows.
       */}
       {open ? (
         <nav
@@ -308,44 +311,31 @@ export function PublicNav() {
             />
           </form>
 
-          {ALL_GROUPS.map((group) => (
-            <div key={group.label} className="mb-3 flex flex-col gap-1">
-              <span className="px-3 text-small font-medium tracking-wide text-fg-subtle uppercase">
-                {group.label}
-              </span>
-              <div className="grid grid-cols-2 gap-1">
-                {group.links.map((link, index) => (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    className={cn(
-                      /*
-                        Every row is filled.
-
-                        An odd group leaves one item over, and half a row with
-                        a gap beside it reads as something missing rather than
-                        as a layout. The odd one out takes the whole row
-                        instead — so a group of three is a pair and a bar, and
-                        a group of one is just a bar.
-                      */
-                      group.links.length % 2 === 1 &&
-                        index === group.links.length - 1 &&
-                        "col-span-2",
-                      "truncate rounded-md px-3 py-2.5 text-body",
-                      isActive(link.href)
-                        ? "bg-bg-hover font-medium text-fg"
-                        : "text-fg-muted hover:bg-bg-elev hover:text-fg",
-                    )}
-                  >
-                    {link.label}
-                  </Link>
-                ))}
-              </div>
-            </div>
-          ))}
+          <div className="grid grid-cols-2 gap-1">
+            {ALL_LINKS.map((link, index) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className={cn(
+                  // An odd count leaves one over, and half a row with a gap
+                  // beside it reads as something missing rather than as a
+                  // layout. The last one takes the whole row instead.
+                  ALL_LINKS.length % 2 === 1 &&
+                    index === ALL_LINKS.length - 1 &&
+                    "col-span-2",
+                  "truncate rounded-md px-3 py-2.5 text-body",
+                  isActive(link.href)
+                    ? "bg-bg-hover font-medium text-fg"
+                    : "text-fg-muted hover:bg-bg-elev hover:text-fg",
+                )}
+              >
+                {link.label}
+              </Link>
+            ))}
+          </div>
           <Link
             href="/login"
-            className="mt-1 block rounded-md border border-input px-3 py-2 text-center text-body text-fg-body"
+            className="mt-3 block rounded-md border border-input px-3 py-2.5 text-center text-body text-fg-body"
           >
             Login
           </Link>
