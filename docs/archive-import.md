@@ -614,8 +614,9 @@ Nothing to fix in the import: it carried faithfully what was there. But if you
 remember which it was, that is worth knowing before someone reads the page and
 reports it as a bug.
 
-> **আপনার উত্তর:**
-> <!-- Season 1 er champion table theke keno alada? -->
+**Answered on 2026-08-25, and fixed — see §13.** Season 01 was a league *and*
+a knockout: a round-robin, then two semi-finals, a final and a third-place
+match. The import had put the playoff into the league table.
 
 ### A note for the next import
 
@@ -624,3 +625,75 @@ goes around the cache the public pages read through — so the site kept serving
 what it had cached until the dev server was restarted. The importer says so now
 when it commits. Not a defect, but the kind of thing that costs an hour if
 nobody writes it down.
+
+---
+
+## 13 · Season 01 was a league and a knockout
+
+Jawadur identified the last four matches from the results page: two
+semi-finals, the final, and a third-place play-off. The old database recorded
+them in the same flat list as the league, so the import put them in the table.
+
+Two things gave it away before he said so, and both now make sense:
+
+- clubs had played **8 or 10** matches rather than the same number
+- the champion sat **third** in its own table
+
+### The fix
+
+The four matches moved into a knockout stage of the same competition. No
+result changed — same scores, same clubs, same home and away, same timestamps.
+Only which stage they belong to.
+
+The table was not edited. Moving a match fires the recompute trigger for the
+stage it left, so `standings` rebuilt itself:
+
+```
+ #  Club                     P   W  D  L   GF  GA  GD  Pts
+ 1  Chatgaiya FC             8   7  0  1   21   6  15   21
+ 2  Ginger FC                8   5  2  1   17  12   5   17
+ 3  FC Narsingdi Blasters    8   4  2  2   16  10   6   14
+ 4  Wretchedly Terrible FC   8   3  3  2   26  14  12   12
+ …
+ 9  Matriskx FC              8   0  0  8    1  33 -32    0
+```
+
+Every club now has eight matches, and **the four semi-finalists are exactly the
+top four** — which is the confirmation that the format was read correctly, and
+was not something either of us arranged.
+
+The champion is no longer a contradiction: FC Narsingdi Blasters finished third
+in the league and won the final 0–1. Both facts are on the site, and they agree.
+
+### The shootout whose score is gone
+
+The semi-final finished FC Narsingdi Blasters 0–0 Ginger FC, and Narsingdi
+played the final — so they won the shootout. The score of it was never recorded
+and cannot be recovered.
+
+The engine derives every winner and refuses a hand-set one: *"The winner is
+always derived; a hand-set value is never trusted."* That rule is right, and it
+had one gap this walked into. Both ways out without changing it were bad —
+inventing a score puts a fabrication on a page that reads as a record, and
+leaving it alone throws away something known because something else is not.
+
+So **migration 0013** adds `matches.penalty_winner_team_id`: who won the
+shootout, consulted **only** where penalties were played and the score is
+absent. Deliberately the last branch in the resolver, so a recorded score
+always decides it first and the two can never disagree. A constraint keeps it
+to one of the two clubs actually playing.
+
+Five assertions in `engine-check` hold it in place, including the two that
+matter most: that a recorded score outranks a named winner, and that a club not
+in the match is refused. 25/25.
+
+### If this happens again
+
+`scripts/fix-season-01.mjs` is written for this one season and finds its four
+matches by club and score rather than by position, so it cannot quietly move
+the wrong ones. Season 8, when it arrives, may have its own shape — that is a
+conversation, not a script to re-run.
+
+Seasons 04 to 07 were checked for the same pattern and do not have it: their
+last matches are ordinary league fixtures between assorted clubs, and their
+champions already agreed with their tables.

@@ -407,6 +407,7 @@ export type Database = {
           next_match_id: string | null
           next_slot: string | null
           created_at: string
+          penalty_winner_team_id: string | null
         }
         Insert: {
           id?: string
@@ -430,6 +431,7 @@ export type Database = {
           next_match_id?: string | null
           next_slot?: string | null
           created_at?: string
+          penalty_winner_team_id?: string | null
         }
         Update: {
           id?: string
@@ -453,6 +455,7 @@ export type Database = {
           next_match_id?: string | null
           next_slot?: string | null
           created_at?: string
+          penalty_winner_team_id?: string | null
         }
         Relationships: [
           {
@@ -495,6 +498,13 @@ export type Database = {
             columns: ["next_match_id"]
             isOneToOne: false
             referencedRelation: "matches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "matches_penalty_winner_team_id_fkey"
+            columns: ["penalty_winner_team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
             referencedColumns: ["id"]
           },
           {

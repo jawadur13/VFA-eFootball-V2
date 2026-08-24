@@ -335,6 +335,75 @@ async function main() {
       awayGoals.winner_team_id === teams.B,
     `agg ${awayGoals.home_score}-${awayGoals.away_score}, winner ${awayGoals.winner_team_id === teams.B ? "B (correct)" : awayGoals.winner_team_id}`);
 
+  // --- penalties -----------------------------------------------------------
+  console.log("\nPenalties, including a shootout whose score was lost");
+
+  const shootout = await one(
+    `insert into matches (competition_id, stage_id, home_team_id, away_team_id,
+                          status, home_score, away_score)
+     values ($1, $2, $3, $4, 'played', 1, 1) returning id`,
+    [vpl.id, ko.id, teams.A, teams.B],
+  );
+
+  const level = await one("select winner_team_id from matches where id = $1", [shootout.id]);
+  check("a level knockout tie has no winner on its own", level.winner_team_id === null);
+
+  await client.query(
+    `update matches set penalties = true, home_pens = 5, away_pens = 4 where id = $1`,
+    [shootout.id],
+  );
+  const scored = await one("select winner_team_id from matches where id = $1", [shootout.id]);
+  check("a recorded shootout decides it", scored.winner_team_id === teams.A);
+
+  /*
+    The archive case: penalties were played, the score is gone.
+
+    Season 01's semi-final finished 0-0 and the club that went through is
+    known; the shootout score never was recorded and cannot be recovered.
+    Inventing one would put a fabrication on a page, so the column says who
+    won and nothing about by how much.
+  */
+  await client.query(
+    `update matches set home_pens = null, away_pens = null, penalty_winner_team_id = $2
+     where id = $1`,
+    [shootout.id, teams.B],
+  );
+  const lost = await one(
+    "select winner_team_id, home_pens from matches where id = $1",
+    [shootout.id],
+  );
+  check("a shootout with no score still names its winner",
+    lost.winner_team_id === teams.B && lost.home_pens === null,
+    `winner ${lost.winner_team_id === teams.B ? "B (correct)" : lost.winner_team_id}`);
+
+  // The recorded score has to win, or two sources of truth could disagree.
+  await client.query(
+    `update matches set home_pens = 3, away_pens = 1 where id = $1`,
+    [shootout.id],
+  );
+  const both = await one("select winner_team_id from matches where id = $1", [shootout.id]);
+  check("a recorded score outranks the named winner", both.winner_team_id === teams.A,
+    both.winner_team_id === teams.A ? "A, from the 3-1" : "named winner won — wrong way round");
+
+  // And it cannot name a club that is not playing.
+  let refused = false;
+  await client.query("savepoint before_bad_winner");
+  try {
+    await client.query(
+      `update matches set penalty_winner_team_id = $2 where id = $1`,
+      [shootout.id, teams.C],
+    );
+    await client.query("release savepoint before_bad_winner");
+  } catch {
+    refused = true;
+    // Postgres aborts the transaction on a constraint violation; without this
+    // every later statement in the run fails too.
+    await client.query("rollback to savepoint before_bad_winner");
+  }
+  check("a winner who was not in the match is refused", refused);
+
+  await client.query("delete from matches where id = $1", [shootout.id]);
+
   // --- bracket advancement and retraction ----------------------------------
   console.log("\nBracket advancement and retraction (B2)");
 
