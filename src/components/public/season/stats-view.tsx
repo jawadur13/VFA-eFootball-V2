@@ -1,7 +1,12 @@
 import Link from "next/link";
 import { listCompetitions } from "@/server/public/competitions";
 import { listTeams } from "@/server/public/teams";
-import { getLeaderboard, parseMetric, METRIC_LABEL } from "@/server/public/stats";
+import {
+  getLeaderboard,
+  parseMetric,
+  seasonHasPlayerStats,
+  METRIC_LABEL,
+} from "@/server/public/stats";
 import { TeamCrest } from "@/components/public/team-crest";
 import { EmptyState } from "@/components/public/empty-state";
 import { StatsFilters } from "@/components/public/season/stats-filters";
@@ -28,10 +33,11 @@ export async function StatsView({
     params.competition && params.competition !== "all" ? params.competition : null;
   const teamId = params.team && params.team !== "all" ? params.team : null;
 
-  const [competitions, teams, all] = await Promise.all([
+  const [competitions, teams, all, hasPlayerStats] = await Promise.all([
     listCompetitions(seasonId),
     listTeams(),
     getLeaderboard({ seasonId, competitionId, teamId, metric }),
+    seasonHasPlayerStats(seasonId),
   ]);
 
   // The club as well: "who is scoring for Real Madrid" is the same question
@@ -53,7 +59,14 @@ export async function StatsView({
         <EmptyState>
           {q
             ? `No player on this leaderboard matches "${q}".`
-            : `No ${METRIC_LABEL[metric].toLowerCase()} recorded yet.`}
+            : hasPlayerStats
+              ? `No ${METRIC_LABEL[metric].toLowerCase()} recorded yet.`
+              : /*
+                  An older season, run before goals and assists were kept per
+                  match. "No goals recorded yet" would say the season had none
+                  in it, which is a lie about a season that was played.
+                */
+                "Goals and assists were not recorded for this season, so there is no leaderboard for it. The results and the final tables are complete."}
         </EmptyState>
       ) : (
         <div className="overflow-x-auto rounded-xl bg-bg-elev shadow-e1">

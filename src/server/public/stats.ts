@@ -102,7 +102,9 @@ export async function getPlayerStats(playerId: string, seasonId: string) {
   const supabase = publicClient();
   const { data } = await supabase
     .from("player_match_stats")
-    .select("goals, assists, competition_id, competitions!inner(name, code, slug, season_id)")
+    .select(
+      "goals, assists, competition_id, competitions!inner(name, code, slug, season_id)",
+    )
     .eq("player_id", playerId)
     .eq("competitions.season_id", seasonId);
 
@@ -136,4 +138,27 @@ export async function getPlayerStats(playerId: string, seasonId: string) {
       a.name.localeCompare(b.name),
     ),
   };
+}
+
+/**
+ * Did anyone record goals and assists for this season at all?
+ *
+ * "Nobody has scored yet" and "nobody wrote down who scored" look identical
+ * on a leaderboard — both are an empty list — and for an archived season the
+ * second is the true one and the first is a lie. Older VFA seasons were run
+ * before player stats were kept, so their Stats page has to say so rather
+ * than imply the season had no goals in it.
+ */
+export async function seasonHasPlayerStats(seasonId: string): Promise<boolean> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(TAG.stats);
+
+  const supabase = publicClient();
+  const { count } = await supabase
+    .from("player_match_stats")
+    .select("id, competitions!inner(season_id)", { count: "exact", head: true })
+    .eq("competitions.season_id", seasonId);
+
+  return (count ?? 0) > 0;
 }
