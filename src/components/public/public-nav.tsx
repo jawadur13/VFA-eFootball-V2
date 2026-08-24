@@ -314,15 +314,23 @@ export function PublicNav() {
                 {group.label}
               </span>
               <div className="grid grid-cols-2 gap-1">
-                {group.links.map((link) => (
+                {group.links.map((link, index) => (
                   <Link
                     key={link.href}
                     href={link.href}
                     className={cn(
-                      // A single-link group spans the row: "News" and "Teams"
-                      // are destinations in their own right, and half a row
-                      // with a gap beside it reads as something missing.
-                      group.links.length === 1 && "col-span-2",
+                      /*
+                        Every row is filled.
+
+                        An odd group leaves one item over, and half a row with
+                        a gap beside it reads as something missing rather than
+                        as a layout. The odd one out takes the whole row
+                        instead — so a group of three is a pair and a bar, and
+                        a group of one is just a bar.
+                      */
+                      group.links.length % 2 === 1 &&
+                        index === group.links.length - 1 &&
+                        "col-span-2",
                       "truncate rounded-md px-3 py-2.5 text-body",
                       isActive(link.href)
                         ? "bg-bg-hover font-medium text-fg"
