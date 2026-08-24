@@ -13,23 +13,47 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { RuleTree } from "./rule-tree";
 import { PublishButton } from "./publish-controls";
-import { FilterBar, SearchInput } from "@/components/ui/filters";
+import { FilterBar, FilterSelect, SearchInput } from "@/components/ui/filters";
 
 export const metadata = { title: "Rulebook — VFA Admin" };
 
 export default async function AdminRulesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string }>;
+  searchParams: Promise<{ q?: string; part?: string }>;
 }) {
   const actor = await requireAdmin();
   if (!can(actor, "rules.manage")) return <NoAccess capability="rules.manage" />;
 
-  const q = ((await searchParams).q ?? "").trim();
+  const params = await searchParams;
+  const q = (params.q ?? "").trim();
   const [draft, published] = await Promise.all([loadDraft(), loadPublished()]);
   const full = buildRulebook(draft);
-  const tree = filterRulebook(full, q);
   const changes = countUnpublishedChanges(draft, published.nodes);
+
+  /*
+    One part at a time, by default.
+
+    The whole draft is 922 points with a row of controls on each, which came to
+    6.8MB of payload for a page where an admin is almost always working inside
+    one section. Rendering a part cuts that to what is being edited.
+
+    "All parts" is still there, and it is what you pick to move a section
+    relative to another — that is the one thing a part view cannot offer,
+    because the other parts are not on screen to move it past.
+  */
+  const parts = full.map((node) => ({
+    id: node.id,
+    label: `${node.number ?? "•"} ${node.heading ?? "Untitled"}`,
+  }));
+
+  const showAll = params.part === "all" || q.length > 0;
+  const selected = showAll
+    ? null
+    : (parts.find((part) => part.id === params.part) ?? parts[0] ?? null);
+
+  const searched = filterRulebook(full, q);
+  const tree = selected ? searched.filter((node) => node.id === selected.id) : searched;
 
   return (
     <div className="flex flex-col gap-6">
@@ -59,13 +83,21 @@ export default async function AdminRulesPage({
         <PublishButton changes={changes} />
       </div>
 
-      <FilterBar params={["q"]}>
+      <FilterBar params={["q", "part"]}>
         <SearchInput placeholder="Search the draft" className="sm:w-96" />
-        {q ? (
-          <span className="text-small text-fg-subtle">
-            {countRules(tree)} of {countRules(full)} points
-          </span>
-        ) : null}
+        {/* A search spans the book, so the part picker steps aside for it. */}
+        {q ? null : (
+          <FilterSelect
+            param="part"
+            allLabel="All parts (slower)"
+            label="Part"
+            options={parts.map((part) => ({ value: part.id, label: part.label }))}
+            className="sm:w-72"
+          />
+        )}
+        <span className="text-small text-fg-subtle">
+          {countRules(tree)} of {countRules(full)} points
+        </span>
       </FilterBar>
 
       <Tabs defaultValue="edit">
@@ -89,6 +121,14 @@ export default async function AdminRulesPage({
             "move down" would mean one thing on screen and another to the
             planner. Editing and deleting stay: those act on one point by id.
           */}
+          {selected && parts.length > 1 ? (
+            <p className="rounded-xl bg-bg-raised p-3 text-small text-fg-muted">
+              Showing one part. Everything inside it can be edited and reordered; moving
+              the part itself needs “All parts”, since the sections it would move past are
+              not on screen.
+            </p>
+          ) : null}
+
           {q ? (
             <p className="rounded-xl bg-bg-raised p-3 text-small text-fg-muted">
               Showing what matches “{q}”. Editing and deleting work as usual; reordering
@@ -97,7 +137,7 @@ export default async function AdminRulesPage({
             </p>
           ) : null}
 
-          <RuleTree tree={tree} reorderable={!q} />
+          <RuleTree tree={tree} reorderable={!q} rootMovable={showAll} />
         </TabsContent>
 
         <TabsContent value="preview">

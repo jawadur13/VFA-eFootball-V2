@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getCurrentSeason } from "@/server/public/seasons";
 import { listGameweeks } from "@/server/public/gameweeks";
 import { getGameweekMatches } from "@/server/public/matches";
@@ -76,9 +77,17 @@ export default async function SchedulePage({
 
       {gameweeks.length === 0 || (filtered && matches.length === 0) ? (
         <EmptyState>
-          {filtered
-            ? "No match in the calendar matches that. Try a shorter search, or clear the filters."
-            : "No Gameweeks scheduled yet."}
+          {filtered ? (
+            "No match in the calendar matches that. Try a shorter search, or clear the filters."
+          ) : (
+            <>
+              No Gameweeks scheduled yet.{" "}
+              <Link href="/competitions" className="text-accent-blue hover:underline">
+                The competitions
+              </Link>{" "}
+              are set up first.
+            </>
+          )}
         </EmptyState>
       ) : (
         <div className="flex flex-col gap-8">

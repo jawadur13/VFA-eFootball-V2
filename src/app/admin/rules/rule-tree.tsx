@@ -254,8 +254,18 @@ function projectDrop(
 export function RuleTree({
   tree,
   reorderable = true,
+  rootMovable = true,
 }: {
   tree: NumberedNode[];
+  /**
+   * False when the tree shown is one part of a larger book.
+   *
+   * Everything inside that part has all of its siblings on screen, so moving
+   * within it is well defined. The part itself is not: its siblings are the
+   * other parts, which are not rendered. So the top level keeps its edit and
+   * delete controls and loses its position ones.
+   */
+  rootMovable?: boolean;
   /**
    * False while the tree is filtered. A move is defined against a point's
    * siblings, and a filtered tree is missing some of them — so the answer to
@@ -411,7 +421,7 @@ export function RuleTree({
           <ul className="flex flex-col rounded-xl bg-bg-elev shadow-e1 p-2">
             {dragItems.map((node) => (
               <SortableRow
-                reorderable={reorderable}
+                reorderable={reorderable && (rootMovable || node.depth > 0)}
                 key={node.id}
                 node={node}
                 siblings={siblingsIn(dragItems, node)}

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getCurrentSeason, listSwitchableSeasons } from "@/server/public/seasons";
 import { getResults } from "@/server/public/matches";
 import { MatchList } from "@/components/public/match-list";
@@ -75,9 +76,17 @@ export default async function ResultsPage({
       <MatchList
         matches={results}
         empty={
-          filtered
-            ? "No result matches that. Try a shorter search, or clear the filters."
-            : "No results recorded yet."
+          filtered ? (
+            "No result matches that. Try a shorter search, or clear the filters."
+          ) : (
+            <>
+              No results recorded yet.{" "}
+              <Link href="/fixtures" className="text-accent-blue hover:underline">
+                See what is coming up
+              </Link>
+              .
+            </>
+          )
         }
       />
       <Pagination

@@ -48,9 +48,17 @@ export default async function NewsPage({
 
       {articles.length === 0 ? (
         <EmptyState>
-          {q
-            ? "No article matches that. Try a shorter search."
-            : "No articles published yet."}
+          {q ? (
+            "No article matches that. Try a shorter search."
+          ) : (
+            <>
+              No articles published yet.{" "}
+              <Link href="/results" className="text-accent-blue hover:underline">
+                The latest results
+              </Link>{" "}
+              are the story for now.
+            </>
+          )}
         </EmptyState>
       ) : (
         <div className="flex flex-col gap-6">

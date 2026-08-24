@@ -323,10 +323,19 @@ if (team) {
     "empty state missing",
   );
   check(
-    "/admin/rules: reordering is offered on the whole draft",
+    "/admin/rules: reordering is offered",
     full.body.includes("Move up") && full.body.includes("Move down"),
     "move controls missing from the unfiltered tree",
   );
+  // The default view is one part, so the whole draft has to be asked for by
+  // name — and it is the only view where a section can be moved past another.
+  const everything = await get("/admin/rules?part=all", cookie);
+  check(
+    "/admin/rules: one part by default, the whole draft on request",
+    full.body.length < everything.body.length / 4,
+    (full.body.length / 1024).toFixed(0) + "kb vs " + (everything.body.length / 1024).toFixed(0) + "kb",
+  );
+
   check(
     "/admin/rules: reordering is withdrawn while filtered",
     !hit.body.includes("Move up") && !hit.body.includes("Move down"),

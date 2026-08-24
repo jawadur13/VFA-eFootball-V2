@@ -71,9 +71,17 @@ export default async function TeamsPage({
 
       {teams.length === 0 ? (
         <EmptyState>
-          {filtered
-            ? "No club matches that. Try a shorter search, or clear the filters."
-            : "No clubs registered yet."}
+          {filtered ? (
+            "No club matches that. Try a shorter search, or clear the filters."
+          ) : (
+            <>
+              No clubs registered yet. They appear here as the season is set up —{" "}
+              <Link href="/rules" className="text-accent-blue hover:underline">
+                the rulebook
+              </Link>{" "}
+              explains how a club joins.
+            </>
+          )}
         </EmptyState>
       ) : (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

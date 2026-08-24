@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getCurrentSeason } from "@/server/public/seasons";
 import { getFixtures } from "@/server/public/matches";
 import { MatchList } from "@/components/public/match-list";
@@ -64,9 +65,18 @@ export default async function FixturesPage({
       <MatchList
         matches={fixtures}
         empty={
-          filtered
-            ? "No fixture matches that. Try a shorter search, or clear the filters."
-            : "No fixtures published yet. Matches appear here once they are assigned to a Gameweek."
+          filtered ? (
+            "No fixture matches that. Try a shorter search, or clear the filters."
+          ) : (
+            <>
+              No fixtures published yet — they appear here once a match is assigned to a
+              Gameweek.{" "}
+              <Link href="/results" className="text-accent-blue hover:underline">
+                The results so far
+              </Link>{" "}
+              are worth a look meanwhile.
+            </>
+          )
         }
       />
       <Pagination

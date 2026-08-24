@@ -12,7 +12,8 @@ export function MatchList({
   grouped = true,
 }: {
   matches: PublicMatch[];
-  empty: string;
+  /** What to say when there is nothing — a sentence, or one with a way out of it. */
+  empty: React.ReactNode;
   grouped?: boolean;
 }) {
   if (matches.length === 0) return <EmptyState>{empty}</EmptyState>;
