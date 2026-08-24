@@ -55,24 +55,27 @@ const arg = (name, fallback = null) => {
  *
  * PostgREST exposes no catalogue, so there is no way to ask "what tables do
  * you have" over this connection — the names have to be guessed and the
- * misses reported. These are this project's own names plus the ones a
- * football database usually ends up with; a `--table` argument covers
- * anything the guesses miss.
+ * misses reported. The first five are the ones Jawadur confirmed are in the
+ * old project; the rest are kept in case a table was missed off the list, and
+ * a `--table` argument covers anything neither found.
  */
 const CANDIDATES = [
+  // The old VFA project, as listed in its Table Editor.
   "seasons",
-  "competitions",
   "tournaments",
+  "teams",
+  "matches",
+  "hall_of_fame",
+
+  "competitions",
   "stages",
   "groups",
   "rounds",
   "gameweeks",
   "weeks",
-  "teams",
   "clubs",
   "players",
   "managers",
-  "matches",
   "fixtures",
   "results",
   "games",

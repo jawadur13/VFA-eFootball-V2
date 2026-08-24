@@ -277,6 +277,35 @@ changes where the reading happens.
 - **Seasons that overlap.** If Season 8 exists in both, we decide whether to
   import, skip, or merge before anything is written.
 
+### What the old project holds
+
+Jawadur's Table Editor lists five tables:
+
+```
+hall_of_fame · matches · seasons · teams · tournaments
+```
+
+They map onto this schema almost one to one, which is the good case:
+
+| Old | This project | Notes |
+|---|---|---|
+| `seasons` | `seasons` | |
+| `tournaments` | `competitions` | one per season, mapped onto VPL/VCL/VCC/VSS |
+| `teams` | `teams` | matched by name to clubs that already exist |
+| `matches` | `matches` + `stages` | a stage has to be invented per competition — VPL a `league` stage, the cups one `knockout` stage each |
+| `hall_of_fame` | `season_awards` | champions and runners-up |
+
+**And it settles the open question: there is no players table and no scorers
+table**, so the old seasons have no leaderboard and cannot be given one. That
+is now certain rather than assumed, and §3 is what the site will show for
+them.
+
+What still has to be read before any of this is written down as a plan is the
+*columns* — whether `matches` names its clubs by id or by text, whether
+`tournaments` says which of the four it is, whether `hall_of_fame` separates
+champion from runner-up or stores a position. That is what
+`legacy-inspect.mjs` is for.
+
 ### What it cannot recover
 
 Whatever the old project did not store. If it has no goalscorer table then the
