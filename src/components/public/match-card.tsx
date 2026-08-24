@@ -87,9 +87,15 @@ export function MatchCard({ match }: { match: PublicMatch }) {
           {match.gameweekLabel ? (
             <span className="text-small text-fg-subtle">{match.gameweekLabel}</span>
           ) : null}
-          <Badge variant={played ? "default" : "secondary"}>
-            {STATUS_LABEL[match.status]}
-          </Badge>
+          <Link
+            href={`/matches/${match.id}`}
+            aria-label={`Match details: ${match.homeName ?? "TBD"} versus ${match.awayName ?? "TBD"}`}
+            className="rounded-full transition-opacity hover:opacity-80"
+          >
+            <Badge variant={played ? "default" : "secondary"}>
+              {STATUS_LABEL[match.status]}
+            </Badge>
+          </Link>
         </div>
       </div>
 

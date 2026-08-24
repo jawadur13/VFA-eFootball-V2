@@ -27,6 +27,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     supabase.from("managers").select("id"),
   ]);
 
+  /*
+    Played matches only. A fixture's page exists and says "scheduled", which
+    is true but not worth a search engine's time — and the page changes the
+    moment the result goes in, so listing it early only invites a crawl of
+    something that is about to be replaced.
+  */
+  const matches = season
+    ? await supabase
+        .from("matches")
+        .select("id, competitions!inner(season_id)")
+        .eq("competitions.season_id", season.id)
+        .eq("status", "played")
+    : { data: [] };
+
   const competitions = season
     ? await supabase.from("competitions").select("slug").eq("season_id", season.id)
     : { data: [] };
@@ -103,6 +117,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: now,
       changeFrequency: "monthly",
       priority: 0.4,
+    });
+  }
+
+  for (const match of matches.data ?? []) {
+    entries.push({
+      url: `${siteUrl}/matches/${match.id}`,
+      lastModified: now,
+      changeFrequency: "monthly",
+      priority: 0.5,
     });
   }
 

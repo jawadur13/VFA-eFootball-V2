@@ -248,6 +248,10 @@ const article = await first("news", "slug");
 if (article) dynamic.push(`/news/${article.slug}`);
 const competition = await first("competitions", "slug");
 if (competition) dynamic.push(`/competitions/${competition.slug}`);
+// The scoreline is two clubs and a score in one row — the layout most likely
+// to run out of width on a phone.
+const playedMatch = await first("matches", "id");
+if (playedMatch) dynamic.push(`/matches/${playedMatch.id}`);
 
 for (const path of dynamic) pages.push(await inspect(path));
 

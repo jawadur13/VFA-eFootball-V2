@@ -257,3 +257,60 @@ export async function getGameweekMatches(seasonId: string) {
     .not("gameweek_id", "is", null);
   return mapRows(data);
 }
+
+export type MatchScorer = {
+  playerId: string;
+  playerName: string;
+  teamId: string;
+  goals: number;
+  assists: number;
+};
+
+/**
+ * One match, whole — with its legs and who scored in it.
+ *
+ * Everything a match page shows was already recorded and had nowhere to be
+ * read from: a match had no page, so nothing ever asked for one by id.
+ */
+export async function getMatch(id: string): Promise<PublicMatch | null> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(TAG.matches);
+
+  const { data } = await matchQuery().eq("id", id).maybeSingle();
+  if (!data) return null;
+
+  const [match] = await withLegs(mapRows([data]));
+  return match ?? null;
+}
+
+/**
+ * Who scored and who assisted, by club.
+ *
+ * `player_match_stats` records a row per player who did something, so a
+ * scoreline of 3–1 has at most four rows and often fewer — two goals from one
+ * player is one row with `goals: 2`, which is why the page counts rather than
+ * lists.
+ */
+export async function getMatchScorers(matchId: string): Promise<MatchScorer[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(TAG.matches, TAG.stats);
+
+  const { data } = await publicClient()
+    .from("player_match_stats")
+    .select("player_id, team_id, goals, assists, players(name)")
+    .eq("match_id", matchId);
+
+  return (data ?? [])
+    .map((row) => ({
+      playerId: row.player_id,
+      playerName: row.players?.name ?? "Unknown player",
+      teamId: row.team_id,
+      goals: row.goals,
+      assists: row.assists,
+    }))
+    // Scorers first, then by how much they did — the top line of a match
+    // report is who scored, not who is alphabetically first.
+    .sort((a, b) => b.goals - a.goals || b.assists - a.assists);
+}

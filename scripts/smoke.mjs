@@ -287,6 +287,16 @@ for (const route of PUBLIC_ROUTES) await check(route);
 
   // An article renders through the shared markdown renderer, so a parser
   // regression shows up as a broken page rather than as odd-looking text.
+  // A match finally has a page of its own; nothing else in this file opens one.
+  const playedMatch = await one(
+    "/matches/:id",
+    "no played match in the database",
+    supabase.from("matches").select("id").eq("status", "played").limit(1).maybeSingle(),
+  );
+  if (playedMatch) {
+    await check({ path: `/matches/${playedMatch.id}`, expect: "Full time" });
+  }
+
   const article = await one(
     "/news/:slug",
     "no published article",
