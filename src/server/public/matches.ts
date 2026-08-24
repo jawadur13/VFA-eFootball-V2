@@ -319,6 +319,32 @@ export async function getMatchScorers(matchId: string): Promise<MatchScorer[]> {
 }
 
 /**
+ * Every meeting between two clubs, newest season first.
+ *
+ * Both orders of the fixture in one filter — `and()` nested inside `or()` is
+ * how PostgREST expresses "this pair, either way round", and the alternative
+ * of fetching one club's whole history to keep two dozen rows would be a
+ * hundred times the payload on a page that only asks about one rivalry.
+ */
+export async function getMeetings(teamA: string, teamB: string) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(TAG.matches);
+
+  const { data } = await matchQuery()
+    .eq("status", "played")
+    .or(
+      `and(home_team_id.eq.${teamA},away_team_id.eq.${teamB}),` +
+        `and(home_team_id.eq.${teamB},away_team_id.eq.${teamA})`,
+    );
+
+  return mapRows(data).sort((a, b) => {
+    const season = (b.seasonNumber ?? 0) - (a.seasonNumber ?? 0);
+    return season !== 0 ? season : compareMatches(b, a);
+  });
+}
+
+/**
  * Every match a club has ever played, newest season first.
  *
  * `getTeamMatches` is scoped to one season, which is right for "what is this

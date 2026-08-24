@@ -6,6 +6,7 @@ import { getTeamMatches, getTeamMatchesAllTime } from "@/server/public/matches";
 import { StatTile } from "@/components/ui/surface";
 import { UrlTabs } from "@/components/ui/url-tabs";
 import { COMPETITION_META } from "@/lib/competitions";
+import { byOpponent, type SidedMatch } from "@/lib/head-to-head";
 import { getTeamHonours } from "@/server/public/honours";
 import { HonoursStrip } from "@/components/public/honours-strip";
 import { TeamCrest } from "@/components/public/team-crest";
@@ -74,6 +75,15 @@ export default async function TeamProfilePage({
   */
   const past = allMatches.filter((m) => m.seasonNumber !== (season?.number ?? -1));
 
+  /*
+    Every opponent, rather than a dropdown to pick one.
+
+    A picker asks you to guess who is worth comparing before it will tell you
+    anything; a table of the lot puts the rivalry, and the club they have never
+    beaten, in front of you. It costs nothing — the matches are already here.
+  */
+  const opponents = byOpponent(allMatches as SidedMatch[], team.id);
+
   const manager = team.managers;
   const socials = (team.socials ?? {}) as Record<string, string>;
   const socialEntries = Object.entries(socials).filter(([, value]) => value);
@@ -135,6 +145,9 @@ export default async function TeamProfilePage({
           <TabsTrigger value="results">This season</TabsTrigger>
           {past.length > 0 ? (
             <TabsTrigger value="history">History ({past.length})</TabsTrigger>
+          ) : null}
+          {opponents.length > 0 ? (
+            <TabsTrigger value="opponents">Opponents ({opponents.length})</TabsTrigger>
           ) : null}
         </TabsList>
 
@@ -303,6 +316,66 @@ export default async function TeamProfilePage({
               </div>
               <MatchList matches={allMatches} empty="No matches on record." />
             </section>
+          </TabsContent>
+        ) : null}
+
+        {opponents.length > 0 ? (
+          <TabsContent value="opponents" className="flex flex-col gap-3">
+            <p className="text-small text-fg-subtle">
+              Every club {team.name} has played, most-played first. A tie settled on
+              penalties counts as a draw, as it does everywhere else on the site.
+            </p>
+            <div className="overflow-x-auto rounded-xl bg-bg-elev shadow-e1">
+              <Table className="min-w-[560px]">
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Opponent</TableHead>
+                    <TableHead className="w-12 text-center">P</TableHead>
+                    <TableHead className="w-12 text-center">W</TableHead>
+                    <TableHead className="w-12 text-center">D</TableHead>
+                    <TableHead className="w-12 text-center">L</TableHead>
+                    <TableHead className="w-14 text-center">GF</TableHead>
+                    <TableHead className="w-14 text-center">GA</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {opponents.map((row) => (
+                    <TableRow key={row.teamId}>
+                      <TableCell>
+                        <span className="flex min-w-0 items-center gap-2 font-medium text-fg">
+                          <TeamCrest name={row.name} logoUrl={row.logo} size={24} />
+                          {row.slug ? (
+                            <Link href={`/teams/${row.slug}`} className="hover:underline">
+                              {row.name}
+                            </Link>
+                          ) : (
+                            row.name
+                          )}
+                        </span>
+                      </TableCell>
+                      <TableCell className="text-center tabular-nums">
+                        {row.played}
+                      </TableCell>
+                      <TableCell className="text-center tabular-nums">
+                        {row.won}
+                      </TableCell>
+                      <TableCell className="text-center tabular-nums">
+                        {row.drawn}
+                      </TableCell>
+                      <TableCell className="text-center tabular-nums">
+                        {row.lost}
+                      </TableCell>
+                      <TableCell className="text-center tabular-nums">
+                        {row.goalsFor}
+                      </TableCell>
+                      <TableCell className="text-center tabular-nums">
+                        {row.goalsAgainst}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
           </TabsContent>
         ) : null}
       </UrlTabs>

@@ -1,11 +1,12 @@
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { getMatch, getMatchScorers } from "@/server/public/matches";
+import { getMatch, getMatchScorers, getMeetings } from "@/server/public/matches";
 import { getCurrentSeason } from "@/server/public/seasons";
 import { getSeasonForm } from "@/server/public/standings";
 import { TeamCrest } from "@/components/public/team-crest";
 import { FormGuide } from "@/components/public/form-guide";
+import { HeadToHead } from "@/components/public/head-to-head";
 import { Badge } from "@/components/ui/badge";
 import { COMPETITION_META } from "@/lib/competitions";
 import type { PublicMatch } from "@/server/public/matches";
@@ -103,9 +104,12 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
   const played = match.status === "played";
   const meta = COMPETITION_META[match.competitionCode];
 
-  const [scorers, season] = await Promise.all([
+  const [scorers, season, meetings] = await Promise.all([
     played ? getMatchScorers(match.id) : Promise.resolve([]),
     getCurrentSeason(),
+    match.homeTeamId && match.awayTeamId
+      ? getMeetings(match.homeTeamId, match.awayTeamId)
+      : Promise.resolve([]),
   ]);
 
   // Form is the season's, not this match's — "how they arrived" rather than
@@ -300,6 +304,26 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
             ))}
           </div>
         </section>
+      ) : null}
+
+      {/* What these two have done to each other before. */}
+      {match.homeTeamId && match.awayTeamId ? (
+        <HeadToHead
+          home={{
+            teamId: match.homeTeamId,
+            name: match.homeName ?? "TBD",
+            slug: match.homeSlug,
+            logo: match.homeLogo,
+          }}
+          away={{
+            teamId: match.awayTeamId,
+            name: match.awayName ?? "TBD",
+            slug: match.awaySlug,
+            logo: match.awayLogo,
+          }}
+          meetings={meetings}
+          exclude={match.id}
+        />
       ) : null}
     </div>
   );

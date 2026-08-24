@@ -1,0 +1,199 @@
+import Link from "next/link";
+import { TeamCrest } from "./team-crest";
+import { tally, type SidedMatch } from "@/lib/head-to-head";
+import type { PublicMatch } from "@/server/public/matches";
+
+/**
+ * What these two have done to each other before.
+ *
+ * On the match page rather than behind two dropdowns on an archive page: both
+ * clubs are already named here, so the question "who usually wins this" is
+ * already being asked and can simply be answered. It is worth showing only
+ * because the archive exists — before the import there was rarely a second
+ * meeting to count.
+ */
+
+export type Club = {
+  teamId: string;
+  name: string;
+  slug: string | null;
+  logo: string | null;
+};
+
+/** How the meetings split, as a bar you can read before the sentence. */
+function Split({
+  home,
+  away,
+  homeWins,
+  draws,
+  awayWins,
+}: {
+  home: Club;
+  away: Club;
+  homeWins: number;
+  draws: number;
+  awayWins: number;
+}) {
+  const total = homeWins + draws + awayWins;
+  if (total === 0) return null;
+
+  const share = (part: number) => `${(part / total) * 100}%`;
+
+  return (
+    <div className="flex h-2 overflow-hidden rounded-full bg-bg-hover">
+      <span
+        style={{ width: share(homeWins) }}
+        className="bg-success"
+        title={`${home.name} ${homeWins}`}
+      />
+      <span
+        style={{ width: share(draws) }}
+        className="bg-fg-subtle"
+        title={`${draws} drawn`}
+      />
+      <span
+        style={{ width: share(awayWins) }}
+        className="bg-info"
+        title={`${away.name} ${awayWins}`}
+      />
+    </div>
+  );
+}
+
+function Score({ match }: { match: PublicMatch }) {
+  return (
+    <Link
+      href={`/matches/${match.id}`}
+      className="flex items-center gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-bg-hover"
+    >
+      <span className="min-w-0 flex-1 truncate text-right text-body text-fg-body">
+        {match.homeName ?? "TBD"}
+      </span>
+      <span className="shrink-0 rounded-md bg-bg-raised px-2 py-0.5 text-body font-display tabular-nums text-fg">
+        {match.homeScore}–{match.awayScore}
+      </span>
+      <span className="min-w-0 flex-1 truncate text-body text-fg-body">
+        {match.awayName ?? "TBD"}
+      </span>
+      <span className="hidden shrink-0 text-small text-fg-subtle sm:block">
+        {match.seasonName ?? ""}
+      </span>
+    </Link>
+  );
+}
+
+export function HeadToHead({
+  home,
+  away,
+  meetings,
+  exclude,
+  limit = 5,
+}: {
+  home: Club;
+  away: Club;
+  /** Every meeting between the two, newest first. */
+  meetings: PublicMatch[];
+  /** The match being looked at, which is not part of its own history. */
+  exclude?: string;
+  limit?: number;
+}) {
+  const previous = meetings.filter((match) => match.id !== exclude);
+  const record = tally(previous as SidedMatch[], home.teamId);
+
+  if (record.played === 0) {
+    return (
+      <section className="flex flex-col gap-3">
+        <h2 className="text-subtitle font-display text-fg">Head to head</h2>
+        <p className="rounded-xl bg-bg-elev p-4 text-body text-fg-muted shadow-e1">
+          The first meeting between {home.name} and {away.name} on record.
+        </p>
+      </section>
+    );
+  }
+
+  const shown = previous.slice(0, limit);
+
+  return (
+    <section className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="text-subtitle font-display text-fg">Head to head</h2>
+        <span className="text-small text-fg-subtle">
+          {record.played} previous {record.played === 1 ? "meeting" : "meetings"}, all
+          competitions
+        </span>
+      </div>
+
+      <div className="flex flex-col gap-4 rounded-xl bg-bg-elev p-4 shadow-e1">
+        <div className="flex items-center justify-between gap-3">
+          {[
+            { club: home, value: record.won, label: "won" },
+            { club: null, value: record.drawn, label: "drawn" },
+            { club: away, value: record.lost, label: "won" },
+          ].map((column, index) => (
+            <div
+              key={index}
+              className={`flex min-w-0 flex-1 flex-col items-center gap-1 ${
+                index === 0 ? "sm:items-start" : index === 2 ? "sm:items-end" : ""
+              }`}
+            >
+              <span className="flex min-w-0 items-center gap-2">
+                {column.club ? (
+                  <TeamCrest
+                    name={column.club.name}
+                    logoUrl={column.club.logo}
+                    size={20}
+                  />
+                ) : null}
+                <span className="truncate text-small text-fg-subtle">
+                  {column.club ? column.club.name : "Drawn"}
+                </span>
+              </span>
+              <span className="text-stat font-display tabular-nums text-fg">
+                {column.value}
+              </span>
+              {column.club ? (
+                <span className="text-small text-fg-subtle">{column.label}</span>
+              ) : (
+                <span className="text-small text-fg-subtle">&nbsp;</span>
+              )}
+            </div>
+          ))}
+        </div>
+
+        <Split
+          home={home}
+          away={away}
+          homeWins={record.won}
+          draws={record.drawn}
+          awayWins={record.lost}
+        />
+
+        <p className="text-small text-fg-muted">
+          {record.goalsFor}–{record.goalsAgainst} on goals. A tie settled on penalties
+          counts as a draw here, as it does in every all-time record on the site.
+        </p>
+      </div>
+
+      {shown.length > 0 ? (
+        <div className="flex flex-col rounded-xl bg-bg-elev p-2 shadow-e1">
+          <span className="px-2 py-1 text-small tracking-wide text-fg-subtle uppercase">
+            {shown.length === previous.length
+              ? "Every meeting"
+              : `Last ${shown.length} meetings`}
+          </span>
+          {shown.map((match) => (
+            <Score key={match.id} match={match} />
+          ))}
+          {home.slug ? (
+            <Link
+              href={`/teams/${home.slug}?tab=opponents`}
+              className="px-2 py-2 text-small text-fg-subtle transition-colors hover:text-fg"
+            >
+              {home.name}&rsquo;s record against every club →
+            </Link>
+          ) : null}
+        </div>
+      ) : null}
+    </section>
+  );
+}
