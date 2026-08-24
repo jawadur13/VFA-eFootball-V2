@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { expire } from "@/server/admin/expire";
 import { requireCapability } from "@/server/auth";
+import { writeAudit } from "@/server/audit";
 import { authedClient } from "@/server/db";
 import type { Database } from "@/lib/database.types";
 
@@ -58,7 +59,7 @@ export async function updateCompetitionConfig(
   _prev: ActionResult,
   formData: FormData,
 ): Promise<ActionResult> {
-  await requireCapability("competitions.manage");
+  const actor = await requireCapability("competitions.manage");
   const supabase = await authedClient();
 
   const id = String(formData.get("id") ?? "");
@@ -74,7 +75,7 @@ export async function updateCompetitionConfig(
 
   const { data: comp } = await supabase
     .from("competitions")
-    .select("code, config")
+    .select("code, config, format, status")
     .eq("id", id)
     .maybeSingle();
   if (!comp) return fail("Competition not found.");
@@ -97,6 +98,15 @@ export async function updateCompetitionConfig(
     .eq("id", id);
 
   if (error) return fail(error.message);
+
+  await writeAudit(actor, {
+    action: "competition.update",
+    entity: "competitions",
+    entityId: id,
+    before: { format: comp.format, status: comp.status },
+    after: { format, status },
+  });
+
   revalidateCompetition(slug);
   return ok;
 }
@@ -123,7 +133,7 @@ export async function setParticipants(
   _prev: ActionResult,
   formData: FormData,
 ): Promise<ActionResult> {
-  await requireCapability("competitions.manage");
+  const actor = await requireCapability("competitions.manage");
   const supabase = await authedClient();
 
   const competitionId = String(formData.get("competition_id") ?? "");
@@ -212,6 +222,22 @@ export async function setParticipants(
     if (error) return fail(error.message);
   }
 
+  // Only when something actually moved: saving an unchanged list is not an
+  // event, and a log full of non-events is one nobody reads.
+  if (toAdd.length > 0 || removable.length > 0) {
+    const nameFor = (teamId: string) => nameOf.get(teamId) ?? teamId;
+    await writeAudit(actor, {
+      action: "competition.participants.set",
+      entity: "competition_teams",
+      entityId: competitionId,
+      after: {
+        added: toAdd,
+        removed: removable.map((row) => nameFor(row.teamId)),
+        kept_for_fixtures: refused,
+      },
+    });
+  }
+
   revalidateCompetition(slug);
 
   if (refused.length > 0) {
@@ -226,7 +252,7 @@ export async function createStage(
   _prev: ActionResult,
   formData: FormData,
 ): Promise<ActionResult> {
-  await requireCapability("competitions.manage");
+  const actor = await requireCapability("competitions.manage");
   const supabase = await authedClient();
 
   const competitionId = String(formData.get("competition_id") ?? "");
@@ -257,6 +283,14 @@ export async function createStage(
   });
 
   if (error) return fail(error.message);
+
+  await writeAudit(actor, {
+    action: "competition.stage.create",
+    entity: "stages",
+    entityId: competitionId,
+    after: { name, type, order },
+  });
+
   revalidateCompetition(slug);
   return ok;
 }
@@ -265,15 +299,30 @@ export async function deleteStage(
   _prev: ActionResult,
   formData: FormData,
 ): Promise<ActionResult> {
-  await requireCapability("competitions.manage");
+  const actor = await requireCapability("competitions.manage");
   const supabase = await authedClient();
 
   const id = String(formData.get("id") ?? "");
   const slug = String(formData.get("slug") ?? "");
   if (!id) return fail("Missing stage id.");
 
+  // Read before the delete, or there is nothing left to name in the log.
+  const { data: stage } = await supabase
+    .from("stages")
+    .select("name, type")
+    .eq("id", id)
+    .maybeSingle();
+
   const { error } = await supabase.from("stages").delete().eq("id", id);
   if (error) return fail(error.message);
+
+  await writeAudit(actor, {
+    action: "competition.stage.delete",
+    entity: "stages",
+    entityId: id,
+    before: stage ?? undefined,
+  });
+
   revalidateCompetition(slug);
   return ok;
 }
@@ -282,7 +331,7 @@ export async function createGroup(
   _prev: ActionResult,
   formData: FormData,
 ): Promise<ActionResult> {
-  await requireCapability("competitions.manage");
+  const actor = await requireCapability("competitions.manage");
   const supabase = await authedClient();
 
   const stageId = String(formData.get("stage_id") ?? "");
@@ -298,6 +347,14 @@ export async function createGroup(
     order: Number.isInteger(order) ? order : 0,
   });
   if (error) return fail(error.message);
+
+  await writeAudit(actor, {
+    action: "competition.group.create",
+    entity: "groups",
+    entityId: stageId,
+    after: { name, order },
+  });
+
   revalidateCompetition(slug);
   return ok;
 }
@@ -306,7 +363,7 @@ export async function assignTeamToGroup(
   _prev: ActionResult,
   formData: FormData,
 ): Promise<ActionResult> {
-  await requireCapability("competitions.manage");
+  const actor = await requireCapability("competitions.manage");
   const supabase = await authedClient();
 
   const groupId = String(formData.get("group_id") ?? "");
@@ -321,6 +378,14 @@ export async function assignTeamToGroup(
     if (error.code === "23505") return fail("Team already in this group.");
     return fail(error.message);
   }
+
+  await writeAudit(actor, {
+    action: "competition.group.assign",
+    entity: "group_teams",
+    entityId: groupId,
+    after: { group_id: groupId, team_id: teamId },
+  });
+
   revalidateCompetition(slug);
   return ok;
 }
@@ -329,7 +394,7 @@ export async function removeTeamFromGroup(
   _prev: ActionResult,
   formData: FormData,
 ): Promise<ActionResult> {
-  await requireCapability("competitions.manage");
+  const actor = await requireCapability("competitions.manage");
   const supabase = await authedClient();
 
   const groupId = String(formData.get("group_id") ?? "");
@@ -343,6 +408,14 @@ export async function removeTeamFromGroup(
     .eq("group_id", groupId)
     .eq("team_id", teamId);
   if (error) return fail(error.message);
+
+  await writeAudit(actor, {
+    action: "competition.group.remove",
+    entity: "group_teams",
+    entityId: groupId,
+    before: { group_id: groupId, team_id: teamId },
+  });
+
   revalidateCompetition(slug);
   return ok;
 }

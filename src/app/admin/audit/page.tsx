@@ -1,7 +1,14 @@
 import { requireAdmin, can } from "@/server/auth";
 import { NoAccess } from "@/components/admin/no-access";
-import { auditFacets, listAuditLog, PER_PAGE } from "@/server/admin/audit-log";
+import { auditFacets, listAuditLog, resolveNames } from "@/server/admin/audit-log";
 import { diffFields } from "@/lib/audit-diff";
+import {
+  actionPhrase,
+  describeEntry,
+  fieldLabel,
+  formatValue,
+  recordLabel,
+} from "@/lib/audit-language";
 import { PageHeader } from "@/components/ui/page-header";
 import { FilterBar, FilterSelect, SearchInput } from "@/components/ui/filters";
 import { EmptyState } from "@/components/public/empty-state";
@@ -16,25 +23,18 @@ const when = new Intl.DateTimeFormat("en-GB", {
   timeStyle: "short",
 });
 
-/** A value from `before`/`after`, short enough to sit in a table cell. */
-function Value({ value }: { value: unknown }) {
-  if (value === null || value === undefined) {
-    return <span className="text-fg-subtle">empty</span>;
-  }
-  const text = typeof value === "string" ? value : JSON.stringify(value);
-  return (
-    <span className="break-words">
-      {text.length > 120 ? `${text.slice(0, 120)}…` : text}
-    </span>
-  );
-}
-
 /**
- * Everything every admin has done.
+ * Everything every admin has done, in plain words.
  *
- * Behind `admins.manage`, which is also what the database's own read policy on
- * the table asks for — so this page and Postgres agree on who may read it
- * rather than the page being the only thing stopping anyone.
+ * The log stores what the code needed to write it — `team.update`, `teams`,
+ * `short_name`, a UUID. That is the right thing to store and the wrong thing
+ * to read, so every one of those is translated on the way out (see
+ * lib/audit-language.ts). Nothing here is stored differently; the same rows
+ * are simply read aloud.
+ *
+ * Behind `admins.manage`, which is also what the table's own RLS read policy
+ * asks for — so this page and Postgres agree on who may read it rather than
+ * the page being the only thing stopping anyone.
  */
 export default async function AdminAuditPage({
   searchParams,
@@ -60,6 +60,9 @@ export default async function AdminAuditPage({
     auditFacets(),
   ]);
 
+  // Depends on the rows, so it cannot join the pair above.
+  const names = await resolveNames(rows);
+
   const filtered = Boolean(
     params.q ||
     params.actor ||
@@ -73,29 +76,37 @@ export default async function AdminAuditPage({
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Activity log"
-        description="Every change an admin has made, with what the record looked like before and after. The log is written by the database and cannot be edited from here — including by whoever is reading it."
+        description="Who changed what, and what it was before. Every entry is written by the database as the change happens — nothing here can be edited or removed, including by whoever is reading it."
       />
 
       <FilterBar params={["q", "actor", "action", "entity", "from", "to"]}>
-        <SearchInput placeholder="Search actions, admins, records" />
+        <SearchInput placeholder="Search by admin, action or record" />
         <FilterSelect
           param="actor"
-          allLabel="Any admin"
+          allLabel="Anyone"
           label="Admin"
           options={facets.actors.map((name) => ({ value: name, label: name }))}
         />
         <FilterSelect
           param="action"
-          allLabel="Any action"
-          label="Action"
-          options={facets.actions.map((name) => ({ value: name, label: name }))}
-          className="sm:w-60"
+          allLabel="Anything they did"
+          label="What they did"
+          // The dropdown reads the same way the entries do, so picking one is
+          // recognising a sentence rather than decoding a token.
+          options={facets.actions.map((value) => ({
+            value,
+            label: actionPhrase(value).replace(/^./, (first) => first.toUpperCase()),
+          }))}
+          className="sm:w-64"
         />
         <FilterSelect
           param="entity"
-          allLabel="Anything"
-          label="Record type"
-          options={facets.entities.map((name) => ({ value: name, label: name }))}
+          allLabel="Any kind of record"
+          label="Kind of record"
+          options={facets.entities.map((value) => ({
+            value,
+            label: recordLabel(value),
+          }))}
         />
         <DateRange />
       </FilterBar>
@@ -116,25 +127,60 @@ export default async function AdminAuditPage({
       ) : (
         <ul className="flex flex-col gap-3">
           {rows.map((row) => {
-            const changes = diffFields(row.before, row.after);
+            const described = describeEntry(row);
+            // A match carries no name of its own, so fall back to the record
+            // the entry points at — which resolveNames has already turned into
+            // "Real Madrid v Juventus".
+            const subject =
+              described.subject ??
+              (row.entityId ? (names.get(row.entityId) ?? null) : null);
+            const sentence = described.sentence;
+
+            /*
+              Compared as they will be *read*, not as they are stored.
+
+              Two values can differ in the record and say the same thing on
+              screen — an absent field and a null one both read "nothing" — and
+              a row saying "nothing → nothing" is worse than no row at all.
+            */
+            const changes = diffFields(row.before, row.after)
+              .map((change) => ({
+                field: change.field,
+                before: formatValue(change.before, names),
+                after: formatValue(change.after, names),
+              }))
+              .filter((change) => change.before !== change.after);
+
             return (
               <li
                 key={row.id}
                 data-slot="audit-entry"
                 className="flex flex-col gap-3 rounded-xl bg-bg-elev p-4 shadow-e1"
               >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="flex flex-wrap items-center gap-2">
-                    <Badge variant="secondary">{row.action}</Badge>
-                    <span className="text-body text-fg">{row.actorName}</span>
-                    <span className="text-small text-fg-subtle">
-                      {row.entity}
-                      {row.entityId ? ` · ${row.entityId}` : ""}
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div className="flex min-w-0 flex-col gap-1">
+                    <span className="text-body text-fg">
+                      {sentence}
+                      {subject ? (
+                        <>
+                          {" — "}
+                          <span className="font-medium">{subject}</span>
+                        </>
+                      ) : null}
                     </span>
-                  </span>
+                    <span className="flex flex-wrap items-center gap-2">
+                      <Badge variant="outline">{recordLabel(row.entity)}</Badge>
+                      {changes.length > 0 ? (
+                        <span className="text-small text-fg-subtle">
+                          {changes.length} {changes.length === 1 ? "detail" : "details"}{" "}
+                          changed
+                        </span>
+                      ) : null}
+                    </span>
+                  </div>
                   <time
                     dateTime={row.createdAt}
-                    className="text-small text-fg-subtle tabular-nums"
+                    className="shrink-0 text-small tabular-nums text-fg-subtle"
                   >
                     {when.format(new Date(row.createdAt))}
                   </time>
@@ -145,22 +191,22 @@ export default async function AdminAuditPage({
                     <table className="w-full text-small">
                       <thead>
                         <tr className="text-left text-fg-subtle">
-                          <th className="px-3 py-2 font-medium">Field</th>
-                          <th className="px-3 py-2 font-medium">Before</th>
-                          <th className="px-3 py-2 font-medium">After</th>
+                          <th className="px-3 py-2 font-medium">What</th>
+                          <th className="px-3 py-2 font-medium">Was</th>
+                          <th className="px-3 py-2 font-medium">Is now</th>
                         </tr>
                       </thead>
                       <tbody>
                         {changes.map((change) => (
                           <tr key={change.field} className="align-top">
                             <td className="px-3 py-2 font-medium text-fg-body">
-                              {change.field}
+                              {fieldLabel(change.field)}
                             </td>
-                            <td className="px-3 py-2 text-fg-muted">
-                              <Value value={change.before} />
+                            <td className="max-w-64 px-3 py-2 break-words text-fg-muted">
+                              {change.before}
                             </td>
-                            <td className="px-3 py-2 text-fg">
-                              <Value value={change.after} />
+                            <td className="max-w-64 px-3 py-2 break-words text-fg">
+                              {change.after}
                             </td>
                           </tr>
                         ))}
@@ -170,8 +216,8 @@ export default async function AdminAuditPage({
                 ) : (
                   <p className="text-small text-fg-subtle">
                     {row.before || row.after
-                      ? "Recorded, but nothing in the record differed."
-                      : "No before-and-after was captured for this action."}
+                      ? "Nothing in the record itself changed."
+                      : "This action does not keep a before-and-after."}
                   </p>
                 )}
               </li>
@@ -193,12 +239,6 @@ export default async function AdminAuditPage({
           to: params.to,
         }}
       />
-
-      {rows.length > 0 ? (
-        <p className="text-small text-fg-subtle">
-          Showing {rows.length} of a page of {PER_PAGE}.
-        </p>
-      ) : null}
     </div>
   );
 }

@@ -2,6 +2,7 @@ import "server-only";
 
 import { authedClient } from "@/server/db";
 import { likePattern } from "@/lib/list-params";
+import { collectIds } from "@/lib/audit-language";
 
 /**
  * Reading the audit log.
@@ -132,4 +133,90 @@ export async function auditFacets(): Promise<AuditFacets> {
     entities: unique(rows.map((row) => row.entity)),
     partial: rows.length >= FACET_WINDOW,
   };
+}
+
+/**
+ * The names behind the ids in a page of entries.
+ *
+ * The log stores ids, which identify a row exactly and tell a reader nothing:
+ * "Club: nothing → a linked record" names neither the club nor the change. The
+ * ids are all that was recorded, so the names have to be fetched now — one
+ * `in` lookup per table, over the fifty rows on screen.
+ *
+ * A name that cannot be found is left out rather than guessed. A club deleted
+ * since the entry was written genuinely has no name any more, and "a linked
+ * record" is the honest answer for it.
+ */
+export async function resolveNames(
+  rows: AuditRow[],
+): Promise<ReadonlyMap<string, string>> {
+  const ids = new Set<string>();
+  for (const row of rows) {
+    collectIds(row.before, ids);
+    collectIds(row.after, ids);
+    if (row.entityId) collectIds(row.entityId, ids);
+  }
+  if (ids.size === 0) return new Map();
+
+  const wanted = [...ids];
+  const supabase = await authedClient();
+
+  /** Each table that an id in the log can point at, and what to call its rows. */
+  const sources: { table: string; columns: string; label: (row: never) => string }[] = [
+    { table: "teams", columns: "id, name", label: (row: { name: string }) => row.name },
+    { table: "players", columns: "id, name", label: (row: { name: string }) => row.name },
+    {
+      table: "managers",
+      columns: "id, name",
+      label: (row: { name: string }) => row.name,
+    },
+    {
+      table: "competitions",
+      columns: "id, name",
+      label: (row: { name: string }) => row.name,
+    },
+    { table: "seasons", columns: "id, name", label: (row: { name: string }) => row.name },
+    {
+      table: "gameweeks",
+      columns: "id, number, name",
+      label: (row: { number: number; name: string | null }) =>
+        row.name ? `Gameweek ${row.number} — ${row.name}` : `Gameweek ${row.number}`,
+    },
+    {
+      table: "profiles",
+      columns: "id, display_name",
+      label: (row: { display_name: string }) => row.display_name,
+    },
+    { table: "stages", columns: "id, name", label: (row: { name: string }) => row.name },
+    { table: "groups", columns: "id, name", label: (row: { name: string }) => row.name },
+    { table: "news", columns: "id, title", label: (row: { title: string }) => row.title },
+    {
+      // A match has no name of its own; the two clubs are its name.
+      table: "matches",
+      columns: "id, home:home_team_id(name), away:away_team_id(name)",
+      label: (row: { home: { name: string } | null; away: { name: string } | null }) =>
+        `${row.home?.name ?? "TBD"} v ${row.away?.name ?? "TBD"}`,
+    },
+  ] as never;
+
+  const results = await Promise.all(
+    sources.map((source) =>
+      supabase
+        // The table list is fixed above, never taken from a request.
+        .from(source.table as "teams")
+        .select(source.columns)
+        .in("id", wanted),
+    ),
+  );
+
+  const names = new Map<string, string>();
+  results.forEach((result, index) => {
+    for (const row of (result.data ?? []) as unknown as { id: string }[]) {
+      // First table wins: ids are unique across the schema, so a second hit
+      // would be a collision rather than a better answer.
+      if (!names.has(row.id)) names.set(row.id, sources[index].label(row as never));
+    }
+  });
+
+  return names;
 }
