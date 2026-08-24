@@ -1,62 +1,218 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { Menu, X } from "lucide-react";
+import { ChevronDown, Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-const LINKS = [
-  { href: "/news", label: "News" },
-  { href: "/competitions", label: "Competitions" },
-  { href: "/fixtures", label: "Fixtures" },
-  { href: "/schedule", label: "Schedule" },
-  { href: "/results", label: "Results" },
-  { href: "/standings", label: "Standings" },
-  { href: "/teams", label: "Teams" },
-  { href: "/stats", label: "Stats" },
-  { href: "/seasons", label: "Seasons" },
-  { href: "/honours", label: "Honours" },
-  { href: "/rules", label: "Rules" },
+/**
+ * The public navigation, grouped.
+ *
+ * It was eleven links in a row. Nothing was missing, but nothing was findable
+ * either: Fixtures, Schedule and Results are three doors into the same room,
+ * and Seasons, Honours and Rules are reference material sitting at the same
+ * weight as the pages people open daily.
+ *
+ * Everything is still reachable — the flat list became four headings with the
+ * rest underneath, so the top row is short enough to read and the grouping
+ * says what each thing is for.
+ */
+type NavLink = { href: string; label: string; hint?: string };
+type NavGroup = { label: string; href: string; links: NavLink[] };
+
+/** A link with no menu behind it. */
+const NEWS: NavLink = { href: "/news", label: "News" };
+
+const GROUPS: NavGroup[] = [
+  {
+    label: "Matches",
+    // The heading is itself a link, so one click still reaches the obvious
+    // page and the menu is an accelerator rather than a toll gate.
+    href: "/fixtures",
+    links: [
+      { href: "/fixtures", label: "Fixtures", hint: "What is still to play" },
+      { href: "/results", label: "Results", hint: "What has been played" },
+      { href: "/schedule", label: "Schedule", hint: "The whole calendar, by Gameweek" },
+    ],
+  },
+  {
+    label: "Tables",
+    href: "/standings",
+    links: [
+      { href: "/standings", label: "Standings", hint: "League and group tables" },
+      { href: "/stats", label: "Statistics", hint: "Scorers, assists, involvement" },
+      { href: "/competitions", label: "Competitions", hint: "The four VFA competitions" },
+    ],
+  },
+  {
+    label: "Clubs",
+    href: "/teams",
+    links: [{ href: "/teams", label: "Teams", hint: "Every club in the association" }],
+  },
+  {
+    label: "More",
+    href: "/rules",
+    links: [
+      { href: "/rules", label: "Rules", hint: "How competitions are run" },
+      { href: "/honours", label: "Honours", hint: "Champions and award winners" },
+      { href: "/seasons", label: "Seasons", hint: "The archive" },
+    ],
+  },
+];
+
+/** Every link, flattened — the phone menu shows them all without a submenu. */
+const ALL_GROUPS: NavGroup[] = [
+  { label: "News", href: "/news", links: [NEWS] },
+  ...GROUPS,
 ];
 
 export function PublicNav() {
   const pathname = usePathname();
-  const [open, setOpen] = useState(false);
+  /*
+    Both menus remember the page they were opened on, so a navigation closes
+    them without an effect: the answer to "is this menu still relevant" is
+    computed while rendering rather than corrected afterwards.
+  */
+  const [opened, setOpened] = useState<{ menu: string | null; at: string }>({
+    menu: null,
+    at: pathname,
+  });
+  const [drawer, setDrawer] = useState<{ open: boolean; at: string }>({
+    open: false,
+    at: pathname,
+  });
+  const bar = useRef<HTMLDivElement>(null);
 
-  const isActive = (href: string) =>
-    pathname === href || pathname.startsWith(`${href}/`);
+  const menu = opened.at === pathname ? opened.menu : null;
+  const open = drawer.at === pathname && drawer.open;
+
+  const setMenu = (next: string | null) => setOpened({ menu: next, at: pathname });
+  const setOpen = (next: boolean) => setDrawer({ open: next, at: pathname });
+
+  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+
+  const groupActive = (group: NavGroup) => group.links.some((l) => isActive(l.href));
+
+  /**
+   * Close an open menu on a click elsewhere or on Escape.
+   *
+   * Both are what a menu is expected to do, and neither is something React can
+   * observe from inside the component — the click that should close it happens
+   * on some other element entirely.
+   */
+  useEffect(() => {
+    if (!menu) return;
+
+    const close = () => setOpened({ menu: null, at: pathname });
+    const onPointerDown = (event: PointerEvent) => {
+      if (!bar.current?.contains(event.target as Node)) close();
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") close();
+    };
+
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [menu, pathname]);
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-bg/90 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
+      <div
+        ref={bar}
+        className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3"
+      >
         <Link href="/" className="flex items-center gap-2">
-          <Image
-            src="/logos/VFA_logo.webp"
-            alt="VFA"
-            width={32}
-            height={32}
-            priority
-          />
+          <Image src="/logos/VFA_logo.webp" alt="VFA" width={32} height={32} priority />
           <span className="text-subtitle font-display text-fg">VFA</span>
         </Link>
 
-        <nav className="hidden items-center gap-1 lg:flex">
-          {LINKS.map((l) => (
-            <Link
-              key={l.href}
-              href={l.href}
-              className={cn(
-                "rounded-md px-3 py-1.5 text-body transition-colors",
-                isActive(l.href)
-                  ? "bg-bg-hover font-medium text-fg"
-                  : "text-fg-muted hover:bg-bg-elev hover:text-fg",
-              )}
-            >
-              {l.label}
-            </Link>
-          ))}
+        <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
+          <Link
+            href={NEWS.href}
+            className={cn(
+              "rounded-md px-3 py-2 text-body transition-colors",
+              isActive(NEWS.href)
+                ? "bg-bg-hover font-medium text-fg"
+                : "text-fg-muted hover:bg-bg-elev hover:text-fg",
+            )}
+          >
+            {NEWS.label}
+          </Link>
+
+          {GROUPS.map((group) => {
+            const isOpen = menu === group.label;
+            const single = group.links.length === 1;
+
+            // One item behind a heading is not a menu, it is a link wearing a
+            // chevron. Render it as what it is.
+            if (single) {
+              return (
+                <Link
+                  key={group.label}
+                  href={group.links[0].href}
+                  className={cn(
+                    "rounded-md px-3 py-2 text-body transition-colors",
+                    groupActive(group)
+                      ? "bg-bg-hover font-medium text-fg"
+                      : "text-fg-muted hover:bg-bg-elev hover:text-fg",
+                  )}
+                >
+                  {group.label}
+                </Link>
+              );
+            }
+
+            return (
+              <div key={group.label} className="relative">
+                <button
+                  type="button"
+                  aria-expanded={isOpen}
+                  aria-haspopup="true"
+                  onClick={() => setMenu(isOpen ? null : group.label)}
+                  className={cn(
+                    "flex items-center gap-1 rounded-md px-3 py-2 text-body transition-colors",
+                    groupActive(group) || isOpen
+                      ? "bg-bg-hover font-medium text-fg"
+                      : "text-fg-muted hover:bg-bg-elev hover:text-fg",
+                  )}
+                >
+                  {group.label}
+                  <ChevronDown
+                    className={cn("size-4 transition-transform", isOpen && "rotate-180")}
+                    aria-hidden="true"
+                  />
+                </button>
+
+                {isOpen ? (
+                  <div className="absolute top-full left-0 z-50 mt-1 w-64 overflow-hidden rounded-xl bg-bg-raised p-1 shadow-e3">
+                    {group.links.map((link) => (
+                      <Link
+                        key={link.href}
+                        href={link.href}
+                        className={cn(
+                          "flex flex-col gap-0.5 rounded-lg px-3 py-2 transition-colors",
+                          isActive(link.href)
+                            ? "bg-bg-hover text-fg"
+                            : "text-fg-body hover:bg-bg-hover",
+                        )}
+                      >
+                        <span className="text-body font-medium">{link.label}</span>
+                        {link.hint ? (
+                          <span className="text-small text-fg-subtle">{link.hint}</span>
+                        ) : null}
+                      </Link>
+                    ))}
+                  </div>
+                ) : null}
+              </div>
+            );
+          })}
         </nav>
 
         <div className="flex items-center gap-2">
@@ -69,7 +225,8 @@ export function PublicNav() {
           <button
             type="button"
             aria-label="Toggle menu"
-            onClick={() => setOpen((v) => !v)}
+            aria-expanded={open}
+            onClick={() => setOpen(!open)}
             className="rounded-md p-2 text-fg-muted hover:bg-bg-elev lg:hidden"
           >
             {open ? <X className="size-5" /> : <Menu className="size-5" />}
@@ -77,23 +234,42 @@ export function PublicNav() {
         </div>
       </div>
 
+      {/*
+        On a phone every link is listed under its heading rather than hidden
+        behind a second tap: a menu inside a menu is where things go missing.
+      */}
       {open ? (
-        <nav className="border-t border-border bg-bg px-4 py-2 lg:hidden">
-          {[...LINKS, { href: "/login", label: "Login" }].map((l) => (
-            <Link
-              key={l.href}
-              href={l.href}
-              onClick={() => setOpen(false)}
-              className={cn(
-                "block rounded-md px-3 py-2 text-body",
-                isActive(l.href)
-                  ? "bg-bg-hover font-medium text-fg"
-                  : "text-fg-muted hover:bg-bg-elev hover:text-fg",
-              )}
-            >
-              {l.label}
-            </Link>
+        <nav
+          aria-label="Main"
+          className="max-h-[70vh] overflow-y-auto border-t border-border bg-bg px-4 py-3 lg:hidden"
+        >
+          {ALL_GROUPS.map((group) => (
+            <div key={group.label} className="mb-3 flex flex-col gap-0.5">
+              <span className="px-3 py-1 text-small font-medium tracking-wide text-fg-subtle uppercase">
+                {group.label}
+              </span>
+              {group.links.map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className={cn(
+                    "rounded-md px-3 py-2 text-body",
+                    isActive(link.href)
+                      ? "bg-bg-hover font-medium text-fg"
+                      : "text-fg-muted hover:bg-bg-elev hover:text-fg",
+                  )}
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </div>
           ))}
+          <Link
+            href="/login"
+            className="mt-1 block rounded-md border border-input px-3 py-2 text-center text-body text-fg-body"
+          >
+            Login
+          </Link>
         </nav>
       ) : null}
     </header>
