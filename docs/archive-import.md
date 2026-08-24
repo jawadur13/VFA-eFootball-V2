@@ -224,16 +224,42 @@ there and written into this one. That is a better starting point than a
 spreadsheet, because the shape is already relational and nothing has to be
 re-typed.
 
+### The old project is being deleted — so dump it first
+
+Jawadur is not keeping the old database. That changes the order of work more
+than anything else in this document.
+
+**`npm run legacy:dump` before anything else, and before deleting that
+project.** It copies every readable row into `legacy-data/*.json` with no
+mapping, no cleaning and no interpretation — whatever the rows are is what
+lands on disk. An import can be got wrong and run again; a source that has
+been deleted cannot, and a bug in a transformation written today would be
+found after the only copy was gone.
+
+It writes a `manifest.json` beside the data saying where it came from and
+when, because a folder of JSON with no such note is a puzzle for whoever opens
+it next.
+
+**Keep that folder.** Commit it, or put it somewhere backed up. It is seasons
+of VFA history and it will shortly be the only copy.
+
+The dump exits non-zero if any table could not be read, and says so, precisely
+so that "it looked fine" is never the reason a project got deleted early.
+
 ### How to hand over access, safely
 
-**Never paste a key into a chat window.** Put it in `.env.local`, which is
-gitignored (`.env*` in `.gitignore`) and read straight off disk by the
-scripts:
+Credentials go in **`.env.legacy`**, not `.env.local` — a borrowed key for a
+database that is about to be deleted has no business sitting beside the ones
+this project runs on. Both are covered by the `.env*` rule in `.gitignore`:
 
 ```
 LEGACY_SUPABASE_URL=https://<old-project-ref>.supabase.co
 LEGACY_SUPABASE_KEY=<key>
 ```
+
+Anything typed into a chat window stays in that conversation's record. For a
+project that is being deleted anyway the window of risk is short, but rotating
+the key once the dump is done still costs nothing.
 
 **Which key.** In order of preference:
 
@@ -253,18 +279,20 @@ changes where the reading happens.
 
 ### What happens then
 
-1. **`node scripts/legacy-inspect.mjs`** — connects, lists what it can read,
+1. **`npm run legacy:dump`** — every row onto disk, before anything else.
+2. **`npm run legacy:inspect`** — connects, lists what it can read,
    counts the rows, prints one of each so the columns are visible. It writes
    nothing to either database. PostgREST has no catalogue to ask, so it
    guesses the usual table names and reports the misses; `--table <name>`
    covers anything it did not guess.
-2. **I write the mapping.** Old columns → this schema, decided against what
+3. **I write the mapping.** Old columns → this schema, decided against what
    step 1 actually found rather than against what either of us assumes is
    there.
-3. **A dry run.** The importer reports what it *would* create — how many
+4. **A dry run.** The importer reports what it *would* create — how many
    seasons, clubs, matches, awards, and every club name it could not match to
    an existing one — and writes nothing.
-4. **The real run**, once the dry run reads correctly.
+5. **The real run**, once the dry run reads correctly.
+6. **Only then**, delete the old project.
 
 ### What will need your decisions, not mine
 

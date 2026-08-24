@@ -23,7 +23,9 @@
     "db:permission-matrix": "node scripts/permission-matrix-check.mjs",
     "ui:contrast": "node scripts/contrast-check.mjs",
     "ui:responsive": "node scripts/responsive-check.mjs",
-    "ui:filters": "node scripts/filter-check.mjs"
+    "ui:filters": "node scripts/filter-check.mjs",
+    "legacy:inspect": "node scripts/legacy-inspect.mjs",
+    "legacy:dump": "node scripts/legacy-dump.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

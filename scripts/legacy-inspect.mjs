@@ -10,7 +10,9 @@
  * **It writes nothing, to either database.** Import comes later, as a separate
  * script, once there is something real to map.
  *
- * Set these in `.env.local`, which is gitignored and never leaves the machine:
+ * Credentials live in `.env.legacy`, not `.env.local` — a borrowed key for a
+ * database that is about to be deleted has no business sitting beside the ones
+ * this project runs on. Both are gitignored by the `.env*` rule.
  *
  *   LEGACY_SUPABASE_URL=https://<old-project-ref>.supabase.co
  *   LEGACY_SUPABASE_KEY=<a key that can read>
@@ -22,7 +24,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { loadEnv } from "./lib/env.mjs";
 
-loadEnv();
+loadEnv("../../.env.legacy");
 
 const { LEGACY_SUPABASE_URL, LEGACY_SUPABASE_KEY } = process.env;
 
@@ -30,8 +32,8 @@ if (!LEGACY_SUPABASE_URL || !LEGACY_SUPABASE_KEY) {
   console.error(`
 Nothing to connect to.
 
-Add the old project's details to .env.local — the file is gitignored, so the
-key stays on this machine and never reaches a commit or a chat window:
+Create .env.legacy in the project root — gitignored, and kept apart from
+.env.local so a borrowed key never sits beside the live ones:
 
   LEGACY_SUPABASE_URL=https://<old-project-ref>.supabase.co
   LEGACY_SUPABASE_KEY=<key>
