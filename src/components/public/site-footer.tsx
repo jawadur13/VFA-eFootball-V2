@@ -151,6 +151,9 @@ export async function SiteFooter() {
             <Link href="/rules" className="transition-colors hover:text-fg">
               Rules
             </Link>
+            <Link href="/records" className="transition-colors hover:text-fg">
+              Records
+            </Link>
             <Link href="/seasons" className="transition-colors hover:text-fg">
               Archive
             </Link>

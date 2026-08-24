@@ -356,6 +356,9 @@ if (team) {
   for (const path of ["/fixtures", "/results", "/schedule"]) {
     await assertList({ name: path, path, term: team.name.slice(0, 4), count: matchCards });
   }
+
+  // The all-time table: one row per club that has ever played.
+  await assertList({ name: "/records", path: "/records", term: team.name.slice(0, 4) });
 }
 
 if (article) {

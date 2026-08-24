@@ -40,6 +40,7 @@ const PUBLIC_ROUTES = [
   "/teams",
   "/stats",
   "/honours",
+  "/records",
   "/seasons",
   "/rules",
   "/login",

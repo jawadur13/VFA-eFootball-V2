@@ -57,6 +57,7 @@ const GROUPS: NavGroup[] = [
     links: [
       { href: "/rules", label: "Rules", hint: "How competitions are run" },
       { href: "/honours", label: "Honours", hint: "Champions and award winners" },
+      { href: "/records", label: "Records", hint: "Every season, counted at once" },
       { href: "/seasons", label: "Seasons", hint: "The archive" },
     ],
   },
