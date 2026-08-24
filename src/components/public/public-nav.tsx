@@ -276,11 +276,23 @@ export function PublicNav() {
       {/*
         On a phone every link is listed under its heading rather than hidden
         behind a second tap: a menu inside a menu is where things go missing.
+
+        Two columns, because one was eleven links and five headings stacked to
+        about 700px — taller than the drawer, so the last group was always
+        below the fold and reached by scrolling. Paired up it fits on screen
+        at once, which is the whole point of showing every group open.
       */}
       {open ? (
         <nav
           aria-label="Main"
-          className="max-h-[70vh] overflow-y-auto border-t border-border bg-bg px-4 py-3 lg:hidden"
+          /*
+            All the room under the header, not 70% of the screen. The page
+            behind it is frozen while it is open, so leaving a third of the
+            viewport showing a page nobody can scroll buys nothing — and it
+            was the difference between the last group being on screen and
+            being below the fold.
+          */
+          className="max-h-[calc(100dvh-3.5rem)] overflow-y-auto overscroll-contain border-t border-border bg-bg px-4 py-3 lg:hidden"
         >
           <form action="/search" role="search" className="relative mb-4">
             <Search
@@ -297,24 +309,30 @@ export function PublicNav() {
           </form>
 
           {ALL_GROUPS.map((group) => (
-            <div key={group.label} className="mb-3 flex flex-col gap-0.5">
-              <span className="px-3 py-1 text-small font-medium tracking-wide text-fg-subtle uppercase">
+            <div key={group.label} className="mb-3 flex flex-col gap-1">
+              <span className="px-3 text-small font-medium tracking-wide text-fg-subtle uppercase">
                 {group.label}
               </span>
-              {group.links.map((link) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className={cn(
-                    "rounded-md px-3 py-2 text-body",
-                    isActive(link.href)
-                      ? "bg-bg-hover font-medium text-fg"
-                      : "text-fg-muted hover:bg-bg-elev hover:text-fg",
-                  )}
-                >
-                  {link.label}
-                </Link>
-              ))}
+              <div className="grid grid-cols-2 gap-1">
+                {group.links.map((link) => (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    className={cn(
+                      // A single-link group spans the row: "News" and "Teams"
+                      // are destinations in their own right, and half a row
+                      // with a gap beside it reads as something missing.
+                      group.links.length === 1 && "col-span-2",
+                      "truncate rounded-md px-3 py-2.5 text-body",
+                      isActive(link.href)
+                        ? "bg-bg-hover font-medium text-fg"
+                        : "text-fg-muted hover:bg-bg-elev hover:text-fg",
+                    )}
+                  >
+                    {link.label}
+                  </Link>
+                ))}
+              </div>
             </div>
           ))}
           <Link
