@@ -1,0 +1,127 @@
+import Link from "next/link";
+import { search, type SearchHit, type SearchKind } from "@/server/public/search";
+import { RemoteImage } from "@/components/public/remote-image";
+import { TeamCrest } from "@/components/public/team-crest";
+import { PageHeader } from "@/components/ui/page-header";
+import { FilterBar, SearchInput } from "@/components/ui/filters";
+import { EmptyState } from "@/components/public/empty-state";
+
+export const metadata = { title: "Search — VFA" };
+
+const GROUPS: { kind: SearchKind; heading: string; all: string; allLabel: string }[] = [
+  { kind: "club", heading: "Clubs", all: "/teams", allLabel: "All clubs" },
+  { kind: "player", heading: "Players", all: "/stats", allLabel: "Leaderboards" },
+  { kind: "manager", heading: "Managers", all: "/teams", allLabel: "All clubs" },
+  { kind: "article", heading: "News", all: "/news", allLabel: "All news" },
+];
+
+function Hit({ hit }: { hit: SearchHit }) {
+  return (
+    <li>
+      <Link
+        data-slot="search-hit"
+        href={hit.href}
+        className="flex items-center gap-3 rounded-xl bg-bg-elev p-3 shadow-e1 transition-colors hover:bg-bg-hover"
+      >
+        {/* A club has a crest with an initials fallback; the rest have a photo
+            or nothing, and nothing is better than an empty grey square. */}
+        {hit.kind === "club" ? (
+          <TeamCrest name={hit.title} logoUrl={hit.image} size={40} />
+        ) : hit.image ? (
+          <RemoteImage
+            src={hit.image}
+            alt=""
+            width={40}
+            height={40}
+            className="size-10 shrink-0 rounded-full object-cover"
+          />
+        ) : null}
+
+        <span className="flex min-w-0 flex-col">
+          <span className="truncate text-body font-medium text-fg">{hit.title}</span>
+          {hit.detail ? (
+            <span className="truncate text-small text-fg-subtle">{hit.detail}</span>
+          ) : null}
+        </span>
+      </Link>
+    </li>
+  );
+}
+
+/**
+ * One search across the whole site.
+ *
+ * A page rather than a dropdown, and the dropdown in the header submits to it.
+ * Results that vanish when you look away are hard to use on a phone and
+ * impossible to share; this way a search is an address.
+ */
+export default async function SearchPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string }>;
+}) {
+  const q = ((await searchParams).q ?? "").trim();
+  const { hits, truncated } = await search(q);
+
+  const groups = GROUPS.map((group) => ({
+    ...group,
+    hits: hits.filter((hit) => hit.kind === group.kind),
+  })).filter((group) => group.hits.length > 0);
+
+  return (
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="Search"
+        description={
+          q
+            ? `${hits.length} result${hits.length === 1 ? "" : "s"} for “${q}”.`
+            : "Clubs, players, managers and news — all at once."
+        }
+      />
+
+      <FilterBar params={["q"]}>
+        <SearchInput placeholder="Search the site" className="sm:w-96" />
+      </FilterBar>
+
+      {q.length === 0 ? (
+        <EmptyState>Type a name to search.</EmptyState>
+      ) : q.length < 2 ? (
+        <EmptyState>
+          A single letter matches almost everything — try two or more.
+        </EmptyState>
+      ) : groups.length === 0 ? (
+        <EmptyState>
+          Nothing matches “{q}”. Check the spelling, or try part of a name.
+        </EmptyState>
+      ) : (
+        <div className="flex flex-col gap-8">
+          {groups.map((group) => (
+            <section key={group.kind} className="flex flex-col gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-subtitle font-display text-fg">{group.heading}</h2>
+                <Link
+                  href={group.all}
+                  className="text-small text-accent-blue hover:underline"
+                >
+                  {group.allLabel} →
+                </Link>
+              </div>
+              <ul className="grid gap-2 sm:grid-cols-2">
+                {group.hits.map((hit) => (
+                  <Hit key={`${hit.kind}-${hit.id}`} hit={hit} />
+                ))}
+              </ul>
+            </section>
+          ))}
+
+          {truncated ? (
+            <p className="text-small text-fg-subtle">
+              Showing the first five of each kind. Narrow the search, or open a full list
+              above.
+            </p>
+          ) : null}
+        </div>
+      )}
+    </div>
+  );
+}

@@ -359,6 +359,36 @@ if (article) {
 }
 
 /**
+ * Global search. Every list already has its own; this is the one that works
+ * when you do not know which list the thing is in, so what it has to prove is
+ * that it reaches more than one kind of record at once.
+ */
+if (team) {
+  const searchHits = counting('data-slot="search-hit"');
+  const term = team.name.slice(0, 3);
+
+  const hit = await get("/search?q=" + encodeURIComponent(term));
+  const miss = await get("/search?q=" + NONSENSE);
+  const tooShort = await get("/search?q=a");
+
+  check(
+    `/search: "${term}" finds something`,
+    hit.status === 200 && searchHits(hit.body) > 0,
+    searchHits(hit.body) + " hits",
+  );
+  check(
+    "/search: a term matching nothing says so",
+    miss.status === 200 && searchHits(miss.body) === 0 && isEmpty(miss.body),
+    "empty state missing",
+  );
+  check(
+    "/search: one letter is refused rather than matching everything",
+    tooShort.status === 200 && searchHits(tooShort.body) === 0,
+    searchHits(tooShort.body) + " hits for a single letter",
+  );
+}
+
+/**
  * The rulebook is its own case: hundreds of points, and the reason a search
  * exists at all. It is also the one place where filtering makes the response
  * *smaller*, which is worth asserting, because that is why it is done on the

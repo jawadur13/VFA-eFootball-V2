@@ -43,6 +43,7 @@ const PUBLIC_ROUTES = [
   "/seasons",
   "/rules",
   "/login",
+  "/search?q=man",
 ];
 
 const ADMIN_ROUTES = [

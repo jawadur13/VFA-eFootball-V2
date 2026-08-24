@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { ChevronDown, Menu, X } from "lucide-react";
+import { ChevronDown, Menu, Search, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /**
@@ -216,6 +216,20 @@ export function PublicNav() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <form action="/search" role="search" className="relative hidden sm:block">
+            <Search
+              className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-fg-subtle"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              name="q"
+              placeholder="Search"
+              aria-label="Search the site"
+              className="h-9 w-40 rounded-md border border-input bg-transparent pl-8 text-body text-fg placeholder:text-fg-subtle focus-visible:w-56 focus-visible:border-ring focus-visible:outline-none lg:w-44"
+            />
+          </form>
+
           <Link
             href="/login"
             className="hidden rounded-md border border-input px-3 py-1.5 text-body text-fg-body hover:bg-bg-elev sm:inline-block"
@@ -243,6 +257,20 @@ export function PublicNav() {
           aria-label="Main"
           className="max-h-[70vh] overflow-y-auto border-t border-border bg-bg px-4 py-3 lg:hidden"
         >
+          <form action="/search" role="search" className="relative mb-4">
+            <Search
+              className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-fg-subtle"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              name="q"
+              placeholder="Search clubs, players, news"
+              aria-label="Search the site"
+              className="h-10 w-full rounded-md border border-input bg-transparent pl-9 text-body text-fg placeholder:text-fg-subtle focus-visible:border-ring focus-visible:outline-none"
+            />
+          </form>
+
           {ALL_GROUPS.map((group) => (
             <div key={group.label} className="mb-3 flex flex-col gap-0.5">
               <span className="px-3 py-1 text-small font-medium tracking-wide text-fg-subtle uppercase">
