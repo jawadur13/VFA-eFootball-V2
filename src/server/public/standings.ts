@@ -95,10 +95,7 @@ type StandingQueryRow = {
   teams: { name: string; slug: string | null; logo_url: string | null } | null;
 };
 
-function toStandingRow(
-  row: StandingQueryRow,
-  form: Map<string, Outcome[]>,
-): StandingRow {
+function toStandingRow(row: StandingQueryRow, form: Map<string, Outcome[]>): StandingRow {
   return {
     rank: row.rank,
     teamId: row.team_id,
@@ -151,9 +148,7 @@ export async function getStandings(
  * Public on purpose: a table whose points do not follow from its own W/D/L
  * reads as a bug unless it says why (rulebook §15.2).
  */
-async function adjustmentsFor(
-  stageIds: string[],
-): Promise<Map<string, Adjustment[]>> {
+async function adjustmentsFor(stageIds: string[]): Promise<Map<string, Adjustment[]>> {
   const supabase = publicClient();
   const { data } = await supabase
     .from("standings_adjustments")
@@ -183,9 +178,9 @@ async function adjustmentsFor(
  * so a competition with four groups scanned the standings four times and a
  * page with several competitions multiplied that again (audit defect P2).
  */
-export async function getCompetitionTables(competitionId: string): Promise<
-  { label: string; rows: StandingRow[]; adjustments: Adjustment[] }[]
-> {
+export async function getCompetitionTables(
+  competitionId: string,
+): Promise<{ label: string; rows: StandingRow[]; adjustments: Adjustment[] }[]> {
   "use cache";
   cacheLife("minutes");
   cacheTag(TAG.standings);
@@ -240,4 +235,85 @@ export async function getCompetitionTables(competitionId: string): Promise<
   }
 
   return tables;
+}
+
+export type SeasonForm = {
+  teamId: string;
+  teamName: string;
+  teamSlug: string | null;
+  teamLogo: string | null;
+  /** Most recent last, at most five. */
+  form: Outcome[];
+  /** Wins minus losses over that run — what "hot" and "cold" are ranked on. */
+  momentum: number;
+};
+
+/**
+ * Last-five form across every competition in a season, per club.
+ *
+ * `getFormGuides` answers this per competition, which is right for a table:
+ * a club's league form is a league fact. For "who is in form right now" it is
+ * the wrong shape — a club playing a cup tie and a league match in the same
+ * week has two separate runs of five, and neither is the answer.
+ *
+ * So this reads the season whole. Momentum is wins minus losses, which is
+ * enough to separate a club on a run from one that is not; two clubs on the
+ * same momentum are then split by how recently they won.
+ */
+export async function getSeasonForm(seasonId: string): Promise<SeasonForm[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(TAG.standings, TAG.matches);
+  const supabase = publicClient();
+
+  const { data } = await supabase
+    .from("matches")
+    .select(
+      "home_team_id, away_team_id, home_score, away_score, created_at, competitions!inner(season_id), home:home_team_id(name, slug, logo_url), away:away_team_id(name, slug, logo_url)",
+    )
+    .eq("competitions.season_id", seasonId)
+    .eq("status", "played")
+    .not("home_score", "is", null)
+    .not("away_score", "is", null)
+    .order("created_at", { ascending: true });
+
+  type Club = { name: string; slug: string; logo_url: string | null } | null;
+  const clubs = new Map<string, Club>();
+  const runs = new Map<string, Outcome[]>();
+
+  const record = (id: string | null, club: Club, scored: number, conceded: number) => {
+    if (!id) return;
+    if (club) clubs.set(id, club);
+    const run = runs.get(id) ?? [];
+    run.push(outcome(scored, conceded));
+    runs.set(id, run);
+  };
+
+  for (const match of data ?? []) {
+    if (match.home_score === null || match.away_score === null) continue;
+    record(match.home_team_id, match.home as Club, match.home_score, match.away_score);
+    record(match.away_team_id, match.away as Club, match.away_score, match.home_score);
+  }
+
+  const rows: SeasonForm[] = [];
+  for (const [teamId, run] of runs) {
+    const form = run.slice(-5);
+    const club = clubs.get(teamId);
+    rows.push({
+      teamId,
+      teamName: club?.name ?? "Unknown club",
+      teamSlug: club?.slug ?? null,
+      teamLogo: club?.logo_url ?? null,
+      form,
+      momentum:
+        form.filter((o) => o === "W").length - form.filter((o) => o === "L").length,
+    });
+  }
+
+  return rows.sort((a, b) => {
+    if (b.momentum !== a.momentum) return b.momentum - a.momentum;
+    // Same momentum: the club that won most recently is the hotter of the two.
+    const lastWin = (row: SeasonForm) => row.form.lastIndexOf("W");
+    return lastWin(b) - lastWin(a);
+  });
 }
