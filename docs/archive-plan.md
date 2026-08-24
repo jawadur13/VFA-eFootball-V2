@@ -102,7 +102,7 @@ does, for the club you are already looking at, with no dropdown at all.
 
 **Effort:** medium. **This is where I would start.**
 
-> **আপনার উত্তর:**
+> **আপনার উত্তর:ha club page a club er sob details add kore daw, r current season er match ebong previous matches alada tab a rekho jate current gulo easily dekha jay... all match page a current gulo o thakte pare **
 > <!-- -->
 
 ### 4.2 · `/records` — the all-time page
@@ -129,7 +129,7 @@ Two rules I would hold to, both of which the old page breaks:
 
 **Effort:** medium.
 
-> **আপনার উত্তর:**
+> **আপনার উত্তর: ha etake joto attractve r shundor kore tola jay joto besi informative kora jay korish**
 > <!-- -->
 
 ### 4.3 · Head-to-head, where two clubs already meet
@@ -147,7 +147,7 @@ matches there is now something to compare.
 
 **Effort:** small — the aggregation is a few lines.
 
-> **আপনার উত্তর:**
+> **আপনার উত্তর: head to head must be needed..  kon page a thakbe ektu bhabte hobe.. but it must be added. tumi vebe ekta page a diye daw jekhane valo hoy, amar further motamt ei bisoye dorkar nai.**
 > <!-- এখন করব, নাকি পরে? -->
 
 ### 4.4 · Make the match explorer reach the archive
@@ -161,7 +161,7 @@ club name rather than only pickable from a dropdown.
 
 **Effort:** small.
 
-> **আপনার উত্তর:**
+> **আপনার উত্তর: ha jevabe valo hoy koro**
 > <!-- -->
 
 ### 4.5 · The archive's front door
@@ -172,7 +172,7 @@ roll of honour, then the seasons.
 
 **Effort:** small.
 
-> **আপনার উত্তর:**
+> **আপনার উত্তর: jeta vlo hoy koro.**
 > <!-- -->
 
 ---
@@ -203,5 +203,5 @@ inconsistent to anyone comparing them.
 I would label it: "All competitions" on the club record, and let the season
 tables be what they are.
 
-> **আপনার উত্তর:**
+> **আপনার উত্তর: ha koro**
 > <!-- -->
