@@ -63,6 +63,11 @@ migrations win.
 | [12](./12-security-privacy.md) | Security & privacy | Auth, storage, uploads, audit log |
 | [13](./13-data-seeding-content.md) | Data & content | Seeding, demo data, the rulebook |
 
-Two folders sit outside that list: [`references/`](./references/README.md) holds
+Two loose files sit outside the numbered set:
+[`design.md`](./design.md), which is why the interface looks the way it does,
+and [`suggestions.md`](./suggestions.md) — proposals for what to build next,
+with a box under each one for Jawadur to answer in.
+
+Two folders sit outside it too: [`references/`](./references/README.md) holds
 the VFA's own competition rules, and [`audit/`](./audit/README.md) holds the
 decision record.
