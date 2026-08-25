@@ -119,13 +119,12 @@ honours page.
 
 ---
 
-## 6 · Head-to-head — §B2
+## 6 · Head-to-head — §B2 — **done, 25 August 2026**
 
-**You said:** not needed now; optional once the whole site is ready.
-
-Recorded here so it is not lost. The tie-break engine already computes
-head-to-head in SQL; as a _feature_ — "how do these two clubs compare" — it
-does not exist. It is small work once match pages are in.
+Built once the archive gave it something to compare. It lives where the
+question is already being asked: a block on the match page, and a record
+against every opponent on the club page rather than a picker asking you to
+choose one. See [archive-plan.md §4.3](./archive-plan.md).
 
 ---
 
