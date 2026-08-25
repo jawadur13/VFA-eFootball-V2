@@ -154,6 +154,75 @@ export async function saveLeg(
  * the match's own competition. Statistics feed the leaderboards, so a wrong row
  * here is a wrong published table.
  */
+/**
+ * Man of the match.
+ *
+ * An empty selection clears it, which is the only way to take one back — the
+ * database also clears it whenever a match stops being played, so a reverted
+ * result cannot leave an award standing over a fixture that did not happen.
+ *
+ * The club check is repeated here even though a trigger enforces it, because
+ * the trigger's message is for a developer and this one names the player.
+ */
+export async function saveMotm(
+  _prev: ActionResult,
+  formData: FormData,
+): Promise<ActionResult> {
+  return guarded(async () => {
+    const actor = await requireCapability("results.enter");
+    const supabase = await authedClient();
+
+    const matchId = String(formData.get("match_id") ?? "");
+    if (!matchId) return fail("Missing match id.");
+
+    const playerId = String(formData.get("player_id") ?? "").trim();
+
+    const { data: match } = await supabase
+      .from("matches")
+      .select("id, status, home_team_id, away_team_id, motm_player_id")
+      .eq("id", matchId)
+      .maybeSingle();
+    if (!match) return fail("Match not found.");
+
+    if (playerId && match.status !== "played") {
+      return fail("A man of the match belongs to a played match.");
+    }
+
+    if (playerId) {
+      const { data: player } = await supabase
+        .from("players")
+        .select("id, name, team_id")
+        .eq("id", playerId)
+        .maybeSingle();
+      if (!player) return fail("Player not found.");
+
+      if (
+        !player.team_id ||
+        (player.team_id !== match.home_team_id && player.team_id !== match.away_team_id)
+      ) {
+        return fail(`${player.name} does not play for either club in this match.`);
+      }
+    }
+
+    const { error } = await supabase
+      .from("matches")
+      .update({ motm_player_id: playerId || null })
+      .eq("id", matchId);
+    if (error) return fail(error.message);
+
+    await writeAudit(actor, {
+      action: "match.motm.save",
+      entity: "matches",
+      entityId: matchId,
+      before: { motm_player_id: match.motm_player_id },
+      after: { motm_player_id: playerId || null },
+    });
+
+    revalidateMatch(matchId);
+    return ok;
+  });
+}
+
 export async function savePlayerStat(
   _prev: ActionResult,
   formData: FormData,

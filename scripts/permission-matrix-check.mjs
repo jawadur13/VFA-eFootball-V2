@@ -16,12 +16,15 @@ import { createClient } from "@supabase/supabase-js";
 import { loadEnv, requireEnv } from "./lib/env.mjs";
 
 loadEnv();
-const { NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, SUPABASE_SECRET_KEY } =
-  requireEnv(
-    "NEXT_PUBLIC_SUPABASE_URL",
-    "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
-    "SUPABASE_SECRET_KEY",
-  );
+const {
+  NEXT_PUBLIC_SUPABASE_URL,
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+  SUPABASE_SECRET_KEY,
+} = requireEnv(
+  "NEXT_PUBLIC_SUPABASE_URL",
+  "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
+  "SUPABASE_SECRET_KEY",
+);
 
 const service = createClient(NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SECRET_KEY, {
   auth: { autoRefreshToken: false, persistSession: false },
@@ -43,12 +46,21 @@ function check(name, ok, detail = "") {
     passed += 1;
     console.log(`  PASS  ${name}`);
   } else {
-    failures.push(`${name}${detail ? ` — ${detail}` : ""}`);
-    console.log(`  FAIL  ${name}${detail ? ` — ${detail}` : ""}`);
+    const why = detail || lastRefusal || "";
+    failures.push(`${name}${why ? ` — ${why}` : ""}`);
+    console.log(`  FAIL  ${name}${why ? ` — ${why}` : ""}`);
   }
 }
 
-const created = { users: [], teams: [], competitions: [], news: [], rules: [], seasons: [], gameweeks: [] };
+const created = {
+  users: [],
+  teams: [],
+  competitions: [],
+  news: [],
+  rules: [],
+  seasons: [],
+  gameweeks: [],
+};
 
 async function adminWith(capability, stamp) {
   const email = `matrix-${capability.replace(".", "-")}-${stamp}@vfa.test`;
@@ -83,8 +95,20 @@ async function adminWith(capability, stamp) {
  * An UPDATE refused by RLS returns no error and no rows, so "allowed" means
  * "no error AND something came back" — never merely the absence of an error.
  */
+/**
+ * What the database said the last time it refused something.
+ *
+ * A refusal is the expected answer in half the cases here, so it cannot be
+ * printed as it happens. But when a case that should have been *allowed*
+ * fails, the message is the whole diagnosis — "fixtures.manage can add a
+ * fixture" failing said nothing at all until this existed, and the reason
+ * turned out to be a trigger complaining about results.
+ */
+let lastRefusal = null;
+
 async function allowed(promise) {
   const { data, error } = await promise;
+  lastRefusal = error ? error.message : null;
   if (error) return false;
   return Array.isArray(data) ? data.length > 0 : data !== null && data !== undefined;
 }
@@ -145,7 +169,11 @@ async function main() {
     .select("id")
     .single();
 
-  const { data: manager } = await service.from("managers").select("id").limit(1).maybeSingle();
+  const { data: manager } = await service
+    .from("managers")
+    .select("id")
+    .limit(1)
+    .maybeSingle();
 
   try {
     // --- one admin per capability ------------------------------------------
@@ -157,18 +185,29 @@ async function main() {
       const own = await allowed(
         client
           .from("teams")
-          .insert({ name: `Matrix FC ${stamp}`, short_name: "MTX", slug: `matrix-fc-${stamp}` })
+          .insert({
+            name: `Matrix FC ${stamp}`,
+            short_name: "MTX",
+            slug: `matrix-fc-${stamp}`,
+          })
           .select("id"),
       );
       if (own) {
-        const { data } = await service.from("teams").select("id").eq("slug", `matrix-fc-${stamp}`).maybeSingle();
+        const { data } = await service
+          .from("teams")
+          .select("id")
+          .eq("slug", `matrix-fc-${stamp}`)
+          .maybeSingle();
         if (data) created.teams.push(data.id);
       }
       check("teams.manage can create a club", own);
       check(
         "teams.manage cannot sign a player",
         !(await allowed(
-          client.from("players").insert({ team_id: teamA.id, name: "Nope", position: "FW" }).select("id"),
+          client
+            .from("players")
+            .insert({ team_id: teamA.id, name: "Nope", position: "FW" })
+            .select("id"),
         )),
       );
     }
@@ -203,7 +242,11 @@ async function main() {
         "managers.manage can edit a manager",
         manager
           ? await allowed(
-              client.from("managers").update({ bio: `matrix ${stamp}` }).eq("id", manager.id).select("id"),
+              client
+                .from("managers")
+                .update({ bio: `matrix ${stamp}` })
+                .eq("id", manager.id)
+                .select("id"),
             )
           : true,
         "no manager to edit",
@@ -211,7 +254,11 @@ async function main() {
       check(
         "managers.manage cannot rename a club",
         !(await allowed(
-          client.from("teams").update({ name: `Hijacked ${stamp}` }).eq("id", teamA.id).select("id"),
+          client
+            .from("teams")
+            .update({ name: `Hijacked ${stamp}` })
+            .eq("id", teamA.id)
+            .select("id"),
         )),
       );
     }
@@ -224,7 +271,12 @@ async function main() {
         await allowed(
           client
             .from("stages")
-            .insert({ competition_id: competition.id, name: "Extra", type: "league", order: 9 })
+            .insert({
+              competition_id: competition.id,
+              name: "Extra",
+              type: "league",
+              order: 9,
+            })
             .select("id"),
         ),
       );
@@ -261,17 +313,39 @@ async function main() {
             .select("id"),
         ),
       );
-      await client.from("matches").update({ status: "played", home_score: 5, away_score: 0 }).eq("id", match.id);
-      const { data: after } = await service.from("matches").select("home_score").eq("id", match.id).single();
-      check("fixtures.manage cannot enter a result", after.home_score !== 5, "the score was written");
+      await client
+        .from("matches")
+        .update({ status: "played", home_score: 5, away_score: 0 })
+        .eq("id", match.id);
+      const { data: after } = await service
+        .from("matches")
+        .select("home_score")
+        .eq("id", match.id)
+        .single();
+      check(
+        "fixtures.manage cannot enter a result",
+        after.home_score !== 5,
+        "the score was written",
+      );
     }
 
     // results.enter
     {
       const client = await adminWith("results.enter", stamp);
-      await client.from("matches").update({ status: "played", home_score: 2, away_score: 1 }).eq("id", match.id);
-      const { data: after } = await service.from("matches").select("home_score").eq("id", match.id).single();
-      check("results.enter can enter a result", after.home_score === 2, `score ${after.home_score}`);
+      await client
+        .from("matches")
+        .update({ status: "played", home_score: 2, away_score: 1 })
+        .eq("id", match.id);
+      const { data: after } = await service
+        .from("matches")
+        .select("home_score")
+        .eq("id", match.id)
+        .single();
+      check(
+        "results.enter can enter a result",
+        after.home_score === 2,
+        `score ${after.home_score}`,
+      );
       check(
         "results.enter cannot add a fixture",
         !(await allowed(
@@ -322,7 +396,12 @@ async function main() {
         await allowed(
           client
             .from("standings_overrides")
-            .insert({ stage_id: stage.id, group_id: null, team_id: teamA.id, position: 1 })
+            .insert({
+              stage_id: stage.id,
+              group_id: null,
+              team_id: teamA.id,
+              position: 1,
+            })
             .select("id"),
         ),
       );
@@ -365,7 +444,12 @@ async function main() {
         !(await allowed(
           client
             .from("standings_overrides")
-            .insert({ stage_id: stage.id, group_id: null, team_id: teamB.id, position: 1 })
+            .insert({
+              stage_id: stage.id,
+              group_id: null,
+              team_id: teamB.id,
+              position: 1,
+            })
             .select("id"),
         )),
       );
@@ -406,7 +490,13 @@ async function main() {
         !(await allowed(
           client
             .from("rule_nodes")
-            .insert({ parent_id: null, position: 900, depth: 0, style: "numbered", body: "nope" })
+            .insert({
+              parent_id: null,
+              position: 900,
+              depth: 0,
+              style: "numbered",
+              body: "nope",
+            })
             .select("id"),
         )),
       );
@@ -417,7 +507,13 @@ async function main() {
       const client = await adminWith("rules.manage", stamp);
       const { data } = await client
         .from("rule_nodes")
-        .insert({ parent_id: null, position: 901, depth: 0, style: "numbered", body: `matrix ${stamp}` })
+        .insert({
+          parent_id: null,
+          position: 901,
+          depth: 0,
+          style: "numbered",
+          body: `matrix ${stamp}`,
+        })
         .select("id")
         .maybeSingle();
       if (data) created.rules.push(data.id);
@@ -439,7 +535,12 @@ async function main() {
       const number = 8000 + (Date.now() % 900);
       const { data } = await client
         .from("seasons")
-        .insert({ number, name: `Matrix ${number}`, slug: `matrix-season-${stamp}`, status: "upcoming" })
+        .insert({
+          number,
+          name: `Matrix ${number}`,
+          slug: `matrix-season-${stamp}`,
+          status: "upcoming",
+        })
         .select("id")
         .maybeSingle();
       if (data) created.seasons.push(data.id);
@@ -447,7 +548,11 @@ async function main() {
 
       if (data) {
         await client.from("seasons").update({ status: "completed" }).eq("id", data.id);
-        const { data: after } = await service.from("seasons").select("status").eq("id", data.id).single();
+        const { data: after } = await service
+          .from("seasons")
+          .select("status")
+          .eq("id", data.id)
+          .single();
         check(
           "season.manage cannot close a season",
           after.status !== "completed",
@@ -460,18 +565,35 @@ async function main() {
     console.log("\nReserved capabilities cannot be handed out");
 
     for (const capability of RESERVED) {
-      const client = await adminWith("teams.manage", `${stamp}-${capability.replace(".", "")}`);
-      const { data: me } = await client.from("profiles").select("id").limit(1).maybeSingle();
+      const client = await adminWith(
+        "teams.manage",
+        `${stamp}-${capability.replace(".", "")}`,
+      );
+      const { data: me } = await client
+        .from("profiles")
+        .select("id")
+        .limit(1)
+        .maybeSingle();
       const { error } = await client
         .from("admin_capabilities")
-        .insert({ profile_id: me?.id ?? created.users[created.users.length - 1], capability });
-      check(`an admin cannot grant themselves ${capability}`, Boolean(error), "insert succeeded");
+        .insert({
+          profile_id: me?.id ?? created.users[created.users.length - 1],
+          capability,
+        });
+      check(
+        `an admin cannot grant themselves ${capability}`,
+        Boolean(error),
+        "insert succeeded",
+      );
     }
   } finally {
-    for (const id of created.rules) await service.from("rule_nodes").delete().eq("id", id);
+    for (const id of created.rules)
+      await service.from("rule_nodes").delete().eq("id", id);
     for (const id of created.news) await service.from("news").delete().eq("id", id);
-    for (const id of created.gameweeks) await service.from("gameweeks").delete().eq("id", id);
-    for (const id of created.competitions) await service.from("competitions").delete().eq("id", id);
+    for (const id of created.gameweeks)
+      await service.from("gameweeks").delete().eq("id", id);
+    for (const id of created.competitions)
+      await service.from("competitions").delete().eq("id", id);
     for (const id of created.seasons) await service.from("seasons").delete().eq("id", id);
     await service.from("players").delete().like("name", `Matrix Player ${stamp}%`);
     for (const id of created.teams) await service.from("teams").delete().eq("id", id);

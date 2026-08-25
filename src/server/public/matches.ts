@@ -314,6 +314,46 @@ export async function getMatch(id: string): Promise<PublicMatch | null> {
   return match ?? null;
 }
 
+export type MatchAward = {
+  playerId: string;
+  playerName: string;
+  teamId: string | null;
+  teamName: string | null;
+  teamSlug: string | null;
+};
+
+/**
+ * Man of the match.
+ *
+ * Read on its own rather than through the shared match select: it is a fact
+ * one page needs, and putting it in `MATCH_SELECT` would add a join to every
+ * fixture list on the site to serve a detail page. Seasons 01–07 have none —
+ * the old database never recorded them — so this is null far more often than
+ * not, and a page must read that as "not recorded" rather than as an error.
+ */
+export async function getMatchAward(matchId: string): Promise<MatchAward | null> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(TAG.matches, TAG.players);
+
+  const { data } = await publicClient()
+    .from("matches")
+    .select("players:motm_player_id(id, name, team_id, teams(name, slug))")
+    .eq("id", matchId)
+    .maybeSingle();
+
+  const player = data?.players;
+  if (!player) return null;
+
+  return {
+    playerId: player.id,
+    playerName: player.name,
+    teamId: player.team_id,
+    teamName: player.teams?.name ?? null,
+    teamSlug: player.teams?.slug ?? null,
+  };
+}
+
 /**
  * Who scored and who assisted, by club.
  *

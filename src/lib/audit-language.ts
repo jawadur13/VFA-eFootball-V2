@@ -37,6 +37,7 @@ const ACTIONS: Record<string, string> = {
   "match.result.save": "entered a match result",
   "match.leg.save": "entered the score for one leg of a tie",
   "match.player_stat.save": "recorded goals and assists",
+  "match.motm.save": "chose the man of the match",
   "match.gameweek.assign": "moved a match to a Gameweek",
 
   "news.publish": "published an article",
@@ -145,6 +146,7 @@ const FIELDS: Record<string, string> = {
   is_two_legged: "Two-legged tie",
   extra_time: "Extra time",
   gameweek_id: "Gameweek",
+  motm_player_id: "Man of the match",
   team_id: "Club",
   manager_id: "Manager",
   competition_id: "Competition",

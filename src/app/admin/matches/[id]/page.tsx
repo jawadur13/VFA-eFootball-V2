@@ -4,7 +4,13 @@ import { authedClient } from "@/server/db";
 import { getCurrentSeason } from "@/server/public/seasons";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { ResultForm, LegForm, PlayerStatForm, GameweekAssignForm } from "./match-forms";
+import {
+  ResultForm,
+  LegForm,
+  PlayerStatForm,
+  MotmForm,
+  GameweekAssignForm,
+} from "./match-forms";
 import { PageHeader } from "@/components/ui/page-header";
 
 export const metadata = { title: "Match — VFA Admin" };
@@ -21,7 +27,7 @@ export default async function MatchDetailPage({
   const { data: match } = await supabase
     .from("matches")
     .select(
-      "id, competition_id, stage_id, status, home_team_id, away_team_id, home_score, away_score, extra_time, penalties, home_pens, away_pens, winner_team_id, is_two_legged, gameweek_id, bracket_slot, competitions(name, slug), stages(name), rounds(number, label), groups(name), home:home_team_id(name), away:away_team_id(name)",
+      "id, competition_id, stage_id, status, home_team_id, away_team_id, home_score, away_score, extra_time, penalties, home_pens, away_pens, winner_team_id, is_two_legged, gameweek_id, bracket_slot, motm_player_id, competitions(name, slug), stages(name), rounds(number, label), groups(name), home:home_team_id(name), away:away_team_id(name)",
     )
     .eq("id", id)
     .maybeSingle();
@@ -191,6 +197,26 @@ export default async function MatchDetailPage({
                       is_two_legged: match.is_two_legged,
                     }}
                   />
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle>Man of the match</CardTitle>
+                </CardHeader>
+                <CardContent className="flex flex-col gap-3">
+                  <MotmForm
+                    matchId={match.id}
+                    players={playerOptions}
+                    current={match.motm_player_id}
+                    disabled={match.status !== "played"}
+                  />
+                  {match.status !== "played" ? (
+                    <p className="text-small text-fg-subtle">
+                      Available once the result is in — and cleared automatically if
+                      the match stops being played.
+                    </p>
+                  ) : null}
                 </CardContent>
               </Card>
 

@@ -98,7 +98,29 @@ told me what looks wrong. The PWA itself is about twenty lines.
 
 ---
 
-## 5 · Player of the match / Player of the week — §B10
+## 5 · Player of the match / Player of the week — §B10 — **partly done, 26 August 2026**
+
+**Man of the match is built.** One per match, chosen by whoever enters the
+result, on the admin match page; shown on the public match page above the
+goals. Seasons 01–07 stay empty, like their scorers. Season 09's twenty played
+matches were filled in as demo data by `node scripts/seed-motm.mjs` — the
+match's top scorer where there was one, otherwise a player from the winning
+side.
+
+Two things the database enforces rather than the form: the player must play
+for one of the two clubs, and un-playing a match takes the award back.
+
+**Still open, and still yours to answer:** whether past winners belong
+somewhere collective — a count on a player's page, or a section on the honours
+board. Nothing is built for that yet.
+
+**Player of the week** was the other half of this and is untouched: it needs a
+Gameweek-level award, which is a different table.
+
+<details>
+<summary>What this said before it was built</summary>
+
+### The original entry
 
 **You said:** VFA _does_ award these. Discuss later, remind me.
 
@@ -117,6 +139,8 @@ honours page.
 
 **When to raise it:** after match pages are live — that is the natural home for
 "player of the match".
+
+</details>
 
 ---
 

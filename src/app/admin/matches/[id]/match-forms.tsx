@@ -2,7 +2,13 @@
 
 import { useActionState, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { saveResult, saveLeg, savePlayerStat, assignGameweek } from "./actions";
+import {
+  saveResult,
+  saveLeg,
+  savePlayerStat,
+  saveMotm,
+  assignGameweek,
+} from "./actions";
 import type { ActionResult } from "@/server/admin/shared";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -294,6 +300,63 @@ export function PlayerStatForm({
         />
       </div>
       <Button type="submit" disabled={pending || !playerId}>
+        Save
+      </Button>
+    </form>
+  );
+}
+
+// ---------------------------------------------------------------------------
+/**
+ * Man of the match.
+ *
+ * "Nobody" is a real choice and the only way to take an award back, so it is
+ * an option in the list rather than a second button. Radix will not hold an
+ * empty string as a value, hence the sentinel the form unwraps before posting.
+ */
+export function MotmForm({
+  matchId,
+  players,
+  current,
+  disabled,
+}: {
+  matchId: string;
+  players: { id: string; name: string; team_id: string; team_name: string }[];
+  current: string | null;
+  /** A match that has not been played cannot have one. */
+  disabled?: boolean;
+}) {
+  const NONE = "__none__";
+  const [playerId, setPlayerId] = useState(current ?? NONE);
+  const [action, pending] = useToastAction(saveMotm, "Man of the match saved.");
+
+  return (
+    <form action={action} className="flex flex-wrap items-end gap-3">
+      <input type="hidden" name="match_id" value={matchId} />
+      <input
+        type="hidden"
+        name="player_id"
+        value={playerId === NONE ? "" : playerId}
+      />
+
+      <div className="flex flex-col gap-1">
+        <Label className="text-small">Player</Label>
+        <Select value={playerId} onValueChange={setPlayerId} disabled={disabled}>
+          <SelectTrigger className="w-full sm:w-64">
+            <SelectValue placeholder="Select player…" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={NONE}>Nobody</SelectItem>
+            {players.map((p) => (
+              <SelectItem key={p.id} value={p.id}>
+                {p.name} · {p.team_name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+      <Button type="submit" disabled={pending || disabled}>
         Save
       </Button>
     </form>

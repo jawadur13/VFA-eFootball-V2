@@ -408,6 +408,7 @@ export type Database = {
           next_slot: string | null
           created_at: string
           penalty_winner_team_id: string | null
+          motm_player_id: string | null
         }
         Insert: {
           id?: string
@@ -432,6 +433,7 @@ export type Database = {
           next_slot?: string | null
           created_at?: string
           penalty_winner_team_id?: string | null
+          motm_player_id?: string | null
         }
         Update: {
           id?: string
@@ -456,6 +458,7 @@ export type Database = {
           next_slot?: string | null
           created_at?: string
           penalty_winner_team_id?: string | null
+          motm_player_id?: string | null
         }
         Relationships: [
           {
@@ -491,6 +494,13 @@ export type Database = {
             columns: ["home_team_id"]
             isOneToOne: false
             referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "matches_motm_player_id_fkey"
+            columns: ["motm_player_id"]
+            isOneToOne: false
+            referencedRelation: "players"
             referencedColumns: ["id"]
           },
           {

@@ -449,6 +449,52 @@ async function main() {
     "select count(*)::int as n from standings where stage_id = $1", [ko.id],
   );
   check("knockout stages produce no standings", koStandings.n === 0, `${koStandings.n} rows`);
+
+  // --- man of the match (0015) ---------------------------------------------
+  console.log("");
+  console.log("Man of the match");
+
+  const striker = await one(
+    `insert into players (team_id, name, position) values ($1, 'Test Striker', 'FW')
+     returning id`,
+    [teams.A],
+  );
+  const outsider = await one(
+    `insert into players (team_id, name, position) values ($1, 'Test Outsider', 'FW')
+     returning id`,
+    [teams.C],
+  );
+
+  const awarded = await one(
+    `insert into matches (competition_id, stage_id, home_team_id, away_team_id,
+                          status, home_score, away_score)
+     values ($1, $2, $3, $4, 'played', 2, 0) returning id`,
+    [vpl.id, league.id, teams.A, teams.B],
+  );
+
+  await client.query("update matches set motm_player_id = $2 where id = $1", [
+    awarded.id, striker.id,
+  ]);
+  const chosen = await one("select motm_player_id from matches where id = $1", [awarded.id]);
+  check("a player from one of the two clubs is accepted", chosen.motm_player_id === striker.id);
+
+  let refusedMotm = false;
+  await client.query("savepoint before_bad_motm");
+  try {
+    await client.query("update matches set motm_player_id = $2 where id = $1", [
+      awarded.id, outsider.id,
+    ]);
+    await client.query("release savepoint before_bad_motm");
+  } catch {
+    refusedMotm = true;
+    await client.query("rollback to savepoint before_bad_motm");
+  }
+  check("a player from a third club is refused", refusedMotm);
+
+  // An award belongs to a played match, so reverting the result takes it back.
+  await client.query("update matches set status = 'scheduled' where id = $1", [awarded.id]);
+  const reverted = await one("select motm_player_id from matches where id = $1", [awarded.id]);
+  check("un-playing a match clears its award", reverted.motm_player_id === null);
 }
 
 main()

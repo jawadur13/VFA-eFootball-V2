@@ -1,12 +1,18 @@
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { getMatch, getMatchScorers, getMeetings } from "@/server/public/matches";
+import {
+  getMatch,
+  getMatchScorers,
+  getMatchAward,
+  getMeetings,
+} from "@/server/public/matches";
 import { getCurrentSeason } from "@/server/public/seasons";
 import { getSeasonForm } from "@/server/public/standings";
 import { TeamCrest } from "@/components/public/team-crest";
 import { FormGuide } from "@/components/public/form-guide";
 import { HeadToHead } from "@/components/public/head-to-head";
+import { Star } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { COMPETITION_META } from "@/lib/competitions";
 import type { PublicMatch } from "@/server/public/matches";
@@ -105,12 +111,13 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
   const played = match.status === "played";
   const meta = COMPETITION_META[match.competitionCode];
 
-  const [scorers, season, meetings] = await Promise.all([
+  const [scorers, season, meetings, award] = await Promise.all([
     played ? getMatchScorers(match.id) : Promise.resolve([]),
     getCurrentSeason(),
     match.homeTeamId && match.awayTeamId
       ? getMeetings(match.homeTeamId, match.awayTeamId)
       : Promise.resolve([]),
+    played ? getMatchAward(match.id) : Promise.resolve(null),
   ]);
 
   // Form is the season's, not this match's — "how they arrived" rather than
@@ -218,6 +225,28 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
               </li>
             ))}
           </ul>
+        </section>
+      ) : null}
+
+      {/*
+        The award sits above the goals because it is the shorter answer to
+        "who won it for them" — and unlike the goals it is one name.
+      */}
+      {award ? (
+        <section className="flex flex-col gap-3">
+          <h2 className="text-subtitle font-display text-fg">Man of the match</h2>
+          <Link
+            href={`/players/${award.playerId}`}
+            className="flex flex-wrap items-center gap-3 rounded-xl bg-bg-elev p-4 shadow-e1 transition-colors hover:bg-bg-hover"
+          >
+            <Star className="size-5 shrink-0 text-warning" aria-hidden="true" />
+            <span className="text-subtitle font-display text-fg">
+              {award.playerName}
+            </span>
+            {award.teamName ? (
+              <span className="text-body text-fg-muted">{award.teamName}</span>
+            ) : null}
+          </Link>
         </section>
       ) : null}
 
