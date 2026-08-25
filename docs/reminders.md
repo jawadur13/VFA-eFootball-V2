@@ -10,7 +10,8 @@
 > মনে করিয়ে দেব — সাথে কী কী সিদ্ধান্ত লাগবে সেটাও।
 
 Answers live in [suggestions.md](./suggestions.md); this file is only what was
-deferred.
+deferred. For everything outstanding at a glance — these included, plus the
+data and operational jobs that are yours — see [todo.md](./todo.md).
 
 ---
 
