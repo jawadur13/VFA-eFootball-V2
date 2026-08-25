@@ -38,11 +38,9 @@ Nothing here needs code. All of it needs the person who knows the league.
 Each of these is described in full in [reminders.md](./reminders.md); the
 number is the section there.
 
-- [ ] **Where man-of-the-match awards add up** — §5. The award itself is built
-      (26 Aug); what is not decided is whether past winners belong somewhere
-      collective: a count on a player's page, a section on the honours board,
-      or nowhere. **Player of the week** is the untouched half — a Gameweek
-      award is a different table.
+- [ ] **Player of the week** — §5, the untouched half of that entry. A Gameweek
+      award is a different table from a match one. Man of the match itself is
+      done, counts and all.
 - [ ] **Manager pages worth opening** — §3. Today: name, photo, club. Possible
       from data already recorded: win rate, seasons managed, trophies, biggest
       win, every club they have run. With 15–20 managers this is the page most
@@ -74,7 +72,7 @@ number is the section there.
 
 | Shipped     | What                                                                                                                                                                     |
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 26 Aug 2026 | Man of the match — one per match, admin-chosen, demo season filled in — [reminders §5](./reminders.md)                                                                   |
+| 26 Aug 2026 | Man of the match — one per match, admin-chosen, counted on the player's page, demo season filled in — [reminders §5](./reminders.md)                                     |
 | 25 Aug 2026 | Matchday page, and the three lists that could not be searched                                                                                                            |
 | 25 Aug 2026 | Club short names, chosen rather than generated — [short-names.md](./short-names.md), migration 0014                                                                      |
 | 25 Aug 2026 | Share cards for match, club, season and competition, plus the default banner; the X title bug and the localhost URLs — [reminders §1](./reminders.md)                    |

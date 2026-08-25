@@ -95,6 +95,24 @@ export async function getLeaderboard(options: {
 }
 
 /** A player's season totals, broken down per competition. */
+/**
+ * How many times a player has been man of the match, ever.
+ *
+ * All-time rather than this season, because the point of counting them is the
+ * total — one award is a good night, six is a career. The page labels it, so
+ * the figure does not read as a season number beside three that are.
+ */
+export async function getPlayerMotmCount(playerId: string): Promise<number> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(TAG.matches, TAG.players);
+  const { count } = await publicClient()
+    .from("matches")
+    .select("id", { count: "exact", head: true })
+    .eq("motm_player_id", playerId);
+  return count ?? 0;
+}
+
 export async function getPlayerStats(playerId: string, seasonId: string) {
   "use cache";
   cacheLife("minutes");

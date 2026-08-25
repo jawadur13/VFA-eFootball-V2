@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCurrentSeason } from "@/server/public/seasons";
 import { getPlayer } from "@/server/public/teams";
-import { getPlayerStats } from "@/server/public/stats";
+import { getPlayerStats, getPlayerMotmCount } from "@/server/public/stats";
 import { getPlayerHonours } from "@/server/public/honours";
 import { HonoursStrip } from "@/components/public/honours-strip";
 import { TeamCrest } from "@/components/public/team-crest";
@@ -50,11 +50,12 @@ export default async function PlayerPage({
   if (!player) notFound();
 
   const season = await getCurrentSeason();
-  const [stats, honours] = await Promise.all([
+  const [stats, honours, motm] = await Promise.all([
     season
       ? getPlayerStats(player.id, season.id)
       : Promise.resolve({ goals: 0, assists: 0, involvement: 0, perCompetition: [] }),
     getPlayerHonours(player.id),
+    getPlayerMotmCount(player.id),
   ]);
 
   const team = player.teams;
@@ -100,6 +101,17 @@ export default async function PlayerPage({
         <StatTile label="Goals" value={stats.goals} />
         <StatTile label="Assists" value={stats.assists} />
         <StatTile label="Involvement" value={stats.involvement} />
+        {/*
+          The only figure here that is not this season's, so it says so. Three
+          season numbers beside a career total with nothing to tell them apart
+          would be worse than not showing it.
+        */}
+        <StatTile
+          label="Man of the match"
+          value={motm}
+          hint="All seasons"
+          className="col-span-2 sm:col-span-1"
+        />
       </div>
 
       {stats.perCompetition.length > 0 ? (

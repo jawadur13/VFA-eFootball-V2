@@ -110,9 +110,10 @@ side.
 Two things the database enforces rather than the form: the player must play
 for one of the two clubs, and un-playing a match takes the award back.
 
-**Still open, and still yours to answer:** whether past winners belong
-somewhere collective — a count on a player's page, or a section on the honours
-board. Nothing is built for that yet.
+**Where they add up: the player's page, and nowhere else.** Your call, and it
+is built — a fourth tile beside goals and assists, counting every season
+rather than the current one, labelled so it does not read as a season figure.
+The honours board stays what it is: things won by a club over a season.
 
 **Player of the week** was the other half of this and is untouched: it needs a
 Gameweek-level award, which is a different table.
