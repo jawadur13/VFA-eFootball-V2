@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Inter, Sora } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
+import { SITE_URL } from "@/lib/site-url";
+import { DEFAULT_OG_IMAGE, OG_BASE } from "@/lib/og";
 import "./globals.css";
 
 const inter = Inter({
@@ -13,13 +15,12 @@ const sora = Sora({
   subsets: ["latin"],
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 const siteName = "Virtual Football Alliance";
 const description =
   "The official platform of the Virtual Football Alliance: tournaments, leagues, fixtures, standings, and stats.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
+  metadataBase: new URL(SITE_URL),
   // Declared here rather than as an app/icon file so a route can replace it —
   // a club page shows that club's crest in the tab.
   icons: {
@@ -29,18 +30,28 @@ export const metadata: Metadata = {
   title: "VFA — Virtual Football Alliance",
   description,
   applicationName: siteName,
+  /*
+    No title or description here either.
+
+    Next fills og:title from the page's own `title` — but only where the
+    inherited block has not already named one, and this block is inherited by
+    every page that does not set `openGraph` itself. Spelling them out is what
+    made /records and /seasons share as "VFA — Virtual Football Alliance".
+  */
   openGraph: {
+    ...OG_BASE,
     type: "website",
-    siteName,
-    title: "VFA — Virtual Football Alliance",
-    description,
-    url: siteUrl,
+    images: [DEFAULT_OG_IMAGE],
   },
-  twitter: {
-    card: "summary_large_image",
-    title: "VFA — Virtual Football Alliance",
-    description,
-  },
+  /*
+    Card only — no title, description or image.
+
+    Next fills those in from `openGraph` for whichever page is being rendered,
+    but only where they are absent here. Spelling them out at the root is what
+    made every link on X read "VFA — Virtual Football Alliance" while the same
+    link on Discord correctly named the match.
+  */
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({
@@ -49,10 +60,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      className={`${inter.variable} ${sora.variable} h-full antialiased`}
-    >
+    <html lang="en" className={`${inter.variable} ${sora.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col bg-bg text-fg-body">
         {children}
         <Toaster />

@@ -1,0 +1,95 @@
+import { ImageResponse } from "next/og";
+import { getMatch } from "@/server/public/matches";
+import { COMPETITION_META } from "@/lib/competitions";
+import { OG_ACCENT, OG_COLOUR, OG_CONTENT_TYPE, OG_SIZE, ogInitials } from "@/lib/og";
+import { Frame, OgClub, vfaCrest } from "@/lib/og-frame";
+
+export const alt = "A VFA match";
+export const size = OG_SIZE;
+export const contentType = OG_CONTENT_TYPE;
+
+/**
+ * The share card for one match.
+ *
+ * The score is on it once the match has been played and not before — a
+ * scheduled fixture shows "v", so posting the link to a Gameweek does not
+ * spoil the result for anyone who has not watched it yet.
+ */
+export default async function Image({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const match = await getMatch(id);
+  const crest = await vfaCrest();
+
+  if (!match) {
+    return new ImageResponse(
+      <Frame accent={OG_COLOUR.gold} crestSrc={crest} eyebrow="Match">
+        <span style={{ fontSize: 56, fontWeight: 700 }}>Match not found</span>
+      </Frame>,
+      size,
+    );
+  }
+
+  const accent = OG_ACCENT[match.competitionCode];
+  const meta = COMPETITION_META[match.competitionCode];
+  const played = match.status === "played" && match.homeScore !== null;
+
+  const home = match.homeName ?? "TBD";
+  const away = match.awayName ?? "TBD";
+
+  /*
+    The competition is already named top right, so the stage is only worth the
+    room when it says something else — "Semi-final", not "Champions League"
+    again.
+  */
+  const stage =
+    match.stageName && match.stageName !== match.competitionName ? match.stageName : null;
+
+  const detail = [
+    match.seasonName,
+    match.gameweekLabel ?? match.roundLabel ?? stage,
+    played ? "Full time" : "Scheduled",
+  ]
+    .filter(Boolean)
+    .join("  ·  ");
+
+  return new ImageResponse(
+    <Frame accent={accent} crestSrc={crest} eyebrow={meta.short} footer={detail}>
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+        }}
+      >
+        <OgClub name={home} initials={ogInitials(home)} accent={accent} />
+
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <span
+            style={{
+              fontSize: played ? 96 : 64,
+              fontWeight: 700,
+              color: OG_COLOUR.fg,
+            }}
+          >
+            {played ? `${match.homeScore} – ${match.awayScore}` : "v"}
+          </span>
+          {played && match.penalties && match.homePens !== null ? (
+            <span style={{ fontSize: 24, color: OG_COLOUR.muted, marginTop: 6 }}>
+              {`${match.homePens}–${match.awayPens} on penalties`}
+            </span>
+          ) : null}
+        </div>
+
+        <OgClub name={away} initials={ogInitials(away)} accent={accent} align="right" />
+      </div>
+    </Frame>,
+    size,
+  );
+}

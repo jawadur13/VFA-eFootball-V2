@@ -6,6 +6,7 @@ import { listSeasonHonours } from "@/server/public/honours";
 import { CompetitionsView } from "@/components/public/season/competitions-view";
 import { EmptyState } from "@/components/public/empty-state";
 import { Badge } from "@/components/ui/badge";
+import { OG_BASE } from "@/lib/og";
 
 export async function generateMetadata({
   params,
@@ -18,7 +19,11 @@ export async function generateMetadata({
   const description = season
     ? `Champions, results and statistics from ${season.name}.`
     : undefined;
-  return { title, description, openGraph: { title, description, type: "website" } };
+  return {
+    title,
+    description,
+    openGraph: { ...OG_BASE, title, description, type: "website" },
+  };
 }
 
 export default async function ArchivedSeasonPage({

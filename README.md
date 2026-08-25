@@ -35,12 +35,12 @@ Two principles run through the whole thing:
 
 ## The four competitions
 
-| Code | Name | Format |
-|---|---|---|
-| **VPL** | VFA Premier League | Double round-robin |
-| **VCL** | VFA Champions League | Swiss / groups + knockout |
-| **VCC** | VFA Crown Cup | Single-elimination bracket |
-| **VSS** | VFA Super Shield | Knockout |
+| Code    | Name                 | Format                     |
+| ------- | -------------------- | -------------------------- |
+| **VPL** | VFA Premier League   | Double round-robin         |
+| **VCL** | VFA Champions League | Swiss / groups + knockout  |
+| **VCC** | VFA Crown Cup        | Single-elimination bracket |
+| **VSS** | VFA Super Shield     | Knockout                   |
 
 All four exist in every season; a season may simply run fewer of them.
 
@@ -70,15 +70,15 @@ npm install
 cp .env.example .env.local
 ```
 
-| Variable | Purpose |
-|---|---|
-| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Browser-safe key — only ever exposes RLS-guarded reads |
-| `NEXT_PUBLIC_SITE_URL` | Canonical origin, used for metadata, sitemap and robots |
-| `SUPABASE_SECRET_KEY` | **Server only** — bypasses RLS. Never expose to the browser |
-| `SUPABASE_DB_URL` | Direct Postgres connection string, used by the migration runner |
-| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | The owner account — seeded once, and used by the verification scripts |
-| `CRON_SECRET` | Shared secret for the keep-alive route that stops the free tier pausing |
+| Variable                               | Purpose                                                                                                           |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`             | Supabase project URL                                                                                              |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Browser-safe key — only ever exposes RLS-guarded reads                                                            |
+| `NEXT_PUBLIC_SITE_URL`                 | Canonical origin, used for metadata, sitemap and robots. Falls back to Vercel's production URL, then to localhost |
+| `SUPABASE_SECRET_KEY`                  | **Server only** — bypasses RLS. Never expose to the browser                                                       |
+| `SUPABASE_DB_URL`                      | Direct Postgres connection string, used by the migration runner                                                   |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD`       | The owner account — seeded once, and used by the verification scripts                                             |
+| `CRON_SECRET`                          | Shared secret for the keep-alive route that stops the free tier pausing                                           |
 
 Optional, for the verification scripts: `SMOKE_BASE_URL` (defaults to
 `http://localhost:3000`) and `SMOKE_MANAGER_EMAIL` / `SMOKE_MANAGER_PASSWORD` to
@@ -118,27 +118,27 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ## Scripts
 
-| Command | Description |
-|---|---|
-| `npm run dev` | Start the dev server |
-| `npm run build` | Production build |
-| `npm start` | Serve the production build |
-| `npm run lint` | ESLint |
-| `npm run typecheck` | `tsc --noEmit` |
-| `npm test` | Vitest unit tests |
-| `npm run db:migrate` / `db:status` | Apply / list migrations |
-| `npm run db:types` | Regenerate `src/lib/database.types.ts` |
-| `npm run db:engine-check` | Standings, tie-breaks, aggregates, bracket advancement |
-| `npm run db:rls-check` | The permission boundary, as real users |
-| `npm run smoke` | Fetch every route and assert it rendered |
-| `npm run db:season-close-check` | Season close, the read-only lock, and reopen |
-| `npm run db:tiebreak-check` | A real tie, offered and resolved on screen |
-| `npm run db:rulebook-check` | A draft edit stays invisible until it is published |
-| `npm run db:permission-matrix` | Every capability, one admin at a time |
-| `npm run ui:contrast` | Every colour pair on screen, against WCAG 2.2 |
-| `npm run ui:responsive
-npm run ui:filters` | Every page scanned for what would push it wider than a phone |
-| `npm run ui:filters` | Every search and filter, proved against real rows |
+| Command                            | Description                                                  |
+| ---------------------------------- | ------------------------------------------------------------ |
+| `npm run dev`                      | Start the dev server                                         |
+| `npm run build`                    | Production build                                             |
+| `npm start`                        | Serve the production build                                   |
+| `npm run lint`                     | ESLint                                                       |
+| `npm run typecheck`                | `tsc --noEmit`                                               |
+| `npm test`                         | Vitest unit tests                                            |
+| `npm run db:migrate` / `db:status` | Apply / list migrations                                      |
+| `npm run db:types`                 | Regenerate `src/lib/database.types.ts`                       |
+| `npm run db:engine-check`          | Standings, tie-breaks, aggregates, bracket advancement       |
+| `npm run db:rls-check`             | The permission boundary, as real users                       |
+| `npm run smoke`                    | Fetch every route and assert it rendered                     |
+| `npm run db:season-close-check`    | Season close, the read-only lock, and reopen                 |
+| `npm run db:tiebreak-check`        | A real tie, offered and resolved on screen                   |
+| `npm run db:rulebook-check`        | A draft edit stays invisible until it is published           |
+| `npm run db:permission-matrix`     | Every capability, one admin at a time                        |
+| `npm run ui:contrast`              | Every colour pair on screen, against WCAG 2.2                |
+| `npm run ui:responsive`            | Every page scanned for what would push it wider than a phone |
+| `npm run ui:filters`               | Every search and filter, proved against real rows            |
+| `npm run ui:og`                    | What a link to the site looks like pasted into a chat        |
 
 ## Verification
 
@@ -148,18 +148,18 @@ that renders for the owner and explodes for everyone else. So the project leans
 on scripted checks that run against the real project rather than on clicking
 through the UI.
 
-| Harness | What it proves |
-|---|---|
-| `engine-check.mjs` | Standings, head-to-head, manual override and its auto-discard, two-legged aggregates, away goals, bracket advancement **and retraction**. Runs in one rolled-back transaction and leaves nothing behind. |
-| `rls-check.mjs` | The boundary as anon / a manager / a limited admin / the owner, through PostgREST with real JWTs — plus that a results-only admin is *refused politely* and never shown a section they cannot open. |
-| `smoke.mjs` | Every route fetched and asserted, signed out **and** signed in as the owner and a manager. Anonymous requests never reach admin pages, so that second pass is the only thing that executes them. |
-| `season-close-check.mjs` | The close sequence in the order the action writes it: everything lands before the lock, nothing after it, and the honours page reads the archive back. |
-| `tiebreak-check.mjs` | Commits a genuine tie and renders the admin screen, which `engine-check` cannot do from inside a transaction. |
-| `rulebook-check.mjs` | That an admin can restructure the rules mid-season and nobody sees it until they publish. |
-| `permission-matrix-check.mjs` | One admin per capability, eleven times over — what each can do **and** what they cannot. It found a real hole the day it was written. |
-| `contrast-check.mjs` | 63 colour pairs against WCAG 2.2 — text 4.5:1, control boundaries 3:1. Needs no server. Thirteen failed the first time it ran, including the default button's own label. |
-| `filter-check.mjs` | Every list's search, against real rows: a real term narrows it, a nonsense term empties it, and a hand-edited `?sort=` is refused. A filter that is silently ignored returns the full list, which looks exactly like a filter that matched everything — this is what separates the two. |
-| `responsive-check.mjs` | Reads the rendered HTML of every page for what would push it past 360px. It cannot lay a page out, so it reports candidates and a human reads each one — which is how the player page's three stat tiles were found overflowing on the word "Involvement". |
+| Harness                       | What it proves                                                                                                                                                                                                                                                                          |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `engine-check.mjs`            | Standings, head-to-head, manual override and its auto-discard, two-legged aggregates, away goals, bracket advancement **and retraction**. Runs in one rolled-back transaction and leaves nothing behind.                                                                                |
+| `rls-check.mjs`               | The boundary as anon / a manager / a limited admin / the owner, through PostgREST with real JWTs — plus that a results-only admin is _refused politely_ and never shown a section they cannot open.                                                                                     |
+| `smoke.mjs`                   | Every route fetched and asserted, signed out **and** signed in as the owner and a manager. Anonymous requests never reach admin pages, so that second pass is the only thing that executes them.                                                                                        |
+| `season-close-check.mjs`      | The close sequence in the order the action writes it: everything lands before the lock, nothing after it, and the honours page reads the archive back.                                                                                                                                  |
+| `tiebreak-check.mjs`          | Commits a genuine tie and renders the admin screen, which `engine-check` cannot do from inside a transaction.                                                                                                                                                                           |
+| `rulebook-check.mjs`          | That an admin can restructure the rules mid-season and nobody sees it until they publish.                                                                                                                                                                                               |
+| `permission-matrix-check.mjs` | One admin per capability, eleven times over — what each can do **and** what they cannot. It found a real hole the day it was written.                                                                                                                                                   |
+| `contrast-check.mjs`          | 63 colour pairs against WCAG 2.2 — text 4.5:1, control boundaries 3:1. Needs no server. Thirteen failed the first time it ran, including the default button's own label.                                                                                                                |
+| `filter-check.mjs`            | Every list's search, against real rows: a real term narrows it, a nonsense term empties it, and a hand-edited `?sort=` is refused. A filter that is silently ignored returns the full list, which looks exactly like a filter that matched everything — this is what separates the two. |
+| `responsive-check.mjs`        | Reads the rendered HTML of every page for what would push it past 360px. It cannot lay a page out, so it reports candidates and a human reads each one — which is how the player page's three stat tiles were found overflowing on the word "Involvement".                              |
 
 Run them with the dev server up:
 

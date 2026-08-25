@@ -3,6 +3,7 @@ import { RemoteImage } from "@/components/public/remote-image";
 import { Markdown } from "@/components/markdown";
 import { notFound } from "next/navigation";
 import { getArticle } from "@/server/public/content";
+import { DEFAULT_OG_IMAGE, OG_BASE } from "@/lib/og";
 
 export async function generateMetadata({
   params,
@@ -16,10 +17,11 @@ export async function generateMetadata({
     title: `${article.title} — VFA`,
     description: article.excerpt ?? undefined,
     openGraph: {
+      ...OG_BASE,
       title: article.title,
       description: article.excerpt ?? undefined,
       type: "article",
-      images: article.cover_url ? [article.cover_url] : undefined,
+      images: [article.cover_url ?? DEFAULT_OG_IMAGE],
     },
   };
 }
@@ -48,9 +50,7 @@ export default async function ArticlePage({
       </Link>
 
       <header className="flex flex-col gap-2">
-        <h1 className="text-display font-display text-fg">
-          {article.title}
-        </h1>
+        <h1 className="text-display font-display text-fg">{article.title}</h1>
         <div className="flex flex-wrap items-center gap-2 text-body text-fg-subtle">
           {publishedAt ? <span>{publishedAt}</span> : null}
           {article.profiles?.display_name ? (

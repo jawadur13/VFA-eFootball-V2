@@ -23,6 +23,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { EntityHeader } from "@/components/ui/page-header";
+import { OG_BASE } from "@/lib/og";
 
 export async function generateMetadata({
   params,
@@ -36,10 +37,17 @@ export async function generateMetadata({
     description: team?.bio ?? undefined,
     // The crest becomes the tab icon; clubs without one fall back to the VFA mark.
     icons: { icon: team?.logo_url ?? "/icon.png" },
+    /*
+      No `images` key here, deliberately. `opengraph-image.tsx` in this folder
+      draws the club's card, and Next skips a file-based image whenever the
+      page's own metadata mentions images at all — even when the value works
+      out to undefined, which is how a club with no crest ended up sharing
+      with no picture whatsoever.
+    */
     openGraph: {
+      ...OG_BASE,
       title: team?.name,
       description: team?.bio ?? undefined,
-      images: team?.logo_url ? [team.logo_url] : undefined,
     },
   };
 }

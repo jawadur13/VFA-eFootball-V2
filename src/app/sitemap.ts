@@ -1,8 +1,7 @@
 import type { MetadataRoute } from "next";
 import { publicClient } from "@/server/db";
 import { getCurrentSeason, listSeasons } from "@/server/public/seasons";
-
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+import { SITE_URL } from "@/lib/site-url";
 
 /**
  * Only public, indexable URLs. The live season sits on the short canonical paths
@@ -65,7 +64,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
 
   const entries: MetadataRoute.Sitemap = staticPaths.map((s) => ({
-    url: `${siteUrl}/${s.path}`,
+    url: `${SITE_URL}/${s.path}`,
     lastModified: now,
     changeFrequency: s.changeFrequency,
     priority: s.priority,
@@ -73,7 +72,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   for (const competition of competitions.data ?? []) {
     entries.push({
-      url: `${siteUrl}/competitions/${competition.slug}`,
+      url: `${SITE_URL}/competitions/${competition.slug}`,
       lastModified: now,
       changeFrequency: "daily",
       priority: 0.8,
@@ -85,7 +84,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     if (archived.status === "upcoming") continue;
     for (const section of ["", "/competitions", "/standings", "/results", "/stats"]) {
       entries.push({
-        url: `${siteUrl}/seasons/${archived.slug}${section}`,
+        url: `${SITE_URL}/seasons/${archived.slug}${section}`,
         lastModified: archived.ended_on ? new Date(archived.ended_on) : now,
         changeFrequency: archived.status === "completed" ? "yearly" : "weekly",
         priority: section === "" ? 0.5 : 0.4,
@@ -95,7 +94,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   for (const team of teams.data ?? []) {
     entries.push({
-      url: `${siteUrl}/teams/${team.slug}`,
+      url: `${SITE_URL}/teams/${team.slug}`,
       lastModified: now,
       changeFrequency: "weekly",
       priority: 0.6,
@@ -104,7 +103,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   for (const player of players.data ?? []) {
     entries.push({
-      url: `${siteUrl}/players/${player.id}`,
+      url: `${SITE_URL}/players/${player.id}`,
       lastModified: now,
       changeFrequency: "weekly",
       priority: 0.4,
@@ -113,7 +112,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   for (const manager of managers.data ?? []) {
     entries.push({
-      url: `${siteUrl}/managers/${manager.id}`,
+      url: `${SITE_URL}/managers/${manager.id}`,
       lastModified: now,
       changeFrequency: "monthly",
       priority: 0.4,
@@ -122,7 +121,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   for (const match of matches.data ?? []) {
     entries.push({
-      url: `${siteUrl}/matches/${match.id}`,
+      url: `${SITE_URL}/matches/${match.id}`,
       lastModified: now,
       changeFrequency: "monthly",
       priority: 0.5,
@@ -131,7 +130,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   for (const article of news.data ?? []) {
     entries.push({
-      url: `${siteUrl}/news/${article.slug}`,
+      url: `${SITE_URL}/news/${article.slug}`,
       lastModified: article.published_at ? new Date(article.published_at) : now,
       changeFrequency: "monthly",
       priority: 0.6,

@@ -6,10 +6,10 @@
 
 ## 1 · Environments
 
-| Environment | Runs on | Data |
-|---|---|---|
-| Local | `npm run dev` | The hosted Supabase project — there is no local Postgres |
-| Production | Vercel | The same Supabase project |
+| Environment | Runs on       | Data                                                     |
+| ----------- | ------------- | -------------------------------------------------------- |
+| Local       | `npm run dev` | The hosted Supabase project — there is no local Postgres |
+| Production  | Vercel        | The same Supabase project                                |
 
 Working against the real database locally is a deliberate trade: it means no
 Docker and no schema drift between machines, and it means **being careful**. The
@@ -18,18 +18,18 @@ verification scripts all create their own throwaway rows and remove them, and
 
 ## 2 · Configuration
 
-| Variable | Purpose |
-|---|---|
-| `NEXT_PUBLIC_SUPABASE_URL` | Project URL |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Browser-safe key — only ever exposes RLS-guarded reads |
-| `NEXT_PUBLIC_SITE_URL` | Canonical origin, for metadata, sitemap and robots |
-| `SUPABASE_SECRET_KEY` | **Server only.** Bypasses RLS |
-| `SUPABASE_DB_URL` | Direct Postgres connection, for the migration runner |
-| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | The owner account; also used by the verification scripts |
-| `CRON_SECRET` | Shared secret for the keep-alive route |
-| `ERROR_WEBHOOK_URL` | Optional. Server-side failures are POSTed here as well as logged |
-| `SMOKE_BASE_URL` | Optional. Where the scripts point; defaults to localhost:3000 |
-| `SMOKE_MANAGER_EMAIL` / `SMOKE_MANAGER_PASSWORD` | Optional. Includes the manager dashboard in the smoke run |
+| Variable                                         | Purpose                                                                                                                                                           |
+| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`                       | Project URL                                                                                                                                                       |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`           | Browser-safe key — only ever exposes RLS-guarded reads                                                                                                            |
+| `NEXT_PUBLIC_SITE_URL`                           | Canonical origin, for metadata, sitemap and robots. Falls back to Vercel's production URL, then to localhost — set it anyway, it is the only one true on any host |
+| `SUPABASE_SECRET_KEY`                            | **Server only.** Bypasses RLS                                                                                                                                     |
+| `SUPABASE_DB_URL`                                | Direct Postgres connection, for the migration runner                                                                                                              |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD`                 | The owner account; also used by the verification scripts                                                                                                          |
+| `CRON_SECRET`                                    | Shared secret for the keep-alive route                                                                                                                            |
+| `ERROR_WEBHOOK_URL`                              | Optional. Server-side failures are POSTed here as well as logged                                                                                                  |
+| `SMOKE_BASE_URL`                                 | Optional. Where the scripts point; defaults to localhost:3000                                                                                                     |
+| `SMOKE_MANAGER_EMAIL` / `SMOKE_MANAGER_PASSWORD` | Optional. Includes the manager dashboard in the smoke run                                                                                                         |
 
 Supabase's newer key naming is used throughout: `sb_publishable_…` and
 `sb_secret_…`, not the legacy anon/service-role names.
@@ -66,11 +66,11 @@ for inactivity. It authenticates with `CRON_SECRET`.
 
 `.github/workflows/ci.yml`, in three jobs:
 
-| Job | Runs | When |
-|---|---|---|
-| **static** | typecheck → lint → unit tests | Every push and pull request |
-| **build** | `next build` | When the Supabase secrets exist — a fork's PR cannot have them, and the job says so rather than failing for a reason nobody can fix |
-| **verify** | engine check, permission matrix | Pushes to `main` only, with secrets |
+| Job        | Runs                            | When                                                                                                                                |
+| ---------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| **static** | typecheck → lint → unit tests   | Every push and pull request                                                                                                         |
+| **build**  | `next build`                    | When the Supabase secrets exist — a fork's PR cannot have them, and the job says so rather than failing for a reason nobody can fix |
+| **verify** | engine check, permission matrix | Pushes to `main` only, with secrets                                                                                                 |
 
 The static job is the gate that must stay green; it needs no credentials, so it
 is the same for everyone.

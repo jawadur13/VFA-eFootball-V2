@@ -10,6 +10,7 @@ import { HeadToHead } from "@/components/public/head-to-head";
 import { Badge } from "@/components/ui/badge";
 import { COMPETITION_META } from "@/lib/competitions";
 import type { PublicMatch } from "@/server/public/matches";
+import { OG_BASE } from "@/lib/og";
 
 const STATUS_LABEL: Record<PublicMatch["status"], string> = {
   scheduled: "Scheduled",
@@ -33,7 +34,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   return {
     title: `${title} — VFA`,
     description: `${clubs} in the ${match.competitionName}.`,
-    openGraph: { title, type: "website" },
+    openGraph: { ...OG_BASE, title, type: "website" },
   };
 }
 

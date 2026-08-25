@@ -14,31 +14,36 @@ deferred.
 
 ---
 
-## 1 · Social share cards (dynamic OG images) — `suggestions.md` §B4
+## 1 · Social share cards (dynamic OG images) — **done, 25 August 2026**
 
-**You said:** park it, we need to discuss it further, remind me.
+Raised once match pages existed, as agreed, and built the same day. Your three
+answers: both the logo and the competition colour, and the score only once the
+match has been played.
 
-**What it is.** Every link shared to WhatsApp, Discord or Facebook currently
-shows one generic card, whatever the page. Next can generate an image per page
-— two crests and the score for a match, a crest and name for a club, the cover
-image for an article.
+Where they came out:
 
-**Why it will matter to you specifically:** you have a Discord community and no
-one is on the site yet. Every link posted there is a first impression, and
-right now they all look the same.
+- **Default** — the hero banner as `public/og.jpg`, on every page without a
+  card of its own. Built by `npm run og:build`.
+- **Generated** — a match, a club, a season and a competition each draw their
+  own through `next/og`, in the site's own palette.
+- **`npm run ui:og`** checks what a pasted link actually looks like: an image
+  that exists and loads, a title that names the page rather than the site, and
+  nothing advertising localhost.
 
-**When to raise it:** once match pages exist and you start posting links into
-Discord. That is the moment the generic card starts costing something.
+Two things worth remembering about it:
 
-**What I will need from you:** whether the card should carry the VFA logo, the
-competition colour, or both; and whether a match card shows the score or hides
-it so the link is not a spoiler.
+- There was more wrong than a missing picture. Every page shared to X under the
+  same title, and the beta deployment told scrapers its images lived on
+  `localhost:3000`. Both are fixed.
+- A card draws a club's **initials**, not its crest — three quarters of the
+  clubs have no crest uploaded, and a card that fetches a remote image is a
+  card that can fail to render. Worth revisiting once the crests are in.
 
 ---
 
 ## 2 · Season-by-season history for players and clubs — §B5
 
-**You said:** not needed, and you are thinking that showing a club's *old*
+**You said:** not needed, and you are thinking that showing a club's _old_
 squads would not look good — only the current season's. But **do not remove
 the system yet.** Remind me.
 
@@ -94,7 +99,7 @@ told me what looks wrong. The PWA itself is about twenty lines.
 
 ## 5 · Player of the match / Player of the week — §B10
 
-**You said:** VFA *does* award these. Discuss later, remind me.
+**You said:** VFA _does_ award these. Discuss later, remind me.
 
 **This changes the shape of it.** I had proposed it as an optional editorial
 flourish; if the awards are already part of how VFA runs, then the site should
@@ -119,7 +124,7 @@ honours page.
 **You said:** not needed now; optional once the whole site is ready.
 
 Recorded here so it is not lost. The tie-break engine already computes
-head-to-head in SQL; as a *feature* — "how do these two clubs compare" — it
+head-to-head in SQL; as a _feature_ — "how do these two clubs compare" — it
 does not exist. It is small work once match pages are in.
 
 ---
@@ -148,18 +153,18 @@ a mystery next time you read it.
 
 Recorded so nobody re-opens them by accident:
 
-| Question | Your answer |
-|---|---|
-| Does a match have its own date and time? | **No — Gameweek only.** The schema is correct as it stands. |
-| Keep `players.rating`? | **No** — and it was already gone: migration 0007 dropped it long before I raised it. My finding was wrong. |
-| Record appearances / lineups? | **No.** |
-| Track cards and bans? | **No.** |
-| Live match-day updates? | **No** — results are entered in one batch after the round. |
-| Background photography? | **No.** |
-| Animation and motion? | **No.** |
-| Standings table polish (bands, movement arrows)? | **Not now.** |
-| Error tracking (Sentry)? | **No.** |
-| Analytics? | **Not now.** |
+| Question                                         | Your answer                                                                                                |
+| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
+| Does a match have its own date and time?         | **No — Gameweek only.** The schema is correct as it stands.                                                |
+| Keep `players.rating`?                           | **No** — and it was already gone: migration 0007 dropped it long before I raised it. My finding was wrong. |
+| Record appearances / lineups?                    | **No.**                                                                                                    |
+| Track cards and bans?                            | **No.**                                                                                                    |
+| Live match-day updates?                          | **No** — results are entered in one batch after the round.                                                 |
+| Background photography?                          | **No.**                                                                                                    |
+| Animation and motion?                            | **No.**                                                                                                    |
+| Standings table polish (bands, movement arrows)? | **Not now.**                                                                                               |
+| Error tracking (Sentry)?                         | **No.**                                                                                                    |
+| Analytics?                                       | **Not now.**                                                                                               |
 
 ---
 
@@ -176,5 +181,5 @@ Recorded so nobody re-opens them by accident:
 
 ---
 
-*Nothing in this file is in progress. Ask me about any of it whenever you like
-— "reminders.md-er 4 nombor" is enough to start.*
+_Nothing in this file is in progress. Ask me about any of it whenever you like
+— "reminders.md-er 4 nombor" is enough to start._

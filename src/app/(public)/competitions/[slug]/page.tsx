@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { getCurrentSeason } from "@/server/public/seasons";
 import { getCompetition } from "@/server/public/competitions";
 import { CompetitionView } from "@/components/public/season/competition-view";
+import { OG_BASE } from "@/lib/og";
 
 export async function generateMetadata({
   params,
@@ -19,7 +20,7 @@ export async function generateMetadata({
     title,
     description,
     icons: { icon: competition ? `/icons/${competition.slug}.png` : "/icon.png" },
-    openGraph: { title, description, type: "website" },
+    openGraph: { ...OG_BASE, title, description, type: "website" },
   };
 }
 

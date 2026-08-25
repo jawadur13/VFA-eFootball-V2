@@ -24,6 +24,8 @@
     "ui:contrast": "node scripts/contrast-check.mjs",
     "ui:responsive": "node scripts/responsive-check.mjs",
     "ui:filters": "node scripts/filter-check.mjs",
+    "ui:og": "node scripts/og-check.mjs",
+    "og:build": "node scripts/make-og.mjs",
     "legacy:inspect": "node scripts/legacy-inspect.mjs",
     "legacy:dump": "node scripts/legacy-dump.mjs",
     "legacy:import": "node scripts/legacy-import.mjs"

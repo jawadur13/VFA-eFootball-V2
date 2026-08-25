@@ -5,6 +5,7 @@ import { TeamCrest } from "@/components/public/team-crest";
 import { Badge } from "@/components/ui/badge";
 import { EntityHeader } from "@/components/ui/page-header";
 import { ProfilePhoto } from "@/components/public/profile-photo";
+import { DEFAULT_OG_IMAGE, OG_BASE } from "@/lib/og";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -17,10 +18,11 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     title,
     description,
     openGraph: {
+      ...OG_BASE,
       title,
       description,
       type: "profile",
-      images: manager?.photo_url ? [manager.photo_url] : undefined,
+      images: [DEFAULT_OG_IMAGE],
     },
   };
 }
