@@ -83,6 +83,21 @@ async function assertCard({ name, path, distinct = true }) {
     `twitter ${JSON.stringify(tags["twitter:title"] ?? null)}`,
   );
 
+  /*
+    og:url is what Facebook and friends treat as the page's real address, so a
+    page naming somewhere else has its shares counted against that other place.
+    The home page named `/index` — the root route's internal path — for exactly
+    one deploy, which is what this line is here to prevent.
+  */
+  const expected = new URL(path, BASE);
+  const declared = tags["og:url"] ? new URL(tags["og:url"]) : null;
+  check(
+    `${name}: og:url is this page`,
+    declared !== null &&
+      declared.pathname.replace(/\/$/, "") === expected.pathname.replace(/\/$/, ""),
+    `og:url ${JSON.stringify(tags["og:url"] ?? null)}`,
+  );
+
   if (!image) return;
 
   check(

@@ -19,6 +19,20 @@ import { COMPETITION_META } from "@/lib/competitions";
 import { Trophy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { DEFAULT_OG_IMAGE, OG_BASE } from "@/lib/og";
+
+/*
+  The one page that has to name its own canonical URL.
+
+  `OG_BASE` sets `url: "./"`, which Next resolves against the page's path — and
+  the root route's internal path is "/index", so the home page was the single
+  page on the site advertising an address that does not exist.
+*/
+export const metadata = {
+  // The banner has to be repeated: this block replaces the layout's, images
+  // and all. `ui:og` caught it missing within a minute of it being written.
+  openGraph: { ...OG_BASE, url: "/", images: [DEFAULT_OG_IMAGE] },
+};
 
 export default async function Home() {
   const season = await getCurrentSeason();
