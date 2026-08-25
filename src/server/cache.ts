@@ -59,6 +59,9 @@ export const TAGS_FOR_TABLE: Record<string, CacheTag[]> = {
   rule_nodes: [TAG.rules],
   rule_publications: [TAG.rules],
   season_awards: [TAG.honours],
+  // A player award shows on the Gameweek, on the honours board and on the
+  // player — three tags for one small table.
+  player_awards: [TAG.honours, TAG.gameweeks, TAG.players],
   season_team_snapshots: [TAG.honours],
   roster_memberships: [TAG.teams, TAG.players],
 };

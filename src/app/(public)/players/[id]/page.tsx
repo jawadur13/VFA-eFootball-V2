@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getCurrentSeason } from "@/server/public/seasons";
 import { getPlayer } from "@/server/public/teams";
 import { getPlayerStats, getPlayerMotmCount } from "@/server/public/stats";
+import { getPlayerAwardCounts } from "@/server/public/awards";
 import { getPlayerHonours } from "@/server/public/honours";
 import { HonoursStrip } from "@/components/public/honours-strip";
 import { TeamCrest } from "@/components/public/team-crest";
@@ -50,12 +51,13 @@ export default async function PlayerPage({
   if (!player) notFound();
 
   const season = await getCurrentSeason();
-  const [stats, honours, motm] = await Promise.all([
+  const [stats, honours, motm, awards] = await Promise.all([
     season
       ? getPlayerStats(player.id, season.id)
       : Promise.resolve({ goals: 0, assists: 0, involvement: 0, perCompetition: [] }),
     getPlayerHonours(player.id),
     getPlayerMotmCount(player.id),
+    getPlayerAwardCounts(player.id),
   ]);
 
   const team = player.teams;
@@ -112,6 +114,17 @@ export default async function PlayerPage({
           hint="All seasons"
           className="col-span-2 sm:col-span-1"
         />
+        {/* Shown only where there is one, so a page is not four zeroes wide. */}
+        {awards.week > 0 ? (
+          <StatTile label="Player of the week" value={awards.week} hint="All seasons" />
+        ) : null}
+        {awards.tournament > 0 ? (
+          <StatTile
+            label="Player of the tournament"
+            value={awards.tournament}
+            hint="All seasons"
+          />
+        ) : null}
       </div>
 
       {stats.perCompetition.length > 0 ? (

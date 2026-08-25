@@ -1,7 +1,9 @@
 import Link from "next/link";
+import { Star } from "lucide-react";
 import { getCurrentSeason } from "@/server/public/seasons";
 import { getCurrentGameweek } from "@/server/public/gameweeks";
 import { getMatchesInGameweek } from "@/server/public/matches";
+import { getGameweekAward } from "@/server/public/awards";
 import { listCompetitions } from "@/server/public/competitions";
 import { MatchList } from "@/components/public/match-list";
 import { DeadlineCountdown } from "@/components/public/deadline-countdown";
@@ -63,9 +65,10 @@ export default async function MatchdayPage({
     );
   }
 
-  const [all, competitions] = await Promise.all([
+  const [all, competitions, award] = await Promise.all([
     getMatchesInGameweek(gameweek.id),
     listCompetitions(season.id),
+    getGameweekAward(gameweek.id),
   ]);
 
   const q = (params.q ?? "").trim();
@@ -112,6 +115,29 @@ export default async function MatchdayPage({
         <StatTile label="To play" value={total - done} />
         <StatTile label="Goals" value={goals} />
       </div>
+
+      {/*
+        Only once it has been chosen — mid-round the page says nothing about
+        it rather than showing an empty slot waiting to be filled.
+      */}
+      {award ? (
+        <section className="flex flex-col gap-2">
+          <h2 className="text-subtitle font-display text-fg">Player of the week</h2>
+          <Link
+            href={`/players/${award.playerId}`}
+            className="flex flex-wrap items-center gap-3 rounded-xl bg-bg-elev p-4 shadow-e1 transition-colors hover:bg-bg-hover"
+          >
+            <Star className="size-5 shrink-0 text-warning" aria-hidden="true" />
+            <span className="text-subtitle font-display text-fg">{award.playerName}</span>
+            {award.teamName ? (
+              <span className="text-body text-fg-muted">{award.teamName}</span>
+            ) : null}
+            {award.note ? (
+              <span className="w-full text-small text-fg-subtle">{award.note}</span>
+            ) : null}
+          </Link>
+        </section>
+      ) : null}
 
       <FilterBar params={["q", "competition"]}>
         <SearchInput placeholder="Search by club" />

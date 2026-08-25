@@ -1,7 +1,9 @@
 import Link from "next/link";
+import { Star } from "lucide-react";
 import { getCurrentSeason } from "@/server/public/seasons";
 import { listGameweeks } from "@/server/public/gameweeks";
 import { getGameweekMatches } from "@/server/public/matches";
+import { getSeasonGameweekAwards } from "@/server/public/awards";
 import { MatchCard } from "@/components/public/match-card";
 import { EmptyState } from "@/components/public/empty-state";
 import { Badge } from "@/components/ui/badge";
@@ -23,10 +25,11 @@ export default async function SchedulePage({
     return <EmptyState>No season is running yet.</EmptyState>;
   }
 
-  const [gameweeks, all, competitions] = await Promise.all([
+  const [gameweeks, all, competitions, awards] = await Promise.all([
     listGameweeks(season.id),
     getGameweekMatches(season.id),
     listCompetitions(season.id),
+    getSeasonGameweekAwards(season.id),
   ]);
 
   const q = (params.q ?? "").trim();
@@ -110,6 +113,26 @@ export default async function SchedulePage({
                     Deadline {formatDeadline(gw.deadline)}
                   </span>
                 </div>
+
+                {/*
+                  The calendar doubles as the list of past winners, which is
+                  why player of the week needed no page of its own.
+                */}
+                {awards.get(gw.id) ? (
+                  <Link
+                    href={`/players/${awards.get(gw.id)!.playerId}`}
+                    className="flex flex-wrap items-center gap-2 text-body text-fg-muted hover:text-fg"
+                  >
+                    <Star className="size-4 shrink-0 text-warning" aria-hidden="true" />
+                    <span className="text-fg">{awards.get(gw.id)!.playerName}</span>
+                    <span className="text-small">
+                      player of the week
+                      {awards.get(gw.id)!.teamName
+                        ? ` · ${awards.get(gw.id)!.teamName}`
+                        : ""}
+                    </span>
+                  </Link>
+                ) : null}
                 {list.length > 0 ? (
                   <div className="grid gap-3 sm:grid-cols-2">
                     {list.map((m) => (

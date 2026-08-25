@@ -38,10 +38,6 @@ Nothing here needs code. All of it needs the person who knows the league.
 Each of these is described in full in [reminders.md](./reminders.md); the
 number is the section there.
 
-- [ ] **Player of the week** — §5, the untouched half of that entry. Planned in
-      [player-of-the-week.md](./player-of-the-week.md), with five questions at
-      the end that decide its shape. Man of the match itself is done, counts
-      and all.
 - [ ] **Manager pages worth opening** — §3. Today: name, photo, club. Possible
       from data already recorded: win rate, seasons managed, trophies, biggest
       win, every club they have run. With 15–20 managers this is the page most
@@ -73,6 +69,7 @@ number is the section there.
 
 | Shipped     | What                                                                                                                                                                     |
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 26 Aug 2026 | Player of the week and player of the tournament — [player-of-the-week.md](./player-of-the-week.md)                                                                       |
 | 26 Aug 2026 | Man of the match — one per match, admin-chosen, counted on the player's page, demo season filled in — [reminders §5](./reminders.md)                                     |
 | 25 Aug 2026 | Matchday page, and the three lists that could not be searched                                                                                                            |
 | 25 Aug 2026 | Club short names, chosen rather than generated — [short-names.md](./short-names.md), migration 0014                                                                      |

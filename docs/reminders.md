@@ -115,8 +115,12 @@ is built — a fourth tile beside goals and assists, counting every season
 rather than the current one, labelled so it does not read as a season figure.
 The honours board stays what it is: things won by a club over a season.
 
-**Player of the week** was the other half of this and is untouched: it needs a
-Gameweek-level award, which is a different table.
+**Player of the week is built too**, on 26 August, and with it player of the
+tournament — one per competition, which you asked for at the same time. Both
+live in `player_awards` and are picked on `/admin/awards`. The plan and your
+answers are in [player-of-the-week.md](./player-of-the-week.md).
+
+Nothing is left in this entry.
 
 <details>
 <summary>What this said before it was built</summary>

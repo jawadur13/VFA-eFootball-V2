@@ -1,8 +1,8 @@
 # Player of the Week — the plan
 
-> The other half of [reminders §5](./reminders.md). Man of the match is built;
-> this is the round-level award beside it. Nothing here is built yet — five
-> questions at the end decide the shape of it.
+> The other half of [reminders §5](./reminders.md), **built on 26 August 2026**,
+> and with it a second award nobody had asked for yet: player of the
+> tournament, one per competition. Your answers are in §7.
 >
 > **সপ্তাহের সেরা খেলোয়াড়ের পরিকল্পনা।** ম্যান অব দ্য ম্যাচ হয়ে গেছে; এটা
 > গেমউইক-ভিত্তিক পুরস্কার। শেষে পাঁচটা প্রশ্ন আছে — উত্তরগুলোই ঠিক করবে এটা
@@ -100,36 +100,38 @@ Comparable to man of the match, plus the candidates list:
 
 ---
 
-## 7 · Questions
+## 7 · What you answered, and what was built
 
-> **1 · Chosen or computed?** My recommendation is chosen, with the Gameweek's
-> top performers listed to pick from.
->
-> **আপনার উত্তর:**
-> <!-- -->
+|     | Question              | Your answer                                                                                                          |
+| --- | --------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| 1   | Chosen or computed?   | **No automatic anything** — the admin picks. The screen still lists who did most, as evidence rather than a verdict. |
+| 2   | Room for more kinds?  | This is enough for now — so one table, two kinds, and adding a third later is a row in an enum.                      |
+| 3   | A note with it?       | My call: yes, optional, 140 characters. It is what turns "Bernardo Silva" into "Bernardo Silva · 2G · 2A".           |
+| 4   | Where should it show? | Everywhere — Matchday, the calendar, the competition page, the honours board, and counted on the player.             |
+| 5   | Who picks?            | Whoever can enter match results, the same as man of the match.                                                       |
 
-> **2 · One award per Gameweek, or room for more kinds later?** This decides a
-> column versus a small table. I lean table, for the permissions reason in §3.
->
-> **আপনার উত্তর:**
-> <!-- -->
+### And a second award
 
-> **3 · A note with it?** "Three goals and an assist against Blaze Dominion" —
-> one optional sentence, shown under the name.
->
-> **আপনার উত্তর:**
-> <!-- -->
+**Player of the tournament**, one per competition — four a season. It is the
+same act as player of the week and shares its table, its permission and its
+admin screen; only the parent differs, which a check constraint enforces.
 
-> **4 · Where should it appear?** Matchday and Schedule and the player's page is
-> my suggestion. The homepage is the other candidate — it is the first thing
-> anyone sees, but it is also already full.
->
-> **আপনার উত্তর:**
-> <!-- -->
+It appears on the competition's own page as soon as it is chosen, and on the
+honours board beside the champion once the season closes — the honours board
+only ever shows closed seasons, which is why it is both places rather than one.
 
-> **5 · Who picks it, and when?** Man of the match is whoever enters the result.
-> If player of the week should be someone else's call — yours only, say — that
-> is a different capability and worth saying now rather than later.
->
-> **আপনার উত্তর:**
-> <!-- -->
+### Where it all lives
+
+- **`/admin/awards`** — its own page, because the Gameweeks page belongs to
+  `gameweeks.manage` and these belong to whoever enters results. Every Gameweek
+  with a played match, every competition, each with its five most productive
+  players offered as buttons and every player in the picker behind them.
+- **`player_awards`** — one table, one row per Gameweek and per competition,
+  with the winner's name and club recorded as they were at the time.
+- **`scripts/seed-awards.mjs`** — demo picks for Season 09 so the pages are not
+  empty. Top scorer of the stretch, ties broken by assists.
+
+Four rules are the database's, not the form's: the club must have played in
+that Gameweek or been in that competition, a Gameweek or competition can have
+only one winner, an award must hang off the parent its kind names, and a closed
+season is read-only. All four are in `npm run db:engine-check`.

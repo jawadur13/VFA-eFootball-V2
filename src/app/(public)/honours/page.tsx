@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Trophy, Medal } from "lucide-react";
 import { listSeasonHonours, getTitleTable, type Honour } from "@/server/public/honours";
+import { getAllCompetitionAwards } from "@/server/public/awards";
 import { EmptyState } from "@/components/public/empty-state";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -59,9 +60,10 @@ export default async function HonoursPage({
   searchParams: Promise<{ q?: string }>;
 }) {
   const q = ((await searchParams).q ?? "").trim();
-  const [allSeasons, allTitles] = await Promise.all([
+  const [allSeasons, allTitles, players] = await Promise.all([
     listSeasonHonours(),
     getTitleTable(),
+    getAllCompetitionAwards(),
   ]);
 
   /*
@@ -82,6 +84,16 @@ export default async function HonoursPage({
               named(competition.runnerUp) ||
               competition.topScorers.some(named) ||
               competition.topAssisters.some(named) ||
+              // The player of the tournament is on this page too, so a search
+              // for their name has to find the season they won it in.
+              matchesText(
+                [
+                  competition.competitionId
+                    ? (players.get(competition.competitionId)?.playerName ?? "")
+                    : "",
+                ],
+                q,
+              ) ||
               matchesText([competition.competitionName], q),
           ),
         }))
@@ -217,6 +229,19 @@ export default async function HonoursPage({
                       <p className="text-body text-fg-muted">
                         <span className="text-fg-subtle">Most assists:</span>{" "}
                         <Players honours={competition.topAssisters} />
+                      </p>
+                    ) : null}
+
+                    {competition.competitionId &&
+                    players.get(competition.competitionId) ? (
+                      <p className="text-body text-fg-muted">
+                        <span className="text-fg-subtle">Player of the tournament:</span>{" "}
+                        <Link
+                          href={`/players/${players.get(competition.competitionId)!.playerId}`}
+                          className="hover:underline"
+                        >
+                          {players.get(competition.competitionId)!.playerName}
+                        </Link>
                       </p>
                     ) : null}
                   </div>

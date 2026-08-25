@@ -42,6 +42,15 @@ const NAV: { title: string; items: NavEntry[] }[] = [
         needs: ["standings.resolve", "standings.adjust"],
       },
       { href: "/admin/stats", label: "Leaderboards", icon: "stats", needs: null },
+      // Player of the week and player of the tournament. Its own page rather
+      // than a corner of the Gameweeks one, because that page belongs to
+      // `gameweeks.manage` and these awards belong to whoever enters results.
+      {
+        href: "/admin/awards",
+        label: "Awards",
+        icon: "awards",
+        needs: ["results.enter"],
+      },
     ],
   },
   {

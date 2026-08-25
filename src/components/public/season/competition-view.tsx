@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { getStages, type Competition } from "@/server/public/competitions";
 import { getCompetitionMatches } from "@/server/public/matches";
 import { getCompetitionTables } from "@/server/public/standings";
@@ -10,6 +11,8 @@ import { MatchList } from "@/components/public/match-list";
 import { Bracket, type BracketMatch } from "@/components/public/bracket";
 import { EmptyState } from "@/components/public/empty-state";
 import { EntityHeader } from "@/components/ui/page-header";
+import { getCompetitionAward } from "@/server/public/awards";
+import { Star } from "lucide-react";
 
 /**
  * One competition, live or archived.
@@ -27,10 +30,11 @@ export async function CompetitionView({
   archived: boolean;
 }) {
   const meta = COMPETITION_META[competition.code];
-  const [stages, matches, tables] = await Promise.all([
+  const [stages, matches, tables, award] = await Promise.all([
     getStages(competition.id),
     getCompetitionMatches(competition.id),
     getCompetitionTables(competition.id),
+    getCompetitionAward(competition.id),
   ]);
 
   const fixtures = matches.filter((m) => m.status !== "played");
@@ -85,6 +89,26 @@ export async function CompetitionView({
           </>
         }
       />
+
+      {/* Once the tournament has one — the honours board carries it too. */}
+      {award ? (
+        <Link
+          href={`/players/${award.playerId}`}
+          className="flex flex-wrap items-center gap-3 rounded-xl bg-bg-elev p-4 shadow-e1 transition-colors hover:bg-bg-hover"
+        >
+          <Star className="size-5 shrink-0 text-warning" aria-hidden="true" />
+          <span className="text-small tracking-wide text-fg-subtle uppercase">
+            Player of the tournament
+          </span>
+          <span className="text-subtitle font-display text-fg">{award.playerName}</span>
+          {award.teamName ? (
+            <span className="text-body text-fg-muted">{award.teamName}</span>
+          ) : null}
+          {award.note ? (
+            <span className="w-full text-small text-fg-subtle">{award.note}</span>
+          ) : null}
+        </Link>
+      ) : null}
 
       <Tabs defaultValue={defaultTab}>
         <TabsList>

@@ -587,6 +587,71 @@ export type Database = {
           },
         ]
       }
+      player_awards: {
+        Row: {
+          id: string
+          kind: Database["public"]["Enums"]["player_award_kind"]
+          gameweek_id: string | null
+          competition_id: string | null
+          player_id: string
+          team_id: string | null
+          subject_name: string
+          note: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          kind: Database["public"]["Enums"]["player_award_kind"]
+          gameweek_id?: string | null
+          competition_id?: string | null
+          player_id: string
+          team_id?: string | null
+          subject_name: string
+          note?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          kind?: Database["public"]["Enums"]["player_award_kind"]
+          gameweek_id?: string | null
+          competition_id?: string | null
+          player_id?: string
+          team_id?: string | null
+          subject_name?: string
+          note?: string | null
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "player_awards_competition_id_fkey"
+            columns: ["competition_id"]
+            isOneToOne: false
+            referencedRelation: "competitions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "player_awards_gameweek_id_fkey"
+            columns: ["gameweek_id"]
+            isOneToOne: false
+            referencedRelation: "gameweeks"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "player_awards_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "player_awards_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       player_match_stats: {
         Row: {
           id: string
@@ -1416,6 +1481,7 @@ export type Database = {
       gameweek_status: "active" | "completed"
       match_status: "scheduled" | "live" | "played" | "postponed" | "bye"
       news_status: "draft" | "published"
+      player_award_kind: "player_of_the_week" | "player_of_the_tournament"
       player_position: "GK" | "DF" | "MF" | "FW"
       rule_style: "numbered" | "bullet" | "plain"
       season_status: "upcoming" | "active" | "completed"
@@ -1516,6 +1582,7 @@ export const Constants = {
       gameweek_status: ["active", "completed"],
       match_status: ["scheduled", "live", "played", "postponed", "bye"],
       news_status: ["draft", "published"],
+      player_award_kind: ["player_of_the_week", "player_of_the_tournament"],
       player_position: ["GK", "DF", "MF", "FW"],
       rule_style: ["numbered", "bullet", "plain"],
       season_status: ["upcoming", "active", "completed"],

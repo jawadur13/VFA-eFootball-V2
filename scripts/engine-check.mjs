@@ -54,8 +54,10 @@ async function main() {
 
   const teams = {};
   for (const [key, name] of [
-    ["A", "Test Alpha"], ["B", "Test Bravo"],
-    ["C", "Test Charlie"], ["D", "Test Delta"],
+    ["A", "Test Alpha"],
+    ["B", "Test Bravo"],
+    ["C", "Test Charlie"],
+    ["D", "Test Delta"],
   ]) {
     const row = await one(
       `insert into teams (name, short_name, slug)
@@ -166,8 +168,11 @@ async function main() {
     "select count(*)::int as n from standings_overrides where stage_id = $1",
     [swiss.id],
   );
-  check("override auto-discards once the tie breaks", leftovers[0].n === 0,
-    `${leftovers[0].n} left`);
+  check(
+    "override auto-discards once the tie breaks",
+    leftovers[0].n === 0,
+    `${leftovers[0].n} left`,
+  );
 
   // --- points adjustments --------------------------------------------------
   console.log("\nPoints adjustments");
@@ -208,10 +213,11 @@ async function main() {
       where s.stage_id = $1 order by s.rank`,
     [adj.id],
   );
-  const alpha = afterAdj.find((r) => r.name === 'Test Alpha');
+  const alpha = afterAdj.find((r) => r.name === "Test Alpha");
   check(
     "the deduction lowers the total but not the points earned",
-    alpha.points === earned['Test Alpha'] && alpha.adjustment === -6 &&
+    alpha.points === earned["Test Alpha"] &&
+      alpha.adjustment === -6 &&
       alpha.total_points === alpha.points - 6,
     JSON.stringify(alpha),
   );
@@ -221,9 +227,9 @@ async function main() {
   // rest.
   check(
     "the table re-ranks on the adjusted total",
-    beforeAdj[0].name === 'Test Alpha' &&
-      afterAdj[0].name === 'Test Bravo' &&
-      afterAdj.find((r) => r.name === 'Test Alpha').rank > 1,
+    beforeAdj[0].name === "Test Alpha" &&
+      afterAdj[0].name === "Test Bravo" &&
+      afterAdj.find((r) => r.name === "Test Alpha").rank > 1,
     afterAdj.map((r) => `${r.rank}:${r.name}(${r.total_points})`).join(" "),
   );
 
@@ -295,8 +301,11 @@ async function main() {
     "select home_score, away_score, winner_team_id from matches where id = $1",
     [tie.id],
   );
-  check("aggregate is written back to the match", agg.home_score === 4 && agg.away_score === 3,
-    `${agg.home_score}-${agg.away_score}`);
+  check(
+    "aggregate is written back to the match",
+    agg.home_score === 4 && agg.away_score === 3,
+    `${agg.home_score}-${agg.away_score}`,
+  );
   check("aggregate winner is correct", agg.winner_team_id === teams.A);
 
   // Away goals: level aggregate, and the rule is off by default for VPL.
@@ -308,10 +317,17 @@ async function main() {
     `update match_legs set home_score = 2, away_score = 2 where match_id = $1 and leg = 2`,
     [tie.id],
   );
-  const levelTie = await one("select home_score, away_score, winner_team_id from matches where id = $1", [tie.id]);
-  check("level aggregate leaves no winner when away goals are off",
-    levelTie.home_score === 4 && levelTie.away_score === 4 && levelTie.winner_team_id === null,
-    `${levelTie.home_score}-${levelTie.away_score} winner=${levelTie.winner_team_id}`);
+  const levelTie = await one(
+    "select home_score, away_score, winner_team_id from matches where id = $1",
+    [tie.id],
+  );
+  check(
+    "level aggregate leaves no winner when away goals are off",
+    levelTie.home_score === 4 &&
+      levelTie.away_score === 4 &&
+      levelTie.winner_team_id === null,
+    `${levelTie.home_score}-${levelTie.away_score} winner=${levelTie.winner_team_id}`,
+  );
 
   await client.query(
     `update competitions set config = jsonb_set(config, '{away_goals}', 'true') where id = $1`,
@@ -329,11 +345,17 @@ async function main() {
     `update match_legs set home_score = 1, away_score = 0 where match_id = $1 and leg = 2`,
     [tie.id],
   );
-  const awayGoals = await one("select home_score, away_score, winner_team_id from matches where id = $1", [tie.id]);
-  check("away-goals rule decides a level aggregate when enabled",
-    awayGoals.home_score === 3 && awayGoals.away_score === 3 &&
+  const awayGoals = await one(
+    "select home_score, away_score, winner_team_id from matches where id = $1",
+    [tie.id],
+  );
+  check(
+    "away-goals rule decides a level aggregate when enabled",
+    awayGoals.home_score === 3 &&
+      awayGoals.away_score === 3 &&
       awayGoals.winner_team_id === teams.B,
-    `agg ${awayGoals.home_score}-${awayGoals.away_score}, winner ${awayGoals.winner_team_id === teams.B ? "B (correct)" : awayGoals.winner_team_id}`);
+    `agg ${awayGoals.home_score}-${awayGoals.away_score}, winner ${awayGoals.winner_team_id === teams.B ? "B (correct)" : awayGoals.winner_team_id}`,
+  );
 
   // --- penalties -----------------------------------------------------------
   console.log("\nPenalties, including a shootout whose score was lost");
@@ -345,14 +367,18 @@ async function main() {
     [vpl.id, ko.id, teams.A, teams.B],
   );
 
-  const level = await one("select winner_team_id from matches where id = $1", [shootout.id]);
+  const level = await one("select winner_team_id from matches where id = $1", [
+    shootout.id,
+  ]);
   check("a level knockout tie has no winner on its own", level.winner_team_id === null);
 
   await client.query(
     `update matches set penalties = true, home_pens = 5, away_pens = 4 where id = $1`,
     [shootout.id],
   );
-  const scored = await one("select winner_team_id from matches where id = $1", [shootout.id]);
+  const scored = await one("select winner_team_id from matches where id = $1", [
+    shootout.id,
+  ]);
   check("a recorded shootout decides it", scored.winner_team_id === teams.A);
 
   /*
@@ -368,31 +394,38 @@ async function main() {
      where id = $1`,
     [shootout.id, teams.B],
   );
-  const lost = await one(
-    "select winner_team_id, home_pens from matches where id = $1",
-    [shootout.id],
-  );
-  check("a shootout with no score still names its winner",
+  const lost = await one("select winner_team_id, home_pens from matches where id = $1", [
+    shootout.id,
+  ]);
+  check(
+    "a shootout with no score still names its winner",
     lost.winner_team_id === teams.B && lost.home_pens === null,
-    `winner ${lost.winner_team_id === teams.B ? "B (correct)" : lost.winner_team_id}`);
+    `winner ${lost.winner_team_id === teams.B ? "B (correct)" : lost.winner_team_id}`,
+  );
 
   // The recorded score has to win, or two sources of truth could disagree.
-  await client.query(
-    `update matches set home_pens = 3, away_pens = 1 where id = $1`,
-    [shootout.id],
+  await client.query(`update matches set home_pens = 3, away_pens = 1 where id = $1`, [
+    shootout.id,
+  ]);
+  const both = await one("select winner_team_id from matches where id = $1", [
+    shootout.id,
+  ]);
+  check(
+    "a recorded score outranks the named winner",
+    both.winner_team_id === teams.A,
+    both.winner_team_id === teams.A
+      ? "A, from the 3-1"
+      : "named winner won — wrong way round",
   );
-  const both = await one("select winner_team_id from matches where id = $1", [shootout.id]);
-  check("a recorded score outranks the named winner", both.winner_team_id === teams.A,
-    both.winner_team_id === teams.A ? "A, from the 3-1" : "named winner won — wrong way round");
 
   // And it cannot name a club that is not playing.
   let refused = false;
   await client.query("savepoint before_bad_winner");
   try {
-    await client.query(
-      `update matches set penalty_winner_team_id = $2 where id = $1`,
-      [shootout.id, teams.C],
-    );
+    await client.query(`update matches set penalty_winner_team_id = $2 where id = $1`, [
+      shootout.id,
+      teams.C,
+    ]);
     await client.query("release savepoint before_bad_winner");
   } catch {
     refused = true;
@@ -432,8 +465,11 @@ async function main() {
     [semi.id],
   );
   finalRow = await one("select home_team_id from matches where id = $1", [final.id]);
-  check("undoing the result clears the advanced team", finalRow.home_team_id === null,
-    `slot still holds ${finalRow.home_team_id}`);
+  check(
+    "undoing the result clears the advanced team",
+    finalRow.home_team_id === null,
+    `slot still holds ${finalRow.home_team_id}`,
+  );
 
   // Replay with the other winner.
   await client.query(
@@ -441,14 +477,21 @@ async function main() {
     [semi.id],
   );
   finalRow = await one("select home_team_id from matches where id = $1", [final.id]);
-  check("re-entering a different result replaces the advanced team",
-    finalRow.home_team_id === teams.D);
+  check(
+    "re-entering a different result replaces the advanced team",
+    finalRow.home_team_id === teams.D,
+  );
 
   // --- knockout stages produce no table ------------------------------------
   const koStandings = await one(
-    "select count(*)::int as n from standings where stage_id = $1", [ko.id],
+    "select count(*)::int as n from standings where stage_id = $1",
+    [ko.id],
   );
-  check("knockout stages produce no standings", koStandings.n === 0, `${koStandings.n} rows`);
+  check(
+    "knockout stages produce no standings",
+    koStandings.n === 0,
+    `${koStandings.n} rows`,
+  );
 
   // --- man of the match (0015) ---------------------------------------------
   console.log("");
@@ -473,16 +516,23 @@ async function main() {
   );
 
   await client.query("update matches set motm_player_id = $2 where id = $1", [
-    awarded.id, striker.id,
+    awarded.id,
+    striker.id,
   ]);
-  const chosen = await one("select motm_player_id from matches where id = $1", [awarded.id]);
-  check("a player from one of the two clubs is accepted", chosen.motm_player_id === striker.id);
+  const chosen = await one("select motm_player_id from matches where id = $1", [
+    awarded.id,
+  ]);
+  check(
+    "a player from one of the two clubs is accepted",
+    chosen.motm_player_id === striker.id,
+  );
 
   let refusedMotm = false;
   await client.query("savepoint before_bad_motm");
   try {
     await client.query("update matches set motm_player_id = $2 where id = $1", [
-      awarded.id, outsider.id,
+      awarded.id,
+      outsider.id,
     ]);
     await client.query("release savepoint before_bad_motm");
   } catch {
@@ -492,9 +542,89 @@ async function main() {
   check("a player from a third club is refused", refusedMotm);
 
   // An award belongs to a played match, so reverting the result takes it back.
-  await client.query("update matches set status = 'scheduled' where id = $1", [awarded.id]);
-  const reverted = await one("select motm_player_id from matches where id = $1", [awarded.id]);
+  await client.query("update matches set status = 'scheduled' where id = $1", [
+    awarded.id,
+  ]);
+  const reverted = await one("select motm_player_id from matches where id = $1", [
+    awarded.id,
+  ]);
   check("un-playing a match clears its award", reverted.motm_player_id === null);
+
+  // --- player of the week and of the tournament (0017) ----------------------
+  console.log("");
+  console.log("Player awards");
+
+  // Put the match back so the Gameweek has something played in it.
+  await client.query("update matches set status = 'played' where id = $1", [awarded.id]);
+
+  const week = await one(
+    `insert into gameweeks (season_id, number, start_date, deadline)
+     values ($1, 9500, current_date, now() + interval '1 day') returning id`,
+    [season.id],
+  );
+  await client.query("update matches set gameweek_id = $2 where id = $1", [
+    awarded.id,
+    week.id,
+  ]);
+
+  const given = await one(
+    `insert into player_awards (kind, gameweek_id, player_id, subject_name)
+     values ('player_of_the_week', $1, $2, 'Test Striker') returning id, team_id`,
+    [week.id, striker.id],
+  );
+  check(
+    "the winner's club is recorded with the award",
+    given.team_id === teams.A,
+    `${given.team_id}`,
+  );
+
+  let refusedWeek = false;
+  await client.query("savepoint before_bad_week");
+  try {
+    await client.query(
+      `insert into player_awards (kind, gameweek_id, player_id, subject_name)
+       values ('player_of_the_week', $1, $2, 'Test Outsider')`,
+      [week.id, outsider.id],
+    );
+    await client.query("release savepoint before_bad_week");
+  } catch {
+    refusedWeek = true;
+    await client.query("rollback to savepoint before_bad_week");
+  }
+  check("a club with no match that Gameweek is refused", refusedWeek);
+
+  let refusedSecond = false;
+  await client.query("savepoint before_second_week");
+  try {
+    await client.query(
+      `insert into player_awards (kind, gameweek_id, player_id, subject_name)
+       values ('player_of_the_week', $1, $2, 'Test Striker')`,
+      [week.id, striker.id],
+    );
+    await client.query("release savepoint before_second_week");
+  } catch {
+    refusedSecond = true;
+    await client.query("rollback to savepoint before_second_week");
+  }
+  check("a Gameweek cannot have two players of the week", refusedSecond);
+
+  let refusedShape = false;
+  await client.query("savepoint before_bad_shape");
+  try {
+    // A player of the week with a competition instead of a Gameweek.
+    await client.query(
+      `insert into player_awards (kind, competition_id, player_id, subject_name)
+       values ('player_of_the_week', $1, $2, 'Test Striker')`,
+      [vpl.id, striker.id],
+    );
+    await client.query("release savepoint before_bad_shape");
+  } catch {
+    refusedShape = true;
+    await client.query("rollback to savepoint before_bad_shape");
+  }
+  check("an award must hang off the parent its kind names", refusedShape);
+
+  await client.query("delete from player_awards where id = $1", [given.id]);
 }
 
 main()
