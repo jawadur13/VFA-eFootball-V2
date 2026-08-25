@@ -95,5 +95,9 @@ this column — Astral Warriors becomes `AW`, while the short name is `AST`.
 Now that you are curating these, the card could use the short name instead and
 the two would agree everywhere.
 
-> **আপনার উত্তর:**
-> <!-- কার্ডে short name ব্যবহার করব, নাকি নাম থেকে বানানো আদ্যক্ষরই থাক? -->
+> **আপনার উত্তর: short name ব্যবহার কর**
+>
+> Done. The circle on a match card and on a club card now carries the club's
+> own short name — `ASW`, not `AW` — and a four-character one is set smaller so
+> it still fits. The name-derived initials remain only as the fallback for a
+> fixture whose clubs are not decided yet.

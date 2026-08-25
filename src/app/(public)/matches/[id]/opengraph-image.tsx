@@ -38,11 +38,14 @@ export default async function Image({ params }: { params: Promise<{ id: string }
 
   /*
     The competition is already named top right, so the stage is only worth the
-    room when it says something else — "Semi-final", not "Champions League"
-    again.
+    room when it says something else. A league's stage is usually named after
+    the competition it is in — "Champions League" inside "VFA Champions
+    League" — so the test is containment, not equality.
   */
   const stage =
-    match.stageName && match.stageName !== match.competitionName ? match.stageName : null;
+    match.stageName && !match.competitionName.includes(match.stageName)
+      ? match.stageName
+      : null;
 
   const detail = [
     match.seasonName,
@@ -61,7 +64,11 @@ export default async function Image({ params }: { params: Promise<{ id: string }
           justifyContent: "space-between",
         }}
       >
-        <OgClub name={home} initials={ogInitials(home)} accent={accent} />
+        <OgClub
+          name={home}
+          initials={match.homeShort ?? ogInitials(home)}
+          accent={accent}
+        />
 
         <div
           style={{
@@ -87,7 +94,12 @@ export default async function Image({ params }: { params: Promise<{ id: string }
           ) : null}
         </div>
 
-        <OgClub name={away} initials={ogInitials(away)} accent={accent} align="right" />
+        <OgClub
+          name={away}
+          initials={match.awayShort ?? ogInitials(away)}
+          accent={accent}
+          align="right"
+        />
       </div>
     </Frame>,
     size,

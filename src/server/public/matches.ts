@@ -33,6 +33,9 @@ export type PublicMatch = {
   awayName: string | null;
   homeSlug: string | null;
   awaySlug: string | null;
+  /** The club's abbreviation — what a share card has room for. */
+  homeShort: string | null;
+  awayShort: string | null;
   homeLogo: string | null;
   awayLogo: string | null;
   homeScore: number | null;
@@ -71,8 +74,8 @@ const MATCH_SELECT = `
   rounds(number, label),
   stages(name),
   groups(name),
-  home:home_team_id(name, slug, logo_url),
-  away:away_team_id(name, slug, logo_url)
+  home:home_team_id(name, short_name, slug, logo_url),
+  away:away_team_id(name, short_name, slug, logo_url)
 `;
 
 type RawMatch = {
@@ -104,8 +107,18 @@ type RawMatch = {
   rounds: { number: number; label: string | null } | null;
   stages: { name: string } | null;
   groups: { name: string } | null;
-  home: { name: string; slug: string; logo_url: string | null } | null;
-  away: { name: string; slug: string; logo_url: string | null } | null;
+  home: {
+    name: string;
+    short_name: string;
+    slug: string;
+    logo_url: string | null;
+  } | null;
+  away: {
+    name: string;
+    short_name: string;
+    slug: string;
+    logo_url: string | null;
+  } | null;
 };
 
 /** Display order of the four competitions (D28). */
@@ -123,6 +136,8 @@ function toPublicMatch(m: RawMatch): PublicMatch {
     awayName: m.away?.name ?? null,
     homeSlug: m.home?.slug ?? null,
     awaySlug: m.away?.slug ?? null,
+    homeShort: m.home?.short_name ?? null,
+    awayShort: m.away?.short_name ?? null,
     homeLogo: m.home?.logo_url ?? null,
     awayLogo: m.away?.logo_url ?? null,
     homeScore: m.home_score,

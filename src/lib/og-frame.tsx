@@ -158,7 +158,13 @@ export function Frame({
   );
 }
 
-/** A club, as a circle of initials and a name — the card's team row. */
+/**
+ * A club, as a circle of its short name and its full name.
+ *
+ * The circle carries the club's own abbreviation rather than initials worked
+ * out from the name, so the card agrees with the rest of the site: Astral
+ * Warriors is ASW everywhere, not AW here and ASW there.
+ */
 export function OgClub({
   name,
   initials,
@@ -189,7 +195,8 @@ export function OgClub({
           borderRadius: 52,
           backgroundColor: OG_COLOUR.raised,
           border: `3px solid ${accent}`,
-          fontSize: 40,
+          // A four-character short name needs the smaller size to fit.
+          fontSize: initials.length > 3 ? 32 : 40,
           fontWeight: 700,
           color: OG_COLOUR.fg,
         }}

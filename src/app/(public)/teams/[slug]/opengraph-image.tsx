@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 import { getTeamBySlug, getClubHistory } from "@/server/public/teams";
 import { getTeamHonours } from "@/server/public/honours";
-import { OG_COLOUR, OG_CONTENT_TYPE, OG_SIZE, ogInitials } from "@/lib/og";
+import { OG_COLOUR, OG_CONTENT_TYPE, OG_SIZE } from "@/lib/og";
 import { Frame, vfaCrest } from "@/lib/og-frame";
 
 export const alt = "A VFA club";
@@ -68,12 +68,13 @@ export default async function Image({ params }: { params: Promise<{ slug: string
             borderRadius: 75,
             backgroundColor: OG_COLOUR.raised,
             border: `4px solid ${ACCENT}`,
-            fontSize: 56,
+            // Four characters — MTRX, SSFC, SVCF — need the smaller size.
+            fontSize: team.short_name.length > 3 ? 44 : 56,
             fontWeight: 700,
             marginRight: 40,
           }}
         >
-          {ogInitials(team.name)}
+          {team.short_name}
         </div>
         <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
           <span style={{ fontSize: 64, fontWeight: 700, lineHeight: 1.1 }}>
