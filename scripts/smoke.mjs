@@ -34,6 +34,7 @@ const PUBLIC_ROUTES = [
   { path: "/", expect: "Virtual Football Alliance" },
   { path: "/news", expect: "News" },
   { path: "/competitions", expect: "Competitions" },
+  { path: "/matchday", expect: "Matchday" },
   { path: "/fixtures", expect: "Fixtures" },
   { path: "/schedule", expect: "Gameweek" },
   { path: "/results", expect: "Results" },

@@ -274,6 +274,20 @@ export async function getGameweekMatches(seasonId: string) {
   return mapRows(data);
 }
 
+/**
+ * One Gameweek's matches — the whole round, played and unplayed together.
+ *
+ * `getGameweekMatches` fetches every match in the season that has a Gameweek,
+ * which is what a calendar needs and far more than a single round does.
+ */
+export async function getMatchesInGameweek(gameweekId: string) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(TAG.matches);
+  const { data } = await matchQuery().eq("gameweek_id", gameweekId);
+  return mapRows(data);
+}
+
 export type MatchScorer = {
   playerId: string;
   playerName: string;

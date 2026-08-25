@@ -25,6 +25,7 @@ const COLUMNS: { heading: string; links: FooterLink[] }[] = [
   {
     heading: "Matches",
     links: [
+      { href: "/matchday", label: "Matchday" },
       { href: "/fixtures", label: "Fixtures" },
       { href: "/results", label: "Results" },
       { href: "/schedule", label: "Schedule" },

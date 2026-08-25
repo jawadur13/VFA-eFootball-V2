@@ -1,0 +1,177 @@
+import Link from "next/link";
+import { getCurrentSeason } from "@/server/public/seasons";
+import { getCurrentGameweek } from "@/server/public/gameweeks";
+import { getMatchesInGameweek } from "@/server/public/matches";
+import { listCompetitions } from "@/server/public/competitions";
+import { MatchList } from "@/components/public/match-list";
+import { DeadlineCountdown } from "@/components/public/deadline-countdown";
+import { EmptyState } from "@/components/public/empty-state";
+import { PageHeader } from "@/components/ui/page-header";
+import { StatTile } from "@/components/ui/surface";
+import { FilterBar, FilterSelect, SearchInput } from "@/components/ui/filters";
+import { matchesText } from "@/lib/filter";
+import { OG_BASE } from "@/lib/og";
+
+export const metadata = {
+  title: "Matchday — VFA",
+  description: "The Gameweek being played right now: what is left, and what is done.",
+  openGraph: { ...OG_BASE, title: "Matchday — VFA" },
+};
+
+/**
+ * The round being played, and nothing else.
+ *
+ * `/fixtures` is everything still to come and `/schedule` is the whole
+ * calendar; both answer "what is coming up" and neither answers "what is
+ * happening now" without scrolling past rounds that are finished or not yet
+ * started. This page is the current Gameweek — the one an admin marked
+ * current (D26/D32), never a guess from dates, because results arrive whenever
+ * managers get round to playing.
+ */
+export default async function MatchdayPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string; competition?: string }>;
+}) {
+  const params = await searchParams;
+  const season = await getCurrentSeason();
+  if (!season) {
+    return <EmptyState>No season is running yet.</EmptyState>;
+  }
+
+  const gameweek = await getCurrentGameweek(season.id);
+
+  if (!gameweek) {
+    return (
+      <div className="flex flex-col gap-6">
+        <PageHeader
+          title="Matchday"
+          description={<>{season.name} — the Gameweek being played right now.</>}
+        />
+        <EmptyState>
+          No Gameweek is running at the moment. The{" "}
+          <Link href="/schedule" className="text-fg underline">
+            calendar
+          </Link>{" "}
+          has every round, and{" "}
+          <Link href="/fixtures" className="text-fg underline">
+            fixtures
+          </Link>{" "}
+          has what is still to play.
+        </EmptyState>
+      </div>
+    );
+  }
+
+  const [all, competitions] = await Promise.all([
+    getMatchesInGameweek(gameweek.id),
+    listCompetitions(season.id),
+  ]);
+
+  const q = (params.q ?? "").trim();
+  const matches = all.filter((match) => {
+    if (params.competition && match.competitionCode !== params.competition) return false;
+    return matchesText([match.homeName, match.awayName], q);
+  });
+
+  const toPlay = matches.filter((match) => match.status !== "played");
+  const played = matches.filter((match) => match.status === "played");
+
+  // Counted before the filters, because "9 of 20 played" is a fact about the
+  // round and must not change when someone searches for a club.
+  const total = all.length;
+  const done = all.filter((match) => match.status === "played").length;
+  const goals = all.reduce(
+    (sum, match) => sum + (match.homeScore ?? 0) + (match.awayScore ?? 0),
+    0,
+  );
+
+  const name = gameweek.name ?? `Gameweek ${gameweek.number}`;
+  const filtered = Boolean(q || params.competition);
+
+  return (
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="Matchday"
+        description={
+          <>
+            {name} — {season.name}
+          </>
+        }
+        action={
+          <div className="flex flex-col items-start gap-1 sm:items-end">
+            <span className="text-small text-fg-subtle">Deadline</span>
+            <DeadlineCountdown deadline={gameweek.deadline} />
+          </div>
+        }
+      />
+
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <StatTile label="Matches" value={total} />
+        <StatTile label="Played" value={done} />
+        <StatTile label="To play" value={total - done} />
+        <StatTile label="Goals" value={goals} />
+      </div>
+
+      <FilterBar params={["q", "competition"]}>
+        <SearchInput placeholder="Search by club" />
+        <FilterSelect
+          param="competition"
+          allLabel="All competitions"
+          label="Competition"
+          options={competitions.map((competition) => ({
+            value: competition.code,
+            label: competition.name,
+          }))}
+        />
+      </FilterBar>
+
+      {/*
+        Still to play first: on a matchday the question is what is left, and
+        the results are the record of what has already been answered.
+      */}
+      <section className="flex flex-col gap-3">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="text-subtitle font-display text-fg">Still to play</h2>
+          <span className="text-small text-fg-subtle">
+            {toPlay.length} {toPlay.length === 1 ? "match" : "matches"}
+          </span>
+        </div>
+        <MatchList
+          matches={toPlay}
+          grouped={false}
+          empty={
+            filtered
+              ? "No unplayed match matches those filters."
+              : "Every match in this Gameweek has been played."
+          }
+        />
+      </section>
+
+      <section className="flex flex-col gap-3">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="text-subtitle font-display text-fg">Played</h2>
+          <span className="text-small text-fg-subtle">
+            {played.length} {played.length === 1 ? "result" : "results"}
+          </span>
+        </div>
+        <MatchList
+          matches={played}
+          grouped={false}
+          empty={
+            filtered
+              ? "No result matches those filters."
+              : "Nothing has been played yet in this Gameweek."
+          }
+        />
+      </section>
+
+      <p className="text-small text-fg-subtle">
+        The deadline is informational — nothing is postponed automatically (D6).{" "}
+        <Link href="/schedule" className="hover:text-fg">
+          Every Gameweek is on the calendar →
+        </Link>
+      </p>
+    </div>
+  );
+}

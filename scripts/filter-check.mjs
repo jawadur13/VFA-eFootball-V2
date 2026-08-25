@@ -77,14 +77,14 @@ function rowCount(html) {
 /**
  * Rows in a list built from cards rather than a table.
  *
- * Same shape as rowCount, including the empty-state check — a list showing
- * "nothing matched" has zero rows, however it is drawn.
+ * Unlike rowCount this does not consult the empty state, and must not: a page
+ * can hold two lists — Matchday has "still to play" above "played" — and a
+ * filter that empties one while filling the other is working, not broken. A
+ * card is a card; an empty state is not one, so counting them is enough. That
+ * the empty state appears when nothing matches is a separate assertion below.
  */
 function counting(marker) {
-  return (html) => {
-    if (isEmpty(html)) return 0;
-    return (html.match(new RegExp(marker, "g")) ?? []).length;
-  };
+  return (html) => (html.match(new RegExp(marker, "g")) ?? []).length;
 }
 
 const matchCards = counting('data-slot="match-card"');
@@ -157,6 +157,33 @@ if (!cookie) {
 
 // Terms come from the database so the assertions are about real rows.
 const { data: team } = await db.from("teams").select("name").limit(1).maybeSingle();
+
+/**
+ * A club that plays in the season the site is currently showing.
+ *
+ * `teams` in row order is not that. It returned Apex Aces once — whose last
+ * match was Season 05 — and every match list "failed" to narrow, because the
+ * filter was working perfectly and the honest answer was zero. A check that
+ * fails on correct behaviour teaches you to ignore it, so the term has to come
+ * from a match rather than from the club list.
+ */
+const { data: liveSeason } = await db
+  .from("seasons")
+  .select("id")
+  .eq("status", "active")
+  .maybeSingle();
+
+const { data: playing } = liveSeason
+  ? await db
+      .from("matches")
+      .select("home:home_team_id(name), competitions!inner(season_id)")
+      .eq("competitions.season_id", liveSeason.id)
+      .not("home_team_id", "is", null)
+      .limit(1)
+      .maybeSingle()
+  : { data: null };
+
+const playingTeam = playing?.home?.name ?? null;
 const { data: player } = await db.from("players").select("name").limit(1).maybeSingle();
 const { data: manager } = await db.from("managers").select("name").limit(1).maybeSingle();
 const { data: article } = await db.from("news").select("title").limit(1).maybeSingle();
@@ -201,11 +228,11 @@ if (article) {
   });
 }
 
-if (team) {
+if (playingTeam) {
   await assertList({
     name: "/admin/matches",
     path: "/admin/matches",
-    term: team.name.slice(0, 4),
+    term: playingTeam.slice(0, 4),
     cookie,
   });
 }
@@ -333,7 +360,10 @@ if (team) {
   check(
     "/admin/rules: one part by default, the whole draft on request",
     full.body.length < everything.body.length / 4,
-    (full.body.length / 1024).toFixed(0) + "kb vs " + (everything.body.length / 1024).toFixed(0) + "kb",
+    (full.body.length / 1024).toFixed(0) +
+      "kb vs " +
+      (everything.body.length / 1024).toFixed(0) +
+      "kb",
   );
 
   check(
@@ -353,8 +383,15 @@ if (team) {
     count: teamCards,
   });
 
-  for (const path of ["/fixtures", "/results", "/schedule"]) {
-    await assertList({ name: path, path, term: team.name.slice(0, 4), count: matchCards });
+  // These show the live season only, so the term has to be a club in it.
+  for (const path of ["/matchday", "/fixtures", "/results", "/schedule"]) {
+    if (!playingTeam) continue;
+    await assertList({
+      name: path,
+      path,
+      term: playingTeam.slice(0, 4),
+      count: matchCards,
+    });
   }
 
   // The all-time table: one row per club that has ever played.

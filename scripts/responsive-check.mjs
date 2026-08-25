@@ -33,6 +33,7 @@ const PUBLIC_ROUTES = [
   "/",
   "/news",
   "/competitions",
+  "/matchday",
   "/fixtures",
   "/schedule",
   "/results",
@@ -157,7 +158,9 @@ function unscrolledTables(html) {
     // Look back far enough to catch a wrapper two or three levels up.
     const before = html.slice(Math.max(0, index - 600), index);
     const opens = [...before.matchAll(/<div[^>]*class="([^"]*)"[^>]*>/g)];
-    const scrolls = opens.some(([, cls]) => /overflow-(x-)?(auto|scroll|hidden)/.test(cls));
+    const scrolls = opens.some(([, cls]) =>
+      /overflow-(x-)?(auto|scroll|hidden)/.test(cls),
+    );
     if (!scrolls) hits.push(html.slice(index, index + 120).replace(/\s+/g, " "));
     index = html.indexOf("<table", index + 1);
   }

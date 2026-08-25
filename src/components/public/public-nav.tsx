@@ -22,7 +22,13 @@ import { cn } from "@/lib/utils";
 type NavLink = { href: string; label: string; hint?: string };
 type NavGroup = { label: string; href: string; links: NavLink[] };
 
-/** A link with no menu behind it. */
+/**
+ * Links with no menu behind them.
+ *
+ * Matchday is first because it is the only page whose answer changes hour to
+ * hour — everything else can wait behind a menu.
+ */
+const MATCHDAY: NavLink = { href: "/matchday", label: "Matchday" };
 const NEWS: NavLink = { href: "/news", label: "News" };
 
 const GROUPS: NavGroup[] = [
@@ -47,7 +53,11 @@ const GROUPS: NavGroup[] = [
     ],
   },
   {
-    label: "Clubs",
+    // Named for the page it opens, not for the category it belongs to: this
+    // one renders as a plain link, and "Clubs" sent people looking for
+    // "Teams" — which is what the page, the footer and the phone menu all
+    // call it — hunting through the other menus.
+    label: "Teams",
     href: "/teams",
     links: [{ href: "/teams", label: "Teams", hint: "Every club in the association" }],
   },
@@ -71,7 +81,7 @@ const GROUPS: NavGroup[] = [
  * is visible at once they only add five rows of their own and push the last
  * links below the fold. The order still carries the grouping.
  */
-const ALL_LINKS: NavLink[] = [NEWS, ...GROUPS.flatMap((group) => group.links)];
+const ALL_LINKS: NavLink[] = [MATCHDAY, NEWS, ...GROUPS.flatMap((group) => group.links)];
 
 export function PublicNav() {
   const pathname = usePathname();
@@ -163,6 +173,18 @@ export function PublicNav() {
         </Link>
 
         <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
+          <Link
+            href={MATCHDAY.href}
+            className={cn(
+              "rounded-md px-3 py-2 text-body transition-colors",
+              isActive(MATCHDAY.href)
+                ? "bg-bg-hover font-medium text-fg"
+                : "text-fg-muted hover:bg-bg-elev hover:text-fg",
+            )}
+          >
+            {MATCHDAY.label}
+          </Link>
+
           <Link
             href={NEWS.href}
             className={cn(
