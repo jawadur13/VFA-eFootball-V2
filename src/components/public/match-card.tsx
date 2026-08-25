@@ -41,7 +41,7 @@ function TeamRow({
   return (
     <>
       {slug ? (
-        <Link href={`/teams/${slug}`} className="min-w-0 hover:underline">
+        <Link href={`/teams/${slug}`} className="relative z-10 min-w-0 hover:underline">
           {inner}
         </Link>
       ) : (
@@ -74,8 +74,23 @@ export function MatchCard({ match }: { match: PublicMatch }) {
     <div
       data-slot="match-card"
       style={{ ["--comp" as string]: COMPETITION_META[match.competitionCode].accentVar }}
-      className="comp-edge flex flex-col gap-3 rounded-xl bg-bg-elev p-4 shadow-e1 transition-colors hover:bg-bg-raised/60"
+      className="comp-edge relative flex flex-col gap-3 rounded-xl bg-bg-elev p-4 shadow-e1 transition-colors focus-within:bg-bg-raised/60 hover:bg-bg-raised/60"
     >
+      {/*
+        The whole card opens the match.
+
+        It used to be the status pill in the corner and nothing else — a
+        five-character target that nobody would guess was a link, which meant
+        match pages existed and were effectively unreachable. This link is laid
+        over the card; the club names sit above it on their own z-index, so
+        they still go to the clubs. A link inside a link is invalid HTML, which
+        is why it is an overlay rather than a wrapper.
+      */}
+      <Link
+        href={`/matches/${match.id}`}
+        aria-label={`Match details: ${match.homeName ?? "TBD"} versus ${match.awayName ?? "TBD"}`}
+        className="absolute inset-0 rounded-xl focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+      />
       <div className="flex items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
           <CompetitionBadge code={match.competitionCode} slug={match.competitionSlug} />
@@ -87,15 +102,9 @@ export function MatchCard({ match }: { match: PublicMatch }) {
           {match.gameweekLabel ? (
             <span className="text-small text-fg-subtle">{match.gameweekLabel}</span>
           ) : null}
-          <Link
-            href={`/matches/${match.id}`}
-            aria-label={`Match details: ${match.homeName ?? "TBD"} versus ${match.awayName ?? "TBD"}`}
-            className="rounded-full transition-opacity hover:opacity-80"
-          >
-            <Badge variant={played ? "default" : "secondary"}>
-              {STATUS_LABEL[match.status]}
-            </Badge>
-          </Link>
+          <Badge variant={played ? "default" : "secondary"}>
+            {STATUS_LABEL[match.status]}
+          </Badge>
         </div>
       </div>
 
@@ -104,7 +113,10 @@ export function MatchCard({ match }: { match: PublicMatch }) {
           <TeamCrest name={match.homeName ?? "TBD"} logoUrl={match.homeLogo} size={22} />
           <span className="text-fg-body">
             {match.homeSlug ? (
-              <Link href={`/teams/${match.homeSlug}`} className="hover:underline">
+              <Link
+                href={`/teams/${match.homeSlug}`}
+                className="relative z-10 hover:underline"
+              >
                 {match.homeName}
               </Link>
             ) : (
