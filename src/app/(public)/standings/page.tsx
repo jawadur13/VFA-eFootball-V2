@@ -6,13 +6,17 @@ import { PageHeader } from "@/components/ui/page-header";
 
 export const metadata = { title: "Standings — VFA" };
 
-export default async function StandingsPage() {
+export default async function StandingsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string; competition?: string }>;
+}) {
   const season = await getCurrentSeason();
   if (!season) {
     return <EmptyState>No season is running yet.</EmptyState>;
   }
 
-  const seasons = await listSwitchableSeasons();
+  const [params, seasons] = await Promise.all([searchParams, listSwitchableSeasons()]);
 
   return (
     <div className="flex flex-col gap-8">
@@ -24,7 +28,7 @@ export default async function StandingsPage() {
         }
       />
 
-      <StandingsView seasonId={season.id} basePath="" />
+      <StandingsView seasonId={season.id} basePath="" params={params} />
     </div>
   );
 }

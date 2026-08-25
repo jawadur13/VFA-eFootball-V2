@@ -14,16 +14,18 @@ export async function generateMetadata({
 
 export default async function ArchivedStandingsPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ q?: string; competition?: string }>;
 }) {
-  const { slug } = await params;
+  const [{ slug }, query] = await Promise.all([params, searchParams]);
   const season = await getSeasonBySlug(slug);
   if (!season) notFound();
 
   return (
     <div className="flex flex-col gap-8">
-      <StandingsView seasonId={season.id} basePath={`/seasons/${slug}`} />
+      <StandingsView seasonId={season.id} basePath={`/seasons/${slug}`} params={query} />
     </div>
   );
 }

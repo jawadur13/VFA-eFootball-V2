@@ -25,10 +25,19 @@ export function StandingsTable({
   rows,
   adjustments = [],
   showForm = true,
+  highlight,
 }: {
   rows: StandingRow[];
   adjustments?: Adjustment[];
   showForm?: boolean;
+  /**
+   * Clubs to mark, by id.
+   *
+   * A search over a league table must not remove the other rows — a position
+   * with nothing above or below it is not a position. So the table stays
+   * whole and the club you asked for is picked out of it.
+   */
+  highlight?: ReadonlySet<string>;
 }) {
   if (rows.length === 0) {
     return (
@@ -62,30 +71,23 @@ export function StandingsTable({
         </TableHeader>
         <TableBody>
           {rows.map((r) => (
-            <TableRow key={r.teamId}>
-              <TableCell className="text-rank text-fg-muted">
-                {r.rank ?? "—"}
-              </TableCell>
+            <TableRow
+              key={r.teamId}
+              className={highlight?.has(r.teamId) ? "bg-bg-hover" : undefined}
+            >
+              <TableCell className="text-rank text-fg-muted">{r.rank ?? "—"}</TableCell>
               <TableCell>
                 {r.teamSlug ? (
                   <Link
                     href={`/teams/${r.teamSlug}`}
                     className="flex items-center gap-2 font-medium text-fg hover:underline"
                   >
-                    <TeamCrest
-                      name={r.teamName}
-                      logoUrl={r.teamLogo}
-                      size={22}
-                    />
+                    <TeamCrest name={r.teamName} logoUrl={r.teamLogo} size={22} />
                     {r.teamName}
                   </Link>
                 ) : (
                   <span className="flex items-center gap-2 font-medium text-fg">
-                    <TeamCrest
-                      name={r.teamName}
-                      logoUrl={r.teamLogo}
-                      size={22}
-                    />
+                    <TeamCrest name={r.teamName} logoUrl={r.teamLogo} size={22} />
                     {r.teamName}
                   </span>
                 )}
@@ -95,9 +97,7 @@ export function StandingsTable({
               <TableCell className="tnum text-center">{r.drawn}</TableCell>
               <TableCell className="tnum text-center">{r.lost}</TableCell>
               <TableCell className="tnum text-center">{r.goalsFor}</TableCell>
-              <TableCell className="tnum text-center">
-                {r.goalsAgainst}
-              </TableCell>
+              <TableCell className="tnum text-center">{r.goalsAgainst}</TableCell>
               <TableCell className="tnum text-center">
                 {r.goalDiff > 0 ? `+${r.goalDiff}` : r.goalDiff}
               </TableCell>
@@ -135,7 +135,8 @@ export function StandingsTable({
                 {adjustment.points > 0 ? "+" : ""}
                 {adjustment.points}
               </span>{" "}
-              {Math.abs(adjustment.points) === 1 ? "point" : "points"} — {adjustment.reason}
+              {Math.abs(adjustment.points) === 1 ? "point" : "points"} —{" "}
+              {adjustment.reason}
             </li>
           ))}
         </ul>

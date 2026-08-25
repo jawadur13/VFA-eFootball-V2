@@ -398,6 +398,120 @@ if (team) {
   await assertList({ name: "/records", path: "/records", term: team.name.slice(0, 4) });
 }
 
+/**
+ * The archive's own results page.
+ *
+ * It had pagination and nothing else for as long as it existed: 209 matches in
+ * Season 06 over six pages with no way to find a club, while `/results` could
+ * search the same season perfectly well. Two pages over one set of matches
+ * must not have two different answers to "where is this club".
+ */
+{
+  const { data: archived } = await db
+    .from("seasons")
+    .select("slug")
+    .eq("status", "completed")
+    .order("number", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (archived) {
+    const path = `/seasons/${archived.slug}/results`;
+    const page = await get(path);
+    const played = (page.body.match(/\/matches\/[0-9a-f-]{36}/g) ?? [])[0];
+    const club = played
+      ? (
+          await db
+            .from("matches")
+            .select("home:home_team_id(name)")
+            .eq("id", played.replace("/matches/", ""))
+            .maybeSingle()
+        ).data?.home?.name
+      : null;
+
+    if (club) {
+      await assertList({ name: path, path, term: club.slice(0, 4), count: matchCards });
+    } else {
+      check(`${path}: found a club to search for`, false, "no match on the first page");
+    }
+  }
+}
+
+/**
+ * A club's own history, inside the tab that holds it.
+ *
+ * The list here is every match the club has played — 123 for the busiest of
+ * them — so it carries the same search as everything else.
+ */
+if (team) {
+  const { data: busiest } = await db
+    .from("teams")
+    .select("id, slug")
+    .eq("slug", "astral-warriors")
+    .maybeSingle();
+
+  /*
+    The term is one of that club's opponents, read from a real match.
+
+    Its own name would match every row on its own page, and a season would
+    match every row too — the list names one on each line. An opponent is the
+    only thing on the page that some rows have and others do not.
+  */
+  const { data: met } = busiest
+    ? await db
+        .from("matches")
+        .select("away:away_team_id(name)")
+        .eq("home_team_id", busiest.id)
+        .not("away_team_id", "is", null)
+        .limit(1)
+        .maybeSingle()
+    : { data: null };
+
+  if (busiest && met?.away?.name) {
+    await assertList({
+      name: "a club's history tab",
+      path: `/teams/${busiest.slug}?tab=history`,
+      term: met.away.name.slice(0, 4),
+      count: matchCards,
+    });
+  }
+}
+
+/**
+ * Standings, where a search narrows tables rather than rows.
+ *
+ * Deliberate, and worth pinning down: filtering the rows of a league table
+ * leaves a club with a position and nothing around it, which is not a
+ * position. So a matching club keeps its whole table, and only the tables it
+ * does not appear in go away.
+ */
+{
+  const tables = (html) => (html.match(/data-slot="table"/g) ?? []).length;
+
+  const all = await get("/standings");
+  const total = tables(all.body);
+  check("/standings: has tables to filter", total > 0, `${total} tables`);
+
+  if (total > 0 && playingTeam) {
+    const hit = await get(`/standings?q=${encodeURIComponent(playingTeam.slice(0, 4))}`);
+    const rows = (hit.body.match(/data-slot="table-row"/g) ?? []).length;
+    const allRows = (all.body.match(/data-slot="table-row"/g) ?? []).length;
+
+    check(
+      `/standings: a club's table is kept whole`,
+      tables(hit.body) > 0 && rows > 0 && rows <= allRows,
+      `${tables(hit.body)} tables, ${rows} rows of ${allRows}`,
+    );
+
+    const miss = await get(`/standings?q=${NONSENSE}`);
+    check(
+      "/standings: a term matching nothing leaves no table",
+      tables(miss.body) === 0 && isEmpty(miss.body),
+      `${tables(miss.body)} tables, empty state ${isEmpty(miss.body) ? "shown" : "missing"}`,
+    );
+  }
+}
+
 if (article) {
   await assertList({
     name: "/news",

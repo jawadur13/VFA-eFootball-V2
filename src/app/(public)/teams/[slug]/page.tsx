@@ -7,6 +7,20 @@ import { StatTile } from "@/components/ui/surface";
 import { UrlTabs } from "@/components/ui/url-tabs";
 import { COMPETITION_META } from "@/lib/competitions";
 import { byOpponent, type SidedMatch } from "@/lib/head-to-head";
+import { matchesText } from "@/lib/filter";
+import { parseListParams } from "@/lib/list-params";
+import { FilterBar, SearchInput, SortHeader } from "@/components/ui/filters";
+
+/** Columns the opponents table may be ordered by; the first is the default. */
+const OPPONENT_SORT = [
+  "played",
+  "name",
+  "won",
+  "drawn",
+  "lost",
+  "goalsFor",
+  "goalsAgainst",
+] as const;
 import { getTeamHonours } from "@/server/public/honours";
 import { HonoursStrip } from "@/components/public/honours-strip";
 import { TeamCrest } from "@/components/public/team-crest";
@@ -54,10 +68,12 @@ export async function generateMetadata({
 
 export default async function TeamProfilePage({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ q?: string; sort?: string; dir?: string }>;
 }) {
-  const { slug } = await params;
+  const [{ slug }, query] = await Promise.all([params, searchParams]);
   const team = await getTeamBySlug(slug);
   if (!team) notFound();
 
@@ -91,6 +107,35 @@ export default async function TeamProfilePage({
     beaten, in front of you. It costs nothing — the matches are already here.
   */
   const opponents = byOpponent(allMatches as SidedMatch[], team.id);
+
+  /*
+    Both tabs below hold more than a screenful for a club with any history —
+    Blaze Dominion have 123 matches and have met 23 clubs — so both are
+    searchable, and the opponents table sorts on any column. `q` is shared:
+    typing a club narrows the match list and the opponent list at once, which
+    is the same question asked twice.
+  */
+  const q = (query.q ?? "").trim();
+
+  const { sort, ascending } = parseListParams(query, {
+    sortable: OPPONENT_SORT,
+    defaultDir: "desc",
+  });
+
+  const searchedMatches = allMatches.filter((match) =>
+    matchesText([match.homeName, match.awayName, match.seasonName], q),
+  );
+
+  const searchedOpponents = opponents
+    .filter((row) => matchesText([row.name], q))
+    .sort((a, b) => {
+      const by =
+        sort === "name"
+          ? a.name.localeCompare(b.name)
+          : (a[sort as keyof typeof a] as number) -
+              (b[sort as keyof typeof b] as number) || a.played - b.played;
+      return ascending ? by : -by;
+    });
 
   const manager = team.managers;
   const socials = (team.socials ?? {}) as Record<string, string>;
@@ -319,10 +364,20 @@ export default async function TeamProfilePage({
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <h3 className="text-subtitle font-display text-fg">Every match</h3>
                 <span className="text-small text-fg-subtle">
-                  {allMatches.length} in all, newest first
+                  {q
+                    ? `${searchedMatches.length} of ${allMatches.length}`
+                    : `${allMatches.length} in all`}
+                  , newest first
                 </span>
               </div>
-              <MatchList matches={allMatches} empty="No matches on record." />
+              {/* Season as well as club: "season 06" is a way through 123 matches. */}
+              <FilterBar params={["q"]}>
+                <SearchInput placeholder="Search by club or season" />
+              </FilterBar>
+              <MatchList
+                matches={searchedMatches}
+                empty={q ? "No match matches that search." : "No matches on record."}
+              />
             </section>
           </TabsContent>
         ) : null}
@@ -330,60 +385,98 @@ export default async function TeamProfilePage({
         {opponents.length > 0 ? (
           <TabsContent value="opponents" className="flex flex-col gap-3">
             <p className="text-small text-fg-subtle">
-              Every club {team.name} has played, most-played first. A tie settled on
-              penalties counts as a draw, as it does everywhere else on the site.
+              Every club {team.name} has played. A tie settled on penalties counts as a
+              draw, as it does everywhere else on the site.
             </p>
-            <div className="overflow-x-auto rounded-xl bg-bg-elev shadow-e1">
-              <Table className="min-w-[560px]">
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Opponent</TableHead>
-                    <TableHead className="w-12 text-center">P</TableHead>
-                    <TableHead className="w-12 text-center">W</TableHead>
-                    <TableHead className="w-12 text-center">D</TableHead>
-                    <TableHead className="w-12 text-center">L</TableHead>
-                    <TableHead className="w-14 text-center">GF</TableHead>
-                    <TableHead className="w-14 text-center">GA</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {opponents.map((row) => (
-                    <TableRow key={row.teamId}>
-                      <TableCell>
-                        <span className="flex min-w-0 items-center gap-2 font-medium text-fg">
-                          <TeamCrest name={row.name} logoUrl={row.logo} size={24} />
-                          {row.slug ? (
-                            <Link href={`/teams/${row.slug}`} className="hover:underline">
-                              {row.name}
-                            </Link>
-                          ) : (
-                            row.name
-                          )}
-                        </span>
-                      </TableCell>
-                      <TableCell className="text-center tabular-nums">
-                        {row.played}
-                      </TableCell>
-                      <TableCell className="text-center tabular-nums">
-                        {row.won}
-                      </TableCell>
-                      <TableCell className="text-center tabular-nums">
-                        {row.drawn}
-                      </TableCell>
-                      <TableCell className="text-center tabular-nums">
-                        {row.lost}
-                      </TableCell>
-                      <TableCell className="text-center tabular-nums">
-                        {row.goalsFor}
-                      </TableCell>
-                      <TableCell className="text-center tabular-nums">
-                        {row.goalsAgainst}
-                      </TableCell>
+
+            <FilterBar params={["q", "sort", "dir"]}>
+              <SearchInput placeholder="Search opponents" />
+            </FilterBar>
+
+            {searchedOpponents.length === 0 ? (
+              <EmptyState>No opponent matches that search.</EmptyState>
+            ) : (
+              <div className="overflow-x-auto rounded-xl bg-bg-elev shadow-e1">
+                <Table className="min-w-[560px]">
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>
+                        <SortHeader field="name">Opponent</SortHeader>
+                      </TableHead>
+                      <TableHead className="w-12 text-center">
+                        <SortHeader field="played" align="center">
+                          P
+                        </SortHeader>
+                      </TableHead>
+                      <TableHead className="w-12 text-center">
+                        <SortHeader field="won" align="center">
+                          W
+                        </SortHeader>
+                      </TableHead>
+                      <TableHead className="w-12 text-center">
+                        <SortHeader field="drawn" align="center">
+                          D
+                        </SortHeader>
+                      </TableHead>
+                      <TableHead className="w-12 text-center">
+                        <SortHeader field="lost" align="center">
+                          L
+                        </SortHeader>
+                      </TableHead>
+                      <TableHead className="w-14 text-center">
+                        <SortHeader field="goalsFor" align="center">
+                          GF
+                        </SortHeader>
+                      </TableHead>
+                      <TableHead className="w-14 text-center">
+                        <SortHeader field="goalsAgainst" align="center">
+                          GA
+                        </SortHeader>
+                      </TableHead>
                     </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
+                  </TableHeader>
+                  <TableBody>
+                    {searchedOpponents.map((row) => (
+                      <TableRow key={row.teamId}>
+                        <TableCell>
+                          <span className="flex min-w-0 items-center gap-2 font-medium text-fg">
+                            <TeamCrest name={row.name} logoUrl={row.logo} size={24} />
+                            {row.slug ? (
+                              <Link
+                                href={`/teams/${row.slug}`}
+                                className="hover:underline"
+                              >
+                                {row.name}
+                              </Link>
+                            ) : (
+                              row.name
+                            )}
+                          </span>
+                        </TableCell>
+                        <TableCell className="text-center tabular-nums">
+                          {row.played}
+                        </TableCell>
+                        <TableCell className="text-center tabular-nums">
+                          {row.won}
+                        </TableCell>
+                        <TableCell className="text-center tabular-nums">
+                          {row.drawn}
+                        </TableCell>
+                        <TableCell className="text-center tabular-nums">
+                          {row.lost}
+                        </TableCell>
+                        <TableCell className="text-center tabular-nums">
+                          {row.goalsFor}
+                        </TableCell>
+                        <TableCell className="text-center tabular-nums">
+                          {row.goalsAgainst}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            )}
           </TabsContent>
         ) : null}
       </UrlTabs>

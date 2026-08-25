@@ -53,11 +53,11 @@ const GROUPS: NavGroup[] = [
     ],
   },
   {
-    // Named for the page it opens, not for the category it belongs to: this
-    // one renders as a plain link, and "Clubs" sent people looking for
-    // "Teams" — which is what the page, the footer and the phone menu all
-    // call it — hunting through the other menus.
-    label: "Teams",
+    // "Clubs" rather than "Teams", which is what the page itself is called.
+    // Jawadur's call, having looked at both: the row across the top reads as
+    // categories — Matchday, News, Matches, Tables, Clubs, More — and Teams
+    // is the odd one that names a page instead of a kind of thing.
+    label: "Clubs",
     href: "/teams",
     links: [{ href: "/teams", label: "Teams", hint: "Every club in the association" }],
   },

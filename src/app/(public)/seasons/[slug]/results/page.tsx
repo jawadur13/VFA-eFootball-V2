@@ -1,8 +1,11 @@
 import { notFound } from "next/navigation";
 import { getSeasonBySlug } from "@/server/public/seasons";
 import { getResults } from "@/server/public/matches";
+import { listCompetitions } from "@/server/public/competitions";
 import { MatchList } from "@/components/public/match-list";
 import { Pagination, parsePage } from "@/components/public/pagination";
+import { FilterBar, FilterSelect, SearchInput } from "@/components/ui/filters";
+import { matchesText } from "@/lib/filter";
 
 const PER_PAGE = 40;
 
@@ -21,22 +24,71 @@ export default async function ArchivedResultsPage({
   searchParams,
 }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ page?: string }>;
+  searchParams: Promise<{ page?: string; q?: string; competition?: string }>;
 }) {
   const [{ slug }, query] = await Promise.all([params, searchParams]);
   const season = await getSeasonBySlug(slug);
   if (!season) notFound();
 
+  /*
+    The whole season, then filtered, then paged — the order `/results` uses.
+
+    This page used to ask the database for one page at a time, which is
+    cheaper and was the reason it had no search: you cannot filter what you
+    have not fetched. Season 06 is 209 matches; fetching them to find the two
+    a club played is the trade that makes "when did we last beat them"
+    answerable from the archive instead of only from the live season.
+  */
+  const [all, competitions] = await Promise.all([
+    getResults(season.id),
+    listCompetitions(season.id),
+  ]);
+
+  const q = (query.q ?? "").trim();
+  const matches = all.filter((match) => {
+    if (query.competition && match.competitionCode !== query.competition) return false;
+    return matchesText([match.homeName, match.awayName], q);
+  });
+
   const page = parsePage(query.page);
-  const rows = await getResults(season.id, PER_PAGE + 1, (page - 1) * PER_PAGE);
+  const rows = matches.slice((page - 1) * PER_PAGE, page * PER_PAGE);
+  const filtered = Boolean(q || query.competition);
 
   return (
     <div className="flex flex-col gap-6">
-      <MatchList matches={rows.slice(0, PER_PAGE)} empty="No results were recorded." />
+      <FilterBar params={["q", "competition"]}>
+        <SearchInput placeholder="Search by club" />
+        <FilterSelect
+          param="competition"
+          allLabel="All competitions"
+          label="Competition"
+          options={competitions.map((competition) => ({
+            value: competition.code,
+            label: competition.name,
+          }))}
+        />
+      </FilterBar>
+
+      {filtered ? (
+        <p className="text-small text-fg-subtle">
+          {matches.length} of {all.length} matches
+        </p>
+      ) : null}
+
+      <MatchList
+        matches={rows}
+        empty={
+          filtered
+            ? "No match in this season matches those filters."
+            : "No results were recorded."
+        }
+      />
+
       <Pagination
         basePath={`/seasons/${slug}/results`}
         page={page}
-        hasMore={rows.length > PER_PAGE}
+        hasMore={matches.length > page * PER_PAGE}
+        params={{ q: q || undefined, competition: query.competition }}
       />
     </div>
   );
