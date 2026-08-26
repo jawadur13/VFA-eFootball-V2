@@ -304,3 +304,74 @@ export async function getClubHistory(teamId: string): Promise<{
 
   return { allTime: toRecord(overall), seasons };
 }
+
+export type SeasonSquad = {
+  seasonId: string;
+  seasonName: string;
+  seasonNumber: number;
+  players: {
+    playerId: string;
+    name: string;
+    position: string;
+    jerseyNo: number | null;
+    fromGameweek: number | null;
+    toGameweek: number | null;
+  }[];
+};
+
+/**
+ * Who was in this club's squad, season by season.
+ *
+ * From `roster_memberships`, not from `players.team_id` — which is the whole
+ * reason that table exists. `team_id` says where a player is **now**, and in a
+ * league that re-drafts every squad from nothing that is the wrong answer to
+ * "who played for us in Season 6" about eleven months of the year.
+ *
+ * The name and shirt number are the ones recorded at the time, so a rename or
+ * a new number never rewrites a squad that has already been played.
+ */
+export async function getClubSeasonSquads(teamId: string): Promise<SeasonSquad[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(TAG.teams, TAG.players);
+
+  const supabase = publicClient();
+
+  const { data } = await supabase
+    .from("roster_memberships")
+    .select(
+      "player_id, name, position, jersey_no, season_id, seasons!inner(name, number), joined:joined_gameweek_id(number), left:left_gameweek_id(number)",
+    )
+    .eq("team_id", teamId);
+
+  const bySeason = new Map<string, SeasonSquad>();
+
+  for (const row of data ?? []) {
+    const season = bySeason.get(row.season_id) ?? {
+      seasonId: row.season_id,
+      seasonName: row.seasons?.name ?? "—",
+      seasonNumber: row.seasons?.number ?? 0,
+      players: [],
+    };
+
+    season.players.push({
+      playerId: row.player_id,
+      name: row.name,
+      position: row.position,
+      jerseyNo: row.jersey_no,
+      fromGameweek: row.joined?.number ?? null,
+      toGameweek: row.left?.number ?? null,
+    });
+
+    bySeason.set(row.season_id, season);
+  }
+
+  const squads = [...bySeason.values()];
+  for (const season of squads) {
+    season.players.sort(
+      (a, b) => (a.jerseyNo ?? 999) - (b.jerseyNo ?? 999) || a.name.localeCompare(b.name),
+    );
+  }
+
+  return squads.sort((a, b) => b.seasonNumber - a.seasonNumber);
+}

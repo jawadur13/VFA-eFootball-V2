@@ -1,7 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCurrentSeason } from "@/server/public/seasons";
-import { getTeamBySlug, getSquad, getClubHistory } from "@/server/public/teams";
+import {
+  getTeamBySlug,
+  getSquad,
+  getClubHistory,
+  getClubSeasonSquads,
+} from "@/server/public/teams";
 import { getTeamMatches, getTeamMatchesAllTime } from "@/server/public/matches";
 import { StatTile } from "@/components/ui/surface";
 import { UrlTabs } from "@/components/ui/url-tabs";
@@ -78,12 +83,13 @@ export default async function TeamProfilePage({
   if (!team) notFound();
 
   const season = await getCurrentSeason();
-  const [squad, matches, honours, history, allMatches] = await Promise.all([
+  const [squad, matches, honours, history, allMatches, seasonSquads] = await Promise.all([
     getSquad(team.id),
     season ? getTeamMatches(team.id, season.id) : Promise.resolve([]),
     getTeamHonours(team.id),
     getClubHistory(team.id),
     getTeamMatchesAllTime(team.id),
+    getClubSeasonSquads(team.id),
   ]);
 
   const fixtures = matches.filter((m) => m.status !== "played");
@@ -107,6 +113,9 @@ export default async function TeamProfilePage({
     beaten, in front of you. It costs nothing — the matches are already here.
   */
   const opponents = byOpponent(allMatches as SidedMatch[], team.id);
+
+  // Either older matches, or a squad recorded for any season at all.
+  const hasHistory = past.length > 0 || seasonSquads.length > 0;
 
   /*
     Both tabs below hold more than a screenful for a club with any history —
@@ -196,8 +205,15 @@ export default async function TeamProfilePage({
           <TabsTrigger value="squad">Squad ({squad.length})</TabsTrigger>
           <TabsTrigger value="fixtures">Fixtures</TabsTrigger>
           <TabsTrigger value="results">This season</TabsTrigger>
-          {past.length > 0 ? (
-            <TabsTrigger value="history">History ({past.length})</TabsTrigger>
+          {/*
+            A club whose every match is this season still has a history worth
+            opening once its squad is on record — which is the case for every
+            club in a league that re-drafts each year.
+          */}
+          {hasHistory ? (
+            <TabsTrigger value="history">
+              History{past.length > 0 ? ` (${past.length})` : ""}
+            </TabsTrigger>
           ) : null}
           {opponents.length > 0 ? (
             <TabsTrigger value="opponents">Opponents ({opponents.length})</TabsTrigger>
@@ -281,84 +297,139 @@ export default async function TeamProfilePage({
           />
         </TabsContent>
 
-        {past.length > 0 ? (
+        {hasHistory ? (
           <TabsContent value="history" className="flex flex-col gap-6">
             {/* Season by season first: the shape of a career, before the detail. */}
-            <section className="flex flex-col gap-3">
-              <h3 className="text-subtitle font-display text-fg">Season by season</h3>
-              <div className="overflow-x-auto rounded-xl bg-bg-elev shadow-e1">
-                <Table className="min-w-[640px]">
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Season</TableHead>
-                      <TableHead>Competition</TableHead>
-                      <TableHead className="w-16 text-center">Pos</TableHead>
-                      <TableHead className="w-12 text-center">P</TableHead>
-                      <TableHead className="w-12 text-center">W</TableHead>
-                      <TableHead className="w-12 text-center">D</TableHead>
-                      <TableHead className="w-12 text-center">L</TableHead>
-                      <TableHead className="w-14 text-center">GF</TableHead>
-                      <TableHead className="w-14 text-center">GA</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {history.seasons.map((row) => {
-                      const meta = COMPETITION_META[row.competitionCode];
-                      return (
-                        <TableRow key={`${row.seasonId}-${row.competitionSlug}`}>
-                          <TableCell className="font-medium text-fg">
-                            <Link
-                              href={`/seasons/${row.seasonSlug}`}
-                              className="hover:underline"
-                            >
-                              {row.seasonName}
-                            </Link>
-                          </TableCell>
-                          <TableCell>
-                            <span className="flex flex-wrap items-center gap-2">
-                              <span
-                                style={{ color: meta.accentVar }}
-                                className="text-small font-display font-bold"
+            {history.seasons.length > 0 ? (
+              <section className="flex flex-col gap-3">
+                <h3 className="text-subtitle font-display text-fg">Season by season</h3>
+                <div className="overflow-x-auto rounded-xl bg-bg-elev shadow-e1">
+                  <Table className="min-w-[640px]">
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Season</TableHead>
+                        <TableHead>Competition</TableHead>
+                        <TableHead className="w-16 text-center">Pos</TableHead>
+                        <TableHead className="w-12 text-center">P</TableHead>
+                        <TableHead className="w-12 text-center">W</TableHead>
+                        <TableHead className="w-12 text-center">D</TableHead>
+                        <TableHead className="w-12 text-center">L</TableHead>
+                        <TableHead className="w-14 text-center">GF</TableHead>
+                        <TableHead className="w-14 text-center">GA</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {history.seasons.map((row) => {
+                        const meta = COMPETITION_META[row.competitionCode];
+                        return (
+                          <TableRow key={`${row.seasonId}-${row.competitionSlug}`}>
+                            <TableCell className="font-medium text-fg">
+                              <Link
+                                href={`/seasons/${row.seasonSlug}`}
+                                className="hover:underline"
                               >
-                                {row.competitionCode}
+                                {row.seasonName}
+                              </Link>
+                            </TableCell>
+                            <TableCell>
+                              <span className="flex flex-wrap items-center gap-2">
+                                <span
+                                  style={{ color: meta.accentVar }}
+                                  className="text-small font-display font-bold"
+                                >
+                                  {row.competitionCode}
+                                </span>
+                                <span className="text-fg-muted">
+                                  {row.competitionName}
+                                </span>
+                                {row.honour === "champion" ? (
+                                  <Badge>Champion</Badge>
+                                ) : row.honour === "runner_up" ? (
+                                  <Badge variant="outline">Runner-up</Badge>
+                                ) : null}
                               </span>
-                              <span className="text-fg-muted">{row.competitionName}</span>
-                              {row.honour === "champion" ? (
-                                <Badge>Champion</Badge>
-                              ) : row.honour === "runner_up" ? (
-                                <Badge variant="outline">Runner-up</Badge>
+                            </TableCell>
+                            {/* A knockout has no table, so no position to quote. */}
+                            <TableCell className="text-center text-rank text-fg">
+                              {row.rank ?? "—"}
+                            </TableCell>
+                            <TableCell className="text-center tabular-nums">
+                              {row.record.played}
+                            </TableCell>
+                            <TableCell className="text-center tabular-nums">
+                              {row.record.won}
+                            </TableCell>
+                            <TableCell className="text-center tabular-nums">
+                              {row.record.drawn}
+                            </TableCell>
+                            <TableCell className="text-center tabular-nums">
+                              {row.record.lost}
+                            </TableCell>
+                            <TableCell className="text-center tabular-nums">
+                              {row.record.goalsFor}
+                            </TableCell>
+                            <TableCell className="text-center tabular-nums">
+                              {row.record.goalsAgainst}
+                            </TableCell>
+                          </TableRow>
+                        );
+                      })}
+                    </TableBody>
+                  </Table>
+                </div>
+              </section>
+            ) : null}
+
+            {/*
+              Read from the memberships, not from who is at the club now —
+              which is the difference between a squad and a squad list.
+            */}
+            {seasonSquads.length > 0 ? (
+              <section className="flex flex-col gap-3">
+                <h3 className="text-subtitle font-display text-fg">Squads by season</h3>
+                <div className="flex flex-col gap-3">
+                  {seasonSquads.map((season) => (
+                    <div
+                      key={season.seasonId}
+                      className="flex flex-col gap-2 rounded-xl bg-bg-elev p-4 shadow-e1"
+                    >
+                      <div className="flex flex-wrap items-baseline justify-between gap-2">
+                        <span className="text-body font-medium text-fg">
+                          {season.seasonName}
+                        </span>
+                        <span className="text-small text-fg-subtle">
+                          {season.players.length} player
+                          {season.players.length === 1 ? "" : "s"}
+                        </span>
+                      </div>
+                      <ul className="flex flex-wrap gap-x-4 gap-y-1">
+                        {season.players.map((player) => (
+                          <li key={`${player.playerId}-${player.fromGameweek ?? ""}`}>
+                            <Link
+                              href={`/players/${player.playerId}`}
+                              className="text-body text-fg-body hover:text-fg hover:underline"
+                            >
+                              {player.jerseyNo ? (
+                                <span className="mr-1.5 text-small tabular-nums text-fg-subtle">
+                                  {player.jerseyNo}
+                                </span>
                               ) : null}
-                            </span>
-                          </TableCell>
-                          {/* A knockout has no table, so no position to quote. */}
-                          <TableCell className="text-center text-rank text-fg">
-                            {row.rank ?? "—"}
-                          </TableCell>
-                          <TableCell className="text-center tabular-nums">
-                            {row.record.played}
-                          </TableCell>
-                          <TableCell className="text-center tabular-nums">
-                            {row.record.won}
-                          </TableCell>
-                          <TableCell className="text-center tabular-nums">
-                            {row.record.drawn}
-                          </TableCell>
-                          <TableCell className="text-center tabular-nums">
-                            {row.record.lost}
-                          </TableCell>
-                          <TableCell className="text-center tabular-nums">
-                            {row.record.goalsFor}
-                          </TableCell>
-                          <TableCell className="text-center tabular-nums">
-                            {row.record.goalsAgainst}
-                          </TableCell>
-                        </TableRow>
-                      );
-                    })}
-                  </TableBody>
-                </Table>
-              </div>
-            </section>
+                              {player.name}
+                              {/* Only where they did not stay the whole season. */}
+                              {player.fromGameweek || player.toGameweek ? (
+                                <span className="ml-1 text-small text-fg-subtle">
+                                  GW {player.fromGameweek ?? 1}–{player.toGameweek ?? ""}
+                                </span>
+                              ) : null}
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            ) : null}
 
             <section className="flex flex-col gap-3">
               <div className="flex flex-wrap items-baseline justify-between gap-2">

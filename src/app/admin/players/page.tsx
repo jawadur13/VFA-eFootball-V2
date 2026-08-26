@@ -23,6 +23,8 @@ import {
 } from "@/components/ui/filters";
 import { EmptyState } from "@/components/public/empty-state";
 import { likePattern, parseListParams } from "@/lib/list-params";
+import { suggestDuplicates } from "@/server/admin/players";
+import { ReleaseAllDialog, MergeDialog } from "./draft-controls";
 
 export const metadata = { title: "Players — VFA Admin" };
 
@@ -40,6 +42,7 @@ export default async function AdminPlayersPage({
 }: {
   searchParams: Promise<{
     team?: string;
+    squad?: string;
     page?: string;
     q?: string;
     position?: string;
@@ -57,10 +60,35 @@ export default async function AdminPlayersPage({
 
   const { data: teams } = await supabase.from("teams").select("id, name").order("name");
 
+  // Two counts and a list of likely duplicates: what the draft needs to know
+  // before it starts, and the repair for what a previous one left behind.
+  const [{ count: signed }, duplicates] = await Promise.all([
+    supabase
+      .from("players")
+      .select("id", { count: "exact", head: true })
+      .not("team_id", "is", null),
+    suggestDuplicates(8),
+  ]);
+
+  /*
+    Everyone, by default.
+
+    This list used to be `status = 'active'` and nothing else, which hid every
+    player the moment a squad was cleared — and clearing squads is how a season
+    starts here. The pool is the point: a free agent is a player waiting for
+    the next draft, not a player who is gone.
+  */
   let query = supabase
     .from("players")
-    .select("id, team_id, name, position, jersey_no, status, photo_url, teams(name)")
-    .eq("status", "active");
+    .select(
+      "id, team_id, name, disambiguator, position, jersey_no, status, photo_url, teams(name)",
+    );
+
+  const squad = raw.squad;
+  if (squad === "free") query = query.is("team_id", null).eq("status", "active");
+  else if (squad === "signed") query = query.not("team_id", "is", null);
+  else if (squad === "retired") query = query.eq("status", "retired");
+  else query = query.eq("status", "active");
 
   if (teamFilter) query = query.eq("team_id", teamFilter);
   if (q) query = query.ilike("name", likePattern(q));
@@ -79,7 +107,7 @@ export default async function AdminPlayersPage({
   const players = (rows ?? []).slice(0, PER_PAGE);
   const hasMore = (rows ?? []).length > PER_PAGE;
   const teamOptions = teams ?? [];
-  const filtered = Boolean(q || teamFilter || position);
+  const filtered = Boolean(q || teamFilter || position || squad);
 
   return (
     <div className="flex flex-col gap-6">
@@ -91,12 +119,61 @@ export default async function AdminPlayersPage({
             {filtered ? ", filtered" : ""}
           </>
         }
-        action={<PlayerDialog teams={teamOptions} defaultTeamId={teamFilter} />}
+        action={
+          <div className="flex flex-wrap items-center gap-2">
+            <MergeDialog />
+            <ReleaseAllDialog signed={signed ?? 0} />
+            <PlayerDialog teams={teamOptions} defaultTeamId={teamFilter} />
+          </div>
+        }
       />
 
-      <FilterBar params={["q", "team", "position"]}>
+      {/*
+        Suggestions, never actions. Similarity cannot tell two brothers from
+        one man typed twice, so the screen points and the admin decides.
+      */}
+      {duplicates.length > 0 ? (
+        <section className="flex flex-col gap-2 rounded-xl bg-bg-elev p-4 shadow-e1">
+          <h2 className="text-body font-medium text-fg">
+            {duplicates.length} pair{duplicates.length === 1 ? "" : "s"} look like the
+            same person
+          </h2>
+          <ul className="flex flex-col gap-1">
+            {duplicates.map((pair) => (
+              <li
+                key={`${pair.a.id}-${pair.b.id}`}
+                className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-bg-raised px-3 py-2"
+              >
+                <span className="text-body text-fg-body">
+                  {pair.a.name}
+                  <span className="mx-2 text-fg-subtle">and</span>
+                  {pair.b.name}
+                </span>
+                <MergeDialog
+                  preset={{
+                    keep: { id: pair.a.id, name: pair.a.name },
+                    merge: { id: pair.b.id, name: pair.b.name },
+                  }}
+                />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      <FilterBar params={["q", "team", "position", "squad"]}>
         <SearchInput placeholder="Search players" />
         <TeamFilter teams={teamOptions} />
+        <FilterSelect
+          param="squad"
+          allLabel="At a club or free"
+          label="Squad"
+          options={[
+            { value: "free", label: "Free agents" },
+            { value: "signed", label: "At a club" },
+            { value: "retired", label: "Retired" },
+          ]}
+        />
         <FilterSelect
           param="position"
           allLabel="Any position"
@@ -139,12 +216,25 @@ export default async function AdminPlayersPage({
                     <TableCell className="text-fg-muted tnum">
                       {p.jersey_no ?? "—"}
                     </TableCell>
-                    <TableCell className="font-medium text-fg">{p.name}</TableCell>
+                    <TableCell className="font-medium text-fg">
+                      {p.name}
+                      {/* Admin-only, and only where two players share a name. */}
+                      {p.disambiguator ? (
+                        <span className="ml-2 text-small font-normal text-fg-subtle">
+                          {p.disambiguator}
+                        </span>
+                      ) : null}
+                    </TableCell>
                     <TableCell>
                       <Badge variant="secondary">{p.position}</Badge>
                     </TableCell>
                     <TableCell className="text-fg-muted">
-                      {p.teams?.name ?? "—"}
+                      {p.teams?.name ??
+                        (p.status === "retired" ? (
+                          <Badge variant="outline">Retired</Badge>
+                        ) : (
+                          <span className="text-fg-subtle">Free agent</span>
+                        ))}
                     </TableCell>
                     <TableCell>
                       <div className="flex justify-end gap-1">

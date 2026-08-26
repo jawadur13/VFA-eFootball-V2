@@ -58,6 +58,7 @@ const ADMIN_ROUTES = [
   { path: "/admin", expect: "Overview" },
   { path: "/admin/teams", expect: "Teams" },
   { path: "/admin/players", expect: "Players" },
+  { path: "/admin/players?squad=free", expect: "Players" },
   { path: "/admin/managers", expect: "Managers" },
   { path: "/admin/competitions", expect: "Competitions" },
   { path: "/admin/matches", expect: "Matches" },
@@ -315,6 +316,32 @@ const adminCookie = await signIn(process.env.ADMIN_EMAIL, process.env.ADMIN_PASS
 if (adminCookie) {
   console.log("\nSigned in as the owner\n");
   for (const route of ADMIN_ROUTES) await check(route, adminCookie);
+
+  /*
+    The squad builder is where a season starts, so it is worth a fetch — and
+    it needs a club that exists, which is why it is discovered here rather
+    than written into the list above.
+  */
+  {
+    const supabase = createClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL,
+      process.env.SUPABASE_SECRET_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+      { auth: { persistSession: false } },
+    );
+
+    const club = await one(
+      "/admin/teams/:id/squad",
+      "no club to open a squad for",
+      supabase.from("teams").select("id, name").limit(1).maybeSingle(),
+    );
+
+    if (club) {
+      await check(
+        { path: `/admin/teams/${club.id}/squad`, expect: club.name },
+        adminCookie,
+      );
+    }
+  }
 
   // The competition hub and a match page are the two heaviest admin renders,
   // so pull real ids rather than skipping them.

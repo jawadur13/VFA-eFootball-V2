@@ -7,8 +7,9 @@
 > **প্রতি সিজনে সব স্কোয়াড নতুন করে হয়। প্লেয়ার একজনই থাকবে, তার সিজনভিত্তিক
 > ক্লাব আলাদা করে রাখা হবে, আর ড্রাফট করতে সন্ধ্যা নয় — কয়েক মিনিট লাগবে।**
 >
-> Nothing here is built yet. §10 is the implementation plan, §11 is what it
-> looks like when it is done, and §13 is what I still need from you.
+> **Built on 27 August 2026**, all seven phases. §10 is the plan it was built
+> from, §11 is the walk-through, and §12–13 are your answers. What changed
+> against the plan is noted at the end of §10.
 
 ---
 
@@ -106,8 +107,11 @@ is the identity**, which makes this tractable.
 ### 5.1 · A key the database enforces
 
 A generated column holding the name reduced to letters and digits, lower-cased,
-accents stripped: `Erling Håland`, `erling haaland` and `Erling  Haaland` all
+accents stripped: `erling haaland`, `ERLING-HAALAND` and `Èrling Haaländ` all
 become `erlinghaaland`. A unique index on it.
+
+(Folding an accent cannot add a letter, so `Håland` and `Haaland` stay two
+different keys — that is what §5.2 is for.)
 
 An exact duplicate stops being a mistake anyone can make — in the admin panel,
 from a script, or through an import.
@@ -394,6 +398,20 @@ numbers, audited.
 
 **Size** medium. **Why last:** it is the reason all of the above matters, and
 it reads best once there is a season of clean data to show.
+
+### What changed while building it
+
+- **The season rollover lives on `/admin/players`**, not beside season close.
+  That is where the count of signed players already is, and where you are
+  standing when a draft begins.
+- **The merge does its arithmetic in a pure module** (`lib/merge-stats.ts`),
+  because the one case that adds numbers together — the same person entered
+  twice in one match — deserved a test rather than a careful read. Five of
+  them, including one that proves no goal is lost.
+- **The squad import parser is its own module** for the same reason, with
+  eleven tests covering every shape a list arrives in.
+- **The club page's History tab now opens for a club with only this season**,
+  because a squad on record is history even when every match is current.
 
 ### Not in this plan, deliberately
 

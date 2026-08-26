@@ -49,7 +49,16 @@ const ACTIONS: Record<string, string> = {
 
   "player.create": "added a player",
   "player.update": "edited a player",
-  "player.retire": "retired a player",
+  "player.release": "released a player — they are a free agent now",
+  "player.merge": "merged two duplicate players into one",
+  "squads.release_all": "released every squad — the start of a draft",
+  "squad.add": "added a player to a squad",
+  "squad.create": "created a player and signed them",
+  "squad.remove": "took a player out of a squad",
+  "squad.update": "changed a player's position or shirt number",
+  "squad.import": "imported a squad from a pasted list",
+  "player.retire": "retired a player, out of the league",
+  "player.reinstate": "brought a retired player back into the pool",
   "player.delete": "deleted a player",
   "team.roster.clear": "cleared a club's squad",
 

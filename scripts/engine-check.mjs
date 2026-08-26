@@ -625,6 +625,57 @@ async function main() {
   check("an award must hang off the parent its kind names", refusedShape);
 
   await client.query("delete from player_awards where id = $1", [given.id]);
+
+  // --- one player is one player (0018) -------------------------------------
+  console.log("");
+  console.log("Player identity");
+
+  let refusedDupe = false;
+  await client.query("savepoint before_dupe");
+  try {
+    // Different case, different spacing, an accent — the same person.
+    await client.query(
+      `insert into players (team_id, name, position) values ($1, '  test   STRIKER ', 'FW')`,
+      [teams.A],
+    );
+    await client.query("release savepoint before_dupe");
+  } catch {
+    refusedDupe = true;
+    await client.query("rollback to savepoint before_dupe");
+  }
+  check("the same name written differently is refused", refusedDupe);
+
+  const namesake = await one(
+    `insert into players (team_id, name, disambiguator, position)
+     values ($1, 'Test Striker', 'the other one', 'FW') returning id, search_key`,
+    [teams.B],
+  );
+  check(
+    "a real namesake is allowed, once someone says why",
+    namesake.search_key.includes("theotherone"),
+    namesake.search_key,
+  );
+
+  const search = await q("select name, score from find_players('test strkr', 3)");
+  check(
+    "a misspelling still finds the player",
+    search.some((row) => row.name === "Test Striker"),
+    search.map((row) => row.name).join(", ") || "(nothing)",
+  );
+
+  // A transfer mid-season is two rows, and the Gameweek is what a page shows.
+  const spell = await one(
+    `insert into roster_memberships (season_id, team_id, player_id, name, position, joined_gameweek_id)
+     values ($1, $2, $3, 'Test Striker', 'FW', $4) returning id, joined_gameweek_id`,
+    [season.id, teams.A, striker.id, week.id],
+  );
+  check(
+    "a membership records the Gameweek it began in",
+    spell.joined_gameweek_id === week.id,
+  );
+
+  await client.query("delete from roster_memberships where id = $1", [spell.id]);
+  await client.query("delete from players where id = $1", [namesake.id]);
 }
 
 main()

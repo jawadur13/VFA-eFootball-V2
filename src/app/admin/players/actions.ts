@@ -149,7 +149,11 @@ export async function updatePlayer(
     if (before && before.team_id !== (teamId || null)) {
       if (before.team_id) await closeMembership(supabase, id, before.team_id);
       if (teamId) {
-        await openMembership(supabase, { id, name, position, jersey_no: jerseyNo }, teamId);
+        await openMembership(
+          supabase,
+          { id, name, position, jersey_no: jerseyNo },
+          teamId,
+        );
       }
     }
 
@@ -172,6 +176,16 @@ export async function updatePlayer(
  * scored intact, which a delete would not — `player_match_stats` refuses to
  * cascade for exactly that reason.
  */
+/**
+ * Release a player from their club.
+ *
+ * They become a **free agent** — still in the league's pool, still findable,
+ * still holding every goal they ever scored. They are not retired: VFA
+ * re-drafts every squad each season, so "not at a club right now" is the
+ * normal state of most of the pool for part of the year, and marking it
+ * `retired` used to hide them from the only screen that could put them back.
+ * That is how one footballer became two rows with half a career each.
+ */
 export async function removePlayerFromSquad(
   _prev: ActionResult,
   formData: FormData,
@@ -191,17 +205,69 @@ export async function removePlayerFromSquad(
 
     const { error } = await supabase
       .from("players")
-      .update({ team_id: null, status: "retired" })
+      .update({ team_id: null })
       .eq("id", id);
     if (error) return fail(error.message);
 
     if (before?.team_id) await closeMembership(supabase, id, before.team_id);
 
     await writeAudit(actor, {
-      action: "player.retire",
+      action: "player.release",
       entity: "players",
       entityId: id,
       before,
+    });
+    revalidatePlayers();
+    return ok;
+  });
+}
+
+/**
+ * Retire a player, or bring them back.
+ *
+ * Deliberate and rare: a card nobody will use again. Releasing is what happens
+ * at the end of a season; this is what happens when someone should not appear
+ * in the draft at all. Reversible, which is the point — the old code had no
+ * way back at all.
+ */
+export async function setPlayerStatus(
+  _prev: ActionResult,
+  formData: FormData,
+): Promise<ActionResult> {
+  return guarded(async () => {
+    const actor = await requireCapability("players.manage");
+    const supabase = await authedClient();
+
+    const id = String(formData.get("id") ?? "");
+    if (!id) return fail("Missing player id.");
+
+    const retire = String(formData.get("status") ?? "") === "retired";
+
+    const { data: before } = await supabase
+      .from("players")
+      .select("name, status, team_id")
+      .eq("id", id)
+      .maybeSingle();
+    if (!before) return fail("Player not found.");
+
+    const { error } = await supabase
+      .from("players")
+      .update({
+        status: retire ? "retired" : "active",
+        // Retiring also ends any current club: they are out of the league.
+        ...(retire ? { team_id: null } : {}),
+      })
+      .eq("id", id);
+    if (error) return fail(error.message);
+
+    if (retire && before.team_id) await closeMembership(supabase, id, before.team_id);
+
+    await writeAudit(actor, {
+      action: retire ? "player.retire" : "player.reinstate",
+      entity: "players",
+      entityId: id,
+      before: { status: before.status },
+      after: { status: retire ? "retired" : "active" },
     });
     revalidatePlayers();
     return ok;
@@ -225,9 +291,10 @@ export async function clearRoster(
       .select("id")
       .eq("team_id", teamId);
 
+    // Free agents, not retirees — see `removePlayerFromSquad`.
     const { error } = await supabase
       .from("players")
-      .update({ team_id: null, status: "retired" })
+      .update({ team_id: null })
       .eq("team_id", teamId);
     if (error) return fail(error.message);
 
@@ -247,6 +314,64 @@ export async function clearRoster(
       entityId: teamId,
       after: { released: players?.length ?? 0 },
     });
+    revalidatePlayers();
+    return ok;
+  });
+}
+
+/**
+ * Release every squad in the league — the start of a season.
+ *
+ * VFA re-drafts from nothing each year, so this is one action rather than four
+ * hundred: every player becomes a free agent, every membership closes, and not
+ * one record is lost. What made this dangerous before was that releasing also
+ * retired, which hid the entire pool from the only screen that could put it
+ * back together again.
+ */
+export async function releaseAllSquads(
+  _prev: ActionResult,
+  formData: FormData,
+): Promise<ActionResult> {
+  return guarded(async () => {
+    const actor = await requireCapability("players.manage");
+    const supabase = await authedClient();
+
+    // Typing the word is the confirmation: this touches every club at once.
+    if (
+      String(formData.get("confirm") ?? "")
+        .trim()
+        .toUpperCase() !== "RELEASE"
+    ) {
+      return fail("Type RELEASE to confirm.");
+    }
+
+    const { count: released } = await supabase
+      .from("players")
+      .select("id", { count: "exact", head: true })
+      .not("team_id", "is", null);
+
+    const { error } = await supabase
+      .from("players")
+      .update({ team_id: null })
+      .not("team_id", "is", null);
+    if (error) return fail(error.message);
+
+    const season = await getCurrentSeason();
+    if (season) {
+      await supabase
+        .from("roster_memberships")
+        .update({ left_on: new Date().toISOString().slice(0, 10) })
+        .eq("season_id", season.id)
+        .is("left_on", null);
+    }
+
+    await writeAudit(actor, {
+      action: "squads.release_all",
+      entity: "seasons",
+      entityId: season?.id ?? null,
+      after: { released: released ?? 0 },
+    });
+
     revalidatePlayers();
     return ok;
   });

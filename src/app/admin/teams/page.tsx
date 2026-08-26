@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { requireAdmin, can } from "@/server/auth";
+import { Button } from "@/components/ui/button";
 import { authedClient } from "@/server/db";
 import { NoAccess } from "@/components/admin/no-access";
 import { Badge } from "@/components/ui/badge";
@@ -115,6 +117,10 @@ export default async function AdminTeamsPage({
                   </TableCell>
                   <TableCell>
                     <div className="flex justify-end gap-1">
+                      {/* Where a season actually starts. */}
+                      <Button asChild variant="ghost" size="sm">
+                        <Link href={`/admin/teams/${team.id}/squad`}>Squad</Link>
+                      </Button>
                       <TeamDialog team={team} />
                       <StatusToggle
                         action={setTeamStatus}

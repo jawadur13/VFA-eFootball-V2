@@ -721,6 +721,8 @@ export type Database = {
           photo_url: string | null
           status: Database["public"]["Enums"]["entity_status"]
           created_at: string
+          disambiguator: string | null
+          search_key: string | null
         }
         Insert: {
           id?: string
@@ -731,6 +733,7 @@ export type Database = {
           photo_url?: string | null
           status?: Database["public"]["Enums"]["entity_status"]
           created_at?: string
+          disambiguator?: string | null
         }
         Update: {
           id?: string
@@ -741,6 +744,7 @@ export type Database = {
           photo_url?: string | null
           status?: Database["public"]["Enums"]["entity_status"]
           created_at?: string
+          disambiguator?: string | null
         }
         Relationships: [
           {
@@ -801,6 +805,8 @@ export type Database = {
           jersey_no: number | null
           joined_on: string
           left_on: string | null
+          joined_gameweek_id: string | null
+          left_gameweek_id: string | null
         }
         Insert: {
           id?: string
@@ -812,6 +818,8 @@ export type Database = {
           jersey_no?: number | null
           joined_on?: string
           left_on?: string | null
+          joined_gameweek_id?: string | null
+          left_gameweek_id?: string | null
         }
         Update: {
           id?: string
@@ -823,8 +831,24 @@ export type Database = {
           jersey_no?: number | null
           joined_on?: string
           left_on?: string | null
+          joined_gameweek_id?: string | null
+          left_gameweek_id?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "roster_memberships_joined_gameweek_id_fkey"
+            columns: ["joined_gameweek_id"]
+            isOneToOne: false
+            referencedRelation: "gameweeks"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "roster_memberships_left_gameweek_id_fkey"
+            columns: ["left_gameweek_id"]
+            isOneToOne: false
+            referencedRelation: "gameweeks"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "roster_memberships_player_id_fkey"
             columns: ["player_id"]
@@ -1438,9 +1462,17 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: string
       }
+      find_players: {
+        Args: { term: string; limit_to: Json }
+        Returns: Json
+      }
       has_capability: {
         Args: { cap: Database["public"]["Enums"]["admin_capability"] }
         Returns: Json
+      }
+      immutable_unaccent: {
+        Args: { text: Json }
+        Returns: string
       }
       is_admin: {
         Args: Record<PropertyKey, never>

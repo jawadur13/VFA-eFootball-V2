@@ -2,7 +2,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCurrentSeason } from "@/server/public/seasons";
 import { getPlayer } from "@/server/public/teams";
-import { getPlayerStats, getPlayerMotmCount } from "@/server/public/stats";
+import {
+  getPlayerStats,
+  getPlayerMotmCount,
+  getPlayerCareer,
+} from "@/server/public/stats";
 import { getPlayerAwardCounts } from "@/server/public/awards";
 import { getPlayerHonours } from "@/server/public/honours";
 import { HonoursStrip } from "@/components/public/honours-strip";
@@ -51,13 +55,14 @@ export default async function PlayerPage({
   if (!player) notFound();
 
   const season = await getCurrentSeason();
-  const [stats, honours, motm, awards] = await Promise.all([
+  const [stats, honours, motm, awards, career] = await Promise.all([
     season
       ? getPlayerStats(player.id, season.id)
       : Promise.resolve({ goals: 0, assists: 0, involvement: 0, perCompetition: [] }),
     getPlayerHonours(player.id),
     getPlayerMotmCount(player.id),
     getPlayerAwardCounts(player.id),
+    getPlayerCareer(player.id),
   ]);
 
   const team = player.teams;
@@ -126,6 +131,70 @@ export default async function PlayerPage({
           />
         ) : null}
       </div>
+
+      {/*
+        Season by season, club by club — and a mid-season move is two rows in
+        one season, which is what happened and so what it says.
+      */}
+      {career.seasons.length > 0 ? (
+        <section className="flex flex-col gap-3">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="text-subtitle font-display text-fg">Career</h2>
+            <span className="text-small text-fg-subtle">
+              {career.totals.played} played · {career.totals.goals} goals ·{" "}
+              {career.totals.assists} assists
+            </span>
+          </div>
+          <div className="overflow-x-auto rounded-xl bg-bg-elev shadow-e1">
+            <Table className="min-w-[560px]">
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Season</TableHead>
+                  <TableHead>Club</TableHead>
+                  <TableHead className="w-24 text-center">Gameweeks</TableHead>
+                  <TableHead className="w-14 text-center">P</TableHead>
+                  <TableHead className="w-14 text-center">G</TableHead>
+                  <TableHead className="w-14 text-center">A</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {career.seasons.map((spell, index) => (
+                  <TableRow key={`${spell.seasonId}-${spell.teamId}-${index}`}>
+                    <TableCell className="text-fg">{spell.seasonName}</TableCell>
+                    <TableCell>
+                      {spell.teamSlug ? (
+                        <Link
+                          href={`/teams/${spell.teamSlug}`}
+                          className="text-fg hover:underline"
+                        >
+                          {spell.teamName}
+                        </Link>
+                      ) : (
+                        spell.teamName
+                      )}
+                    </TableCell>
+                    <TableCell className="text-center text-small text-fg-subtle">
+                      {/* Only where a spell did not last the whole season. */}
+                      {spell.fromGameweek || spell.toGameweek
+                        ? `GW ${spell.fromGameweek ?? 1}–${spell.toGameweek ?? ""}`
+                        : "—"}
+                    </TableCell>
+                    <TableCell className="text-center tabular-nums">
+                      {spell.played}
+                    </TableCell>
+                    <TableCell className="text-center tabular-nums">
+                      {spell.goals}
+                    </TableCell>
+                    <TableCell className="text-center tabular-nums">
+                      {spell.assists}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        </section>
+      ) : null}
 
       {stats.perCompetition.length > 0 ? (
         <section className="flex flex-col gap-3">
