@@ -199,7 +199,7 @@ the start of a season from a chore into a screen. 6 is why anyone cares.
 > player stays in the league's pool as a free agent, and `retired` is something
 > you choose for a card you will never use again. Correct?
 >
-> **আপনার উত্তর:**
+> **আপনার উত্তর: free agent **
 > <!-- -->
 
 > **2 · Two different real footballers with the same name.** Rare, but it
@@ -208,7 +208,7 @@ the start of a season from a chore into a screen. 6 is why anyone cares.
 > (`Danilo (Juventus)`), which takes a deliberate act rather than a slip. Is
 > that enough, or have you hit this often enough to want a field for it?
 >
-> **আপনার উত্তর:**
+> **আপনার উত্তর: no team name shown on bracket , think of another solution**
 > <!-- -->
 >
 > _Already answered:_ one footballer is one player whatever their eFootball
@@ -218,19 +218,19 @@ the start of a season from a chore into a screen. 6 is why anyone cares.
 > message, a Google Sheet? If I know the shape of the list, the paste screen
 > can read it as it comes rather than making you reformat it.
 >
-> **আপনার উত্তর:**
+> **আপনার উত্তর: i can give you any format, tell me what will be best for you , and can you support multiple formats?, also in admin panel there must be a clear instruction how he need to import player in which format**
 > <!-- -->
 
 > **4 · How big is a squad, and how many clubs?** Twenty-five and sixteen is
 > what I have assumed for the estimates. A real number changes nothing about
 > the design, only about how loudly the screens need to warn you.
 >
-> **আপনার উত্তর:**
+> **আপনার উত্তর: n exact number , it changes every season, sometime 8 club, sometime 16, also no player limit, minimum is 24 per club, (but you dont need to block squad with less then 24 players) and no maximum limit avereage is 28-30 per club in last seasons max we seen 40 player in a club **
 > <!-- -->
 
 > **5 · Should a player's shirt number and position follow them, or be set per
 > season?** `roster_memberships` already records both per season, so either
 > works — the question is which the draft screen should offer by default.
 >
-> **আপনার উত্তর:**
+> **আপনার উত্তর: shirt number is optional(can be edited), position must for a player (can be edited)**
 > <!-- -->
