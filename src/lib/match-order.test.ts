@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { compareMatches, type Orderable } from "./match-order";
+import { byNumber, compareMatches, type Orderable } from "./match-order";
 
 /**
  * The ordering that carries an imported season.
@@ -79,5 +79,26 @@ describe("compareMatches", () => {
       match({ id: "vpl", competitionCode: "VPL", createdAt: "2026-01-01T00:00:09Z" }),
     ];
     expect(order(list)).toEqual(["vpl", "vcl"]);
+  });
+});
+
+/**
+ * `byNumber` is exported because the admin match list needs the same rule, and
+ * had the broken form of it. These are the two cases the subtraction gets
+ * wrong.
+ */
+describe("byNumber", () => {
+  it("returns 0 when both are missing, rather than NaN", () => {
+    expect(byNumber(null, null)).toBe(0);
+  });
+
+  it("puts a missing value last, whichever side it is on", () => {
+    expect(byNumber(null, 3)).toBeGreaterThan(0);
+    expect(byNumber(3, null)).toBeLessThan(0);
+  });
+
+  it("orders two numbers low to high", () => {
+    expect(byNumber(1, 2)).toBeLessThan(0);
+    expect(byNumber(5, 5)).toBe(0);
   });
 });

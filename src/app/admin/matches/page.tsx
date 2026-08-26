@@ -15,6 +15,7 @@ import {
 import { PageHeader } from "@/components/ui/page-header";
 import { likePattern } from "@/lib/list-params";
 import { EmptyState } from "@/components/public/empty-state";
+import { byNumber } from "@/lib/match-order";
 
 export const metadata = { title: "Matches — VFA Admin" };
 
@@ -111,14 +112,24 @@ export default async function AdminMatchesPage({
 
   const { data: matches } = await query;
 
+  /*
+    `byNumber`, not `(a ?? Infinity) - (b ?? Infinity)`.
+
+    The subtraction form is NaN when both sides are missing, NaN is `!== 0`, so
+    it returns NaN and every rule below it never runs. Two matches with no
+    Gameweek is not a corner case — it is every match of every imported season,
+    and it is why the public list once came back in no order at all. That
+    comparator is written out and unit-tested in `match-order`; this list was
+    still carrying the old form.
+  */
   const rows = [...(matches ?? [])].sort((a, b) => {
-    const gw = (a.gameweeks?.number ?? Infinity) - (b.gameweeks?.number ?? Infinity);
+    const gw = byNumber(a.gameweeks?.number ?? null, b.gameweeks?.number ?? null);
     if (gw !== 0) return gw;
     const comp =
       (COMPETITION_ORDER[a.competitions?.code ?? ""] ?? 9) -
       (COMPETITION_ORDER[b.competitions?.code ?? ""] ?? 9);
     if (comp !== 0) return comp;
-    const round = (a.rounds?.number ?? Infinity) - (b.rounds?.number ?? Infinity);
+    const round = byNumber(a.rounds?.number ?? null, b.rounds?.number ?? null);
     if (round !== 0) return round;
     return (a.home?.name ?? "").localeCompare(b.home?.name ?? "");
   });

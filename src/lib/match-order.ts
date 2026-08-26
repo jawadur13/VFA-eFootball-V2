@@ -64,7 +64,7 @@ export function compareMatches(a: Orderable, b: Orderable): number {
  * every imported season, and it was the reason an archive came back in no
  * particular order at all.
  */
-function byNumber(a: number | null, b: number | null): number {
+export function byNumber(a: number | null, b: number | null): number {
   if (a === b) return 0;
   if (a === null) return 1;
   if (b === null) return -1;
