@@ -202,12 +202,17 @@ the start of a season from a chore into a screen. 6 is why anyone cares.
 > **আপনার উত্তর:**
 > <!-- -->
 
-> **2 · Do you draft the same real footballer as different cards?** If
-> "Haaland" and an Epic "Haaland" can both be in the same auction, the variant
-> field in §5 is necessary. If a name is always one player, it is not.
+> **2 · Two different real footballers with the same name.** Rare, but it
+> happens — two Danilos, two Rodrigos. The unique key in §5.1 refuses the
+> second, and the way out is to make the name itself distinguish them
+> (`Danilo (Juventus)`), which takes a deliberate act rather than a slip. Is
+> that enough, or have you hit this often enough to want a field for it?
 >
 > **আপনার উত্তর:**
 > <!-- -->
+>
+> _Already answered:_ one footballer is one player whatever their eFootball
+> card, so the name is the identity and no card or variant field is needed.
 
 > **3 · What does the auction actually produce?** A spreadsheet, a Discord
 > message, a Google Sheet? If I know the shape of the list, the paste screen
