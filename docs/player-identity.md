@@ -500,14 +500,14 @@ exactly where they are.
 > `joined_gameweek_id` / `left_gameweek_id` and show _"GW 1–6"_. Two nullable
 > columns, and it makes a transfer readable. Worth it?
 >
-> **আপনার উত্তর:**
+> **আপনার উত্তর: gameweek is the unit of time. not date**
 > <!-- -->
 
 > **2 · Squad builder, paste import, or both?** Phases 4 and 5 overlap: the
 > builder is better for adjusting a squad, the import for filling one from an
 > auction. Both, import first, is my recommendation. If only one, which?
 >
-> **আপনার উত্তর:**
+> **আপনার উত্তর: both**
 > <!-- -->
 
 > **3 · What happens to a player nobody drafts?** They stay a free agent
@@ -516,14 +516,14 @@ exactly where they are.
 > in years. Should the admin list hide free agents who have not played in the
 > last few seasons by default, or always show everyone?
 >
-> **আপনার উত্তর:**
+> **আপনার উত্তর: keep all, we never remove any player from the pool**
 > <!-- -->
 
 > **4 · Should the import create clubs too?** If Season 10 has sixteen clubs and
 > eight are new, you would otherwise create eight clubs by hand before
 > drafting. Same screen, same idea — worth including?
 >
-> **আপনার উত্তর:**
+> **আপনার উত্তর: create club manually first (not recommended to create club in auction )**
 > <!-- -->
 
 > **5 · Where should the merge tool live?** My instinct is `/admin/players`
@@ -531,5 +531,5 @@ exactly where they are.
 > you do not have to hunt for them. Or should it only ever run on two players
 > you picked deliberately?
 >
-> **আপনার উত্তর:**
+> **আপনার উত্তর: its show suggestions, and admin merge manually. also admin can merge players manually.**
 > <!-- -->
