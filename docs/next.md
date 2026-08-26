@@ -92,7 +92,22 @@ awkward on a phone makes the awkwardness permanent on the home screen.
 >
 > <!-- -->
 
-### 2.4 · No public list of players or managers
+### 2.4 · Players, seasons and the draft — **the big one**
+
+Every season VFA rebuilds every squad from scratch, which the database is
+mostly shaped for and the admin panel actively fights: releasing a player marks
+them `retired`, the players list only shows `active`, and nothing sets a player
+back — so next season's draft can only be done by typing the names again, which
+creates a second row for the same person and splits their career in half.
+
+The full analysis, the model and what I would build is
+[player-identity.md](./player-identity.md), with five questions at the end.
+
+> **আপনার উত্তর:**
+>
+> <!-- -->
+
+### 2.5 · No public list of players or managers
 
 Found while auditing the navigation and not raised before, so it is new here.
 `/players/<id>` and `/managers/<id>` exist and are in the sitemap, but there is
