@@ -1,6 +1,6 @@
 # Player of the Week — the plan
 
-> The other half of [reminders §5](./reminders.md), **built on 26 August 2026**,
+> The round-level award beside man of the match, **built on 26 August 2026**,
 > and with it a second award nobody had asked for yet: player of the
 > tournament, one per competition. Your answers are in §7.
 >

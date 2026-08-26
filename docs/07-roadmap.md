@@ -9,16 +9,16 @@
 The platform was audited, re-specified against fifty decisions, and rebuilt on a
 new schema. Everything below is in `main`.
 
-| Phase | State |
-|---|---|
-| **P0** Foundations | Done — audit pack, tooling, assets |
-| **P1** Schema baseline | Done — one reviewed baseline instead of nine contradictory migrations |
-| **P2** Apply, types, owner | Done — plus a keep-alive cron for the free tier |
-| **P3** Data-access layer | Done — pages moved off raw queries onto a typed read layer |
-| **P4** Engine & UI correctness | Done — all ten defects from the audit |
-| **P5** Features | Done except drag-and-drop (below) |
-| **P6** Performance, SEO, accessibility | Done |
-| **P7** Tests, CI, documentation | Done |
+| Phase                                  | State                                                                 |
+| -------------------------------------- | --------------------------------------------------------------------- |
+| **P0** Foundations                     | Done — audit pack, tooling, assets                                    |
+| **P1** Schema baseline                 | Done — one reviewed baseline instead of nine contradictory migrations |
+| **P2** Apply, types, owner             | Done — plus a keep-alive cron for the free tier                       |
+| **P3** Data-access layer               | Done — pages moved off raw queries onto a typed read layer            |
+| **P4** Engine & UI correctness         | Done — all ten defects from the audit                                 |
+| **P5** Features                        | Done, drag-and-drop included (below)                                  |
+| **P6** Performance, SEO, accessibility | Done                                                                  |
+| **P7** Tests, CI, documentation        | Done                                                                  |
 
 ## What P5 delivered
 
@@ -50,14 +50,22 @@ The buttons are not a fallback. They are how this works on a phone and with a
 keyboard, and they stay for that reason — the drag is shorthand for people with
 a mouse.
 
-## What would come next
+## What came after the rebuild
 
-Nothing is blocking. In rough order of value:
+The seven phases above finished on 23 August 2026. Everything since has been
+built on top of them, in this order:
 
-1. **A real rate-limit store.** The current limiter counts per server instance,
-   which is honest in its comment and enough for a naive loop, but a shared
-   store would make it a wall rather than a speed bump.
-2. **Error tracking.** `reportError()` is the seam; pointing it at Sentry is a
-   change in one file.
-3. **Season-over-season comparisons** on club and player pages, once there is
-   more than one closed season to compare.
+|        |                                                                                                                |
+| ------ | -------------------------------------------------------------------------------------------------------------- |
+| 24 Aug | Seasons 01–07 imported from the old database — 603 matches, 13 honours                                         |
+| 25 Aug | The archive: club history, results across every season, `/records`, head-to-head, `/seasons` as its front door |
+| 25 Aug | Share cards for every kind of page, and the metadata bugs behind them                                          |
+| 25 Aug | Club short names, chosen rather than generated                                                                 |
+| 25 Aug | `/matchday`, and search on the three lists that had none                                                       |
+| 26 Aug | Man of the match, player of the week, player of the tournament                                                 |
+
+**What is open now is [next.md](./next.md)**, not this page. Two things from
+the old "what would come next" list survive there: a shared rate-limit store
+(deliberately not done — see next.md §4) and season-over-season comparisons,
+which still need a second closed season before they have anything to show.
+Error tracking was answered "no".

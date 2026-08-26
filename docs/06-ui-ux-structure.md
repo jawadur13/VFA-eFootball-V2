@@ -10,15 +10,20 @@ season (D15). Closed seasons get their own permanent addresses.
 ```
 /                                  Homepage — current season
 /news  /news/<slug>                News
+/matchday                          The Gameweek being played, and nothing else
 /competitions                      The four competitions
 /competitions/<slug>               Standings · fixtures · results · bracket
 /fixtures  /results                Across all competitions, paginated
-/schedule                          Gameweeks and their deadlines
+/results?season=all                Every match ever played, searchable
+/schedule                          Gameweeks, deadlines, players of the week
+/matches/<id>                      One match: score, scorers, head-to-head, MOTM
 /standings                         Every league and group table
-/teams  /teams/<slug>              Clubs, squads, form, trophies
+/teams  /teams/<slug>              Clubs, squads, form, trophies, opponents
 /players/<id>  /managers/<id>      Profiles
 /stats                             Leaderboards, filterable
+/records                           Every season counted at once
 /honours                           Every champion, ever
+/search                            One box across clubs, players and news
 /seasons                           The archive index
 /seasons/<slug>                    A closed season: honours + competitions
 /seasons/<slug>/competitions|standings|results|stats
@@ -46,12 +51,14 @@ they were live.
 /admin/matches            Every match, filterable by status and competition
 /admin/matches/<id>       Result, legs, penalties, goals and assists
 /admin/gameweeks          Create, set current, complete
+/admin/awards             Player of the week · player of the tournament
 /admin/stats              Leaderboards as the admins see them
 /admin/standings          Clubs the database cannot separate · points rulings
 /admin/news               Draft and publish
 /admin/rules              The rulebook tree, preview, publish
 /admin/seasons            Create · activate · close · export · reopen
 /admin/admins             Accounts and capabilities
+/admin/audit              The activity log, in plain English
 ```
 
 The sidebar lists only what the signed-in admin can open. Opening something they
@@ -67,21 +74,21 @@ cannot shows a `NoAccess` panel — a refusal, not an error.
 
 ## 4 · Components worth knowing
 
-| Component | Does |
-|---|---|
-| `MatchCard` / `MatchList` | A match, including a two-legged tie's aggregate and both legs |
-| `StandingsTable` | A table with form; scrolls rather than squeezes on a phone |
-| `Bracket` | A knockout, with TBD slots that do not pretend to be decided |
-| `TeamCrest` | A crest, or initials when there is none |
-| `MarkdownEditor` | The shared editor — toolbar, link picker, live preview |
-| `Markdown` / `MarkdownInline` | Renders that markdown, with no HTML path at all |
-| `RulebookView` | The rulebook, used by `/rules` **and** the admin preview |
-| `HonoursStrip` | Trophies on a club or player page |
-| `ImageUpload` | Upload instead of pasting a URL |
-| `Pagination` | Prev/next as plain links, so a paged list stays prerenderable |
-| `RemoteImage` | Optimises what it can, falls back rather than crashing |
-| `NoAccess` | "You do not have access", said politely |
-| `RuleTree` | The rulebook tree — drag by the handle, or move with buttons |
+| Component                     | Does                                                          |
+| ----------------------------- | ------------------------------------------------------------- |
+| `MatchCard` / `MatchList`     | A match, including a two-legged tie's aggregate and both legs |
+| `StandingsTable`              | A table with form; scrolls rather than squeezes on a phone    |
+| `Bracket`                     | A knockout, with TBD slots that do not pretend to be decided  |
+| `TeamCrest`                   | A crest, or initials when there is none                       |
+| `MarkdownEditor`              | The shared editor — toolbar, link picker, live preview        |
+| `Markdown` / `MarkdownInline` | Renders that markdown, with no HTML path at all               |
+| `RulebookView`                | The rulebook, used by `/rules` **and** the admin preview      |
+| `HonoursStrip`                | Trophies on a club or player page                             |
+| `ImageUpload`                 | Upload instead of pasting a URL                               |
+| `Pagination`                  | Prev/next as plain links, so a paged list stays prerenderable |
+| `RemoteImage`                 | Optimises what it can, falls back rather than crashing        |
+| `NoAccess`                    | "You do not have access", said politely                       |
+| `RuleTree`                    | The rulebook tree — drag by the handle, or move with buttons  |
 
 ## 5 · Responsiveness
 

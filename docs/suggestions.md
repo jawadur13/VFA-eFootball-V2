@@ -1,9 +1,12 @@
 # Suggestions — what could make this a top-tier football site
 
-> **How to use this file.** Every suggestion ends with an answer box. Write in
-> it — Bangla or English, whichever is faster. `Yes` / `No` / `Later` is enough;
-> a sentence is better. I will read your answers back and build only what you
-> approve, in the order you set.
+> **Closed record — every box below was answered in August 2026, and what was
+> approved is built.** Kept because the answers are the reasoning behind a
+> great deal of what the site does and does not do. For open work, see
+> [next.md](./next.md).
+>
+> **How it was used.** Every suggestion ends with an answer box. Jawadur wrote
+> in them — Bangla or English — and only what was approved got built.
 >
 > **কীভাবে ব্যবহার করবেন।** প্রতিটা প্রস্তাবের নিচে উত্তরের ঘর আছে। বাংলা বা ইংরেজি —
 > যেটা সহজ। শুধু `হ্যাঁ` / `না` / `পরে` লিখলেও চলবে। আপনার উত্তর পড়ে কেবল
@@ -31,7 +34,7 @@ Three things I noticed that are worth saying before the list:
    and P3 as open; B1 and B9 are fixed, B4 was resolved by deleting the column,
    and P3 is wrong — the logos are 16–20KB webp now, not 1.3MB PNGs. Someone
    reading that file today would be misled about the state of the project.
-   *Suggested: one pass to mark what is fixed, delete what no longer applies.*
+   _Suggested: one pass to mark what is fixed, delete what no longer applies._
 
 2. ~~**`players.rating` (1–120) exists in the database and nothing reads or
    writes it.**~~ **Wrong — I made a mistake here.** The column was dropped in
@@ -115,13 +118,13 @@ arguing — which is what a league site is for.
 
 **Effort:** small.
 
-> **Your answer / আপনার উত্তর: ha eta dekhaw, r top 3 ta dekhaw, ektu attractve kore banate hobe, r eta tournament wise alada na dekhiye combined ekta dekhaw,  r club er crest use korish**
+> **Your answer / আপনার উত্তর: ha eta dekhaw, r top 3 ta dekhaw, ektu attractve kore banate hobe, r eta tournament wise alada na dekhiye combined ekta dekhaw, r club er crest use korish**
 > <!-- -->
 
 ### A5 · The champion's shelf
 
 When a season closes, honours are recorded. The homepage never mentions them. A
-single quiet row — "Season 08 champions: *club*" with the trophy gold used
+single quiet row — "Season 08 champions: _club_" with the trophy gold used
 exactly once — gives the site a memory.
 
 **Effort:** tiny.
@@ -134,10 +137,10 @@ exactly once — gives the site a memory.
 If you take A1–A5, my suggested order is:
 
 1. Featured story (hero)
-2. Current Gameweek — results and next up *(unchanged)*
+2. Current Gameweek — results and next up _(unchanged)_
 3. Top scorers + form, side by side
-4. League snapshot *(unchanged)*
-5. Competition tiles *(unchanged, moved down)*
+4. League snapshot _(unchanged)_
+5. Competition tiles _(unchanged, moved down)_
 6. More news
 7. Champions strip
 
@@ -173,7 +176,7 @@ Everything on that list is already in the database. It has no page.
 
 ### B2 · Head-to-head
 
-The tie-break engine already computes head-to-head in SQL. As a *feature* it
+The tie-break engine already computes head-to-head in SQL. As a _feature_ it
 does not exist: you cannot ask "how do Real Madrid and Juventus compare".
 
 A small block on the match page, and a comparison on a club page, both drawn
@@ -203,7 +206,7 @@ Right now every link shared to WhatsApp, Discord or Facebook shows the same
 generic card. Next can generate an image per page — the two crests and the
 score for a match, the crest and name for a club, the cover for an article.
 
-This is what makes a link *look* like it came from a real site, and it is
+This is what makes a link _look_ like it came from a real site, and it is
 almost entirely mechanical work.
 
 **Effort:** medium. **Visible everywhere the league is discussed.**
@@ -253,7 +256,7 @@ Matches carry a `live` status that nothing does anything special with. On a
 match day the homepage could poll — or subscribe through Supabase Realtime — so
 scores update without a refresh.
 
-I would want to know first whether results are entered *during* the round or
+I would want to know first whether results are entered _during_ the round or
 all at once afterwards. If they are entered afterwards, this is decoration and
 I would skip it.
 
@@ -271,7 +274,7 @@ accumulated bans, and a "suspended this Gameweek" list are a real feature.
 This one needs a migration, so I would want to be sure it matters before
 building it.
 
-> **Your answer — does VFA track cards or bans at all?**  nah dorkar nei eta
+> **Your answer — does VFA track cards or bans at all?** nah dorkar nei eta
 > <!-- -->
 
 ### B10 · Man of the match / Team of the week
@@ -291,7 +294,7 @@ homepage and the match page.
 
 The redesign has done the structural work: one type scale, a real surface ramp,
 competition colour, measured contrast. What is missing is the layer above
-that — the things that read as *craft*.
+that — the things that read as _craft_.
 
 ### C1 · Real photography or artwork
 
@@ -383,7 +386,7 @@ before any of it is worth building.
 ### D1 · Matches have no date or time
 
 There is no kickoff column. Everything is ordered by when the fixture was
-*created*, and the only time signal anywhere is the Gameweek deadline.
+_created_, and the only time signal anywhere is the Gameweek deadline.
 
 If VFA genuinely schedules by Gameweek and nothing else, this is fine and I
 will note it as settled. If matches are actually played at specific times, then
@@ -409,7 +412,7 @@ followed it. Nothing to build or delete.
 ### D3 · Appearances are not recorded
 
 `player_match_stats` records goals and assists, but only for players who
-*scored or assisted*. Nobody records who played. So "appearances" cannot be
+_scored or assisted_. Nobody records who played. So "appearances" cannot be
 shown, minutes cannot be shown, and goals-per-game cannot be computed.
 
 The fix is a lineup per match, which is real admin work at entry time. Worth it
@@ -476,7 +479,7 @@ already half-configured.
 
 The rulebook editor renders 922 nodes with controls for each. The public page
 solved the same problem by filtering server-side; the admin page now has search
-too, but the *unfiltered* view is still 6.8MB. Collapsing sections by default,
+too, but the _unfiltered_ view is still 6.8MB. Collapsing sections by default,
 or paginating by top-level part, would fix it.
 
 **Effort:** small. **Only matters on a slow connection.**
@@ -486,7 +489,7 @@ or paginating by top-level part, would fix it.
 
 ---
 
-## F · Things I would *not* do
+## F · Things I would _not_ do
 
 Saying no is part of the job, so here is what I considered and rejected. Push
 back on any of these — I may be wrong.
@@ -512,16 +515,16 @@ back on any of these — I may be wrong.
 If you only say yes to a handful, these are the ones I would pick, in order.
 The first four are a weekend; the whole column is a couple of weeks.
 
-| # | What | Why it is first | Size |
-|---|---|---|---|
-| 1 | Top scorers on the homepage (A3) | Data exists, cached, not shown | tiny |
-| 2 | Error tracking (E1) | You currently learn about breakage from users | tiny |
-| 3 | PWA install (B7) | Twenty lines, changes how it feels on a phone | tiny |
-| 4 | Deadline countdown (A2) | The number managers care about | small |
-| 5 | **Match pages (B1)** | The biggest hole on the public site | medium |
-| 6 | Social share cards (B4) | Every shared link currently looks generic | medium |
-| 7 | Standings polish (C3) | Most-read page, plainest presentation | small–medium |
-| 8 | Featured-story hero (A1) | The front page stops being static | small |
+| #   | What                             | Why it is first                               | Size         |
+| --- | -------------------------------- | --------------------------------------------- | ------------ |
+| 1   | Top scorers on the homepage (A3) | Data exists, cached, not shown                | tiny         |
+| 2   | Error tracking (E1)              | You currently learn about breakage from users | tiny         |
+| 3   | PWA install (B7)                 | Twenty lines, changes how it feels on a phone | tiny         |
+| 4   | Deadline countdown (A2)          | The number managers care about                | small        |
+| 5   | **Match pages (B1)**             | The biggest hole on the public site           | medium       |
+| 6   | Social share cards (B4)          | Every shared link currently looks generic     | medium       |
+| 7   | Standings polish (C3)            | Most-read page, plainest presentation         | small–medium |
+| 8   | Featured-story hero (A1)         | The front page stops being static             | small        |
 
 > **Your priority order / আপনার অগ্রাধিকার:**
 > <!-- -->
@@ -538,11 +541,8 @@ The first four are a weekend; the whole column is a couple of weeks.
 3. **Is there a season deadline** I should be building toward?
 4. **Is anything on this list already promised** to your community?
 
-> **Your answers / আপনার উত্তর: 
-> 1.Mostly for the managers, but spectators can also use it.
-> 2. 15-20 managers are currently active.but no one is in the website yet, they will be after all build is done.
-> 3. Not exactly a deadline, but it is ongoing.
-> 4. Not anything from this list, but we already have a Discord server for the community.**
+> **Your answers / আপনার উত্তর:
+> 1.Mostly for the managers, but spectators can also use it. 2. 15-20 managers are currently active.but no one is in the website yet, they will be after all build is done. 3. Not exactly a deadline, but it is ongoing. 4. Not anything from this list, but we already have a Discord server for the community.**
 > <!-- 1. -->
 > <!-- 2. -->
 > <!-- 3. -->
@@ -550,6 +550,6 @@ The first four are a weekend; the whole column is a couple of weeks.
 
 ---
 
-*Written after reading the schema, all 42 routes, the public data layer and the
+_Written after reading the schema, all 42 routes, the public data layer and the
 audit docs. Nothing here has been built — this document is a proposal, and the
-answer boxes are the point of it.*
+answer boxes are the point of it._

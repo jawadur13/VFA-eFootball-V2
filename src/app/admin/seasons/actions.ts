@@ -5,7 +5,13 @@ import { expire } from "@/server/admin/expire";
 import { requireCapability } from "@/server/auth";
 import { authedClient } from "@/server/db";
 import { writeAudit } from "@/server/audit";
-import { guarded, ok, fail, isUniqueViolation, type ActionResult } from "@/server/admin/shared";
+import {
+  guarded,
+  ok,
+  fail,
+  isUniqueViolation,
+  type ActionResult,
+} from "@/server/admin/shared";
 
 export type SeasonExport = {
   season: { number: number; name: string; slug: string };
@@ -43,7 +49,12 @@ export async function exportSeason(
     const { data: stages } = await supabase
       .from("stages")
       .select("*")
-      .in("competition_id", competitionIds.length > 0 ? competitionIds : ["00000000-0000-0000-0000-000000000000"]);
+      .in(
+        "competition_id",
+        competitionIds.length > 0
+          ? competitionIds
+          : ["00000000-0000-0000-0000-000000000000"],
+      );
     const stageIds = (stages ?? []).map((s) => s.id);
 
     const empty = ["00000000-0000-0000-0000-000000000000"];
@@ -85,6 +96,27 @@ export async function exportSeason(
       .select("*")
       .in("match_id", scoped(matchIds));
 
+    /*
+      Player of the week and player of the tournament.
+
+      `player_awards` has no `season_id` — it hangs off a Gameweek or a
+      competition — so it is scoped through both and read after them. Two
+      queries rather than one `or()`, because building that filter means
+      escaping a list of ids into a string, and this project has been caught
+      by that before.
+
+      Without this the export silently loses every award, and the export is
+      what the archive documentation calls the backup.
+    */
+    const gameweekIds = (gameweeks.data ?? []).map((g) => g.id);
+    const [weekAwards, tournamentAwards] = await Promise.all([
+      supabase.from("player_awards").select("*").in("gameweek_id", scoped(gameweekIds)),
+      supabase
+        .from("player_awards")
+        .select("*")
+        .in("competition_id", scoped(competitionIds)),
+    ]);
+
     // Clubs, players and managers carry across seasons, but the export is only
     // readable with them, so they travel along for context.
     const [teams, players, managers] = await Promise.all([
@@ -104,7 +136,9 @@ export async function exportSeason(
       data: {
         season: { number: season.number, name: season.name, slug: season.slug },
         exported_at: new Date().toISOString(),
-        version: 2,
+        // 3 added `player_awards`, which arrived with the awards in migration
+        // 0017 and would otherwise have been missing from every export.
+        version: 3,
         tables: {
           competitions: competitions ?? [],
           competition_teams: competitionTeams.data ?? [],
@@ -119,6 +153,7 @@ export async function exportSeason(
           roster_memberships: rosters.data ?? [],
           season_team_snapshots: snapshots.data ?? [],
           season_awards: awards.data ?? [],
+          player_awards: [...(weekAwards.data ?? []), ...(tournamentAwards.data ?? [])],
           teams: teams.data ?? [],
           players: players.data ?? [],
           managers: managers.data ?? [],

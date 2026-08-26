@@ -42,7 +42,7 @@
 > | P1 | No caching layer | **Fixed** — Cache Components; ten server modules use `"use cache"` |
 > | P3 | Brand logos 1.3–2.1 MB PNGs | **Fixed** — 16–20 KB webp |
 > | P5 | Five raw `<img>` tags | **Fixed but one**, deliberately: the upload preview shows a local blob URL, which `next/image` cannot optimise |
-> | S3 | No rate limiting | **Partly** — a limiter exists; it counts per server instance. Left as-is by decision, see [reminders.md §7](../reminders.md) |
+> | S3 | No rate limiting | **Partly** — a limiter exists; it counts per server instance. Left as-is by decision, see [next.md §4](../next.md) |
 > | S4 | No error tracking | **Open by decision** — the `reportError()` seam exists and points nowhere |
 > | — | `players.rating` unused | Never a defect; dropped in migration `0007`. A later claim of mine that it still existed was **wrong** |
 >

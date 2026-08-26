@@ -264,7 +264,9 @@ the UI never offers a control that will refuse, and in Postgres via
 
 ## Documentation
 
-- [`docs/audit/`](./docs/audit/README.md) — the current source of truth: the
+- **[`docs/next.md`](./docs/next.md) — what is still open.** Start here. Every
+  item has a box to answer in.
+- [`docs/audit/`](./docs/audit/README.md) — the decision record: the
   audit, the decisions (D1–D50), the specs for multi-season/archive, the
   rulebook CMS and admin permissions, and
   [the build execution plan](./docs/audit/14-build-execution-plan.md) with its
@@ -274,6 +276,12 @@ the UI never offers a control that will refuse, and in Postgres via
   security and content. Rewritten against the built system. `docs/audit/` is the
   decision record; these are the description; `supabase/migrations/` wins over
   both.
+- Closed records, kept for their reasoning: [`design.md`](./docs/design.md),
+  [`suggestions.md`](./docs/suggestions.md),
+  [`archive-import.md`](./docs/archive-import.md),
+  [`archive-plan.md`](./docs/archive-plan.md),
+  [`short-names.md`](./docs/short-names.md),
+  [`player-of-the-week.md`](./docs/player-of-the-week.md).
 
 ## Status
 
@@ -292,5 +300,12 @@ public site and the admin console — without a migration or a change to what an
 page does. What that cost and what it turned up is in
 [docs/design.md](./docs/design.md).
 
-The running record is in
+Since the rebuild finished: Seasons 01–07 imported from the old database (603
+matches), the archive that reads them — club histories, `/records`,
+head-to-head, `/seasons` as its front door — share cards for every kind of
+page, `/matchday`, chosen club short names, and three awards an admin gives:
+man of the match, player of the week, player of the tournament.
+
+The site is live at <https://vfa-efootball-v2beta.vercel.app/>. What is still
+open is [docs/next.md](./docs/next.md); how the rebuild itself went is
 [§9 of the build execution plan](./docs/audit/14-build-execution-plan.md).

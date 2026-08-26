@@ -4,11 +4,11 @@
 
 ## 1 · Three kinds of data
 
-| Kind | What | Where it comes from |
-|---|---|---|
-| **Structural** | The season and its four competitions | `0006_seed.sql` |
-| **Content** | The rulebook | `0009_seed_rulebook.sql`, then edited in the admin |
-| **Real** | Clubs, players, managers, fixtures, results | Entered by admins |
+| Kind           | What                                        | Where it comes from                                |
+| -------------- | ------------------------------------------- | -------------------------------------------------- |
+| **Structural** | The season and its four competitions        | `0006_seed.sql`                                    |
+| **Content**    | The rulebook                                | `0009_seed_rulebook.sql`, then edited in the admin |
+| **Real**       | Clubs, players, managers, fixtures, results | Entered by admins                                  |
 
 There is no fourth kind. Demo data was created once and the script deleted — see
 §3.
@@ -36,6 +36,20 @@ was deleted afterwards**, deliberately, so it cannot fire again by accident.
 That is worth knowing before wanting more demo data: recreating it means writing
 a fresh script, not re-running an old one. The trade was made knowingly — a
 re-runnable seed that can double a roster is worse than a one-off.
+
+Two demo scripts were kept, because both are safe to re-run and both fill in
+something that is otherwise blank on a page:
+
+- `scripts/seed-motm.mjs` — a man of the match for every played match in the
+  live season that has none. The match's top scorer, or a player from the
+  winning side chosen by a hash of the match id.
+- `scripts/seed-awards.mjs` — a player of the week for each Gameweek and a
+  player of the tournament for each competition, by goals then assists.
+
+Both touch only the season marked active, both skip what is already chosen
+unless given `--force`, and both have a `--dry-run`. Seasons 01–07 are left
+empty on purpose: nobody recorded these at the time, and a plausible invention
+reads as a record rather than as a guess.
 
 ## 4 · Club crests
 

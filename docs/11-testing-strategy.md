@@ -19,13 +19,13 @@ an admin page. Green checks are only as good as what they execute.
 
 For pure logic, where a property can be stated and held:
 
-| File | Covers |
-|---|---|
-| `src/lib/rulebook.test.ts` | Numbering: nesting, bullets that consume no number, reorder, delete, inherited numbers, unique anchors, unpublished-change counting |
-| `src/lib/markdown.test.ts` | The grammar: marks, escapes, word-boundary underscores, refused link schemes, and that angle brackets are never markup |
+| File                       | Covers                                                                                                                                                                             |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/lib/rulebook.test.ts` | Numbering: nesting, bullets that consume no number, reorder, delete, inherited numbers, unique anchors, unpublished-change counting                                                |
+| `src/lib/markdown.test.ts` | The grammar: marks, escapes, word-boundary underscores, refused link schemes, and that angle brackets are never markup                                                             |
 | `src/lib/fixtures.test.ts` | The scheduler: round counts, every pair meets once, nobody plays twice in a round, each team rests exactly once, and a double season reverses the venue with even home/away counts |
-| `src/server/cache.test.ts` | Invariants over the source: every action that revalidates also expires, every table an action writes is in the tag map, every public read is cached and tagged |
-| `src/lib/utils.test.ts` | Helpers |
+| `src/server/cache.test.ts` | Invariants over the source: every action that revalidates also expires, every table an action writes is in the tag map, every public read is cached and tagged                     |
+| `src/lib/utils.test.ts`    | Helpers                                                                                                                                                                            |
 
 ```bash
 npm test
@@ -41,15 +41,26 @@ gaps the day it was written.
 Each runs against the real Supabase project, creates what it needs, and removes
 it.
 
-| Script | Proves |
-|---|---|
-| `db:engine-check` | Standings, head-to-head, the manual override and its auto-discard, points adjustments **surviving a later result**, two-legged aggregates, away goals, bracket advancement **and retraction**. One rolled-back transaction — nothing is left behind. |
-| `db:rls-check` | The boundary as anon / a manager / a results-only admin / the owner, through PostgREST with real JWTs. Includes Storage uploads, and that admin pages refuse politely rather than crashing. |
-| `db:permission-matrix` | One admin per capability, eleven times over: what each can do **and** what they cannot, plus that the three reserved capabilities cannot be granted. |
-| `db:season-close-check` | The close sequence in the order the action writes it, the lock in both directions, owner-only reopen, and that the honours page reads the archive back. |
-| `db:tiebreak-check` | Commits a real tie and renders `/admin/standings` — which `engine-check` cannot do from inside a transaction. |
-| `db:rulebook-check` | That a draft edit is invisible on `/rules` until it is published, and visible immediately after — plus that the rows a move writes are ones the database depth guard accepts. |
-| `smoke` | Every route fetched and asserted — signed out, and signed in as the owner and a manager. A route it could not build for want of data is reported as SKIPPED and fails the run, because "37/37 passed" once meant six routes had quietly gone untested. |
+| Script                  | Proves                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `db:engine-check`       | Standings, head-to-head, the manual override and its auto-discard, points adjustments **surviving a later result**, two-legged aggregates, away goals, bracket advancement **and retraction**, and the rules behind the three awards — a man of the match must play for one of the two clubs, un-playing a match takes it back, and a player of the week belongs to a club that played that Gameweek. One rolled-back transaction — nothing is left behind. |
+| `db:rls-check`          | The boundary as anon / a manager / a results-only admin / the owner, through PostgREST with real JWTs. Includes Storage uploads, and that admin pages refuse politely rather than crashing.                                                                                                                                                                                                                                                                 |
+| `db:permission-matrix`  | One admin per capability, eleven times over: what each can do **and** what they cannot, plus that the three reserved capabilities cannot be granted.                                                                                                                                                                                                                                                                                                        |
+| `db:season-close-check` | The close sequence in the order the action writes it, the lock in both directions, owner-only reopen, and that the honours page reads the archive back.                                                                                                                                                                                                                                                                                                     |
+| `db:tiebreak-check`     | Commits a real tie and renders `/admin/standings` — which `engine-check` cannot do from inside a transaction.                                                                                                                                                                                                                                                                                                                                               |
+| `db:rulebook-check`     | That a draft edit is invisible on `/rules` until it is published, and visible immediately after — plus that the rows a move writes are ones the database depth guard accepts.                                                                                                                                                                                                                                                                               |
+| `smoke`                 | Every route fetched and asserted — signed out, and signed in as the owner and a manager. A route it could not build for want of data is reported as SKIPPED and fails the run, because "37/37 passed" once meant six routes had quietly gone untested.                                                                                                                                                                                                      |
+
+Four more check the interface rather than the database. They need a running
+site and take `--base`, so they can be pointed at production as easily as at
+localhost:
+
+| Script          | Proves                                                                                                                                                                                                                 |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ui:filters`    | Every search, filter and sort, against real rows: that a term narrows the list, that a term matching nothing empties it **and** shows the empty state, and that a hand-edited `sort` is refused rather than run.       |
+| `ui:contrast`   | Every colour pair on screen against WCAG 2.2 — 4.5:1 for text, 3:1 for the edge of a control.                                                                                                                          |
+| `ui:responsive` | Every page scanned for what would push it wider than a 360px phone. A static check: it finds overflow, not ugliness.                                                                                                   |
+| `ui:og`         | What a pasted link looks like — an image that exists, loads and is small enough for WhatsApp; a title that names the page rather than the site; an `og:url` that is the page's own; and nothing advertising localhost. |
 
 ```bash
 npm run dev            # one terminal
@@ -84,6 +95,6 @@ Stated plainly rather than left to be discovered:
   not a broken click.
 - **`updateTag` invalidation is verified by inspection**, not end-to-end: a
   server action cannot be invoked over plain HTTP without its build-specific id.
-  What *is* verified is that the cache is genuinely live in production, and that
+  What _is_ verified is that the cache is genuinely live in production, and that
   every action calls `expire()` with the right tables.
 - **Visual regression** is not tested at all.

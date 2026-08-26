@@ -1,8 +1,11 @@
 # The archive, and how to present it better
 
+> **Closed record.** Everything here was built. Open work lives in
+> [next.md](./next.md).
+>
 > The old site has an `/archive` page. Now that Seasons 1–7 are imported, this
-> is what that page does, what our data can already answer, and what I would
-> build instead of copying it.
+> is what that page does, what our data can already answer, and what was built
+> instead of copying it — all five parts, on 25 August 2026. See §7.
 >
 > **পুরনো সাইটের archive পাতার তুলনায় আমাদের কী আছে, কী নেই, আর কীভাবে আরও
 > ভালোভাবে দেখানো যায়।**
@@ -141,9 +144,9 @@ Madrid 4, with 2 draws."_ and the last five meetings underneath.
 Plus a comparison on the club page against any other club, for when nobody is
 looking at a specific match.
 
-This is [reminders.md §6](./reminders.md), which you parked as "optional once
-the site is ready". The archive changes the case for it: with 603 historical
-matches there is now something to compare.
+You had parked this as "optional once the site is ready". The archive changed
+the case for it: with 603 historical matches there is now something to compare,
+and it was built the same week — see §7.
 
 **Effort:** small — the aggregation is a few lines.
 

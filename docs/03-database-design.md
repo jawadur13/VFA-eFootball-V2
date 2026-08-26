@@ -20,20 +20,20 @@
 
 ## 2 · The migrations
 
-| File | Contains |
-|---|---|
-| `0001_schema.sql` | Every table, enum, index and constraint |
-| `0002_engine.sql` | Standings, tie-breaks, aggregates, bracket advancement and retraction |
-| `0003_rls.sql` | `has_capability()`, the policies, the column guards, the season lock |
-| `0004_views.sql` | `player_competition_stats`, `player_season_stats` |
-| `0005_storage.sql` | The `media` bucket and its per-folder write rules |
-| `0006_seed.sql` | Season 09 and its four competitions |
-| `0007_drop_player_rating.sql` | Removes `players.rating` |
-| `0008_level_teams.sql` | `stage_level_rows()`, and the ranking pass rebuilt on it |
-| `0009_seed_rulebook.sql` | The rulebook, moved out of a React component |
-| `0010_match_write_capabilities.sql` | The match column guard, extended to insert and delete |
-| `0011_standings_adjust_capability.sql` | The `standings.adjust` capability, alone in its own file |
-| `0012_points_adjustments.sql` | Points rulings, and the engine ranking on the adjusted total |
+| File                                   | Contains                                                              |
+| -------------------------------------- | --------------------------------------------------------------------- |
+| `0001_schema.sql`                      | Every table, enum, index and constraint                               |
+| `0002_engine.sql`                      | Standings, tie-breaks, aggregates, bracket advancement and retraction |
+| `0003_rls.sql`                         | `has_capability()`, the policies, the column guards, the season lock  |
+| `0004_views.sql`                       | `player_competition_stats`, `player_season_stats`                     |
+| `0005_storage.sql`                     | The `media` bucket and its per-folder write rules                     |
+| `0006_seed.sql`                        | Season 09 and its four competitions                                   |
+| `0007_drop_player_rating.sql`          | Removes `players.rating`                                              |
+| `0008_level_teams.sql`                 | `stage_level_rows()`, and the ranking pass rebuilt on it              |
+| `0009_seed_rulebook.sql`               | The rulebook, moved out of a React component                          |
+| `0010_match_write_capabilities.sql`    | The match column guard, extended to insert and delete                 |
+| `0011_standings_adjust_capability.sql` | The `standings.adjust` capability, alone in its own file              |
+| `0012_points_adjustments.sql`          | Points rulings, and the engine ranking on the adjusted total          |
 
 Applied by `npm run db:migrate`, which connects directly over `SUPABASE_DB_URL`
 — no Docker, no CLI login. Each file runs in its own transaction and is recorded
@@ -54,7 +54,9 @@ so a player can be unassigned without losing their record.
 `stages`, `groups`, `group_teams`, `rounds`.
 
 **Play** — `gameweeks` (season-scoped, `is_current` behind a partial unique
-index), `matches`, `match_legs`, `player_match_stats`.
+index), `matches` (including `motm_player_id`, the man of the match, and
+`penalty_winner_team_id` for a shootout whose score is lost), `match_legs`,
+`player_match_stats`.
 
 **Derived** — `standings` (carrying `points` earned, an `adjustment`, and a
 generated `total_points`), plus two tables of admin decisions that live outside
@@ -65,6 +67,12 @@ reason).
 
 **Archive** — `roster_memberships` (a live log with `joined_on` / `left_on`, not
 a photograph), `season_team_snapshots`, `season_awards`.
+
+**Awards an admin gives** — `player_awards`, one table for player of the week
+and player of the tournament: one parent apiece, a check constraint keeping the
+parent and the kind in step, and the winner's name recorded as it was. Separate
+from `season_awards` because closing a season deletes and rebuilds that table
+from the results, which would take a hand-picked award with it.
 
 **Content** — `news`, `rule_nodes` (the live draft tree), `rule_publications`
 (the whole document, serialised).

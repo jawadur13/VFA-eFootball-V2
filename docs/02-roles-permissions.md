@@ -8,9 +8,9 @@
 
 Two roles on `profiles.role`:
 
-| Role | Reaches |
-|---|---|
-| `admin` | `/admin/*`, subject to capabilities |
+| Role      | Reaches                                 |
+| --------- | --------------------------------------- |
+| `admin`   | `/admin/*`, subject to capabilities     |
 | `manager` | `/dashboard/*`, and only their own club |
 
 Everyone else is anonymous and reads the public site.
@@ -20,11 +20,11 @@ Everyone else is anonymous and reads the public site.
 Within `admin`, two flags decide how far a person gets before capabilities are
 consulted at all:
 
-| Tier | Holds | How many |
-|---|---|---|
-| **Owner** (`is_owner`) | Everything, including reopening a closed season | Exactly one — a partial unique index enforces it |
-| **Super admin** (`is_super_admin`) | Everything **except** reopening a closed season | As many as the owner promotes |
-| **Admin** | Only what has been granted | The rest |
+| Tier                               | Holds                                           | How many                                         |
+| ---------------------------------- | ----------------------------------------------- | ------------------------------------------------ |
+| **Owner** (`is_owner`)             | Everything, including reopening a closed season | Exactly one — a partial unique index enforces it |
+| **Super admin** (`is_super_admin`) | Everything **except** reopening a closed season | As many as the owner promotes                    |
+| **Admin**                          | Only what has been granted                      | The rest                                         |
 
 Promotion to super admin is the owner's alone, and is a deliberate act on
 `/admin/admins` rather than a tick on the capability grid (D35).
@@ -34,23 +34,23 @@ Promotion to super admin is the owner's alone, and is a deliberate act on
 Fifteen values of the `admin_capability` enum. Twelve can be granted; three are
 reserved and can never be handed out.
 
-| Capability | Lets you |
-|---|---|
-| `teams.manage` | Create and edit clubs, retire them |
-| `players.manage` | Sign, edit, transfer and retire players |
-| `managers.manage` | Create and edit managers, assign them to clubs |
-| `competitions.manage` | Configure competitions, stages, groups, participants |
-| `fixtures.manage` | Create, move and delete fixtures; build brackets |
-| `results.enter` | Enter scores, legs, penalties, goals and assists |
-| `gameweeks.manage` | Create Gameweeks and assign matches to them |
-| `standings.resolve` | Order clubs that are still exactly level |
-| `standings.adjust` | Dock or award points, with a published reason |
-| `news.manage` | Write and publish news |
-| `rules.manage` | Edit and publish the rulebook |
-| `season.manage` | Create, activate and export seasons |
-| **`season.close`** | Close a season — *reserved, owner and super admin* |
-| **`season.reopen`** | Reopen a closed season — *reserved, owner only* |
-| **`admins.manage`** | Create admins and grant capabilities — *reserved* |
+| Capability            | Lets you                                                                                                                               |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `teams.manage`        | Create and edit clubs, retire them                                                                                                     |
+| `players.manage`      | Sign, edit, transfer and retire players                                                                                                |
+| `managers.manage`     | Create and edit managers, assign them to clubs                                                                                         |
+| `competitions.manage` | Configure competitions, stages, groups, participants                                                                                   |
+| `fixtures.manage`     | Create, move and delete fixtures; build brackets                                                                                       |
+| `results.enter`       | Enter scores, legs, penalties, goals and assists; choose the man of the match, the player of the week and the player of the tournament |
+| `gameweeks.manage`    | Create Gameweeks and assign matches to them                                                                                            |
+| `standings.resolve`   | Order clubs that are still exactly level                                                                                               |
+| `standings.adjust`    | Dock or award points, with a published reason                                                                                          |
+| `news.manage`         | Write and publish news                                                                                                                 |
+| `rules.manage`        | Edit and publish the rulebook                                                                                                          |
+| `season.manage`       | Create, activate and export seasons                                                                                                    |
+| **`season.close`**    | Close a season — _reserved, owner and super admin_                                                                                     |
+| **`season.reopen`**   | Reopen a closed season — _reserved, owner only_                                                                                        |
+| **`admins.manage`**   | Create admins and grant capabilities — _reserved_                                                                                      |
 
 ## 4 · How it is enforced
 
@@ -70,7 +70,7 @@ Three layers, and only one of them is authoritative.
 Two guards go further than row-level policies can:
 
 - **Column split on `matches`.** Three capabilities write that table, so a
-  trigger checks *which columns* changed: fixture columns need
+  trigger checks _which columns_ changed: fixture columns need
   `fixtures.manage`, score columns need `results.enter`, the Gameweek column
   needs `gameweeks.manage`. It runs on insert and delete too — creating or
   removing a fixture is a fixture operation (migration 0010).
@@ -93,7 +93,7 @@ JWTs:
   owner, including that admin pages refuse politely and the sidebar hides what
   it should. 26 assertions.
 - `npm run db:permission-matrix` — one admin per capability, twelve times over,
-  each checked for what they can do *and* what they cannot, plus that the three
+  each checked for what they can do _and_ what they cannot, plus that the three
   reserved capabilities cannot be granted. 28 assertions.
 
 The matrix check earned its place immediately: it found that the column guard on

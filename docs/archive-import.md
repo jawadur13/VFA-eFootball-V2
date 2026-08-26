@@ -1,7 +1,12 @@
 # Bringing the old seasons in
 
+> **Closed record — the import ran on 24 August 2026:** 603 matches and 13
+> honours across Seasons 01–07. The part that still applies is **§6, what to
+> keep from now on** — everything a new season needs so the archive stays one
+> shape. Open work is in [next.md](./next.md).
+>
 > What VFA has for its finished seasons, what the site can do with it, and what
-> every season from here on has to keep so the archive stays one shape.
+> every season from here on has to keep.
 >
 > **পুরনো সিজনগুলো তোলার নথি।** আপনার কাছে যা আছে তা দিয়ে কী দেখানো যাবে, আর
 > নতুন সিজনে কী কী রাখলে পুরনোগুলোর সাথে মিল থাকবে।
@@ -49,29 +54,29 @@ records the order, exactly as for a live season.
 
 ## 3 · What each old season will show
 
-| Page | With results + champions | Notes |
-|---|---|---|
-| Results | ✅ every match | each match also gets its own page |
-| Standings | ✅ full tables | derived from the results |
-| Overview | ✅ champion, runner-up | |
-| Competitions | ⚠️ partly | see the table below — cups get results, not brackets |
-| `/honours` | ✅ | and the "most titles" table starts accumulating |
-| Club pages | ✅ | old matches, honours strip |
-| Home page | ✅ | the champions shelf appears once one season is closed |
-| **Stats** | ❌ **empty** | no player data exists for those seasons |
+| Page         | With results + champions | Notes                                                 |
+| ------------ | ------------------------ | ----------------------------------------------------- |
+| Results      | ✅ every match           | each match also gets its own page                     |
+| Standings    | ✅ full tables           | derived from the results                              |
+| Overview     | ✅ champion, runner-up   |                                                       |
+| Competitions | ⚠️ partly                | see the table below — cups get results, not brackets  |
+| `/honours`   | ✅                       | and the "most titles" table starts accumulating       |
+| Club pages   | ✅                       | old matches, honours strip                            |
+| Home page    | ✅                       | the champions shelf appears once one season is closed |
+| **Stats**    | ❌ **empty**             | no player data exists for those seasons               |
 
 ### What each competition can and cannot show
 
 The four competitions do not come out the same, because a league needs only
 results and a cup needs to know its shape.
 
-| | VPL (league) | VCL / VCC / VSS (cups) |
-|---|---|---|
-| Results | ✅ | ✅ |
-| League table | ✅ **built from the results** | — a cup has no table |
-| Group tables | — | ❌ you do not know which matches were group matches |
-| Bracket | — | ❌ you do not know the rounds |
-| Champion / runner-up | ✅ | ✅ |
+|                      | VPL (league)                  | VCL / VCC / VSS (cups)                              |
+| -------------------- | ----------------------------- | --------------------------------------------------- |
+| Results              | ✅                            | ✅                                                  |
+| League table         | ✅ **built from the results** | — a cup has no table                                |
+| Group tables         | —                             | ❌ you do not know which matches were group matches |
+| Bracket              | —                             | ❌ you do not know the rounds                       |
+| Champion / runner-up | ✅                            | ✅                                                  |
 
 So the honest shape of an imported cup is **a list of results and a champion**,
 which is most of what anyone looks up anyway. The engine already refuses to
@@ -94,16 +99,16 @@ a single `player_match_stats` row.
 
 Minimum, in this order — each row depends on the ones above it.
 
-| # | Table | What it is | Where it comes from |
-|---|---|---|---|
-| 1 | `seasons` | number, name, slug, start/end dates | you |
-| 2 | `teams` | every club that played | mostly exist; departed clubs need creating and can be marked retired |
-| 3 | `competitions` | which of VPL/VCL/VCC/VSS ran, and the format | you |
-| 4 | `stages` | one per competition | VPL: a `league` stage, which produces the table. Cups: a single `knockout` stage holding every match, which correctly produces no table |
-| 5 | `rounds` | matchday 1, 2, 3 … | **skip it** — you do not know them, and §5 explains why it no longer matters |
-| 6 | `competition_teams` | who took part | you |
-| 7 | `matches` | both clubs, both scores, `status: 'played'` | you |
-| 8 | `season_awards` | champion, runner-up | you |
+| #   | Table               | What it is                                   | Where it comes from                                                                                                                     |
+| --- | ------------------- | -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | `seasons`           | number, name, slug, start/end dates          | you                                                                                                                                     |
+| 2   | `teams`             | every club that played                       | mostly exist; departed clubs need creating and can be marked retired                                                                    |
+| 3   | `competitions`      | which of VPL/VCL/VCC/VSS ran, and the format | you                                                                                                                                     |
+| 4   | `stages`            | one per competition                          | VPL: a `league` stage, which produces the table. Cups: a single `knockout` stage holding every match, which correctly produces no table |
+| 5   | `rounds`            | matchday 1, 2, 3 …                           | **skip it** — you do not know them, and §5 explains why it no longer matters                                                            |
+| 6   | `competition_teams` | who took part                                | you                                                                                                                                     |
+| 7   | `matches`           | both clubs, both scores, `status: 'played'`  | you                                                                                                                                     |
+| 8   | `season_awards`     | champion, runner-up                          | you                                                                                                                                     |
 
 `standings` is **not** on this list. Do not import it — it is written by the
 engine and importing it would only create something to contradict.
@@ -122,7 +127,7 @@ question became what happens when every rule ties.
 **The answer was: nothing sensible, because of a bug.** The comparison read
 
 ```ts
-(a.gameweekNumber ?? Infinity) - (b.gameweekNumber ?? Infinity)
+(a.gameweekNumber ?? Infinity) - (b.gameweekNumber ?? Infinity);
 ```
 
 and `Infinity - Infinity` is **NaN**, not 0. NaN is `!== 0`, so the function
@@ -141,11 +146,13 @@ Which means:
 ## 6 · What to keep from now on
 
 The season export already covers everything. `/admin/seasons` → Export writes
-one JSON holding fourteen tables:
+one JSON holding fifteen tables:
 
 season · competitions · stages · groups · rounds · matches · match_legs ·
 standings · gameweeks · competition_teams · **player_match_stats** ·
-roster_memberships · season_team_snapshots · season_awards
+roster_memberships · season_team_snapshots · season_awards ·
+**player_awards** (player of the week and of the tournament, added with the
+awards themselves — export `version: 3`)
 
 plus clubs, players and managers for context, because the rest is unreadable
 without them.
@@ -172,16 +179,16 @@ awards written at season close all come from it.
 
 Where old seasons will differ from new ones, and whether it matters:
 
-| | Old seasons | New seasons | Does it matter? |
-|---|---|---|---|
-| Results | ✅ | ✅ | consistent |
-| Standings | ✅ derived | ✅ derived | consistent |
-| Champion / runner-up | ✅ | ✅ | consistent |
-| Top scorer / assists | ❌ gone | ✅ | **the one real gap** |
-| Gameweeks | none | ✅ | fine — import order carries it, see §5 |
-| Rounds / bracket | none | ✅ | cups show results without a bracket |
-| Squads at the time | partial | ✅ | not displayed either way — see [reminders.md §2](./reminders.md) |
-| Crest / manager at the time | ❌ | ✅ snapshot | a renamed club will show its current crest on old pages |
+|                             | Old seasons | New seasons | Does it matter?                                          |
+| --------------------------- | ----------- | ----------- | -------------------------------------------------------- |
+| Results                     | ✅          | ✅          | consistent                                               |
+| Standings                   | ✅ derived  | ✅ derived  | consistent                                               |
+| Champion / runner-up        | ✅          | ✅          | consistent                                               |
+| Top scorer / assists        | ❌ gone     | ✅          | **the one real gap**                                     |
+| Gameweeks                   | none        | ✅          | fine — import order carries it, see §5                   |
+| Rounds / bracket            | none        | ✅          | cups show results without a bracket                      |
+| Squads at the time          | partial     | ✅          | not displayed either way — see [next.md §2.2](./next.md) |
+| Crest / manager at the time | ❌          | ✅ snapshot | a renamed club will show its current crest on old pages  |
 
 Only two are worth a decision:
 
@@ -267,7 +274,7 @@ the key once the dump is done still costs nothing.
    with it. Least power: it can only do what a visitor to that site could.
    Try this first — `legacy-inspect.mjs` will say plainly if it is refused.
 2. **The `service_role` key**, if row-level security blocks the anon key.
-   This reads *and writes* everything in that project, so treat it as
+   This reads _and writes_ everything in that project, so treat it as
    temporary: add it, let the import run, remove the line, and rotate the key
    in the Supabase dashboard afterwards. Nothing here ever writes to the old
    project, but the key itself does not know that.
@@ -288,7 +295,7 @@ changes where the reading happens.
 3. **I write the mapping.** Old columns → this schema, decided against what
    step 1 actually found rather than against what either of us assumes is
    there.
-4. **A dry run.** The importer reports what it *would* create — how many
+4. **A dry run.** The importer reports what it _would_ create — how many
    seasons, clubs, matches, awards, and every club name it could not match to
    an existing one — and writes nothing.
 5. **The real run**, once the dry run reads correctly.
@@ -315,13 +322,13 @@ hall_of_fame · matches · seasons · teams · tournaments
 
 They map onto this schema almost one to one, which is the good case:
 
-| Old | This project | Notes |
-|---|---|---|
-| `seasons` | `seasons` | |
-| `tournaments` | `competitions` | one per season, mapped onto VPL/VCL/VCC/VSS |
-| `teams` | `teams` | matched by name to clubs that already exist |
-| `matches` | `matches` + `stages` | a stage has to be invented per competition — VPL a `league` stage, the cups one `knockout` stage each |
-| `hall_of_fame` | `season_awards` | champions and runners-up |
+| Old            | This project         | Notes                                                                                                 |
+| -------------- | -------------------- | ----------------------------------------------------------------------------------------------------- |
+| `seasons`      | `seasons`            |                                                                                                       |
+| `tournaments`  | `competitions`       | one per season, mapped onto VPL/VCL/VCC/VSS                                                           |
+| `teams`        | `teams`              | matched by name to clubs that already exist                                                           |
+| `matches`      | `matches` + `stages` | a stage has to be invented per competition — VPL a `league` stage, the cups one `knockout` stage each |
+| `hall_of_fame` | `season_awards`      | champions and runners-up                                                                              |
 
 **And it settles the open question: there is no players table and no scorers
 table**, so the old seasons have no leaderboard and cannot be given one. That
@@ -329,7 +336,7 @@ is now certain rather than assumed, and §3 is what the site will show for
 them.
 
 What still has to be read before any of this is written down as a plan is the
-*columns* — whether `matches` names its clubs by id or by text, whether
+_columns_ — whether `matches` names its clubs by id or by text, whether
 `tournaments` says which of the four it is, whether `hall_of_fame` separates
 champion from runner-up or stores a position. That is what
 `legacy-inspect.mjs` is for.
@@ -340,7 +347,7 @@ Whatever the old project did not store. If it has no goalscorer table then the
 old seasons have no leaderboard, exactly as §3 describes — reading from a
 database rather than a spreadsheet does not create data that was never kept.
 
-Worth checking first, though: if the old project *does* have scorers, that is
+Worth checking first, though: if the old project _does_ have scorers, that is
 the one gap in this whole document closing itself, and the answer changes.
 
 > **Your answer / আপনার উত্তর:**
@@ -359,13 +366,13 @@ copy that survives the project being deleted.
 Five tables, all keyed by integer id, every reference resolving inside the
 dump. It maps onto this project almost exactly:
 
-| Old table | Columns | Becomes |
-|---|---|---|
-| `seasons` | `id, name` | `seasons` |
-| `tournaments` | `id, name` | `competitions`, one per season |
-| `teams` | `id, name` | `teams` |
-| `matches` | `id, created_at, season_id, tournament_id, home_team_id, away_team_id, home_goals, away_goals` | `matches` + an invented stage |
-| `hall_of_fame` | `id, season_id, tournament_id, champion_id, runner_up_id` | `season_awards` |
+| Old table      | Columns                                                                                        | Becomes                        |
+| -------------- | ---------------------------------------------------------------------------------------------- | ------------------------------ |
+| `seasons`      | `id, name`                                                                                     | `seasons`                      |
+| `tournaments`  | `id, name`                                                                                     | `competitions`, one per season |
+| `teams`        | `id, name`                                                                                     | `teams`                        |
+| `matches`      | `id, created_at, season_id, tournament_id, home_team_id, away_team_id, home_goals, away_goals` | `matches` + an invented stage  |
+| `hall_of_fame` | `id, season_id, tournament_id, champion_id, runner_up_id`                                      | `season_awards`                |
 
 The four tournaments are the four that still run: Premier League, Champions
 League, Crown Cup, Super Shield.
@@ -384,15 +391,15 @@ Checked, not assumed:
 
 ### What is thin, and needs a decision
 
-| Season | Matches | Titles | |
-|---|---|---|---|
-| Season 1 | 40 | 1 | |
-| Season 2 | **0** | 1 | a Premier League champion is recorded, with no matches behind it |
-| Season 3 | 27 | 2 | a Premier League champion is recorded, but only Champions League matches exist |
-| Season 4 | 98 | 3 | |
-| Season 5 | 167 | 2 | |
-| Season 6 | 209 | 2 | |
-| Season 7 | 62 | 2 | |
+| Season   | Matches | Titles |                                                                                |
+| -------- | ------- | ------ | ------------------------------------------------------------------------------ |
+| Season 1 | 40      | 1      |                                                                                |
+| Season 2 | **0**   | 1      | a Premier League champion is recorded, with no matches behind it               |
+| Season 3 | 27      | 2      | a Premier League champion is recorded, but only Champions League matches exist |
+| Season 4 | 98      | 3      |                                                                                |
+| Season 5 | 167     | 2      |                                                                                |
+| Season 6 | 209     | 2      |                                                                                |
+| Season 7 | 62      | 2      |                                                                                |
 
 - **Crown Cup: 0 matches, ever.** Four seasons of it are missing entirely, or
   it was never played.
@@ -476,12 +483,12 @@ fabricated date is worse than none.
 
 **3 · Competitions — one per tournament that has anything that season**
 
-| Old name | Code | Format | Stage created |
-|---|---|---|---|
-| VFA Premier League | VPL | `round_robin` | one `league` stage → **produces the table** |
-| VFA Champions League | VCL | `swiss_ko` | one `knockout` stage → **no table** |
-| VFA Super Shield | VSS | `knockout` | one `knockout` stage → no table |
-| VFA Crown Cup | VCC | — | **not created** — never played |
+| Old name             | Code | Format        | Stage created                               |
+| -------------------- | ---- | ------------- | ------------------------------------------- |
+| VFA Premier League   | VPL  | `round_robin` | one `league` stage → **produces the table** |
+| VFA Champions League | VCL  | `swiss_ko`    | one `knockout` stage → **no table**         |
+| VFA Super Shield     | VSS  | `knockout`    | one `knockout` stage → no table             |
+| VFA Crown Cup        | VCC  | —             | **not created** — never played              |
 
 The Champions League choice is the one worth explaining. It clearly had a
 group or league phase and a knockout phase — 53 matches in Season 6 — but
@@ -571,11 +578,11 @@ Run on 2026-08-25 against the answers in §11: names zero-padded to
 list once you know which), and **Season 02 imported with its title and no
 matches**, since those results are gone for good.
 
-| | |
-|---|---|
-| Clubs | 24 new, 32 in total with the demo eight |
-| Seasons | 7, all `completed` and locked |
-| Matches | 603 |
+|         |                                          |
+| ------- | ---------------------------------------- |
+| Clubs   | 24 new, 32 in total with the demo eight  |
+| Seasons | 7, all `completed` and locked            |
+| Matches | 603                                      |
 | Honours | 26 rows — 13 champions and 13 runners-up |
 
 Short names had to be invented; the old project has none. They follow the
@@ -614,7 +621,7 @@ Nothing to fix in the import: it carried faithfully what was there. But if you
 remember which it was, that is worth knowing before someone reads the page and
 reports it as a bug.
 
-**Answered on 2026-08-25, and fixed — see §13.** Season 01 was a league *and*
+**Answered on 2026-08-25, and fixed — see §13.** Season 01 was a league _and_
 a knockout: a round-robin, then two semi-finals, a final and a third-place
 match. The import had put the playoff into the league table.
 
@@ -671,8 +678,8 @@ The semi-final finished FC Narsingdi Blasters 0–0 Ginger FC, and Narsingdi
 played the final — so they won the shootout. The score of it was never recorded
 and cannot be recovered.
 
-The engine derives every winner and refuses a hand-set one: *"The winner is
-always derived; a hand-set value is never trusted."* That rule is right, and it
+The engine derives every winner and refuses a hand-set one: _"The winner is
+always derived; a hand-set value is never trusted."_ That rule is right, and it
 had one gap this walked into. Both ways out without changing it were bad —
 inventing a score puts a fabrication on a page that reads as a record, and
 leaving it alone throws away something known because something else is not.
