@@ -4,7 +4,6 @@ import { useMemo, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Check, Search, X } from "lucide-react";
 import { setParticipants } from "./actions";
-import { participantCandidates } from "@/lib/participants";
 import type { ActionResult } from "@/server/admin/shared";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -32,12 +31,16 @@ export function ParticipantsManager({
   competitionId,
   slug,
   participants,
-  allTeams,
+  candidates,
+  hiddenCount,
 }: {
   competitionId: string;
   slug: string;
   participants: Participant[];
-  allTeams: Team[];
+  /** Active clubs, plus any inactive one already enrolled. Filtered server-side. */
+  candidates: Team[];
+  /** Inactive clubs left out, so the page can say how many. */
+  hiddenCount: number;
 }) {
   const enrolled = useMemo(
     () => new Set(participants.map((participant) => participant.team_id)),
@@ -47,13 +50,6 @@ export function ParticipantsManager({
   const [selected, setSelected] = useState<Set<string>>(() => new Set(enrolled));
   const [query, setQuery] = useState("");
   const [pending, startTransition] = useTransition();
-
-  // Inactive clubs are not offered, unless they are already in — the rule and
-  // the reason are in participantCandidates, with the tests.
-  const { candidates, hidden } = useMemo(
-    () => participantCandidates(allTeams, enrolled),
-    [allTeams, enrolled],
-  );
 
   const visible = candidates.filter((team) => matchesText([team.name], query));
 
@@ -141,17 +137,17 @@ export function ParticipantsManager({
         </div>
       </div>
 
-      {hidden > 0 ? (
+      {hiddenCount > 0 ? (
         <p className="text-small text-fg-subtle">
-          {hidden} inactive {hidden === 1 ? "club is" : "clubs are"} not listed. Make one
-          active under Clubs to enter it.
+          {hiddenCount} inactive {hiddenCount === 1 ? "club is" : "clubs are"} not listed.
+          Make one active under Clubs to enter it.
         </p>
       ) : null}
 
       {visible.length === 0 ? (
         <p className="rounded-md bg-bg-raised p-4 text-body text-fg-muted">
           {candidates.length === 0
-            ? allTeams.length === 0
+            ? hiddenCount === 0
               ? "No clubs exist yet. Create one under Teams first."
               : "Every club is inactive. Make one active under Clubs to enter it."
             : `No club matches “${query}”.`}

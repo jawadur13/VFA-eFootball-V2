@@ -346,9 +346,54 @@ clears it.
 
 ---
 
+## 9 · Seventeen clubs stood down — [migration 0021](../supabase/migrations/0021_inactive_clubs.sql)
+
+Everything that is not one of Season 8's twelve or Season 09's eight
+placeholders. Twenty-four clubs stay active; seventeen are now inactive:
+
+> Apex Aces · Athletico Madrid · Chaos FC · Chatgaiya FC · Dragonstone FC ·
+> Dynasty 3176 · FC Narsingdi Blasters · Ginger FC · Lieutenant FC · Lords FC ·
+> Matriskx FC · Playmaker FC · Reybon'$ XI · Tatakae FC · Urban Warriors ·
+> Vampire FC · VAR Team
+
+They keep every match, every table position and every honour — `status` is the
+only column that moved, and no archive page reads it. What changes is that they
+are no longer offered when a season is built, and they carry an "Inactive"
+badge.
+
+**VAR Team is in the list.** It played S05, S06 and S07 and was left active on
+27 August while the decision was open ([next.md](./next.md) §1.4). This is that
+decision, and §1.4 is now closed.
+
+### What the picker showed, and what it shipped
+
+Filtering inactive clubs out in the browser was not enough. The server still
+sent all 41 clubs as props for 24 on screen — wasteful, and untrue in a way
+that matters: a check looking for an inactive club found its name in the
+payload and reported it as still listed. The filtering moved to the server, so
+what the page carries is what the page offers.
+
+### Two checks that were wrong about their own subject
+
+Both surfaced here rather than earlier, because until now every club was
+active and every club in `teams` had played.
+
+- The participants check counted **every** club and asserted they were all
+  tickable — which is precisely the behaviour that was just fixed. It counts
+  active clubs now, and asserts that an inactive one is absent. It has to pick
+  an inactive club _not already enrolled_: Apex Aces is inactive and genuinely
+  in the Season 05 competition the check happened to choose, where it belongs.
+- The `/records` check took a club from `teams` in row order and searched for
+  it. That is now Invincible Gunners, drafted in August with no match behind
+  it, so the all-time table honestly narrowed 36 rows to 0 and the check called
+  it a failure. It takes a club that has actually played. The comment warning
+  about exactly this trap was already in the file, twenty lines above.
+
 ---
 
-## 9 · What is still open
+---
+
+## 10 · What is still open
 
 - **VAR Team.** Deferred, not decided. It played S05–S07 and is not in Season 8. Retiring it changes no archive page and only removes it from the pickers
   used to build a new season; one click undoes it. The larger version of the
@@ -369,7 +414,7 @@ clears it.
 - **Season 08's results**, still only on the old site, and now confirmed to
   have no export behind them.
 
-## 10 · What was deliberately not touched
+## 11 · What was deliberately not touched
 
 - **No demo data was deleted** — the eight placeholder clubs, 64 test matches
   and 185 demo players all stand ([next.md](./next.md) §1.2).

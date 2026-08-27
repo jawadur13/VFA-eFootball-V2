@@ -12,6 +12,7 @@ import { ParticipantsManager } from "./participants-manager";
 import { StagesManager } from "./stages-manager";
 import { FixturesManager } from "./fixtures-manager";
 import { PageHeader } from "@/components/ui/page-header";
+import { participantCandidates } from "@/lib/participants";
 
 export async function generateMetadata({
   params,
@@ -100,6 +101,18 @@ export default async function CompetitionDetailPage({
     id: p.team_id,
     name: p.team_name,
   }));
+
+  /*
+    The picker is given the clubs it may offer, not every club that exists.
+
+    Filtering in the browser left all 41 in the payload for 24 on screen, which
+    is both wasteful and a lie: a check looking for an inactive club found its
+    name in the props and reported it as still listed.
+  */
+  const { candidates, hidden: hiddenCount } = participantCandidates(
+    allTeams ?? [],
+    new Set((participantRows ?? []).map((row) => row.team_id)),
+  );
 
   const stages = (stageRows ?? []).map((s) => ({
     id: s.id,
@@ -204,7 +217,8 @@ export default async function CompetitionDetailPage({
                 competitionId={competition.id}
                 slug={competition.slug}
                 participants={participants}
-                allTeams={allTeams ?? []}
+                candidates={candidates}
+                hiddenCount={hiddenCount}
               />
             </CardContent>
           </Card>

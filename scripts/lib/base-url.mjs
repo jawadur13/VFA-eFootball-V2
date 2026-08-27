@@ -9,6 +9,11 @@
  * Answering on the port is not identification. `assertOurApp` fetches the
  * home page and looks for the organisation's name before any check runs, so
  * pointing at the wrong server fails loudly instead of passing quietly.
+ *
+ * It **throws** rather than exiting. `process.exit` skips `finally`, and the
+ * harnesses that create clubs and logins clean up in one — so a run pointed at
+ * the wrong port used to leave its fixtures behind in the real database, on
+ * the real /teams page. Two pairs of "RLS Team A/B" got there that way.
  */
 
 const flag = process.argv.indexOf("--base");

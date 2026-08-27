@@ -16,12 +16,15 @@ import { loadEnv, requireEnv } from "./lib/env.mjs";
 import { BASE, assertOurApp } from "./lib/base-url.mjs";
 
 loadEnv();
-const { NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, SUPABASE_SECRET_KEY } =
-  requireEnv(
-    "NEXT_PUBLIC_SUPABASE_URL",
-    "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
-    "SUPABASE_SECRET_KEY",
-  );
+const {
+  NEXT_PUBLIC_SUPABASE_URL,
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+  SUPABASE_SECRET_KEY,
+} = requireEnv(
+  "NEXT_PUBLIC_SUPABASE_URL",
+  "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
+  "SUPABASE_SECRET_KEY",
+);
 
 const admin = createClient(NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SECRET_KEY, {
   auth: { autoRefreshToken: false, persistSession: false },
@@ -33,7 +36,15 @@ const anon = () =>
   });
 
 const PASSWORD = "RlsCheck!2026x";
-const created = { users: [], teams: [], stages: [], matches: [], news: [], managers: [], media: [] };
+const created = {
+  users: [],
+  teams: [],
+  stages: [],
+  matches: [],
+  news: [],
+  managers: [],
+  media: [],
+};
 
 let passed = 0;
 const failures = [];
@@ -72,6 +83,10 @@ async function makeUser(email, role) {
 }
 
 async function main() {
+  // Before anything exists to leave behind: this used to be asked two hundred
+  // lines later, after four clubs and three logins had been created.
+  await assertOurApp(BASE);
+
   const stamp = Date.now().toString(36);
 
   // --- actors --------------------------------------------------------------
@@ -98,8 +113,18 @@ async function main() {
   const { data: teamRows, error: tErr } = await admin
     .from("teams")
     .insert([
-      { name: `RLS Team A ${stamp}`, short_name: "RLA", slug: `rls-a-${stamp}`, manager_id: managerA },
-      { name: `RLS Team B ${stamp}`, short_name: "RLB", slug: `rls-b-${stamp}`, manager_id: managerB },
+      {
+        name: `RLS Team A ${stamp}`,
+        short_name: "RLA",
+        slug: `rls-a-${stamp}`,
+        manager_id: managerA,
+      },
+      {
+        name: `RLS Team B ${stamp}`,
+        short_name: "RLB",
+        slug: `rls-b-${stamp}`,
+        manager_id: managerB,
+      },
     ])
     .select("id, slug");
   if (tErr) throw tErr;
@@ -108,12 +133,21 @@ async function main() {
 
   const { data: draft } = await admin
     .from("news")
-    .insert({ title: `RLS draft ${stamp}`, slug: `rls-draft-${stamp}`, body: "hidden", status: "draft" })
+    .insert({
+      title: `RLS draft ${stamp}`,
+      slug: `rls-draft-${stamp}`,
+      body: "hidden",
+      status: "draft",
+    })
     .select("id")
     .single();
   created.news.push(draft.id);
 
-  const { data: season } = await admin.from("seasons").select("id").eq("number", 9).single();
+  const { data: season } = await admin
+    .from("seasons")
+    .select("id")
+    .eq("number", 9)
+    .single();
   const { data: comp } = await admin
     .from("competitions")
     .select("id")
@@ -122,7 +156,12 @@ async function main() {
     .single();
   const { data: stage } = await admin
     .from("stages")
-    .insert({ competition_id: comp.id, name: `RLS Stage ${stamp}`, type: "league", order: 99 })
+    .insert({
+      competition_id: comp.id,
+      name: `RLS Stage ${stamp}`,
+      type: "league",
+      order: 99,
+    })
     .select("id")
     .single();
   created.stages.push(stage.id);
@@ -145,7 +184,10 @@ async function main() {
   const { data: publicTeams } = await guest.from("teams").select("id").limit(1);
   check("can read teams", (publicTeams ?? []).length > 0);
 
-  const { data: publicStandings, error: stErr } = await guest.from("standings").select("id").limit(1);
+  const { data: publicStandings, error: stErr } = await guest
+    .from("standings")
+    .select("id")
+    .limit(1);
   check("can read standings", !stErr, stErr?.message);
   void publicStandings;
 
@@ -159,7 +201,11 @@ async function main() {
 
   const { error: guestRules } = await guest.from("rule_nodes").select("id").limit(1);
   const { data: guestRuleRows } = await guest.from("rule_nodes").select("id").limit(1);
-  check("cannot read the rulebook draft tree", (guestRuleRows ?? []).length === 0, guestRules?.message);
+  check(
+    "cannot read the rulebook draft tree",
+    (guestRuleRows ?? []).length === 0,
+    guestRules?.message,
+  );
 
   // --- manager -------------------------------------------------------------
   console.log("\nManager (own team only)");
@@ -170,7 +216,11 @@ async function main() {
     .update({ bio: "we are back" })
     .eq("id", teamA.id)
     .select("id");
-  check("can edit their own team's bio", !ownErr && (ownEdit ?? []).length === 1, ownErr?.message);
+  check(
+    "can edit their own team's bio",
+    !ownErr && (ownEdit ?? []).length === 1,
+    ownErr?.message,
+  );
 
   const { data: foreignEdit } = await mgr
     .from("teams")
@@ -183,7 +233,11 @@ async function main() {
     .from("teams")
     .update({ name: `Renamed ${stamp}` })
     .eq("id", teamA.id);
-  check("cannot rename their own team (column guard)", Boolean(renameErr), "rename succeeded");
+  check(
+    "cannot rename their own team (column guard)",
+    Boolean(renameErr),
+    "rename succeeded",
+  );
 
   const { error: mgrPlayer } = await mgr
     .from("players")
@@ -216,13 +270,21 @@ async function main() {
     .update({ status: "played", home_score: 2, away_score: 1 })
     .eq("id", match.id)
     .select("id");
-  check("can enter a result", !scoreErr && (scored ?? []).length === 1, scoreErr?.message);
+  check(
+    "can enter a result",
+    !scoreErr && (scored ?? []).length === 1,
+    scoreErr?.message,
+  );
 
   const { error: fixtureErr } = await scorer
     .from("matches")
     .update({ home_team_id: teamB.id })
     .eq("id", match.id);
-  check("cannot change the fixture (column split)", Boolean(fixtureErr), "update succeeded");
+  check(
+    "cannot change the fixture (column split)",
+    Boolean(fixtureErr),
+    "update succeeded",
+  );
 
   const { error: gwErr } = await scorer.from("gameweeks").insert({
     season_id: season.id,
@@ -252,10 +314,9 @@ async function main() {
   // the only thing standing between a manager and another club's crest.
   console.log("\nStorage uploads");
 
-  const png = new Blob(
-    [Buffer.from("89504e470d0a1a0a0000000d49484452", "hex")],
-    { type: "image/png" },
-  );
+  const png = new Blob([Buffer.from("89504e470d0a1a0a0000000d49484452", "hex")], {
+    type: "image/png",
+  });
   const upload = (client, path) =>
     client.storage.from("media").upload(path, png, { upsert: true });
 
@@ -274,14 +335,20 @@ async function main() {
     "upload succeeded",
   );
 
-  const managerPlayerPhoto = await upload(mgr, `players/${teamA.id}/rlscheck-${stamp}.png`);
+  const managerPlayerPhoto = await upload(
+    mgr,
+    `players/${teamA.id}/rlscheck-${stamp}.png`,
+  );
   check(
     "a manager cannot upload player photos",
     Boolean(managerPlayerPhoto.error),
     "upload succeeded",
   );
 
-  const scorerCrest = await upload(scorer, `teams/${teamA.id}/rlscheck-scorer-${stamp}.png`);
+  const scorerCrest = await upload(
+    scorer,
+    `teams/${teamA.id}/rlscheck-scorer-${stamp}.png`,
+  );
   check(
     "a results-only admin cannot upload a crest",
     Boolean(scorerCrest.error),
@@ -292,7 +359,6 @@ async function main() {
   console.log("\nAdmin pages, as a results-only admin");
 
   const base = BASE;
-  await assertOurApp(base);
   const scorerSession = await (async () => {
     const c = anon();
     const { data } = await c.auth.signInWithPassword({
@@ -323,7 +389,10 @@ async function main() {
       chunks.length === 1
         ? `sb-${ref}-auth-token=${encodeURIComponent(chunks[0])}`
         : chunks
-            .map((chunk, index) => `sb-${ref}-auth-token.${index}=${encodeURIComponent(chunk)}`)
+            .map(
+              (chunk, index) =>
+                `sb-${ref}-auth-token.${index}=${encodeURIComponent(chunk)}`,
+            )
             .join("; ");
 
     const page = async (path) => {
@@ -344,7 +413,9 @@ async function main() {
       teams.status === 200 &&
         teams.body.includes("do not have access") &&
         !teams.body.includes("Something went wrong"),
-      teams.body.includes("Something went wrong") ? "error boundary" : `status ${teams.status}`,
+      teams.body.includes("Something went wrong")
+        ? "error boundary"
+        : `status ${teams.status}`,
     );
 
     const admins = await page("/admin/admins");
@@ -379,13 +450,20 @@ async function main() {
     } else {
       const { data: ownerTeam, error: ownerTeamErr } = await owner
         .from("teams")
-        .insert({ name: `Owner Team ${stamp}`, short_name: "OWN", slug: `owner-${stamp}` })
+        .insert({
+          name: `Owner Team ${stamp}`,
+          short_name: "OWN",
+          slug: `owner-${stamp}`,
+        })
         .select("id")
         .single();
       check("owner can create a team", !ownerTeamErr, ownerTeamErr?.message);
       if (ownerTeam) created.teams.push(ownerTeam.id);
 
-      const { data: ownerNews } = await owner.from("news").select("id").eq("id", draft.id);
+      const { data: ownerNews } = await owner
+        .from("news")
+        .select("id")
+        .eq("id", draft.id);
       check("owner can see unpublished news", (ownerNews ?? []).length === 1);
     }
   } else {

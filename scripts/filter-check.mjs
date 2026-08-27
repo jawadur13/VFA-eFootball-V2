@@ -245,9 +245,18 @@ if (playingTeam) {
  * ever renders only the enrolled ones, this is what says so.
  */
 {
+  /*
+    Active clubs, not every club that ever existed.
+
+    This counted all of them until 27 August, when making a club inactive
+    started meaning something: it is no longer offered when a season is built.
+    Counting the whole table made this check fail on the fix.
+  */
   const { count: clubs } = await db
     .from("teams")
-    .select("id", { count: "exact", head: true });
+    .select("id", { count: "exact", head: true })
+    .eq("status", "active");
+
   const { data: competition } = await db
     .from("competitions")
     .select("id, slug")
@@ -275,10 +284,38 @@ if (playingTeam) {
     const ticked = occurrences("checked=");
 
     check(
-      "/admin/competitions/:slug: every club is on screen to tick",
+      "/admin/competitions/:slug: every active club is on screen to tick",
       page.status === 200 && boxes >= clubs,
-      boxes + " checkboxes for " + clubs + " clubs",
+      boxes + " checkboxes for " + clubs + " active clubs",
     );
+    /*
+      An inactive club that is *not* already enrolled here.
+
+      The distinction is the whole rule: an inactive club already in a
+      competition stays on the list, because the picker saves exactly what is
+      ticked and hiding it would quietly drop it. Picking any inactive club
+      failed on Apex Aces, which is inactive and genuinely enrolled in the
+      Season 05 competition this check happened to choose.
+    */
+    const { data: enrolledHere } = await db
+      .from("competition_teams")
+      .select("team_id")
+      .eq("competition_id", competition.id);
+    const inside = new Set((enrolledHere ?? []).map((row) => row.team_id));
+
+    const { data: inactive } = await db
+      .from("teams")
+      .select("id, name")
+      .eq("status", "retired");
+    const outsider = (inactive ?? []).find((club) => !inside.has(club.id));
+
+    if (outsider) {
+      check(
+        "/admin/competitions/:slug: an inactive club is not offered",
+        !page.body.includes(outsider.name),
+        outsider.name + " is still listed",
+      );
+    }
     check(
       "/admin/competitions/:slug: the enrolled ones arrive ticked",
       ticked >= (enrolled ?? 0) && ticked <= clubs,
@@ -394,8 +431,28 @@ if (team) {
     });
   }
 
-  // The all-time table: one row per club that has ever played.
-  await assertList({ name: "/records", path: "/records", term: team.name.slice(0, 4) });
+  /*
+    The all-time table: one row per club that has ever *played*.
+
+    So the term comes from a match, not from `teams` in row order — which now
+    returns Invincible Gunners, drafted in August with no match behind it, and
+    a search for a club that is honestly absent narrowed 36 rows to 0. The same
+    trap as `playingTeam` above, one list further down.
+  */
+  const { data: everPlayed } = await db
+    .from("matches")
+    .select("home:home_team_id(name)")
+    .not("home_team_id", "is", null)
+    .limit(1)
+    .maybeSingle();
+
+  if (everPlayed?.home?.name) {
+    await assertList({
+      name: "/records",
+      path: "/records",
+      term: everPlayed.home.name.slice(0, 4),
+    });
+  }
 }
 
 /**
