@@ -15,7 +15,19 @@ import { captainBadge, captainTitle } from "@/lib/squad-warnings";
 import { byOpponent, type SidedMatch } from "@/lib/head-to-head";
 import { matchesText } from "@/lib/filter";
 import { parseListParams } from "@/lib/list-params";
-import { FilterBar, SearchInput, SortHeader } from "@/components/ui/filters";
+import {
+  FilterBar,
+  FilterSelect,
+  SearchInput,
+  SortHeader,
+} from "@/components/ui/filters";
+import {
+  POSITIONS,
+  SQUAD_SORT,
+  matchesPosition,
+  orderSquad,
+  type SquadSort,
+} from "@/lib/squad-order";
 
 /** Columns the opponents table may be ordered by; the first is the default. */
 const OPPONENT_SORT = [
@@ -77,7 +89,20 @@ export default async function TeamProfilePage({
   searchParams,
 }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ q?: string; sort?: string; dir?: string }>;
+  searchParams: Promise<{
+    q?: string;
+    sort?: string;
+    dir?: string;
+    /*
+      The squad keeps its own four. Two sortable tables on one page sharing
+      `?sort=` would mean choosing a column in the opponents table silently
+      reordering the squad behind the tab you cannot see.
+    */
+    sq?: string;
+    pos?: string;
+    psort?: string;
+    pdir?: string;
+  }>;
 }) {
   const [{ slug }, query] = await Promise.all([params, searchParams]);
   const team = await getTeamBySlug(slug);
@@ -131,6 +156,28 @@ export default async function TeamProfilePage({
     sortable: OPPONENT_SORT,
     defaultDir: "desc",
   });
+
+  /*
+    A squad is 24 to 38 people, which is more than a screenful and enough to
+    lose somebody in — so it searches by name, narrows to one position, and
+    sorts on any of its four columns.
+  */
+  const squadQuery = (query.sq ?? "").trim();
+  const position = (query.pos ?? "").trim();
+  const squadOrder = parseListParams(
+    { q: query.sq, sort: query.psort, dir: query.pdir },
+    { sortable: SQUAD_SORT },
+  );
+
+  const shownSquad = orderSquad(
+    squad.filter(
+      (player) =>
+        matchesPosition(player, position) &&
+        matchesText([player.name, player.position], squadQuery),
+    ),
+    squadOrder.sort as SquadSort,
+    squadOrder.ascending,
+  );
 
   const searchedMatches = allMatches.filter((match) =>
     matchesText([match.homeName, match.awayName, match.seasonName], q),
@@ -249,45 +296,88 @@ export default async function TeamProfilePage({
           {squad.length === 0 ? (
             <EmptyState>No players on the roster yet.</EmptyState>
           ) : (
-            <div className="overflow-x-auto rounded-xl bg-bg-elev shadow-e1">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead className="w-12">#</TableHead>
-                    <TableHead>Player</TableHead>
-                    <TableHead className="w-16">Pos</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {squad.map((player) => (
-                    <TableRow key={player.id}>
-                      <TableCell className="tnum text-fg-muted">
-                        {player.jerseyNo ?? "—"}
-                      </TableCell>
-                      <TableCell>
-                        <Link
-                          href={`/players/${player.id}`}
-                          className="font-medium text-fg hover:underline"
-                        >
-                          {player.name}
-                        </Link>
-                        {captainBadge(player.captainRank) ? (
-                          <Badge
-                            variant="outline"
-                            className="ml-2 align-middle"
-                            title={captainTitle(player.captainRank) ?? undefined}
-                          >
-                            {captainBadge(player.captainRank)}
-                          </Badge>
-                        ) : null}
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant="outline">{player.position}</Badge>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+            <div className="flex flex-col gap-4">
+              <FilterBar params={["sq", "pos", "psort", "pdir"]}>
+                <SearchInput placeholder="Search the squad" param="sq" />
+                <FilterSelect
+                  param="pos"
+                  label="Position"
+                  allLabel="All positions"
+                  options={POSITIONS.map((value) => ({ value, label: value }))}
+                />
+                <span className="text-small text-fg-subtle">
+                  {shownSquad.length} of {squad.length}
+                </span>
+              </FilterBar>
+
+              {shownSquad.length === 0 ? (
+                <EmptyState>
+                  {squadQuery
+                    ? `No player matches "${squadQuery}".`
+                    : "No player in that position."}
+                </EmptyState>
+              ) : (
+                <div className="overflow-x-auto rounded-xl bg-bg-elev shadow-e1">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead className="w-16">
+                          <SortHeader field="number" sortParam="psort" dirParam="pdir">
+                            #
+                          </SortHeader>
+                        </TableHead>
+                        <TableHead>
+                          <SortHeader field="name" sortParam="psort" dirParam="pdir">
+                            Player
+                          </SortHeader>
+                        </TableHead>
+                        <TableHead className="w-24">
+                          <SortHeader field="armband" sortParam="psort" dirParam="pdir">
+                            Armband
+                          </SortHeader>
+                        </TableHead>
+                        <TableHead className="w-20">
+                          <SortHeader field="position" sortParam="psort" dirParam="pdir">
+                            Pos
+                          </SortHeader>
+                        </TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {shownSquad.map((player) => (
+                        <TableRow key={player.id}>
+                          <TableCell className="tnum text-fg-muted">
+                            {player.jerseyNo ?? "—"}
+                          </TableCell>
+                          <TableCell>
+                            <Link
+                              href={`/players/${player.id}`}
+                              className="font-medium text-fg hover:underline"
+                            >
+                              {player.name}
+                            </Link>
+                          </TableCell>
+                          <TableCell>
+                            {captainBadge(player.captainRank) ? (
+                              <Badge
+                                variant="outline"
+                                title={captainTitle(player.captainRank) ?? undefined}
+                              >
+                                {captainBadge(player.captainRank)}
+                              </Badge>
+                            ) : (
+                              <span className="text-fg-subtle">—</span>
+                            )}
+                          </TableCell>
+                          <TableCell>
+                            <Badge variant="outline">{player.position}</Badge>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+              )}
             </div>
           )}
         </TabsContent>

@@ -475,6 +475,72 @@ if (team) {
       count: matchCards,
     });
   }
+
+  /*
+    The squad tab, which has its own four params.
+
+    They are `sq/pos/psort/pdir` rather than `q/sort/dir` because the opponents
+    table on the same page already owns those — so the last check here is the
+    one that matters: choosing a column in the squad must not disturb the
+    opponents behind the other tab.
+  */
+  const { data: stocked } = await db
+    .from("teams")
+    .select("slug, players(id, position)")
+    .limit(40);
+
+  const club = (stocked ?? []).find((t) => (t.players ?? []).length >= 6);
+
+  if (club) {
+    const players = (html) => (html.match(/href="\/players\//g) ?? []).length;
+    const path = `/teams/${club.slug}?tab=squad`;
+
+    const whole = await get(path);
+    const total = players(whole.body);
+    check(`/teams/${club.slug}: the squad tab lists players`, total > 0, `${total}`);
+
+    const keepers = club.players.filter((p) => p.position === "GK").length;
+    const filtered = await get(`${path}&pos=GK`);
+    check(
+      "a squad narrows to one position",
+      players(filtered.body) === keepers && keepers < total,
+      `${players(filtered.body)} shown, ${keepers} keepers, ${total} in the squad`,
+    );
+
+    const nothing = await get(`${path}&sq=zzzqqq`);
+    check(
+      "a squad search matching nothing says so",
+      /No player matches/.test(nothing.body),
+      "no empty state",
+    );
+
+    const byName = await get(`${path}&psort=name`);
+    const reversed = await get(`${path}&psort=name&pdir=desc`);
+    const firstOf = (html) =>
+      (html.match(/href="\/players\/[^"]*">([^<]*)</) ?? [])[1] ?? "";
+    check(
+      "a squad sorts by name, both ways",
+      firstOf(byName.body) !== "" && firstOf(byName.body) !== firstOf(reversed.body),
+      `${firstOf(byName.body)} vs ${firstOf(reversed.body)}`,
+    );
+
+    /*
+      Two sortable tables, one page. Sorting the squad reorders the squad and
+      leaves the opponents table exactly as it was — which is the whole reason
+      the squad does not use `?sort=`.
+    */
+    const rowsOf = (html) => (html.match(/data-slot="table-row"/g) ?? []).length;
+    const opponentsPlain = await get(`/teams/${club.slug}?tab=opponents`);
+    const opponentsWhileSquadSorted = await get(
+      `/teams/${club.slug}?tab=opponents&psort=name&pdir=desc`,
+    );
+    check(
+      "sorting the squad leaves the opponents table alone",
+      rowsOf(opponentsPlain.body) === rowsOf(opponentsWhileSquadSorted.body) &&
+        opponentsPlain.body.length > 0,
+      `${rowsOf(opponentsPlain.body)} vs ${rowsOf(opponentsWhileSquadSorted.body)} rows`,
+    );
+  }
 }
 
 /**

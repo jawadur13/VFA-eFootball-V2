@@ -213,16 +213,27 @@ export function SortHeader({
   children,
   align = "left",
   className,
+  sortParam = "sort",
+  dirParam = "dir",
 }: {
   field: string;
   children: React.ReactNode;
   align?: "left" | "center" | "right";
   className?: string;
+  /**
+   * Which URL params this header owns.
+   *
+   * A page with two sortable tables in it — a club's squad and its opponents —
+   * would otherwise have them fighting over `?sort=`, and choosing a column in
+   * one would silently reorder the other.
+   */
+  sortParam?: string;
+  dirParam?: string;
 }) {
   const params = useSearchParams();
   const setParams = useSetParams();
-  const active = params.get("sort") === field;
-  const descending = active && params.get("dir") === "desc";
+  const active = params.get(sortParam) === field;
+  const descending = active && params.get(dirParam) === "desc";
 
   const Icon = !active ? ChevronsUpDown : descending ? ArrowDown : ArrowUp;
 
@@ -230,7 +241,10 @@ export function SortHeader({
     <button
       type="button"
       onClick={() =>
-        setParams({ sort: field, dir: active && !descending ? "desc" : "asc" })
+        setParams({
+          [sortParam]: field,
+          [dirParam]: active && !descending ? "desc" : "asc",
+        })
       }
       className={cn(
         "-mx-1 inline-flex items-center gap-1 rounded px-1 py-0.5 transition-colors hover:text-fg",
@@ -250,11 +264,13 @@ export function SortHeader({
 }
 
 /** The `aria-sort` value for the column a SortHeader sits in. */
-export function useSortState(field: string) {
+export function useSortState(field: string, sortParam = "sort", dirParam = "dir") {
   const params = useSearchParams();
-  const active = params.get("sort") === field;
+  const active = params.get(sortParam) === field;
   if (!active) return "none" as const;
-  return params.get("dir") === "desc" ? ("descending" as const) : ("ascending" as const);
+  return params.get(dirParam) === "desc"
+    ? ("descending" as const)
+    : ("ascending" as const);
 }
 
 /**

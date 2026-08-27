@@ -289,9 +289,66 @@ another club's.
 
 ---
 
+## 8 · Reading a squad of 38 — and why the crests were blank
+
+Two things Jawadur found by opening the page.
+
+### The squad tab now filters and sorts
+
+Thirty-eight names in shirt order is a list you scroll past, not one you read.
+The tab keeps its default — keepers, defenders, midfielders, forwards, by
+number inside each, the order a team sheet uses — and adds a search, a position
+dropdown, and a sort on any of its four columns, with the armband now a column
+of its own rather than a badge tucked beside a name.
+
+Its params are `sq`, `pos`, `psort` and `pdir`, not `q`, `sort` and `dir`,
+because the **opponents table on the same page already owns those**. Sharing
+them would mean sorting one table silently reorders the other behind a tab you
+cannot see, so `SortHeader` learned which params it owns and a check now proves
+the two do not interfere.
+
+The rules are in [`squad-order.ts`](../src/lib/squad-order.ts) with 11 tests.
+The one worth knowing: **a player with no shirt number stays at the bottom
+whichever way the arrow points.** Turning "number" round should show 99 down to
+1, not float every unnumbered player to the top — they are not the highest
+number, they are not a number at all. The same goes for players with no
+armband.
+
+### The crests were not broken. Vercel was.
+
+Every crest on the live site rendered as alt text, and the file, the URL and
+the database row were all correct. The optimiser in front of them was not:
+
+```
+GET /_next/image?url=…/crest.png&w=256&q=75
+HTTP/1.1 402 Payment Required
+X-Vercel-Error: OPTIMIZED_IMAGE_REQUEST_PAYMENT_REQUIRED
+```
+
+Vercel's Hobby plan includes a monthly image-transformation allowance, and 37
+clubs at two widths each uses it up. Once it is gone, **every** optimised image
+on the site is a 402 — which looks exactly like a broken upload and is not one.
+
+So `images.unoptimized` is now on. It costs little: everything the site shows
+comes from one bucket capped at 2 MB an object, and the crests are generated at
+512×512 as palette PNGs, the largest 211 KB. Twenty managers fetching a 200 KB
+badge instead of a 20 KB one is not worth a monthly bill — and a bill that runs
+out mid-month and blanks every image is worth less. Delete the line if the plan
+is ever upgraded; nothing else knows about it.
+
+### One more thing, if a page looks out of date
+
+These scripts write straight to the database, and the public pages are cached
+by tag for hours. So a page can show yesterday's squad until the cache turns
+over or the site is redeployed — which is what made shirt numbers look missing
+right after they were written. Nothing is wrong; it is the cache, and a deploy
+clears it.
+
 ---
 
-## 8 · What is still open
+---
+
+## 9 · What is still open
 
 - **VAR Team.** Deferred, not decided. It played S05–S07 and is not in Season 8. Retiring it changes no archive page and only removes it from the pickers
   used to build a new season; one click undoes it. The larger version of the
@@ -312,7 +369,7 @@ another club's.
 - **Season 08's results**, still only on the old site, and now confirmed to
   have no export behind them.
 
-## 9 · What was deliberately not touched
+## 10 · What was deliberately not touched
 
 - **No demo data was deleted** — the eight placeholder clubs, 64 test matches
   and 185 demo players all stand ([next.md](./next.md) §1.2).

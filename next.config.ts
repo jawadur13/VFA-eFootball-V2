@@ -33,6 +33,27 @@ const nextConfig: NextConfig = {
     dangerouslyAllowSVG: true,
     contentDispositionType: "attachment",
     contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
+
+    /**
+     * Images are served as they are, without going through Next's optimiser.
+     *
+     * Not a preference — a fix. On 27 August every crest on the live site was
+     * a broken image: Vercel answers `/_next/image` with **402 Payment
+     * Required** once the Hobby plan's monthly transformation allowance is
+     * used up, and 37 clubs at two widths each gets there quickly. The images
+     * were fine; the optimiser in front of them was not.
+     *
+     * It costs little to turn off here. Everything this site shows comes out
+     * of one Storage bucket capped at 2 MB an object, and the crests are
+     * generated at 512×512 as palette PNGs — the largest is 211 KB. Twenty
+     * managers downloading a 200 KB badge instead of a 20 KB one is not a
+     * problem worth a monthly bill, and a bill that expires mid-month and
+     * breaks every image on the site is a worse one.
+     *
+     * If the plan is ever upgraded, delete this line and the optimiser comes
+     * straight back — nothing else in the app knows about it.
+     */
+    unoptimized: true,
   },
 };
 
