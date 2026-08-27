@@ -21,6 +21,8 @@ export type ManagerContext = {
     shortName: string;
     slug: string;
     logoUrl: string | null;
+    /** `retired` is what the database calls a club that no longer competes. */
+    status: string;
     bio: string | null;
     socials: { twitter?: string; youtube?: string; discord?: string } | null;
   } | null;
@@ -42,7 +44,7 @@ export async function getManagerContext(): Promise<ManagerContext> {
 
   const { data: team } = await supabase
     .from("teams")
-    .select("id, name, short_name, slug, logo_url, bio, socials")
+    .select("id, name, short_name, slug, logo_url, status, bio, socials")
     .eq("manager_id", manager.id)
     .maybeSingle();
 
@@ -56,6 +58,7 @@ export async function getManagerContext(): Promise<ManagerContext> {
           shortName: team.short_name,
           slug: team.slug,
           logoUrl: team.logo_url,
+          status: team.status,
           bio: team.bio,
           socials: (team.socials ?? null) as {
             twitter?: string;
@@ -78,11 +81,28 @@ export async function getManagerOverview(teamId: string) {
   const matches = await getTeamMatches(teamId, season.id);
   const squad = await getSquad(teamId);
 
-  // League position, if the club is in a table.
+  /*
+    League position **in this season**, if the club is in a table.
+
+    The season filter is the whole of it. Without it this took every standings
+    row the club had ever had, ordered by rank and took the first — so it
+    showed their best finish in any season, under this season's name. Blaze
+    Dominion's dashboard read "League position 1 · 65 pts from 24 played" while
+    saying "Season 09" beside it and "no fixtures" below: that was Season 06,
+    which they won. Every manager whose club is not in the current season saw
+    a placing that belonged to a different year.
+
+    Still ordered by rank, because a club can be in four competitions at once
+    and the best of them is the one worth a tile — which is why the hint names
+    the competition rather than leaving you to guess.
+  */
   const { data: standing } = await supabase
     .from("standings")
-    .select("rank, played, won, drawn, lost, points, goal_diff, stages(name, competitions(name, slug))")
+    .select(
+      "rank, played, won, drawn, lost, points, goal_diff, stages!inner(name, competitions!inner(name, slug, season_id))",
+    )
     .eq("team_id", teamId)
+    .eq("stages.competitions.season_id", season.id)
     .order("rank")
     .limit(1)
     .maybeSingle();
@@ -91,7 +111,10 @@ export async function getManagerOverview(teamId: string) {
     season,
     standing,
     fixtures: matches.filter((m) => m.status !== "played").slice(0, 5),
-    results: matches.filter((m) => m.status === "played").slice(-5).reverse(),
+    results: matches
+      .filter((m) => m.status === "played")
+      .slice(-5)
+      .reverse(),
     squadSize: squad.length,
   };
 }

@@ -365,6 +365,16 @@ badge.
 27 August while the decision was open ([next.md](./next.md) §1.4). This is that
 decision, and §1.4 is now closed.
 
+### The four stray clubs are gone
+
+`RLS Team A/B`, two pairs of them, stranded on the public club list by
+`db:rls-check` exiting early. Removed at Jawadur's request, in the order the
+harness's own cleanup uses: two matches, two stages, two news drafts, four
+clubs, four managers, six logins. A match only went if **both** sides were
+strays, so a real result could never have been caught by it.
+
+37 clubs now, 20 of them active — Season 8's twelve and the eight demo clubs.
+
 ### What the picker showed, and what it shipped
 
 Filtering inactive clubs out in the browser was not enough. The server still
@@ -391,9 +401,47 @@ active and every club in `teams` had played.
 
 ---
 
+## 10 · Three things the dashboard was not saying
+
+### A manager could not tell their club had stood down
+
+The "Inactive" badge existed on the club list and the club's public page —
+everywhere except the one page its own manager reads. Sign in with an inactive
+club and the dashboard was simply empty: no fixture, no result, no position,
+and no reason given. It now carries the badge and one sentence saying the club
+is not in the current season, that everything it has ever done is still on its
+public page, and that an admin can bring it back.
+
+### The league position was somebody else's year
+
+Found by Jawadur, looking at his own screen. Blaze Dominion's dashboard read
+**"League position 1 · 65 pts from 24 played"** under a heading that said
+Season 09, with "No fixtures scheduled" directly below it.
+
+That was Season 06, which they won. The query took every standings row the club
+had ever had, ordered by rank and took the first — so it showed a club's best
+finish in any season, labelled as the current one. **Every one of the twelve
+managers saw it**, because none of their clubs is in Season 09 yet: a placing
+from a different year, presented as this one.
+
+One filter fixes it — the season. The tile now reads "Not in Season 09" for a
+club that is not in it, and a real figure for one that is.
+
+Nothing tested this, which is why it survived. It is a database query rather
+than a rule, so there is no pure function to test; a check would have to sign
+in as a manager whose club is out of the season and read the tile. Worth doing,
+not done.
+
+### And the hint now names the competition
+
+A club can be in four at once. "1st · 65 pts" said nothing about _which_ table,
+and the competition name was already in the query.
+
 ---
 
-## 10 · What is still open
+---
+
+## 11 · What is still open
 
 - **VAR Team.** Deferred, not decided. It played S05–S07 and is not in Season 8. Retiring it changes no archive page and only removes it from the pickers
   used to build a new season; one click undoes it. The larger version of the
@@ -414,7 +462,7 @@ active and every club in `teams` had played.
 - **Season 08's results**, still only on the old site, and now confirmed to
   have no export behind them.
 
-## 11 · What was deliberately not touched
+## 12 · What was deliberately not touched
 
 - **No demo data was deleted** — the eight placeholder clubs, 64 test matches
   and 185 demo players all stand ([next.md](./next.md) §1.2).
