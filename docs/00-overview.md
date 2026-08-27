@@ -65,10 +65,13 @@ migrations win.
 | [12](./12-security-privacy.md)            | Security & privacy   | Auth, storage, uploads, audit log       |
 | [13](./13-data-seeding-content.md)        | Data & content       | Seeding, demo data, the rulebook        |
 
-Several loose files sit outside the numbered set. One is live:
+Several loose files sit outside the numbered set. Two are live:
 
 - [`next.md`](./next.md) — everything still open, with a box under each item
   for Jawadur to answer in. Start here.
+- [`season-09-clubs.md`](./season-09-clubs.md) — the twelve clubs of Season 8,
+  read off the old site: which exist, which are new, and the questions that
+  have to be answered before any of it is written down
 
 The rest are closed records, kept because they hold the reasoning behind
 things that are now built:
