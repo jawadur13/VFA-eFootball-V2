@@ -479,6 +479,30 @@ works.
   page that showed the next five and the last five was a page you left in order
   to find the rest.
 
+### Ten places instead of three
+
+Twitter, YouTube and Discord were the whole list, on both forms, written out
+twice. Now: **Facebook, WhatsApp, Instagram, X, YouTube, TikTok, Discord,
+Telegram, Twitch and a website** — one list in
+[`socials.ts`](../src/lib/socials.ts) that both forms and both public pages
+read, so the eleventh is a line rather than an edit in six places.
+
+Two things it had to get right, because a form that says "link" gets whatever
+people know:
+
+- **A handle is not a URL.** Typing `@rafid` for Instagram used to produce
+  `<a href="@rafid">`, which the browser reads as a path on _this_ site. Each
+  platform now turns its own handle into an address: `@rafid` →
+  `https://instagram.com/rafid`, `+880 1712-345678` → `https://wa.me/8801712345678`.
+- **Not everything is a place.** A Discord username is a name; there is nowhere
+  to send you. Those render as readable text rather than a link that goes
+  nowhere.
+
+X is still stored under the key `twitter`, because that is what the existing
+rows say. The label moved on; the key is data and does not get to. 17 tests,
+one of which is that an unknown key from some future list still shows up rather
+than vanishing.
+
 ### The squad says who is actually playing
 
 Goals, assists, men of the match and the weekly awards were all in the database

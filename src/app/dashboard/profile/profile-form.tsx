@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { ImageUpload } from "@/components/admin/image-upload";
+import { SocialFields } from "@/components/dashboard/social-fields";
 
 const initial: ActionResult = { error: null };
 
@@ -75,28 +76,7 @@ export function ProfileForm({ manager }: { manager: ManagerProfile }) {
         />
       </div>
 
-      <fieldset className="flex flex-col gap-3">
-        <legend className="text-body font-medium text-fg">Links</legend>
-        <div className="grid gap-3 sm:grid-cols-3">
-          {(
-            [
-              ["twitter", "X / Twitter", "https://x.com/…"],
-              ["youtube", "YouTube", "https://youtube.com/@…"],
-              ["discord", "Discord", "username or invite"],
-            ] as const
-          ).map(([key, label, placeholder]) => (
-            <div key={key} className="flex flex-col gap-2">
-              <Label htmlFor={key}>{label}</Label>
-              <Input
-                id={key}
-                name={key}
-                defaultValue={socials[key] ?? ""}
-                placeholder={placeholder}
-              />
-            </div>
-          ))}
-        </div>
-      </fieldset>
+      <SocialFields values={socials} idPrefix="me" />
 
       <div className="flex items-center gap-3">
         <Button type="submit" disabled={pending}>

@@ -5,6 +5,19 @@ import { expire } from "@/server/admin/expire";
 import { requireManager } from "@/server/auth";
 import { authedClient } from "@/server/db";
 import { guarded, ok, fail, type ActionResult } from "@/server/admin/shared";
+import { SOCIAL_KEYS } from "@/lib/socials";
+
+/** Every platform on the form, as it was filled in. Blanks are not stored. */
+function readSocials(formData: FormData): Record<string, string> | null {
+  const socials: Record<string, string> = {};
+  for (const key of SOCIAL_KEYS) {
+    const value = String(formData.get(key) ?? "")
+      .trim()
+      .slice(0, 200);
+    if (value) socials[key] = value;
+  }
+  return Object.keys(socials).length > 0 ? socials : null;
+}
 
 /**
  * A manager may change their club's bio, socials and logo — nothing else.
@@ -26,21 +39,13 @@ export async function updateTeamBranding(
 
     const bio = String(formData.get("bio") ?? "").trim();
     const logoUrl = String(formData.get("logo_url") ?? "").trim();
-    const twitter = String(formData.get("twitter") ?? "").trim();
-    const youtube = String(formData.get("youtube") ?? "").trim();
-    const discord = String(formData.get("discord") ?? "").trim();
-
-    const socials: Record<string, string> = {};
-    if (twitter) socials.twitter = twitter;
-    if (youtube) socials.youtube = youtube;
-    if (discord) socials.discord = discord;
 
     const { error } = await supabase
       .from("teams")
       .update({
         bio: bio || null,
         logo_url: logoUrl || null,
-        socials: Object.keys(socials).length > 0 ? socials : null,
+        socials: readSocials(formData),
       })
       .eq("id", teamId);
 
@@ -82,19 +87,13 @@ export async function updateOwnProfile(
     const bio = String(formData.get("bio") ?? "").trim();
     const photoUrl = String(formData.get("photo_url") ?? "").trim();
 
-    const socials: Record<string, string> = {};
-    for (const key of ["twitter", "youtube", "discord"]) {
-      const value = String(formData.get(key) ?? "").trim();
-      if (value) socials[key] = value;
-    }
-
     const { data, error } = await supabase
       .from("managers")
       .update({
         nickname: nickname || null,
         bio: bio || null,
         photo_url: photoUrl || null,
-        socials: Object.keys(socials).length > 0 ? socials : null,
+        socials: readSocials(formData),
       })
       .eq("profile_id", actor.id)
       .select("id")

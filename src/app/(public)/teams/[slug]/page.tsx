@@ -42,6 +42,7 @@ const OPPONENT_SORT = [
 import { getTeamHonours } from "@/server/public/honours";
 import { HonoursStrip } from "@/components/public/honours-strip";
 import { TeamCrest } from "@/components/public/team-crest";
+import { SocialRow } from "@/components/public/social-row";
 import { MatchList } from "@/components/public/match-list";
 import { EmptyState } from "@/components/public/empty-state";
 import { TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -195,8 +196,6 @@ export default async function TeamProfilePage({
     });
 
   const manager = team.managers;
-  const socials = (team.socials ?? {}) as Record<string, string>;
-  const socialEntries = Object.entries(socials).filter(([, value]) => value);
 
   return (
     <div className="flex flex-col gap-6">
@@ -275,21 +274,7 @@ export default async function TeamProfilePage({
           ) : (
             <p className="text-fg-muted">No club bio yet.</p>
           )}
-          {socialEntries.length > 0 ? (
-            <div className="flex flex-wrap gap-2">
-              {socialEntries.map(([key, value]) => (
-                <a
-                  key={key}
-                  href={value}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="rounded-md border border-input px-3 py-1.5 text-body text-fg-body hover:bg-bg-hover"
-                >
-                  {key}
-                </a>
-              ))}
-            </div>
-          ) : null}
+          <SocialRow socials={team.socials} />
         </TabsContent>
 
         <TabsContent value="squad">

@@ -5,6 +5,7 @@ import { TeamCrest } from "@/components/public/team-crest";
 import { Badge } from "@/components/ui/badge";
 import { EntityHeader } from "@/components/ui/page-header";
 import { ProfilePhoto } from "@/components/public/profile-photo";
+import { SocialRow } from "@/components/public/social-row";
 import { DEFAULT_OG_IMAGE, OG_BASE } from "@/lib/og";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
@@ -37,8 +38,6 @@ export default async function ManagerPage({
   if (!manager) notFound();
 
   const team = manager.teams;
-  const socials = (manager.socials ?? {}) as Record<string, string>;
-  const socialEntries = Object.entries(socials).filter(([, value]) => value);
 
   return (
     <div className="flex flex-col gap-6">
@@ -78,21 +77,7 @@ export default async function ManagerPage({
         <p className="whitespace-pre-line text-fg-body">{manager.bio}</p>
       ) : null}
 
-      {socialEntries.length > 0 ? (
-        <div className="flex flex-wrap gap-2">
-          {socialEntries.map(([key, value]) => (
-            <a
-              key={key}
-              href={value}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="rounded-md border border-input px-3 py-1.5 text-body text-fg-body hover:bg-bg-elev"
-            >
-              {key}
-            </a>
-          ))}
-        </div>
-      ) : null}
+      <SocialRow socials={manager.socials} />
     </div>
   );
 }
