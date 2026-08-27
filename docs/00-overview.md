@@ -83,6 +83,8 @@ things that are now built:
   was before
 - [`player-of-the-week.md`](./player-of-the-week.md) — the plan for the awards,
   and the answers that shaped them
+- [`player-identity.md`](./player-identity.md) — how one player survives a draft
+  every season, and the seven phases that made it so
 
 Two folders sit outside it too: [`references/`](./references/README.md) holds
 the VFA's own competition rules, and [`audit/`](./audit/README.md) holds the

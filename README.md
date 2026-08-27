@@ -281,7 +281,8 @@ the UI never offers a control that will refuse, and in Postgres via
   [`archive-import.md`](./docs/archive-import.md),
   [`archive-plan.md`](./docs/archive-plan.md),
   [`short-names.md`](./docs/short-names.md),
-  [`player-of-the-week.md`](./docs/player-of-the-week.md).
+  [`player-of-the-week.md`](./docs/player-of-the-week.md),
+  [`player-identity.md`](./docs/player-identity.md).
 
 ## Status
 

@@ -6,24 +6,26 @@
 >
 > **যা যা বাকি, শুধু সেটুকু।** শেষ হওয়া কাজ এখানে নেই। প্রতিটা অংশে আপনার মন্তব্য
 > লেখার জায়গা রাখা আছে — যেটা নিয়ে এগোতে চান, সেখানে লিখে দিলেই ধরব।
->
-> Replaces `reminders.md` and `todo.md`, both deleted on 26 August 2026.
 
 **How to use it:** write under the **আপনার উত্তর** line of anything you want
 moved on. Silence means "not now", which is a perfectly good answer and the one
 several of these have had for a while.
 
+Last updated **27 August 2026**. Since the last update, the draft system was
+built ([player-identity.md](./player-identity.md)) and both season-by-season
+histories with it, so three items have left this file.
+
 ---
 
 ## 1 · Yours — nothing here needs code
 
-|     | What                                     | Why it matters                                                                                                                                                |
-| --- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1.1 | **Season 08's remaining results**        | Being played on the old site. You said you would hand them over before Season 09 starts — the archive has a hole between 07 and 09 until then.                |
-| 1.2 | **Clear Season 09's demo data**          | Eight placeholder clubs (Bayern, Barcelona, Inter, Juventus, Liverpool, Man City, PSG, Real Madrid), 64 test matches, and now the demo awards on top of them. |
-| 1.3 | **Club crests**                          | 8 of 32 clubs have one. The rest show initials on their page and their short name on a share card — it works, but it is not a crest.                          |
-| 1.4 | **Retire the clubs that no longer play** | All 32 are `active`, including several whose last match was Season 04.                                                                                        |
-| 1.5 | **Walk the site on your phone**          | The one I would do first. See §3.1.                                                                                                                           |
+|     | What                                     | Why it matters                                                                                                                                 |
+| --- | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.1 | **Season 08's remaining results**        | Being played on the old site. You said you would hand them over before Season 09 starts — the archive has a hole between 07 and 09 until then. |
+| 1.2 | **Clear Season 09's demo data**          | Eight placeholder clubs, 64 test matches, 20 men of the match, 6 player awards, and 185 demo players in their squads.                          |
+| 1.3 | **Club crests**                          | 8 of 32 clubs have one. The rest show initials on their page and their short name on a share card — it works, but it is not a crest.           |
+| 1.4 | **Retire the clubs that no longer play** | All 32 are `active`, including several whose last match was Season 04.                                                                         |
+| 1.5 | **Walk the site on your phone**          | The one I would do first. See §3.1.                                                                                                            |
 
 > **আপনার উত্তর:**
 >
@@ -31,14 +33,16 @@ several of these have had for a while.
 
 ### A suggestion about 1.2
 
-Clearing the demo season by hand means deleting matches, then awards, then
-clubs, in the right order, without touching the seven imported seasons beside
-them. That is exactly the kind of job worth writing once and checking twice.
+Clearing the demo season by hand now means deleting in the right order —
+awards, then man-of-the-match references, then stats, then matches, then
+memberships, then clubs and players — without touching the seven imported
+seasons beside them. It has grown since I first offered this, and it is exactly
+the kind of job worth writing once and checking twice.
 
 I would write `scripts/clear-demo.mjs` — dry run first, listing precisely what
 it would remove — and run it only when you say. **And take a season export
-first**, from `/admin/seasons`: everything else in this project can be rebuilt
-from the database, and this is the one operation that removes rather than adds.
+first**, from `/admin/seasons`: everything else here can be rebuilt from the
+database, and this is the one operation that removes rather than adds.
 
 > **আপনার উত্তর:**
 >
@@ -58,32 +62,14 @@ With 15–20 managers this is the page most likely to be passed between them, an
 it needs no migration — only reading what the matches already say.
 
 **You said before:** not for now, do not remove anything, remind me. Nothing was
-removed.
+removed, and the player career page built this week is the same shape of work,
+so there is now a pattern to copy.
 
 > **আপনার উত্তর:**
 >
 > <!-- -->
 
-### 2.2 · Season-by-season history for players and clubs
-
-`roster_memberships` and `season_team_snapshots` have been recording who was
-where, under the name they had at the time, since the beginning. Nothing
-displays it yet.
-
-**You said before:** showing a club's _old_ squads might not look good — only
-the current one. Worth separating two features that sound alike: "which squad
-did this club have in Season 7" (your doubt) is not the same as "which clubs
-has this player played for" (a career, which usually reads well). The second
-can be built without the first.
-
-**When it has something to show:** after Season 09 closes. Before that there is
-one season, and one season is not a history.
-
-> **আপনার উত্তর:**
->
-> <!-- -->
-
-### 2.3 · Installable app (PWA)
+### 2.2 · Installable app (PWA)
 
 About twenty lines of work, deliberately behind §1.5: installing a site that is
 awkward on a phone makes the awkwardness permanent on the home screen.
@@ -92,31 +78,35 @@ awkward on a phone makes the awkwardness permanent on the home screen.
 >
 > <!-- -->
 
-### 2.4 · Players, seasons and the draft — **the big one**
+### 2.3 · No public list of players or managers
 
-Every season VFA rebuilds every squad from scratch, which the database is
-mostly shaped for and the admin panel actively fights: releasing a player marks
-them `retired`, the players list only shows `active`, and nothing sets a player
-back — so next season's draft can only be done by typing the names again, which
-creates a second row for the same person and splits their career in half.
+`/players/<id>` and `/managers/<id>` exist and are in the sitemap, but there is
+no `/players` or `/managers` index. The only way to a player is through a club
+squad or the stats table; the only way to a manager is through their club.
 
-The full analysis, the model and what I would build is
-[player-identity.md](./player-identity.md), with five questions at the end.
+This matters more now than when I first raised it: a player page carries a
+career, and a career nobody can browse to is a page waiting for a link that
+never comes. For 15–20 managers, `/managers` is the more useful of the two, and
+it pairs naturally with 2.1.
 
 > **আপনার উত্তর:**
 >
 > <!-- -->
 
-### 2.5 · No public list of players or managers
+### 2.4 · Three admin lists have no way through them
 
-Found while auditing the navigation and not raised before, so it is new here.
-`/players/<id>` and `/managers/<id>` exist and are in the sitemap, but there is
-no `/players` or `/managers` index. The only way to a player is through a club
-squad or the stats table; the only way to a manager is through their club.
+Found in the audit you asked for on 26 August. Everything else in the admin
+panel has search, filters and sorting; these three do not, and all three will
+bite as a real season fills up:
 
-For a league of 15–20 managers, `/managers` is the more useful of the two, and
-it pairs naturally with 2.1 — one page listing them, each opening a record
-worth reading.
+|                    |                                                          | Now        | A real season    |
+| ------------------ | -------------------------------------------------------- | ---------- | ---------------- |
+| `/admin/matches`   | search and filters, **no paging or column sort**         | 64 matches | 209 in Season 06 |
+| `/admin/gameweeks` | **nothing** — every Gameweek with all its matches inside | 6          | ~30              |
+| `/admin/awards`    | **nothing** — a card per Gameweek                        | 4          | ~30              |
+
+Paging on `/admin/matches` is the one worth doing first. The other two only
+become long once Season 09 is properly under way.
 
 > **আপনার উত্তর:**
 >
@@ -134,7 +124,7 @@ something is ugly, cramped or in the wrong order.
 
 The site is live at <https://vfa-efootball-v2beta.vercel.app/>. Twenty minutes
 on your phone, and a list of what looks wrong, is worth more than anything else
-on this page — and it unblocks 2.3.
+on this page — and it unblocks 2.2.
 
 > **আপনার উত্তর:**
 >
@@ -180,9 +170,21 @@ Closing a season is the one irreversible act in the admin panel, and it has
 never been done for real — only in the checks. It writes the honours, snapshots
 every club's identity, and locks the season against further writes.
 
-Before the real one, I would close a throwaway season end to end and read what
-came out. The reopen path exists, but a rehearsal costs an hour and a mistake
-costs the archive.
+It matters more now: the close also writes `season_team_snapshots`, and the
+squads it snapshots are the ones the new draft screens build. A rehearsal on a
+throwaway season costs an hour; a mistake costs the archive.
+
+> **আপনার উত্তর:**
+>
+> <!-- -->
+
+### 3.6 · A first draft, rehearsed
+
+New here, and small. The draft screens were built this week and have never met
+a real auction list — only my tests. Before Season 09's real draft, paste one
+club's actual list into `/admin/teams/<club>/squad` and see what the preview
+says about it. If the parser misreads the shape your auction produces, that is
+worth finding on a demo club rather than on the night.
 
 > **আপনার উত্তর:**
 >
@@ -194,6 +196,14 @@ costs the archive.
 
 - **Goalscorers before Season 09 are gone.** The old database never recorded
   them. Everything in the archive that could be rebuilt, was.
+- **Squads before Season 09 cannot be reconstructed either.** "Squads by
+  season" on a club page reads `roster_memberships`, and the imported seasons
+  have none — the old database recorded results, not rosters. Seasons 01–07
+  will always show matches and tables but no squad, and inventing one would be
+  a fabrication that reads as a record.
+- **No appearance counts anywhere.** Nothing records that a player was in a
+  squad for a match, only that they scored or assisted in one, so a "played"
+  column would be a number that looks like an appearance record and is not.
 - **The rate limiter counts per server instance.** On Vercel the site runs on
   several servers and each keeps its own count, so a determined person could
   get several times the intended limit. It matters when strangers can reach the
@@ -206,9 +216,10 @@ costs the archive.
 ## 5 · The context I build against
 
 - **Who it is for:** managers first, spectators second.
-- **Scale:** 15–20 active managers. Nobody is on the site yet — they arrive
-  when you share the link, and that is when the room to change things quietly
-  closes.
+- **Scale:** 15–20 active managers, 8 to 16 clubs depending on the season, no
+  squad limit — usually 28–30 a club, 40 at the most.
+- **Nobody is on the site yet.** They arrive when you share the link, and that
+  is when the room to change things quietly closes.
 - **Timeline:** ongoing, no fixed deadline.
 - **Community:** a Discord server exists; nothing here has been promised to
   anyone.
