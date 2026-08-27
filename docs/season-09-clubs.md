@@ -140,9 +140,85 @@ usable when [next.md](./next.md) §3.2 gets done.
 This closes [next.md](./next.md) §1.3 for the twelve clubs that matter. Twelve
 of our 24 real clubs still have none.
 
+## 6 · The squads — [`season-09-squads.mjs`](../scripts/season-09-squads.mjs)
+
+**338 players across the twelve**, from 24 at Beast Era and Scarlet Shield to
+38 at Wretchedly Terrible.
+
+The club pages on the old site are empty until JavaScript runs: each one fetches
+a published Google Sheet, one tab per club, three columns — Player, Position,
+Note. So the sheet is what this reads, not the page.
+
+The eight demo clubs turned out to be stocked with **real footballers under
+their real clubs** — Haaland at Manchester City, Pedri at Barcelona — so a good
+share of the auction list was already in the database. 250 names were new; **88
+were already here and were moved rather than copied**, which is the only
+option: `players.search_key` is unique, so a second Rúben Dias cannot be
+created without inventing a disambiguator for a person who does not need one.
+
+`--drop-demo` deletes the demo membership behind each of those 88 instead of
+closing it. A closed one would read as a transfer out of a club that never
+existed, and Season 9 would show a phantom spell at Bayern.
+
+### The six the identity key could not settle
+
+Only an **exact** identity-key match counts as the same person here. Nothing
+fuzzy is acted on, because a script that guesses is a script that welds two
+careers together by accident. Six names came back as new-but-similar. Three are
+the same footballer:
+
+| The sheet says    | Already here      |                                  |
+| ----------------- | ----------------- | -------------------------------- |
+| Andrew Robertson  | Andy Robertson    | the same name, one of them short |
+| Carlos Augesto    | Carlos Augusto    | a typo in the sheet              |
+| Wojciech Szszesny | Wojciech Szczęsny | a typo in the sheet              |
+
+The key folds accents; it does not fold typos, and it has no idea that Andy is
+short for Andrew. So those three are written into the script by name, not
+reached by lowering a threshold — because the number that would let them
+through lets the other three through too, and the other three are **different
+people**: Joan García (a keeper) is not Fran García (a defender), Fernando
+Torres is not Ferran Torres, and Michael Owen is not Michael Olise.
+
+### What the sheet has that we have no room for
+
+- **Jersey numbers.** There are none — the "No." column on the old site is just
+  the row's position on screen, generated as it draws.
+- **The Note column.** Twelve entries, of which the interesting ones are one
+  "Captain" and one "Vice Captain". Nothing records a captain, so both were
+  dropped rather than put somewhere they would not be looked for.
+- **Positions** come across as GK / DEF / MID / FWD and land as GK / DF / MF /
+  FW. Where the sheet and the demo data disagreed the sheet won: it is the more
+  recent statement of where somebody plays.
+
+### Two things that went wrong, and what they cost
+
+The first run created all 250 players and moved none of them, reporting "88
+moved" while every one of those had failed. The move built its query as
+`from(table).eq(...)`, and a PostgREST filter cannot come before the verb —
+there is no `.eq` to call on a bare table. It also counted the move before
+attempting it, which is why the tally read as success. Both are fixed: the verb
+comes first, and nothing is counted until it has been written.
+
+The second run died halfway through Star Vipers on a DNS blip — 338 names is
+338 round trips, and one `ENOTFOUND` was enough. Everything that crosses the
+network now gets three goes.
+
+Both were survivable because the script is re-runnable by design: a player
+already in the right club with an open membership is left exactly as they are.
+The third run finished clean, and a fourth would report 338 unchanged.
+
+### Verified afterwards
+
+Every club's player count equals its number of open memberships. 435 players in
+all, 338 at the twelve, 97 still at the eight demo clubs, none unattached, and
+**zero duplicate identity keys**.
+
 ---
 
-## 6 · What is still open
+---
+
+## 7 · What is still open
 
 - **VAR Team.** Deferred, not decided. It played S05–S07 and is not in Season 8. Retiring it changes no archive page and only removes it from the pickers
   used to build a new season; one click undoes it. The larger version of the
@@ -152,13 +228,18 @@ of our 24 real clubs still have none.
   `/admin/managers`, which already has a "Reset password" field on the edit
   dialog and needs no code. The one thing that dialog still cannot do is change
   an **email**, so a wrong address needs another run of the script.
-- **Season 09 itself.** These are clubs, not a season. No competition, no
-  fixtures, no squads. The draft screens are built and have still never met a
-  real auction list ([next.md](./next.md) §3.6).
+- **Season 09 itself.** There are clubs and squads now, but no competition and
+  no fixtures. The draft screens are built and still have never met a real
+  auction list ([next.md](./next.md) §3.7) — this import went round them.
+- **32 of the moved players carry demo match stats.** Their goals were scored
+  in the 64 fake matches, which belong to the demo clubs, so nothing shows on a
+  real club's page — but a career total will exceed the rows listed above it
+  until the demo season is cleared. Left alone rather than deleted piecemeal:
+  it goes with the rest of the demo data ([next.md](./next.md) §1.2).
 - **Season 08's results**, still only on the old site, and now confirmed to
   have no export behind them.
 
-## 7 · What was deliberately not touched
+## 8 · What was deliberately not touched
 
 - **No demo data was deleted** — the eight placeholder clubs, 64 test matches
   and 185 demo players all stand ([next.md](./next.md) §1.2).

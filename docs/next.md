@@ -21,13 +21,13 @@ with it and shrank 1.3 by half.
 
 ## 1 · Yours — nothing here needs code
 
-|     | What                                     | Why it matters                                                                                                                                 |
-| --- | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1.1 | **Season 08's remaining results**        | Being played on the old site. You said you would hand them over before Season 09 starts — the archive has a hole between 07 and 09 until then. |
-| 1.2 | **Clear Season 09's demo data**          | Eight placeholder clubs, 64 test matches, 20 men of the match, 6 player awards, 185 demo players, and a stand-in manager on Manchester City.   |
-| 1.3 | **Club crests**                          | Halved on 27 August: 12 of the 24 archive clubs still have none. The Season 9 twelve came across from the old site, badges and all.            |
-| 1.4 | **Retire the clubs that no longer play** | All 37 are `active`. VAR Team is the live case — S05, S06, S07 and then not in Season 8 — and you have deferred it once already.               |
-| 1.5 | **Walk the site on your phone**          | The one I would do first. See §3.1.                                                                                                            |
+|     | What                                     | Why it matters                                                                                                                                                              |
+| --- | ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.1 | **Season 08's remaining results**        | Being played on the old site. You said you would hand them over before Season 09 starts — the archive has a hole between 07 and 09 until then.                              |
+| 1.2 | **Clear Season 09's demo data**          | Eight placeholder clubs, 64 test matches, 20 men of the match, 6 player awards, a stand-in manager, and the 97 players left after 88 of them were drafted into real squads. |
+| 1.3 | **Club crests**                          | Halved on 27 August: 12 of the 24 archive clubs still have none. The Season 9 twelve came across from the old site, badges and all.                                         |
+| 1.4 | **Retire the clubs that no longer play** | All 37 are `active`. VAR Team is the live case — S05, S06, S07 and then not in Season 8 — and you have deferred it once already.                                            |
+| 1.5 | **Walk the site on your phone**          | The one I would do first. See §3.1.                                                                                                                                         |
 
 > **আপনার উত্তর:**
 >
@@ -40,6 +40,13 @@ awards, then man-of-the-match references, then stats, then matches, then
 memberships, then clubs and players — without touching the seven imported
 seasons beside them. It has grown since I first offered this, and it is exactly
 the kind of job worth writing once and checking twice.
+
+It got harder on 27 August, too. The demo clubs were stocked with real
+footballers, and 88 of them have since been drafted into the twelve real
+squads. So the clubs and the 97 players still behind them can go, but **32 of
+the players who left carry goals from the fake matches** — which is why their
+career total is larger than the seasons listed under it, and why the matches
+have to go before anything else does.
 
 I would write `scripts/clear-demo.mjs` — dry run first, listing precisely what
 it would remove — and run it only when you say. **And take a season export
