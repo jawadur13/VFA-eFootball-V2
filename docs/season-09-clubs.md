@@ -97,17 +97,28 @@ record later. It goes when the rest of the demo data goes.
 
 A manager in this system **cannot exist without an account** —
 `managers.profile_id` is `not null` and reaches `auth.users` — so each one has
-a real login. The addresses are `<club-slug>@vfa.invalid`. RFC 2606 reserves
-`.invalid` so that it can never be delegated, which makes these guaranteed to
-reach nobody. That is the point of a placeholder and also the catch:
+a real login, at `<club-slug>@vfa.com`.
 
-> **Nobody can reset their own password from one.** The list the script printed
-> is the only copy — `manager-logins.secret.txt` in the project root,
+They were first created on `vfa.invalid`, a domain RFC 2606 reserves so that it
+can never be delegated — safe, but permanently undeliverable. Jawadur owns
+`vfa.com` and will create the mailboxes there, so all thirteen were moved onto
+it, his own manager account included: it had been `manager1@vfa.demo` from the
+demo seed and is now `wretchedly-terrible-fc@vfa.com` like the rest.
+
+The two remaining `@vfa.demo` accounts belong to the demo managers on FC
+Barcelona and Real Madrid, and go when the demo data goes.
+
+> **Every run of the script issues new passwords**, because an existing one
+> cannot be read back, only replaced — which is the only way it can hand over a
+> complete list. So the file it writes replaces any earlier one and is the only
+> copy of what is in it: `manager-logins.secret.txt` in the project root,
 > gitignored. Move it somewhere safe and delete it.
 
-Verified afterwards by signing in as one of them: the login works, the profile
-comes back as a `manager`, they can edit their own club's bio, and the attempt
-to edit another club's was refused by RLS.
+Verified by signing in as three of them across the two runs: the login works,
+the profile comes back as a `manager` attached to the right club, they can edit
+their own club's bio, and the attempt to edit another club's was refused by
+RLS. `npm run smoke` also passes its manager leg for the first time since it
+was written — 54 of 54.
 
 ## 5 · The crests — [`season-09-crests.mjs`](../scripts/season-09-crests.mjs)
 
@@ -131,10 +142,11 @@ of our 24 real clubs still have none.
 - **VAR Team.** Deferred, not decided. It played S05–S07 and is not in Season 8. Retiring it changes no archive page and only removes it from the pickers
   used to build a new season; one click undoes it. The larger version of the
   same question is [next.md](./next.md) §1.4.
-- **The placeholder emails.** They work for signing in and for nothing else.
-  Real addresses have to replace them before any manager needs to recover their
-  own account — and the manager edit dialog has **no field for changing an
-  email**, so that will need either a small addition to it or another script.
+- **The mailboxes at `vfa.com` do not exist yet.** The addresses are right and
+  the logins work, but until the mailboxes are made nobody can recover their own
+  account — and the manager edit dialog has **no field for changing an email**,
+  so a later correction needs either a small addition to it or another run of
+  the script.
 - **Season 09 itself.** These are clubs, not a season. No competition, no
   fixtures, no squads. The draft screens are built and have still never met a
   real auction list ([next.md](./next.md) §3.6).
