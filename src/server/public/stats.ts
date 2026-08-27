@@ -190,15 +190,24 @@ export type CareerSeason = {
   teamSlug: string | null;
   fromGameweek: number | null;
   toGameweek: number | null;
-  played: number;
   goals: number;
   assists: number;
 };
 
 export type PlayerCareer = {
   seasons: CareerSeason[];
-  totals: { played: number; goals: number; assists: number };
+  totals: { goals: number; assists: number };
 };
+
+/*
+  No appearance count anywhere in here, deliberately.
+
+  Nothing records that a player was in a squad for a match — only that they
+  scored or assisted in one. Counting the rows in `player_match_stats` would
+  therefore mean "matches they did something in", and a column headed "played"
+  showing that would read as an appearance record while being nothing of the
+  kind.
+*/
 
 /**
  * A player's whole career, season by season and club by club.
@@ -232,16 +241,12 @@ export async function getPlayerCareer(playerId: string): Promise<PlayerCareer> {
       .eq("player_id", playerId),
   ]);
 
-  /** Goals, assists and appearances per season and club. */
-  const performance = new Map<
-    string,
-    { played: number; goals: number; assists: number }
-  >();
+  /** Goals and assists per season and club. */
+  const performance = new Map<string, { goals: number; assists: number }>();
   for (const row of stats ?? []) {
     if (row.matches?.status !== "played") continue;
     const key = `${row.competitions?.season_id}:${row.team_id}`;
-    const current = performance.get(key) ?? { played: 0, goals: 0, assists: 0 };
-    current.played += 1;
+    const current = performance.get(key) ?? { goals: 0, assists: 0 };
     current.goals += row.goals;
     current.assists += row.assists;
     performance.set(key, current);
@@ -249,7 +254,7 @@ export async function getPlayerCareer(playerId: string): Promise<PlayerCareer> {
 
   const seasons: CareerSeason[] = (spells ?? []).map((spell) => {
     const key = `${spell.season_id}:${spell.team_id}`;
-    const did = performance.get(key) ?? { played: 0, goals: 0, assists: 0 };
+    const did = performance.get(key) ?? { goals: 0, assists: 0 };
     return {
       seasonId: spell.season_id,
       seasonName: spell.seasons?.name ?? "—",
@@ -259,7 +264,6 @@ export async function getPlayerCareer(playerId: string): Promise<PlayerCareer> {
       teamSlug: spell.teams?.slug ?? null,
       fromGameweek: spell.joined?.number ?? null,
       toGameweek: spell.left?.number ?? null,
-      played: did.played,
       goals: did.goals,
       assists: did.assists,
     };
@@ -275,9 +279,8 @@ export async function getPlayerCareer(playerId: string): Promise<PlayerCareer> {
     played for a club whose membership row was never written still counts.
     The imported seasons are exactly that case.
   */
-  const totals = { played: 0, goals: 0, assists: 0 };
+  const totals = { goals: 0, assists: 0 };
   for (const value of performance.values()) {
-    totals.played += value.played;
     totals.goals += value.goals;
     totals.assists += value.assists;
   }

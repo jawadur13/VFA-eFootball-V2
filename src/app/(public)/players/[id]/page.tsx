@@ -141,8 +141,8 @@ export default async function PlayerPage({
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 className="text-subtitle font-display text-fg">Career</h2>
             <span className="text-small text-fg-subtle">
-              {career.totals.played} played · {career.totals.goals} goals ·{" "}
-              {career.totals.assists} assists
+              {career.totals.goals} goal{career.totals.goals === 1 ? "" : "s"} ·{" "}
+              {career.totals.assists} assist{career.totals.assists === 1 ? "" : "s"}
             </span>
           </div>
           <div className="overflow-x-auto rounded-xl bg-bg-elev shadow-e1">
@@ -152,7 +152,12 @@ export default async function PlayerPage({
                   <TableHead>Season</TableHead>
                   <TableHead>Club</TableHead>
                   <TableHead className="w-24 text-center">Gameweeks</TableHead>
-                  <TableHead className="w-14 text-center">P</TableHead>
+                  {/*
+                    No appearances column: nothing records that a player was in
+                    a squad for a match, only that they scored or assisted in
+                    one, and a number labelled "played" that counted the latter
+                    would read as an appearance record it is not.
+                  */}
                   <TableHead className="w-14 text-center">G</TableHead>
                   <TableHead className="w-14 text-center">A</TableHead>
                 </TableRow>
@@ -178,9 +183,6 @@ export default async function PlayerPage({
                       {spell.fromGameweek || spell.toGameweek
                         ? `GW ${spell.fromGameweek ?? 1}–${spell.toGameweek ?? ""}`
                         : "—"}
-                    </TableCell>
-                    <TableCell className="text-center tabular-nums">
-                      {spell.played}
                     </TableCell>
                     <TableCell className="text-center tabular-nums">
                       {spell.goals}
