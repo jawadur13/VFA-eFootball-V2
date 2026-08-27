@@ -561,6 +561,166 @@ async function main() {
       }
     }
 
+    // --- a club's own manager ------------------------------------------------
+    /*
+      Migration 0020 gave managers the one thing they had been asking an admin
+      for: the shirt numbers and the armband on their own squad. It is the
+      first write in this system that is granted by *who owns the row* rather
+      than by a capability, so the boundary is worth pinning down — a manager
+      is one column guard away from being able to rename other people's
+      players.
+    */
+    console.log("\nA club's own manager");
+
+    {
+      const email = `matrix-manager-${stamp}@vfa.test`;
+      const { data: account, error: accountError } = await service.auth.admin.createUser({
+        email,
+        password: PASSWORD,
+        email_confirm: true,
+      });
+      if (accountError) throw accountError;
+      created.users.push(account.user.id);
+
+      await service.from("profiles").upsert({
+        id: account.user.id,
+        role: "manager",
+        display_name: `matrix manager ${stamp}`,
+      });
+      const { data: theirManager } = await service
+        .from("managers")
+        .insert({ profile_id: account.user.id, name: `Matrix Manager ${stamp}` })
+        .select("id")
+        .single();
+      await service
+        .from("teams")
+        .update({ manager_id: theirManager.id })
+        .eq("id", teamA.id);
+
+      const mine = await service
+        .from("players")
+        .insert([
+          { team_id: teamA.id, name: `Matrix Player ${stamp} A`, position: "FW" },
+          { team_id: teamA.id, name: `Matrix Player ${stamp} B`, position: "MF" },
+          { team_id: teamA.id, name: `Matrix Player ${stamp} C`, position: "DF" },
+        ])
+        .select("id");
+      const { data: theirs } = await service
+        .from("players")
+        .insert({ team_id: teamB.id, name: `Matrix Player ${stamp} X`, position: "FW" })
+        .select("id")
+        .single();
+
+      const client = anon();
+      const { error: signInError } = await client.auth.signInWithPassword({
+        email,
+        password: PASSWORD,
+      });
+      if (signInError) throw new Error(`manager: ${signInError.message}`);
+
+      const [one, two, three] = mine.data;
+
+      check(
+        "a manager can set a shirt number in their own squad",
+        await allowed(
+          client.from("players").update({ jersey_no: 7 }).eq("id", one.id).select("id"),
+        ),
+      );
+      check(
+        "a manager can give out the armband",
+        await allowed(
+          client
+            .from("players")
+            .update({ captain_rank: 1 })
+            .eq("id", one.id)
+            .select("id"),
+        ),
+      );
+      check(
+        "a manager can name a vice captain",
+        await allowed(
+          client
+            .from("players")
+            .update({ captain_rank: 2 })
+            .eq("id", two.id)
+            .select("id"),
+        ),
+      );
+      check(
+        "a club cannot have two captains",
+        !(await allowed(
+          client
+            .from("players")
+            .update({ captain_rank: 1 })
+            .eq("id", three.id)
+            .select("id"),
+        )),
+      );
+      check(
+        "there is no sixth captain",
+        !(await allowed(
+          client
+            .from("players")
+            .update({ captain_rank: 6 })
+            .eq("id", three.id)
+            .select("id"),
+        )),
+      );
+      check(
+        "a manager cannot rename their own player",
+        !(await allowed(
+          client
+            .from("players")
+            .update({ name: `Hijacked ${stamp}` })
+            .eq("id", one.id)
+            .select("id"),
+        )),
+      );
+      check(
+        "a manager cannot change a player's position",
+        !(await allowed(
+          client.from("players").update({ position: "GK" }).eq("id", one.id).select("id"),
+        )),
+      );
+      check(
+        "a manager cannot move a player to another club",
+        !(await allowed(
+          client
+            .from("players")
+            .update({ team_id: teamB.id })
+            .eq("id", one.id)
+            .select("id"),
+        )),
+      );
+      check(
+        "a manager cannot sign anybody",
+        !(await allowed(
+          client
+            .from("players")
+            .insert({
+              team_id: teamA.id,
+              name: `Matrix Player ${stamp} Z`,
+              position: "FW",
+            })
+            .select("id"),
+        )),
+      );
+      check(
+        "a manager cannot number another club's player",
+        !(await allowed(
+          client
+            .from("players")
+            .update({ jersey_no: 99 })
+            .eq("id", theirs.id)
+            .select("id"),
+        )),
+      );
+
+      // Freed before the club is deleted, or the manager row blocks it.
+      await service.from("teams").update({ manager_id: null }).eq("id", teamA.id);
+      await service.from("managers").delete().eq("id", theirManager.id);
+    }
+
     // --- reserved capabilities ----------------------------------------------
     console.log("\nReserved capabilities cannot be handed out");
 
@@ -574,12 +734,10 @@ async function main() {
         .select("id")
         .limit(1)
         .maybeSingle();
-      const { error } = await client
-        .from("admin_capabilities")
-        .insert({
-          profile_id: me?.id ?? created.users[created.users.length - 1],
-          capability,
-        });
+      const { error } = await client.from("admin_capabilities").insert({
+        profile_id: me?.id ?? created.users[created.users.length - 1],
+        capability,
+      });
       check(
         `an admin cannot grant themselves ${capability}`,
         Boolean(error),

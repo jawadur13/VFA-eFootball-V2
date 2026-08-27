@@ -1,17 +1,10 @@
 import { getManagerContext, getManagerSquad } from "@/server/manager";
 import { EmptyState } from "@/components/public/empty-state";
-import { Badge } from "@/components/ui/badge";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { PageHeader } from "@/components/ui/page-header";
 import { FilterBar, SearchInput } from "@/components/ui/filters";
 import { matchesText } from "@/lib/filter";
+import { jerseyWarning, sharedNumbers } from "@/lib/squad-warnings";
+import { SquadEditor } from "./squad-editor";
 
 export const metadata = { title: "Squad — VFA Manager" };
 
@@ -35,17 +28,35 @@ export default async function DashboardSquadPage({
   const all = await getManagerSquad(team.id);
   const squad = all.filter((player) => matchesText([player.name, player.position], q));
 
+  /*
+    The warning is about the whole squad, not the filtered view — a clash you
+    searched past is still a clash, and a message that disappeared when you
+    typed would be worse than no message at all.
+  */
+  const warning = jerseyWarning(all);
+  const shared = sharedNumbers(all);
+
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Squad"
         description={
           <>
-            {squad.length} player{squad.length === 1 ? "" : "s"} — read only. Ask an admin
-            to add, remove or edit anyone.
+            {all.length} player{all.length === 1 ? "" : "s"}. Shirt numbers and the
+            armband are yours to set — signing and releasing stay with an admin.
           </>
         }
       />
+
+      {warning ? (
+        <p
+          role="status"
+          className="rounded-lg border border-warning/40 bg-warning/10 px-4 py-3 text-body text-fg"
+        >
+          {warning} That is allowed — two shirts can share a number here — but worth a
+          look before matchday.
+        </p>
+      ) : null}
 
       <FilterBar params={["q"]}>
         <SearchInput placeholder="Search your squad" />
@@ -56,30 +67,7 @@ export default async function DashboardSquadPage({
           {q ? `No player matches "${q}".` : "No players on your roster yet."}
         </EmptyState>
       ) : (
-        <div className="overflow-x-auto rounded-xl bg-bg-elev shadow-e1">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead className="w-12">#</TableHead>
-                <TableHead>Player</TableHead>
-                <TableHead className="w-16">Pos</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {squad.map((player) => (
-                <TableRow key={player.id}>
-                  <TableCell className="tnum text-fg-muted">
-                    {player.jerseyNo ?? "—"}
-                  </TableCell>
-                  <TableCell className="font-medium text-fg">{player.name}</TableCell>
-                  <TableCell>
-                    <Badge variant="outline">{player.position}</Badge>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
+        <SquadEditor players={squad} shared={shared} />
       )}
     </div>
   );

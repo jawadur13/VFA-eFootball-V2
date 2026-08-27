@@ -11,7 +11,15 @@ import {
 } from "./actions";
 import type { ActionResult } from "@/server/admin/shared";
 import { PlayerPicker } from "@/components/admin/player-picker";
+import {
+  CAPTAIN_RANKS,
+  captainBadge,
+  captainTitle,
+  jerseyWarning,
+  sharedNumbers,
+} from "@/lib/squad-warnings";
 import type { SearchResult } from "@/app/admin/players/search-actions";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -25,6 +33,7 @@ import {
 
 const POSITIONS = ["GK", "DF", "MF", "FW"] as const;
 const initial: ActionResult = { error: null };
+const NONE = "none";
 
 export type SquadPlayer = {
   id: string;
@@ -32,6 +41,7 @@ export type SquadPlayer = {
   disambiguator: string | null;
   position: string;
   jersey_no: number | null;
+  captain_rank: number | null;
 };
 
 /**
@@ -52,6 +62,10 @@ export function SquadBuilder({
   const [pending, startTransition] = useTransition();
   const [creating, setCreating] = useState<string | null>(null);
   const inSquad = new Set(players.map((player) => player.id));
+
+  const numbered = players.map((player) => ({ jerseyNo: player.jersey_no }));
+  const warning = jerseyWarning(numbered);
+  const shared = sharedNumbers(numbered);
 
   function run(action: typeof addToSquad, formData: FormData, success: string) {
     startTransition(async () => {
@@ -147,6 +161,15 @@ export function SquadBuilder({
           </span>
         </div>
 
+        {warning ? (
+          <p
+            role="status"
+            className="rounded-lg border border-warning/40 bg-warning/10 px-4 py-3 text-body text-fg"
+          >
+            {warning} Allowed, and saved — but worth a look before matchday.
+          </p>
+        ) : null}
+
         {players.length === 0 ? (
           <p className="rounded-xl bg-bg-elev p-6 text-center text-body text-fg-muted shadow-e1">
             Nobody yet. Search above, or paste a whole squad from the club page.
@@ -164,6 +187,14 @@ export function SquadBuilder({
                     <span className="ml-2 text-small text-fg-subtle">
                       {player.disambiguator}
                     </span>
+                  ) : null}
+                  {captainBadge(player.captain_rank) ? (
+                    <Badge variant="outline" className="ml-2">
+                      {captainBadge(player.captain_rank)}
+                    </Badge>
+                  ) : null}
+                  {player.jersey_no !== null && shared.includes(player.jersey_no) ? (
+                    <span className="ml-2 text-small text-warning">shirt shared</span>
                   ) : null}
                 </span>
 
@@ -192,8 +223,30 @@ export function SquadBuilder({
                     defaultValue={player.jersey_no ?? ""}
                     placeholder="—"
                     aria-label="Shirt number"
-                    className="w-16 text-center"
+                    className={`w-16 text-center ${
+                      player.jersey_no !== null && shared.includes(player.jersey_no)
+                        ? "border-warning"
+                        : ""
+                    }`}
                   />
+                  <Select
+                    name="captain_rank"
+                    defaultValue={
+                      player.captain_rank ? String(player.captain_rank) : NONE
+                    }
+                  >
+                    <SelectTrigger className="w-36" aria-label="Armband">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value={NONE}>No armband</SelectItem>
+                      {CAPTAIN_RANKS.map((rank) => (
+                        <SelectItem key={rank} value={String(rank)}>
+                          {captainTitle(rank)}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                   <Button type="submit" size="sm" variant="outline" disabled={pending}>
                     Save
                   </Button>

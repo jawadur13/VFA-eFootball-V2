@@ -7,6 +7,7 @@ import { authedClient } from "@/server/db";
 import { getCurrentSeason } from "@/server/public/seasons";
 import { writeAudit } from "@/server/audit";
 import { guarded, ok, fail, type ActionResult } from "@/server/admin/shared";
+import { applySquadEdit, readSquadEdit } from "@/server/admin/squad-edit";
 import type { Database } from "@/lib/database.types";
 
 type Position = Database["public"]["Enums"]["player_position"];
@@ -252,32 +253,28 @@ export async function updateSquadPlayer(
     const teamId = String(formData.get("team_id") ?? "");
     const playerId = String(formData.get("player_id") ?? "");
     const position = String(formData.get("position") ?? "") as Position;
-    const raw = String(formData.get("jersey_no") ?? "").trim();
 
     if (!playerId) return fail("Missing player.");
+    if (!teamId) return fail("Missing club.");
     if (!POSITIONS.includes(position)) return fail("Choose a position.");
 
-    // Optional, and 1–99 where it is given (§12.5).
-    let jersey: number | null = null;
-    if (raw) {
-      const parsed = Number(raw);
-      if (!Number.isInteger(parsed) || parsed < 1 || parsed > 99) {
-        return fail("A shirt number is between 1 and 99.");
-      }
-      jersey = parsed;
-    }
+    const edit = readSquadEdit(formData);
+    if ("error" in edit) return fail(edit.error);
 
-    const { error } = await supabase
+    const { error: positionError } = await supabase
       .from("players")
-      .update({ position, jersey_no: jersey })
+      .update({ position })
       .eq("id", playerId);
-    if (error) return fail(error.message);
+    if (positionError) return fail(positionError.message);
+
+    const problem = await applySquadEdit(supabase, teamId, playerId, edit);
+    if (problem) return fail(problem);
 
     await writeAudit(actor, {
       action: "squad.update",
       entity: "players",
       entityId: playerId,
-      after: { position, jersey_no: jersey },
+      after: { position, jersey_no: edit.jerseyNo, captain_rank: edit.captainRank },
     });
 
     revalidateSquad(teamId);

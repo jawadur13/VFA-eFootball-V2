@@ -76,13 +76,23 @@ Two guards go further than row-level policies can:
   removing a fixture is a fixture operation (migration 0010).
 - **Column split on `teams`.** A manager may edit their own club's bio, socials
   and crest, and nothing else — not its name, not its manager.
+- **Column split on `players`.** A manager may set a shirt number and the
+  armband on their own squad, and nothing else — not a name, not a position,
+  not which club somebody plays for (migration 0020).
 
 ## 5 · Managers
 
 A manager reaches only their own club, resolved through
-`public.current_manager_id()`. They can edit branding and read their squad. They
-cannot sign players, enter results, or touch another club — including that
-club's folder in Storage.
+`public.current_manager_id()`. They can edit branding, and on their own squad
+they can set shirt numbers and captaincy. They cannot sign players, release
+them, enter results, or touch another club — including that club's folder in
+Storage.
+
+The squad permission is the first write in this system granted by **who owns
+the row** rather than by a capability, which is why it is fenced twice: an RLS
+policy that matches the club to `current_manager_id()` on both `using` and
+`with check`, and a column guard that refuses everything except `jersey_no` and
+`captain_rank`. Ten assertions in the permission matrix hold it there.
 
 ## 6 · How this is verified
 

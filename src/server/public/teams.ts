@@ -25,6 +25,8 @@ export type SquadPlayer = {
   position: Position;
   jerseyNo: number | null;
   photoUrl: string | null;
+  /** 1 captain, 2 vice captain, 3–5 after them. Null for everyone else. */
+  captainRank: number | null;
 };
 
 const POSITION_ORDER: Record<Position, number> = { GK: 0, DF: 1, MF: 2, FW: 3 };
@@ -82,7 +84,7 @@ export async function getSquad(teamId: string): Promise<SquadPlayer[]> {
   const supabase = publicClient();
   const { data } = await supabase
     .from("players")
-    .select("id, name, position, jersey_no, photo_url")
+    .select("id, name, position, jersey_no, photo_url, captain_rank")
     .eq("team_id", teamId)
     .eq("status", "active");
 
@@ -93,6 +95,7 @@ export async function getSquad(teamId: string): Promise<SquadPlayer[]> {
       position: p.position,
       jerseyNo: p.jersey_no,
       photoUrl: p.photo_url,
+      captainRank: p.captain_rank,
     })),
   );
 }

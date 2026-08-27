@@ -34,6 +34,9 @@
 | `0010_match_write_capabilities.sql`    | The match column guard, extended to insert and delete                 |
 | `0011_standings_adjust_capability.sql` | The `standings.adjust` capability, alone in its own file              |
 | `0012_points_adjustments.sql`          | Points rulings, and the engine ranking on the adjusted total          |
+| `0018_player_identity.sql`             | `players.search_key`, `find_players()`, memberships by Gameweek       |
+| `0019_season_09_clubs.sql`             | Two clubs renamed, five added — Season 9's twelve                     |
+| `0020_captaincy.sql`                   | `players.captain_rank`, and a manager's own shirt numbers             |
 
 Applied by `npm run db:migrate`, which connects directly over `SUPABASE_DB_URL`
 — no Docker, no CLI login. Each file runs in its own transaction and is recorded
@@ -47,6 +50,15 @@ in `schema_migrations`.
 **People and clubs** — `managers`, `teams`, `players`. All three carry
 `status: active | retired`; none is ever deleted. `players.team_id` is nullable,
 so a player can be unassigned without losing their record.
+
+`players` also carries the three facts that are true of somebody _now_ rather
+than in a given season: `position`, `jersey_no` and `captain_rank`. The last is
+a rank, not a flag — 1 captain, 2 vice captain, 3–5 after them — so one column
+holds all five and the order with them, behind a unique index on
+`(team_id, captain_rank)`. There is deliberately **no** unique index on
+`(team_id, jersey_no)`: two players may wear the same number and it saves, with
+the squad screen saying so. A draft is a night of fast typing, and a form that
+refuses the second number 10 loses the player rather than the clash.
 
 **Seasons and competitions** — `seasons` (explicit `number`, `closed_at`,
 `rulebook_snapshot`), `competitions` (unique per season by both `code` and

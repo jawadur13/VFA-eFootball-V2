@@ -723,6 +723,7 @@ export type Database = {
           created_at: string
           disambiguator: string | null
           search_key: string | null
+          captain_rank: number | null
         }
         Insert: {
           id?: string
@@ -734,6 +735,7 @@ export type Database = {
           status?: Database["public"]["Enums"]["entity_status"]
           created_at?: string
           disambiguator?: string | null
+          captain_rank?: number | null
         }
         Update: {
           id?: string
@@ -745,6 +747,7 @@ export type Database = {
           status?: Database["public"]["Enums"]["entity_status"]
           created_at?: string
           disambiguator?: string | null
+          captain_rank?: number | null
         }
         Relationships: [
           {

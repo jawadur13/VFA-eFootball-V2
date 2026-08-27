@@ -31,7 +31,7 @@ export default async function AdminSquadPage({
     supabase.from("teams").select("id, name, short_name").eq("id", id).maybeSingle(),
     supabase
       .from("players")
-      .select("id, name, disambiguator, position, jersey_no")
+      .select("id, name, disambiguator, position, jersey_no, captain_rank")
       .eq("team_id", id)
       .order("jersey_no", { nullsFirst: false })
       .order("name"),

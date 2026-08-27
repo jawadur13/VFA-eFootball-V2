@@ -59,6 +59,13 @@ not on the Season 8 list.
 6. **All twelve managers** added, with placeholder emails built from the club
    name and passwords generated here.
 7. **The crests are used.**
+8. **Squads come across exactly**, and a player already sitting in a demo club
+   is moved out of it rather than copied.
+9. **Shirt numbers matched to real life**, editable by both an admin and the
+   club's own manager, with two players allowed to share a number as long as
+   something says so.
+10. **A captain and a vice captain**, plus an optional third, fourth and fifth
+    — the same two people able to set them.
 
 ---
 
@@ -216,9 +223,75 @@ all, 338 at the twelve, 97 still at the eight demo clubs, none unattached, and
 
 ---
 
+## 7 · Shirt numbers and the armband — [`season-09-jerseys.mjs`](../scripts/season-09-jerseys.mjs), [migration 0020](../supabase/migrations/0020_captaincy.sql)
+
+The auction sheet has no numbers in it, so all 338 were assigned from real
+life: Maradona 10, Cafu 2, Trent 66, Musiala 42, Bastoni 95.
+
+A drafted squad is not a real squad, though. Twelve managers picked from the
+whole history of football, so one club can hold three men who all wear 10. Each
+player therefore has a **list** of shirts rather than one — the number they are
+known for, then another they genuinely wore — and the allocator takes them in
+three passes:
+
+1. every first choice that nobody else in that squad has claimed;
+2. every second choice;
+3. a free number that suits the position.
+
+The passes matter. Going player by player, Griezmann reached 9 by improvising —
+his 7 and 8 both gone — one line before Haaland asked for it, and Depay took the
+7 that George Best was still waiting for. A shirt somebody is known for should
+not be lost to somebody who was only filling a gap.
+
+Order within a pass is fixed too. Alphabetical gave Maradona the 11 and left
+Pelé with nothing, so a list of names whose number is part of them goes first,
+oldest claim before newest — which is why Pelé keeps the 10 at Invincible
+Gunners and Cristiano takes the 9 he also wore. 85 of the 338 were improvised
+from a position pool; one, Frank Kassie, has no shirt on record anywhere.
+
+### Two players may wear the same number
+
+By explicit instruction, and it is a deliberate absence: there is **no unique
+index on (club, shirt)**. A draft is a night of fast typing, and a form that
+refuses the second number 10 loses the player rather than the clash.
+
+So the interface says it instead. Both squad screens name every shared number
+above the list, outline the boxes that share one, and get out of the way. The
+rule lives in [`squad-warnings.ts`](../src/lib/squad-warnings.ts) with 16 tests,
+so the admin builder and the manager's own page say the same thing without
+either owning it.
+
+### Captaincy
+
+`players.captain_rank`: 1 captain, 2 vice captain, 3, 4 and 5 after them, null
+for everyone else. A rank rather than five booleans, because one column then
+holds the order too. Unique per club, so naming a second vice captain takes the
+armband off whoever had it — which is what happens on a real team sheet, and
+better than a constraint error nobody can act on.
+
+It sits on `players` beside `position` and `jersey_no` — the facts that are true
+of somebody now — not on `roster_memberships`, which records a season as it was.
+A captain who is sold stops being captain.
+
+### The manager can finally do it themselves
+
+Both fields are editable by an admin at `/admin/teams/<club>/squad` **and by
+that club's own manager** at `/dashboard/squad`, which until now was a read-only
+list with "ask an admin to edit anyone" written under it.
+
+This is the first write in the system granted by **who owns the row** rather
+than by a capability, so it is fenced twice: an RLS policy matching the club to
+`current_manager_id()` on both `using` and `with check`, and a column guard that
+refuses everything except `jersey_no` and `captain_rank`. Ten new assertions in
+`npm run db:permission-matrix` hold the line — a manager can number and captain
+their own squad, and cannot rename a player, move one, sign one, or touch
+another club's.
+
 ---
 
-## 7 · What is still open
+---
+
+## 8 · What is still open
 
 - **VAR Team.** Deferred, not decided. It played S05–S07 and is not in Season 8. Retiring it changes no archive page and only removes it from the pickers
   used to build a new season; one click undoes it. The larger version of the
@@ -239,7 +312,7 @@ all, 338 at the twelve, 97 still at the eight demo clubs, none unattached, and
 - **Season 08's results**, still only on the old site, and now confirmed to
   have no export behind them.
 
-## 8 · What was deliberately not touched
+## 9 · What was deliberately not touched
 
 - **No demo data was deleted** — the eight placeholder clubs, 64 test matches
   and 185 demo players all stand ([next.md](./next.md) §1.2).

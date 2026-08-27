@@ -11,6 +11,7 @@ import { getTeamMatches, getTeamMatchesAllTime } from "@/server/public/matches";
 import { StatTile } from "@/components/ui/surface";
 import { UrlTabs } from "@/components/ui/url-tabs";
 import { COMPETITION_META } from "@/lib/competitions";
+import { captainBadge, captainTitle } from "@/lib/squad-warnings";
 import { byOpponent, type SidedMatch } from "@/lib/head-to-head";
 import { matchesText } from "@/lib/filter";
 import { parseListParams } from "@/lib/list-params";
@@ -270,6 +271,15 @@ export default async function TeamProfilePage({
                         >
                           {player.name}
                         </Link>
+                        {captainBadge(player.captainRank) ? (
+                          <Badge
+                            variant="outline"
+                            className="ml-2 align-middle"
+                            title={captainTitle(player.captainRank) ?? undefined}
+                          >
+                            {captainBadge(player.captainRank)}
+                          </Badge>
+                        ) : null}
                       </TableCell>
                       <TableCell>
                         <Badge variant="outline">{player.position}</Badge>
