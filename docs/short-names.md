@@ -10,18 +10,24 @@
 **Applied on 25 August 2026** by
 [migration 0014](../supabase/migrations/0014_club_short_names.sql) — thirteen
 changed, eleven were already right, and all twenty-four were read back from the
-database afterwards. The table below is the record of what was chosen.
+database afterwards.
+
+**Amended on 27 August 2026** by
+[migration 0019](../supabase/migrations/0019_season_09_clubs.sql), which
+renamed two clubs and added five more once the old site's Season 8 line-up was
+reconciled against ours ([season-09-clubs.md](./season-09-clubs.md)). Both
+tables below say what is true now.
 
 ---
 
-## The 24 clubs
+## The original 24
 
 | #   | Club                   | Was   | Now  |
 | --- | ---------------------- | ----- | ---- |
 | 1   | Apex Aces              | `APE` | APX  |
 | 2   | Astral Warriors        | `AST` | ASW  |
 | 3   | Athletico Madrid       | `ATH` | ATM  |
-| 4   | Beast Era              | `BEA` | BEA  |
+| 4   | Beast Era FC           | `BEA` | BEA  |
 | 5   | Blaze Dominion FC      | `BLA` | BLA  |
 | 6   | Chaos FC               | `CHS` | CFC  |
 | 7   | Chatgaiya FC           | `CHA` | CTG  |
@@ -34,7 +40,7 @@ database afterwards. The table below is the record of what was chosen.
 | 14  | Matriskx FC            | `MAT` | MTRX |
 | 15  | Playmaker FC           | `PLA` | PLA  |
 | 16  | Reybon'$ XI            | `REY` | RXI  |
-| 17  | Spartan Shield FC      | `SPA` | SSFC |
+| 17  | Scarlet Shield XI      | `SPA` | SSXI |
 | 18  | Star Vipers CF         | `STA` | SVCF |
 | 19  | Tatakae FC             | `TAT` | TTK  |
 | 20  | The Destroyers FC      | `DES` | DES  |
@@ -42,6 +48,35 @@ database afterwards. The table below is the record of what was chosen.
 | 22  | Vampire FC             | `VAM` | VAM  |
 | 23  | VAR Team               | `VAR` | VAR  |
 | 24  | Wretchedly Terrible FC | `WRE` | WTF  |
+
+Two of those rows are not what migration 0014 wrote, and the difference is
+worth reading twice:
+
+- **Beast Era → Beast Era FC.** The old site spells it with the "FC" and
+  Jawadur kept that spelling. `BEA` was already right, so only the name moved.
+- **Spartan Shield FC → Scarlet Shield XI, `SSFC` → `SSXI`.** One club renamed,
+  not a new one: it keeps its `id`, so its S04–S07 matches, tables and
+  positions all come with it — and the archive now reads "Scarlet Shield XI"
+  back to Season 04. Confirmed by Jawadur, because nothing in either database
+  records who managed what and no amount of looking could have settled it.
+
+## The five added for Season 9
+
+Read off the old site's Season 8 page. `HCFC` was Jawadur's, the rest were
+proposed and accepted. They have no "was" — they were never imported, so they
+have only ever had these.
+
+| #   | Club                | Short |
+| --- | ------------------- | ----- |
+| 25  | The Hate Central FC | HCFC  |
+| 26  | Dream Fail Team     | DFT   |
+| 27  | Invincible Gunners  | ING   |
+| 28  | Mystic Spyder       | MYS   |
+| 29  | NR Elite            | NRE   |
+
+`HCFC` is the second four-letter short name after `MTRX` and `DSFC`, and the
+only one that keeps a leading "The" — dropping it would have given `HCF`, which
+reads like an initialism of nothing.
 
 ### Season 09's eight demo clubs — skipped
 

@@ -45,3 +45,6 @@ credentials.local.*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Generated credentials — never committed.
+*.secret.txt

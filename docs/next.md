@@ -11,9 +11,11 @@
 moved on. Silence means "not now", which is a perfectly good answer and the one
 several of these have had for a while.
 
-Last updated **27 August 2026**. Since the last update, the draft system was
-built ([player-identity.md](./player-identity.md)) and both season-by-season
-histories with it, so three items have left this file.
+Last updated **27 August 2026**. Since the last update the draft system was
+built ([player-identity.md](./player-identity.md)) with both season-by-season
+histories, and the twelve clubs of Season 9 were stood up from the old site
+([season-09-clubs.md](./season-09-clubs.md)) — which brought twelve real crests
+with it and shrank 1.3 by half.
 
 ---
 
@@ -22,9 +24,9 @@ histories with it, so three items have left this file.
 |     | What                                     | Why it matters                                                                                                                                 |
 | --- | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1.1 | **Season 08's remaining results**        | Being played on the old site. You said you would hand them over before Season 09 starts — the archive has a hole between 07 and 09 until then. |
-| 1.2 | **Clear Season 09's demo data**          | Eight placeholder clubs, 64 test matches, 20 men of the match, 6 player awards, and 185 demo players in their squads.                          |
-| 1.3 | **Club crests**                          | 8 of 32 clubs have one. The rest show initials on their page and their short name on a share card — it works, but it is not a crest.           |
-| 1.4 | **Retire the clubs that no longer play** | All 32 are `active`, including several whose last match was Season 04.                                                                         |
+| 1.2 | **Clear Season 09's demo data**          | Eight placeholder clubs, 64 test matches, 20 men of the match, 6 player awards, 185 demo players, and a stand-in manager on Manchester City.   |
+| 1.3 | **Club crests**                          | Halved on 27 August: 12 of the 24 archive clubs still have none. The Season 9 twelve came across from the old site, badges and all.            |
+| 1.4 | **Retire the clubs that no longer play** | All 37 are `active`. VAR Team is the live case — S05, S06, S07 and then not in Season 8 — and you have deferred it once already.               |
 | 1.5 | **Walk the site on your phone**          | The one I would do first. See §3.1.                                                                                                            |
 
 > **আপনার উত্তর:**
@@ -132,9 +134,13 @@ on this page — and it unblocks 2.2.
 
 ### 3.2 · Crests on the share cards
 
-The card draws a club's short name in a circle because three quarters of the
-clubs have no crest, and a card that fetches a missing image is a card that
-fails to render. Once 1.3 is done, it should use the real thing.
+The card draws a club's short name in a circle because a card that fetches a
+missing image is a card that fails to render, and until 27 August no real club
+had a crest at all.
+
+Twelve now do, including every club that will play Season 9 — so the card can
+draw the real badge and keep the circle only for a club that has none. Half the
+work here has been done for it.
 
 > **আপনার উত্তর:**
 >
@@ -178,7 +184,24 @@ throwaway season costs an hour; a mistake costs the archive.
 >
 > <!-- -->
 
-### 3.6 · A first draft, rehearsed
+### 3.6 · A page that does not exist answers "200 OK"
+
+Found on 27 August while checking that a renamed club's old address had really
+gone. It had — and `/teams/spartan-shield-fc` still answered **200**, with the
+not-found page as the body. So does `/teams/anything-at-all`, and `/players/`
+and `/seasons/` with nonsense in them, **on the live site as well as locally**.
+
+`notFound()` is being called, and the 404 page renders. Only the status code is
+wrong, which is why nothing looked broken. It matters for exactly one reason
+and it is not a small one: a crawler treats 200 as "this page exists", so every
+mistyped or stale URL is a real page as far as Google is concerned — and the
+sitemap work would be undone by it.
+
+I would guess it is `notFound()` inside a `use cache` boundary, where the
+status cannot be set after the shell has gone out. Worth an hour before the
+site is shared with anyone.
+
+### 3.7 · A first draft, rehearsed
 
 New here, and small. The draft screens were built this week and have never met
 a real auction list — only my tests. Before Season 09's real draft, paste one

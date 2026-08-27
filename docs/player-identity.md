@@ -461,7 +461,7 @@ the old membership closes itself. His page then reads:
 Season 10    Blaze Dominion FC    GW 1–6      7 played, 4 goals
              Astral Warriors      GW 7–      5 played, 6 goals
 Season 09    Astral Warriors                18 played, 22 goals · 3 MOTM
-Season 08    Spartan Shield FC             16 played, 9 goals
+Season 08    Scarlet Shield XI             16 played, 9 goals
 Career                                     46 played, 41 goals
 ```
 
