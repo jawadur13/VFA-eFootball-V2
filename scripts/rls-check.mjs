@@ -355,6 +355,26 @@ async function main() {
     "upload succeeded",
   );
 
+  /*
+    Their own photograph (migration 0022).
+
+    `managers/<id>/` was writable only with `managers.manage`, which is why
+    fifteen managers had no photograph between them — the field, the form and
+    the public page all existed and the only person who could fill it in was
+    somebody else. Same rule as the club folder, one along, and fenced the same
+    way: their own id and nobody else's.
+  */
+  const ownPhoto = await upload(mgr, `managers/${managerA}/rlscheck-${stamp}.png`);
+  check("a manager can upload their own photo", !ownPhoto.error, ownPhoto.error?.message);
+  if (!ownPhoto.error) created.media.push(`managers/${managerA}/rlscheck-${stamp}.png`);
+
+  const foreignPhoto = await upload(mgr, `managers/${managerB}/rlscheck-${stamp}.png`);
+  check(
+    "a manager cannot upload another manager's photo",
+    Boolean(foreignPhoto.error),
+    "upload succeeded",
+  );
+
   // --- what a limited admin actually SEES ----------------------------------
   console.log("\nAdmin pages, as a results-only admin");
 

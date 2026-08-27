@@ -79,6 +79,7 @@ const MANAGER_ROUTES = [
   { path: "/dashboard", expect: "Squad" },
   { path: "/dashboard/team", expect: "Club branding" },
   { path: "/dashboard/squad", expect: "Squad" },
+  { path: "/dashboard/profile", expect: "My profile" },
 ];
 
 const results = [];

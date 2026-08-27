@@ -92,10 +92,16 @@ the stored value is `retired` for all three, which is why this is a lookup in
 ## 5 · Managers
 
 A manager reaches only their own club, resolved through
-`public.current_manager_id()`. They can edit branding, and on their own squad
-they can set shirt numbers and captaincy. They cannot sign players, release
-them, enter results, or touch another club — including that club's folder in
-Storage.
+`public.current_manager_id()`. They can edit the club's branding, set shirt
+numbers and captaincy on their own squad, and fill in their own profile —
+photograph, nickname, bio and links. They cannot sign players, release them,
+enter results, change their own name, reset their own password, or touch
+another club or manager — including their folders in Storage.
+
+Two of those are deliberate absences rather than oversights. **The name** is
+how the league refers to them and stays with an admin, the same line the club
+draws. **The password** stays with an admin too, by Jawadur's instruction:
+while the addresses are placeholders it is the only recovery that can work.
 
 The squad permission is the first write in this system granted by **who owns
 the row** rather than by a capability, which is why it is fenced twice: an RLS

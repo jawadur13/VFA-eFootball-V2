@@ -8,9 +8,10 @@ const LINKS = [
   { href: "/dashboard", label: "Overview" },
   { href: "/dashboard/team", label: "Club branding" },
   { href: "/dashboard/squad", label: "Squad" },
+  { href: "/dashboard/profile", label: "My profile" },
 ];
 
-/** Three pages, one for each thing a manager can do (D7). */
+/** One page for each thing a manager can do (D7). */
 export function DashboardNav() {
   const pathname = usePathname();
 

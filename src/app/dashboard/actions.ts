@@ -55,3 +55,60 @@ export async function updateTeamBranding(
     return ok;
   });
 }
+
+/**
+ * A manager's own profile: photograph, nickname, bio, socials.
+ *
+ * **Not their name**, which is how the league refers to them and stays with an
+ * admin — the same line the club draws, where a manager sets the crest and the
+ * bio but not what the club is called.
+ *
+ * **Not their password either**, by instruction: recovery stays with an admin,
+ * which is the only way it can work while the addresses are placeholders.
+ *
+ * The RLS-scoped client again. `managers_update_own` matches on
+ * `profile_id = auth.uid()`, so the row is chosen by the session rather than
+ * by anything in the form.
+ */
+export async function updateOwnProfile(
+  _prev: ActionResult,
+  formData: FormData,
+): Promise<ActionResult> {
+  return guarded(async () => {
+    const actor = await requireManager();
+    const supabase = await authedClient();
+
+    const nickname = String(formData.get("nickname") ?? "").trim();
+    const bio = String(formData.get("bio") ?? "").trim();
+    const photoUrl = String(formData.get("photo_url") ?? "").trim();
+
+    const socials: Record<string, string> = {};
+    for (const key of ["twitter", "youtube", "discord"]) {
+      const value = String(formData.get(key) ?? "").trim();
+      if (value) socials[key] = value;
+    }
+
+    const { data, error } = await supabase
+      .from("managers")
+      .update({
+        nickname: nickname || null,
+        bio: bio || null,
+        photo_url: photoUrl || null,
+        socials: Object.keys(socials).length > 0 ? socials : null,
+      })
+      .eq("profile_id", actor.id)
+      .select("id")
+      .maybeSingle();
+
+    if (error) return fail(error.message);
+    if (!data) return fail("You do not have a manager profile yet.");
+
+    expire("managers");
+    revalidatePath("/dashboard/profile");
+    expire("managers");
+    revalidatePath(`/managers/${data.id}`);
+    expire("managers", "teams");
+    revalidatePath("/teams");
+    return ok;
+  });
+}

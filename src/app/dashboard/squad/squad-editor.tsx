@@ -25,6 +25,10 @@ export type EditablePlayer = {
   position: string;
   jerseyNo: number | null;
   captainRank: number | null;
+  goals: number;
+  assists: number;
+  motm: number;
+  awards: number;
 };
 
 /**
@@ -83,6 +87,28 @@ export function SquadEditor({
                 ) : null}
                 {clashing ? (
                   <span className="ml-2 text-small text-warning">shirt shared</span>
+                ) : null}
+              </span>
+
+              {/*
+                What they have actually done this season. Silent for a player
+                who has done none of it, so the row stays a name rather than a
+                line of zeroes.
+              */}
+              <span className="flex shrink-0 items-center gap-3 text-small text-fg-muted tabular-nums">
+                {player.goals > 0 ? <span title="Goals">{player.goals} G</span> : null}
+                {player.assists > 0 ? (
+                  <span title="Assists">{player.assists} A</span>
+                ) : null}
+                {player.motm > 0 ? (
+                  <span title="Man of the match" className="text-warning">
+                    {player.motm} ★
+                  </span>
+                ) : null}
+                {player.awards > 0 ? (
+                  <span title="Player of the week or tournament" className="text-warning">
+                    {player.awards} ◆
+                  </span>
                 ) : null}
               </span>
 

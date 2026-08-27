@@ -439,9 +439,63 @@ and the competition name was already in the query.
 
 ---
 
+## 11 · What the manager dashboard holds now
+
+It was three pages: an overview, the club's branding, and a squad you could
+look at. Four now, and the two that were there say considerably more.
+
+### My profile — the page the permission was already written for
+
+`managers` has carried **nickname, bio, photo and socials** since the schema
+was written. The public `/managers/<id>` page renders all four. The RLS policy
+`managers_update_own` has always allowed a manager to write them. There was no
+form.
+
+Fifteen managers, and between them: **no photograph, no link, three nicknames.**
+Not because nobody wanted one — because filling it in needed an admin.
+
+Storage needed one line to match ([migration
+0022](../supabase/migrations/0022_manager_own_photo.sql)):
+`media/managers/<id>/` was writable only with `managers.manage`, so a manager
+could be given a photo and could not choose one. It is now writable by that
+manager too, and by no other — the same rule the club folder has had since
+0005, one folder along. Two new assertions in `db:rls-check` hold it: their own
+yes, somebody else's no.
+
+**Not their name**, which is how the league refers to them and stays with an
+admin, the same line the club draws. **Not their password**, by instruction —
+while the addresses are placeholders, an admin reset is the only recovery that
+works.
+
+### The overview answers the question a manager actually asks
+
+- **Honours**, from the 26 already recorded. The strip the public club page
+  uses, on the page its manager reads.
+- **The next opponent, and how it usually goes.** A fixture card says who and
+  when. This says "Astral Warriors — 6 meetings: 1W 2D 3L, 8–11", from `tally`,
+  the same function behind the public head-to-head. Every match ever played was
+  already in hand.
+- **The whole season, not five of it.** A club plays twenty-odd matches; the
+  page that showed the next five and the last five was a page you left in order
+  to find the rest.
+
+### The squad says who is actually playing
+
+Goals, assists, men of the match and the weekly awards were all in the database
+and readable only from a player's own page — so a manager could see their squad
+and could not see which of them was scoring. Three queries scoped to this
+season fold onto the names:
+
+> **Erling Haaland** 2 G · 1 A · 2 ★ · 1 ◆
+
+Silent for a player who has done none of it, so the row stays a name rather
+than a line of zeroes.
+
 ---
 
-## 11 · What is still open
+---
+
+## 12 · What is still open
 
 - **VAR Team.** Deferred, not decided. It played S05–S07 and is not in Season 8. Retiring it changes no archive page and only removes it from the pickers
   used to build a new season; one click undoes it. The larger version of the
@@ -462,7 +516,7 @@ and the competition name was already in the query.
 - **Season 08's results**, still only on the old site, and now confirmed to
   have no export behind them.
 
-## 12 · What was deliberately not touched
+## 13 · What was deliberately not touched
 
 - **No demo data was deleted** — the eight placeholder clubs, 64 test matches
   and 185 demo players all stand ([next.md](./next.md) §1.2).

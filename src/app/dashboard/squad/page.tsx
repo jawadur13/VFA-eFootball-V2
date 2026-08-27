@@ -43,7 +43,9 @@ export default async function DashboardSquadPage({
         description={
           <>
             {all.length} player{all.length === 1 ? "" : "s"}. Shirt numbers and the
-            armband are yours to set — signing and releasing stay with an admin.
+            armband are yours to set — signing and releasing stay with an admin. G goals,
+            A assists, ★ man of the match, ◆ player of the week or tournament, this
+            season.
           </>
         }
       />

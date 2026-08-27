@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { EntityHeader, PageHeader, SectionHeader } from "@/components/ui/page-header";
 import { StatTile } from "@/components/ui/surface";
 import { Badge } from "@/components/ui/badge";
+import { HonoursStrip } from "@/components/public/honours-strip";
 
 export const metadata = { title: "Dashboard — VFA Manager" };
 
@@ -22,9 +23,8 @@ export default async function DashboardPage() {
     );
   }
 
-  const { season, standing, fixtures, results, squadSize } = await getManagerOverview(
-    team.id,
-  );
+  const { season, standing, fixtures, results, squadSize, honours, nextUp } =
+    await getManagerOverview(team.id);
 
   // Stored as `retired` for clubs, players and managers alike; only people
   // retire, so a club reads as inactive (docs/02-roles-permissions.md §4).
@@ -61,6 +61,8 @@ export default async function DashboardPage() {
           time.
         </p>
       ) : null}
+
+      <HonoursStrip honours={honours} />
 
       <div className="grid gap-4 sm:grid-cols-3">
         <StatTile
@@ -101,7 +103,31 @@ export default async function DashboardPage() {
       </div>
 
       <section className="flex flex-col gap-3">
-        <SectionHeader title="Next up" />
+        <SectionHeader
+          title="Next up"
+          action={
+            fixtures.length > 1 ? (
+              <span className="text-small text-fg-subtle">{fixtures.length} to play</span>
+            ) : null
+          }
+        />
+
+        {/*
+          What has happened the last times these two met. A fixture card says
+          who and when; this says how it usually goes, and every match ever
+          played was already in hand.
+        */}
+        {nextUp ? (
+          <p className="text-body text-fg-muted">
+            <span className="text-fg">{nextUp.opponentName}</span>
+            {nextUp.record.played === 0
+              ? " — you have never met."
+              : ` — ${nextUp.record.played} meeting${nextUp.record.played === 1 ? "" : "s"}: ` +
+                `${nextUp.record.won}W ${nextUp.record.drawn}D ${nextUp.record.lost}L, ` +
+                `${nextUp.record.goalsFor}–${nextUp.record.goalsAgainst}.`}
+          </p>
+        ) : null}
+
         {fixtures.length > 0 ? (
           <div className="grid gap-3 sm:grid-cols-2">
             {fixtures.map((match) => (
@@ -114,7 +140,16 @@ export default async function DashboardPage() {
       </section>
 
       <section className="flex flex-col gap-3">
-        <SectionHeader title="Recent results" />
+        <SectionHeader
+          title="Results"
+          action={
+            results.length > 0 ? (
+              <span className="text-small text-fg-subtle">
+                {results.length} played, newest first
+              </span>
+            ) : null
+          }
+        />
         {results.length > 0 ? (
           <div className="grid gap-3 sm:grid-cols-2">
             {results.map((match) => (

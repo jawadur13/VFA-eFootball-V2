@@ -12,17 +12,11 @@ import { DashboardNav } from "./dashboard-nav";
 async function ManagerName() {
   const actor = await requireManager();
   return (
-    <span className="hidden text-body text-fg-muted sm:inline">
-      {actor.displayName}
-    </span>
+    <span className="hidden text-body text-fg-muted sm:inline">{actor.displayName}</span>
   );
 }
 
-export default function DashboardLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-svh flex-col">
       <header className="flex h-14 items-center justify-between border-b border-border bg-brand px-4 sm:px-6">
