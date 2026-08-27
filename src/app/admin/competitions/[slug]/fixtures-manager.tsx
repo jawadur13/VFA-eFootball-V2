@@ -55,9 +55,7 @@ type MatchRow = {
 const initial: ActionResult = { error: null };
 const TBD = "Nihil"; // placeholder shown for undecided knockout slots
 
-function useToastAction(
-  fn: (p: ActionResult, f: FormData) => Promise<ActionResult>,
-) {
+function useToastAction(fn: (p: ActionResult, f: FormData) => Promise<ActionResult>) {
   const [state, action, pending] = useActionState(fn, initial);
   const wasPending = useRef(false);
   useEffect(() => {
@@ -95,8 +93,8 @@ export function FixturesManager({
         />
       ) : (
         <p className="text-body text-fg-muted">
-          Add a group or knockout stage to create matches manually. League
-          fixtures are auto-generated from the Stages tab.
+          Add a group or knockout stage to create matches manually. League fixtures are
+          auto-generated from the Stages tab.
         </p>
       )}
 
@@ -116,9 +114,7 @@ export function FixturesManager({
         <p className="text-body text-fg-muted">No matches yet.</p>
       )}
 
-      {matches.length > 1 ? (
-        <BracketWiring slug={slug} matches={matches} />
-      ) : null}
+      {matches.length > 1 ? <BracketWiring slug={slug} matches={matches} /> : null}
     </div>
   );
 }
@@ -143,9 +139,7 @@ function StageFixtures({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="font-medium text-fg">
           {stage.name}{" "}
-          <span className="text-small font-normal text-fg-subtle">
-            ({stage.type})
-          </span>
+          <span className="text-small font-normal text-fg-subtle">({stage.type})</span>
         </h3>
         <CreateRound slug={slug} stageId={stage.id} />
       </div>
@@ -164,11 +158,7 @@ function StageFixtures({
       {unassigned.length > 0 ? (
         <div className="flex flex-col gap-2 rounded-md border border-dashed border-border p-3">
           <p className="text-body font-medium text-fg-muted">Unassigned</p>
-          <MatchTable
-            slug={slug}
-            matches={unassigned}
-            roundOptions={roundOptions}
-          />
+          <MatchTable slug={slug} matches={unassigned} roundOptions={roundOptions} />
         </div>
       ) : null}
 
@@ -196,7 +186,9 @@ function RoundGroup({
   return (
     <div className="flex flex-col gap-2 rounded-md bg-bg-raised p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-body font-medium text-fg">{round.label ?? `Round ${round.number}`}</span>
+        <span className="text-body font-medium text-fg">
+          {round.label ?? `Round ${round.number}`}
+        </span>
         <div className="flex flex-wrap items-center gap-2">
           <AssignRoundToGameweek slug={slug} round={round} gameweeks={gameweeks} />
           <EditRound slug={slug} round={round} />
@@ -204,11 +196,7 @@ function RoundGroup({
         </div>
       </div>
       {matches.length > 0 ? (
-        <MatchTable
-          slug={slug}
-          matches={matches}
-          roundOptions={roundOptions}
-        />
+        <MatchTable slug={slug} matches={matches} roundOptions={roundOptions} />
       ) : (
         <p className="text-small text-fg-subtle">No matches in this round.</p>
       )}
@@ -242,8 +230,7 @@ function MatchTable({
           {matches.map((m) => (
             <tr key={m.id}>
               <td className="px-3 py-2 text-fg">
-                {m.home_name ?? TBD}{" "}
-                <span className="text-fg-subtle">vs</span>{" "}
+                {m.home_name ?? TBD} <span className="text-fg-subtle">vs</span>{" "}
                 {m.away_name ?? TBD}
                 {m.is_two_legged ? (
                   <Badge variant="outline" className="ml-2">
@@ -262,18 +249,12 @@ function MatchTable({
                   : "—"}
               </td>
               <td className="px-3 py-2">
-                <Badge
-                  variant={m.status === "played" ? "default" : "secondary"}
-                >
+                <Badge variant={m.status === "played" ? "default" : "secondary"}>
                   {m.status}
                 </Badge>
               </td>
               <td className="px-3 py-2">
-                <AssignMatchRound
-                  slug={slug}
-                  match={m}
-                  roundOptions={roundOptions}
-                />
+                <AssignMatchRound slug={slug} match={m} roundOptions={roundOptions} />
               </td>
               <td className="px-3 py-2">
                 <div className="flex items-center justify-end gap-1">
@@ -338,7 +319,9 @@ function CreateMatch({
       </div>
 
       <div className="flex w-full flex-col gap-1 sm:w-auto">
-        <Label className="text-small">{isSwiss ? "Home (required)" : "Home (optional / TBD)"}</Label>
+        <Label className="text-small">
+          {isSwiss ? "Home (required)" : "Home (optional / TBD)"}
+        </Label>
         <Select value={home} onValueChange={setHome}>
           <SelectTrigger className="w-full sm:w-40">
             <SelectValue placeholder={isSwiss ? "Select home team" : "TBD"} />
@@ -354,7 +337,9 @@ function CreateMatch({
       </div>
 
       <div className="flex w-full flex-col gap-1 sm:w-auto">
-        <Label className="text-small">{isSwiss ? "Away (required)" : "Away (optional / TBD)"}</Label>
+        <Label className="text-small">
+          {isSwiss ? "Away (required)" : "Away (optional / TBD)"}
+        </Label>
         <Select value={away} onValueChange={setAway}>
           <SelectTrigger className="w-full sm:w-40">
             <SelectValue placeholder={isSwiss ? "Select away team" : "TBD"} />
@@ -373,12 +358,7 @@ function CreateMatch({
         <Label htmlFor="bracket_slot" className="text-small">
           Bracket label
         </Label>
-        <Input
-          id="bracket_slot"
-          name="bracket_slot"
-          placeholder="SF1"
-          className="w-24"
-        />
+        <Input id="bracket_slot" name="bracket_slot" placeholder="SF1" className="w-24" />
       </div>
 
       <label className="flex items-center gap-2 pb-2 text-body text-fg-muted">
@@ -390,7 +370,10 @@ function CreateMatch({
         Two-legged
       </label>
 
-      <Button type="submit" disabled={pending || !stageId || (isSwiss && (!home || !away))}>
+      <Button
+        type="submit"
+        disabled={pending || !stageId || (isSwiss && (!home || !away))}
+      >
         <Plus className="size-4" />
         Add match
       </Button>
@@ -435,11 +418,7 @@ function AssignMatchRound({
       <input type="hidden" name="id" value={match.id} />
       <input type="hidden" name="slug" value={slug} />
       <input type="hidden" name="round_id" value={roundId} />
-      <Select
-        value={roundId}
-        onValueChange={(v) => setRoundId(v)}
-        disabled={pending}
-      >
+      <Select value={roundId} onValueChange={(v) => setRoundId(v)} disabled={pending}>
         <SelectTrigger className="w-36">
           <SelectValue />
         </SelectTrigger>
@@ -495,12 +474,7 @@ function EditRound({ slug, round }: { slug: string; round: RoundOption }) {
   const [open, setOpen] = useState(false);
   if (!open) {
     return (
-      <Button
-        type="button"
-        variant="ghost"
-        size="sm"
-        onClick={() => setOpen(true)}
-      >
+      <Button type="button" variant="ghost" size="sm" onClick={() => setOpen(true)}>
         Rename
       </Button>
     );
@@ -517,11 +491,7 @@ function EditRound({ slug, round }: { slug: string; round: RoundOption }) {
         className="w-16"
         required
       />
-      <Input
-        name="label"
-        defaultValue={round.label ?? ""}
-        className="w-36"
-      />
+      <Input name="label" defaultValue={round.label ?? ""} className="w-36" />
       <Button type="submit" variant="secondary" size="sm" disabled={pending}>
         Save
       </Button>
@@ -567,11 +537,7 @@ function AssignRoundToGameweek({
       <input type="hidden" name="round_id" value={round.id} />
       <input type="hidden" name="slug" value={slug} />
       <input type="hidden" name="gameweek_id" value={weekId} />
-      <Select
-        value={weekId}
-        onValueChange={(v) => setWeekId(v)}
-        disabled={pending}
-      >
+      <Select value={weekId} onValueChange={(v) => setWeekId(v)} disabled={pending}>
         <SelectTrigger className="w-full sm:w-48">
           <SelectValue placeholder="Assign to Gameweek" />
         </SelectTrigger>
@@ -591,13 +557,7 @@ function AssignRoundToGameweek({
   );
 }
 
-function BracketWiring({
-  slug,
-  matches,
-}: {
-  slug: string;
-  matches: MatchRow[];
-}) {
+function BracketWiring({ slug, matches }: { slug: string; matches: MatchRow[] }) {
   const [source, setSource] = useState("");
   const [target, setTarget] = useState("");
   const [slot, setSlot] = useState("home");

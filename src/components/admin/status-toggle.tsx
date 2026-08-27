@@ -19,25 +19,61 @@ import {
 type StatusAction = (prev: ActionResult, formData: FormData) => Promise<ActionResult>;
 
 /**
- * Retire / reinstate, in place of a delete button.
+ * The end of something, in place of a delete button.
  *
- * Clubs and managers are never deleted (D30) — an archived season has to keep
- * showing who played and who ran them. Retiring takes them out of every picker
- * without touching a single row of history.
+ * Clubs, players and managers are never deleted (D30) — an archived season has
+ * to keep showing who played and who ran them. This takes them out of the
+ * pickers without touching a single row of history.
+ *
+ * The database calls the state `retired` for all three, and for a player or a
+ * manager that is exactly the right word: people retire. **A club does not.**
+ * A club stops competing, and it can start again — VAR Team played three
+ * straight seasons and then did not — so "Reinstate a retired club" describes
+ * something that is not happening. Clubs say inactive.
+ *
+ * Only the wording differs. The stored value stays `retired` for all three,
+ * which is why this is a lookup and not a migration.
  */
+const WORDS = {
+  retire: {
+    end: "Retire",
+    ending: "Retiring…",
+    back: "Reinstate",
+    ended: (label: string) => `${label} retired.`,
+    returned: (label: string) => `${label} reinstated.`,
+    question: (label: string) => `Retire ${label}?`,
+    confirm: (noun: string) => `Retire ${noun}`,
+  },
+  deactivate: {
+    end: "Make inactive",
+    ending: "Saving…",
+    back: "Make active",
+    ended: (label: string) => `${label} is now inactive.`,
+    returned: (label: string) => `${label} is active again.`,
+    question: (label: string) => `Make ${label} inactive?`,
+    confirm: () => "Make inactive",
+  },
+} as const;
+
+export type StatusVocabulary = keyof typeof WORDS;
+
 export function StatusToggle({
   action,
   id,
   label,
   retired,
   noun,
+  words = "retire",
 }: {
   action: StatusAction;
   id: string;
   label: string;
   retired: boolean;
   noun: string;
+  /** `deactivate` for clubs, which do not retire. Everything else retires. */
+  words?: StatusVocabulary;
 }) {
+  const say = WORDS[words];
   const [open, setOpen] = useState(false);
   const [pending, startTransition] = useTransition();
 
@@ -50,7 +86,7 @@ export function StatusToggle({
       if (result.error) {
         toast.error(result.error);
       } else {
-        toast.success(status === "retired" ? `${label} retired.` : `${label} reinstated.`);
+        toast.success(status === "retired" ? say.ended(label) : say.returned(label));
         setOpen(false);
       }
     });
@@ -61,7 +97,7 @@ export function StatusToggle({
       <Button
         variant="ghost"
         size="icon"
-        aria-label={`Reinstate ${label}`}
+        aria-label={`${say.back} ${label}`}
         disabled={pending}
         onClick={() => submit("active")}
       >
@@ -76,7 +112,7 @@ export function StatusToggle({
         <Button
           variant="ghost"
           size="icon"
-          aria-label={`Retire ${label}`}
+          aria-label={`${say.end} ${label}`}
           className="text-fg-muted hover:text-danger"
         >
           <Archive className="size-4" />
@@ -84,11 +120,11 @@ export function StatusToggle({
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Retire {label}?</DialogTitle>
+          <DialogTitle>{say.question(label)}</DialogTitle>
           <DialogDescription>
-            {label} disappears from participant pickers and new selections, but every
-            result, statistic and archived season keeps them exactly as they were.
-            You can reinstate this {noun} at any time.
+            {label} stops being offered when you build a new season, but every result,
+            statistic and archived season keeps them exactly as they were. Reversible at
+            any time.
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
@@ -103,7 +139,7 @@ export function StatusToggle({
             disabled={pending}
             onClick={() => submit("retired")}
           >
-            {pending ? "Retiring…" : `Retire ${noun}`}
+            {pending ? say.ending : say.confirm(noun)}
           </Button>
         </DialogFooter>
       </DialogContent>

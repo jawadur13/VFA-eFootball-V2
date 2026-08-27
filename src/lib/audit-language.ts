@@ -81,8 +81,8 @@ const ACTIONS: Record<string, string> = {
 
   "team.create": "added a club",
   "team.update": "edited a club",
-  "team.retire": "retired a club",
-  "team.reinstate": "brought a club back",
+  "team.retire": "made a club inactive",
+  "team.reinstate": "made a club active again",
 
   "competition.update": "changed a competition's settings",
   "competition.participants.set": "changed which clubs are taking part",

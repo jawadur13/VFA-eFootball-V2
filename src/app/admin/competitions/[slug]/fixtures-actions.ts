@@ -63,7 +63,9 @@ export async function generateRounds(
   if (comp.code === "VPL" && stage.type !== "league")
     return fail("VPL can only generate fixtures for league stages.");
   if (comp.code === "VCL" && stage.type !== "group")
-    return fail("VCL can only generate fixtures for group stages. Use manual creation for Swiss/knockout.");
+    return fail(
+      "VCL can only generate fixtures for group stages. Use manual creation for Swiss/knockout.",
+    );
   if (comp.code === "VCC" || comp.code === "VSS")
     return fail(`${comp.code} uses manual match creation, not generation.`);
   if (stage.type === "knockout")
@@ -113,10 +115,7 @@ export async function generateRounds(
     groupId: b.groupId,
     rounds: b.teamIds.length >= 2 ? roundRobin(b.teamIds, doubleRound) : [],
   }));
-  const maxRounds = Math.max(
-    0,
-    ...perBucketRounds.map((b) => b.rounds.length),
-  );
+  const maxRounds = Math.max(0, ...perBucketRounds.map((b) => b.rounds.length));
 
   for (let r = 0; r < maxRounds; r++) {
     const { data: roundRow, error: roundError } = await admin
@@ -128,7 +127,8 @@ export async function generateRounds(
       })
       .select("id")
       .single();
-    if (roundError || !roundRow) return fail(roundError?.message ?? "Round insert failed.");
+    if (roundError || !roundRow)
+      return fail(roundError?.message ?? "Round insert failed.");
 
     const matchRows: {
       competition_id: string;
@@ -224,9 +224,7 @@ export async function createMatch(
   // form overrides it, so the toggle on the competition actually does something.
   const config = (stageInfo.competitions?.config ?? {}) as { two_legged_ko?: boolean };
   const isTwoLegged =
-    formData.get("is_two_legged") === null
-      ? Boolean(config.two_legged_ko)
-      : twoLegged;
+    formData.get("is_two_legged") === null ? Boolean(config.two_legged_ko) : twoLegged;
 
   const { error } = await supabase.from("matches").insert({
     competition_id: competitionId,
@@ -253,8 +251,7 @@ export async function wireBracket(
   const slug = String(formData.get("slug") ?? "");
   const nextMatchId = String(formData.get("next_match_id") ?? "") || null;
   const nextSlotRaw = String(formData.get("next_slot") ?? "");
-  const nextSlot =
-    nextSlotRaw === "home" || nextSlotRaw === "away" ? nextSlotRaw : null;
+  const nextSlot = nextSlotRaw === "home" || nextSlotRaw === "away" ? nextSlotRaw : null;
   if (!id) return fail("Missing match id.");
 
   const { error } = await supabase
@@ -380,7 +377,8 @@ async function checkTeamRoundConflict(
     .neq("status", "bye")
     .in("home_team_id", teamIds);
   let { data: conflicts } = await query;
-  if (conflicts && conflicts.length > 0) return "One or both teams already have a match in this round.";
+  if (conflicts && conflicts.length > 0)
+    return "One or both teams already have a match in this round.";
 
   query = supabase
     .from("matches")
@@ -390,7 +388,8 @@ async function checkTeamRoundConflict(
     .neq("status", "bye")
     .in("away_team_id", teamIds);
   ({ data: conflicts } = await query);
-  if (conflicts && conflicts.length > 0) return "One or both teams already have a match in this round.";
+  if (conflicts && conflicts.length > 0)
+    return "One or both teams already have a match in this round.";
 
   return null;
 }

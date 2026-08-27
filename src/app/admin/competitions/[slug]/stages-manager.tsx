@@ -49,9 +49,7 @@ function useToastAction(fn: (p: ActionResult, f: FormData) => Promise<ActionResu
 }
 
 const STAGE_TYPES_BY_FORMAT: Record<string, { value: string; label: string }[]> = {
-  round_robin: [
-    { value: "league", label: "League (round-robin)" },
-  ],
+  round_robin: [{ value: "league", label: "League (round-robin)" }],
   swiss_ko: [
     { value: "swiss", label: "Swiss league (manual)" },
     { value: "knockout", label: "Knockout" },
@@ -60,9 +58,7 @@ const STAGE_TYPES_BY_FORMAT: Record<string, { value: string; label: string }[]> 
     { value: "group", label: "Group stage" },
     { value: "knockout", label: "Knockout" },
   ],
-  knockout: [
-    { value: "knockout", label: "Knockout" },
-  ],
+  knockout: [{ value: "knockout", label: "Knockout" }],
 };
 
 export function StagesManager({
@@ -82,7 +78,11 @@ export function StagesManager({
 }) {
   return (
     <div className="flex flex-col gap-5">
-      <CreateStage competitionId={competitionId} slug={slug} competitionFormat={competitionFormat} />
+      <CreateStage
+        competitionId={competitionId}
+        slug={slug}
+        competitionFormat={competitionFormat}
+      />
       {stages.length === 0 ? (
         <p className="text-body text-fg-muted">
           No stages yet. Add a league, group, or knockout stage above.
@@ -136,21 +136,21 @@ function CreateStage({
         />
       </div>
       {stageTypes.length > 1 ? (
-      <div className="flex flex-col gap-1">
-        <Label className="text-small">Type</Label>
-        <Select value={type} onValueChange={setType}>
-          <SelectTrigger className="w-full sm:w-44">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {stageTypes.map((t) => (
-              <SelectItem key={t.value} value={t.value}>
-                {t.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
+        <div className="flex flex-col gap-1">
+          <Label className="text-small">Type</Label>
+          <Select value={type} onValueChange={setType}>
+            <SelectTrigger className="w-full sm:w-44">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {stageTypes.map((t) => (
+                <SelectItem key={t.value} value={t.value}>
+                  {t.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
       ) : (
         <input type="hidden" name="type" value={type} />
       )}
@@ -228,12 +228,7 @@ function StageCard({
         <div className="mt-4 flex flex-col gap-3">
           <CreateGroup stageId={stage.id} slug={slug} />
           {stage.groups.map((g) => (
-            <GroupBlock
-              key={g.id}
-              group={g}
-              slug={slug}
-              participants={participants}
-            />
+            <GroupBlock key={g.id} group={g} slug={slug} participants={participants} />
           ))}
         </div>
       ) : null}

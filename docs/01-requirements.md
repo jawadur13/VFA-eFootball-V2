@@ -8,12 +8,12 @@
 
 Four, always present in every season, though a season may run fewer:
 
-| Code | Name | Format |
-|---|---|---|
-| **VPL** | VFA Premier League | Double round-robin, fixtures generated |
-| **VCL** | VFA Champions League | Swiss or groups, then a knockout |
-| **VCC** | VFA Crown Cup | Single-elimination bracket |
-| **VSS** | VFA Super Shield | Knockout |
+| Code    | Name                 | Format                                 |
+| ------- | -------------------- | -------------------------------------- |
+| **VPL** | VFA Premier League   | Double round-robin, fixtures generated |
+| **VCL** | VFA Champions League | Swiss or groups, then a knockout       |
+| **VCC** | VFA Crown Cup        | Single-elimination bracket             |
+| **VSS** | VFA Super Shield     | Knockout                               |
 
 A competition is made of **stages** (`league`, `group`, `swiss`, `knockout`),
 and a knockout stage of **rounds**. Groups sit under a group stage.
@@ -82,7 +82,7 @@ so a rename or a transfer never rewrites history.
 ## 7 · People and clubs
 
 - Clubs, players and managers are **never deleted** (D30/D34). A club that
-  leaves is retired: it disappears from participant pickers and stays visible in
+  leaves is made inactive: it is not offered when a new season is built, and stays visible in
   the archive. A player who leaves is unassigned and retired, keeping every goal
   they ever scored.
 - A player may be hard-deleted **only** when they have no recorded statistics —

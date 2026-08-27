@@ -80,6 +80,15 @@ Two guards go further than row-level policies can:
   armband on their own squad, and nothing else — not a name, not a position,
   not which club somebody plays for (migration 0020).
 
+### A word about "retired"
+
+`entity_status` is `active | retired` for clubs, players and managers alike,
+and the screens say **retired** for people and **inactive** for clubs. People
+retire; a club stops competing and can start again, so "reinstate a retired
+club" describes something that is not happening. Only the wording differs —
+the stored value is `retired` for all three, which is why this is a lookup in
+`StatusToggle` rather than a migration.
+
 ## 5 · Managers
 
 A manager reaches only their own club, resolved through

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { planParticipants } from "./participants";
+import { participantCandidates, planParticipants } from "./participants";
 
 const enrolment = (teamId: string) => ({ id: `row-${teamId}`, teamId });
 
@@ -53,5 +53,51 @@ describe("planParticipants", () => {
     // would reach into other competitions.
     const plan = planParticipants([{ id: "enrolment-7", teamId: "a" }], []);
     expect(plan.toRemove[0].id).toBe("enrolment-7");
+  });
+});
+
+describe("participantCandidates", () => {
+  const club = (id: string, status = "active") => ({ id, status });
+
+  it("offers every active club", () => {
+    const { candidates, hidden } = participantCandidates(
+      [club("a"), club("b")],
+      new Set(),
+    );
+    expect(candidates.map((c) => c.id)).toEqual(["a", "b"]);
+    expect(hidden).toBe(0);
+  });
+
+  it("leaves an inactive club out, and counts it", () => {
+    const { candidates, hidden } = participantCandidates(
+      [club("a"), club("b", "retired")],
+      new Set(),
+    );
+    expect(candidates.map((c) => c.id)).toEqual(["a"]);
+    expect(hidden).toBe(1);
+  });
+
+  it("keeps an inactive club that is already enrolled", () => {
+    // Otherwise saving the picker would drop it from a competition it is in.
+    const { candidates, hidden } = participantCandidates(
+      [club("a"), club("b", "retired")],
+      new Set(["b"]),
+    );
+    expect(candidates.map((c) => c.id)).toEqual(["a", "b"]);
+    expect(hidden).toBe(0);
+  });
+
+  it("survives a club with no status at all", () => {
+    const { candidates } = participantCandidates([{ id: "a" }], new Set());
+    expect(candidates.map((c) => c.id)).toEqual(["a"]);
+  });
+
+  it("says nothing is available when every club is inactive", () => {
+    const { candidates, hidden } = participantCandidates(
+      [club("a", "retired"), club("b", "retired")],
+      new Set(),
+    );
+    expect(candidates).toEqual([]);
+    expect(hidden).toBe(2);
   });
 });

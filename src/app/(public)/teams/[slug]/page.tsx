@@ -216,7 +216,7 @@ export default async function TeamProfilePage({
               </Link>
             ) : null}
             {team.founded ? <span>Est. {team.founded}</span> : null}
-            {team.status === "retired" ? <Badge variant="outline">Retired</Badge> : null}
+            {team.status === "retired" ? <Badge variant="outline">Inactive</Badge> : null}
           </>
         }
       />

@@ -54,7 +54,7 @@ export default async function AdminManagersPage({
 
   const [{ data: managers }, { data: teams }] = await Promise.all([
     query.order(sort, { ascending, nullsFirst: false }),
-    supabase.from("teams").select("id, name").order("name"),
+    supabase.from("teams").select("id, name, status").order("name"),
   ]);
 
   const teamOptions = teams ?? [];

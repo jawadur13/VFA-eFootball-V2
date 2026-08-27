@@ -25,7 +25,7 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 
-type TeamOption = { id: string; name: string };
+type TeamOption = { id: string; name: string; status?: string };
 type Manager = {
   id: string;
   profile_id: string;
@@ -85,11 +85,7 @@ export function ManagerDialog({
           {editing ? (
             <>
               <input type="hidden" name="id" value={manager!.id} />
-              <input
-                type="hidden"
-                name="profile_id"
-                value={manager!.profile_id}
-              />
+              <input type="hidden" name="profile_id" value={manager!.profile_id} />
             </>
           ) : null}
 
@@ -167,10 +163,7 @@ export function ManagerDialog({
 
           <div className="flex flex-col gap-2">
             <Label htmlFor="team_id">Team</Label>
-            <Select
-              name="team_id"
-              defaultValue={manager?.team_id ?? NO_TEAM}
-            >
+            <Select name="team_id" defaultValue={manager?.team_id ?? NO_TEAM}>
               <SelectTrigger id="team_id">
                 <SelectValue placeholder="No team" />
               </SelectTrigger>
@@ -178,7 +171,12 @@ export function ManagerDialog({
                 <SelectItem value={NO_TEAM}>No team</SelectItem>
                 {teams.map((t) => (
                   <SelectItem key={t.id} value={t.id}>
-                    {t.name}
+                    {/*
+                      An inactive club still has a squad and someone running it,
+                      so it stays pickable — but it should never be picked by
+                      accident.
+                    */}
+                    {t.status === "retired" ? `${t.name} (inactive)` : t.name}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -188,12 +186,7 @@ export function ManagerDialog({
           {editing ? (
             <div className="flex flex-col gap-2">
               <Label htmlFor="bio">Bio (optional)</Label>
-              <Textarea
-                id="bio"
-                name="bio"
-                defaultValue={manager?.bio ?? ""}
-                rows={3}
-              />
+              <Textarea id="bio" name="bio" defaultValue={manager?.bio ?? ""} rows={3} />
             </div>
           ) : null}
 
@@ -205,11 +198,7 @@ export function ManagerDialog({
 
           <DialogFooter>
             <Button type="submit" disabled={pending}>
-              {pending
-                ? "Saving…"
-                : editing
-                  ? "Save changes"
-                  : "Create manager"}
+              {pending ? "Saving…" : editing ? "Save changes" : "Create manager"}
             </Button>
           </DialogFooter>
         </form>

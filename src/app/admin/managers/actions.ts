@@ -60,7 +60,9 @@ export async function createManager(
 
     const name = String(formData.get("name") ?? "").trim();
     const nickname = String(formData.get("nickname") ?? "").trim();
-    const email = String(formData.get("email") ?? "").trim().toLowerCase();
+    const email = String(formData.get("email") ?? "")
+      .trim()
+      .toLowerCase();
     const password = String(formData.get("password") ?? "");
     const teamId = parseTeamId(formData);
 

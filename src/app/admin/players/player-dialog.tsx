@@ -24,7 +24,7 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 
-type TeamOption = { id: string; name: string };
+type TeamOption = { id: string; name: string; status?: string };
 type Player = {
   id: string;
   team_id: string;
@@ -82,9 +82,7 @@ export function PlayerDialog({
           <DialogTitle>{editing ? "Edit player" : "New player"}</DialogTitle>
         </DialogHeader>
         <form action={action} className="flex flex-col gap-4">
-          {editing ? (
-            <input type="hidden" name="id" value={player!.id} />
-          ) : null}
+          {editing ? <input type="hidden" name="id" value={player!.id} /> : null}
 
           <div className="flex flex-col gap-2">
             <Label>Photo</Label>
@@ -121,7 +119,12 @@ export function PlayerDialog({
               <SelectContent>
                 {teams.map((t) => (
                   <SelectItem key={t.id} value={t.id}>
-                    {t.name}
+                    {/*
+                      An inactive club still has a squad and someone running it,
+                      so it stays pickable — but it should never be picked by
+                      accident.
+                    */}
+                    {t.status === "retired" ? `${t.name} (inactive)` : t.name}
                   </SelectItem>
                 ))}
               </SelectContent>

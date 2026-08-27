@@ -30,3 +30,25 @@ export function planParticipants(
     toRemove: current.filter((row) => !target.has(row.teamId)),
   };
 }
+
+/**
+ * Which clubs the picker should offer.
+ *
+ * An inactive club is not a candidate for a new season — that is what making
+ * one inactive is *for*, and what it did not do until now: every club ever
+ * created was offered, and "Select all" ticked the lot.
+ *
+ * The exception is the one that matters. A club already enrolled that has
+ * since gone inactive stays on the list. Saving writes exactly what is ticked,
+ * so leaving it out would quietly drop it from a competition it is really in,
+ * and nobody would see that happen.
+ */
+export function participantCandidates<T extends { id: string; status?: string }>(
+  teams: T[],
+  enrolled: ReadonlySet<string>,
+): { candidates: T[]; hidden: number } {
+  const candidates = teams.filter(
+    (team) => team.status !== "retired" || enrolled.has(team.id),
+  );
+  return { candidates, hidden: teams.length - candidates.length };
+}

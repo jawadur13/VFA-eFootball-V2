@@ -54,11 +54,11 @@ export default async function TeamsPage({
         <SearchInput placeholder="Search clubs or managers" />
         <FilterSelect
           param="status"
-          allLabel="Active and retired"
+          allLabel="Active and inactive"
           label="Status"
           options={[
             { value: "active", label: "Active only" },
-            { value: "retired", label: "Retired only" },
+            { value: "retired", label: "Inactive only" },
           ]}
         />
         <SortSelect
@@ -98,7 +98,7 @@ export default async function TeamsPage({
                   <span className="truncate">{team.name}</span>
                   {team.retired ? (
                     <Badge variant="outline" className="shrink-0">
-                      Retired
+                      Inactive
                     </Badge>
                   ) : null}
                 </span>

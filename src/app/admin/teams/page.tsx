@@ -76,11 +76,11 @@ export default async function AdminTeamsPage({
         <SearchInput placeholder="Search clubs" />
         <FilterSelect
           param="status"
-          allLabel="Active and retired"
+          allLabel="Active and inactive"
           label="Status"
           options={[
             { value: "active", label: "Active only" },
-            { value: "retired", label: "Retired only" },
+            { value: "retired", label: "Inactive only" },
           ]}
         />
       </FilterBar>
@@ -107,7 +107,7 @@ export default async function AdminTeamsPage({
                     <span className="flex items-center gap-2">
                       {team.name}
                       {team.status === "retired" ? (
-                        <Badge variant="outline">Retired</Badge>
+                        <Badge variant="outline">Inactive</Badge>
                       ) : null}
                     </span>
                   </TableCell>
@@ -128,6 +128,7 @@ export default async function AdminTeamsPage({
                         label={team.name}
                         retired={team.status === "retired"}
                         noun="club"
+                        words="deactivate"
                       />
                     </div>
                   </TableCell>

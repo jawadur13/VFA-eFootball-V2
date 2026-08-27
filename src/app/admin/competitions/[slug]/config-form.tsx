@@ -2,9 +2,7 @@
 
 import { useActionState, useEffect, useRef } from "react";
 import { toast } from "sonner";
-import {
-  updateCompetitionConfig,
-} from "./actions";
+import { updateCompetitionConfig } from "./actions";
 import type { ActionResult } from "@/server/admin/shared";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -45,10 +43,7 @@ const initial: ActionResult = { error: null };
 
 export function ConfigForm({ competition }: { competition: Competition }) {
   const FORMATS = FORMATS_BY_CODE[competition.code] ?? [];
-  const [state, action, pending] = useActionState(
-    updateCompetitionConfig,
-    initial,
-  );
+  const [state, action, pending] = useActionState(updateCompetitionConfig, initial);
   const wasPending = useRef(false);
   useEffect(() => {
     if (wasPending.current && !pending) {

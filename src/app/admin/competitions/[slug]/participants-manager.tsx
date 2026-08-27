@@ -4,6 +4,7 @@ import { useMemo, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Check, Search, X } from "lucide-react";
 import { setParticipants } from "./actions";
+import { participantCandidates } from "@/lib/participants";
 import type { ActionResult } from "@/server/admin/shared";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,7 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { matchesText } from "@/lib/filter";
 import { cn } from "@/lib/utils";
 
-type Team = { id: string; name: string };
+type Team = { id: string; name: string; status: string };
 type Participant = { id: string; team_id: string; team_name: string };
 
 const initial: ActionResult = { error: null };
@@ -47,7 +48,14 @@ export function ParticipantsManager({
   const [query, setQuery] = useState("");
   const [pending, startTransition] = useTransition();
 
-  const visible = allTeams.filter((team) => matchesText([team.name], query));
+  // Inactive clubs are not offered, unless they are already in — the rule and
+  // the reason are in participantCandidates, with the tests.
+  const { candidates, hidden } = useMemo(
+    () => participantCandidates(allTeams, enrolled),
+    [allTeams, enrolled],
+  );
+
+  const visible = candidates.filter((team) => matchesText([team.name], query));
 
   // What the save would actually do, so the button can say it.
   const added = [...selected].filter((id) => !enrolled.has(id)).length;
@@ -100,7 +108,7 @@ export function ParticipantsManager({
 
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-small text-fg-subtle">
-            {selected.size} of {allTeams.length} selected
+            {selected.size} of {candidates.length} selected
           </span>
           <Button
             type="button"
@@ -133,10 +141,19 @@ export function ParticipantsManager({
         </div>
       </div>
 
+      {hidden > 0 ? (
+        <p className="text-small text-fg-subtle">
+          {hidden} inactive {hidden === 1 ? "club is" : "clubs are"} not listed. Make one
+          active under Clubs to enter it.
+        </p>
+      ) : null}
+
       {visible.length === 0 ? (
         <p className="rounded-md bg-bg-raised p-4 text-body text-fg-muted">
-          {allTeams.length === 0
-            ? "No clubs exist yet. Create one under Teams first."
+          {candidates.length === 0
+            ? allTeams.length === 0
+              ? "No clubs exist yet. Create one under Teams first."
+              : "Every club is inactive. Make one active under Clubs to enter it."
             : `No club matches “${query}”.`}
         </p>
       ) : (
@@ -159,6 +176,12 @@ export function ParticipantsManager({
                     className="size-4 shrink-0 accent-[var(--brand-accent-blue)]"
                   />
                   <span className="min-w-0 flex-1 truncate">{team.name}</span>
+                  {/* Only ever shown on a club already in the competition. */}
+                  {team.status === "retired" ? (
+                    <Badge variant="outline" className="shrink-0">
+                      inactive
+                    </Badge>
+                  ) : null}
                   {/* Which way this one is about to move, before you save. */}
                   {on && !wasEnrolled ? (
                     <Badge variant="secondary" className="shrink-0">

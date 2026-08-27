@@ -65,9 +65,9 @@ export function RosterActions({
         <DialogHeader>
           <DialogTitle>{playerName}</DialogTitle>
           <DialogDescription>
-            Removing from the squad keeps this player&apos;s record and every goal
-            and assist they have scored. Deleting is only possible while they have
-            no statistics at all.
+            Removing from the squad keeps this player&apos;s record and every goal and
+            assist they have scored. Deleting is only possible while they have no
+            statistics at all.
           </DialogDescription>
         </DialogHeader>
         <DialogFooter className="flex-col gap-2 sm:flex-row">

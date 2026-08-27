@@ -55,7 +55,7 @@ export default async function CompetitionDetailPage({
     { data: matchRows },
     { data: gameweekRows },
   ] = await Promise.all([
-    supabase.from("teams").select("id, name").order("name"),
+    supabase.from("teams").select("id, name, status").order("name"),
     supabase
       .from("competition_teams")
       .select("id, team_id, teams(name)")

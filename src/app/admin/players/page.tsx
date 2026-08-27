@@ -58,7 +58,10 @@ export default async function AdminPlayersPage({
   if (!can(actor, "players.manage")) return <NoAccess capability="players.manage" />;
   const supabase = await authedClient();
 
-  const { data: teams } = await supabase.from("teams").select("id, name").order("name");
+  const { data: teams } = await supabase
+    .from("teams")
+    .select("id, name, status")
+    .order("name");
 
   // Two counts and a list of likely duplicates: what the draft needs to know
   // before it starts, and the repair for what a previous one left behind.
