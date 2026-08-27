@@ -108,6 +108,11 @@ demo seed and is now `wretchedly-terrible-fc@vfa.com` like the rest.
 The two remaining `@vfa.demo` accounts belong to the demo managers on FC
 Barcelona and Real Madrid, and go when the demo data goes.
 
+Recovery is by hand and always will be: an admin holding `managers.manage`
+resets a manager's password from `/admin/managers`, which is what the "Reset
+password" field on the edit dialog is for. No mail is sent and none needs to
+be.
+
 > **Every run of the script issues new passwords**, because an existing one
 > cannot be read back, only replaced — which is the only way it can hand over a
 > complete list. So the file it writes replaces any earlier one and is the only
@@ -142,11 +147,11 @@ of our 24 real clubs still have none.
 - **VAR Team.** Deferred, not decided. It played S05–S07 and is not in Season 8. Retiring it changes no archive page and only removes it from the pickers
   used to build a new season; one click undoes it. The larger version of the
   same question is [next.md](./next.md) §1.4.
-- **The mailboxes at `vfa.com` do not exist yet.** The addresses are right and
-  the logins work, but until the mailboxes are made nobody can recover their own
-  account — and the manager edit dialog has **no field for changing an email**,
-  so a later correction needs either a small addition to it or another run of
-  the script.
+- **The mailboxes at `vfa.com` do not exist yet**, so nobody can recover their
+  own account. Settled rather than open: Jawadur resets passwords from
+  `/admin/managers`, which already has a "Reset password" field on the edit
+  dialog and needs no code. The one thing that dialog still cannot do is change
+  an **email**, so a wrong address needs another run of the script.
 - **Season 09 itself.** These are clubs, not a season. No competition, no
   fixtures, no squads. The draft screens are built and have still never met a
   real auction list ([next.md](./next.md) §3.6).
