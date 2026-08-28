@@ -54,6 +54,9 @@ export async function getFormGuides(
     .from("matches")
     .select("home_team_id, away_team_id, home_score, away_score, gameweek_id, created_at")
     .eq("competition_id", competitionId)
+    // A tie is a bracket node, not a game: its aggregate would count as a
+    // third result on top of the two legs it is the sum of (0025).
+    .eq("is_two_legged", false)
     .eq("status", "played")
     .not("home_score", "is", null)
     .not("away_score", "is", null)
@@ -272,6 +275,9 @@ export async function getSeasonForm(seasonId: string): Promise<SeasonForm[]> {
       "home_team_id, away_team_id, home_score, away_score, created_at, competitions!inner(season_id), home:home_team_id(name, slug, logo_url), away:away_team_id(name, slug, logo_url)",
     )
     .eq("competitions.season_id", seasonId)
+    // A tie is a bracket node, not a game: its aggregate would count as a
+    // third result on top of the two legs it is the sum of (0025).
+    .eq("is_two_legged", false)
     .eq("status", "played")
     .not("home_score", "is", null)
     .not("away_score", "is", null)

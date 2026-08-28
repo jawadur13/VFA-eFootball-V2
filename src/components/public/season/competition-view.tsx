@@ -4,6 +4,7 @@ import { getStages, type Competition } from "@/server/public/competitions";
 import { getCompetitionMatches } from "@/server/public/matches";
 import { getCompetitionTables } from "@/server/public/standings";
 import { COMPETITION_META, FORMAT_LABEL } from "@/lib/competitions";
+import { games, isLeg } from "@/lib/tie";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { StandingsTable } from "@/components/public/standings-table";
@@ -37,14 +38,22 @@ export async function CompetitionView({
     getCompetitionAward(competition.id),
   ]);
 
-  const fixtures = matches.filter((m) => m.status !== "played");
-  const results = matches.filter((m) => m.status === "played");
+  /*
+    This is the one reader that fetches ties as well as games, because it draws
+    both: the bracket is made of ties, and the fixture and result lists are made
+    of the matches people played. `games()` is the rule — see `@/lib/tie`.
+  */
+  const played = games(matches);
+  const fixtures = played.filter((m) => m.status !== "played");
+  const results = played.filter((m) => m.status === "played");
 
   const knockoutStages = stages.filter((s) => s.type === "knockout");
   const bracketStages = knockoutStages.map((stage) => ({
     name: stage.name,
+    // The bracket's nodes: a tie is one, and so is a single-match round. A leg
+    // is not — it is half of a node already drawn.
     matches: matches
-      .filter((m) => m.stageId === stage.id)
+      .filter((m) => m.stageId === stage.id && !isLeg(m))
       .map<BracketMatch>((m) => ({
         id: m.id,
         bracketSlot: m.bracketSlot,

@@ -81,7 +81,6 @@ const CANDIDATES = [
   "fixtures",
   "results",
   "games",
-  "match_legs",
   "legs",
   "standings",
   "tables",

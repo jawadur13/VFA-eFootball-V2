@@ -499,23 +499,38 @@ the job that happens every week.
    together. Today that would be three separate creations and no way to give
    the legs different Gameweeks at all.
 
-### The order
+### The order — **done, 28 August**
 
-1. Migration: `matches.tie_id` and `matches.leg`; the resolve trigger
-   aggregates from child matches; the twelve existing legs become matches with
-   their real Gameweeks — Playoff 11 and 12, Quarter Final 13 and 14, Semi
-   Final 16 and 17. `match_legs` retired.
-2. The predicate, as a pure function with tests, so every list answers the same.
-3. Public reads: `/matchday`, `/fixtures`, `/results`, `/schedule`, club pages,
-   `/records`, head-to-head.
-4. The match card: leg labelling, and the aggregate line on leg 2.
-5. Admin: list marking, leg pages, the tie summary, "add a two-legged tie".
-6. **Re-run `verify-season-08.mjs`.** The tables must still reconcile exactly,
-   and `/records` must read 778. That is the proof the change moved nothing it
-   should not have.
+1. **Migrations 0025–0027.** `matches.tie_id` and `matches.leg`, both or
+   neither, one leg 1 and one leg 2 per tie. The resolve trigger aggregates
+   from child matches; the twelve existing legs became matches in their real
+   Gameweeks — Playoff 11 and 12, Quarter Final 13 and 14, Semi Final 16 and
+   17. `match_legs` dropped (0026, its own file: 0025 ends as `service_role`
+   and only the owner may drop a table). 0027 carries an advanced club from a
+   tie down onto its unplayed legs, which is what keeps the bracket working
+   end to end.
+2. **`src/lib/tie.ts`**, 19 tests. `isGame`, `isTieNode`, `isLeg`, `legLabel`,
+   `roundWithLeg`, `showsAggregate`, and `aggregateFor` — which turns the tie's
+   score round to the leg being shown, because leg 2 is played the other way
+   about and 10–3 printed backwards still looks like a plausible score.
+3. **Public reads.** Every listing goes through `gameQuery()` in
+   `server/public/matches.ts`; the two readers that feed a bracket deliberately
+   do not. Three readers outside that module were counting ties as football and
+   now do not: `getFormGuides`, `getSeasonForm` and `getClubHistory`.
+4. **The match card** labels the leg, and leg 2 carries "10–3 on aggregate ·
+   Dream Fail Team advance". A match page shows both legs from either side.
+5. **Admin.** `/admin/matches` marks tie rows and counts only games; a tie's
+   page links to its two legs instead of holding score boxes, and offers no man
+   of the match or goalscorers — those happened in a leg. Creating a two-legged
+   tie writes the tie and both legs together.
+6. **`verify-season-08.mjs` re-run: 168 table figures compared, all agree** —
+   and it now also checks every tie has two legs, that they are the tie's clubs
+   swapped, that each leg is in its own consecutive Gameweek, and that the
+   aggregate is their sum. `/records` reads **778**. Dream Fail Team read 33
+   played where they read 30.
 
-About a day. The supermatches stay in Gameweek 17, beside leg 2, which is where
-they were played.
+The supermatches stayed in Gameweek 17, beside leg 2, which is where they were
+played.
 
 ---
 

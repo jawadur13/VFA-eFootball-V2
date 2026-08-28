@@ -306,11 +306,18 @@ async function main() {
      values ($1, $2, $3, $4, true) returning id`,
     [vpl.id, ko.id, teams.A, teams.B],
   );
-  // Leg 1: A 1-2 B. Leg 2 (venues swap): B 1-3 A. Aggregate A 4-3 B.
+  /*
+    Leg 1: A 1-2 B. Leg 2 (venues swap): B 1-3 A. Aggregate A 4-3 B.
+
+    Since 0025 a leg is an ordinary `matches` row carrying `tie_id` and `leg` —
+    the same table, the same trigger. Writing one fires
+    `matches_leg_touches_tie`, which re-resolves the tie above it.
+  */
   await client.query(
-    `insert into match_legs (match_id, leg, home_team_id, away_team_id, home_score, away_score)
-     values ($1, 1, $2, $3, 1, 2), ($1, 2, $3, $2, 1, 3)`,
-    [tie.id, teams.A, teams.B],
+    `insert into matches (competition_id, stage_id, tie_id, leg, home_team_id, away_team_id, home_score, away_score, status)
+     values ($1, $2, $3, 1, $4, $5, 1, 2, 'played'),
+            ($1, $2, $3, 2, $5, $4, 1, 3, 'played')`,
+    [vpl.id, ko.id, tie.id, teams.A, teams.B],
   );
   await client.query("update matches set status = 'played' where id = $1", [tie.id]);
 
@@ -327,11 +334,7 @@ async function main() {
 
   // Away goals: level aggregate, and the rule is off by default for VPL.
   await client.query(
-    `update match_legs set home_score = 2, away_score = 2 where match_id = $1 and leg = 1`,
-    [tie.id],
-  );
-  await client.query(
-    `update match_legs set home_score = 2, away_score = 2 where match_id = $1 and leg = 2`,
+    `update matches set home_score = 2, away_score = 2 where tie_id = $1`,
     [tie.id],
   );
   const levelTie = await one(
@@ -355,11 +358,11 @@ async function main() {
   //   leg 2 (B home): B 1 - A 0   → A scores 0 away
   //   aggregate 3-3, away goals B 2 vs A 0 → B goes through.
   await client.query(
-    `update match_legs set home_score = 3, away_score = 2 where match_id = $1 and leg = 1`,
+    `update matches set home_score = 3, away_score = 2 where tie_id = $1 and leg = 1`,
     [tie.id],
   );
   await client.query(
-    `update match_legs set home_score = 1, away_score = 0 where match_id = $1 and leg = 2`,
+    `update matches set home_score = 1, away_score = 0 where tie_id = $1 and leg = 2`,
     [tie.id],
   );
   const awayGoals = await one(

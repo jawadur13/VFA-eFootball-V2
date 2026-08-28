@@ -16,6 +16,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { likePattern } from "@/lib/list-params";
 import { EmptyState } from "@/components/public/empty-state";
 import { byNumber } from "@/lib/match-order";
+import { legLabel } from "@/lib/tie";
 
 export const metadata = { title: "Matches — VFA Admin" };
 
@@ -71,7 +72,7 @@ export default async function AdminMatchesPage({
   let query = supabase
     .from("matches")
     .select(
-      "id, status, home_score, away_score, is_two_legged, gameweek_id, competitions!inner(code, name, season_id), stages(name), rounds(number, label), groups(name), gameweeks(number), home:home_team_id(name), away:away_team_id(name)",
+      "id, status, home_score, away_score, is_two_legged, tie_id, leg, gameweek_id, competitions!inner(code, name, season_id), stages(name), rounds(number, label), groups(name), gameweeks(number), home:home_team_id(name), away:away_team_id(name)",
     )
     .eq("competitions.season_id", season.id);
 
@@ -134,7 +135,13 @@ export default async function AdminMatchesPage({
     return (a.home?.name ?? "").localeCompare(b.home?.name ?? "");
   });
 
-  const unplayed = rows.filter((m) => m.status === "scheduled").length;
+  /*
+    Ties are listed but not counted. A two-legged tie has a row of its own
+    holding the aggregate, and nobody played it — its two legs are the matches.
+    Counting it would put the season one ahead of the football (0025).
+  */
+  const played = rows.filter((m) => !m.is_two_legged);
+  const unplayed = played.filter((m) => m.status === "scheduled").length;
   const filtered = Boolean(
     search || params.competition || params.status || params.gameweek,
   );
@@ -146,9 +153,9 @@ export default async function AdminMatchesPage({
         title="Matches"
         description={
           <>
-            {season.name} — {rows.length} match{rows.length === 1 ? "" : "es"}{" "}
+            {season.name} — {played.length} match{played.length === 1 ? "" : "es"}
             {unplayed > 0 ? `, ${unplayed} still to play` : ""}.{" "}
-            {canEnterResults ? " Open one to enter its result." : ""}
+            {canEnterResults ? "Open one to enter its result." : ""}
           </>
         }
       />
@@ -183,7 +190,12 @@ export default async function AdminMatchesPage({
                 const round = match.rounds
                   ? (match.rounds.label ?? `Round ${match.rounds.number}`)
                   : null;
-                const context = [match.stages?.name, round, match.groups?.name]
+                const context = [
+                  match.stages?.name,
+                  round,
+                  legLabel(match),
+                  match.groups?.name,
+                ]
                   .filter(Boolean)
                   .join(" · ");
                 return (
@@ -198,8 +210,16 @@ export default async function AdminMatchesPage({
                       >
                         {match.home?.name ?? "TBD"} vs {match.away?.name ?? "TBD"}
                       </Link>
+                      {/*
+                        A tie is a bracket node, not a game. Saying so here is
+                        what stops an admin opening it expecting a score box —
+                        the scores are on the two legs, which are rows of their
+                        own further down the list.
+                      */}
                       {match.is_two_legged ? (
-                        <span className="ml-2 text-small text-fg-subtle">2 legs</span>
+                        <span className="ml-2 text-small text-fg-subtle">
+                          tie · scored on its legs
+                        </span>
                       ) : null}
                     </TableCell>
                     <TableCell className="text-fg-muted">{context || "—"}</TableCell>
@@ -210,6 +230,9 @@ export default async function AdminMatchesPage({
                       {match.status === "played"
                         ? `${match.home_score ?? "–"}–${match.away_score ?? "–"}`
                         : "—"}
+                      {match.is_two_legged && match.status === "played" ? (
+                        <span className="block text-small text-fg-subtle">agg</span>
+                      ) : null}
                     </TableCell>
                     <TableCell>
                       <Badge

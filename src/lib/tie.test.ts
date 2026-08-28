@@ -1,0 +1,157 @@
+import { describe, expect, it } from "vitest";
+import {
+  aggregateFor,
+  games,
+  isGame,
+  isLeg,
+  isTieNode,
+  legLabel,
+  roundWithLeg,
+  showsAggregate,
+  tieNodes,
+  type TieShaped,
+} from "./tie";
+
+const ordinary: TieShaped = { isTwoLegged: false, tieId: null, leg: null };
+const tie: TieShaped = { isTwoLegged: true, tieId: null, leg: null };
+const legOne: TieShaped = { isTwoLegged: false, tieId: "t1", leg: 1 };
+const legTwo: TieShaped = { isTwoLegged: false, tieId: "t1", leg: 2 };
+
+describe("the rule", () => {
+  it("counts an ordinary match as a game", () => {
+    expect(isGame(ordinary)).toBe(true);
+  });
+
+  it("counts a leg as a game — this is the whole change", () => {
+    // Before 0025 a leg was not a match at all, which is why Dream Fail Team
+    // read 30 played where they had played 33.
+    expect(isGame(legOne)).toBe(true);
+    expect(isGame(legTwo)).toBe(true);
+  });
+
+  it("does not count the tie itself", () => {
+    expect(isGame(tie)).toBe(false);
+    expect(isTieNode(tie)).toBe(true);
+  });
+
+  it("separates a leg from a stand-alone match", () => {
+    expect(isLeg(legOne)).toBe(true);
+    expect(isLeg(ordinary)).toBe(false);
+    expect(isLeg(tie)).toBe(false);
+  });
+
+  it("splits a list the two ways, and loses nothing", () => {
+    const all = [ordinary, tie, legOne, legTwo];
+    expect(games(all)).toEqual([ordinary, legOne, legTwo]);
+    expect(tieNodes(all)).toEqual([tie]);
+    expect(games(all).length + tieNodes(all).length).toBe(all.length);
+  });
+});
+
+describe("labels", () => {
+  it("names the leg", () => {
+    expect(legLabel(legOne)).toBe("Leg 1 of 2");
+    expect(legLabel(legTwo)).toBe("Leg 2 of 2");
+  });
+
+  it("says nothing about a match that is not one", () => {
+    expect(legLabel(ordinary)).toBeNull();
+    expect(legLabel(tie)).toBeNull();
+  });
+
+  it("puts the leg after the round", () => {
+    expect(roundWithLeg("Quarter Final", legTwo)).toBe("Quarter Final · Leg 2 of 2");
+  });
+
+  it("carries either half alone", () => {
+    expect(roundWithLeg(null, legOne)).toBe("Leg 1 of 2");
+    expect(roundWithLeg("Round 12", ordinary)).toBe("Round 12");
+    expect(roundWithLeg(null, ordinary)).toBeNull();
+  });
+});
+
+describe("the aggregate on a leg's card", () => {
+  // Season 8's Quarter Final Playoff, both legs, as they are in the database.
+  const wtf = "wtf";
+  const dft = "dft";
+  const played = {
+    id: "t1",
+    homeTeamId: wtf,
+    awayTeamId: dft,
+    homeScore: 3,
+    awayScore: 10,
+    winnerTeamId: dft,
+    status: "played",
+  };
+
+  it("reads straight when the leg is the way the tie is written", () => {
+    const leg = { tieId: "t1", homeTeamId: wtf, awayTeamId: dft };
+    expect(aggregateFor(leg, played)).toEqual({
+      home: 3,
+      away: 10,
+      winnerTeamId: dft,
+    });
+  });
+
+  it("turns round for the second leg, which was played the other way", () => {
+    // The hazard this function exists for: printed as-is, DFT's 10–3 would
+    // appear on their own card as 3–10.
+    const leg = { tieId: "t1", homeTeamId: dft, awayTeamId: wtf };
+    expect(aggregateFor(leg, played)).toEqual({
+      home: 10,
+      away: 3,
+      winnerTeamId: dft,
+    });
+  });
+
+  it("says nothing while the tie is unplayed", () => {
+    const leg = { tieId: "t1", homeTeamId: wtf, awayTeamId: dft };
+    expect(
+      aggregateFor(leg, {
+        ...played,
+        status: "scheduled",
+        homeScore: null,
+        awayScore: null,
+      }),
+    ).toBeNull();
+  });
+
+  it("says nothing when only one leg has a score", () => {
+    const leg = { tieId: "t1", homeTeamId: wtf, awayTeamId: dft };
+    expect(aggregateFor(leg, { ...played, homeScore: null })).toBeNull();
+  });
+
+  it("refuses to guess when the clubs do not match the tie", () => {
+    const leg = { tieId: "t1", homeTeamId: "someone-else", awayTeamId: dft };
+    expect(aggregateFor(leg, played)).toBeNull();
+  });
+
+  it("keeps a level aggregate level, and still names who went through", () => {
+    // Semi Final: 6–6, settled by a supermatch. Neither leg was a draw.
+    const level = { ...played, homeScore: 6, awayScore: 6, winnerTeamId: dft };
+    const leg = { tieId: "t1", homeTeamId: dft, awayTeamId: wtf };
+    expect(aggregateFor(leg, level)).toEqual({
+      home: 6,
+      away: 6,
+      winnerTeamId: dft,
+    });
+  });
+});
+
+describe("which leg carries the aggregate", () => {
+  it("is the second, once played", () => {
+    expect(showsAggregate({ ...legTwo, status: "played" })).toBe(true);
+  });
+
+  it("is not the first — that would just repeat its own score", () => {
+    expect(showsAggregate({ ...legOne, status: "played" })).toBe(false);
+  });
+
+  it("is not an unplayed second leg — that would announce a result early", () => {
+    expect(showsAggregate({ ...legTwo, status: "scheduled" })).toBe(false);
+  });
+
+  it("is never an ordinary match", () => {
+    expect(showsAggregate({ ...ordinary, status: "played" })).toBe(false);
+  });
+});

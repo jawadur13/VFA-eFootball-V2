@@ -19,13 +19,13 @@ function parseScore(value: FormDataEntryValue | null): number | null {
 }
 
 function revalidateMatch(id: string) {
-  expire("matches", "match_legs", "player_match_stats");
+  expire("matches", "player_match_stats");
   revalidatePath(`/admin/matches/${id}`);
-  expire("matches", "match_legs", "player_match_stats");
+  expire("matches", "player_match_stats");
   revalidatePath("/results");
-  expire("matches", "match_legs", "player_match_stats");
+  expire("matches", "player_match_stats");
   revalidatePath("/standings");
-  expire("matches", "match_legs", "player_match_stats");
+  expire("matches", "player_match_stats");
   revalidatePath("/");
 }
 
@@ -36,6 +36,9 @@ function revalidateMatch(id: string) {
  * derives it from the legs, so the aggregate can never disagree with them
  * (defect B1). Winner, away goals, penalties and bracket progression all follow
  * from the trigger.
+ *
+ * Since 0025 the legs are ordinary matches with pages of their own, so a tie is
+ * saved here only to move its status; its scores come from those two pages.
  */
 export async function saveResult(
   _prev: ActionResult,
@@ -77,9 +80,9 @@ export async function saveResult(
       update.away_score = awayScore;
     } else if (status === "played") {
       const { count } = await supabase
-        .from("match_legs")
+        .from("matches")
         .select("id", { count: "exact", head: true })
-        .eq("match_id", id)
+        .eq("tie_id", id)
         .not("home_score", "is", null);
       if ((count ?? 0) === 0) {
         return fail("Enter at least one leg before marking this tie as played.");
@@ -97,51 +100,6 @@ export async function saveResult(
       after: { status, home: update.home_score, away: update.away_score },
     });
     revalidateMatch(id);
-    return ok;
-  });
-}
-
-/** One leg of a two-legged tie. Saving re-resolves the parent automatically. */
-export async function saveLeg(
-  _prev: ActionResult,
-  formData: FormData,
-): Promise<ActionResult> {
-  return guarded(async () => {
-    const actor = await requireCapability("results.enter");
-    const supabase = await authedClient();
-
-    const matchId = String(formData.get("match_id") ?? "");
-    const leg = Number(formData.get("leg") ?? 0);
-    const homeTeamId = String(formData.get("home_team_id") ?? "");
-    const awayTeamId = String(formData.get("away_team_id") ?? "");
-    if (!matchId || !leg || !homeTeamId || !awayTeamId)
-      return fail("Missing leg information.");
-
-    const homeScore = parseScore(formData.get("home_score"));
-    const awayScore = parseScore(formData.get("away_score"));
-
-    const { error } = await supabase.from("match_legs").upsert(
-      {
-        match_id: matchId,
-        leg,
-        home_team_id: homeTeamId,
-        away_team_id: awayTeamId,
-        home_score: homeScore,
-        away_score: awayScore,
-        played_at:
-          homeScore !== null && awayScore !== null ? new Date().toISOString() : null,
-      },
-      { onConflict: "match_id,leg" },
-    );
-    if (error) return fail(error.message);
-
-    await writeAudit(actor, {
-      action: "match.leg.save",
-      entity: "match_legs",
-      entityId: matchId,
-      after: { leg, home: homeScore, away: awayScore },
-    });
-    revalidateMatch(matchId);
     return ok;
   });
 }
@@ -291,7 +249,7 @@ export async function savePlayerStat(
       after: { player: player.name, goals, assists },
     });
     revalidateMatch(matchId);
-    expire("matches", "match_legs", "player_match_stats");
+    expire("matches", "player_match_stats");
     revalidatePath("/stats");
     return ok;
   });
@@ -324,9 +282,9 @@ export async function assignGameweek(
       after: { gameweek_id: gameweekId },
     });
     revalidateMatch(id);
-    expire("matches", "match_legs", "player_match_stats");
+    expire("matches", "player_match_stats");
     revalidatePath("/schedule");
-    expire("matches", "match_legs", "player_match_stats");
+    expire("matches", "player_match_stats");
     revalidatePath("/fixtures");
     return ok;
   });

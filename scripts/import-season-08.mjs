@@ -373,9 +373,15 @@ say(`  ${cup} cup league-phase matches`);
 /*
   The knockout.
 
-  A tie is one match row with `is_two_legged`; its two legs live in
-  `match_legs`, and the trigger derives the aggregate from them — nobody types
-  it. Leg 1's home side is the tie's home side, which is how the sheet reads it.
+  A tie is one match row with `is_two_legged`, and each leg is a match of its
+  own carrying `tie_id` and its leg number (0025). The trigger derives the
+  aggregate from the legs — nobody types it. Leg 1's home side is the tie's
+  home side, which is how the sheet reads it.
+
+  Each leg keeps its own Gameweek. The sheet is explicit about this and the
+  calendar above carries it: Quarter Final Playoff Leg 1 was Gameweek 11 and
+  Leg 2 was Gameweek 12. The tie itself sits in leg 2's Gameweek, which is when
+  it was settled.
 */
 let ties = 0;
 let supermatches = 0;
@@ -401,7 +407,12 @@ for (const round of KNOCKOUT) {
     const leg2 = second.find((x) => x.home === leg1.away && x.away === leg1.home);
     if (!leg2) fail(`${round.label}: no second leg for ${leg1.home} v ${leg1.away}`);
 
-    const gameweek = gameweeks.get(gameweekOf.get(`VCL:${round.legs[1]}`));
+    const legGameweek = [
+      gameweeks.get(gameweekOf.get(`VCL:${round.legs[0]}`)),
+      gameweeks.get(gameweekOf.get(`VCL:${round.legs[1]}`)),
+    ];
+    // The tie is settled in the second leg's Gameweek, and so is a supermatch.
+    const gameweek = legGameweek[1];
 
     /*
       A supermatch, where there is one. It goes in first so the tie can point
@@ -440,15 +451,19 @@ for (const round of KNOCKOUT) {
       [1, leg1],
       [2, leg2],
     ]) {
-      const { error } = await db.from("match_legs").insert({
-        match_id: tieId,
-        leg: number,
+      await insertMatch({
+        competition_id: vclId,
+        stage_id: vclKnockout,
+        round_id: vclKoRounds.get(round.label),
+        gameweek_id: legGameweek[number - 1],
         home_team_id: byName.get(club(leg.home)),
         away_team_id: byName.get(club(leg.away)),
         home_score: leg.score?.home ?? null,
         away_score: leg.score?.away ?? null,
+        status: leg.score ? "played" : "scheduled",
+        tie_id: tieId,
+        leg: number,
       });
-      if (error) fail(`${round.label} leg ${number}: ${error.message}`);
     }
     ties++;
   }

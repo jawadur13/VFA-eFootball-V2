@@ -6,6 +6,7 @@ import { TAG } from "@/server/cache";
 import { publicClient } from "@/server/db";
 import type { Database } from "@/lib/database.types";
 import { compareMatches } from "@/lib/match-order";
+import { aggregateFor, type TieResult } from "@/lib/tie";
 
 export { compareMatches } from "@/lib/match-order";
 
@@ -13,15 +14,32 @@ export { compareMatches } from "@/lib/match-order";
  * Every match read on the public site goes through this module, so the shape is
  * defined once. The old code had six different `MATCH_SELECT` strings and four
  * of them silently dropped the round label (audit defect B8).
+ *
+ * Since 0025 it also decides what a *list of football* is. A two-legged tie has
+ * a `matches` row of its own, holding the aggregate, but nobody played it — its
+ * two legs are the games. So every reader that answers "what was played" adds
+ * `.eq("is_two_legged", false)`, and the two that feed a bracket
+ * (`getCompetitionMatches`, `getMatch`) deliberately do not. See `@/lib/tie`.
  */
 
 type Code = Database["public"]["Enums"]["competition_code"];
 type Status = Database["public"]["Enums"]["match_status"];
 
-export type MatchLeg = {
-  leg: number;
-  homeScore: number | null;
-  awayScore: number | null;
+/**
+ * The tie a leg belongs to, already turned round to this leg's point of view.
+ *
+ * Leg 2 is played the other way about, so the tie's own `home_score` is leg 2's
+ * away club's aggregate. `aggregateFor` does the swap by club id; what reaches
+ * a component is already the right way up.
+ */
+export type TieSummary = {
+  id: string;
+  /** Aggregate, written for this match's home and away clubs in that order. */
+  homeScore: number;
+  awayScore: number;
+  winnerTeamId: string | null;
+  winnerName: string | null;
+  winnerSlug: string | null;
 };
 
 export type PublicMatch = {
@@ -56,11 +74,17 @@ export type PublicMatch = {
   gameweekNumber: number | null;
   gameweekLabel: string | null;
   bracketSlot: string | null;
+  /** True on a tie — a bracket node, not a game. See `@/lib/tie`. */
   isTwoLegged: boolean;
+  /** Set on a leg, pointing at its tie. Null on every ordinary match. */
+  tieId: string | null;
+  /** 1 or 2 on a leg. */
+  leg: number | null;
+  /** The tie this is a leg of, once both legs are in. Null otherwise. */
+  tie: TieSummary | null;
   penalties: boolean;
   homePens: number | null;
   awayPens: number | null;
-  legs: MatchLeg[];
   /** When the row was written — the last resort for ordering, see compareMatches. */
   createdAt: string;
 };
@@ -68,7 +92,11 @@ export type PublicMatch = {
 const MATCH_SELECT = `
   id, status, home_score, away_score, penalties, home_pens, away_pens,
   is_two_legged, bracket_slot, winner_team_id, home_team_id, away_team_id,
-  stage_id, group_id, round_id, gameweek_id, created_at,
+  stage_id, group_id, round_id, gameweek_id, created_at, tie_id, leg,
+  tie:tie_id(
+    id, status, home_team_id, away_team_id, home_score, away_score,
+    winner_team_id, winner:winner_team_id(name, slug)
+  ),
   competitions!inner(code, name, slug, season_id, seasons!inner(number, name, slug)),
   gameweeks(number, name),
   rounds(number, label),
@@ -96,6 +124,18 @@ type RawMatch = {
   round_id: string | null;
   gameweek_id: string | null;
   created_at: string;
+  tie_id: string | null;
+  leg: number | null;
+  tie: {
+    id: string;
+    status: string;
+    home_team_id: string | null;
+    away_team_id: string | null;
+    home_score: number | null;
+    away_score: number | null;
+    winner_team_id: string | null;
+    winner: { name: string; slug: string } | null;
+  } | null;
   competitions: {
     code: Code;
     name: string;
@@ -125,6 +165,7 @@ type RawMatch = {
 
 function toPublicMatch(m: RawMatch): PublicMatch {
   const roundLabel = m.rounds ? (m.rounds.label ?? `Round ${m.rounds.number}`) : null;
+  const tie = toTieSummary(m);
 
   return {
     id: m.id,
@@ -162,10 +203,42 @@ function toPublicMatch(m: RawMatch): PublicMatch {
       : null,
     bracketSlot: m.bracket_slot,
     isTwoLegged: m.is_two_legged,
+    tieId: m.tie_id,
+    leg: m.leg,
+    tie,
     penalties: m.penalties,
     homePens: m.home_pens,
     awayPens: m.away_pens,
-    legs: [],
+  };
+}
+
+/** The embedded tie, turned round to this leg and reduced to what is shown. */
+function toTieSummary(m: RawMatch): TieSummary | null {
+  if (!m.tie) return null;
+
+  const tie: TieResult = {
+    id: m.tie.id,
+    status: m.tie.status,
+    homeTeamId: m.tie.home_team_id,
+    awayTeamId: m.tie.away_team_id,
+    homeScore: m.tie.home_score,
+    awayScore: m.tie.away_score,
+    winnerTeamId: m.tie.winner_team_id,
+  };
+
+  const aggregate = aggregateFor(
+    { tieId: m.tie_id, homeTeamId: m.home_team_id, awayTeamId: m.away_team_id },
+    tie,
+  );
+  if (!aggregate) return null;
+
+  return {
+    id: tie.id,
+    homeScore: aggregate.home,
+    awayScore: aggregate.away,
+    winnerTeamId: aggregate.winnerTeamId,
+    winnerName: m.tie.winner?.name ?? null,
+    winnerSlug: m.tie.winner?.slug ?? null,
   };
 }
 
@@ -177,33 +250,32 @@ function matchQuery() {
   return publicClient().from("matches").select(MATCH_SELECT);
 }
 
-/** Attach legs to two-legged ties so the aggregate can be shown broken down. */
-export async function withLegs(matches: PublicMatch[]): Promise<PublicMatch[]> {
+/**
+ * The listings' filter: games only, no bracket nodes.
+ *
+ * Applied in the query rather than after it, so that a `limit` counts games.
+ */
+function gameQuery() {
+  return matchQuery().eq("is_two_legged", false);
+}
+
+/**
+ * The two legs of a tie, in order.
+ *
+ * Only a tie's own page asks for this. Every other page reaches a leg the
+ * other way round — as a match in a list, with its tie embedded — so this is
+ * not folded into `MATCH_SELECT`, where a one-to-many embed would be carried
+ * by every fixture list on the site to serve one page.
+ */
+export async function getTieLegs(tieId: string): Promise<PublicMatch[]> {
   "use cache";
   cacheLife("minutes");
   cacheTag(TAG.matches);
-  const twoLegged = matches.filter((m) => m.isTwoLegged);
-  if (twoLegged.length === 0) return matches;
 
-  const { data } = await publicClient()
-    .from("match_legs")
-    .select("match_id, leg, home_score, away_score")
-    .in(
-      "match_id",
-      twoLegged.map((m) => m.id),
-    )
-    .order("leg");
-
-  const byMatch = new Map<string, MatchLeg[]>();
-  for (const row of data ?? []) {
-    const list = byMatch.get(row.match_id) ?? [];
-    list.push({ leg: row.leg, homeScore: row.home_score, awayScore: row.away_score });
-    byMatch.set(row.match_id, list);
-  }
-
-  return matches.map((m) =>
-    m.isTwoLegged ? { ...m, legs: byMatch.get(m.id) ?? [] } : m,
-  );
+  const { data } = await matchQuery().eq("tie_id", tieId);
+  return ((data ?? []) as RawMatch[])
+    .map(toPublicMatch)
+    .sort((a, b) => (a.leg ?? 0) - (b.leg ?? 0));
 }
 
 /**
@@ -216,7 +288,7 @@ export async function getFixtures(seasonId: string, limit?: number, offset = 0) 
   "use cache";
   cacheLife("minutes");
   cacheTag(TAG.matches);
-  let query = matchQuery()
+  let query = gameQuery()
     .eq("competitions.season_id", seasonId)
     .in("status", ["scheduled", "live", "postponed"])
     .not("gameweek_id", "is", null)
@@ -235,7 +307,7 @@ export async function getResults(seasonId: string, limit?: number, offset = 0) {
   "use cache";
   cacheLife("minutes");
   cacheTag(TAG.matches);
-  const { data } = await matchQuery()
+  const { data } = await gameQuery()
     .eq("competitions.season_id", seasonId)
     .eq("status", "played");
   // Most recent first: newest Gameweek at the top.
@@ -248,8 +320,10 @@ export async function getCompetitionMatches(competitionId: string) {
   "use cache";
   cacheLife("minutes");
   cacheTag(TAG.matches);
+  // Not `gameQuery`: the hub draws the bracket, which is made of ties. The
+  // view splits them — `games()` for the fixture and result tabs.
   const { data } = await matchQuery().eq("competition_id", competitionId);
-  return withLegs(mapRows(data));
+  return mapRows(data);
 }
 
 /** A club's season: fixtures and results, both directions. */
@@ -257,7 +331,7 @@ export async function getTeamMatches(teamId: string, seasonId: string) {
   "use cache";
   cacheLife("minutes");
   cacheTag(TAG.matches);
-  const { data } = await matchQuery()
+  const { data } = await gameQuery()
     .eq("competitions.season_id", seasonId)
     .or(`home_team_id.eq.${teamId},away_team_id.eq.${teamId}`);
   return mapRows(data);
@@ -268,7 +342,7 @@ export async function getGameweekMatches(seasonId: string) {
   "use cache";
   cacheLife("minutes");
   cacheTag(TAG.matches);
-  const { data } = await matchQuery()
+  const { data } = await gameQuery()
     .eq("competitions.season_id", seasonId)
     .not("gameweek_id", "is", null);
   return mapRows(data);
@@ -284,7 +358,7 @@ export async function getMatchesInGameweek(gameweekId: string) {
   "use cache";
   cacheLife("minutes");
   cacheTag(TAG.matches);
-  const { data } = await matchQuery().eq("gameweek_id", gameweekId);
+  const { data } = await gameQuery().eq("gameweek_id", gameweekId);
   return mapRows(data);
 }
 
@@ -307,10 +381,12 @@ export async function getMatch(id: string): Promise<PublicMatch | null> {
   cacheLife("minutes");
   cacheTag(TAG.matches);
 
+  // A tie has a page of its own — the aggregate, and both legs under it — so
+  // this reads any match, leg or tie alike.
   const { data } = await matchQuery().eq("id", id).maybeSingle();
   if (!data) return null;
 
-  const [match] = await withLegs(mapRows([data]));
+  const [match] = mapRows([data]);
   return match ?? null;
 }
 
@@ -400,7 +476,7 @@ export async function getMeetings(teamA: string, teamB: string) {
   cacheLife("minutes");
   cacheTag(TAG.matches);
 
-  const { data } = await matchQuery()
+  const { data } = await gameQuery()
     .eq("status", "played")
     .or(
       `and(home_team_id.eq.${teamA},away_team_id.eq.${teamB}),` +
@@ -425,7 +501,7 @@ export async function getTeamMatchesAllTime(teamId: string) {
   cacheLife("minutes");
   cacheTag(TAG.matches);
 
-  const { data } = await matchQuery().or(
+  const { data } = await gameQuery().or(
     `home_team_id.eq.${teamId},away_team_id.eq.${teamId}`,
   );
 
@@ -451,7 +527,7 @@ export async function getAllResults() {
   cacheLife("minutes");
   cacheTag(TAG.matches);
 
-  const { data } = await matchQuery().eq("status", "played");
+  const { data } = await gameQuery().eq("status", "played");
 
   return mapRows(data).sort((a, b) => {
     const season = (b.seasonNumber ?? 0) - (a.seasonNumber ?? 0);

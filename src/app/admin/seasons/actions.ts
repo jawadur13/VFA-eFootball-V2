@@ -90,12 +90,6 @@ export async function exportSeason(
       supabase.from("season_awards").select("*").eq("season_id", season.id),
     ]);
 
-    const matchIds = (matches.data ?? []).map((m) => m.id);
-    const { data: legs } = await supabase
-      .from("match_legs")
-      .select("*")
-      .in("match_id", scoped(matchIds));
-
     /*
       Player of the week and player of the tournament.
 
@@ -138,7 +132,11 @@ export async function exportSeason(
         exported_at: new Date().toISOString(),
         // 3 added `player_awards`, which arrived with the awards in migration
         // 0017 and would otherwise have been missing from every export.
-        version: 3,
+        //
+        // 4 dropped `match_legs`. Migration 0025 made every leg an ordinary
+        // match, so the legs are already inside `matches` — carrying the table
+        // as well would have exported each leg twice.
+        version: 4,
         tables: {
           competitions: competitions ?? [],
           competition_teams: competitionTeams.data ?? [],
@@ -147,7 +145,6 @@ export async function exportSeason(
           rounds: rounds.data ?? [],
           gameweeks: gameweeks.data ?? [],
           matches: matches.data ?? [],
-          match_legs: legs ?? [],
           player_match_stats: playerStats.data ?? [],
           standings: standings.data ?? [],
           roster_memberships: rosters.data ?? [],

@@ -3,6 +3,7 @@ import { TeamCrest } from "./team-crest";
 import { CompetitionBadge } from "./competition-badge";
 import { Badge } from "@/components/ui/badge";
 import { COMPETITION_META } from "@/lib/competitions";
+import { roundWithLeg, showsAggregate } from "@/lib/tie";
 import type { PublicMatch } from "@/server/public/matches";
 
 const STATUS_LABEL: Record<PublicMatch["status"], string> = {
@@ -57,8 +58,8 @@ function TeamRow({
  * Compact match card: competition, round, Gameweek, both clubs and the score.
  *
  * Two things the old card got wrong and this one handles:
- *   * a two-legged tie shows the **aggregate** plus the individual legs — the
- *     aggregate is derived in the database, so it is always right (defect B1)
+ *   * a leg of a two-legged tie says which leg it is, and the second leg says
+ *     what the tie finished and who went through (0025)
  *   * a BYE is rendered as a bye, not as "Team vs TBD" (defect B9)
  */
 export function MatchCard({ match }: { match: PublicMatch }) {
@@ -68,7 +69,11 @@ export function MatchCard({ match }: { match: PublicMatch }) {
   const homeWins = played && match.winnerTeamId === match.homeTeamId;
   const awayWins = played && match.winnerTeamId === match.awayTeamId;
 
-  const context = [match.roundLabel, match.groupName].filter(Boolean).join(" · ");
+  // "Quarter Final · Leg 2 of 2" — a leg is an ordinary match everywhere else
+  // on the site, so the card is where it says what it is part of.
+  const context = [roundWithLeg(match.roundLabel, match), match.groupName]
+    .filter(Boolean)
+    .join(" · ");
 
   return (
     <div
@@ -146,15 +151,20 @@ export function MatchCard({ match }: { match: PublicMatch }) {
         </div>
       )}
 
-      {played && match.isTwoLegged ? (
+      {/*
+        The tie, under its second leg. Not under the first: at that point the
+        aggregate is just this match's own score written twice.
+      */}
+      {showsAggregate(match) && match.tie ? (
         <p className="text-right text-small text-fg-subtle">
-          Aggregate
-          {match.legs.length > 0
-            ? ` · ${match.legs
-                .map((l) => `Leg ${l.leg} ${l.homeScore ?? "–"}–${l.awayScore ?? "–"}`)
-                .join(" · ")}`
-            : ""}
+          {match.tie.homeScore}–{match.tie.awayScore} on aggregate
+          {match.tie.winnerName ? ` · ${match.tie.winnerName} advance` : ""}
         </p>
+      ) : null}
+
+      {/* An aggregate that is its own card: the tie, seen in a bracket. */}
+      {played && match.isTwoLegged ? (
+        <p className="text-right text-small text-fg-subtle">Aggregate over two legs</p>
       ) : null}
 
       {played && match.penalties && match.homePens !== null ? (

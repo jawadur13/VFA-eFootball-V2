@@ -145,7 +145,7 @@ for (const [code, sheet, stageName] of [
 const { data: knockout } = await db
   .from("matches")
   .select(
-    "home_score, away_score, is_two_legged, decider_match_id, home:home_team_id(name), away:away_team_id(name), winner:winner_team_id(name), rounds!inner(label), stages!inner(competitions!inner(code, season_id))",
+    "id, home_score, away_score, is_two_legged, decider_match_id, home:home_team_id(name), away:away_team_id(name), winner:winner_team_id(name), rounds!inner(label), stages!inner(competitions!inner(code, season_id))",
   )
   .eq("stages.competitions.season_id", season.id)
   .eq("stages.competitions.code", "VCL")
@@ -167,6 +167,91 @@ for (const tie of knockout ?? []) {
     failures += 1;
   }
 }
+
+/*
+  And the legs, which are matches now (0025).
+
+  The tables above cannot see this: the cup's knockout has no table. What is
+  checked here is the thing that was wrong before — that every tie is made of
+  two real matches, each in its own Gameweek, and that the aggregate is the sum
+  of the two rather than a third result standing beside them.
+*/
+console.log("");
+console.log("VCL — the legs");
+const { data: legRows } = await db
+  .from("matches")
+  .select(
+    "id, leg, tie_id, home_score, away_score, status, gameweeks(number), home:home_team_id(name), away:away_team_id(name)",
+  )
+  .not("tie_id", "is", null);
+
+const byTie = new Map();
+for (const leg of legRows ?? []) {
+  const list = byTie.get(leg.tie_id) ?? [];
+  list.push(leg);
+  byTie.set(leg.tie_id, list);
+}
+
+for (const tie of knockout ?? []) {
+  const legs = (byTie.get(tie.id) ?? []).sort((a, b) => a.leg - b.leg);
+  const label = `${tie.rounds.label} · ${tie.home.name} v ${tie.away.name}`;
+
+  if (legs.length !== 2) {
+    console.log(`   WRONG    ${label}: ${legs.length} leg(s), not 2`);
+    failures += 1;
+    continue;
+  }
+
+  const [one, two] = legs;
+
+  // Venues swap. Leg 1 is the tie's own way round.
+  const sided =
+    one.home.name === tie.home.name &&
+    one.away.name === tie.away.name &&
+    two.home.name === tie.away.name &&
+    two.away.name === tie.home.name;
+
+  // Each leg in its own Gameweek, the second after the first.
+  const weeks = [one.gameweeks?.number, two.gameweeks?.number];
+  const spaced = weeks[0] !== null && weeks[1] === weeks[0] + 1;
+
+  // The aggregate is the sum, read by club rather than by side.
+  const forTieHome = one.home_score + two.away_score;
+  const forTieAway = one.away_score + two.home_score;
+  const sums = forTieHome === tie.home_score && forTieAway === tie.away_score;
+
+  if (sided && spaced && sums) {
+    console.log(
+      `   ok       ${label.padEnd(52)} GW${weeks[0]} ${one.home_score}–${one.away_score}, ` +
+        `GW${weeks[1]} ${two.home_score}–${two.away_score}`,
+    );
+  } else {
+    failures += 1;
+    console.log(
+      `   WRONG    ${label}` +
+        (sided ? "" : "  · the legs are not the tie's clubs, swapped") +
+        (spaced ? "" : `  · Gameweeks ${weeks[0]} and ${weeks[1]} are not consecutive`) +
+        (sums
+          ? ""
+          : `  · legs sum to ${forTieHome}–${forTieAway}, the tie says ${tie.home_score}–${tie.away_score}`),
+    );
+  }
+}
+
+/*
+  What the site will say it has.
+
+  Every leg is a game and every tie is not, so this is the number `/records`
+  prints — and the number that was six short of the football for as long as the
+  legs were somewhere other than `matches`.
+*/
+const { count: gamesPlayed } = await db
+  .from("matches")
+  .select("id", { count: "exact", head: true })
+  .eq("is_two_legged", false)
+  .eq("status", "played");
+console.log("");
+console.log(`   ${gamesPlayed} played matches across every season — what /records counts`);
 
 const finalists = new Set(
   (knockout ?? [])

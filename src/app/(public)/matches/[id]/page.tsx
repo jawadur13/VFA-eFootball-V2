@@ -6,6 +6,7 @@ import {
   getMatchScorers,
   getMatchAward,
   getMeetings,
+  getTieLegs,
 } from "@/server/public/matches";
 import { getCurrentSeason } from "@/server/public/seasons";
 import { getSeasonForm } from "@/server/public/standings";
@@ -15,6 +16,7 @@ import { HeadToHead } from "@/components/public/head-to-head";
 import { Star } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { COMPETITION_META } from "@/lib/competitions";
+import { roundWithLeg } from "@/lib/tie";
 import type { PublicMatch } from "@/server/public/matches";
 import { OG_BASE } from "@/lib/og";
 
@@ -111,13 +113,21 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
   const played = match.status === "played";
   const meta = COMPETITION_META[match.competitionCode];
 
-  const [scorers, season, meetings, award] = await Promise.all([
+  /*
+    Both legs, whether this page is one of them or the tie above them. A leg is
+    an ordinary match everywhere else on the site, so this page is where it
+    says what it was half of — and a tie has nothing else to show.
+  */
+  const tieId = match.isTwoLegged ? match.id : match.tieId;
+
+  const [scorers, season, meetings, award, legs] = await Promise.all([
     played ? getMatchScorers(match.id) : Promise.resolve([]),
     getCurrentSeason(),
     match.homeTeamId && match.awayTeamId
       ? getMeetings(match.homeTeamId, match.awayTeamId)
       : Promise.resolve([]),
     played ? getMatchAward(match.id) : Promise.resolve(null),
+    tieId ? getTieLegs(tieId) : Promise.resolve([]),
   ]);
 
   // Form is the season's, not this match's — "how they arrived" rather than
@@ -126,7 +136,7 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
   const formOf = (teamId: string | null) =>
     teamId ? (form.find((row) => row.teamId === teamId)?.form ?? []) : [];
 
-  const context = [match.stageName, match.roundLabel, match.groupName]
+  const context = [match.stageName, roundWithLeg(match.roundLabel, match), match.groupName]
     .filter(Boolean)
     .join(" · ");
 
@@ -208,20 +218,64 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
         </div>
       </section>
 
-      {/* The legs of a tie, which the aggregate above is the sum of. */}
-      {match.isTwoLegged && match.legs.length > 0 ? (
+      {/*
+        Both legs of the tie, from either side of it: the tie's own page lists
+        them, and a leg's page shows the pair with itself marked.
+      */}
+      {legs.length > 0 ? (
         <section className="flex flex-col gap-3">
-          <h2 className="text-subtitle font-display text-fg">Both legs</h2>
+          <h2 className="text-subtitle font-display text-fg">
+            {match.isTwoLegged ? "Both legs" : "The tie"}
+          </h2>
+          {!match.isTwoLegged && match.tie ? (
+            <p className="text-body text-fg-muted">
+              <Link href={`/matches/${match.tie.id}`} className="hover:underline">
+                {match.tie.homeScore}–{match.tie.awayScore} on aggregate
+              </Link>
+              {match.tie.winnerName ? (
+                <>
+                  {" · "}
+                  {match.tie.winnerSlug ? (
+                    <Link
+                      href={`/teams/${match.tie.winnerSlug}`}
+                      className="hover:underline"
+                    >
+                      {match.tie.winnerName}
+                    </Link>
+                  ) : (
+                    match.tie.winnerName
+                  )}{" "}
+                  advanced
+                </>
+              ) : null}
+            </p>
+          ) : null}
           <ul className="flex flex-col gap-2">
-            {match.legs.map((leg) => (
-              <li
-                key={leg.leg}
-                className="flex items-center justify-between gap-3 rounded-xl bg-bg-elev p-4 shadow-e1"
-              >
-                <span className="text-body text-fg-muted">Leg {leg.leg}</span>
-                <span className="text-stat font-display tabular-nums text-fg">
-                  {leg.homeScore ?? "–"} – {leg.awayScore ?? "–"}
-                </span>
+            {legs.map((leg) => (
+              <li key={leg.id}>
+                <Link
+                  href={`/matches/${leg.id}`}
+                  aria-current={leg.id === match.id ? "page" : undefined}
+                  className={
+                    "flex flex-wrap items-center justify-between gap-3 rounded-xl p-4 shadow-e1 transition-colors hover:bg-bg-hover " +
+                    (leg.id === match.id ? "bg-bg-raised" : "bg-bg-elev")
+                  }
+                >
+                  <span className="flex min-w-0 flex-col">
+                    <span className="text-body text-fg-body">
+                      {leg.homeName} v {leg.awayName}
+                    </span>
+                    <span className="text-small text-fg-subtle">
+                      Leg {leg.leg}
+                      {leg.gameweekLabel ? ` · ${leg.gameweekLabel}` : ""}
+                    </span>
+                  </span>
+                  <span className="text-stat font-display tabular-nums text-fg">
+                    {leg.status === "played"
+                      ? `${leg.homeScore} – ${leg.awayScore}`
+                      : "v"}
+                  </span>
+                </Link>
               </li>
             ))}
           </ul>

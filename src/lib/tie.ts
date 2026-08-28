@@ -1,0 +1,148 @@
+/**
+ * A leg is a match. A tie is a pairing.
+ *
+ * Season 8's Champions League had six two-legged ties, and for as long as the
+ * legs lived in a child table every list on the site was wrong about them: a
+ * club's record was short by the games it had actually played, a 6–6 aggregate
+ * counted as a draw for both clubs when each had won one leg, and half the cup
+ * sat in the Gameweek of the *other* leg. Migration 0025 made every leg an
+ * ordinary `matches` row and left the tie as a bracket node.
+ *
+ * That leaves one rule for everything that lists football:
+ *
+ *   **A game is any match that is not a tie node.**
+ *
+ * The bracket — and only the bracket — uses the opposite. Nothing else needs a
+ * special case, which is the entire point of the change; the rule is here as a
+ * function rather than as `!m.isTwoLegged` written out in fourteen places,
+ * because fourteen copies is how one of them ends up saying something else.
+ */
+
+/** Just enough of a match to tell a game from a bracket node. */
+export type TieShaped = {
+  /** True on the tie itself. A leg is an ordinary match and is false. */
+  isTwoLegged: boolean;
+  /** Set on a leg, pointing at its tie. Null on everything else. */
+  tieId: string | null;
+  /** 1 or 2 on a leg, null on everything else. */
+  leg: number | null;
+};
+
+/** A bracket node: a pairing that was decided over two matches. */
+export function isTieNode(m: TieShaped): boolean {
+  return m.isTwoLegged;
+}
+
+/**
+ * A game somebody played. The rule above, and the one every list wants.
+ *
+ * Note what this deliberately does *not* say: it does not say "not a leg". A
+ * leg is a game — that is the whole reason for the change — so a fixture list,
+ * a club's record and the site's match count all include it.
+ */
+export function isGame(m: TieShaped): boolean {
+  return !m.isTwoLegged;
+}
+
+/** Half of a two-legged tie, as opposed to a stand-alone match. */
+export function isLeg(m: TieShaped): boolean {
+  return m.tieId !== null;
+}
+
+export function games<T extends TieShaped>(list: readonly T[]): T[] {
+  return list.filter(isGame);
+}
+
+export function tieNodes<T extends TieShaped>(list: readonly T[]): T[] {
+  return list.filter(isTieNode);
+}
+
+/**
+ * "Leg 1 of 2", or nothing at all.
+ *
+ * Every tie here is over two legs; there is no competition in VFA history with
+ * a three-legged one, and "of 2" is written rather than counted so that a card
+ * showing leg 1 does not have to have loaded leg 2 to say so.
+ */
+export function legLabel(m: Pick<TieShaped, "leg">): string | null {
+  return m.leg === null ? null : `Leg ${m.leg} of 2`;
+}
+
+/**
+ * The round, with the leg after it — "Quarter Final · Leg 2 of 2".
+ *
+ * Both parts are optional and either may be missing: an imported cup match has
+ * no round, and an ordinary match has no leg.
+ */
+export function roundWithLeg(
+  roundLabel: string | null,
+  m: Pick<TieShaped, "leg">,
+): string | null {
+  const leg = legLabel(m);
+  if (!roundLabel) return leg;
+  return leg ? `${roundLabel} · ${leg}` : roundLabel;
+}
+
+/** A tie, as much of it as its legs need to show the aggregate. */
+export type TieResult = {
+  id: string;
+  homeTeamId: string | null;
+  awayTeamId: string | null;
+  homeScore: number | null;
+  awayScore: number | null;
+  winnerTeamId: string | null;
+  status: string;
+};
+
+/** A leg, as much of it as is needed to orient the aggregate. */
+export type LegSided = {
+  tieId: string | null;
+  homeTeamId: string | null;
+  awayTeamId: string | null;
+};
+
+/**
+ * The tie's aggregate, written the way *this* leg is written.
+ *
+ * The two legs are played the other way round, so the tie's `home_score`
+ * belongs to leg 2's away club. Rendering the tie's score as-is on leg 2's
+ * card would print the aggregate backwards — a real hazard, because 10–3 and
+ * 3–10 both look like a plausible score.
+ *
+ * So this reads by club rather than by side. Returns null when the aggregate
+ * is not settled yet, or when the leg's clubs are not the tie's — which should
+ * be impossible and is worth not guessing about.
+ */
+export function aggregateFor(
+  leg: LegSided,
+  tie: TieResult,
+): { home: number; away: number; winnerTeamId: string | null } | null {
+  if (tie.status !== "played") return null;
+  if (tie.homeScore === null || tie.awayScore === null) return null;
+
+  const scoreOf = (teamId: string | null): number | null =>
+    teamId === null
+      ? null
+      : teamId === tie.homeTeamId
+        ? tie.homeScore
+        : teamId === tie.awayTeamId
+          ? tie.awayScore
+          : null;
+
+  const home = scoreOf(leg.homeTeamId);
+  const away = scoreOf(leg.awayTeamId);
+  if (home === null || away === null) return null;
+
+  return { home, away, winnerTeamId: tie.winnerTeamId };
+}
+
+/**
+ * Which leg of a tie carries the aggregate line.
+ *
+ * The second, and only once it has been played: an aggregate printed under leg
+ * 1 would be that leg's own score repeated, and printed under an unplayed leg
+ * 2 it would announce a result before the match.
+ */
+export function showsAggregate(m: Pick<TieShaped, "leg"> & { status: string }): boolean {
+  return m.leg === 2 && m.status === "played";
+}

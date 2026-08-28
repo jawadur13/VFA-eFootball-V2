@@ -4,7 +4,6 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import {
   saveResult,
-  saveLeg,
   savePlayerStat,
   saveMotm,
   assignGameweek,
@@ -179,61 +178,6 @@ export function ResultForm({
           {pending ? "Saving…" : "Save result"}
         </Button>
       </div>
-    </form>
-  );
-}
-
-// ---------------------------------------------------------------------------
-export function LegForm({
-  matchId,
-  leg,
-  homeTeamId,
-  awayTeamId,
-  homeName,
-  awayName,
-  homeScore,
-  awayScore,
-}: {
-  matchId: string;
-  leg: number;
-  homeTeamId: string;
-  awayTeamId: string;
-  homeName: string;
-  awayName: string;
-  homeScore: number | null;
-  awayScore: number | null;
-}) {
-  const [action, pending] = useToastAction(saveLeg, `Leg ${leg} saved.`);
-  return (
-    <form action={action} className="flex items-end gap-3">
-      <input type="hidden" name="match_id" value={matchId} />
-      <input type="hidden" name="leg" value={leg} />
-      <input type="hidden" name="home_team_id" value={homeTeamId} />
-      <input type="hidden" name="away_team_id" value={awayTeamId} />
-      <span className="pb-2 text-body font-medium text-fg">Leg {leg}</span>
-      <div className="flex flex-col gap-1">
-        <Label className="text-small">{homeName} (H)</Label>
-        <Input
-          name="home_score"
-          type="number"
-          min={0}
-          defaultValue={homeScore ?? ""}
-          className="w-20"
-        />
-      </div>
-      <div className="flex flex-col gap-1">
-        <Label className="text-small">{awayName} (A)</Label>
-        <Input
-          name="away_score"
-          type="number"
-          min={0}
-          defaultValue={awayScore ?? ""}
-          className="w-20"
-        />
-      </div>
-      <Button type="submit" variant="secondary" disabled={pending}>
-        Save
-      </Button>
     </form>
   );
 }

@@ -303,6 +303,26 @@ for (const route of PUBLIC_ROUTES) await check(route);
     await check({ path: `/matches/${playedMatch.id}`, expect: "Full time" });
   }
 
+  /*
+    A leg's page, which since 0025 carries the tie: "Leg 2 of 2" beside the
+    round, the aggregate, and who went through. It is the one page on the site
+    that shows a match and the thing it was half of at once.
+  */
+  const secondLeg = await one(
+    "/matches/:leg",
+    "no two-legged tie in the database",
+    supabase
+      .from("matches")
+      .select("id")
+      .eq("leg", 2)
+      .eq("status", "played")
+      .limit(1)
+      .maybeSingle(),
+  );
+  if (secondLeg) {
+    await check({ path: `/matches/${secondLeg.id}`, expect: "on aggregate" });
+  }
+
   const article = await one(
     "/news/:slug",
     "no published article",
@@ -383,9 +403,33 @@ if (adminCookie) {
   if (match) {
     await check({ path: `/admin/matches/${match.id}`, expect: "Gameweek" }, adminCookie);
   }
+
+  /*
+    A tie and one of its legs, which are two different pages since 0025: the
+    tie links down to its legs and holds no score boxes, the leg is an ordinary
+    match page that links back up. Both are reached only through a uuid, so
+    neither is in the static list above and neither was ever fetched.
+  */
+  const tie = await one(
+    "/admin/matches/:tie",
+    "no two-legged tie in the database",
+    supabase.from("matches").select("id").eq("is_two_legged", true).limit(1).maybeSingle(),
+  );
+  if (tie) {
+    await check({ path: `/admin/matches/${tie.id}`, expect: "Both legs" }, adminCookie);
+
+    const leg = await one(
+      "/admin/matches/:leg",
+      "a tie with no legs",
+      supabase.from("matches").select("id").eq("tie_id", tie.id).limit(1).maybeSingle(),
+    );
+    if (leg) {
+      await check({ path: `/admin/matches/${leg.id}`, expect: "The tie" }, adminCookie);
+    }
+  }
 } else {
   skip(
-    `admin pass (${ADMIN_ROUTES.length} routes + 2 dynamic)`,
+    `admin pass (${ADMIN_ROUTES.length} routes + 4 dynamic)`,
     "could not sign in — set ADMIN_EMAIL and ADMIN_PASSWORD",
     { fatal: false },
   );

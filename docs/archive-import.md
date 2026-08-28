@@ -146,13 +146,17 @@ Which means:
 ## 6 · What to keep from now on
 
 The season export already covers everything. `/admin/seasons` → Export writes
-one JSON holding fifteen tables:
+one JSON holding fourteen tables:
 
-season · competitions · stages · groups · rounds · matches · match_legs ·
+season · competitions · stages · groups · rounds · matches ·
 standings · gameweeks · competition_teams · **player_match_stats** ·
 roster_memberships · season_team_snapshots · season_awards ·
 **player_awards** (player of the week and of the tournament, added with the
 awards themselves — export `version: 3`)
+
+`match_legs` was the fifteenth until migration 0025 made every leg an ordinary
+match. The legs are inside `matches` now, so `version: 4` drops the table
+rather than exporting each leg twice.
 
 plus clubs, players and managers for context, because the rest is unreadable
 without them.

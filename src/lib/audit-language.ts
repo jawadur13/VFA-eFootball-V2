@@ -111,8 +111,10 @@ const ENTITIES: Record<string, string> = {
   players: "Player",
   managers: "Manager",
   matches: "Match",
-  match_legs: "Match",
   player_match_stats: "Match",
+  // Kept after 0025 retired the table: the audit log is history, and the rows
+  // written while legs lived in their own table still name it.
+  match_legs: "Match",
   gameweeks: "Gameweek",
   player_awards: "Player award",
   news: "Article",

@@ -253,7 +253,7 @@ const step = async (label, run) => {
 console.log("");
 if (awardIds.length)
   await step("player awards", () => db.from("player_awards").delete().in("id", awardIds));
-// Cascades player_match_stats and match_legs, and takes the man-of-the-match
+// Cascades player_match_stats and the legs of any tie, and takes the man-of-the-match
 // references with them.
 if ((matches ?? []).length)
   await step("matches", () => db.from("matches").delete().in("id", ids(matches)));

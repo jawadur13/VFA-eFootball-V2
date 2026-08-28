@@ -49,7 +49,10 @@ type MatchRow = {
   away_score: number | null;
   status: string;
   bracket_slot: string | null;
+  /** True on a tie — the pairing, whose score is the aggregate of its legs. */
   is_two_legged: boolean;
+  /** 1 or 2 when this row is a leg of one (0025). */
+  leg: number | null;
 };
 
 const initial: ActionResult = { error: null };
@@ -234,7 +237,12 @@ function MatchTable({
                 {m.away_name ?? TBD}
                 {m.is_two_legged ? (
                   <Badge variant="outline" className="ml-2">
-                    2-leg
+                    tie
+                  </Badge>
+                ) : null}
+                {m.leg !== null ? (
+                  <Badge variant="outline" className="ml-2">
+                    leg {m.leg}
                   </Badge>
                 ) : null}
                 {m.bracket_slot ? (

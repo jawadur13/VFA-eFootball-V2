@@ -4,9 +4,9 @@ import { authedClient } from "@/server/db";
 import { getCurrentSeason } from "@/server/public/seasons";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import Link from "next/link";
 import {
   ResultForm,
-  LegForm,
   PlayerStatForm,
   MotmForm,
   GameweekAssignForm,
@@ -27,7 +27,7 @@ export default async function MatchDetailPage({
   const { data: match } = await supabase
     .from("matches")
     .select(
-      "id, competition_id, stage_id, status, home_team_id, away_team_id, home_score, away_score, extra_time, penalties, home_pens, away_pens, winner_team_id, is_two_legged, gameweek_id, bracket_slot, motm_player_id, competitions(name, slug), stages(name), rounds(number, label), groups(name), home:home_team_id(name), away:away_team_id(name)",
+      "id, competition_id, stage_id, status, home_team_id, away_team_id, home_score, away_score, extra_time, penalties, home_pens, away_pens, winner_team_id, is_two_legged, tie_id, leg, gameweek_id, bracket_slot, motm_player_id, competitions(name, slug), stages(name), rounds(number, label), groups(name), home:home_team_id(name), away:away_team_id(name), tie:tie_id(id, home_score, away_score, status, home_team_id, away_team_id, winner:winner_team_id(name))",
     )
     .eq("id", id)
     .maybeSingle();
@@ -42,32 +42,48 @@ export default async function MatchDetailPage({
 
   const season = await getCurrentSeason();
 
-  const [{ data: players }, { data: legs }, { data: stats }, { data: gameweeks }] =
-    await Promise.all([
-      teamIds.length > 0
-        ? supabase
-            .from("players")
-            .select("id, name, team_id, teams(name)")
-            .in("team_id", teamIds)
-            .order("name")
-        : Promise.resolve({ data: [] as never[] }),
-      supabase
-        .from("match_legs")
-        .select("leg, home_team_id, away_team_id, home_score, away_score")
-        .eq("match_id", id)
-        .order("leg"),
-      supabase
-        .from("player_match_stats")
-        .select("player_id, goals, assists, players(name)")
-        .eq("match_id", id),
-      season
-        ? supabase
-            .from("gameweeks")
-            .select("id, number, name")
-            .eq("season_id", season.id)
-            .order("number")
-        : Promise.resolve({ data: [] as never[] }),
-    ]);
+  /*
+    The tie this page belongs to, from either side of it: `tie_id` on a leg,
+    the row's own id on a tie. Since 0025 a leg is an ordinary match with a
+    page of its own, so this card links rather than edits — a leg's score,
+    man of the match and scorers are entered on the leg, where they happened.
+  */
+  const tieId = match.is_two_legged ? match.id : match.tie_id;
+
+  const [
+    { data: players },
+    { data: legs },
+    { data: stats },
+    { data: gameweeks },
+  ] = await Promise.all([
+    teamIds.length > 0
+      ? supabase
+          .from("players")
+          .select("id, name, team_id, teams(name)")
+          .in("team_id", teamIds)
+          .order("name")
+      : Promise.resolve({ data: [] as never[] }),
+    tieId
+      ? supabase
+          .from("matches")
+          .select(
+            "id, leg, status, home_score, away_score, gameweeks(number), home:home_team_id(name), away:away_team_id(name)",
+          )
+          .eq("tie_id", tieId)
+          .order("leg")
+      : Promise.resolve({ data: [] as never[] }),
+    supabase
+      .from("player_match_stats")
+      .select("player_id, goals, assists, players(name)")
+      .eq("match_id", id),
+    season
+      ? supabase
+          .from("gameweeks")
+          .select("id, number, name")
+          .eq("season_id", season.id)
+          .order("number")
+      : Promise.resolve({ data: [] as never[] }),
+  ]);
 
   const playerOptions = (players ?? []).map((p) => ({
     id: p.id,
@@ -83,10 +99,10 @@ export default async function MatchDetailPage({
 
   const gameweekOptions = (gameweeks ?? []).map((gw) => ({
     id: gw.id,
-    label: gw.name ? `Gameweek ${gw.number} — ${gw.name}` : `Gameweek ${gw.number}`,
+    label: gw.name
+      ? `Gameweek ${gw.number} — ${gw.name}`
+      : `Gameweek ${gw.number}`,
   }));
-
-  const legByNumber = new Map((legs ?? []).map((leg) => [leg.leg, leg] as const));
 
   const winnerName =
     match.winner_team_id === match.home_team_id
@@ -97,7 +113,9 @@ export default async function MatchDetailPage({
 
   const context = [
     match.stages?.name,
-    match.rounds ? (match.rounds.label ?? `Round ${match.rounds.number}`) : null,
+    match.rounds
+      ? (match.rounds.label ?? `Round ${match.rounds.number}`)
+      : null,
     match.groups?.name,
     match.bracket_slot,
   ]
@@ -121,15 +139,21 @@ export default async function MatchDetailPage({
         }
         meta={
           <>
-            <Badge variant={match.status === "played" ? "default" : "secondary"}>
+            <Badge
+              variant={match.status === "played" ? "default" : "secondary"}
+            >
               {match.status}
             </Badge>
-            {match.is_two_legged ? <Badge variant="outline">Two legs</Badge> : null}
+            {match.is_two_legged ? (
+              <Badge variant="outline">Two legs</Badge>
+            ) : null}
             {context ? (
               <span className="text-small text-fg-subtle">{context}</span>
             ) : null}
             {winnerName ? (
-              <span className="text-small text-success">Winner: {winnerName}</span>
+              <span className="text-small text-success">
+                Winner: {winnerName}
+              </span>
             ) : null}
           </>
         }
@@ -137,38 +161,81 @@ export default async function MatchDetailPage({
 
       {match.home_team_id && match.away_team_id ? (
         <>
-          {match.is_two_legged ? (
+          {/*
+            Both legs, and a way into each. They are matches now: a leg has its
+            own page with its own score, Gameweek, man of the match and
+            scorers, so entering one here as a pair of boxes would be a second
+            place to record the same game — which is precisely what 0025 was
+            for. This card orients rather than edits.
+          */}
+          {legs && legs.length > 0 ? (
             <Card>
               <CardHeader>
-                <CardTitle>Legs</CardTitle>
+                <CardTitle>
+                  {match.is_two_legged ? "Both legs" : "The tie"}
+                </CardTitle>
               </CardHeader>
-              <CardContent className="flex flex-col gap-4">
-                {[1, 2].map((legNo) => {
-                  const leg = legByNumber.get(legNo);
-                  // Venues swap in leg 2.
-                  const legHomeId =
-                    legNo === 1 ? match.home_team_id! : match.away_team_id!;
-                  const legAwayId =
-                    legNo === 1 ? match.away_team_id! : match.home_team_id!;
-                  return (
-                    <LegForm
-                      key={legNo}
-                      matchId={match.id}
-                      leg={legNo}
-                      homeTeamId={legHomeId}
-                      awayTeamId={legAwayId}
-                      homeName={legNo === 1 ? homeName : awayName}
-                      awayName={legNo === 1 ? awayName : homeName}
-                      homeScore={leg?.home_score ?? null}
-                      awayScore={leg?.away_score ?? null}
-                    />
-                  );
-                })}
-                <p className="text-small text-fg-subtle">
-                  Enter both legs, then set the tie to Played below. The aggregate,
-                  away-goals rule and penalties resolve automatically — the summary score
-                  is derived, never typed.
-                </p>
+              <CardContent className="flex flex-col gap-3">
+                {match.tie ? (
+                  <p className="text-small text-fg-muted">
+                    <Link
+                      href={`/admin/matches/${match.tie.id}`}
+                      className="underline-offset-2 hover:underline"
+                    >
+                      The tie
+                    </Link>
+                    {match.tie.status === "played" &&
+                    match.tie.home_score !== null
+                      ? ` — ${match.tie.home_score}–${match.tie.away_score} on aggregate` +
+                        (match.tie.winner
+                          ? `, ${match.tie.winner.name} advance`
+                          : "")
+                      : " — not settled yet"}
+                  </p>
+                ) : null}
+
+                <ul className="flex flex-col gap-2">
+                  {legs.map((leg) => (
+                    <li key={leg.id}>
+                      <Link
+                        href={`/admin/matches/${leg.id}`}
+                        aria-current={leg.id === match.id ? "page" : undefined}
+                        className={
+                          "flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border p-3 transition-colors hover:bg-bg-hover " +
+                          (leg.id === match.id ? "bg-bg-raised" : "")
+                        }
+                      >
+                        <span className="flex min-w-0 flex-col">
+                          <span className="text-body text-fg-body">
+                            {leg.home?.name ?? "TBD"} v{" "}
+                            {leg.away?.name ?? "TBD"}
+                          </span>
+                          <span className="text-small text-fg-subtle">
+                            Leg {leg.leg}
+                            {leg.gameweeks
+                              ? ` · Gameweek ${leg.gameweeks.number}`
+                              : " · no Gameweek"}
+                            {leg.id === match.id ? " · this page" : ""}
+                          </span>
+                        </span>
+                        <span className="font-display tabular-nums text-fg">
+                          {leg.status === "played"
+                            ? `${leg.home_score} – ${leg.away_score}`
+                            : leg.status}
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+
+                {match.is_two_legged ? (
+                  <p className="text-small text-fg-subtle">
+                    Enter each leg on its own page, then set the tie to Played
+                    below. The aggregate, away-goals rule, a supermatch and
+                    penalties all resolve automatically — the summary score is
+                    derived, never typed.
+                  </p>
+                ) : null}
               </CardContent>
             </Card>
           ) : null}
@@ -200,58 +267,81 @@ export default async function MatchDetailPage({
                 </CardContent>
               </Card>
 
-              <Card>
-                <CardHeader>
-                  <CardTitle>Man of the match</CardTitle>
-                </CardHeader>
-                <CardContent className="flex flex-col gap-3">
-                  <MotmForm
-                    matchId={match.id}
-                    players={playerOptions}
-                    current={match.motm_player_id}
-                    disabled={match.status !== "played"}
-                  />
-                  {match.status !== "played" ? (
-                    <p className="text-small text-fg-subtle">
-                      Available once the result is in — and cleared automatically if
-                      the match stops being played.
+              {/*
+                A man of the match and a goal belong to a game, and a tie is
+                not one — both were scored in a leg, which has its own page.
+                Offering the forms here would be inviting somebody to file a
+                goal against a match nobody played.
+              */}
+              {match.is_two_legged ? (
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Man of the match, goals &amp; assists</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-body text-fg-muted">
+                      Recorded on each leg, above — that is where they happened.
                     </p>
-                  ) : null}
-                </CardContent>
-              </Card>
+                  </CardContent>
+                </Card>
+              ) : (
+                <>
+                  <Card>
+                    <CardHeader>
+                      <CardTitle>Man of the match</CardTitle>
+                    </CardHeader>
+                    <CardContent className="flex flex-col gap-3">
+                      <MotmForm
+                        matchId={match.id}
+                        players={playerOptions}
+                        current={match.motm_player_id}
+                        disabled={match.status !== "played"}
+                      />
+                      {match.status !== "played" ? (
+                        <p className="text-small text-fg-subtle">
+                          Available once the result is in — and cleared
+                          automatically if the match stops being played.
+                        </p>
+                      ) : null}
+                    </CardContent>
+                  </Card>
 
-              <Card>
-                <CardHeader>
-                  <CardTitle>Goals &amp; assists</CardTitle>
-                </CardHeader>
-                <CardContent className="flex flex-col gap-4">
-                  <PlayerStatForm
-                    matchId={match.id}
-                    competitionId={match.competition_id}
-                    players={playerOptions}
-                    existing={existing}
-                  />
-                  {stats && stats.length > 0 ? (
-                    <ul className="divide-y divide-border rounded-md bg-bg-raised text-body">
-                      {stats.map((stat) => (
-                        <li
-                          key={stat.player_id}
-                          className="flex items-center justify-between px-3 py-2"
-                        >
-                          <span className="text-fg">{stat.players?.name ?? "—"}</span>
-                          <span className="text-fg-muted">
-                            {stat.goals} G · {stat.assists} A
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <p className="text-body text-fg-subtle">
-                      No goals or assists recorded yet.
-                    </p>
-                  )}
-                </CardContent>
-              </Card>
+                  <Card>
+                    <CardHeader>
+                      <CardTitle>Goals &amp; assists</CardTitle>
+                    </CardHeader>
+                    <CardContent className="flex flex-col gap-4">
+                      <PlayerStatForm
+                        matchId={match.id}
+                        competitionId={match.competition_id}
+                        players={playerOptions}
+                        existing={existing}
+                      />
+                      {stats && stats.length > 0 ? (
+                        <ul className="divide-y divide-border rounded-md bg-bg-raised text-body">
+                          {stats.map((stat) => (
+                            <li
+                              key={stat.player_id}
+                              className="flex items-center justify-between px-3 py-2"
+                            >
+                              <span className="text-fg">
+                                {stat.players?.name ?? "—"}
+                              </span>
+                              <span className="text-fg-muted">
+                                {stat.goals} G · {stat.assists} A
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <p className="text-body text-fg-subtle">
+                          No goals or assists recorded yet.
+                        </p>
+                      )}
+                    </CardContent>
+                  </Card>
+                </>
+              )}
             </>
           ) : (
             <Card>
@@ -264,8 +354,8 @@ export default async function MatchDetailPage({
       ) : (
         <Card>
           <CardContent className="py-6 text-body text-fg-muted">
-            This tie still has an undecided participant. Wire the bracket, or enter the
-            result of the match that feeds this slot.
+            This tie still has an undecided participant. Wire the bracket, or
+            enter the result of the match that feeds this slot.
           </CardContent>
         </Card>
       )}
@@ -282,8 +372,8 @@ export default async function MatchDetailPage({
               gameweeks={gameweekOptions}
             />
             <p className="text-small text-fg-subtle">
-              A fixture with no Gameweek stays off the public site until it is assigned.
-              Played matches are always shown.
+              A fixture with no Gameweek stays off the public site until it is
+              assigned. Played matches are always shown.
             </p>
           </CardContent>
         </Card>

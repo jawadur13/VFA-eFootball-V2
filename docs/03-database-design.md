@@ -67,8 +67,24 @@ refuses the second number 10 loses the player rather than the clash.
 
 **Play** — `gameweeks` (season-scoped, `is_current` behind a partial unique
 index), `matches` (including `motm_player_id`, the man of the match, and
-`penalty_winner_team_id` for a shootout whose score is lost), `match_legs`,
+`penalty_winner_team_id` for a shootout whose score is lost),
 `player_match_stats`.
+
+**A leg is a match; a tie is a pairing.** A two-legged tie is a `matches` row
+with `is_two_legged`, and each leg is a `matches` row of its own carrying
+`tie_id` and `leg` — its own Gameweek, its own score, its own man of the match
+and its own goalscorers. The tie holds only what is derived: the aggregate, the
+winner, the away-goals or supermatch ruling, and the advancement. That gives one
+rule for everything that lists football — **a game is any match that is not a
+tie node** (`src/lib/tie.ts`) — and the bracket uses the opposite.
+
+`match_legs` was a child table until migration 0025 and is gone. It cost three
+things at once: a club's record was short by the games it had played (Dream Fail
+Team read 30 of 33, and `/records` said 772 where 778 had been played), a 6–6
+aggregate arrived as a draw for both clubs when each had won one leg, and half a
+cup sat in the wrong Gameweek because the tie carried one between two legs
+played a week apart. `player_match_stats` points at `matches`, so a goal scored
+in leg 1 could only ever have been filed against the tie.
 
 **Derived** — `standings` (carrying `points` earned, an `adjustment`, and a
 generated `total_points`), plus two tables of admin decisions that live outside

@@ -329,61 +329,6 @@ export type Database = {
           },
         ]
       }
-      match_legs: {
-        Row: {
-          id: string
-          match_id: string
-          leg: number
-          home_team_id: string
-          away_team_id: string
-          home_score: number | null
-          away_score: number | null
-          played_at: string | null
-        }
-        Insert: {
-          id?: string
-          match_id: string
-          leg: number
-          home_team_id: string
-          away_team_id: string
-          home_score?: number | null
-          away_score?: number | null
-          played_at?: string | null
-        }
-        Update: {
-          id?: string
-          match_id?: string
-          leg?: number
-          home_team_id?: string
-          away_team_id?: string
-          home_score?: number | null
-          away_score?: number | null
-          played_at?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "match_legs_away_team_id_fkey"
-            columns: ["away_team_id"]
-            isOneToOne: false
-            referencedRelation: "teams"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "match_legs_home_team_id_fkey"
-            columns: ["home_team_id"]
-            isOneToOne: false
-            referencedRelation: "teams"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "match_legs_match_id_fkey"
-            columns: ["match_id"]
-            isOneToOne: false
-            referencedRelation: "matches"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       matches: {
         Row: {
           id: string
@@ -410,6 +355,8 @@ export type Database = {
           penalty_winner_team_id: string | null
           motm_player_id: string | null
           decider_match_id: string | null
+          tie_id: string | null
+          leg: number | null
         }
         Insert: {
           id?: string
@@ -436,6 +383,8 @@ export type Database = {
           penalty_winner_team_id?: string | null
           motm_player_id?: string | null
           decider_match_id?: string | null
+          tie_id?: string | null
+          leg?: number | null
         }
         Update: {
           id?: string
@@ -462,6 +411,8 @@ export type Database = {
           penalty_winner_team_id?: string | null
           motm_player_id?: string | null
           decider_match_id?: string | null
+          tie_id?: string | null
+          leg?: number | null
         }
         Relationships: [
           {
@@ -539,6 +490,13 @@ export type Database = {
             columns: ["stage_id"]
             isOneToOne: false
             referencedRelation: "stages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "matches_tie_id_fkey"
+            columns: ["tie_id"]
+            isOneToOne: false
+            referencedRelation: "matches"
             referencedColumns: ["id"]
           },
           {

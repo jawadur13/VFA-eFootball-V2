@@ -71,7 +71,7 @@ export default async function CompetitionDetailPage({
     supabase
       .from("matches")
       .select(
-        "id, status, home_score, away_score, bracket_slot, is_two_legged, stage_id, round_id, gameweek_id, stages(name), rounds(id, number, label), home:home_team_id(name), away:away_team_id(name)",
+        "id, status, home_score, away_score, bracket_slot, is_two_legged, leg, stage_id, round_id, gameweek_id, stages(name), rounds(id, number, label), home:home_team_id(name), away:away_team_id(name)",
       )
       .eq("competition_id", competition.id)
       .order("created_at"),
@@ -150,6 +150,7 @@ export default async function CompetitionDetailPage({
     status: m.status,
     bracket_slot: m.bracket_slot,
     is_two_legged: m.is_two_legged,
+    leg: m.leg,
   }));
   void stageNameById;
 
