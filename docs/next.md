@@ -126,34 +126,70 @@ Nothing here is started. Each step is a day or less.
 
 ## 4 · What I need from you
 
-Answers here change what I build. The first three change step 2.
+Answers here change what I build. 4.1 and 4.3 block step 2 outright.
 
-### 4.1 · Is Season 8 only VPL and VCL?
+### 4.1 · Which Gameweek did each round belong to? — the one thing I cannot work out
 
-The old site links exactly two: the Premier League and the Champions League.
-Our database has four competition codes — VPL, VCL, **VCC** and **VSS**. If the
-Cup or the Super Shield is also running, I have not found it and would import a
-season with holes in it.
+Answered by Jawadur: the VPL's **22 rounds** are spread over **19 Gameweeks**,
+because some Gameweeks carried two rounds. Matchday 19 is open now, deadline
+11:59 PM on 30 August, with the seven outstanding league matches in it.
+
+That mapping exists nowhere in the sheet. Every schedule tab is marked "Round
+1 … Round 22" and nothing says which Gameweek a round was played in. Matches
+here belong to a Gameweek — it is how `/matchday` decides what is on, and how
+the deadline is set — so importing without it means 132 matches in no Gameweek
+at all.
+
+**This is the single thing worth sending me.** Everything else I already have.
+
+> **আপনার উত্তর** — কোন রাউন্ড কোন Gameweek-এ ছিল?
+>
+> <!-- -->
+
+### 4.2 · Goalscorers — I looked, and there are none
+
+Not a question any more, just a confirmation. The published spreadsheet has
+**18 tabs** and I have now read all of them: twelve squads, four league pages,
+the current matchday board, and a short player list. **None records a goal
+against a name.** The old site's player page is a directory too — name,
+position, club.
+
+So **Season 8 joins Seasons 1–7 as results-only**: tables, form, head-to-head
+and the title race all work; the scorer charts stay empty until Season 9, when
+they start being recorded properly.
+
+Unless it lives somewhere I cannot see, in which case say so.
 
 > **আপনার উত্তর:**
 >
 > <!-- -->
 
-### 4.2 · Are there goalscorers for Season 8 anywhere?
+### 4.3 · The Champions League is a tournament, not a group — confirm the shape
 
-The sheet has results only — home, score, away. The old site's player page is a
-directory: name, position, club, no goals. So unless there is a record I have
-not seen, **Season 8 joins Seasons 1–7 as results-only**: tables, form and
-head-to-head all work; the scorer charts stay empty until Season 9.
+I had it as "6 rounds, 48 played". It is considerably more, and it changes the
+import from a flat list into a real structure:
 
-That is not a problem, but it is a thing people will notice on day one, and I
-would rather it be a decision than a surprise.
+| Stage                    | Ties                              | State          |
+| ------------------------ | --------------------------------- | -------------- |
+| League phase, rounds 1–6 | 36 matches                        | played         |
+| Quarter Final Playoff    | 2 ties, both legs                 | played         |
+| Quarter Final            | 2 ties, both legs                 | played         |
+| Semi Final               | 2 ties, both legs                 | played         |
+| Third Place Playoff      | Mystic Spyder v Blaze Dominion FC | **not played** |
+| **Final**                | **Dream Fail Team v NR Elite**    | **not played** |
+
+Two-legged ties, which our schema handles — `match_legs`, `is_two_legged`, a
+bracket that advances — but I want to hear it from you rather than infer a
+competition's shape from row labels.
+
+**And it means the launch moment is better than I said in §2:** a three-way
+title race _and_ an unplayed cup final.
 
 > **আপনার উত্তর:**
 >
 > <!-- -->
 
-### 4.3 · The nine matches still to play — who enters them, and where?
+### 4.4 · The nine matches still to play — who enters them, and where?
 
 My assumption: you enter them in the admin panel as they finish, and the old
 site stops being updated at that point. If instead the sheet stays the source
@@ -164,7 +200,7 @@ whether the admin panel is the real tool or a viewer.
 >
 > <!-- -->
 
-### 4.4 · What does "live" mean — which address?
+### 4.5 · What does "live" mean — which address?
 
 Right now it is `vfa-efootball-v2beta.vercel.app`. You own
 `vfa-efootball.pro.bd` (the old site) and `vfa.com`. Launching probably means
@@ -181,7 +217,7 @@ sitemap entry follows it.
 >
 > <!-- -->
 
-### 4.5 · When Season 8 ends, does Season 9 start with a fresh draft?
+### 4.6 · When Season 8 ends, does Season 9 start with a fresh draft?
 
 I am assuming yes — every squad rebuilt from scratch, which is what the whole
 player identity system was built for. Confirming it tells me whether Season 9
@@ -191,7 +227,7 @@ needs anything beyond what already exists.
 >
 > <!-- -->
 
-### 4.6 · Season 02's results — do they exist anywhere?
+### 4.7 · Season 02's results — do they exist anywhere?
 
 `/records` counts six seasons, not seven, because **Season 02 has a champion
 and no matches**. They were not in the old database when we imported it. If
