@@ -412,6 +412,92 @@ correct rows as wrong. It compares `total_points` now.
 
 ---
 
+## 6C · A leg is a match — the plan
+
+Jawadur, on 28 August: a two-legged tie must show as **two matches**, because
+that is the rule, and the two legs must sit in **their own Gameweeks**.
+
+Both follow from the same thing, so they are one job.
+
+### What it looks like today
+
+A tie is one `matches` row carrying the aggregate; the two games live in
+`match_legs`, a child table. The card reads:
+
+> **Dream Fail Team 6–6 Mystic Spyder** · Aggregate · Leg 1 3–2 · Leg 2 4–3
+
+So the legs are visible, as a footnote on one card, in one Gameweek. Three
+things follow, and all three are wrong:
+
+- **A club's record undercounts.** Dream Fail Team shows 30 matches; they
+  played 33. Across the cup, eight clubs are short and `/records` says 772
+  where 778 were played.
+- **Two draws that never happened.** A 6–6 aggregate counts as a draw for both
+  clubs. Dream Fail Team actually won one leg and lost the other; nobody drew.
+  Same for Blaze Dominion 2–2 NR Elite.
+- **Half the cup is in the wrong Gameweek.** The calendar puts Quarter Final
+  Playoff Leg 1 in Gameweek 11 and Leg 2 in Gameweek 12. The whole tie is
+  currently in 12, so Gameweek 11 shows no cup match at all.
+
+Goals are the one thing already right: an aggregate is the sum of its legs.
+
+### Two ways to fix it
+
+**A · Give `match_legs` a Gameweek, and expand ties into legs when reading.**
+One column, one pure function, no engine changes. Smaller — but it leaves legs
+as something that is not a match, and **goalscorers arrive next**.
+`player_match_stats` points at `matches`, so a goal in leg 1 could only be
+attached to the tie, not to the game it was scored in. It would be a special
+case built to be undone.
+
+**B · A leg becomes a real match; the tie becomes a bracket node.** Each leg is
+its own `matches` row with its own Gameweek, its own scorers, its own place in
+every list. The tie row stays exactly where it is — carrying the aggregate, the
+winner, the supermatch link and the advancement — but it is a _pairing_, not a
+game, and match lists skip it while the bracket shows it.
+
+**I would do B.** It is the model the rule describes: a leg is a match, a tie is
+two matches and a result. Everything then works without special cases —
+Gameweeks, records, head-to-head, and the goalscorers that have not arrived
+yet.
+
+### What B involves
+
+1. **Migration.** `matches` gains `tie_id` (which pairing this leg belongs to)
+   and `leg`. The resolve trigger aggregates from the child matches instead of
+   `match_legs`. `match_legs` is migrated and then retired.
+2. **One rule, in one place.** A match list shows matches that are not tie
+   rows; the bracket shows tie rows. Written as a pure function with tests, so
+   `/matchday`, `/fixtures`, `/results`, `/schedule`, a club's fixtures and its
+   all-time record all answer the same way.
+3. **Records count legs.** `getClubHistory`, `/records` and head-to-head stop
+   counting a tie and start counting the two games — which fixes the
+   undercount and the two phantom draws.
+4. **The twelve legs get their real Gameweeks**, from `gameweek.png`: Quarter
+   Final Playoff 11 and 12, Quarter Final 13 and 14, Semi Final 16 and 17.
+5. **The card says which leg it is** rather than "Aggregate", and the bracket
+   keeps showing the aggregate with both legs beneath it.
+
+Roughly a day, and the verifier already written is the proof: the tables must
+still reconcile afterwards, and `/records` should rise from 772 to 778.
+
+> **আপনার উত্তর** — A না B? (আমি B বলছি)
+>
+> <!-- -->
+
+### One question before I start
+
+**Which Gameweek were the two supermatches played in?** They are currently in
+Gameweek 17, beside Semi Final Leg 2, because that is where the sheet keeps
+them. If they were played later — in 18, or their own — say so, because
+`/matchday` will show them wherever they are put.
+
+> **আপনার উত্তর:**
+>
+> <!-- -->
+
+---
+
 ## 7 · Known problems, in the order they would bite
 
 ### 7.1 · A page that does not exist answers "200 OK"
