@@ -462,7 +462,21 @@ export async function assignRound(
   return ok;
 }
 
-// Bulk-assign every match in a round to one Gameweek (or clear it).
+/**
+ * Bulk-assign every match in a round to one Gameweek (or clear it).
+ *
+ * Every match **except the legs of a two-legged tie, and the ties above them**.
+ *
+ * A knockout round holds four kinds of row at once now: single matches, the two
+ * legs of each tie, the tie itself, and any supermatch. The legs are played a
+ * week apart — that is the whole of 0025 — so one bulk assign would collapse
+ * Leg 1 and Leg 2 into the same week and silently undo it. A leg's week is
+ * entered on the leg; the tie's follows its second leg (0028).
+ *
+ * Skipping them beats refusing the whole action: the Final, the Third Place
+ * Playoff and the supermatches are in the same rounds and this is exactly the
+ * right way to give those a week.
+ */
 export async function assignRoundToGameweek(
   _prev: ActionResult,
   formData: FormData,
@@ -479,7 +493,9 @@ export async function assignRoundToGameweek(
   const { error } = await supabase
     .from("matches")
     .update({ gameweek_id: weekId })
-    .eq("round_id", roundId);
+    .eq("round_id", roundId)
+    .is("tie_id", null)
+    .eq("is_two_legged", false);
   if (error) return fail(error.message);
   revalidateCompetition(slug);
   return ok;

@@ -410,15 +410,33 @@ export default async function MatchDetailPage({
             <CardTitle>Gameweek</CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col gap-2">
-            <GameweekAssignForm
-              matchId={match.id}
-              currentGameweekId={match.gameweek_id}
-              gameweeks={gameweekOptions}
-            />
-            <p className="text-small text-fg-subtle">
-              A fixture with no Gameweek stays off the public site until it is
-              assigned. Played matches are always shown.
-            </p>
+            {/*
+              A tie is not played, it is settled — and it is settled the week
+              its second leg is (0028). So this is read out rather than chosen;
+              a form here would be overwritten by the trigger the moment leg 2
+              moved, which is worse than not offering one.
+            */}
+            {match.is_two_legged && legs && legs.length > 0 ? (
+              <p className="text-body text-fg-muted">
+                Follows the second leg —{" "}
+                {legs.find((l) => l.leg === 2)?.gameweeks
+                  ? `Gameweek ${legs.find((l) => l.leg === 2)?.gameweeks?.number}`
+                  : "which has no Gameweek yet"}
+                . Set it on that leg.
+              </p>
+            ) : (
+              <>
+                <GameweekAssignForm
+                  matchId={match.id}
+                  currentGameweekId={match.gameweek_id}
+                  gameweeks={gameweekOptions}
+                />
+                <p className="text-small text-fg-subtle">
+                  A fixture with no Gameweek stays off the public site until it
+                  is assigned. Played matches are always shown.
+                </p>
+              </>
+            )}
           </CardContent>
         </Card>
       ) : null}
