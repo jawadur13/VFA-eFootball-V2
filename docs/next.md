@@ -213,113 +213,156 @@ The rulebook already has a place for this; the config is what the engine reads.
 
 ---
 
-## 5 · The order I would do it in
+## 5 · Decided, 28 August
 
-Nothing is started. Each step is a day or less, and step 6 is the gate.
+|                        |                                                                                                         |
+| ---------------------- | ------------------------------------------------------------------------------------------------------- |
+| Current Gameweek       | **18**                                                                                                  |
+| The last nine matches  | entered in the **admin panel**, as they are played                                                      |
+| Goalscorers            | later — Season 8 is results-only for now                                                                |
+| Address                | **stays on `vercel.app`**; the main domain comes later, and everything is built against the current one |
+| Season 9               | not thought about yet. Probably a fresh draft with changed clubs                                        |
+| Season 02 results      | do not exist. `/records` counts six seasons, permanently                                                |
+| A level two-legged tie | **Option B — a real match, linked to the tie**                                                          |
+| Gameweek length        | **five days**, counted back from Gameweek 18                                                            |
 
-|     | Step                                               | Notes                                                                   |
-| --- | -------------------------------------------------- | ----------------------------------------------------------------------- |
-| 1   | **Season 09 row → Season 08**                      | Carries the 338 squads. Nothing else can start first.                   |
-| 2   | **Create VPL and VCL**, and 19 Gameweeks           | Straight from `gameweek.png`.                                           |
-| 3   | **Decide the supermatch** (§4) and build it        | Blocks the VCL import, not the VPL one.                                 |
-| 4   | **Import the VPL** — 125 played, 7 scheduled       | With the date decoder and its round-trip check.                         |
-| 5   | **Import the VCL** — group phase, then the bracket | Two-legged ties, two supermatches, two unplayed.                        |
-| 6   | **Verify against the workbook's own tables**       | P, W, D, L, GF, GA, Pts must match club for club. If they do not, stop. |
-| 7   | **Fix the 404 that answers 200**                   | §7.1. Before anything is indexed.                                       |
-| 8   | **Walk it on a phone**                             | Twenty minutes; no check can do it.                                     |
-| 9   | **Go live**                                        |                                                                         |
-| 10  | **Enter the last 9** as they are played            | The workflow, for real, at the smallest stakes.                         |
-| 11  | **Close Season 8**                                 | Writes the honours, locks the season. Never done for real.              |
+### The reconstructed calendar
 
-Step 6 is worth dwelling on. The workbook publishes its own tables; ours are
-computed by the standings engine from the results alone. **If the two agree, the
-engine is proven against a season it has never seen** — better evidence than any
-test I have written. And 90 decoded scores make it not a formality: one wrong
-decode moves a goal difference, and the check would catch it.
+Only Gameweek 18's deadline is recorded anywhere: 11:59 PM on 30 August. At
+five days each, the rest follow:
+
+| GW  | Runs         | Deadline |     | GW     | Runs          | Deadline         |
+| --- | ------------ | -------- | --- | ------ | ------------- | ---------------- |
+| 1   | 2–6 Jun      | 6 Jun    |     | 11     | 22–26 Jul     | 26 Jul           |
+| 2   | 7–11 Jun     | 11 Jun   |     | 12     | 27–31 Jul     | 31 Jul           |
+| 3   | 12–16 Jun    | 16 Jun   |     | 13     | 1–5 Aug       | 5 Aug            |
+| 4   | 17–21 Jun    | 21 Jun   |     | 14     | 6–10 Aug      | 10 Aug           |
+| 5   | 22–26 Jun    | 26 Jun   |     | 15     | 11–15 Aug     | 15 Aug           |
+| 6   | 27 Jun–1 Jul | 1 Jul    |     | 16     | 16–20 Aug     | 20 Aug           |
+| 7   | 2–6 Jul      | 6 Jul    |     | 17     | 21–25 Aug     | 25 Aug           |
+| 8   | 7–11 Jul     | 11 Jul   |     | **18** | **26–30 Aug** | **30 Aug ← now** |
+| 9   | 12–16 Jul    | 16 Jul   |     | 19     | 31 Aug–4 Sep  | 4 Sep            |
+| 10  | 17–21 Jul    | 21 Jul   |     |        |               |                  |
+
+Season 8 therefore runs **2 June to 4 September 2026**.
+
+> **These dates are arithmetic, not history.** Only the last one was recorded;
+> the other eighteen are what five-day Gameweeks counting backwards produce. A
+> match shown as played on 14 July was played in that Gameweek, not necessarily
+> on that day. Written here so nobody later mistakes a computed date for a
+> remembered one.
 
 ---
 
-## 6 · What I still need from you
+## 6 · The plan
 
-Six, and only the first two block the import.
+Season 8 is the **first season modelled properly**. The archive is flat by
+design — Seasons 1–7 came across as results in a stage, with no Gameweeks, no
+rounds and no two-legged ties, because that is all the old database held.
+Season 8 has all three and they all matter: `/matchday` needs Gameweeks, the
+cup needs a bracket, and two ties were settled by a third match.
 
-### 6.1 · Is the open Gameweek 18 or 19?
+### Step 1 · One migration
 
-The workbook's Current Matchday sheet says **"Matchday - 18"**. The old site's
-live copy of the same sheet says **19**. Both list the same seven VPL fixtures,
-and `gameweek.png` puts Round 22 in Gameweek 18 — so 18 is what I would go with,
-and 19 looks like a label that ran ahead.
+- **Season 09 → Season 08.** Number, name and slug. The 338 squad memberships
+  come with it because they point at the row, not the number.
+- **`matches.decider_match_id`**, nullable, referencing `matches`. The
+  supermatch is an ordinary match row; the tie points at it.
+- **The resolve trigger** gains one branch: a level two-legged tie whose
+  decider has been played takes the decider's winner. It sits _before_ away
+  goals and penalties, so a competition can use any of the three and Season 8's
+  history cannot be rewritten by a later rule change.
+- **`competitions.config.level_tie`** — `"replay"` for Season 8's VCL — so the
+  rule is recorded beside the results rather than assumed.
 
-It matters because `/matchday` shows the Gameweek marked current, and the
-deadline hangs off it.
+### Step 2 · The shape of the season
 
-> **আপনার উত্তর:**
->
-> <!-- -->
+- **VPL** — `round_robin`, one `league` stage, 22 rounds.
+- **VCL** — `swiss_ko`. A `swiss` league phase of 6 rounds (12 clubs, 6 matches
+  each, 36 matches — which is why it is Swiss and not a group), then a
+  `knockout` stage: Quarter Final Playoff → Quarter Final → Semi Final → Final,
+  with a Third Place Playoff.
+- **19 Gameweeks**, dated as above, with 18 marked current.
 
-### 6.2 · The nine matches still to play — who enters them, and where?
+### Step 3 · The VPL — 132 matches
 
-My assumption: **you enter them in the admin panel** as they finish, and the
-workbook stops being the source at that moment. If instead the sheet stays the
-source and I re-import, say so — it is a different piece of work, and it decides
-whether the admin panel is the real tool or a viewer.
+125 played, 7 scheduled, every one into its round and Gameweek from
+`gameweek.png`. The importer carries the date decoder and **refuses to run if a
+single cell fails to round-trip** — 90 of these are dates pretending to be
+scores.
 
-> **আপনার উত্তর:**
->
-> <!-- -->
+### Step 4 · The VCL — 52 matches
 
-### 6.3 · Goalscorers, when you get to them
+36 in the league phase; the knockout as two-legged ties with their legs; the
+two supermatches as real matches the ties point at; the Third Place Playoff and
+the Final as scheduled, unplayed.
 
-No hurry — you said you would organise them later. When you do, the shape that
-imports cleanly is **one row per scorer per match**:
+### Step 5 · The gate
 
-```
-Gameweek, Competition, Home, Away, Player, Goals, Assists
-```
+Our tables are computed by the standings engine from results alone. The
+workbook publishes its own. **They must agree club for club — P, W, D, L, GF,
+GA, Pts.** If they do not, nothing goes further until I know why.
 
-The match only has to be identifiable — the two clubs and the round or Gameweek
-is enough. Anything is workable; that one needs no guessing.
+GD is the exception and is not a worry: it is `#NAME?` in the workbook, a broken
+formula, and a generated column here.
 
-Until then Season 8 is results-only, like Seasons 1–7, and the scorer pages stay
-empty. Nothing else is blocked by it.
+### Then
 
-> **আপনার উত্তর:**
->
-> <!-- -->
+Fix the 404 (§7.1) · walk it on a phone · go live · enter the last nine as they
+are played · close the season.
 
-### 6.4 · What does "live" mean — which address?
+## 6A · Four things I would rather confirm than assume
 
-Right now it is `vfa-efootball-v2beta.vercel.app`. You own
-`vfa-efootball.pro.bd` (the old site) and `vfa.com`. Launching probably means a
-subdomain of the old one so both stay up, or replacing the old site at its own
-address.
+Small, but each one is wrong in a way that would be tedious to unpick later.
 
-This decides `NEXT_PUBLIC_SITE_URL`, and every share card and sitemap entry
-follows it.
+### 6A.1 · Is 11:59 PM Bangladesh time?
 
-> **আপনার উত্তর:**
->
-> <!-- -->
-
-### 6.5 · When Season 8 ends, does Season 9 start with a fresh draft?
-
-I am assuming yes — every squad rebuilt from scratch, which is what the player
-identity system was built for. Confirming it tells me whether Season 9 needs
-anything beyond what exists.
+Deadlines are stored with a timezone. `11:59 PM` in Dhaka is `17:59 UTC`; if I
+guess wrong every deadline on the site is six hours out.
 
 > **আপনার উত্তর:**
 >
 > <!-- -->
 
-### 6.6 · Season 02's results — do they exist anywhere?
+### 6A.2 · Is this the VCL bracket?
 
-`/records` counts six seasons, not seven, because **Season 02 has a champion
-and no matches**. They were not in the old database. If they exist in a sheet
-somewhere, that hole closes.
+Inferred from who played whom, not told to me:
+
+- **Straight to the Semi Final:** NR Elite (1st) and Mystic Spyder (2nd)
+- **Into the Quarter Final:** Star Vipers CF (3rd) and Blaze Dominion FC (4th)
+- **Into a Quarter Final Playoff:** Dream Fail Team, Astral Warriors, The Hate
+  Central FC, Wretchedly Terrible FC
+
+It fits the league table and every result. But seeding decides how the bracket
+draws on screen, and reading it off the fixtures is not the same as being told.
 
 > **আপনার উত্তর:**
 >
 > <!-- -->
+
+### 6A.3 · Round 22 has seven fixtures
+
+Six is a round for twelve clubs. The seventh is **Dream Fail Team v Blaze
+Dominion FC** — the game in hand that leaves both on 20 played while everyone
+else is on 21. Is it a postponed fixture from an earlier round, or genuinely
+scheduled in the last one? Either way it is played in Gameweek 18; only the
+round label changes.
+
+> **আপনার উত্তর:**
+>
+> <!-- -->
+
+### 6A.4 · The reconstructed dates, shown as if real
+
+Eighteen of the nineteen deadlines are arithmetic (§5). The site will print
+them on fixtures and results like any other date. Fine, or would you rather the
+older Gameweeks showed no date at all?
+
+> **আপনার উত্তর:**
+>
+> <!-- -->
+
+---
 
 ---
 
