@@ -184,6 +184,75 @@ export function aggregateSummary(a: AggregateShown): string {
 }
 
 /**
+ * Does this tie still need a supermatch?
+ *
+ * Level after both legs, and nothing has settled it. The last two conditions
+ * are what keep the offer honest: a competition playing the away-goals rule
+ * resolves a level aggregate on its own, so `winnerTeamId` is already set and
+ * no third match was ever played — and a tie that has one is not owed another.
+ *
+ * Deliberately not "the aggregate is level", which is the mistake worth naming:
+ * a tie with one leg entered has an aggregate too, and it is that leg's score.
+ * Both legs have to be in before a level score means anything at all.
+ */
+export function needsSupermatch(tie: {
+  homeScore: number | null;
+  awayScore: number | null;
+  winnerTeamId: string | null;
+  deciderMatchId: string | null;
+  legsScored: number;
+}): boolean {
+  return (
+    tie.legsScored === 2 &&
+    tie.homeScore !== null &&
+    tie.awayScore !== null &&
+    tie.homeScore === tie.awayScore &&
+    tie.winnerTeamId === null &&
+    tie.deciderMatchId === null
+  );
+}
+
+/** As much of a leg as it takes to say where the supermatch should be played. */
+export type LegVenue = {
+  leg: number | null;
+  homeTeamId: string | null;
+  awayTeamId: string | null;
+  gameweekId: string | null;
+};
+
+/**
+ * Where and when a supermatch goes, before anybody edits it.
+ *
+ * Read off Season 8, which is the only evidence there is and agrees with
+ * itself twice: both supermatches were played in the **second leg's Gameweek**
+ * and hosted by the **second leg's host**.
+ *
+ *   Dream Fail Team v Mystic Spyder, GW17  →  Mystic Spyder 1–3 DFT, GW17
+ *   Blaze Dominion v NR Elite,       GW17  →  NR Elite 6–4 Blaze,    GW17
+ *
+ * Which makes sense as a rule and not just as a coincidence: the tie is still
+ * alive at the end of leg 2, so the decider is played there and then, at the
+ * ground everyone is already at.
+ *
+ * A default, not a ruling — the admin can move it like any other fixture.
+ * Null when there is no second leg to take it from.
+ */
+export function supermatchDefaults(legs: readonly LegVenue[]): {
+  homeTeamId: string | null;
+  awayTeamId: string | null;
+  gameweekId: string | null;
+} | null {
+  const second = legs.find((l) => l.leg === 2);
+  if (!second) return null;
+
+  return {
+    homeTeamId: second.homeTeamId,
+    awayTeamId: second.awayTeamId,
+    gameweekId: second.gameweekId,
+  };
+}
+
+/**
  * Which leg of a tie carries the aggregate line.
  *
  * The second, and only once it has been played: an aggregate printed under leg

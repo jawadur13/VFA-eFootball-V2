@@ -552,6 +552,33 @@ both directions and in one sentence (`aggregateSummary`, tested):
 - **Admin** — a `supermatch` badge in the competition fixtures list and in
   `/admin/matches`, and a card on the match page linking to the tie.
 
+### 6E · And a way to add one
+
+`decider_match_id` had existed since 0023 and **nothing but the Season 8
+importer ever wrote it**, which is what happens when creating the match and
+naming it as the decider are two separate jobs: the second one never gets done.
+
+So it is one action. A tie that is level after both legs, with nothing to settle
+it, shows **"Add the supermatch"** on its admin page — one click creates the
+match *and* links it. Defaults read off Season 8, which agrees with itself
+twice: same stage, same round, the second leg's Gameweek, hosted by the second
+leg's host. Move it like any other fixture; enter the score on its own page;
+delete it and the tie is undecided again (`on delete set null`).
+
+**Not a trigger**, which was the alternative. Create-on-level and a mistyped
+digit in leg 2 conjures a fixture the public can see. Delete-on-not-level and
+*correcting* that same digit destroys a supermatch that was played, with its
+score, its man of the match and its goalscorers. Losing records to a trigger
+over a typo is not a trade worth making — an admin says when.
+
+`needsSupermatch` and `supermatchDefaults` are pure and tested (10 assertions,
+including the one that matters: a tie with a single leg entered has an aggregate
+too, and 3–3 in leg 1 is not a level tie). The action asks the same question
+again against the row, because a form can be submitted from a stale page. And
+`engine-check` gained four: nobody goes through while it is unplayed, the
+winner goes through once it is, the aggregate stays level, and a match that was
+played outranks the away-goals rule.
+
 ---
 
 ## 7 · Known problems, in the order they would bite

@@ -6,6 +6,7 @@ import { requireCapability } from "@/server/auth";
 import { authedClient } from "@/server/db";
 import { writeAudit } from "@/server/audit";
 import { guarded, ok, fail, type ActionResult } from "@/server/admin/shared";
+import { needsSupermatch, supermatchDefaults } from "@/lib/tie";
 import type { Database } from "@/lib/database.types";
 
 type MatchStatus = Database["public"]["Enums"]["match_status"];
@@ -286,6 +287,134 @@ export async function assignGameweek(
     revalidatePath("/schedule");
     expire("matches", "player_match_stats");
     revalidatePath("/fixtures");
+    return ok;
+  });
+}
+
+/**
+ * The supermatch for a level tie: create it and link it in one go.
+ *
+ * Season 8's rule for a tie level after two legs was not away goals and not
+ * penalties — the two clubs played a third match. It is a real match: its own
+ * Gameweek, its own score, counted in both clubs' records. The only thing that
+ * marks it is `decider_match_id` on the tie, and the resolve trigger reads that
+ * ahead of every other rule.
+ *
+ * **One action rather than two** because the link is the part that gets
+ * forgotten. The column has existed since 0023 and nothing outside the Season 8
+ * importer ever wrote it, which is exactly what happens when creating a match
+ * and naming it as the decider are separate jobs.
+ *
+ * **And not a trigger**, which was the other option and is worse in both
+ * directions. Create-on-level and a typo in leg 2 conjures a fixture the public
+ * can see; delete-on-not-level and correcting that same typo destroys a
+ * supermatch that was played, with its score, its man of the match and its
+ * goalscorers. Losing records to a trigger over a mistyped digit is not a
+ * trade worth making. An admin says when.
+ */
+export async function addSupermatch(
+  _prev: ActionResult,
+  formData: FormData,
+): Promise<ActionResult> {
+  return guarded(async () => {
+    const actor = await requireCapability("fixtures.manage");
+    const supabase = await authedClient();
+
+    const tieId = String(formData.get("tie_id") ?? "");
+    if (!tieId) return fail("Missing tie id.");
+
+    const { data: tie } = await supabase
+      .from("matches")
+      .select(
+        "id, competition_id, stage_id, round_id, group_id, is_two_legged, home_score, away_score, winner_team_id, decider_match_id",
+      )
+      .eq("id", tieId)
+      .maybeSingle();
+    if (!tie) return fail("Tie not found.");
+    if (!tie.is_two_legged) return fail("Only a two-legged tie has a supermatch.");
+
+    const { data: legs } = await supabase
+      .from("matches")
+      .select("leg, home_team_id, away_team_id, gameweek_id, home_score, away_score")
+      .eq("tie_id", tieId)
+      .order("leg");
+
+    const scored = (legs ?? []).filter(
+      (l) => l.home_score !== null && l.away_score !== null,
+    );
+
+    /*
+      The same question the page asked before it showed the button, asked again
+      here. A form can be submitted from a page that has gone stale — somebody
+      else may have corrected leg 2 in the meantime — and the answer that counts
+      is the one from the row, not the one from the render.
+    */
+    if (
+      !needsSupermatch({
+        homeScore: tie.home_score,
+        awayScore: tie.away_score,
+        winnerTeamId: tie.winner_team_id,
+        deciderMatchId: tie.decider_match_id,
+        legsScored: scored.length,
+      })
+    ) {
+      if (tie.decider_match_id) return fail("This tie already has a supermatch.");
+      if (scored.length < 2) return fail("Enter both legs before adding a supermatch.");
+      return fail("This tie is not level — nothing to settle.");
+    }
+
+    const venue = supermatchDefaults(
+      (legs ?? []).map((l) => ({
+        leg: l.leg,
+        homeTeamId: l.home_team_id,
+        awayTeamId: l.away_team_id,
+        gameweekId: l.gameweek_id,
+      })),
+    );
+    if (!venue) return fail("This tie has no second leg to play the supermatch after.");
+
+    const { data: created, error } = await supabase
+      .from("matches")
+      .insert({
+        competition_id: tie.competition_id,
+        stage_id: tie.stage_id,
+        round_id: tie.round_id,
+        group_id: tie.group_id,
+        home_team_id: venue.homeTeamId,
+        away_team_id: venue.awayTeamId,
+        gameweek_id: venue.gameweekId,
+        status: "scheduled",
+      })
+      .select("id")
+      .single();
+    if (error) return fail(error.message);
+
+    /*
+      And the link, which is the whole point of doing this in one action.
+
+      Writing it re-fires the tie's resolve trigger, so the moment the
+      supermatch has a winner the tie takes it and the bracket advances — no
+      second save on the tie.
+    */
+    const { error: linkError } = await supabase
+      .from("matches")
+      .update({ decider_match_id: created.id })
+      .eq("id", tieId);
+    if (linkError) {
+      return fail(
+        `The match was created, but it is not linked to the tie: ${linkError.message}`,
+      );
+    }
+
+    await writeAudit(actor, {
+      action: "match.supermatch.add",
+      entity: "matches",
+      entityId: tieId,
+      after: { supermatch: created.id, aggregate: `${tie.home_score}-${tie.away_score}` },
+    });
+
+    revalidateMatch(tieId);
+    revalidateMatch(created.id);
     return ok;
   });
 }

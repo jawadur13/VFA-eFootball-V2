@@ -10,8 +10,10 @@ import {
   PlayerStatForm,
   MotmForm,
   GameweekAssignForm,
+  AddSupermatchForm,
 } from "./match-forms";
 import { PageHeader } from "@/components/ui/page-header";
+import { needsSupermatch } from "@/lib/tie";
 
 export const metadata = { title: "Match — VFA Admin" };
 
@@ -207,6 +209,45 @@ export default async function MatchDetailPage({
                 </CardTitle>
               </CardHeader>
               <CardContent className="flex flex-col gap-3">
+                {/*
+                  Level, and nothing has settled it — so the tie is owed a
+                  supermatch and this is where it is asked for. The page is the
+                  only place that knows: `decider_match_id` sat unused for two
+                  migrations because creating the match and naming it as the
+                  decider were separate jobs, and the second one never happened.
+                */}
+                {match.is_two_legged &&
+                needsSupermatch({
+                  homeScore: match.home_score,
+                  awayScore: match.away_score,
+                  winnerTeamId: match.winner_team_id,
+                  deciderMatchId: match.decider_match_id,
+                  legsScored: (legs ?? []).filter(
+                    (l) => l.home_score !== null && l.away_score !== null,
+                  ).length,
+                }) ? (
+                  <div className="flex flex-col gap-3 rounded-lg border border-warning/40 bg-bg-raised p-3">
+                    <p className="text-body text-fg-body">
+                      Level at {match.home_score}–{match.away_score} after both
+                      legs, and nobody has gone through.
+                    </p>
+                    <p className="text-small text-fg-subtle">
+                      Adds a match between the same two clubs and names it as
+                      the decider, in this round and{" "}
+                      {legs.find((l) => l.leg === 2)?.gameweeks
+                        ? `Gameweek ${legs.find((l) => l.leg === 2)?.gameweeks?.number}`
+                        : "with no Gameweek yet"}
+                      , hosted by whoever hosted the second leg — the way Season
+                      8 played both of its supermatches. Move it like any other
+                      fixture, then enter the score on its own page. Deleting it
+                      leaves the tie undecided again.
+                    </p>
+                    <div>
+                      <AddSupermatchForm tieId={match.id} />
+                    </div>
+                  </div>
+                ) : null}
+
                 {match.is_two_legged && match.decider_match_id ? (
                   <p className="text-small text-fg-muted">
                     Level after both legs.{" "}

@@ -35,6 +35,7 @@ const ACTIONS: Record<string, string> = {
   "manager.reinstate": "brought a manager back",
 
   "match.result.save": "entered a match result",
+  "match.supermatch.add": "added the supermatch for a level tie",
   "match.leg.save": "entered the score for one leg of a tie",
   "match.player_stat.save": "recorded goals and assists",
   "match.motm.save": "chose the man of the match",

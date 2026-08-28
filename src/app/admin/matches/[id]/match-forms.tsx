@@ -7,6 +7,7 @@ import {
   savePlayerStat,
   saveMotm,
   assignGameweek,
+  addSupermatch,
 } from "./actions";
 import type { ActionResult } from "@/server/admin/shared";
 import { Button } from "@/components/ui/button";
@@ -341,6 +342,26 @@ export function GameweekAssignForm({
       </div>
       <Button type="submit" variant="secondary" disabled={pending}>
         Save
+      </Button>
+    </form>
+  );
+}
+
+// ---------------------------------------------------------------------------
+/**
+ * "Add the supermatch" — one button, on a tie that finished level.
+ *
+ * It creates the match *and* names it as the decider, because two steps is how
+ * the second one gets forgotten: `decider_match_id` has existed since 0023 and
+ * nothing but the Season 8 importer ever wrote it.
+ */
+export function AddSupermatchForm({ tieId }: { tieId: string }) {
+  const [action, pending] = useToastAction(addSupermatch, "Supermatch added.");
+  return (
+    <form action={action}>
+      <input type="hidden" name="tie_id" value={tieId} />
+      <Button type="submit" disabled={pending}>
+        {pending ? "Adding…" : "Add the supermatch"}
       </Button>
     </form>
   );

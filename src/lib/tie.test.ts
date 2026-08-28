@@ -7,8 +7,10 @@ import {
   isLeg,
   isTieNode,
   legLabel,
+  needsSupermatch,
   roundWithLeg,
   showsAggregate,
+  supermatchDefaults,
   tieNodes,
   type TieShaped,
 } from "./tie";
@@ -187,5 +189,81 @@ describe("how a tie finished, in one sentence", () => {
     expect(
       aggregateSummary({ home: 2, away: 2, winnerName: null, settledBySupermatch: false }),
     ).toBe("2–2 on aggregate");
+  });
+});
+
+describe("when a tie is owed a supermatch", () => {
+  const level = {
+    homeScore: 6,
+    awayScore: 6,
+    winnerTeamId: null,
+    deciderMatchId: null,
+    legsScored: 2,
+  };
+
+  it("is level after both legs, with nothing to settle it", () => {
+    expect(needsSupermatch(level)).toBe(true);
+  });
+
+  it("is not owed one when somebody won on aggregate", () => {
+    expect(needsSupermatch({ ...level, homeScore: 10, awayScore: 3 })).toBe(false);
+  });
+
+  it("is not owed one when away goals already settled it", () => {
+    // A level aggregate with a winner means a rule decided it and no third
+    // match was ever played. Offering one here would invent a fixture.
+    expect(needsSupermatch({ ...level, winnerTeamId: "dft" })).toBe(false);
+  });
+
+  it("is not owed a second one", () => {
+    expect(needsSupermatch({ ...level, deciderMatchId: "m1" })).toBe(false);
+  });
+
+  it("is not owed one on the strength of a single leg", () => {
+    // The trap: a tie with one leg entered has an aggregate too — that leg's
+    // score. 3–3 in leg 1 is not a level tie, it is half a tie.
+    expect(
+      needsSupermatch({ ...level, homeScore: 3, awayScore: 3, legsScored: 1 }),
+    ).toBe(false);
+  });
+
+  it("is not owed one before a ball is kicked", () => {
+    expect(
+      needsSupermatch({ ...level, homeScore: null, awayScore: null, legsScored: 0 }),
+    ).toBe(false);
+  });
+});
+
+describe("where a supermatch goes", () => {
+  // Season 8's Semi Final, as it is in the database.
+  const legs = [
+    { leg: 1, homeTeamId: "dft", awayTeamId: "mys", gameweekId: "gw16" },
+    { leg: 2, homeTeamId: "mys", awayTeamId: "dft", gameweekId: "gw17" },
+  ];
+
+  it("is hosted by the second leg's host, in the second leg's week", () => {
+    // Both of Season 8's supermatches were, which is the only evidence there
+    // is — and it makes sense as a rule: the tie is still alive at the end of
+    // leg 2, so it is settled there and then.
+    expect(supermatchDefaults(legs)).toEqual({
+      homeTeamId: "mys",
+      awayTeamId: "dft",
+      gameweekId: "gw17",
+    });
+  });
+
+  it("does not take leg 1's ground by mistake", () => {
+    expect(supermatchDefaults(legs)?.homeTeamId).not.toBe("dft");
+  });
+
+  it("carries no Gameweek when the second leg has none", () => {
+    expect(
+      supermatchDefaults([legs[0], { ...legs[1], gameweekId: null }])?.gameweekId,
+    ).toBeNull();
+  });
+
+  it("has nothing to say without a second leg", () => {
+    expect(supermatchDefaults([legs[0]])).toBeNull();
+    expect(supermatchDefaults([])).toBeNull();
   });
 });

@@ -377,6 +377,89 @@ async function main() {
     `agg ${awayGoals.home_score}-${awayGoals.away_score}, winner ${awayGoals.winner_team_id === teams.B ? "B (correct)" : awayGoals.winner_team_id}`,
   );
 
+  // --- the supermatch ------------------------------------------------------
+  /*
+    Season 8's rule for a tie still level after two legs: the two clubs played a
+    third match. `decider_match_id` on the tie points at it, and the resolve
+    trigger reads it **ahead of** away goals and penalties, because a match that
+    was actually played beats a rule.
+
+    Asserted here because the admin button that creates the link is trusting it.
+  */
+  console.log("");
+  console.log("A level tie settled by a supermatch");
+
+  await client.query(
+    `update competitions set config = jsonb_set(config, '{away_goals}', 'false') where id = $1`,
+    [vpl.id],
+  );
+  await client.query(
+    `update matches set home_score = 2, away_score = 2 where tie_id = $1`,
+    [tie.id],
+  );
+
+  const beforeDecider = await one(
+    "select home_score, away_score, winner_team_id from matches where id = $1",
+    [tie.id],
+  );
+  check(
+    "level, and no rule to settle it, so nobody goes through",
+    beforeDecider.winner_team_id === null,
+    `agg ${beforeDecider.home_score}-${beforeDecider.away_score}, winner ${beforeDecider.winner_team_id}`,
+  );
+
+  // The supermatch: an ordinary match, played the other way round, as both of
+  // Season 8's were.
+  const superMatch = await one(
+    `insert into matches (competition_id, stage_id, home_team_id, away_team_id, status)
+     values ($1, $2, $3, $4, 'scheduled') returning id`,
+    [vpl.id, ko.id, teams.B, teams.A],
+  );
+  await client.query("update matches set decider_match_id = $1 where id = $2", [
+    superMatch.id,
+    tie.id,
+  ]);
+
+  const unplayed = await one("select winner_team_id from matches where id = $1", [
+    tie.id,
+  ]);
+  check(
+    "a supermatch nobody has played settles nothing yet",
+    unplayed.winner_team_id === null,
+    String(unplayed.winner_team_id),
+  );
+
+  await client.query(
+    "update matches set status = 'played', home_score = 4, away_score = 1 where id = $1",
+    [superMatch.id],
+  );
+  const settled = await one(
+    "select home_score, away_score, winner_team_id from matches where id = $1",
+    [tie.id],
+  );
+  check(
+    "the supermatch winner goes through, and the aggregate stays level",
+    settled.winner_team_id === teams.B &&
+      settled.home_score === 4 &&
+      settled.away_score === 4,
+    `agg ${settled.home_score}-${settled.away_score}, winner ${settled.winner_team_id === teams.B ? "B (correct)" : settled.winner_team_id}`,
+  );
+
+  // And it outranks the rules: turning away goals back on must not move it.
+  await client.query(
+    `update competitions set config = jsonb_set(config, '{away_goals}', 'true') where id = $1`,
+    [vpl.id],
+  );
+  await client.query("update matches set home_score = home_score where id = $1", [
+    tie.id,
+  ]);
+  const stillB = await one("select winner_team_id from matches where id = $1", [tie.id]);
+  check(
+    "a match that was played outranks the away-goals rule",
+    stillB.winner_team_id === teams.B,
+    stillB.winner_team_id === teams.B ? "B (correct)" : String(stillB.winner_team_id),
+  );
+
   // --- penalties -----------------------------------------------------------
   console.log("\nPenalties, including a shootout whose score was lost");
 
