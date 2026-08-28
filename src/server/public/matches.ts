@@ -6,7 +6,7 @@ import { TAG } from "@/server/cache";
 import { publicClient } from "@/server/db";
 import type { Database } from "@/lib/database.types";
 import { compareMatches } from "@/lib/match-order";
-import { aggregateFor, type TieResult } from "@/lib/tie";
+import { aggregateFor, type SettledTie, type TieResult } from "@/lib/tie";
 
 export { compareMatches } from "@/lib/match-order";
 
@@ -40,6 +40,8 @@ export type TieSummary = {
   winnerTeamId: string | null;
   winnerName: string | null;
   winnerSlug: string | null;
+  /** The supermatch that settled it, when the two legs finished level. */
+  deciderMatchId: string | null;
 };
 
 export type PublicMatch = {
@@ -82,6 +84,17 @@ export type PublicMatch = {
   leg: number | null;
   /** The tie this is a leg of, once both legs are in. Null otherwise. */
   tie: TieSummary | null;
+  /** On a tie: the supermatch that settled it. Null on everything else. */
+  deciderMatchId: string | null;
+  /**
+   * On a supermatch: the tie it settled.
+   *
+   * A supermatch is an ordinary match in every other way — its own Gameweek,
+   * its own score, counted in both clubs' records. This is the only thing that
+   * marks it, and without it Season 8's cup reads as though the semi-final was
+   * played three times with no explanation of the third.
+   */
+  decides: SettledTie | null;
   penalties: boolean;
   homePens: number | null;
   awayPens: number | null;
@@ -93,9 +106,15 @@ const MATCH_SELECT = `
   id, status, home_score, away_score, penalties, home_pens, away_pens,
   is_two_legged, bracket_slot, winner_team_id, home_team_id, away_team_id,
   stage_id, group_id, round_id, gameweek_id, created_at, tie_id, leg,
+  decider_match_id,
   tie:tie_id(
     id, status, home_team_id, away_team_id, home_score, away_score,
-    winner_team_id, winner:winner_team_id(name, slug)
+    winner_team_id, decider_match_id, winner:winner_team_id(name, slug)
+  ),
+  decides:matches!decider_match_id(
+    id, home_score, away_score, rounds(label),
+    home:home_team_id(name), away:away_team_id(name),
+    winner:winner_team_id(name, slug)
   ),
   competitions!inner(code, name, slug, season_id, seasons!inner(number, name, slug)),
   gameweeks(number, name),
@@ -126,6 +145,7 @@ type RawMatch = {
   created_at: string;
   tie_id: string | null;
   leg: number | null;
+  decider_match_id: string | null;
   tie: {
     id: string;
     status: string;
@@ -134,8 +154,22 @@ type RawMatch = {
     home_score: number | null;
     away_score: number | null;
     winner_team_id: string | null;
+    decider_match_id: string | null;
     winner: { name: string; slug: string } | null;
   } | null;
+  /*
+    An array because PostgREST reads the reverse of `decider_match_id` as
+    one-to-many; a unique index on the column means it holds at most one.
+  */
+  decides: {
+    id: string;
+    home_score: number | null;
+    away_score: number | null;
+    rounds: { label: string | null } | null;
+    home: { name: string } | null;
+    away: { name: string } | null;
+    winner: { name: string; slug: string } | null;
+  }[];
   competitions: {
     code: Code;
     name: string;
@@ -206,6 +240,8 @@ function toPublicMatch(m: RawMatch): PublicMatch {
     tieId: m.tie_id,
     leg: m.leg,
     tie,
+    deciderMatchId: m.decider_match_id,
+    decides: toSettledTie(m),
     penalties: m.penalties,
     homePens: m.home_pens,
     awayPens: m.away_pens,
@@ -239,6 +275,24 @@ function toTieSummary(m: RawMatch): TieSummary | null {
     winnerTeamId: aggregate.winnerTeamId,
     winnerName: m.tie.winner?.name ?? null,
     winnerSlug: m.tie.winner?.slug ?? null,
+    deciderMatchId: m.tie.decider_match_id,
+  };
+}
+
+/** The tie this match settled, if a tie points at it as its supermatch. */
+function toSettledTie(m: RawMatch): SettledTie | null {
+  const settled = m.decides?.[0];
+  if (!settled) return null;
+
+  return {
+    id: settled.id,
+    roundLabel: settled.rounds?.label ?? null,
+    homeName: settled.home?.name ?? null,
+    awayName: settled.away?.name ?? null,
+    homeScore: settled.home_score,
+    awayScore: settled.away_score,
+    winnerName: settled.winner?.name ?? null,
+    winnerSlug: settled.winner?.slug ?? null,
   };
 }
 

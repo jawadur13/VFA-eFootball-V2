@@ -71,7 +71,7 @@ export default async function CompetitionDetailPage({
     supabase
       .from("matches")
       .select(
-        "id, status, home_score, away_score, bracket_slot, is_two_legged, leg, stage_id, round_id, gameweek_id, stages(name), rounds(id, number, label), home:home_team_id(name), away:away_team_id(name)",
+        "id, status, home_score, away_score, bracket_slot, is_two_legged, leg, decider_match_id, stage_id, round_id, gameweek_id, stages(name), rounds(id, number, label), home:home_team_id(name), away:away_team_id(name)",
       )
       .eq("competition_id", competition.id)
       .order("created_at"),
@@ -136,6 +136,19 @@ export default async function CompetitionDetailPage({
   }));
 
   const stageNameById = new Map(stages.map((s) => [s.id, s.name]));
+
+  /*
+    Which of these rows is a supermatch.
+
+    A supermatch is an ordinary match — a Gameweek, a score, a place in both
+    clubs' records — and the only thing that marks it is a tie pointing at it
+    as its decider. Read from the rows already fetched rather than as another
+    query: the link is inside this same competition by construction.
+  */
+  const deciders = new Set(
+    (matchRows ?? []).map((m) => m.decider_match_id).filter(Boolean),
+  );
+
   const matches = (matchRows ?? []).map((m) => ({
     id: m.id,
     stage_id: m.stage_id,
@@ -151,6 +164,8 @@ export default async function CompetitionDetailPage({
     bracket_slot: m.bracket_slot,
     is_two_legged: m.is_two_legged,
     leg: m.leg,
+    decided_by_supermatch: m.decider_match_id !== null,
+    is_supermatch: deciders.has(m.id),
   }));
   void stageNameById;
 

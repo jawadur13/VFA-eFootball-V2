@@ -323,6 +323,30 @@ for (const route of PUBLIC_ROUTES) await check(route);
     await check({ path: `/matches/${secondLeg.id}`, expect: "on aggregate" });
   }
 
+  /*
+    A supermatch — the third match Season 8 played when a tie finished level.
+
+    It is an ordinary knockout match in every visible way, so the page has one
+    job this check exists for: saying which tie it settled. Without it the cup
+    reads as a semi-final somebody played three times.
+  */
+  const decided = await one(
+    "/matches/:supermatch",
+    "no tie settled by a supermatch",
+    supabase
+      .from("matches")
+      .select("decider_match_id")
+      .not("decider_match_id", "is", null)
+      .limit(1)
+      .maybeSingle(),
+  );
+  if (decided) {
+    await check({
+      path: `/matches/${decided.decider_match_id}`,
+      expect: "Supermatch",
+    });
+  }
+
   const article = await one(
     "/news/:slug",
     "no published article",

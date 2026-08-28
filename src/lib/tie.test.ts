@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   aggregateFor,
+  aggregateSummary,
   games,
   isGame,
   isLeg,
@@ -153,5 +154,38 @@ describe("which leg carries the aggregate", () => {
 
   it("is never an ordinary match", () => {
     expect(showsAggregate({ ...ordinary, status: "played" })).toBe(false);
+  });
+});
+
+describe("how a tie finished, in one sentence", () => {
+  it("names the aggregate and who went through", () => {
+    expect(
+      aggregateSummary({
+        home: 10,
+        away: 3,
+        winnerName: "Dream Fail Team",
+        settledBySupermatch: false,
+      }),
+    ).toBe("10–3 on aggregate · Dream Fail Team advance");
+  });
+
+  it("says why there was a third match", () => {
+    // Season 8's Semi Final: 6–6 over two legs, and a supermatch decided it.
+    // Without this clause the cup reads as though the tie was played three
+    // times and nobody explains the extra one.
+    expect(
+      aggregateSummary({
+        home: 6,
+        away: 6,
+        winnerName: "Dream Fail Team",
+        settledBySupermatch: true,
+      }),
+    ).toBe("6–6 on aggregate · settled by a supermatch · Dream Fail Team advance");
+  });
+
+  it("stops at the aggregate while nobody has gone through", () => {
+    expect(
+      aggregateSummary({ home: 2, away: 2, winnerName: null, settledBySupermatch: false }),
+    ).toBe("2–2 on aggregate");
   });
 });

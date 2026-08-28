@@ -72,7 +72,7 @@ export default async function AdminMatchesPage({
   let query = supabase
     .from("matches")
     .select(
-      "id, status, home_score, away_score, is_two_legged, tie_id, leg, gameweek_id, competitions!inner(code, name, season_id), stages(name), rounds(number, label), groups(name), gameweeks(number), home:home_team_id(name), away:away_team_id(name)",
+      "id, status, home_score, away_score, is_two_legged, tie_id, leg, decider_match_id, gameweek_id, competitions!inner(code, name, season_id), stages(name), rounds(number, label), groups(name), gameweeks(number), home:home_team_id(name), away:away_team_id(name)",
     )
     .eq("competitions.season_id", season.id);
 
@@ -141,6 +141,15 @@ export default async function AdminMatchesPage({
     Counting it would put the season one ahead of the football (0025).
   */
   const played = rows.filter((m) => !m.is_two_legged);
+
+  /*
+    The supermatches in this list.
+
+    One is an ordinary knockout match in every way the eye can see; only a tie
+    pointing at it as its decider says otherwise. Read off the rows already
+    fetched — a season's ties and their deciders are all in here.
+  */
+  const deciders = new Set(rows.map((m) => m.decider_match_id).filter(Boolean));
   const unplayed = played.filter((m) => m.status === "scheduled").length;
   const filtered = Boolean(
     search || params.competition || params.status || params.gameweek,
@@ -221,6 +230,11 @@ export default async function AdminMatchesPage({
                           tie · scored on its legs
                         </span>
                       ) : null}
+                      {deciders.has(match.id) ? (
+                        <span className="ml-2 text-small text-fg-subtle">
+                          supermatch
+                        </span>
+                      ) : null}
                     </TableCell>
                     <TableCell className="text-fg-muted">{context || "—"}</TableCell>
                     <TableCell className="text-fg-muted">
@@ -231,7 +245,9 @@ export default async function AdminMatchesPage({
                         ? `${match.home_score ?? "–"}–${match.away_score ?? "–"}`
                         : "—"}
                       {match.is_two_legged && match.status === "played" ? (
-                        <span className="block text-small text-fg-subtle">agg</span>
+                        <span className="block text-small text-fg-subtle">
+                          agg{match.decider_match_id ? ", supermatch" : ""}
+                        </span>
                       ) : null}
                     </TableCell>
                     <TableCell>

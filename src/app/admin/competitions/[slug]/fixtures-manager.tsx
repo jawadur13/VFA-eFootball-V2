@@ -53,6 +53,10 @@ type MatchRow = {
   is_two_legged: boolean;
   /** 1 or 2 when this row is a leg of one (0025). */
   leg: number | null;
+  /** A level tie that a supermatch decided. */
+  decided_by_supermatch: boolean;
+  /** This row is that supermatch — otherwise nothing here would say so. */
+  is_supermatch: boolean;
 };
 
 const initial: ActionResult = { error: null };
@@ -245,6 +249,11 @@ function MatchTable({
                     leg {m.leg}
                   </Badge>
                 ) : null}
+                {m.is_supermatch ? (
+                  <Badge variant="outline" className="ml-2">
+                    supermatch
+                  </Badge>
+                ) : null}
                 {m.bracket_slot ? (
                   <span className="ml-2 text-small text-fg-subtle">
                     [{m.bracket_slot}]
@@ -255,6 +264,11 @@ function MatchTable({
                 {m.home_score !== null && m.away_score !== null
                   ? `${m.home_score}–${m.away_score}`
                   : "—"}
+                {m.is_two_legged ? (
+                  <span className="block text-small text-fg-subtle">
+                    agg{m.decided_by_supermatch ? ", supermatch" : ""}
+                  </span>
+                ) : null}
               </td>
               <td className="px-3 py-2">
                 <Badge variant={m.status === "played" ? "default" : "secondary"}>

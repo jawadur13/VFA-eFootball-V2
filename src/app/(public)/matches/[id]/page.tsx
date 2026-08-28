@@ -28,7 +28,11 @@ const STATUS_LABEL: Record<PublicMatch["status"], string> = {
   bye: "Bye",
 };
 
-export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
   const match = await getMatch((await params).id);
   if (!match) return { title: "Match — VFA" };
 
@@ -92,7 +96,9 @@ function Side({
         body
       )}
       {/* The score sits with its club on a phone, where the two stack. */}
-      <span className="text-score text-fg sm:hidden">{showScore ? score : "–"}</span>
+      <span className="text-score text-fg sm:hidden">
+        {showScore ? score : "–"}
+      </span>
     </div>
   );
 }
@@ -105,7 +111,11 @@ function Side({
  * anywhere to be read. A match could be seen inside a list and nowhere else,
  * so there was nothing to link to and nothing to send anyone.
  */
-export default async function MatchPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function MatchPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
   const { id } = await params;
   const match = await getMatch(id);
   if (!match) notFound();
@@ -136,7 +146,12 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
   const formOf = (teamId: string | null) =>
     teamId ? (form.find((row) => row.teamId === teamId)?.form ?? []) : [];
 
-  const context = [match.stageName, roundWithLeg(match.roundLabel, match), match.groupName]
+  const context = [
+    match.stageName,
+    roundWithLeg(match.roundLabel, match),
+    match.decides ? "Supermatch" : null,
+    match.groupName,
+  ]
     .filter(Boolean)
     .join(" · ");
 
@@ -166,14 +181,18 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
         <div className="flex flex-wrap items-center justify-between gap-3">
           <span className="flex flex-wrap items-center gap-2">
             <Image src={meta.logo} alt="" width={28} height={28} />
-            <span className="text-small text-fg-muted">{match.competitionName}</span>
+            <span className="text-small text-fg-muted">
+              {match.competitionName}
+            </span>
             {context ? (
               <span className="text-small text-fg-subtle">{context}</span>
             ) : null}
           </span>
           <span className="flex flex-wrap items-center gap-2">
             {match.gameweekLabel ? (
-              <span className="text-small text-fg-subtle">{match.gameweekLabel}</span>
+              <span className="text-small text-fg-subtle">
+                {match.gameweekLabel}
+              </span>
             ) : null}
             <Badge variant={played ? "default" : "secondary"}>
               {STATUS_LABEL[match.status]}
@@ -219,6 +238,48 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
       </section>
 
       {/*
+        A supermatch, from its own page.
+
+        Nothing else on this page would tell you: it is an ordinary knockout
+        match with a Gameweek and a score, and it counts in both clubs' records
+        like any other. The tie it settled is the only thing that explains why
+        these two met a third time.
+      */}
+      {match.decides ? (
+        <section className="flex flex-col gap-3">
+          <h2 className="text-subtitle font-display text-fg">Supermatch</h2>
+          <p className="text-body text-fg-muted">
+            {match.decides.roundLabel ?? "The tie"} finished level —{" "}
+            <Link
+              href={`/matches/${match.decides.id}`}
+              className="hover:underline"
+            >
+              {match.decides.homeName} {match.decides.homeScore}–
+              {match.decides.awayScore} {match.decides.awayName} on aggregate
+            </Link>
+            . This match decided it
+            {match.decides.winnerName ? (
+              <>
+                , and{" "}
+                {match.decides.winnerSlug ? (
+                  <Link
+                    href={`/teams/${match.decides.winnerSlug}`}
+                    className="hover:underline"
+                  >
+                    {match.decides.winnerName}
+                  </Link>
+                ) : (
+                  match.decides.winnerName
+                )}{" "}
+                went through
+              </>
+            ) : null}
+            .
+          </p>
+        </section>
+      ) : null}
+
+      {/*
         Both legs of the tie, from either side of it: the tie's own page lists
         them, and a leg's page shows the pair with itself marked.
       */}
@@ -229,9 +290,23 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
           </h2>
           {!match.isTwoLegged && match.tie ? (
             <p className="text-body text-fg-muted">
-              <Link href={`/matches/${match.tie.id}`} className="hover:underline">
+              <Link
+                href={`/matches/${match.tie.id}`}
+                className="hover:underline"
+              >
                 {match.tie.homeScore}–{match.tie.awayScore} on aggregate
               </Link>
+              {match.tie.deciderMatchId ? (
+                <>
+                  {" · "}
+                  <Link
+                    href={`/matches/${match.tie.deciderMatchId}`}
+                    className="hover:underline"
+                  >
+                    settled by a supermatch
+                  </Link>
+                </>
+              ) : null}
               {match.tie.winnerName ? (
                 <>
                   {" · "}
@@ -248,6 +323,23 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
                   advanced
                 </>
               ) : null}
+            </p>
+          ) : null}
+
+          {/*
+            The tie's own page, saying the same thing from above: level after
+            two legs, and a third match decided it.
+          */}
+          {match.isTwoLegged && match.deciderMatchId ? (
+            <p className="text-body text-fg-muted">
+              Level after both legs.{" "}
+              <Link
+                href={`/matches/${match.deciderMatchId}`}
+                className="hover:underline"
+              >
+                A supermatch settled it
+              </Link>
+              .
             </p>
           ) : null}
           <ul className="flex flex-col gap-2">
@@ -288,7 +380,9 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
       */}
       {award ? (
         <section className="flex flex-col gap-3">
-          <h2 className="text-subtitle font-display text-fg">Man of the match</h2>
+          <h2 className="text-subtitle font-display text-fg">
+            Man of the match
+          </h2>
           <Link
             href={`/players/${award.playerId}`}
             className="flex flex-wrap items-center gap-3 rounded-xl bg-bg-elev p-4 shadow-e1 transition-colors hover:bg-bg-hover"
@@ -307,7 +401,9 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
       {/* Who did it. */}
       {played ? (
         <section className="flex flex-col gap-3">
-          <h2 className="text-subtitle font-display text-fg">Goals and assists</h2>
+          <h2 className="text-subtitle font-display text-fg">
+            Goals and assists
+          </h2>
           {scorers.length === 0 ? (
             <p className="rounded-xl bg-bg-elev p-6 text-center text-body text-fg-muted shadow-e1">
               No goals or assists were recorded for this match.
@@ -326,7 +422,9 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
                     {side.name ?? "TBD"}
                   </span>
                   {side.rows.length === 0 ? (
-                    <span className="text-body text-fg-subtle">Nothing recorded.</span>
+                    <span className="text-body text-fg-subtle">
+                      Nothing recorded.
+                    </span>
                   ) : (
                     <ul className="flex flex-col gap-1">
                       {side.rows.map((row) => (
@@ -341,7 +439,9 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
                             <span className="flex shrink-0 gap-2 text-small text-fg-muted">
                               {row.goals > 0 ? (
                                 <span className="text-fg">
-                                  {row.goals === 1 ? "Goal" : `${row.goals} goals`}
+                                  {row.goals === 1
+                                    ? "Goal"
+                                    : `${row.goals} goals`}
                                 </span>
                               ) : null}
                               {row.assists > 0 ? (

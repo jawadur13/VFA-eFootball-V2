@@ -137,6 +137,53 @@ export function aggregateFor(
 }
 
 /**
+ * The tie a supermatch settled, seen from the supermatch's own side.
+ *
+ * Season 8's rule for a level two-legged tie was not away goals and not
+ * penalties: the two clubs played a third match. It is a real match — it has a
+ * Gameweek, a score and a place in a club's record — and the only thing that
+ * separates it from any other Semi Final match is that a tie points at it.
+ *
+ * Without saying so, the cup reads as though the semi-final was played three
+ * times.
+ */
+export type SettledTie = {
+  id: string;
+  roundLabel: string | null;
+  homeName: string | null;
+  awayName: string | null;
+  homeScore: number | null;
+  awayScore: number | null;
+  winnerName: string | null;
+  winnerSlug: string | null;
+};
+
+/** What a leg or a tie shows about the aggregate it belongs to. */
+export type AggregateShown = {
+  home: number;
+  away: number;
+  winnerName: string | null;
+  /** The legs finished level and a supermatch decided who went through. */
+  settledBySupermatch: boolean;
+};
+
+/**
+ * The one sentence a reader gets about how a tie finished.
+ *
+ * Written here rather than in the card, because the same sentence belongs on
+ * leg 2's card, on the tie's page and on the supermatch's page, and three
+ * copies is how one of them ends up saying something else. The order is the
+ * order somebody asks it in: what was the aggregate, why is there a third
+ * match, who went through.
+ */
+export function aggregateSummary(a: AggregateShown): string {
+  const parts = [`${a.home}–${a.away} on aggregate`];
+  if (a.settledBySupermatch) parts.push("settled by a supermatch");
+  if (a.winnerName) parts.push(`${a.winnerName} advance`);
+  return parts.join(" · ");
+}
+
+/**
  * Which leg of a tie carries the aggregate line.
  *
  * The second, and only once it has been played: an aggregate printed under leg

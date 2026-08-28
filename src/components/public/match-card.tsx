@@ -3,7 +3,7 @@ import { TeamCrest } from "./team-crest";
 import { CompetitionBadge } from "./competition-badge";
 import { Badge } from "@/components/ui/badge";
 import { COMPETITION_META } from "@/lib/competitions";
-import { roundWithLeg, showsAggregate } from "@/lib/tie";
+import { aggregateSummary, roundWithLeg, showsAggregate } from "@/lib/tie";
 import type { PublicMatch } from "@/server/public/matches";
 
 const STATUS_LABEL: Record<PublicMatch["status"], string> = {
@@ -60,6 +60,8 @@ function TeamRow({
  * Two things the old card got wrong and this one handles:
  *   * a leg of a two-legged tie says which leg it is, and the second leg says
  *     what the tie finished and who went through (0025)
+ *   * a supermatch says which tie it settled, so a level semi-final does not
+ *     read as a semi-final somebody played three times
  *   * a BYE is rendered as a bye, not as "Team vs TBD" (defect B9)
  */
 export function MatchCard({ match }: { match: PublicMatch }) {
@@ -70,8 +72,13 @@ export function MatchCard({ match }: { match: PublicMatch }) {
   const awayWins = played && match.winnerTeamId === match.awayTeamId;
 
   // "Quarter Final · Leg 2 of 2" — a leg is an ordinary match everywhere else
-  // on the site, so the card is where it says what it is part of.
-  const context = [roundWithLeg(match.roundLabel, match), match.groupName]
+  // on the site, so the card is where it says what it is part of. A supermatch
+  // is the same problem from the other end: nothing on it looks unusual.
+  const context = [
+    roundWithLeg(match.roundLabel, match),
+    match.decides ? "Supermatch" : null,
+    match.groupName,
+  ]
     .filter(Boolean)
     .join(" · ");
 
@@ -157,14 +164,34 @@ export function MatchCard({ match }: { match: PublicMatch }) {
       */}
       {showsAggregate(match) && match.tie ? (
         <p className="text-right text-small text-fg-subtle">
-          {match.tie.homeScore}–{match.tie.awayScore} on aggregate
-          {match.tie.winnerName ? ` · ${match.tie.winnerName} advance` : ""}
+          {aggregateSummary({
+            home: match.tie.homeScore,
+            away: match.tie.awayScore,
+            winnerName: match.tie.winnerName,
+            settledBySupermatch: match.tie.deciderMatchId !== null,
+          })}
         </p>
       ) : null}
 
       {/* An aggregate that is its own card: the tie, seen in a bracket. */}
       {played && match.isTwoLegged ? (
-        <p className="text-right text-small text-fg-subtle">Aggregate over two legs</p>
+        <p className="text-right text-small text-fg-subtle">
+          Aggregate over two legs
+          {match.deciderMatchId ? ", settled by a supermatch" : ""}
+        </p>
+      ) : null}
+
+      {/*
+        And the supermatch itself, which needs the opposite sentence: it looks
+        like an ordinary knockout match, and the only thing that explains why
+        two clubs met a third time is the tie it settled.
+      */}
+      {match.decides ? (
+        <p className="text-right text-small text-fg-subtle">
+          Settled {match.decides.homeName} {match.decides.homeScore}–
+          {match.decides.awayScore} {match.decides.awayName}
+          {match.decides.roundLabel ? ` in the ${match.decides.roundLabel}` : ""}
+        </p>
       ) : null}
 
       {played && match.penalties && match.homePens !== null ? (

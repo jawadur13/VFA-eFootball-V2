@@ -27,7 +27,7 @@ export default async function MatchDetailPage({
   const { data: match } = await supabase
     .from("matches")
     .select(
-      "id, competition_id, stage_id, status, home_team_id, away_team_id, home_score, away_score, extra_time, penalties, home_pens, away_pens, winner_team_id, is_two_legged, tie_id, leg, gameweek_id, bracket_slot, motm_player_id, competitions(name, slug), stages(name), rounds(number, label), groups(name), home:home_team_id(name), away:away_team_id(name), tie:tie_id(id, home_score, away_score, status, home_team_id, away_team_id, winner:winner_team_id(name))",
+      "id, competition_id, stage_id, status, home_team_id, away_team_id, home_score, away_score, extra_time, penalties, home_pens, away_pens, winner_team_id, is_two_legged, tie_id, leg, decider_match_id, gameweek_id, bracket_slot, motm_player_id, competitions(name, slug), stages(name), rounds(number, label), groups(name), home:home_team_id(name), away:away_team_id(name), tie:tie_id(id, home_score, away_score, status, home_team_id, away_team_id, decider_match_id, winner:winner_team_id(name)), decides:matches!decider_match_id(id, home_score, away_score, rounds(label), home:home_team_id(name), away:away_team_id(name), winner:winner_team_id(name))",
     )
     .eq("id", id)
     .maybeSingle();
@@ -162,6 +162,37 @@ export default async function MatchDetailPage({
       {match.home_team_id && match.away_team_id ? (
         <>
           {/*
+            A supermatch, from its own page.
+
+            Nothing on this page would otherwise say why these two clubs met a
+            third time: it is an ordinary knockout match with a Gameweek, a
+            score and a place in both records. The tie it settled is the link.
+          */}
+          {match.decides.length > 0 ? (
+            <Card>
+              <CardHeader>
+                <CardTitle>Supermatch</CardTitle>
+              </CardHeader>
+              <CardContent>
+                {match.decides.map((tie) => (
+                  <p key={tie.id} className="text-body text-fg-muted">
+                    {tie.rounds?.label ?? "The tie"} finished level —{" "}
+                    <Link
+                      href={`/admin/matches/${tie.id}`}
+                      className="underline-offset-2 hover:underline"
+                    >
+                      {tie.home?.name ?? "TBD"} {tie.home_score}–
+                      {tie.away_score} {tie.away?.name ?? "TBD"} on aggregate
+                    </Link>
+                    . This match decided it
+                    {tie.winner ? `, and ${tie.winner.name} went through` : ""}.
+                  </p>
+                ))}
+              </CardContent>
+            </Card>
+          ) : null}
+
+          {/*
             Both legs, and a way into each. They are matches now: a leg has its
             own page with its own score, Gameweek, man of the match and
             scorers, so entering one here as a pair of boxes would be a second
@@ -176,6 +207,19 @@ export default async function MatchDetailPage({
                 </CardTitle>
               </CardHeader>
               <CardContent className="flex flex-col gap-3">
+                {match.is_two_legged && match.decider_match_id ? (
+                  <p className="text-small text-fg-muted">
+                    Level after both legs.{" "}
+                    <Link
+                      href={`/admin/matches/${match.decider_match_id}`}
+                      className="underline-offset-2 hover:underline"
+                    >
+                      A supermatch settled it
+                    </Link>
+                    .
+                  </p>
+                ) : null}
+
                 {match.tie ? (
                   <p className="text-small text-fg-muted">
                     <Link

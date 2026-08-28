@@ -532,6 +532,26 @@ the job that happens every week.
 The supermatches stayed in Gameweek 17, beside leg 2, which is where they were
 played.
 
+### 6D · And the supermatch says so
+
+Making legs into matches left one thing unnamed. `decider_match_id` was written
+by the importer and read by the resolve trigger, and **nothing showed it** — so
+Season 8's Semi Final round listed eight rows (four legs, two ties, two
+supermatches) and the two supermatches looked like ordinary knockout matches.
+The cup read as a semi-final somebody played three times.
+
+A supermatch stays an ordinary match — its own Gameweek, its own score, counted
+in both clubs' records, because it was played. What it needed was the link, in
+both directions and in one sentence (`aggregateSummary`, tested):
+
+- **Its own card and page** — "Semi Final · Supermatch", and "Settled Dream Fail
+  Team 6–6 Mystic Spyder in the Semi Final".
+- **Leg 2's card** — "6–6 on aggregate · settled by a supermatch · Dream Fail
+  Team advance".
+- **The tie's page** — "Level after both legs. A supermatch settled it."
+- **Admin** — a `supermatch` badge in the competition fixtures list and in
+  `/admin/matches`, and a card on the match page linking to the tie.
+
 ---
 
 ## 7 · Known problems, in the order they would bite
