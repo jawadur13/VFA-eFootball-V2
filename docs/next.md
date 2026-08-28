@@ -403,41 +403,47 @@ now.
 only balanced as 4–1, and that is right. Corrected, and both clubs now agree
 with the workbook on every figure.
 
-### What is left is goals, and it moves nobody
+### Settled: the Champions League, completely
 
-Every W, D, L, P and points figure now matches. What still differs is **how
-many goals** in a handful of matches — six clubs, by one to three goals:
+**VCL Round 2 — Invincible Gunners 0–2 Astral Warriors.** Corrected. The whole
+competition now agrees: all twelve clubs, every column, the bracket, both
+supermatches and the two finalists.
 
-| Club                       | Ours  | Theirs |
-| -------------------------- | ----- | ------ |
-| Mystic Spyder              | GF 62 | 59     |
-| Beast Era FC               | GA 51 | 48     |
-| Blaze Dominion FC          | GF 62 | 60     |
-| NR Elite                   | GF 76 | 77     |
-| Star Vipers CF             | GA 36 | 35     |
-| The Hate Central FC        | GF 22 | 21     |
-| Wretchedly Terrible FC     | GA 81 | 80     |
-| _(VCL)_ Astral Warriors    | GF 11 | 12     |
-| _(VCL)_ Invincible Gunners | GA 12 | 13     |
+### Left: five goals in the league, and they move nobody
 
-**Ranking the table with their goal figures instead of ours produces exactly
-the same order.** Nobody moves. It changes goal difference by one to three for
-six clubs and nothing else.
+Every W, D, L, P and points figure in the VPL agrees too. What differs is
+**how many goals** in a few matches — and because a goal scored is a goal
+conceded, the differences pair up into findable matches.
 
-The Champions League one is a single identifiable match: Astral Warriors and
-Invincible Gunners met **once**, and our results sheet says **0–1**, where the
-table needs **0–2**. The league differences pair up the same way — Mystic
-Spyder's three extra goals against Beast Era's three extra conceded, from their
-two meetings (1–5 and 0–1).
+**Two are certain**, because the other candidate cannot carry the difference:
 
-Our figures come from the results sheet. Theirs come from the table. Only you
-know which was typed correctly, and it is not urgent — but a goal difference is
-what separates two clubs on the same points, and Blaze Dominion and Astral
-Warriors are both on 46.
+| Match                                             | Results sheet | Table needs |
+| ------------------------------------------------- | ------------- | ----------- |
+| **Round 5** · Beast Era FC v Mystic Spyder        | **1–5**       | **1–2**     |
+| **Round 13** · Star Vipers CF v Blaze Dominion FC | **2–4**       | **2–3**     |
 
-> **আপনার উত্তর** — গোলের এই পার্থক্যগুলো নিয়ে কিছু করব, নাকি ফলাফলের পাতাটাই ঠিক ধরব?
+Mystic Spyder is three goals up on the table and met Beast Era twice — Round 5
+and Round 16, where they scored 0. A club cannot score three fewer than none,
+so it is Round 5. The same reasoning fixes Round 13: Blaze Dominion scored 0 in
+their other meeting with Star Vipers.
+
+**One has two candidates.** Blaze Dominion are one further goal up, against
+Wretchedly Terrible's one extra conceded, and either meeting could carry it:
+Round 7 (WTF 0–3 Blaze) or Round 18 (Blaze 5–1 WTF).
+
+**One will not pin down.** The Hate Central are a goal up and NR Elite a goal
+down, and the arithmetic only works if both differences are against the same
+third club — which leaves too many candidates to name one.
+
+> **আপনার উত্তর** — Round 5 আর Round 13 ঠিক করে দেব? আর Blaze v WTF-এর গোলটা কোন
+> ম্যাচে — Round 7 না Round 18?
 >
 > <!-- -->
+
+**None of this moves anybody.** Ranking the table with their goal figures
+instead of ours gives exactly the same order. It is goal difference by one to
+three for six clubs — which matters only if the last seven matches bring two
+clubs level, and Blaze Dominion and Astral Warriors are already both on 46.
 
 ### What this does not cast doubt on
 
