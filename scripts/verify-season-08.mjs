@@ -75,13 +75,21 @@ for (const [code, sheet, stageName] of [
   const { data: rows } = await db
     .from("standings")
     .select(
-      "played, won, drawn, lost, goals_for, goals_against, points, teams(name), stages!inner(name, competitions!inner(code, season_id))",
+      "played, won, drawn, lost, goals_for, goals_against, total_points, teams(name), stages!inner(name, competitions!inner(code, season_id))",
     )
     .eq("stages.competitions.season_id", season.id)
     .eq("stages.competitions.code", code)
     .eq("stages.name", stageName);
 
-  const ours = new Map((rows ?? []).map((r) => [r.teams.name, r]));
+  /*
+    `total_points`, not `points`. A deduction lives in its own column and is
+    folded in for display — the raw column is what the matches produced, and
+    comparing that against a table that already has the ruling in it made two
+    clubs look wrong when they were right.
+  */
+  const ours = new Map(
+    (rows ?? []).map((r) => [r.teams.name, { ...r, points: r.total_points }]),
+  );
 
   console.log(`\n${code} — ${stageName}`);
   if (ours.size === 0) {

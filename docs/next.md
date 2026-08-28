@@ -383,44 +383,61 @@ I built the table a third way — straight from the workbook's own fixtures, wit
 no database involved — and it matches what we imported, not what the workbook's
 table page says. So the workbook disagrees with itself.
 
-### Two clubs are exactly one point short of their own arithmetic
+### Settled: the two deductions
 
-| Club              | W   | D   | 3W+D | Table says |
-| ----------------- | --- | --- | ---- | ---------- |
-| Scarlet Shield XI | 8   | 5   | 29   | **28**     |
-| Mystic Spyder     | 10  | 4   | 34   | **33**     |
+Confirmed and recorded as rulings, with their reasons, in
+`standings_adjustments` — beside the table rather than hidden inside a score,
+so the number can always be explained:
 
-Two clubs, each exactly one point light, is a pattern rather than a slip.
-**That looks like a one-point deduction**, and this system has
-`standings_adjustments` for precisely that — a ruling recorded beside the
-table rather than hidden inside it.
+- **Mystic Spyder −1** — a player named in the lineup who was not in the squad.
+- **Scarlet Shield XI −1** — the Smart Assist video was not in order.
 
-> **আপনার উত্তর** — সিজন ৮-এ কি এই দুই ক্লাবের ১ পয়েন্ট কাটা হয়েছিল? কেন?
+The engine keeps them in their own column and folds them in for display, which
+is why the raw `points` still reads 34 and 29. My verifier compared the raw
+column and made two correct rows look wrong; it compares the adjusted total
+now.
+
+### Settled: Round 12
+
+**NR Elite 4–1 Invincible Gunners.** The results sheet had it 1–4; the table
+only balanced as 4–1, and that is right. Corrected, and both clubs now agree
+with the workbook on every figure.
+
+### What is left is goals, and it moves nobody
+
+Every W, D, L, P and points figure now matches. What still differs is **how
+many goals** in a handful of matches — six clubs, by one to three goals:
+
+| Club                       | Ours  | Theirs |
+| -------------------------- | ----- | ------ |
+| Mystic Spyder              | GF 62 | 59     |
+| Beast Era FC               | GA 51 | 48     |
+| Blaze Dominion FC          | GF 62 | 60     |
+| NR Elite                   | GF 76 | 77     |
+| Star Vipers CF             | GA 36 | 35     |
+| The Hate Central FC        | GF 22 | 21     |
+| Wretchedly Terrible FC     | GA 81 | 80     |
+| _(VCL)_ Astral Warriors    | GF 11 | 12     |
+| _(VCL)_ Invincible Gunners | GA 12 | 13     |
+
+**Ranking the table with their goal figures instead of ours produces exactly
+the same order.** Nobody moves. It changes goal difference by one to three for
+six clubs and nothing else.
+
+The Champions League one is a single identifiable match: Astral Warriors and
+Invincible Gunners met **once**, and our results sheet says **0–1**, where the
+table needs **0–2**. The league differences pair up the same way — Mystic
+Spyder's three extra goals against Beast Era's three extra conceded, from their
+two meetings (1–5 and 0–1).
+
+Our figures come from the results sheet. Theirs come from the table. Only you
+know which was typed correctly, and it is not urgent — but a goal difference is
+what separates two clubs on the same points, and Blaze Dominion and Astral
+Warriors are both on 46.
+
+> **আপনার উত্তর** — গোলের এই পার্থক্যগুলো নিয়ে কিছু করব, নাকি ফলাফলের পাতাটাই ঠিক ধরব?
 >
 > <!-- -->
-
-### One match is recorded one way in the results and the other way in the table
-
-**Round 12 · NR Elite v Invincible Gunners.** The results sheet has it
-**1–4** to Invincible Gunners. The table only balances if it was **4–1** to NR
-Elite. Everything else about those two clubs falls into place under that one
-change: NR +3 points and −3 conceded, Invincible Gunners −3 points, +3 scored,
-−3 conceded — all four match exactly.
-
-It is worth three points each way, in a season where the top three are within
-one point of each other. **Which is right?**
-
-> **আপনার উত্তর** — Round 12 এ NR Elite v Invincible Gunners কত ছিল?
->
-> <!-- -->
-
-### And about five goals of ordinary drift
-
-Beast Era's goals against, Blaze Dominion's goals for, Star Vipers, The Hate
-Central, Wretchedly Terrible — each out by one or two, scattered, in both
-directions. The kind of gap a hand-kept table collects over 125 matches. Our
-figures come from the results; nothing needs deciding unless you want the
-table's version.
 
 ### What this does not cast doubt on
 
