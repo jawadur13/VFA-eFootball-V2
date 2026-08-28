@@ -351,10 +351,23 @@ if (adminCookie) {
     process.env.SUPABASE_SECRET_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
     { auth: { persistSession: false } },
   );
+  /*
+    A competition in a season that is still open.
+
+    A closed season's competition page is deliberately read-only, so it has no
+    "Settings" on it. Taking whatever `competitions` returned first was fine
+    while Season 09 held four of them, and started failing the moment it was
+    emptied and the first row became a Season 01 one.
+  */
   const competition = await one(
     "/admin/competitions/:slug",
-    "no competition in the database",
-    supabase.from("competitions").select("slug").limit(1).maybeSingle(),
+    "no competition in a season that is still open",
+    supabase
+      .from("competitions")
+      .select("slug, seasons!inner(status)")
+      .neq("seasons.status", "completed")
+      .limit(1)
+      .maybeSingle(),
   );
   if (competition) {
     await check(

@@ -517,9 +517,76 @@ than a line of zeroes.
 
 ---
 
+## 12 · The demo season, emptied — [`clear-demo.mjs`](../scripts/clear-demo.mjs)
+
+On 28 August, at Jawadur's word. Gone: 6 player awards, 60 player match stats,
+64 matches, 5 stages, 4 competitions, 6 Gameweeks, 98 demo roster memberships,
+97 demo players, 8 placeholder clubs and 3 demo managers with their logins.
+
+**What stayed is the point.** Season 09 was asked for whole — and the twelve
+real clubs had their squads drafted into it in August: 338 `roster_memberships`
+against that same season row, which `on delete cascade` would have taken with
+it. Asked, and the answer was to keep them. So the season row survives, empty
+and ready for the real Season 9 to be built inside it, and only the invented
+part is gone.
+
+29 clubs now, 12 of them active. 338 players, 12 managers, 603 matches — every
+one of them reachable through a competition, which was not true an hour
+earlier.
+
+### Four matches that should not have existed
+
+The demo clubs would not delete: `matches.home_team_id` is ON DELETE RESTRICT
+and something still named Manchester City. Four matches, "Apex Aces v
+Manchester City 2–1", created by a check harness on 26 August — and pointing at
+a **competition that no longer exists**.
+
+That should be impossible. `matches_competition_id_fkey` is valid and ON DELETE
+CASCADE; deleting the competition should have taken the matches. I cannot
+explain how they survived it, and say so rather than inventing a reason.
+
+What is certain is that they were invisible: every page reaches a match through
+its competition, and 603 of the 607 were reachable. They carried no stats, no
+legs and no man of the match. Removed by the one thing true of them and of
+nothing real — their competition is gone.
+
+### The backup I then destroyed
+
+The script writes a full export before deleting, and it did: 508 KB, every
+table. Then I ran it again with `--dry` to confirm the season was empty, and
+**the dry run overwrote that backup with a snapshot of the emptiness**, because
+the file was written before the `--dry` check and always to the same name.
+
+Nothing real was lost — what it held was the demo season the deletion was meant
+to remove, and the 338 real memberships are in the database and in the new
+file. But the safety net was destroyed by the thing that was supposed to be
+safe, and that is worth writing down. The backup is now stamped with the time
+and a dry run writes nothing at all.
+
+### Five harnesses that assumed a live season
+
+Emptying Season 09 turned three checks red and made two throw before they
+started. None was a product regression; all five borrowed the demo season's
+competitions:
+
+- `rls-check` and `tiebreak-check` hung their fixtures on Season 09's seeded
+  VPL, and **threw** when it went. Both now create a league if the season has
+  none, and remove it again — `engine-check` does the same, and gets it free
+  because the whole run is one transaction that rolls back.
+- `smoke` and `filter-check` took `competitions.limit(1)`, which is now a
+  Season 01 competition — whose admin page is correctly read-only, so a check
+  expecting an editable one failed on right behaviour. Both now ask for a
+  season that is still open.
+- `/standings` has no table to filter when no season has one. That is now a
+  **skip with a reason** rather than a failure. A list with no rows cannot
+  prove its filter works, and calling that a failure is how a suite teaches
+  people to ignore it.
+
 ---
 
-## 12 · What is still open
+---
+
+## 13 · What is still open
 
 - **VAR Team.** Deferred, not decided. It played S05–S07 and is not in Season 8. Retiring it changes no archive page and only removes it from the pickers
   used to build a new season; one click undoes it. The larger version of the
@@ -540,7 +607,7 @@ than a line of zeroes.
 - **Season 08's results**, still only on the old site, and now confirmed to
   have no export behind them.
 
-## 13 · What was deliberately not touched
+## 14 · What was deliberately not touched
 
 - **No demo data was deleted** — the eight placeholder clubs, 64 test matches
   and 185 demo players all stand ([next.md](./next.md) §1.2).

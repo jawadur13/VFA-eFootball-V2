@@ -21,13 +21,13 @@ with it and shrank 1.3 by half.
 
 ## 1 · Yours — nothing here needs code
 
-|     | What                                         | Why it matters                                                                                                                                                              |
-| --- | -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1.1 | **Season 08's remaining results**            | Being played on the old site. You said you would hand them over before Season 09 starts — the archive has a hole between 07 and 09 until then.                              |
-| 1.2 | **Clear Season 09's demo data**              | Eight placeholder clubs, 64 test matches, 20 men of the match, 6 player awards, a stand-in manager, and the 97 players left after 88 of them were drafted into real squads. |
-| 1.3 | **Club crests**                              | Halved on 27 August: 12 of the 24 archive clubs still have none. The Season 9 twelve came across from the old site, badges and all.                                         |
-| 1.4 | ~~**Retire the clubs that no longer play**~~ | Done 27 August: seventeen made inactive, VAR Team among them. Twenty-four stay active — Season 8's twelve and the eight demo clubs.                                         |
-| 1.5 | **Walk the site on your phone**              | The one I would do first. See §3.1.                                                                                                                                         |
+|     | What                                         | Why it matters                                                                                                                                                                                                                            |
+| --- | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.1 | **Season 08's remaining results**            | Being played on the old site. You said you would hand them over before Season 09 starts — the archive has a hole between 07 and 09 until then.                                                                                            |
+| 1.2 | ~~**Clear Season 09's demo data**~~          | Done 28 August by [`clear-demo.mjs`](../scripts/clear-demo.mjs): 64 matches, 60 stats, 6 awards, 6 Gameweeks, 4 competitions, 8 placeholder clubs, 97 demo players and 3 demo managers. The season row and the twelve real squads stayed. |
+| 1.3 | **Club crests**                              | Halved on 27 August: 12 of the 24 archive clubs still have none. The Season 9 twelve came across from the old site, badges and all.                                                                                                       |
+| 1.4 | ~~**Retire the clubs that no longer play**~~ | Done 27 August: seventeen made inactive, VAR Team among them. Twenty-four stay active — Season 8's twelve and the eight demo clubs.                                                                                                       |
+| 1.5 | **Walk the site on your phone**              | The one I would do first. See §3.1.                                                                                                                                                                                                       |
 
 > **আপনার উত্তর:**
 >

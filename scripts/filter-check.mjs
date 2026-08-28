@@ -51,6 +51,20 @@ function check(name, ok, detail = "") {
   }
 }
 
+/**
+ * Nothing to check, which is not the same as a failure.
+ *
+ * A list with no rows in it cannot prove its filter works, and calling that a
+ * failure teaches everyone to ignore the run. Season 09 was emptied on 28
+ * August and three checks went red at once — all of them about a live season
+ * that no longer had anything in it. Said out loud instead, and counted apart.
+ */
+const uncovered = [];
+function skip(name, why) {
+  uncovered.push(`${name} — ${why}`);
+  console.log(`SKIP  ${name} — ${why}`);
+}
+
 async function get(path, cookie) {
   const response = await fetch(`${BASE}${path}`, {
     headers: cookie ? { cookie } : {},
@@ -257,13 +271,27 @@ if (playingTeam) {
     .select("id", { count: "exact", head: true })
     .eq("status", "active");
 
+  /*
+    A competition in a season that is still open.
+
+    A completed season's participants are not editable, so its page renders no
+    checkboxes at all — and `competitions.limit(1)` returns a Season 01 one now
+    that Season 09 has been emptied. The check was asserting against a screen
+    that is correctly read-only.
+  */
   const { data: competition } = await db
     .from("competitions")
-    .select("id, slug")
+    .select("id, slug, seasons!inner(status)")
+    .neq("seasons.status", "completed")
     .limit(1)
     .maybeSingle();
 
-  if (competition && clubs) {
+  if (!competition) {
+    skip(
+      "/admin/competitions/:slug: the participant picker",
+      "no competition in a season that is still open",
+    );
+  } else if (competition && clubs) {
     const { count: enrolled } = await db
       .from("competition_teams")
       .select("id", { count: "exact", head: true })
@@ -613,7 +641,12 @@ if (team) {
 
   const all = await get("/standings");
   const total = tables(all.body);
-  check("/standings: has tables to filter", total > 0, `${total} tables`);
+  if (total === 0) {
+    // No live season, or one with no table in it yet. Nothing to narrow.
+    skip("/standings: filtering", "no standings table on the page");
+  } else {
+    check("/standings: has tables to filter", total > 0, `${total} tables`);
+  }
 
   if (total > 0 && playingTeam) {
     const hit = await get(`/standings?q=${encodeURIComponent(playingTeam.slice(0, 4))}`);
@@ -702,5 +735,11 @@ if (team) {
   );
 }
 
-console.log(`\n${passed} passed, ${failed.length} failed`);
+console.log(
+  `\n${passed} passed, ${failed.length} failed` +
+    (uncovered.length > 0 ? `, ${uncovered.length} not covered` : ""),
+);
+// Named rather than left as a number: an uncovered check is a hole, and a hole
+// nobody can see is one nobody closes.
+for (const note of uncovered) console.log(`  · ${note}`);
 if (failed.length > 0) process.exitCode = 1;

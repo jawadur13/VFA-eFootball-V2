@@ -37,6 +37,7 @@ const anon = () =>
 
 const PASSWORD = "RlsCheck!2026x";
 const created = {
+  competitions: [],
   users: [],
   teams: [],
   stages: [],
@@ -148,12 +149,36 @@ async function main() {
     .select("id")
     .eq("number", 9)
     .single();
-  const { data: comp } = await admin
+  /*
+    A league to hang the fixtures on, made here if the season has none.
+
+    Borrowed from Season 09's seed until that season was emptied, at which
+    point this threw before a single check ran. Tracked like everything else it
+    creates, so the cleanup takes it away again.
+  */
+  let { data: comp } = await admin
     .from("competitions")
     .select("id")
     .eq("season_id", season.id)
     .eq("code", "VPL")
-    .single();
+    .maybeSingle();
+
+  if (!comp) {
+    const { data: made, error } = await admin
+      .from("competitions")
+      .insert({
+        season_id: season.id,
+        code: "VPL",
+        name: `RLS Check ${stamp}`,
+        slug: `rls-check-${stamp}`,
+        format: "round_robin",
+      })
+      .select("id")
+      .single();
+    if (error) throw error;
+    comp = made;
+    created.competitions.push(comp.id);
+  }
   const { data: stage } = await admin
     .from("stages")
     .insert({
@@ -496,6 +521,8 @@ async function cleanup() {
   for (const id of created.stages) await admin.from("stages").delete().eq("id", id);
   for (const id of created.news) await admin.from("news").delete().eq("id", id);
   if (created.media.length > 0) await admin.storage.from("media").remove(created.media);
+  for (const id of created.competitions)
+    await admin.from("competitions").delete().eq("id", id);
   for (const id of created.teams) await admin.from("teams").delete().eq("id", id);
   for (const id of created.managers) await admin.from("managers").delete().eq("id", id);
   for (const id of created.users) await admin.auth.admin.deleteUser(id);

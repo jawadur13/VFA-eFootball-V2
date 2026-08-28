@@ -47,10 +47,24 @@ async function main() {
 
   // --- fixtures ------------------------------------------------------------
   const season = await one("select id from seasons where number = 9");
-  const vpl = await one(
-    "select id from competitions where season_id = $1 and code = 'VPL'",
-    [season.id],
-  );
+
+  /*
+    A league to test against, made here rather than borrowed.
+
+    This used to take Season 09's seeded VPL, and threw the day that season was
+    emptied. The whole run is one transaction that rolls back, so creating one
+    costs nothing and the harness stops depending on demo data outliving it.
+  */
+  const vpl =
+    (await one("select id from competitions where season_id = $1 and code = 'VPL'", [
+      season.id,
+    ])) ??
+    (await one(
+      `insert into competitions (season_id, code, name, slug, format)
+       values ($1, 'VPL', 'Engine Check', 'engine-check', 'round_robin')
+       returning id`,
+      [season.id],
+    ));
 
   const teams = {};
   for (const [key, name] of [

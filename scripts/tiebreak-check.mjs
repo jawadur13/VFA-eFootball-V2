@@ -35,7 +35,6 @@ const service = createClient(NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SECRET_KEY, {
   auth: { autoRefreshToken: false, persistSession: false },
 });
 
-
 let passed = 0;
 const failures = [];
 
@@ -65,13 +64,38 @@ async function main() {
     .maybeSingle();
   if (!season) throw new Error("no active season");
 
-  const { data: competition } = await service
+  /*
+    A league to build the tie in, made here if the live season has none.
+
+    Borrowed from Season 09's seed until that season was emptied, at which
+    point this threw before it could build anything. Removed again in the
+    `finally` below, alongside the stage.
+  */
+  let { data: competition } = await service
     .from("competitions")
     .select("id")
     .eq("season_id", season.id)
     .eq("code", "VPL")
     .maybeSingle();
-  if (!competition) throw new Error("no league competition in the live season");
+
+  let madeCompetition = null;
+  if (!competition) {
+    const stampedSlug = `tiebreak-check-${Date.now().toString(36)}`;
+    const { data: made, error } = await service
+      .from("competitions")
+      .insert({
+        season_id: season.id,
+        code: "VPL",
+        name: "Tiebreak Check",
+        slug: stampedSlug,
+        format: "round_robin",
+      })
+      .select("id")
+      .single();
+    if (error) throw new Error(`could not create a league: ${error.message}`);
+    competition = made;
+    madeCompetition = made.id;
+  }
 
   const { data: teams } = await service.from("teams").select("id, name").limit(4);
   if (!teams || teams.length < 4) throw new Error("need at least four clubs");
@@ -118,7 +142,12 @@ async function main() {
     });
     const { error: matchErr } = await service
       .from("matches")
-      .insert([match(a, b, 1, 0), match(a, c, 1, 0), match(b, d, 2, 0), match(c, d, 2, 0)]);
+      .insert([
+        match(a, b, 1, 0),
+        match(a, c, 1, 0),
+        match(b, d, 2, 0),
+        match(c, d, 2, 0),
+      ]);
     if (matchErr) throw matchErr;
 
     const { data: rows } = await service
@@ -247,6 +276,9 @@ async function main() {
     }
   } finally {
     if (stageId) await service.from("stages").delete().eq("id", stageId);
+    // Only if this run made it — never a league that was already there.
+    if (madeCompetition)
+      await service.from("competitions").delete().eq("id", madeCompetition);
   }
 
   console.log(`\n${passed} passed, ${failures.length} failed`);
