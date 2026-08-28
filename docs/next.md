@@ -9,6 +9,14 @@
 **How to use it:** write under the **আপনার উত্তর** line of anything you want
 moved on. Silence means "not now", which is a perfectly good answer.
 
+**Start at [§11](#11--where-things-stand-and-what-is-left).** Sections
+1 to 6 are the record of what was decided and built; §11 is where things stand
+today and what I am waiting on.
+
+> Updated **29 August**: the admin lists are done (§7.5), and §7.1 — the one I
+> called the launch blocker — is **withdrawn**, because it turned out not to be
+> a fault. What that leaves is in §11.
+
 ---
 
 ## 1 · What I had wrong, and what is true
@@ -583,29 +591,65 @@ played outranks the away-goals rule.
 
 ## 7 · Known problems, in the order they would bite
 
-### 7.1 · A page that does not exist answers "200 OK"
+### 7.1 · ~~A page that does not exist answers "200 OK"~~ — **withdrawn, 29 August**
 
-`/teams/anything-at-all` renders the not-found page and returns **200**, on the
-live site as well as locally. `notFound()` is called and the 404 page appears;
-only the status code is wrong, which is why nothing looks broken.
+**I was wrong about this, and wrong in the direction that matters: I put it top
+of the list and called it a launch blocker.** Jawadur asked me to explain it
+before fixing it, and explaining it is what showed it was not a fault.
 
-It matters for exactly one reason and it is not small: a crawler reads 200 as
-"this page exists", so every mistyped or stale URL becomes a real page as far
-as Google is concerned — and the sitemap work is undone by it. Probably
-`notFound()` inside a `use cache` boundary, where the status cannot be set after
-the shell has gone out.
+The 200 is real and it is not a bug. A status code travels in the response
+*headers*, which go first; this site streams (there is a `loading.tsx` over
+every public route), so the headers are already sent — with `200` — by the time
+the data comes back and says the club does not exist. Next's own documentation
+says so plainly: *"Next.js will return a 200 HTTP status code for streamed
+responses... Because the response headers have already been sent to the client,
+the status code of the response cannot be updated."* It is also why
+`/no-such-page-at-all` **does** return 404: no route matches, nothing renders,
+nothing streams.
 
-**An hour, and it has to be before launch, not after.**
+**The harm I claimed does not happen.** Next injects `<meta name="robots"
+content="noindex">` into the streamed 404, which is Google's own documented way
+of keeping a URL out of the index. Verified on the live site, not reasoned
+about:
 
-> **আপনার উত্তর:**
+```
+https://vfa-efootball-v2beta.vercel.app/teams/does-not-exist-xyz
+→ <meta name="robots" content="noindex"/>
+```
+
+The sitemap was never affected either — it lists real pages only.
+
+What is left is small and only about reporting: some crawlers and analytics
+tools label these "soft 404s". Next's docs say that in the streaming case this
+does not lead to indexation, because of the `noindex`.
+
+**Both ways to get a real 404 cost a real user something to serve a bot
+something it does not need:**
+
+- Drop `loading.tsx` — the status becomes settable, and every page on the site
+  loses the skeleton that appears the instant you click.
+- Check in `src/proxy.ts` before rendering — a database round trip on *every*
+  request to `/teams/*`, `/players/*`, `/matches/*`, `/managers/*` and
+  `/news/*`, for every real visitor. Next's docs warn: *"Keep proxy checks fast,
+  and avoid fetching full content there."*
+
+**So: not before launch, and probably not at all.** If Search Console's soft-404
+report ever becomes annoying, the proxy version is the one to reach for, scoped
+to those five routes.
+
+> **আপনার উত্তর** — একমত, নাকি তাও ঠিক করে রাখতে চান?
 >
 > <!-- -->
 
-### 7.2 · Twelve of the 24 archive clubs still have no crest
+### 7.2 · Seventeen of the 29 clubs still have no crest
 
-The Season 8 twelve all have one, from the old site. The clubs that stopped
-playing do not, and show initials. Nobody arriving for the title race will
-notice; somebody reading the archive will.
+Counted on 29 August: 29 clubs, and the **12 playing Season 8 are exactly the
+ones with a badge** — taken from the old site. The other 17 are the archive, and
+they show initials. Nobody arriving for the title race will notice; somebody
+reading the archive will.
+
+(This entry used to say "twelve of the 24". That was written before the four
+test clubs went and before the count was checked.)
 
 > **আপনার উত্তর:**
 >
@@ -720,3 +764,137 @@ unreachable.
   with a fresh draft.
 - **Nobody is on the site yet** — which stops being true the day you share it.
 - **Live at:** <https://vfa-efootball-v2beta.vercel.app/>
+
+---
+
+## 11 · Where things stand, and what is left
+
+> Written **29 August 2026**. Every number below was read out of the database or
+> the live site on the day, not remembered.
+
+### The state of play
+
+**Season 8 is nine matches from over.**
+
+| Where | What is left |
+| --- | --- |
+| VPL | 125 of 132 played |
+| VCL | 50 of 52 played |
+| **Gameweek 18** — deadline **30 August**, 23:59 | the 7 remaining Round 22 matches |
+| **Gameweek 19** — deadline **4 September** | VCL Third Place Playoff, and the Final |
+
+The Final is **Dream Fail Team v NR Elite**; the Third Place Playoff is **Mystic
+Spyder v Blaze Dominion FC**.
+
+**The site is deployed and healthy.** `origin/main` matches local, and the live
+site is serving the new schema — `/records` reads 778, and the cup's legs show
+as separate matches in their own Gameweeks.
+
+**The gate is still green.** `verify-season-08`: 168 table figures compared
+against the workbook, all agree. 287 unit tests, 40 engine, 55 smoke, 92 filter,
+38 permission-matrix, 28 RLS, 16 season-close, 16 rulebook, 11 tiebreak, 63
+contrast pairs, 0 responsive hazards.
+
+**What the database does not have yet:** 0 goalscorer rows, 0 men of the match,
+0 season awards for Season 8, 17 of 29 clubs without a crest, and 11 of 12
+managers without a photo.
+
+### What is left, in the order I would do it
+
+**1 · Finish Season 8.** Nine results, then close it. Closing means the champion
+and runner-up for both competitions, and player of the tournament — none of
+which exist yet (`season_awards` is empty for Season 8). The close flow is built
+and tested; nobody has run it on a real season.
+
+**2 · The content gaps.** In the order they are visible: goalscorers (the
+leaderboards at `/stats` are empty without them, and every match page says
+nobody scored), then the 17 archive crests, then the manager photos — which are
+the managers' own job, but nobody has been told that.
+
+**3 · `/players` and `/managers`.** The pages for one player and one manager
+exist and are in the sitemap; the lists that would lead to them do not. The only
+route to a player is through a club's squad. Manager pages could carry win rate,
+seasons managed, trophies and every club they have run — all of it already in
+the database and unused (§8).
+
+**4 · Before you share it — the whole battery against the live site.** Every run
+so far has been against localhost. Production caches differently and sits on a
+different origin, which is exactly what hid two metadata bugs in August.
+
+**5 · Season 9.** A fresh draft with changed clubs, so this is a real piece of
+work rather than a rollover: new squads, possibly new clubs, and the archive
+snapshot of Season 8 taken before any of it.
+
+**Not doing** unless you say otherwise: §7.1, which I withdrew above.
+
+### What I need to know
+
+Six questions. Answer the ones you have an answer to; silence is "not now".
+
+**11.1 · The last nine results — who enters them?**
+You, in the admin panel, is the answer I would expect, and it is also the
+rehearsal that matters: it is the flow every future Gameweek uses. But if you
+would rather send me the scores, I will put them in. Gameweek 18 closes
+tomorrow.
+
+> **আপনার উত্তর:**
+>
+> <!-- -->
+
+**11.2 · Goalscorers — what shape can you give them in?**
+You said you would try to tidy them up later. Whatever the shape, I would rather
+build the importer around what you actually have than ask you to reformat: a
+sheet per Gameweek, one long list, `match / player / goals / assists` — any of
+them is fine, and a photo of a sheet is a starting point too. Two follow-ups:
+**is it Season 8 only, or earlier seasons too** (§9 says earlier ones are gone —
+still true?), and **do you have men of the match** as well?
+
+> **আপনার উত্তর:**
+>
+> <!-- -->
+
+**11.3 · The 17 archive crests — find them, generate them, or leave them?**
+If the old site has badges for the retired clubs I will pull them the way I
+pulled the Season 8 twelve. If it does not, I can generate them the way the
+demo clubs got theirs — real-looking, but invented, which on a page that is
+otherwise a record is worth you saying yes to first. Leaving the initials is
+also a perfectly good answer.
+
+> **আপনার উত্তর:**
+>
+> <!-- -->
+
+**11.4 · `/players` and `/managers` — build them?**
+Roughly a day for both, with the manager stats. It is the thing most likely to
+make a manager open the site on a day their club is not playing.
+
+> **আপনার উত্তর:**
+>
+> <!-- -->
+
+**11.5 · When do you plan to share it?**
+Not to hurry it — to sequence what is above. A date, even a rough one, decides
+whether the crests and the player list happen before or after, and when the
+live-site battery run should be.
+
+> **আপনার উত্তর:**
+>
+> <!-- -->
+
+**11.6 · Season 9 — when, and what changes?**
+You said a fresh draft with changes in teams. Knowing roughly when it starts,
+and whether the club list changes, decides whether Season 8 needs its archive
+snapshot taken first and whether the draft needs anything the admin panel does
+not have.
+
+> **আপনার উত্তর:**
+>
+> <!-- -->
+
+### Housekeeping, no answer needed
+
+- `manager-logins.secret.txt` is still in the project root. It is **gitignored
+  and has never been committed** — I checked the history — but it holds twelve
+  live passwords in plain text. Move it somewhere safe and delete it.
+- The `@vfa.com` mailboxes still do not exist, so you are the password reset for
+  all twelve managers (§7.3).
