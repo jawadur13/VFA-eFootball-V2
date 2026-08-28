@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { PageHeader } from "@/components/ui/page-header";
 import { AwardForm } from "./award-forms";
+import { AwardFilters } from "./award-filters";
 
 export const metadata = { title: "Awards — VFA Admin" };
 
@@ -23,9 +24,15 @@ type Candidate = { id: string; name: string; team: string; why: string };
  * goalkeeper who kept a clean sheet in a final will not be on them and can
  * still win, which is why the picker also holds every player.
  */
-export default async function AdminAwardsPage() {
+export default async function AdminAwardsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ state?: string }>;
+}) {
+  const { state } = await searchParams;
   const actor = await requireAdmin();
-  if (!can(actor, "results.enter")) return <NoAccess capability="results.enter" />;
+  if (!can(actor, "results.enter"))
+    return <NoAccess capability="results.enter" />;
 
   const season = await getCurrentSeason();
   const supabase = await authedClient();
@@ -182,7 +189,24 @@ export default async function AdminAwardsPage() {
     return rows;
   };
 
-  const weeks = (gameweeks ?? []).filter((week) => playedGameweeks.has(week.id));
+  /*
+    Only Gameweeks with a played match — a week nobody has played has nobody to
+    give an award to — and then whichever half the filter asked for.
+  */
+  const playedWeeks = (gameweeks ?? []).filter((week) =>
+    playedGameweeks.has(week.id),
+  );
+  const awaiting = playedWeeks.filter(
+    (week) => !awardFor("gameweek_id", week.id),
+  );
+  const weeks =
+    state === "awaiting"
+      ? awaiting
+      : state === "chosen"
+        ? playedWeeks.filter((week) =>
+            Boolean(awardFor("gameweek_id", week.id)),
+          )
+        : playedWeeks;
 
   return (
     <div className="flex flex-col gap-8">
@@ -190,18 +214,25 @@ export default async function AdminAwardsPage() {
         title="Awards"
         description={
           <>
-            {season.name} — player of the week for each Gameweek, and player of the
-            tournament for each competition. You pick; nothing here is worked out
-            automatically.
+            {season.name} — player of the week for each Gameweek, and player of
+            the tournament for each competition. You pick; nothing here is
+            worked out automatically.
+            {awaiting.length > 0
+              ? ` ${awaiting.length} of ${playedWeeks.length} Gameweeks still need one.`
+              : playedWeeks.length > 0
+                ? " Every played Gameweek has one."
+                : ""}
           </>
         }
       />
 
       <section className="flex flex-col gap-3">
-        <h2 className="text-subtitle font-display text-fg">Player of the tournament</h2>
+        <h2 className="text-subtitle font-display text-fg">
+          Player of the tournament
+        </h2>
         <p className="text-small text-fg-subtle">
-          One per competition, for when it finishes. It appears on the honours board
-          beside the champions.
+          One per competition, for when it finishes. It appears on the honours
+          board beside the champions.
         </p>
         <div className="grid gap-3 lg:grid-cols-2">
           {(competitions ?? []).map((competition) => {
@@ -235,20 +266,29 @@ export default async function AdminAwardsPage() {
       </section>
 
       <section className="flex flex-col gap-3">
-        <h2 className="text-subtitle font-display text-fg">Player of the week</h2>
+        <h2 className="text-subtitle font-display text-fg">
+          Player of the week
+        </h2>
         <p className="text-small text-fg-subtle">
           Only Gameweeks with a played match in them. Newest first.
         </p>
+        <AwardFilters />
         {weeks.length === 0 ? (
           <p className="rounded-xl bg-bg-elev p-6 text-body text-fg-muted shadow-e1">
-            No Gameweek has a played match yet.
+            {playedWeeks.length === 0
+              ? "No Gameweek has a played match yet."
+              : state === "awaiting"
+                ? "Every played Gameweek has a player of the week."
+                : "No Gameweek has one yet."}
           </p>
         ) : (
           <div className="grid gap-3 lg:grid-cols-2">
             {weeks.map((week) => {
               const award = awardFor("gameweek_id", week.id);
               return (
-                <Card key={week.id}>
+                // Marked so the filter check can count these without also
+                // counting the competition cards above, which it does not filter.
+                <Card key={week.id} data-award="week">
                   <CardHeader>
                     <CardTitle className="flex flex-wrap items-center gap-2">
                       {week.name

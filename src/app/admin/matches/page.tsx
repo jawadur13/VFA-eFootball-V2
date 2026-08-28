@@ -8,15 +8,16 @@ import {
   Table,
   TableBody,
   TableCell,
-  TableHead,
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
 import { PageHeader } from "@/components/ui/page-header";
-import { likePattern } from "@/lib/list-params";
+import { likePattern, parseListParams } from "@/lib/list-params";
 import { EmptyState } from "@/components/public/empty-state";
-import { byNumber } from "@/lib/match-order";
+import { ADMIN_MATCH_SORT, compareAdminMatches } from "@/lib/match-order";
 import { legLabel } from "@/lib/tie";
+import { Pagination, parsePage } from "@/components/public/pagination";
+import { MatchSortHeaders } from "./match-sort-headers";
 
 export const metadata = { title: "Matches — VFA Admin" };
 
@@ -28,7 +29,21 @@ const STATUS_LABEL: Record<string, string> = {
   bye: "BYE",
 };
 
-const COMPETITION_ORDER: Record<string, number> = { VPL: 1, VCL: 2, VCC: 3, VSS: 4 };
+const COMPETITION_ORDER: Record<string, number> = {
+  VPL: 1,
+  VCL: 2,
+  VCC: 3,
+  VSS: 4,
+};
+
+/**
+ * Rows on a page.
+ *
+ * Season 8 is 190 rows — 132 league matches, the cup, and since 0025 every leg
+ * and every tie as a row of its own. That was one 970kb page with no way
+ * through it but the browser's scrollbar.
+ */
+const PER_PAGE = 50;
 
 /**
  * Every match in the season, in one filterable list.
@@ -45,10 +60,17 @@ export default async function AdminMatchesPage({
     status?: string;
     gameweek?: string;
     q?: string;
+    sort?: string;
+    dir?: string;
+    page?: string;
   }>;
 }) {
   const actor = await requireAdmin();
   const params = await searchParams;
+  const { sort, dir, ascending } = parseListParams(params, {
+    sortable: ADMIN_MATCH_SORT,
+  });
+  const page = parsePage(params.page);
   const supabase = await authedClient();
   const season = await getCurrentSeason();
 
@@ -61,7 +83,10 @@ export default async function AdminMatchesPage({
   }
 
   const [{ data: competitions }, { data: gameweeks }] = await Promise.all([
-    supabase.from("competitions").select("id, code, name").eq("season_id", season.id),
+    supabase
+      .from("competitions")
+      .select("id, code, name")
+      .eq("season_id", season.id),
     supabase
       .from("gameweeks")
       .select("id, number, name")
@@ -72,7 +97,7 @@ export default async function AdminMatchesPage({
   let query = supabase
     .from("matches")
     .select(
-      "id, status, home_score, away_score, is_two_legged, tie_id, leg, decider_match_id, gameweek_id, competitions!inner(code, name, season_id), stages(name), rounds(number, label), groups(name), gameweeks(number), home:home_team_id(name), away:away_team_id(name)",
+      "id, status, home_score, away_score, is_two_legged, tie_id, leg, decider_match_id, gameweek_id, created_at, competitions!inner(code, name, season_id), stages(name), rounds(number, label), groups(name), gameweeks(number), home:home_team_id(name), away:away_team_id(name)",
     )
     .eq("competitions.season_id", season.id);
 
@@ -101,11 +126,14 @@ export default async function AdminMatchesPage({
     const { data: matched } = await supabase
       .from("teams")
       .select("id")
-      .or(`name.ilike.${likePattern(search)},short_name.ilike.${likePattern(search)}`);
+      .or(
+        `name.ilike.${likePattern(search)},short_name.ilike.${likePattern(search)}`,
+      );
     const ids = (matched ?? []).map((team) => team.id);
     // No club by that name means no match by that name — say so, rather than
     // dropping the filter and showing everything.
-    const list = ids.length > 0 ? ids : ["00000000-0000-0000-0000-000000000000"];
+    const list =
+      ids.length > 0 ? ids : ["00000000-0000-0000-0000-000000000000"];
     query = query.or(
       `home_team_id.in.(${list.join(",")}),away_team_id.in.(${list.join(",")})`,
     );
@@ -114,26 +142,39 @@ export default async function AdminMatchesPage({
   const { data: matches } = await query;
 
   /*
-    `byNumber`, not `(a ?? Infinity) - (b ?? Infinity)`.
+    Ordered here rather than in the database, and then paged.
 
-    The subtraction form is NaN when both sides are missing, NaN is `!== 0`, so
-    it returns NaN and every rule below it never runs. Two matches with no
-    Gameweek is not a corner case — it is every match of every imported season,
-    and it is why the public list once came back in no order at all. That
-    comparator is written out and unit-tested in `match-order`; this list was
-    still carrying the old form.
+    PostgREST cannot order parent rows by a joined column — asking it to sort
+    by `gameweeks(number)` orders rows *within* the embed, which for a to-one
+    join means nothing, and the list comes back with Gameweek 5 above Gameweek
+    1. The order this page wants is Gameweek, then competition, then round, and
+    all three live on other tables.
+
+    So the season is fetched and sorted with the same tested comparator the
+    public site uses, and the page is a slice of the ordered whole — which is
+    the only kind of paging that is not a lie. At 190 rows the cost is the
+    rows themselves, and the win is the 970kb of HTML that is no longer sent.
+    A league ten times this size would have to move the order into SQL.
   */
-  const rows = [...(matches ?? [])].sort((a, b) => {
-    const gw = byNumber(a.gameweeks?.number ?? null, b.gameweeks?.number ?? null);
-    if (gw !== 0) return gw;
-    const comp =
-      (COMPETITION_ORDER[a.competitions?.code ?? ""] ?? 9) -
-      (COMPETITION_ORDER[b.competitions?.code ?? ""] ?? 9);
-    if (comp !== 0) return comp;
-    const round = byNumber(a.rounds?.number ?? null, b.rounds?.number ?? null);
-    if (round !== 0) return round;
-    return (a.home?.name ?? "").localeCompare(b.home?.name ?? "");
-  });
+  const rows = [...(matches ?? [])]
+    .map((m) => ({
+      ...m,
+      order: {
+        competitionCode: (m.competitions?.code ?? "VPL") as "VPL",
+        gameweekNumber: m.gameweeks?.number ?? null,
+        roundNumber: m.rounds?.number ?? null,
+        createdAt: m.created_at,
+        homeName: m.home?.name ?? null,
+        awayName: m.away?.name ?? null,
+        status: m.status,
+      },
+    }))
+    .sort((a, b) =>
+      compareAdminMatches(sort as (typeof ADMIN_MATCH_SORT)[number], ascending)(
+        a.order,
+        b.order,
+      ),
+    );
 
   /*
     Ties are listed but not counted. A two-legged tie has a row of its own
@@ -156,14 +197,23 @@ export default async function AdminMatchesPage({
   );
   const canEnterResults = can(actor, "results.enter");
 
+  // The page, cut from the ordered whole.
+  const from = (page - 1) * PER_PAGE;
+  const pageRows = rows.slice(from, from + PER_PAGE);
+  const hasMore = rows.length > from + PER_PAGE;
+
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Matches"
         description={
           <>
-            {season.name} — {played.length} match{played.length === 1 ? "" : "es"}
+            {season.name} — {played.length} match
+            {played.length === 1 ? "" : "es"}
             {unplayed > 0 ? `, ${unplayed} still to play` : ""}.{" "}
+            {rows.length > PER_PAGE
+              ? `Showing ${from + 1}–${Math.min(from + PER_PAGE, rows.length)} of ${rows.length} rows. `
+              : ""}
             {canEnterResults ? "Open one to enter its result." : ""}
           </>
         }
@@ -172,30 +222,27 @@ export default async function AdminMatchesPage({
       <MatchFilters
         competitions={(competitions ?? [])
           .sort(
-            (a, b) => (COMPETITION_ORDER[a.code] ?? 9) - (COMPETITION_ORDER[b.code] ?? 9),
+            (a, b) =>
+              (COMPETITION_ORDER[a.code] ?? 9) -
+              (COMPETITION_ORDER[b.code] ?? 9),
           )
           .map((c) => ({ value: c.id, label: `${c.code} — ${c.name}` }))}
         gameweeks={(gameweeks ?? []).map((gw) => ({
           value: gw.id,
-          label: gw.name ? `GW${gw.number} — ${gw.name}` : `Gameweek ${gw.number}`,
+          label: gw.name
+            ? `GW${gw.number} — ${gw.name}`
+            : `Gameweek ${gw.number}`,
         }))}
       />
 
       <div className="overflow-x-auto rounded-xl bg-bg-elev shadow-e1">
         <Table>
           <TableHeader>
-            <TableRow>
-              <TableHead className="w-16">Comp</TableHead>
-              <TableHead>Match</TableHead>
-              <TableHead>Stage</TableHead>
-              <TableHead className="w-28">Gameweek</TableHead>
-              <TableHead className="w-20 text-center">Score</TableHead>
-              <TableHead className="w-24">Status</TableHead>
-            </TableRow>
+            <MatchSortHeaders />
           </TableHeader>
           <TableBody>
-            {rows.length > 0 ? (
-              rows.map((match) => {
+            {pageRows.length > 0 ? (
+              pageRows.map((match) => {
                 const round = match.rounds
                   ? (match.rounds.label ?? `Round ${match.rounds.number}`)
                   : null;
@@ -210,14 +257,17 @@ export default async function AdminMatchesPage({
                 return (
                   <TableRow key={match.id}>
                     <TableCell>
-                      <Badge variant="outline">{match.competitions?.code}</Badge>
+                      <Badge variant="outline">
+                        {match.competitions?.code}
+                      </Badge>
                     </TableCell>
                     <TableCell>
                       <Link
                         href={`/admin/matches/${match.id}`}
                         className="font-medium text-fg hover:underline"
                       >
-                        {match.home?.name ?? "TBD"} vs {match.away?.name ?? "TBD"}
+                        {match.home?.name ?? "TBD"} vs{" "}
+                        {match.away?.name ?? "TBD"}
                       </Link>
                       {/*
                         A tie is a bracket node, not a game. Saying so here is
@@ -236,7 +286,9 @@ export default async function AdminMatchesPage({
                         </span>
                       ) : null}
                     </TableCell>
-                    <TableCell className="text-fg-muted">{context || "—"}</TableCell>
+                    <TableCell className="text-fg-muted">
+                      {context || "—"}
+                    </TableCell>
                     <TableCell className="text-fg-muted">
                       {match.gameweeks ? `GW${match.gameweeks.number}` : "—"}
                     </TableCell>
@@ -252,7 +304,9 @@ export default async function AdminMatchesPage({
                     </TableCell>
                     <TableCell>
                       <Badge
-                        variant={match.status === "played" ? "default" : "secondary"}
+                        variant={
+                          match.status === "played" ? "default" : "secondary"
+                        }
                       >
                         {STATUS_LABEL[match.status] ?? match.status}
                       </Badge>
@@ -264,9 +318,11 @@ export default async function AdminMatchesPage({
               <TableRow>
                 <TableCell colSpan={6} className="p-0">
                   <EmptyState>
-                    {filtered
-                      ? "No match for those filters. Clear them to see the whole season."
-                      : "No matches in this season yet."}
+                    {page > 1
+                      ? "Nothing on this page. Go back to the first one."
+                      : filtered
+                        ? "No match for those filters. Clear them to see the whole season."
+                        : "No matches in this season yet."}
                   </EmptyState>
                 </TableCell>
               </TableRow>
@@ -274,6 +330,21 @@ export default async function AdminMatchesPage({
           </TableBody>
         </Table>
       </div>
+
+      {/* Every filter carried across, so paging never quietly widens the list. */}
+      <Pagination
+        basePath="/admin/matches"
+        page={page}
+        hasMore={hasMore}
+        params={{
+          q: search || undefined,
+          competition: params.competition,
+          status: params.status,
+          gameweek: params.gameweek,
+          sort: sort === ADMIN_MATCH_SORT[0] ? undefined : sort,
+          dir: dir === "asc" ? undefined : dir,
+        }}
+      />
     </div>
   );
 }

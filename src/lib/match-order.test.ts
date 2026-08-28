@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { byNumber, compareMatches, type Orderable } from "./match-order";
+import {
+  byNumber,
+  compareAdminMatches,
+  compareMatches,
+  type AdminMatchSort,
+  type AdminOrderable,
+  type Orderable,
+} from "./match-order";
 
 /**
  * The ordering that carries an imported season.
@@ -100,5 +107,113 @@ describe("byNumber", () => {
   it("orders two numbers low to high", () => {
     expect(byNumber(1, 2)).toBeLessThan(0);
     expect(byNumber(5, 5)).toBe(0);
+  });
+});
+
+describe("the admin list's columns", () => {
+  const row = (over: Partial<AdminOrderable> = {}): AdminOrderable => ({
+    competitionCode: "VPL",
+    gameweekNumber: 1,
+    roundNumber: 1,
+    createdAt: "2026-01-01",
+    homeName: "Alpha",
+    awayName: "Beta",
+    status: "played",
+    ...over,
+  });
+
+  const sorted = (rows: AdminOrderable[], field: AdminMatchSort, asc = true) =>
+    [...rows].sort(compareAdminMatches(field, asc));
+
+  it("defaults to the order the public list uses", () => {
+    const late = row({ gameweekNumber: 9 });
+    const early = row({ gameweekNumber: 2 });
+    expect(sorted([late, early], "gameweek")).toEqual([early, late]);
+  });
+
+  it("puts the work first when sorting by status", () => {
+    // Not alphabetical: a scheduled match is something to do, a played one is
+    // something done, and a bye is neither.
+    const rows = [
+      row({ status: "bye" }),
+      row({ status: "played" }),
+      row({ status: "scheduled" }),
+      row({ status: "live" }),
+      row({ status: "postponed" }),
+    ];
+    expect(sorted(rows, "status").map((r) => r.status)).toEqual([
+      "live",
+      "scheduled",
+      "postponed",
+      "played",
+      "bye",
+    ]);
+  });
+
+  it("keeps Gameweek order inside a status block", () => {
+    // The point of the fallback. Without it the five blocks are internally
+    // in whatever order the rows arrived, and the page moves between visits.
+    const rows = [
+      row({ status: "scheduled", gameweekNumber: 18 }),
+      row({ status: "played", gameweekNumber: 4 }),
+      row({ status: "scheduled", gameweekNumber: 3 }),
+    ];
+    expect(sorted(rows, "status").map((r) => [r.status, r.gameweekNumber])).toEqual([
+      ["scheduled", 3],
+      ["scheduled", 18],
+      ["played", 4],
+    ]);
+  });
+
+  it("sorts by club, and separates two matches between the same pair", () => {
+    const rows = [
+      row({ homeName: "Zulu", awayName: "Alpha" }),
+      row({ homeName: "Alpha", awayName: "Zulu" }),
+      row({ homeName: "Alpha", awayName: "Beta" }),
+    ];
+    expect(sorted(rows, "match").map((r) => `${r.homeName} v ${r.awayName}`)).toEqual([
+      "Alpha v Beta",
+      "Alpha v Zulu",
+      "Zulu v Alpha",
+    ]);
+  });
+
+  it("sorts competitions the way the site displays them, not A–Z", () => {
+    // Alphabetically VCC comes first; on this site VPL does.
+    const rows = [
+      row({ competitionCode: "VSS" }),
+      row({ competitionCode: "VCC" }),
+      row({ competitionCode: "VPL" }),
+      row({ competitionCode: "VCL" }),
+    ];
+    expect(sorted(rows, "competition").map((r) => r.competitionCode)).toEqual([
+      "VPL",
+      "VCL",
+      "VCC",
+      "VSS",
+    ]);
+  });
+
+  it("reverses the whole thing, tiebreaks included", () => {
+    const rows = [
+      row({ status: "scheduled", gameweekNumber: 3 }),
+      row({ status: "scheduled", gameweekNumber: 18 }),
+      row({ status: "played", gameweekNumber: 4 }),
+    ];
+    expect(sorted(rows, "status", false).map((r) => [r.status, r.gameweekNumber])).toEqual(
+      [
+        ["played", 4],
+        ["scheduled", 18],
+        ["scheduled", 3],
+      ],
+    );
+  });
+
+  it("does not blow up on a status nobody has defined an order for", () => {
+    const rows = [row({ status: "abandoned" }), row({ status: "scheduled" })];
+    expect(sorted(rows, "status").map((r) => r.status)).toEqual([
+      "scheduled",
+      "abandoned",
+    ]);
   });
 });

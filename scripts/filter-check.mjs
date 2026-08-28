@@ -283,6 +283,107 @@ if (playingTeam) {
 }
 
 /**
+ * Paging and sorting on `/admin/matches`.
+ *
+ * The list is ordered in the page and then sliced, because PostgREST cannot
+ * order parent rows by a joined column and the order this list wants —
+ * Gameweek, then competition, then round — lives entirely on other tables.
+ * That makes one thing worth proving rather than assuming: **page 2 continues
+ * page 1**. Slicing an unordered set gives fifty arbitrary rows sorted after
+ * the fact, and every page would then show some of the same matches while
+ * others were unreachable.
+ */
+{
+  const first = await get("/admin/matches", cookie);
+  const firstRows = rowCount(first.body);
+  const ids = (html) => [
+    ...new Set([...html.matchAll(/\/admin\/matches\/([0-9a-f-]{36})/g)].map((m) => m[1])),
+  ];
+
+  check(
+    "/admin/matches: a page is capped, not the whole season",
+    first.status === 200 && firstRows === 50,
+    `${firstRows} rows on page 1`,
+  );
+
+  const second = await get("/admin/matches?page=2", cookie);
+  const onOne = ids(first.body);
+  const onTwo = ids(second.body);
+  const overlap = onTwo.filter((id) => onOne.includes(id));
+
+  check(
+    "/admin/matches: page 2 has rows of its own",
+    second.status === 200 && rowCount(second.body) > 0,
+    `status ${second.status}, ${rowCount(second.body)} rows`,
+  );
+  check(
+    "/admin/matches: page 2 continues page 1 rather than repeating it",
+    overlap.length === 0,
+    `${overlap.length} match(es) on both pages — the slice is not over an ordered set`,
+  );
+
+  const far = await get("/admin/matches?page=999", cookie);
+  check(
+    "/admin/matches: a page past the end says so instead of erroring",
+    far.status === 200 && rowCount(far.body) === 0 && isEmpty(far.body),
+    `status ${far.status}, ${rowCount(far.body)} rows`,
+  );
+
+  const sorted = await get("/admin/matches?sort=status&dir=desc", cookie);
+  check(
+    "/admin/matches: sorting by a column reorders the list",
+    sorted.status === 200 &&
+      rowCount(sorted.body) === firstRows &&
+      ids(sorted.body)[0] !== onOne[0],
+    `status ${sorted.status}, first row ${ids(sorted.body)[0] === onOne[0] ? "unchanged" : "moved"}`,
+  );
+
+  const carried = await get(
+    `/admin/matches?status=played&page=2`,
+    cookie,
+  );
+  check(
+    "/admin/matches: paging keeps the filter",
+    carried.status === 200 && !carried.body.includes(">Scheduled<"),
+    "a scheduled match on page 2 of a played-only list means the filter was dropped",
+  );
+}
+
+/**
+ * `/admin/awards` — the one question it gets asked.
+ *
+ * Nineteen identical cards with no way to tell which were done. The filter is
+ * only useful if it actually narrows, and only honest if it says so when the
+ * answer is none.
+ */
+{
+  // Gameweek cards only. The player-of-the-tournament cards above them are one
+  // per competition and are not what this filter is about.
+  const weekCards = counting('data-award="week"');
+
+  const all = await get("/admin/awards", cookie);
+  const total = weekCards(all.body);
+  check(
+    "/admin/awards: has Gameweeks to award",
+    all.status === 200 && total > 0,
+    `${total} Gameweek cards`,
+  );
+
+  if (total > 0) {
+    const waiting = await get("/admin/awards?state=awaiting", cookie);
+    const chosen = await get("/admin/awards?state=chosen", cookie);
+    check(
+      "/admin/awards: still-to-pick and already-picked account for every Gameweek",
+      waiting.status === 200 &&
+        chosen.status === 200 &&
+        weekCards(waiting.body) + weekCards(chosen.body) === total,
+      `${weekCards(waiting.body)} + ${weekCards(chosen.body)} vs ${total} — ` +
+        "the two halves must add up, or the filter is hiding a week from both",
+    );
+  }
+}
+
+/**
  * The participants picker.
  *
  * Every club on screen with a tick, and the enrolled ones already ticked —

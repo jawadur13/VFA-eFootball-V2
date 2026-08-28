@@ -635,14 +635,35 @@ having.
 >
 > <!-- -->
 
-### 7.5 · Three admin lists with no way through them
+### 7.5 · Three admin lists with no way through them — **done, 29 August**
 
-`/admin/matches` has search and filters but no paging or column sort — fine at
-64 rows, and Season 8 is about to make it 173. `/admin/gameweeks` and
-`/admin/awards` have nothing at all.
+Season 8 made `/admin/matches` **190 rows** — not the 173 estimated here, because
+0025 gave every leg and every tie a row of its own — in a single 970kb page whose
+only navigation was the scrollbar.
 
-Paging on `/admin/matches` is the one that will actually bite, and it bites in
-step 2 above.
+- **`/admin/matches`: paged at 50, four sortable columns.** 970kb → **314kb**.
+  The order is computed in the page and then sliced, because PostgREST cannot
+  order parent rows by a joined column — asking it to sort by `gameweeks(number)`
+  orders rows *within* the embed and returns Gameweek 5 above Gameweek 1 — and
+  this list's order (Gameweek, competition, round) lives entirely on other
+  tables. So the season is fetched, sorted with the same tested comparator the
+  public site uses, and the page is a slice of the ordered whole. At 190 rows
+  the win is the HTML; ten times this and the order would have to move into SQL.
+- **`/admin/gameweeks`: counts and links, not the whole season again.** 674kb →
+  **235kb**. It was rendering all 190 matches inside nineteen cards, repeating
+  `/admin/matches` badge for badge. Each week now reads "7 matches · 7 still to
+  enter" with a link straight to that filtered list.
+- **`/admin/awards`: a filter for the only question it gets asked.** Nineteen
+  identical cards with no way to tell which were done; now "Still to pick" /
+  "Already picked", and the heading counts them.
+
+`compareAdminMatches` is pure and tested (7 assertions) — including the one that
+matters: every column falls back to the default order underneath it, so "sort by
+status" means the scheduled ones first *still in Gameweek order*, rather than
+five blocks that rearrange themselves between visits. `filter-check` gained
+seven, and the one worth naming asserts that **page 2 continues page 1** —
+slicing an unordered set would show some matches twice and make others
+unreachable.
 
 > **আপনার উত্তর:**
 >

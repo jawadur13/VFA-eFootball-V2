@@ -13,17 +13,10 @@ import { PageHeader } from "@/components/ui/page-header";
 
 export const metadata = { title: "Gameweeks — VFA Admin" };
 
-const MATCH_STATUS_LABEL: Record<string, string> = {
-  scheduled: "Scheduled",
-  live: "Live",
-  played: "Completed",
-  postponed: "Postponed",
-  bye: "BYE",
-};
-
 export default async function AdminGameweeksPage() {
   const actor = await requireAdmin();
-  if (!can(actor, "gameweeks.manage")) return <NoAccess capability="gameweeks.manage" />;
+  if (!can(actor, "gameweeks.manage"))
+    return <NoAccess capability="gameweeks.manage" />;
 
   const season = await getCurrentSeason();
   const supabase = await authedClient();
@@ -42,25 +35,46 @@ export default async function AdminGameweeksPage() {
       .select("id, number, name, start_date, deadline, status, is_current")
       .eq("season_id", season.id)
       .order("number"),
+    /*
+      Three columns, not nine tables.
+
+      This page used to render every match of the season inside its Gameweek
+      card — 190 rows across nineteen cards, and 674kb of HTML that repeated
+      `/admin/matches` badge for badge. What a Gameweek page is actually for is
+      the Gameweek: its dates, which one is current, and whether the results are
+      in. So it counts, and links to the list built for listing.
+    */
     supabase
       .from("matches")
       .select(
-        "id, gameweek_id, status, competitions!inner(code, name, season_id), rounds(number, label), stages(name), groups(name), home:home_team_id(name), away:away_team_id(name)",
+        "id, gameweek_id, status, is_two_legged, competitions!inner(season_id)",
       )
       .eq("competitions.season_id", season.id)
       .not("gameweek_id", "is", null),
   ]);
 
-  const byGameweek = new Map<string, typeof matches>();
+  /*
+    Played and still to play, per Gameweek.
+
+    Ties are left out of both. A two-legged tie has a row of its own holding
+    the aggregate and nobody played it, so counting it would tell an admin
+    there is one more match in the week than there is (0025).
+  */
+  type Tally = { total: number; played: number };
+  const byGameweek = new Map<string, Tally>();
   for (const match of matches ?? []) {
-    if (!match.gameweek_id) continue;
-    const list = byGameweek.get(match.gameweek_id) ?? [];
-    list.push(match);
-    byGameweek.set(match.gameweek_id, list);
+    if (!match.gameweek_id || match.is_two_legged) continue;
+    const tally = byGameweek.get(match.gameweek_id) ?? { total: 0, played: 0 };
+    tally.total += 1;
+    if (match.status === "played") tally.played += 1;
+    byGameweek.set(match.gameweek_id, tally);
   }
 
   const formatDeadline = (iso: string) =>
-    new Date(iso).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
+    new Date(iso).toLocaleString("en-GB", {
+      dateStyle: "medium",
+      timeStyle: "short",
+    });
 
   return (
     <div className="flex flex-col gap-6">
@@ -68,9 +82,10 @@ export default async function AdminGameweeksPage() {
         title="Gameweeks"
         description={
           <>
-            {season.name} — one calendar across all four competitions. Assign a whole
-            round from a competition&apos;s Fixtures tab, or a single match from its own
-            page. A fixture with no Gameweek stays off the public site.
+            {season.name} — one calendar across all four competitions. Assign a
+            whole round from a competition&apos;s Fixtures tab, or a single
+            match from its own page. A fixture with no Gameweek stays off the
+            public site.
           </>
         }
         action={<GameweekDialog />}
@@ -83,18 +98,28 @@ export default async function AdminGameweeksPage() {
       ) : (
         <div className="flex flex-col gap-4">
           {gameweeks.map((gameweek) => {
-            const assigned = byGameweek.get(gameweek.id) ?? [];
+            const tally = byGameweek.get(gameweek.id) ?? {
+              total: 0,
+              played: 0,
+            };
+            const left = tally.total - tally.played;
             return (
               <Card key={gameweek.id}>
                 <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
                   <CardTitle className="flex flex-wrap items-center gap-2">
                     Gameweek {gameweek.number}
                     {gameweek.name ? (
-                      <span className="font-normal text-fg-muted">— {gameweek.name}</span>
+                      <span className="font-normal text-fg-muted">
+                        — {gameweek.name}
+                      </span>
                     ) : null}
                     {gameweek.is_current ? <Badge>Current</Badge> : null}
                     <Badge
-                      variant={gameweek.status === "completed" ? "secondary" : "outline"}
+                      variant={
+                        gameweek.status === "completed"
+                          ? "secondary"
+                          : "outline"
+                      }
                     >
                       {gameweek.status === "completed" ? "Completed" : "Active"}
                     </Badge>
@@ -120,42 +145,38 @@ export default async function AdminGameweeksPage() {
                     />
                   </div>
                 </CardHeader>
-                <CardContent>
-                  {assigned.length === 0 ? (
-                    <p className="text-body text-fg-subtle">No matches assigned yet.</p>
+                <CardContent className="flex flex-wrap items-center gap-3">
+                  {tally.total === 0 ? (
+                    <p className="text-body text-fg-subtle">
+                      No matches assigned yet.
+                    </p>
                   ) : (
-                    <ul className="divide-y divide-border rounded-md bg-bg-raised">
-                      {assigned.map((match) => {
-                        const round = match.rounds
-                          ? (match.rounds.label ?? `Round ${match.rounds.number}`)
-                          : (match.stages?.name ?? "");
-                        const context = [round, match.groups?.name]
-                          .filter(Boolean)
-                          .join(" · ");
-                        return (
-                          <li
-                            key={match.id}
-                            className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-body"
-                          >
-                            <span className="flex flex-wrap items-center gap-2">
-                              <Badge variant="outline">{match.competitions?.code}</Badge>
-                              {context ? (
-                                <span className="text-fg-subtle">{context}</span>
-                              ) : null}
-                              <Link
-                                href={`/admin/matches/${match.id}`}
-                                className="text-fg hover:underline"
-                              >
-                                {match.home?.name ?? "TBD"} vs {match.away?.name ?? "TBD"}
-                              </Link>
-                            </span>
-                            <span className="text-fg-muted">
-                              {MATCH_STATUS_LABEL[match.status] ?? match.status}
-                            </span>
-                          </li>
-                        );
-                      })}
-                    </ul>
+                    <>
+                      <p className="text-body text-fg-muted">
+                        {tally.total} match{tally.total === 1 ? "" : "es"} ·{" "}
+                        {left === 0 ? (
+                          <span className="text-success">all results in</span>
+                        ) : (
+                          <span className="text-warning">
+                            {left} still to enter
+                          </span>
+                        )}
+                      </p>
+                      <Link
+                        href={`/admin/matches?gameweek=${gameweek.id}`}
+                        className="text-body text-fg-body underline-offset-2 hover:underline"
+                      >
+                        Open the {left === 0 ? "matches" : "list"}
+                      </Link>
+                      {left > 0 ? (
+                        <Link
+                          href={`/admin/matches?gameweek=${gameweek.id}&status=scheduled`}
+                          className="text-body text-fg-body underline-offset-2 hover:underline"
+                        >
+                          Just the {left} to enter
+                        </Link>
+                      ) : null}
+                    </>
                   )}
                 </CardContent>
               </Card>
