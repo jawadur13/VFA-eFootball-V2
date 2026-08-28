@@ -441,60 +441,81 @@ things follow, and all three are wrong:
 
 Goals are the one thing already right: an aggregate is the sum of its legs.
 
-### Two ways to fix it
+### The model
 
-**A · Give `match_legs` a Gameweek, and expand ties into legs when reading.**
-One column, one pure function, no engine changes. Smaller — but it leaves legs
-as something that is not a match, and **goalscorers arrive next**.
-`player_match_stats` points at `matches`, so a goal in leg 1 could only be
-attached to the tie, not to the game it was scored in. It would be a special
-case built to be undone.
+**A leg is a match. A tie is a pairing.**
 
-**B · A leg becomes a real match; the tie becomes a bracket node.** Each leg is
-its own `matches` row with its own Gameweek, its own scorers, its own place in
-every list. The tie row stays exactly where it is — carrying the aggregate, the
-winner, the supermatch link and the advancement — but it is a _pairing_, not a
-game, and match lists skip it while the bracket shows it.
+- A **leg** is an ordinary `matches` row — its own Gameweek, its own score, its
+  own man of the match, and its own goalscorers when they arrive. It carries
+  `tie_id` and `leg`.
+- A **tie** stays a `matches` row with `is_two_legged`, but it is a _bracket
+  node_, not a game: the aggregate, the winner, the supermatch link and the
+  advancement all live on it, all derived, never typed.
 
-**I would do B.** It is the model the rule describes: a leg is a match, a tie is
-two matches and a result. Everything then works without special cases —
-Gameweeks, records, head-to-head, and the goalscorers that have not arrived
-yet.
+That gives one rule for everything that lists football:
 
-### What B involves
+> **A game is any match that is not a tie node.**
 
-1. **Migration.** `matches` gains `tie_id` (which pairing this leg belongs to)
-   and `leg`. The resolve trigger aggregates from the child matches instead of
-   `match_legs`. `match_legs` is migrated and then retired.
-2. **One rule, in one place.** A match list shows matches that are not tie
-   rows; the bracket shows tie rows. Written as a pure function with tests, so
-   `/matchday`, `/fixtures`, `/results`, `/schedule`, a club's fixtures and its
-   all-time record all answer the same way.
-3. **Records count legs.** `getClubHistory`, `/records` and head-to-head stop
-   counting a tie and start counting the two games — which fixes the
-   undercount and the two phantom draws.
-4. **The twelve legs get their real Gameweeks**, from `gameweek.png`: Quarter
-   Final Playoff 11 and 12, Quarter Final 13 and 14, Semi Final 16 and 17.
-5. **The card says which leg it is** rather than "Aggregate", and the bracket
-   keeps showing the aggregate with both legs beneath it.
+Lists use it; the bracket uses the opposite. No other special cases —
+Gameweeks, records, head-to-head and future goalscorers all fall out of it.
 
-Roughly a day, and the verifier already written is the proof: the tables must
-still reconcile afterwards, and `/records` should rise from 772 to 778.
+The alternative — giving `match_legs` a Gameweek and expanding ties when
+reading — is smaller and wrong: `player_match_stats` points at `matches`, so a
+goal scored in leg 1 could only ever be attached to the tie. It would be a
+special case built to be undone the week the scorers arrive.
 
-> **আপনার উত্তর** — A না B? (আমি B বলছি)
->
-> <!-- -->
+### What people will see
 
-### One question before I start
+| Where                   | Now                        | After                                                  |
+| ----------------------- | -------------------------- | ------------------------------------------------------ |
+| **Gameweek 11**         | no cup match at all        | Quarter Final Playoff, **Leg 1**                       |
+| **Gameweek 12**         | the whole tie              | Quarter Final Playoff, **Leg 2**                       |
+| A leg's card            | —                          | "Quarter Final Playoff · **Leg 1 of 2**"               |
+| Leg 2's card            | —                          | plus "**Aggregate 3–10 · Dream Fail Team go through**" |
+| The bracket             | the tie, with legs beneath | unchanged — this is where a tie belongs                |
+| A club's record         | Dream Fail Team 30 played  | **33**                                                 |
+| `/records`              | 772 matches                | **778**                                                |
+| Two 6–6 and 2–2 "draws" | counted as draws           | gone — each club won one leg and lost one              |
 
-**Which Gameweek were the two supermatches played in?** They are currently in
-Gameweek 17, beside Semi Final Leg 2, because that is where the sheet keeps
-them. If they were played later — in 18, or their own — say so, because
-`/matchday` will show them wherever they are put.
+The line on leg 2's card matters more than it looks: somebody scrolling the
+results list should learn who went through without having to find the bracket.
 
-> **আপনার উত্তর:**
->
-> <!-- -->
+### What the admin will get
+
+The gain here is bigger than on the public side, because entering a result is
+the job that happens every week.
+
+1. **A leg is entered like any other match.** It appears in `/admin/matches`,
+   it has its own page, its own Gameweek, its own man of the match. Today the
+   legs are invisible there — the only way in is through the tie.
+2. **A tie is never typed into.** Its page becomes a summary: both legs with
+   links, the aggregate, who went through, and the supermatch if there was one.
+   The only editable thing is which match settled it.
+3. **`/admin/matches` marks tie rows** rather than hiding them, so the shape of
+   the cup is visible — but they carry no "enter result" affordance, and nobody
+   wastes a minute wondering why a 6–6 will not save.
+4. **Creating a tie is one action.** "Add a two-legged tie" asks for the two
+   clubs, the round, and **both Gameweeks**, then writes the tie and both legs
+   together. Today that would be three separate creations and no way to give
+   the legs different Gameweeks at all.
+
+### The order
+
+1. Migration: `matches.tie_id` and `matches.leg`; the resolve trigger
+   aggregates from child matches; the twelve existing legs become matches with
+   their real Gameweeks — Playoff 11 and 12, Quarter Final 13 and 14, Semi
+   Final 16 and 17. `match_legs` retired.
+2. The predicate, as a pure function with tests, so every list answers the same.
+3. Public reads: `/matchday`, `/fixtures`, `/results`, `/schedule`, club pages,
+   `/records`, head-to-head.
+4. The match card: leg labelling, and the aggregate line on leg 2.
+5. Admin: list marking, leg pages, the tie summary, "add a two-legged tie".
+6. **Re-run `verify-season-08.mjs`.** The tables must still reconcile exactly,
+   and `/records` must read 778. That is the proof the change moved nothing it
+   should not have.
+
+About a day. The supermatches stay in Gameweek 17, beside leg 2, which is where
+they were played.
 
 ---
 
