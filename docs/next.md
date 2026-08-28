@@ -415,7 +415,7 @@ step 2 above.
 ## 9 · Settled — so nobody reopens them
 
 - **Goalscorers before Season 9 are gone**, and Season 8 looks the same way
-  (§4.2). The old database never recorded them.
+  (§6.3). The old database never recorded them, and neither does the Season 8 workbook.
 - **Squads before Season 8 cannot be reconstructed.** The old database recorded
   results, not rosters. Those seasons will always show matches and tables and no
   squad, and inventing one would be a fabrication that reads as a record.
