@@ -147,7 +147,7 @@ async function main() {
   const { data: season } = await admin
     .from("seasons")
     .select("id")
-    .eq("number", 9)
+    .eq("status", "active")
     .single();
   /*
     A league to hang the fixtures on, made here if the season has none.

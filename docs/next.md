@@ -366,6 +366,72 @@ older Gameweeks showed no date at all?
 
 ---
 
+## 6B · Season 8 is imported — and the gate stopped it
+
+Done on 28 August: migration 0023 renamed the season and added the supermatch;
+`import-season-08.mjs` wrote 178 matches; `verify-season-08.mjs` compared them
+against the workbook's own tables.
+
+**The bracket is perfect.** Both semi-finals came out level — 6–6 and 2–2 — and
+both were settled by their supermatch, and the two winners are Dream Fail Team
+and NR Elite: exactly the clubs the workbook has in the Final. The schema
+change works.
+
+**The league tables do not agree, and the reason is not us.**
+
+I built the table a third way — straight from the workbook's own fixtures, with
+no database involved — and it matches what we imported, not what the workbook's
+table page says. So the workbook disagrees with itself.
+
+### Two clubs are exactly one point short of their own arithmetic
+
+| Club              | W   | D   | 3W+D | Table says |
+| ----------------- | --- | --- | ---- | ---------- |
+| Scarlet Shield XI | 8   | 5   | 29   | **28**     |
+| Mystic Spyder     | 10  | 4   | 34   | **33**     |
+
+Two clubs, each exactly one point light, is a pattern rather than a slip.
+**That looks like a one-point deduction**, and this system has
+`standings_adjustments` for precisely that — a ruling recorded beside the
+table rather than hidden inside it.
+
+> **আপনার উত্তর** — সিজন ৮-এ কি এই দুই ক্লাবের ১ পয়েন্ট কাটা হয়েছিল? কেন?
+>
+> <!-- -->
+
+### One match is recorded one way in the results and the other way in the table
+
+**Round 12 · NR Elite v Invincible Gunners.** The results sheet has it
+**1–4** to Invincible Gunners. The table only balances if it was **4–1** to NR
+Elite. Everything else about those two clubs falls into place under that one
+change: NR +3 points and −3 conceded, Invincible Gunners −3 points, +3 scored,
+−3 conceded — all four match exactly.
+
+It is worth three points each way, in a season where the top three are within
+one point of each other. **Which is right?**
+
+> **আপনার উত্তর** — Round 12 এ NR Elite v Invincible Gunners কত ছিল?
+>
+> <!-- -->
+
+### And about five goals of ordinary drift
+
+Beast Era's goals against, Blaze Dominion's goals for, Star Vipers, The Hate
+Central, Wretchedly Terrible — each out by one or two, scattered, in both
+directions. The kind of gap a hand-kept table collects over 125 matches. Our
+figures come from the results; nothing needs deciding unless you want the
+table's version.
+
+### What this does not cast doubt on
+
+The decoding. Our fixtures were checked against the old site's own rendering of
+the same cells — **132 of 132, zero disagreements** — before any of this. The
+ninety scores that had to be recovered from Excel dates were recovered
+correctly. What the gate found is a difference between two things _in the
+workbook_, and it found it before anyone saw the site.
+
+---
+
 ## 7 · Known problems, in the order they would bite
 
 ### 7.1 · A page that does not exist answers "200 OK"

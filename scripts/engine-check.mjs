@@ -46,7 +46,10 @@ async function main() {
   await client.query("set local role service_role");
 
   // --- fixtures ------------------------------------------------------------
-  const season = await one("select id from seasons where number = 9");
+  // The live season, by status rather than by number — this said `number = 9`
+  // until Season 09 turned out to be a demo and became Season 08.
+  const season = await one("select id from seasons where status = 'active'");
+  if (!season) throw new Error("no active season to build fixtures in");
 
   /*
     A league to test against, made here rather than borrowed.

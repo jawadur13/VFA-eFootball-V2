@@ -409,6 +409,7 @@ export type Database = {
           created_at: string
           penalty_winner_team_id: string | null
           motm_player_id: string | null
+          decider_match_id: string | null
         }
         Insert: {
           id?: string
@@ -434,6 +435,7 @@ export type Database = {
           created_at?: string
           penalty_winner_team_id?: string | null
           motm_player_id?: string | null
+          decider_match_id?: string | null
         }
         Update: {
           id?: string
@@ -459,6 +461,7 @@ export type Database = {
           created_at?: string
           penalty_winner_team_id?: string | null
           motm_player_id?: string | null
+          decider_match_id?: string | null
         }
         Relationships: [
           {
@@ -473,6 +476,13 @@ export type Database = {
             columns: ["competition_id"]
             isOneToOne: false
             referencedRelation: "competitions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "matches_decider_match_id_fkey"
+            columns: ["decider_match_id"]
+            isOneToOne: false
+            referencedRelation: "matches"
             referencedColumns: ["id"]
           },
           {
