@@ -197,7 +197,38 @@ const { data: playing } = liveSeason
       .maybeSingle()
   : { data: null };
 
+/**
+ * One word that means one club, shortened to a prefix.
+ *
+ * Four characters of the name was the rule until Season 8 arrived. "The "
+ * matches two clubs; worse, `matchesText` splits a query on spaces and asks
+ * only that every word appear *somewhere*, so "The D" matched every fixture
+ * involving a club with "the" in it and another with a "d" — 40 rows before
+ * the search and 40 after, and a working filter looking broken.
+ *
+ * So: a whole word no other club uses, cut back to four characters while it
+ * stays unique. Still a prefix, which is the point of the original rule — an
+ * exact match would pass even if the filter were doing equality rather than
+ * contains — but a prefix of one word, never one that spans a space.
+ */
+function distinguishing(name, others) {
+  const rivals = others.filter((other) => other !== name).map((o) => o.toLowerCase());
+  const unique = (text) => !rivals.some((rival) => rival.includes(text.toLowerCase()));
+
+  for (const word of [...name.split(/\s+/)].sort((a, b) => b.length - a.length)) {
+    if (word.length < 4 || !unique(word)) continue;
+    for (let n = 4; n <= word.length; n++) {
+      if (unique(word.slice(0, n))) return word.slice(0, n);
+    }
+  }
+  return name;
+}
+
+const { data: allClubNames } = await db.from("teams").select("name");
+const clubNames = (allClubNames ?? []).map((t) => t.name);
+
 const playingTeam = playing?.home?.name ?? null;
+const playingTerm = playingTeam ? distinguishing(playingTeam, clubNames) : null;
 const { data: player } = await db.from("players").select("name").limit(1).maybeSingle();
 const { data: manager } = await db.from("managers").select("name").limit(1).maybeSingle();
 const { data: article } = await db.from("news").select("title").limit(1).maybeSingle();
@@ -246,7 +277,7 @@ if (playingTeam) {
   await assertList({
     name: "/admin/matches",
     path: "/admin/matches",
-    term: playingTeam.slice(0, 4),
+    term: playingTerm,
     cookie,
   });
 }
@@ -454,7 +485,7 @@ if (team) {
     await assertList({
       name: path,
       path,
-      term: playingTeam.slice(0, 4),
+      term: playingTerm,
       count: matchCards,
     });
   }
@@ -649,7 +680,7 @@ if (team) {
   }
 
   if (total > 0 && playingTeam) {
-    const hit = await get(`/standings?q=${encodeURIComponent(playingTeam.slice(0, 4))}`);
+    const hit = await get(`/standings?q=${encodeURIComponent(playingTerm)}`);
     const rows = (hit.body.match(/data-slot="table-row"/g) ?? []).length;
     const allRows = (all.body.match(/data-slot="table-row"/g) ?? []).length;
 

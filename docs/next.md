@@ -366,92 +366,49 @@ older Gameweeks showed no date at all?
 
 ---
 
-## 6B · Season 8 is imported — and the gate stopped it
+## 6B · Season 8 is in, and the gate is green
 
-Done on 28 August: migration 0023 renamed the season and added the supermatch;
-`import-season-08.mjs` wrote 178 matches; `verify-season-08.mjs` compared them
-against the workbook's own tables.
+Done on 28 August. Migration 0023 renamed the season and added the supermatch;
+`import-season-08.mjs` wrote 178 matches; `verify-season-08.mjs` compared every
+one of them against the workbook's own tables.
 
-**The bracket is perfect.** Both semi-finals came out level — 6–6 and 2–2 — and
-both were settled by their supermatch, and the two winners are Dream Fail Team
-and NR Elite: exactly the clubs the workbook has in the Final. The schema
-change works.
+> **168 table figures compared, all agree.**
 
-**The league tables do not agree, and the reason is not us.**
+Twelve clubs, two competitions, every column: played, won, drawn, lost, goals
+for, goals against, points. **The engine reproduced a season it had never seen,
+from the results alone.** Ninety of those results had to be recovered from
+Excel dates first.
 
-I built the table a third way — straight from the workbook's own fixtures, with
-no database involved — and it matches what we imported, not what the workbook's
-table page says. So the workbook disagrees with itself.
+The bracket too: both semi-finals level, both settled by their supermatch, and
+the two winners are Dream Fail Team and NR Elite — exactly the clubs in the
+Final.
 
-### Settled: the two deductions
+### What the gate found on the way
 
-Confirmed and recorded as rulings, with their reasons, in
-`standings_adjustments` — beside the table rather than hidden inside a score,
-so the number can always be explained:
+It was not green first time, and that was the point of having it. Twenty
+disagreements, none of them the import's fault, all of them settled by Jawadur:
 
-- **Mystic Spyder −1** — a player named in the lineup who was not in the squad.
-- **Scarlet Shield XI −1** — the Smart Assist video was not in order.
+- **Two points deductions**, now recorded as rulings with their reasons —
+  Mystic Spyder for a player named in the lineup who was not in the squad,
+  Scarlet Shield XI for a Smart Assist video that was not in order. They live
+  in `standings_adjustments`, beside the table rather than folded into a score.
+- **Round 12 · NR Elite 4–1 Invincible Gunners**, where the results sheet said
+  1–4. Worth three points each way.
+- **VCL Round 2 · Invincible Gunners 0–2 Astral Warriors**, where it said 0–1.
+- **Four margins in the league** — Round 5 Beast Era 1–2 Mystic Spyder, Round
+  18 Blaze Dominion 3–1 Wretchedly Terrible, Round 5 NR Elite 3–1 Wretchedly
+  Terrible, Round 20 Star Vipers 3–0 The Hate Central.
 
-The engine keeps them in their own column and folds them in for display, which
-is why the raw `points` still reads 34 and 29. My verifier compared the raw
-column and made two correct rows look wrong; it compares the adjusted total
-now.
+Those last four were findable because **every W, D, L and points figure already
+agreed**: no result was wrong, only margins, and a goal scored is a goal
+conceded. The differences paired club against club until only a handful of
+matches could carry them.
 
-### Settled: Round 12
+### And one fault of my own the gate exposed
 
-**NR Elite 4–1 Invincible Gunners.** The results sheet had it 1–4; the table
-only balanced as 4–1, and that is right. Corrected, and both clubs now agree
-with the workbook on every figure.
-
-### Settled: the Champions League, completely
-
-**VCL Round 2 — Invincible Gunners 0–2 Astral Warriors.** Corrected. The whole
-competition now agrees: all twelve clubs, every column, the bracket, both
-supermatches and the two finalists.
-
-### Left: five goals in the league, and they move nobody
-
-Every W, D, L, P and points figure in the VPL agrees too. What differs is
-**how many goals** in a few matches — and because a goal scored is a goal
-conceded, the differences pair up into findable matches.
-
-**Two are certain**, because the other candidate cannot carry the difference:
-
-| Match                                             | Results sheet | Table needs |
-| ------------------------------------------------- | ------------- | ----------- |
-| **Round 5** · Beast Era FC v Mystic Spyder        | **1–5**       | **1–2**     |
-| **Round 13** · Star Vipers CF v Blaze Dominion FC | **2–4**       | **2–3**     |
-
-Mystic Spyder is three goals up on the table and met Beast Era twice — Round 5
-and Round 16, where they scored 0. A club cannot score three fewer than none,
-so it is Round 5. The same reasoning fixes Round 13: Blaze Dominion scored 0 in
-their other meeting with Star Vipers.
-
-**One has two candidates.** Blaze Dominion are one further goal up, against
-Wretchedly Terrible's one extra conceded, and either meeting could carry it:
-Round 7 (WTF 0–3 Blaze) or Round 18 (Blaze 5–1 WTF).
-
-**One will not pin down.** The Hate Central are a goal up and NR Elite a goal
-down, and the arithmetic only works if both differences are against the same
-third club — which leaves too many candidates to name one.
-
-> **আপনার উত্তর** — Round 5 আর Round 13 ঠিক করে দেব? আর Blaze v WTF-এর গোলটা কোন
-> ম্যাচে — Round 7 না Round 18?
->
-> <!-- -->
-
-**None of this moves anybody.** Ranking the table with their goal figures
-instead of ours gives exactly the same order. It is goal difference by one to
-three for six clubs — which matters only if the last seven matches bring two
-clubs level, and Blaze Dominion and Astral Warriors are already both on 46.
-
-### What this does not cast doubt on
-
-The decoding. Our fixtures were checked against the old site's own rendering of
-the same cells — **132 of 132, zero disagreements** — before any of this. The
-ninety scores that had to be recovered from Excel dates were recovered
-correctly. What the gate found is a difference between two things _in the
-workbook_, and it found it before anyone saw the site.
+The verifier compared `standings.points` — the raw figure the matches produced
+— against a table that already had the deductions in it, and reported two
+correct rows as wrong. It compares `total_points` now.
 
 ---
 
