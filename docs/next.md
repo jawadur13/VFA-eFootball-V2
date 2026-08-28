@@ -80,7 +80,7 @@ Season 9 fixture list is a site people bookmark and forget.
 
 Nine matches remain. Entering those nine through the admin panel — result,
 table updates, manager dashboards move — proves the whole workflow while there
-are nine chances to get it wrong instead of two hundred. Every worry in §5
+are nine chances to get it wrong instead of two hundred. Every worry in §7
 below gets answered by doing it.
 
 ### One condition, and it is not negotiable
@@ -102,136 +102,220 @@ impression.
 
 ---
 
-## 3 · The order I would do it in
+## 3 · The source arrived — what is in it
 
-Nothing here is started. Each step is a day or less.
+`docs/S08/` is now the source of truth for Season 8, and the old site is
+forgotten. Two files, and I have read both.
 
-|     | Step                                            | Why it is in this position                                               |
-| --- | ----------------------------------------------- | ------------------------------------------------------------------------ |
-| 1   | **Season 09 row → Season 08**                   | Everything else needs Season 8 to exist. Carries the 338 squads with it. |
-| 2   | **Import 173 results** from the sheet           | The bulk of the content, and it is a script.                             |
-| 3   | **Check our tables against the old site's**     | The gate. Nothing is announced until these agree.                        |
-| 4   | **Fix the 404 that answers 200**                | See §5.1. Do it before anything is indexed, not after.                   |
-| 5   | **Walk it on a phone**                          | Twenty minutes. The one thing no check can do.                           |
-| 6   | **Go live** — share the link                    |                                                                          |
-| 7   | **Enter the last 9 matches** as they are played | The workflow, in use, for real.                                          |
-| 8   | **Close Season 8** when it ends                 | Writes the honours and locks the season. Never done for real.            |
-| 9   | **Season 9: a real draft**                      | The draft screens have never met a real auction.                         |
+### `gameweek.png` — the mapping I could not derive
 
-> **আপনার উত্তর** — ক্রমটা ঠিক আছে? কিছু আগে-পরে করতে চান?
+The thing no sheet contained. **22 VPL rounds across 19 Gameweeks**, some
+Gameweeks carrying two rounds, the VCL threaded through them:
+
+| GW    | VPL          | VCL                              |
+| ----- | ------------ | -------------------------------- |
+| 1     | R1           |                                  |
+| 2     | R2, R3       |                                  |
+| 3–5   | R4, R5, R6   | Group rounds 1–3                 |
+| 6     | R7, R8       |                                  |
+| 7–9   | R9, R10, R11 | Group rounds 4–6                 |
+| 10    | R12, R13     |                                  |
+| 11–14 | R14 … R17    | QF Playoff legs 1–2, QF legs 1–2 |
+| 15    | R18, R19     |                                  |
+| 16–17 | R20, R21     | Semi Final legs 1–2              |
+| 18    | **R22**      |                                  |
+| 19    |              | **Third Place Playoff + Final**  |
+
+Gameweeks 1–17 are ticked complete. **18 and 19 are the ones still open** — and
+they are exactly the nine outstanding matches.
+
+### `Season 8 Web Database.xlsx` — and a trap in it
+
+Five sheets: Current Matchday, VPL Result, VCL Result, VPL Table, VCL Table.
+Everything needed is there. But it cannot be read naively, and this is the part
+worth knowing before anyone writes an importer:
+
+> **90 of the 132 VPL scores are not scores. They are dates.**
 >
-> <!-- -->
+> A score typed as `2-3` was read by the spreadsheet as the 2nd of March and
+> stored as the number **46083**. Anything reading that file at face value gets
+> ninety wrong results and no error.
+
+Scores containing a zero (`0-0`, `0-2`) survived as text, which is why it is not
+obvious — two in five rows look perfectly fine.
+
+**It is completely recoverable**, and I have already proved it: decode the
+serial back to a date, take day-month, and you have the score. Checked against
+the old site's published rendering of the same sheet, **132 of 132 agree, zero
+disagreements**. The importer will carry that decoder and refuse to run if a
+single cell fails to round-trip.
+
+### And what the data says
+
+- **VPL**: 125 played, **7 to play** — all of Round 22, plus the postponed
+  Dream Fail Team v Blaze Dominion FC that left them both on 20 games.
+- **VCL**: group phase and every knockout leg played. **Third Place Playoff and
+  the Final are not.**
+- **GD is `#NAME?` in both tables** — a broken formula. It does not matter: GD
+  is a generated column here, computed from GF and GA, and both are correct.
 
 ---
 
-## 4 · What I need from you
+## 4 · The supermatch — the one thing with no home yet
 
-Answers here change what I build. 4.1 and 4.3 block step 2 outright.
+You are right that the rules have changed. Today the engine resolves a level
+two-legged tie by **away goals** (a per-competition setting) and then
+**penalties**. Season 8 did neither: a level tie went to **another match**.
 
-### 4.1 · Which Gameweek did each round belong to? — the one thing I cannot work out
+Both semi-finals did exactly that, and the sheet records them in extra columns
+beside leg 2:
 
-Answered by Jawadur: the VPL's **22 rounds** are spread over **19 Gameweeks**,
-because some Gameweeks carried two rounds. Matchday 19 is open now, deadline
-11:59 PM on 30 August, with the seven outstanding league matches in it.
+| Tie                             | Leg 1 | Leg 2     | Aggregate | Supermatch                            |
+| ------------------------------- | ----- | --------- | --------- | ------------------------------------- |
+| Dream Fail Team v Mystic Spyder | 3–2   | 4–3 to MS | **6–6**   | Mystic Spyder **1–3** Dream Fail Team |
+| Blaze Dominion v NR Elite       | 2–1   | 1–0 to NR | **2–2**   | NR Elite **6–4** Blaze Dominion       |
 
-That mapping exists nowhere in the sheet. Every schedule tab is marked "Round
-1 … Round 22" and nothing says which Gameweek a round was played in. Matches
-here belong to a Gameweek — it is how `/matchday` decides what is on, and how
-the deadline is set — so importing without it means 132 matches in no Gameweek
-at all.
+The winners of those two matches are Dream Fail Team and NR Elite — **exactly
+the two clubs in the Final**. The bracket proves the reading.
 
-**This is the single thing worth sending me.** Everything else I already have.
+### Three ways to hold it, and what each costs
 
-> **আপনার উত্তর** — কোন রাউন্ড কোন Gameweek-এ ছিল?
+**A · A third leg.** Relax `match_legs` to allow leg 3. Cheapest change, worst
+meaning: the aggregate is a sum of legs, and a supermatch is not part of the
+aggregate — it replaces it. The resolve function would have to special-case leg
+3 and stop counting it, which makes "aggregate" mean two different things.
+
+**B · A real match, linked to the tie.** One new column,
+`matches.decider_match_id`. The supermatch is an ordinary match row — it appears
+in the match list, its goals count in `/records`, and a player who scored in it
+scored in it. The tie's winner comes from the decider's winner.
+
+**C · Two numbers on the tie, like penalties.** `supermatch_home` /
+`supermatch_away` alongside `home_pens` / `away_pens`. Smallest and most
+symmetric with what exists — but it records a played match as a tiebreak, and
+those four goals disappear from every total on the site.
+
+**I would do B.** It was a match. Ninety minutes, real goals, and "Mystic Spyder
+1–3 Dream Fail Team" belongs in the archive as a result, not as two numbers in
+a column nobody reads. A and C both save a little work by pretending it did not
+happen.
+
+> **আপনার উত্তর** — A, B না C? (আমি B বলছি)
 >
 > <!-- -->
 
-### 4.2 · Goalscorers — I looked, and there are none
+### The rule needs recording too, not just the result
 
-Not a question any more, just a confirmation. The published spreadsheet has
-**18 tabs** and I have now read all of them: twelve squads, four league pages,
-the current matchday board, and a short player list. **None records a goal
-against a name.** The old site's player page is a directory too — name,
-position, club.
+Whatever we choose, `competitions.config` should say how _that_ season's ties
+were settled — `{ "level_tie": "replay" }` beside the existing `away_goals` —
+so that Season 9 changing the rule does not silently rewrite what Season 8 did.
+The rulebook already has a place for this; the config is what the engine reads.
 
-So **Season 8 joins Seasons 1–7 as results-only**: tables, form, head-to-head
-and the title race all work; the scorer charts stay empty until Season 9, when
-they start being recorded properly.
+---
 
-Unless it lives somewhere I cannot see, in which case say so.
+## 5 · The order I would do it in
+
+Nothing is started. Each step is a day or less, and step 6 is the gate.
+
+|     | Step                                               | Notes                                                                   |
+| --- | -------------------------------------------------- | ----------------------------------------------------------------------- |
+| 1   | **Season 09 row → Season 08**                      | Carries the 338 squads. Nothing else can start first.                   |
+| 2   | **Create VPL and VCL**, and 19 Gameweeks           | Straight from `gameweek.png`.                                           |
+| 3   | **Decide the supermatch** (§4) and build it        | Blocks the VCL import, not the VPL one.                                 |
+| 4   | **Import the VPL** — 125 played, 7 scheduled       | With the date decoder and its round-trip check.                         |
+| 5   | **Import the VCL** — group phase, then the bracket | Two-legged ties, two supermatches, two unplayed.                        |
+| 6   | **Verify against the workbook's own tables**       | P, W, D, L, GF, GA, Pts must match club for club. If they do not, stop. |
+| 7   | **Fix the 404 that answers 200**                   | §7.1. Before anything is indexed.                                       |
+| 8   | **Walk it on a phone**                             | Twenty minutes; no check can do it.                                     |
+| 9   | **Go live**                                        |                                                                         |
+| 10  | **Enter the last 9** as they are played            | The workflow, for real, at the smallest stakes.                         |
+| 11  | **Close Season 8**                                 | Writes the honours, locks the season. Never done for real.              |
+
+Step 6 is worth dwelling on. The workbook publishes its own tables; ours are
+computed by the standings engine from the results alone. **If the two agree, the
+engine is proven against a season it has never seen** — better evidence than any
+test I have written. And 90 decoded scores make it not a formality: one wrong
+decode moves a goal difference, and the check would catch it.
+
+---
+
+## 6 · What I still need from you
+
+Six, and only the first two block the import.
+
+### 6.1 · Is the open Gameweek 18 or 19?
+
+The workbook's Current Matchday sheet says **"Matchday - 18"**. The old site's
+live copy of the same sheet says **19**. Both list the same seven VPL fixtures,
+and `gameweek.png` puts Round 22 in Gameweek 18 — so 18 is what I would go with,
+and 19 looks like a label that ran ahead.
+
+It matters because `/matchday` shows the Gameweek marked current, and the
+deadline hangs off it.
 
 > **আপনার উত্তর:**
 >
 > <!-- -->
 
-### 4.3 · The Champions League is a tournament, not a group — confirm the shape
+### 6.2 · The nine matches still to play — who enters them, and where?
 
-I had it as "6 rounds, 48 played". It is considerably more, and it changes the
-import from a flat list into a real structure:
-
-| Stage                    | Ties                              | State          |
-| ------------------------ | --------------------------------- | -------------- |
-| League phase, rounds 1–6 | 36 matches                        | played         |
-| Quarter Final Playoff    | 2 ties, both legs                 | played         |
-| Quarter Final            | 2 ties, both legs                 | played         |
-| Semi Final               | 2 ties, both legs                 | played         |
-| Third Place Playoff      | Mystic Spyder v Blaze Dominion FC | **not played** |
-| **Final**                | **Dream Fail Team v NR Elite**    | **not played** |
-
-Two-legged ties, which our schema handles — `match_legs`, `is_two_legged`, a
-bracket that advances — but I want to hear it from you rather than infer a
-competition's shape from row labels.
-
-**And it means the launch moment is better than I said in §2:** a three-way
-title race _and_ an unplayed cup final.
-
-> **আপনার উত্তর:**
->
-> <!-- -->
-
-### 4.4 · The nine matches still to play — who enters them, and where?
-
-My assumption: you enter them in the admin panel as they finish, and the old
-site stops being updated at that point. If instead the sheet stays the source
-and I re-import, say so — it is a different piece of work and it changes
+My assumption: **you enter them in the admin panel** as they finish, and the
+workbook stops being the source at that moment. If instead the sheet stays the
+source and I re-import, say so — it is a different piece of work, and it decides
 whether the admin panel is the real tool or a viewer.
 
 > **আপনার উত্তর:**
 >
 > <!-- -->
 
-### 4.5 · What does "live" mean — which address?
+### 6.3 · Goalscorers, when you get to them
+
+No hurry — you said you would organise them later. When you do, the shape that
+imports cleanly is **one row per scorer per match**:
+
+```
+Gameweek, Competition, Home, Away, Player, Goals, Assists
+```
+
+The match only has to be identifiable — the two clubs and the round or Gameweek
+is enough. Anything is workable; that one needs no guessing.
+
+Until then Season 8 is results-only, like Seasons 1–7, and the scorer pages stay
+empty. Nothing else is blocked by it.
+
+> **আপনার উত্তর:**
+>
+> <!-- -->
+
+### 6.4 · What does "live" mean — which address?
 
 Right now it is `vfa-efootball-v2beta.vercel.app`. You own
-`vfa-efootball.pro.bd` (the old site) and `vfa.com`. Launching probably means
-one of:
+`vfa-efootball.pro.bd` (the old site) and `vfa.com`. Launching probably means a
+subdomain of the old one so both stay up, or replacing the old site at its own
+address.
 
-- a subdomain of the old one, so the old site stays up beside it;
-- replacing the old site at its own address;
-- somewhere on `vfa.com`.
-
-This decides what `NEXT_PUBLIC_SITE_URL` becomes, and every share card and
-sitemap entry follows it.
+This decides `NEXT_PUBLIC_SITE_URL`, and every share card and sitemap entry
+follows it.
 
 > **আপনার উত্তর:**
 >
 > <!-- -->
 
-### 4.6 · When Season 8 ends, does Season 9 start with a fresh draft?
+### 6.5 · When Season 8 ends, does Season 9 start with a fresh draft?
 
-I am assuming yes — every squad rebuilt from scratch, which is what the whole
-player identity system was built for. Confirming it tells me whether Season 9
-needs anything beyond what already exists.
+I am assuming yes — every squad rebuilt from scratch, which is what the player
+identity system was built for. Confirming it tells me whether Season 9 needs
+anything beyond what exists.
 
 > **আপনার উত্তর:**
 >
 > <!-- -->
 
-### 4.7 · Season 02's results — do they exist anywhere?
+### 6.6 · Season 02's results — do they exist anywhere?
 
 `/records` counts six seasons, not seven, because **Season 02 has a champion
-and no matches**. They were not in the old database when we imported it. If
-they exist in a sheet somewhere, that hole closes.
+and no matches**. They were not in the old database. If they exist in a sheet
+somewhere, that hole closes.
 
 > **আপনার উত্তর:**
 >
@@ -239,9 +323,9 @@ they exist in a sheet somewhere, that hole closes.
 
 ---
 
-## 5 · Known problems, in the order they would bite
+## 7 · Known problems, in the order they would bite
 
-### 5.1 · A page that does not exist answers "200 OK"
+### 7.1 · A page that does not exist answers "200 OK"
 
 `/teams/anything-at-all` renders the not-found page and returns **200**, on the
 live site as well as locally. `notFound()` is called and the 404 page appears;
@@ -259,7 +343,7 @@ the shell has gone out.
 >
 > <!-- -->
 
-### 5.2 · Twelve of the 24 archive clubs still have no crest
+### 7.2 · Twelve of the 24 archive clubs still have no crest
 
 The Season 8 twelve all have one, from the old site. The clubs that stopped
 playing do not, and show initials. Nobody arriving for the title race will
@@ -269,7 +353,7 @@ notice; somebody reading the archive will.
 >
 > <!-- -->
 
-### 5.3 · Placeholder logins
+### 7.3 · Placeholder logins
 
 Twelve managers can sign in at `<club>@vfa.com`, and those mailboxes do not
 exist yet, so **you are the password reset**. Fine for twelve people who can
@@ -282,7 +366,7 @@ safe and delete it.
 >
 > <!-- -->
 
-### 5.4 · No public list of players or managers
+### 7.4 · No public list of players or managers
 
 `/players/<id>` and `/managers/<id>` exist and are in the sitemap; `/players`
 and `/managers` do not. The only way to a player is through a club squad. Now
@@ -293,7 +377,7 @@ having.
 >
 > <!-- -->
 
-### 5.5 · Three admin lists with no way through them
+### 7.5 · Three admin lists with no way through them
 
 `/admin/matches` has search and filters but no paging or column sort — fine at
 64 rows, and Season 8 is about to make it 173. `/admin/gameweeks` and
@@ -308,7 +392,7 @@ step 2 above.
 
 ---
 
-## 6 · Offered, not owed
+## 8 · Offered, not owed
 
 - **A share-card check in CI, after deploy.** Nothing looks at a deployed page.
   The home page once advertised `/index` as its own address, live, and only a
@@ -318,7 +402,7 @@ step 2 above.
   origin, which is exactly what hid two metadata bugs in August.
 - **Installable app (PWA).** Twenty lines, deliberately behind the phone walk.
 - **Manager pages worth opening.** Win rate, seasons managed, trophies, every
-  club they have run — all in the database and unused. It pairs with §5.4.
+  club they have run — all in the database and unused. It pairs with §7.4.
 - **Crests on the share cards.** The card draws a short name in a circle; twelve
   clubs now have a real badge it could use instead.
 
@@ -328,7 +412,7 @@ step 2 above.
 
 ---
 
-## 7 · Settled — so nobody reopens them
+## 9 · Settled — so nobody reopens them
 
 - **Goalscorers before Season 9 are gone**, and Season 8 looks the same way
   (§4.2). The old database never recorded them.
@@ -349,7 +433,7 @@ step 2 above.
   photography, animation, standings-table polish, error tracking, analytics, and
   a light theme.
 
-## 8 · The context I build against
+## 10 · The context I build against
 
 - **Who it is for:** managers first, spectators second.
 - **Scale:** 12 clubs in Season 8, 15–20 managers, squads of 24–38.
