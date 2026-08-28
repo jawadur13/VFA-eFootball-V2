@@ -69,19 +69,16 @@ Several loose files sit outside the numbered set. Two are live:
 
 - [`next.md`](./next.md) — everything still open, with a box under each item
   for Jawadur to answer in. Start here.
-- [`season-09-clubs.md`](./season-09-clubs.md) — the twelve clubs of Season 8,
-  read off the old site: which exist, which are new, and the questions that
-  have to be answered before any of it is written down
+- [`season-08-clubs.md`](./season-08-clubs.md) — the twelve clubs of the season
+  now being played, and everything stood up around them: crests, squads, shirt
+  numbers, logins
 
 The rest are closed records, kept because they hold the reasoning behind
 things that are now built:
 
 - [`design.md`](./design.md) — why the interface looks the way it does
-- [`suggestions.md`](./suggestions.md) — forty proposals and Jawadur's answer
-  to each, from August 2026
 - [`archive-import.md`](./archive-import.md) — how Seasons 01–07 came across
   from the old database, and what every season from here has to keep
-- [`archive-plan.md`](./archive-plan.md) — what was built once they were in
 - [`short-names.md`](./short-names.md) — every club's abbreviation, and what it
   was before
 - [`player-of-the-week.md`](./player-of-the-week.md) — the plan for the awards,

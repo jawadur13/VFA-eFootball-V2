@@ -1,220 +1,201 @@
 # What is next
 
-> Everything still open, in one place. What was finished is not here — it is in
-> the git history and in the notes each piece left behind, which is where a
-> record belongs. This file is only the work.
+> Rewritten on **28 August 2026**, after Jawadur corrected something I had
+> wrong all along. Everything below follows from the correction.
 >
-> **যা যা বাকি, শুধু সেটুকু।** শেষ হওয়া কাজ এখানে নেই। প্রতিটা অংশে আপনার মন্তব্য
-> লেখার জায়গা রাখা আছে — যেটা নিয়ে এগোতে চান, সেখানে লিখে দিলেই ধরব।
+> **আপনার সংশোধনের পর পুরোটা নতুন করে লেখা।** প্রতিটা প্রশ্নের নিচে আপনার লেখার
+> জায়গা আছে — যেটা নিয়ে এগোতে চান, সেখানে লিখে দিলেই ধরব।
 
 **How to use it:** write under the **আপনার উত্তর** line of anything you want
-moved on. Silence means "not now", which is a perfectly good answer and the one
-several of these have had for a while.
-
-Last updated **27 August 2026**. Since the last update the draft system was
-built ([player-identity.md](./player-identity.md)) with both season-by-season
-histories, and the twelve clubs of Season 9 were stood up from the old site
-([season-09-clubs.md](./season-09-clubs.md)) — which brought twelve real crests
-with it and shrank 1.3 by half.
+moved on. Silence means "not now", which is a perfectly good answer.
 
 ---
 
-## 1 · Yours — nothing here needs code
+## 1 · What I had wrong, and what is true
 
-|     | What                                         | Why it matters                                                                                                                                                                                                                            |
-| --- | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1.1 | **Season 08's remaining results**            | Being played on the old site. You said you would hand them over before Season 09 starts — the archive has a hole between 07 and 09 until then.                                                                                            |
-| 1.2 | ~~**Clear Season 09's demo data**~~          | Done 28 August by [`clear-demo.mjs`](../scripts/clear-demo.mjs): 64 matches, 60 stats, 6 awards, 6 Gameweeks, 4 competitions, 8 placeholder clubs, 97 demo players and 3 demo managers. The season row and the twelve real squads stayed. |
-| 1.3 | **Club crests**                              | Halved on 27 August: 12 of the 24 archive clubs still have none. The Season 9 twelve came across from the old site, badges and all.                                                                                                       |
-| 1.4 | ~~**Retire the clubs that no longer play**~~ | Done 27 August: seventeen made inactive, VAR Team among them. Twenty-four stay active — Season 8's twelve and the eight demo clubs.                                                                                                       |
-| 1.5 | **Walk the site on your phone**              | The one I would do first. See §3.1.                                                                                                                                                                                                       |
+I had been building as though **Season 9 were the next real season** and the
+demo season standing in for it. That was never right.
 
-> **আপনার উত্তর:**
->
-> <!-- -->
+|                               | I thought                           | Actually                                                |
+| ----------------------------- | ----------------------------------- | ------------------------------------------------------- |
+| Season 8                      | finished, waiting to be handed over | **running right now**                                   |
+| Season 9                      | the next season, starting soon      | **never existed** — a demo I was given to build against |
+| The 12 clubs and their squads | Season 9's                          | **Season 8's, playing this minute**                     |
+| Seasons 1–7                   | the archive                         | the archive ✓                                           |
 
-### A suggestion about 1.2
+The demo season was cleared on 28 August, so nothing false is on the site. But
+one thing was kept on purpose and is now in the wrong place:
 
-Clearing the demo season by hand now means deleting in the right order —
-awards, then man-of-the-match references, then stats, then matches, then
-memberships, then clubs and players — without touching the seven imported
-seasons beside them. It has grown since I first offered this, and it is exactly
-the kind of job worth writing once and checking twice.
+> The **338 squad memberships** — the twelve clubs' players — are attached to
+> the empty `Season 09` row, because that is where they were imported. They
+> belong to Season 8.
 
-It got harder on 27 August, too. The demo clubs were stocked with real
-footballers, and 88 of them have since been drafted into the twelve real
-squads. So the clubs and the 97 players still behind them can go, but **32 of
-the players who left carry goals from the fake matches** — which is why their
-career total is larger than the seasons listed under it, and why the matches
-have to go before anything else does.
+**The fix is small and I have not done it**, because renumbering a season is
+not a thing to do without saying so first: the empty `Season 09` row becomes
+`Season 08` — number, name and slug — and all 338 memberships come with it,
+untouched. No re-import, nothing recreated. Season 8 then exists, with its
+squads, ready for its results.
 
-I would write `scripts/clear-demo.mjs` — dry run first, listing precisely what
-it would remove — and run it only when you say. **And take a season export
-first**, from `/admin/seasons`: everything else here can be rebuilt from the
-database, and this is the one operation that removes rather than adds.
-
-> **আপনার উত্তর:**
+> **আপনার উত্তর** — Season 09 row-টাকে Season 08 বানিয়ে দেব?
 >
 > <!-- -->
 
 ---
 
-## 2 · Waiting on a decision
+## 2 · The launch question — my answer is yes
 
-### 2.1 · Manager pages worth opening
+You asked whether to go live with the last part of Season 8 rather than waiting
+for Season 9. **I would, and the reason is not enthusiasm — it is that the work
+is much smaller than you think and the timing is unusually good.**
 
-Today a manager page is a name, a photo and a club. Everything else is already
-in the database and unused: win rate, seasons managed, trophies, biggest win,
-every club they have run.
+### The results are not a typing job
 
-With 15–20 managers this is the page most likely to be passed between them, and
-it needs no migration — only reading what the matches already say.
+I looked. Season 8's fixtures and tables are published in the **same Google
+Sheet** the squads came from, as CSV, in the same shape:
 
-**You said before:** not for now, do not remove anything, remind me. Nothing was
-removed, and the player career page built this week is the same shape of work,
-so there is now a pattern to copy.
+|                      | Rounds | Played  | Still to play |
+| -------------------- | ------ | ------- | ------------- |
+| VFA Premier League   | 22     | **125** | 7             |
+| VFA Champions League | 6      | **48**  | 2             |
 
-> **আপনার উত্তর:**
->
-> <!-- -->
+**173 matches, machine-readable.** That is a script — the same shape of work as
+the squad import, which took an afternoon and is already written and tested.
+Not one of them needs typing.
 
-### 2.2 · Installable app (PWA)
+### The timing will not come round again
 
-About twenty lines of work, deliberately behind §1.5: installing a site that is
-awkward on a phone makes the awkwardness permanent on the home screen.
+This is the VPL table as it stands:
 
-> **আপনার উত্তর:**
->
-> <!-- -->
+|     | Club              | P   | Pts    |
+| --- | ----------------- | --- | ------ |
+| 1   | Blaze Dominion FC | 20  | **46** |
+| 2   | Astral Warriors   | 21  | **46** |
+| 3   | NR Elite          | 21  | **45** |
 
-### 2.3 · No public list of players or managers
+**Three clubs inside one point, seven matches left.** A site that opens in the
+middle of that is a site people come back to. A site that opens on an empty
+Season 9 fixture list is a site people bookmark and forget.
 
-`/players/<id>` and `/managers/<id>` exist and are in the sitemap, but there is
-no `/players` or `/managers` index. The only way to a player is through a club
-squad or the stats table; the only way to a manager is through their club.
+### And it is the rehearsal, at the smallest possible stakes
 
-This matters more now than when I first raised it: a player page carries a
-career, and a career nobody can browse to is a page waiting for a link that
-never comes. For 15–20 managers, `/managers` is the more useful of the two, and
-it pairs naturally with 2.1.
+Nine matches remain. Entering those nine through the admin panel — result,
+table updates, manager dashboards move — proves the whole workflow while there
+are nine chances to get it wrong instead of two hundred. Every worry in §5
+below gets answered by doing it.
 
-> **আপনার উত্তর:**
->
-> <!-- -->
+### One condition, and it is not negotiable
 
-### 2.4 · Three admin lists have no way through them
+**Import the 173, then check our tables against theirs before telling anyone.**
 
-Found in the audit you asked for on 26 August. Everything else in the admin
-panel has search, filters and sorting; these three do not, and all three will
-bite as a real season fills up:
+The old site publishes its own points tables. Ours are computed by the
+standings engine from the results. If the two agree, club for club, point for
+point, the engine is proven against a season it has never seen — and that is
+better evidence than any test I have written. If they disagree, we find out
+why, in private, before a single person has looked.
 
-|                    |                                                          | Now        | A real season    |
-| ------------------ | -------------------------------------------------------- | ---------- | ---------------- |
-| `/admin/matches`   | search and filters, **no paging or column sort**         | 64 matches | 209 in Season 06 |
-| `/admin/gameweeks` | **nothing** — every Gameweek with all its matches inside | 6          | ~30              |
-| `/admin/awards`    | **nothing** — a card per Gameweek                        | 4          | ~30              |
+I would write that comparison as a check, so it is a number and not an
+impression.
 
-Paging on `/admin/matches` is the one worth doing first. The other two only
-become long once Season 09 is properly under way.
-
-> **আপনার উত্তর:**
+> **আপনার উত্তর** — Season 8 এর শেষ অংশ দিয়ে লাইভ করব?
 >
 > <!-- -->
 
 ---
 
-## 3 · Mine — offered, not owed
+## 3 · The order I would do it in
 
-### 3.1 · The phone walk-through
+Nothing here is started. Each step is a day or less.
 
-`npm run ui:responsive` reports 0 hazards across 36 pages at 360px, but it is a
-static check: it measures what would overflow, and cannot tell you that
-something is ugly, cramped or in the wrong order.
+|     | Step                                            | Why it is in this position                                               |
+| --- | ----------------------------------------------- | ------------------------------------------------------------------------ |
+| 1   | **Season 09 row → Season 08**                   | Everything else needs Season 8 to exist. Carries the 338 squads with it. |
+| 2   | **Import 173 results** from the sheet           | The bulk of the content, and it is a script.                             |
+| 3   | **Check our tables against the old site's**     | The gate. Nothing is announced until these agree.                        |
+| 4   | **Fix the 404 that answers 200**                | See §5.1. Do it before anything is indexed, not after.                   |
+| 5   | **Walk it on a phone**                          | Twenty minutes. The one thing no check can do.                           |
+| 6   | **Go live** — share the link                    |                                                                          |
+| 7   | **Enter the last 9 matches** as they are played | The workflow, in use, for real.                                          |
+| 8   | **Close Season 8** when it ends                 | Writes the honours and locks the season. Never done for real.            |
+| 9   | **Season 9: a real draft**                      | The draft screens have never met a real auction.                         |
 
-The site is live at <https://vfa-efootball-v2beta.vercel.app/>. Twenty minutes
-on your phone, and a list of what looks wrong, is worth more than anything else
-on this page — and it unblocks 2.2.
+> **আপনার উত্তর** — ক্রমটা ঠিক আছে? কিছু আগে-পরে করতে চান?
+>
+> <!-- -->
+
+---
+
+## 4 · What I need from you
+
+Answers here change what I build. The first three change step 2.
+
+### 4.1 · Is Season 8 only VPL and VCL?
+
+The old site links exactly two: the Premier League and the Champions League.
+Our database has four competition codes — VPL, VCL, **VCC** and **VSS**. If the
+Cup or the Super Shield is also running, I have not found it and would import a
+season with holes in it.
 
 > **আপনার উত্তর:**
 >
 > <!-- -->
 
-### 3.2 · Crests on the share cards
+### 4.2 · Are there goalscorers for Season 8 anywhere?
 
-The card draws a club's short name in a circle because a card that fetches a
-missing image is a card that fails to render, and until 27 August no real club
-had a crest at all.
+The sheet has results only — home, score, away. The old site's player page is a
+directory: name, position, club, no goals. So unless there is a record I have
+not seen, **Season 8 joins Seasons 1–7 as results-only**: tables, form and
+head-to-head all work; the scorer charts stay empty until Season 9.
 
-Twelve now do, including every club that will play Season 9 — so the card can
-draw the real badge and keep the circle only for a club that has none. Half the
-work here has been done for it.
-
-> **আপনার উত্তর:**
->
-> <!-- -->
-
-### 3.3 · Run the whole battery against the live site, once
-
-`smoke`, `ui:og`, `ui:filters` all take `--base`, and every run so far has been
-against localhost. Production has different caching and a different origin —
-which is exactly what hid two metadata bugs on 25 August until I looked by
-hand.
-
-Worth doing before Season 09 opens, and worth repeating after any deploy that
-changes a page's shape.
+That is not a problem, but it is a thing people will notice on day one, and I
+would rather it be a decision than a surprise.
 
 > **আপনার উত্তর:**
 >
 > <!-- -->
 
-### 3.4 · A share-card check in CI, after deploy
+### 4.3 · The nine matches still to play — who enters them, and where?
 
-CI runs typecheck, lint, tests, a production build and the database harnesses.
-None of them looks at a deployed page. The home page advertised `/index` as its
-own address, live, and only a manual look found it.
-
-> **আপনার উত্তর:**
->
-> <!-- -->
-
-### 3.5 · A rehearsal for closing Season 09
-
-Closing a season is the one irreversible act in the admin panel, and it has
-never been done for real — only in the checks. It writes the honours, snapshots
-every club's identity, and locks the season against further writes.
-
-It matters more now: the close also writes `season_team_snapshots`, and the
-squads it snapshots are the ones the new draft screens build. A rehearsal on a
-throwaway season costs an hour; a mistake costs the archive.
+My assumption: you enter them in the admin panel as they finish, and the old
+site stops being updated at that point. If instead the sheet stays the source
+and I re-import, say so — it is a different piece of work and it changes
+whether the admin panel is the real tool or a viewer.
 
 > **আপনার উত্তর:**
 >
 > <!-- -->
 
-### 3.6 · A page that does not exist answers "200 OK"
+### 4.4 · What does "live" mean — which address?
 
-Found on 27 August while checking that a renamed club's old address had really
-gone. It had — and `/teams/spartan-shield-fc` still answered **200**, with the
-not-found page as the body. So does `/teams/anything-at-all`, and `/players/`
-and `/seasons/` with nonsense in them, **on the live site as well as locally**.
+Right now it is `vfa-efootball-v2beta.vercel.app`. You own
+`vfa-efootball.pro.bd` (the old site) and `vfa.com`. Launching probably means
+one of:
 
-`notFound()` is being called, and the 404 page renders. Only the status code is
-wrong, which is why nothing looked broken. It matters for exactly one reason
-and it is not a small one: a crawler treats 200 as "this page exists", so every
-mistyped or stale URL is a real page as far as Google is concerned — and the
-sitemap work would be undone by it.
+- a subdomain of the old one, so the old site stays up beside it;
+- replacing the old site at its own address;
+- somewhere on `vfa.com`.
 
-I would guess it is `notFound()` inside a `use cache` boundary, where the
-status cannot be set after the shell has gone out. Worth an hour before the
-site is shared with anyone.
+This decides what `NEXT_PUBLIC_SITE_URL` becomes, and every share card and
+sitemap entry follows it.
 
-### 3.7 · A first draft, rehearsed
+> **আপনার উত্তর:**
+>
+> <!-- -->
 
-New here, and small. The draft screens were built this week and have never met
-a real auction list — only my tests. Before Season 09's real draft, paste one
-club's actual list into `/admin/teams/<club>/squad` and see what the preview
-says about it. If the parser misreads the shape your auction produces, that is
-worth finding on a demo club rather than on the night.
+### 4.5 · When Season 8 ends, does Season 9 start with a fresh draft?
+
+I am assuming yes — every squad rebuilt from scratch, which is what the whole
+player identity system was built for. Confirming it tells me whether Season 9
+needs anything beyond what already exists.
+
+> **আপনার উত্তর:**
+>
+> <!-- -->
+
+### 4.6 · Season 02's results — do they exist anywhere?
+
+`/records` counts six seasons, not seven, because **Season 02 has a champion
+and no matches**. They were not in the old database when we imported it. If
+they exist in a sheet somewhere, that hole closes.
 
 > **আপনার উত্তর:**
 >
@@ -222,36 +203,121 @@ worth finding on a demo club rather than on the night.
 
 ---
 
-## 4 · Settled — so nobody reopens them
+## 5 · Known problems, in the order they would bite
 
-- **Goalscorers before Season 09 are gone.** The old database never recorded
-  them. Everything in the archive that could be rebuilt, was.
-- **Squads before Season 09 cannot be reconstructed either.** "Squads by
-  season" on a club page reads `roster_memberships`, and the imported seasons
-  have none — the old database recorded results, not rosters. Seasons 01–07
-  will always show matches and tables but no squad, and inventing one would be
-  a fabrication that reads as a record.
+### 5.1 · A page that does not exist answers "200 OK"
+
+`/teams/anything-at-all` renders the not-found page and returns **200**, on the
+live site as well as locally. `notFound()` is called and the 404 page appears;
+only the status code is wrong, which is why nothing looks broken.
+
+It matters for exactly one reason and it is not small: a crawler reads 200 as
+"this page exists", so every mistyped or stale URL becomes a real page as far
+as Google is concerned — and the sitemap work is undone by it. Probably
+`notFound()` inside a `use cache` boundary, where the status cannot be set after
+the shell has gone out.
+
+**An hour, and it has to be before launch, not after.**
+
+> **আপনার উত্তর:**
+>
+> <!-- -->
+
+### 5.2 · Twelve of the 24 archive clubs still have no crest
+
+The Season 8 twelve all have one, from the old site. The clubs that stopped
+playing do not, and show initials. Nobody arriving for the title race will
+notice; somebody reading the archive will.
+
+> **আপনার উত্তর:**
+>
+> <!-- -->
+
+### 5.3 · Placeholder logins
+
+Twelve managers can sign in at `<club>@vfa.com`, and those mailboxes do not
+exist yet, so **you are the password reset**. Fine for twelve people who can
+message you. Worth knowing on the day you hand the logins out.
+
+`manager-logins.secret.txt` is still in the project root. Move it somewhere
+safe and delete it.
+
+> **আপনার উত্তর:**
+>
+> <!-- -->
+
+### 5.4 · No public list of players or managers
+
+`/players/<id>` and `/managers/<id>` exist and are in the sitemap; `/players`
+and `/managers` do not. The only way to a player is through a club squad. Now
+that every manager has a profile they can fill in, `/managers` is the one worth
+having.
+
+> **আপনার উত্তর:**
+>
+> <!-- -->
+
+### 5.5 · Three admin lists with no way through them
+
+`/admin/matches` has search and filters but no paging or column sort — fine at
+64 rows, and Season 8 is about to make it 173. `/admin/gameweeks` and
+`/admin/awards` have nothing at all.
+
+Paging on `/admin/matches` is the one that will actually bite, and it bites in
+step 2 above.
+
+> **আপনার উত্তর:**
+>
+> <!-- -->
+
+---
+
+## 6 · Offered, not owed
+
+- **A share-card check in CI, after deploy.** Nothing looks at a deployed page.
+  The home page once advertised `/index` as its own address, live, and only a
+  manual look found it.
+- **Run the whole battery against the live site once.** Every run so far has
+  been against localhost. Production has different caching and a different
+  origin, which is exactly what hid two metadata bugs in August.
+- **Installable app (PWA).** Twenty lines, deliberately behind the phone walk.
+- **Manager pages worth opening.** Win rate, seasons managed, trophies, every
+  club they have run — all in the database and unused. It pairs with §5.4.
+- **Crests on the share cards.** The card draws a short name in a circle; twelve
+  clubs now have a real badge it could use instead.
+
+> **আপনার উত্তর:**
+>
+> <!-- -->
+
+---
+
+## 7 · Settled — so nobody reopens them
+
+- **Goalscorers before Season 9 are gone**, and Season 8 looks the same way
+  (§4.2). The old database never recorded them.
+- **Squads before Season 8 cannot be reconstructed.** The old database recorded
+  results, not rosters. Those seasons will always show matches and tables and no
+  squad, and inventing one would be a fabrication that reads as a record.
 - **No appearance counts anywhere.** Nothing records that a player was in a
-  squad for a match, only that they scored or assisted in one, so a "played"
-  column would be a number that looks like an appearance record and is not.
-- **The rate limiter counts per server instance.** On Vercel the site runs on
-  several servers and each keeps its own count, so a determined person could
-  get several times the intended limit. It matters when strangers can reach the
-  admin panel; yours is 15–20 people behind a login. Left alone deliberately.
+  squad for a match, only that they scored or assisted in one.
+- **Clubs are never deleted.** One that stops playing is made _inactive_ — it
+  keeps every result and leaves the pickers. Seventeen were, on 27 August.
+- **A manager cannot reset their own password.** By your instruction: while the
+  addresses are placeholders, an admin reset is the only recovery that works.
+- **The rate limiter counts per server instance.** On Vercel each server keeps
+  its own count. It matters when strangers can reach the admin panel; yours is
+  fifteen people behind a login.
 - **Ten questions answered "no":** match kickoff times (Gameweek only),
   appearances and lineups, cards and bans, live match-day updates, background
-  photography, animation, standings-table polish, error tracking, analytics,
-  and a light theme.
+  photography, animation, standings-table polish, error tracking, analytics, and
+  a light theme.
 
-## 5 · The context I build against
+## 8 · The context I build against
 
 - **Who it is for:** managers first, spectators second.
-- **Scale:** 15–20 active managers, 8 to 16 clubs depending on the season, no
-  squad limit — usually 28–30 a club, 40 at the most.
-- **Nobody is on the site yet.** They arrive when you share the link, and that
-  is when the room to change things quietly closes.
-- **Timeline:** ongoing, no fixed deadline.
-- **Community:** a Discord server exists; nothing here has been promised to
-  anyone.
+- **Scale:** 12 clubs in Season 8, 15–20 managers, squads of 24–38.
+- **Season 8 is live now.** Seasons 1–7 are the archive. Season 9 comes next,
+  with a fresh draft.
+- **Nobody is on the site yet** — which stops being true the day you share it.
 - **Live at:** <https://vfa-efootball-v2beta.vercel.app/>
-- **Season 09 is a demo** until the real one starts.

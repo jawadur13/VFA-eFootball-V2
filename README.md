@@ -277,12 +277,11 @@ the UI never offers a control that will refuse, and in Postgres via
   decision record; these are the description; `supabase/migrations/` wins over
   both.
 - Closed records, kept for their reasoning: [`design.md`](./docs/design.md),
-  [`suggestions.md`](./docs/suggestions.md),
   [`archive-import.md`](./docs/archive-import.md),
-  [`archive-plan.md`](./docs/archive-plan.md),
   [`short-names.md`](./docs/short-names.md),
   [`player-of-the-week.md`](./docs/player-of-the-week.md),
-  [`player-identity.md`](./docs/player-identity.md).
+  [`player-identity.md`](./docs/player-identity.md),
+  [`season-08-clubs.md`](./docs/season-08-clubs.md).
 
 ## Status
 

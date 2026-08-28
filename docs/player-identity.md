@@ -214,7 +214,7 @@ with no rule needed to divide them.
 So a player page can say:
 
 ```
-Season 09    Astral Warriors      GW 1–5      6 played, 8 goals
+Season 08    Astral Warriors      GW 1–5      6 played, 8 goals
              Blaze Dominion FC    GW 6–12    11 played, 3 goals
 ```
 
@@ -458,10 +458,10 @@ duplicate is possible, because nothing was typed into an empty form.
 the old membership closes itself. His page then reads:
 
 ```
-Season 10    Blaze Dominion FC    GW 1–6      7 played, 4 goals
+Season 09    Blaze Dominion FC    GW 1–6      7 played, 4 goals
              Astral Warriors      GW 7–      5 played, 6 goals
-Season 09    Astral Warriors                18 played, 22 goals · 3 MOTM
-Season 08    Scarlet Shield XI             16 played, 9 goals
+Season 08    Astral Warriors                18 played, 22 goals · 3 MOTM
+Season 07    Scarlet Shield XI             16 played, 9 goals
 Career                                     46 played, 41 goals
 ```
 

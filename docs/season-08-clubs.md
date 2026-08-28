@@ -1,4 +1,11 @@
-# Season 9's twelve clubs
+# Season 8's twelve clubs
+
+> **A correction, 28 August.** This was written as "Season 9's twelve clubs".
+> It was wrong: Season 8 is the season being played, Season 9 never existed,
+> and these twelve are playing right now. Everything the file records actually
+> happened — only the season it names was mine to get wrong. Renamed rather
+> than rewritten, because the reasoning still holds and pretending otherwise
+> would be a worse record than the mistake.
 
 > The old site's Season 8 page names twelve clubs and their managers. This is
 > how they were reconciled against our own — which already existed, which had

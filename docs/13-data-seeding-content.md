@@ -15,9 +15,15 @@ There is no fourth kind. Demo data was created once and the script deleted — s
 
 ## 2 · What the migrations seed
 
-`0006_seed.sql` creates **Season 09** as the active season with its four
-competitions in draft. The season number is explicit, not derived, so seasons
-1–8 can be back-filled later.
+`0006_seed.sql` created **Season 09** as the active season with four
+competitions in draft. That season was a placeholder: Season 8 is the one being
+played, and Season 9 never existed. Everything invented for it was removed on
+28 August by [`clear-demo.mjs`](../scripts/clear-demo.mjs) — see
+[next.md](./next.md) §1. The season row itself was kept, because the twelve
+clubs' squads were imported against it, and is to become Season 08.
+
+The season number is explicit rather than derived, which is what makes that
+correction a single `update` instead of a migration.
 
 `0009_seed_rulebook.sql` moves the rulebook out of a React component and into
 the tree, then publishes it — so `/rules` was not empty on the day the editor

@@ -15,7 +15,7 @@ database afterwards.
 **Amended on 27 August 2026** by
 [migration 0019](../supabase/migrations/0019_season_09_clubs.sql), which
 renamed two clubs and added five more once the old site's Season 8 line-up was
-reconciled against ours ([season-09-clubs.md](./season-09-clubs.md)). Both
+reconciled against ours ([season-08-clubs.md](./season-08-clubs.md)). Both
 tables below say what is true now.
 
 ---

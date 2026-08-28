@@ -407,6 +407,13 @@ Checked, not assumed:
 - **Season 8 is in neither database.** The old project ends at Season 7 and
   this one starts at Season 09.
 
+> **Corrected 28 August 2026.** Every answer recorded below about "Season 09"
+> was given when I believed it was the next real season. It was not: Season 8
+> is the season being played, and Season 9 never existed. The demo season was
+> cleared on 28 August. The record stays as it was written — it is what was
+> asked and answered at the time — but nothing in it describes the season the
+> league is actually in. See [next.md](./next.md) §1.
+
 None of that blocks an import. A season with a champion and no matches still
 shows its champion; a competition with no matches simply is not created for
 that season. But it is better to know now than to discover it on the site.
