@@ -7,6 +7,7 @@ import { authedClient } from "@/server/db";
 import { writeAudit } from "@/server/audit";
 import { guarded, ok, fail, type ActionResult } from "@/server/admin/shared";
 import { buildSeasonCloseReport, closePhrase } from "@/server/admin/season-close";
+import { seasonStarted, seasonEnded } from "@/lib/season-window";
 import type { Database } from "@/lib/database.types";
 
 type AwardInsert = Database["public"]["Tables"]["season_awards"]["Insert"];
@@ -46,7 +47,19 @@ export async function closeSeason(
       return fail(`Type ${closePhrase(season.number)} to confirm.`);
 
     const report = await buildSeasonCloseReport(season.id);
-    const endedOn = new Date().toISOString().slice(0, 10);
+
+    // The season's dates come from its Gameweeks, not from the day this button
+    // was pressed — see `season-window.ts`. Closing is when the archive record
+    // is finalised, so `started_on` is recomputed here too: a season activated
+    // late (Season 8 was, by eleven weeks) gets the right date in the end.
+    // Today is the fallback for a season closed with nothing played.
+    const today = new Date().toISOString().slice(0, 10);
+    const { data: gameweeks } = await supabase
+      .from("gameweeks")
+      .select("start_date, deadline")
+      .eq("season_id", season.id);
+    const startedOn = seasonStarted(gameweeks ?? []);
+    const endedOn = seasonEnded(gameweeks ?? []) ?? today;
 
     // --- awards -------------------------------------------------------------
     // Champions and runners-up come from the form: the report proposes, the
@@ -193,6 +206,9 @@ export async function closeSeason(
         status: "completed",
         closed_at: new Date().toISOString(),
         ended_on: endedOn,
+        // Only when the Gameweeks can say; never overwrite a real date with a
+        // guess for a season that has none.
+        ...(startedOn ? { started_on: startedOn } : {}),
         rulebook_snapshot: publication?.content ?? null,
       })
       .eq("id", season.id);

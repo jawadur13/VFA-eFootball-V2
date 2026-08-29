@@ -12,6 +12,7 @@ import {
   isUniqueViolation,
   type ActionResult,
 } from "@/server/admin/shared";
+import { seasonStarted } from "@/lib/season-window";
 
 export type SeasonExport = {
   season: { number: number; name: string; slug: string };
@@ -269,9 +270,20 @@ export async function activateSeason(
       );
     }
 
+    // The season started when its first Gameweek did, not when somebody got
+    // round to pressing this button — the two can be months apart, and it is
+    // the football that belongs in the archive. Today only if there are no
+    // Gameweeks yet to ask; closing the season corrects it either way.
+    const { data: gameweeks } = await supabase
+      .from("gameweeks")
+      .select("start_date, deadline")
+      .eq("season_id", id);
+    const startedOn =
+      seasonStarted(gameweeks ?? []) ?? new Date().toISOString().slice(0, 10);
+
     const { error } = await supabase
       .from("seasons")
-      .update({ status: "active", started_on: new Date().toISOString().slice(0, 10) })
+      .update({ status: "active", started_on: startedOn })
       .eq("id", id);
     if (error) return fail(error.message);
 
