@@ -114,11 +114,16 @@ export async function updateNews(
       .eq("id", id)
       .maybeSingle();
 
-    // Publishing stamps the date once; re-editing a published article keeps it.
+    // A date, once set, belongs to the article. It survives an edit, and it
+    // survives being taken back to draft and published again — which the old
+    // rule did not: dropping to draft wrote null, and the next publish stamped
+    // today, so a back-dated archive piece lost its date to a round trip
+    // through the dialog. Only an article that has never had a date gets one,
+    // and only when it is published. A draft keeps its date harmlessly; the
+    // public queries filter on status, not on this.
     const publishedAt =
-      status === "published"
-        ? (before?.published_at ?? new Date().toISOString())
-        : null;
+      before?.published_at ??
+      (status === "published" ? new Date().toISOString() : null);
 
     const { error } = await supabase
       .from("news")

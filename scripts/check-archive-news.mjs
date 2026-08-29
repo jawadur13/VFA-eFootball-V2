@@ -1,27 +1,30 @@
 /**
- * No article may know the future.
+ * The archive news still says what it was written to say.
  *
- * The archive news is dated across eight seasons, and the easy mistake — the
- * one made on the first pass, in eighteen of thirty-four pieces — is to write
- * a Season 1 report using figures from Season 8. "778 matches across eight
- * seasons" is true today and was nonsense in 2023, when there had been forty.
+ * Two things go wrong with dated historical articles, and both have happened
+ * here already:
  *
- * This is the gate for that. It works out which season each article's date
- * falls in and fails on anything the piece could not have known:
+ * **A piece knows the future.** The easy one to write and the hard one to see.
+ * "778 matches across eight seasons" is true today and was nonsense in 2023,
+ * when there had been forty. Eighteen of thirty-four pieces had some version
+ * of this on the first pass.
  *
- *   - a mention of a season later than its own
- *   - a figure from the whole archive in a piece dated before the archive
- *     reached it
- *   - a cover on a host `next.config.ts` will not load, which renders as
- *     nothing at all rather than as an error
+ * **A piece loses its date.** Harder to write and harder still to notice. The
+ * admin dialog used to null `published_at` whenever an article was saved as a
+ * draft, so a back-dated piece taken to draft and published again came back
+ * stamped today — Season 1's champions, dated 2026. It also recomputes the
+ * slug from the title on every save, which is how the seeder briefly stopped
+ * recognising six articles as the ones it had written.
  *
- * It reads the published rows, not the seeder, so it catches an edit made by
- * hand in `/admin/news` as readily as a bad line in the script.
+ * So this checks the rows against `lib/archive-news.mjs` — the same source the
+ * seeder writes from — rather than against itself. A gate that only knew what
+ * was in the database could not have caught either fault.
  *
  *   node scripts/check-archive-news.mjs
  */
 import { createClient } from "@supabase/supabase-js";
 import { loadEnv, requireEnv } from "./lib/env.mjs";
+import { ARTICLES, window, slugOf, publishedAtOf } from "./lib/archive-news.mjs";
 
 loadEnv();
 const { NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SECRET_KEY } = requireEnv(
@@ -31,24 +34,6 @@ const { NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SECRET_KEY } = requireEnv(
 const db = createClient(NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SECRET_KEY, {
   auth: { autoRefreshToken: false, persistSession: false },
 });
-
-// The same calendar the seeder lays out, so the two cannot drift apart.
-const SEASON_8_START = "2026-06-02";
-const SEASON_DAYS = 135;
-const BREAK_DAYS = 10;
-const day = 86400000;
-const iso = (d) => new Date(d).toISOString().slice(0, 10);
-
-const window = new Map();
-{
-  let end = new Date(SEASON_8_START).getTime() - BREAK_DAYS * day;
-  window.set(8, { start: SEASON_8_START, end: "2026-09-04" });
-  for (let n = 7; n >= 1; n--) {
-    const start = end - SEASON_DAYS * day;
-    window.set(n, { start: iso(start), end: iso(end) });
-    end = start - BREAK_DAYS * day;
-  }
-}
 
 const seasonOf = (date) => {
   for (const [n, w] of window) if (date >= w.start && date <= w.end) return n;
@@ -77,7 +62,7 @@ const WHOLE_ARCHIVE_FIGURES = [
 /** The only host `next.config.ts` will load an image from. */
 const ALLOWED_COVER = ".supabase.co/storage/v1/object/public/";
 
-const { data: articles, error } = await db
+const { data: rows, error } = await db
   .from("news")
   .select("title, slug, status, published_at, excerpt, body, cover_url")
   .order("published_at");
@@ -85,22 +70,61 @@ if (error) {
   console.error(error.message);
   process.exit(1);
 }
+const bySlug = new Map(rows.map((r) => [r.slug, r]));
 
 let failed = 0;
+let edited = 0;
+const report = (article, problems) => {
+  failed += 1;
+  console.log(`\n  ${article}`);
+  for (const p of problems) console.log(`     ! ${p}`);
+};
 
-for (const article of articles) {
-  const date = article.published_at?.slice(0, 10);
+/** A browser posts a textarea back with CRLF, so an edit through the admin
+ *  dialog rewrites every line ending. That is not a change to the writing. */
+const sameText = (a, b) => String(a).replace(/\r\n/g, "\n") === String(b).replace(/\r\n/g, "\n");
+
+// --- every article is there, unchanged, and dated where it belongs ----------
+for (const article of ARTICLES) {
+  const slug = slugOf(article.title);
+  const row = bySlug.get(slug);
+  const problems = new Set();
+
+  if (!row) {
+    report(article.title, [`missing — no article with slug "${slug}"`]);
+    continue;
+  }
+
+  // Postgres hands the timestamp back in its own format, so compare instants.
+  const want = publishedAtOf(article);
+  if (new Date(row.published_at).getTime() !== new Date(want).getTime())
+    problems.add(
+      `dated ${String(row.published_at).slice(0, 10)}, should be ${want.slice(0, 10)}`,
+    );
+  if (row.title !== article.title) problems.add(`title reads "${row.title}"`);
+
+  // Text that has been edited by hand is reported, not failed: rewriting an
+  // article in the admin panel is allowed, and the anachronism scan below reads
+  // what is actually stored, so a bad edit is still caught on its merits.
+  if (!sameText(row.body, article.body)) edited += 1;
+
+  if (problems.size > 0) report(article.title, problems);
+}
+
+// --- and nothing any article says could have been known when it was written -
+for (const row of rows) {
+  const date = row.published_at?.slice(0, 10);
   const season = date ? seasonOf(date) : null;
-  const text = `${article.title} ${article.excerpt ?? ""} ${article.body}`;
+  const text = `${row.title} ${row.excerpt ?? ""} ${row.body}`;
   const problems = new Set();
 
   if (!date) problems.add("no date");
 
   if (season) {
-    for (const match of text.matchAll(/Season (\d+)/g)) {
+    for (const match of text.matchAll(/Season (\d+)/g))
       if (Number(match[1]) > season)
         problems.add(`mentions Season ${match[1]}, but is dated in Season ${season}`);
-    }
+
     // Season 8's own pieces are the archive round-up and may count everything
     // that has finished; earlier ones may not.
     if (season < 8)
@@ -108,22 +132,21 @@ for (const article of articles) {
         if (text.includes(figure)) problems.add(`whole-archive figure "${figure}"`);
   }
 
-  if (!article.cover_url) problems.add("no cover");
-  else if (!article.cover_url.includes(ALLOWED_COVER))
+  if (!row.cover_url) problems.add("no cover");
+  else if (!row.cover_url.includes(ALLOWED_COVER))
     problems.add("cover is on a host next.config.ts will not load");
 
-  if (problems.size > 0) {
-    failed += 1;
-    console.log(`\n  ${date ?? "—"}  ${article.title}`);
-    for (const p of problems) console.log(`     ! ${p}`);
-  }
+  if (problems.size > 0) report(`${date ?? "—"}  ${row.title}`, problems);
 }
 
+const published = rows.filter((r) => r.status === "published").length;
 console.log(
-  `\n${articles.length} articles checked, ${failed} with problems.` +
-    `  (${articles.filter((a) => a.status === "published").length} published,` +
-    ` ${articles.filter((a) => a.status === "draft").length} draft)`,
+  `\n${ARTICLES.length} articles expected, ${rows.length} in the database, ` +
+    `${failed} problem${failed === 1 ? "" : "s"}.  ` +
+    `(${published} published, ${rows.length - published} draft)`,
 );
+if (edited > 0)
+  console.log(`${edited} have text that differs from the source — edited by hand, or stale.`);
 // `exitCode` rather than `exit()`: the Supabase client keeps a handle open, and
 // tearing the loop down under it trips a libuv assertion on Windows that
 // replaces the status with 127 — which would read as a failure on a clean run.
