@@ -48,6 +48,7 @@ next-env.d.ts
 
 # Generated credentials — never committed.
 *.secret.txt
+*.secret.json
 
 # Season backups written before a destructive script runs.
 *.backup.json
