@@ -131,8 +131,21 @@ async function SidebarSection() {
   const { groups, name } = await visibleNav();
   return (
     <>
-      <SidebarNav groups={groups} />
-      <div className="mt-auto flex flex-col gap-2 border-t border-sidebar-border pt-3">
+      {/*
+        The nav scrolls, not the sidebar.
+
+        `mt-auto` on the block below only pushes it to the bottom while there is
+        spare room; once the nav is taller than the screen it stops working and
+        the account block falls off the end. Making the *nav* the scrolling part
+        keeps the wordmark at the top and sign-out at the bottom where they can
+        always be reached, and leaves the scrollbar on the one thing that needs
+        it. `min-h-0` because a flex child will not shrink below its content
+        without it, which is the whole reason the overflow would never engage.
+      */}
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        <SidebarNav groups={groups} />
+      </div>
+      <div className="mt-4 flex shrink-0 flex-col gap-2 border-t border-sidebar-border pt-3">
         <span className="px-3 text-small text-fg-subtle">{name}</span>
         <LogoutButton />
       </div>
@@ -170,13 +183,15 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         Without `h-svh` it inherits the row's height — the whole document — and
         `sticky` has nothing to do, because an element as tall as its container
         never needs to move. So: exactly one viewport tall, pinned to the top,
-        and `overflow-y-auto` for the day the nav outgrows a short screen.
-        `self-start` because the row would otherwise stretch it back.
+        and `self-start` because the row would otherwise stretch it back.
+
+        The scrolling happens one level in, around the nav — see
+        `SidebarSection`. `overflow-hidden` here so nothing escapes the frame.
 
         Below `md` none of this applies: the sidebar is not rendered at all and
         the header above the content carries the drawer instead.
       */}
-      <aside className="hidden w-60 shrink-0 flex-col self-start sticky top-0 h-svh overflow-y-auto border-r border-sidebar-border bg-sidebar px-3 py-4 md:flex">
+      <aside className="hidden w-60 shrink-0 flex-col self-start sticky top-0 h-svh overflow-hidden border-r border-sidebar-border bg-sidebar px-3 py-4 md:flex">
         <Link href="/admin" className="mb-6 flex items-center gap-2 px-2">
           <Image src="/logos/VFA_logo.webp" alt="VFA" width={32} height={32} />
           <span className="text-subtitle font-display text-fg">VFA Admin</span>
