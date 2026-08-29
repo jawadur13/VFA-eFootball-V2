@@ -338,7 +338,7 @@ verification checks. I will keep ours and read the source's week 18 as covering
 both — it reconciles Dream Fail Team and Mystic Spyder exactly. Say if you would
 rather it went the other way.
 
-> **আপনার উত্তর:keep the game week as ours, just ad the scorers**
+> **আপনার উত্তর:keep the game week as ours, just add the scorers**
 >
 > <!-- -->
 
@@ -400,7 +400,7 @@ weeks and six rows, and it is the only answer that leaves nothing wrong.
 I would take **c** if you have five minutes, and **a** otherwise — a leaderboard
 is read far more often than a single match's scorer list.
 
-> **আপনার উত্তর:**
+> **আপনার উত্তর:i said those 3 goal that are over recorded add them to the same team's goals in same player name, where goals are underrecorded**
 >
 > <!-- -->
 
@@ -447,70 +447,184 @@ the transfer stays unrecorded.
 I would take **a** — you told me the transfer happened, and a database that
 cannot say so will trip over this again next season.
 
-> **আপনার উত্তর:**
+> **আপনার উত্তর: add their transfer , and try to match player of the match according to transfer window, how they were in which team after and before window
+> i want each man of the match given in csv to be entered in the database**
 >
 > <!-- -->
 
 ---
 
-## 12 · The plan, once those two are answered
+## 12 · Your last two answers, and what I checked
 
-Nothing is written until you have answered §11.
+### 12.1 · The three surplus goals
 
-**1 · A migration, only if §11.2 is (a).** `roster_memberships` gets the eleven
-transfers, and `enforce_motm` starts asking whether the player was at the club
-on the day rather than today. Nothing else in the schema changes — every column
-the import needs already exists.
+> _"i said those 3 goal that are over recorded add them to the same team's goals
+> in same player name, where goals are underrecorded"_
 
-**2 · Two spelling maps, in the importer and nowhere else.** `DESTROYER FC` to
-The Destroyers FC, and the five player variants. Our database is not edited.
+Understood: the goal keeps its player, and moves to a Gameweek where Blaze
+Dominion is **short**. That satisfies both of your earlier rules at once — the
+season total and the Golden Boot stay exact, and no match is credited with more
+goals than it had.
 
-**3 · Men of the match — 150 rows.** The source names the match and the player,
-so there is nothing to decide. 142 go straight in; the other eight depend on
-§11.2.
+Here is Blaze Dominion's whole season, so you can see where the room is:
 
-**4 · Goals and assists, in three passes of decreasing certainty**, and the
-importer will record which pass each row came from so you can see the
-difference:
+| GW  | Club scored | Credited | Gap         |
+| --- | ----------- | -------- | ----------- |
+| 5   | 4           | 3        | **1 short** |
+| 10  | 6           | 7        | **1 over**  |
+| 14  | 4           | 0        | **4 short** |
+| 15  | 5           | 7        | **2 over**  |
+| 17  | 11          | 7        | **4 short** |
 
-- **Certain — 258 rows.** Gameweeks 1–5 carry their own match id.
-- **Determined — 296 rows.** Gameweeks 6–17 where the answer is forced. Two
-  facts do the forcing: a club's players' goals in a match must add up to what
-  the club scored, and the database allows a player only one row per match — so
-  a player with two rows in a Gameweek **must** have played in two different
-  matches. Together those pin 238 goal rows and 58 assist rows with no choice
-  left.
-- **Dealt — 304 rows.** The rest, placed by best fit. This is your "calculative
-  guess": the player, the Gameweek, the club and the totals are all true, and
-  only _which of that club's two matches_ is inferred.
+_(Every other Blaze Gameweek is exact. Gameweek 14 is empty because that is the
+one match missing from the source entirely — VCL, Blaze 3–0 The Hate Central.)_
 
-**5 · Player of the week — 17 rows.** Highest Gameweek total, as you chose,
-written as `player_awards`. Three Gameweeks have a tie and I will list them for
-you rather than break the tie myself.
+**My proposal, and the reason for it.** Of the surplus rows, three belong to
+players who **already have a row in Gameweek 17**, so the goal lands on a match
+they were part of rather than one they have to be written into:
 
-**6 · The gate, and this is the part that matters.** After importing, I rebuild
-the three leaderboards from our own database and compare them with the source
+| Move   | From                    | To                                | Why that player        |
+| ------ | ----------------------- | --------------------------------- | ---------------------- |
+| 1 goal | GW10 — Samuel Eto&#39;o | GW17 — Samuel Eto&#39;o (3G → 4G) | already scored in GW17 |
+| 1 goal | GW15 — Samuel Eto&#39;o | GW17 — Samuel Eto&#39;o (4G → 5G) | as above               |
+| 1 goal | GW15 — Roy Makaay       | GW17 — Roy Makaay (1G → 2G)       | already scored in GW17 |
+
+After the moves everything fits: Gameweek 10 becomes 6 credited against 6
+scored, Gameweek 15 becomes 5 against 5, and Gameweek 17 becomes 10 against 11 —
+still one short, which is fine and expected.
+
+I chose Gameweek 17 over Gameweek 14 deliberately: Gameweek 14 has **no rows at
+all**, so a goal moved there would mean inventing an appearance for a player the
+source never mentions in that match. Gameweek 17 needs nothing invented.
+
+Francesco Totti keeps all his goals in both weeks — the arithmetic works out
+without touching him.
+
+### 12.2 · The transfer window — checked, and it holds perfectly
+
+> _"add their transfer, and try to match player of the match according to
+> transfer window... i want each man of the match given in csv to be entered"_
+
+I tested your rule against every row in the source. **It is exact:**
+
+- All eleven movers appear at their **old** club in Gameweeks 1–9 only, and at
+  their **new** club in Gameweeks 10–17 only. **Not one overlap.**
+- Applying "old club before Gameweek 10, new club from Gameweek 10" to the men
+  of the match: **150 of 150 resolve to one of the two clubs.** Including all
+  eight that looked wrong.
+
+So every man of the match in the CSV can go in, as you asked.
+
+`roster_memberships` turns out to be a better fit than I realised — besides
+`joined_on` and `left_on` it already has **`joined_gameweek_id` and
+`left_gameweek_id`**, which is exactly how you think about the window. The
+eleven transfers become: old membership left at Gameweek 9, new membership
+joined at Gameweek 10.
+
+---
+
+## 13 · The plan
+
+Nothing is written until you say go. Roughly a day and a half.
+
+### Step 1 · A migration — the transfer window
+
+- Eleven old memberships closed at **Gameweek 9**, eleven new ones opened at
+  **Gameweek 10**, in `roster_memberships`. No player's current club changes;
+  this only records where they were before.
+- `enforce_motm` changes one question: instead of "is this player at one of
+  these two clubs **now**", it asks "**was** this player at one of them when
+  this match was played". Written against `roster_memberships`, so it stays true
+  for every future season and next season's window costs nothing.
+- Guarded the way the others are: if a player has no membership covering the
+  match, the check falls back to their current club, so nothing that works today
+  stops working.
+
+### Step 2 · The importer — `scripts/import-goal-csv.mjs`
+
+Two name maps live in the script and nowhere else: `DESTROYER FC` and the five
+player spellings. **Our database is not edited** — your instruction.
+
+**Men of the match — 150 rows.** The source names the match and the player;
+there is nothing to infer. All 150.
+
+**Goals and assists — 858 rows, in three passes of falling certainty.** Every
+row is written with the pass it came from, so you can always see which is which:
+
+| Pass           | Rows | How the match is decided                                |
+| -------------- | ---- | ------------------------------------------------------- |
+| **Certain**    | 258  | The source gives the match id. Gameweeks 1–5.           |
+| **Determined** | 296  | Only one arrangement is possible.                       |
+| **Dealt**      | 304  | Several fit; best fit chosen. Your "calculative guess". |
+
+Two facts do the determining, and together they are stronger than either alone:
+a club's players' goals in a match must add up to what the club scored, and the
+database allows one row per player per match — so a player with two rows in a
+Gameweek **must** have played two different matches.
+
+Each row's club is the club they were at **that Gameweek**, not today, so
+Luis Suárez's Gameweek 5 goals are filed under Scarlet Shield XI.
+
+**The three surplus goals** are moved as §12.1 describes, and the script prints
+each move by name so it is never silent.
+
+**Player of the week — 17 rows**, highest Gameweek total, as `player_awards`.
+Three Gameweeks tie on the total; I will list them and let you break the tie
+rather than pick.
+
+### Step 3 · The gate — `scripts/verify-goal-csv.mjs`
+
+Rebuild all three leaderboards from **our** database and compare with the source
 **rank for rank**:
 
-- VPL Golden Boot — 338 players, 533 goals
-- VCL Golden Boot — 338 players, 216 goals
-- Playmaker — 338 players, 626 assists
+|                 | Players | Total       |
+| --------------- | ------- | ----------- |
+| VPL Golden Boot | 338     | 533 goals   |
+| VCL Golden Boot | 338     | 216 goals   |
+| Playmaker       | 338     | 626 assists |
 
-If they do not reproduce exactly, the import is wrong and I will say so rather
-than ship it — the same way `verify-season-08` gates the league tables. The
+Plus: no match credited with more goals than it scored, every club's Gameweek
+totals right, and all 150 men of the match present.
+
+If it does not reproduce exactly, **the import is wrong and I will say so rather
+than ship it** — the same gate `verify-season-08` gives the league tables. The
 three players whose weekly rows already disagree with the leaderboards by one
-(Nicolò Barella, Roberto Donadoni, Fernando Torres) will be reported as known
-exceptions rather than silently absorbed.
+(Nicolò Barella +1, Roberto Donadoni +1, Fernando Torres +1 goal and +1 assist)
+are reported as known exceptions rather than quietly absorbed.
 
-**7 · What the site gains.** `/stats` fills in — top scorers, assists,
-involvement, per competition and overall. Every match page gains its scorers and
-its man of the match. Player pages gain real numbers. And Season 8 can be closed
-with a player of the tournament chosen from evidence rather than memory.
+### Step 4 · What the site gains
 
-**Rough size:** a day, plus half a day if §11.2 is (a).
+`/stats` fills in — scorers, assists, involvement, per competition and overall.
+Every match page gains its scorers and its man of the match. Player pages gain
+real numbers. And Season 8 can be closed with a player of the tournament chosen
+from evidence.
 
-**What stays untrue afterwards, and I would rather say it now than be asked
-later:** for the 304 dealt rows, the _match_ a goal is filed against is inferred.
-Season totals, club totals, Gameweek totals and both leaderboards are exact. If
-you ever want every match right too, the only way is the match id — and 53
-matches already have one, so the spreadsheet can clearly carry it.
+### What will still not be true, said plainly
+
+For the **304 dealt rows**, _which_ of a club's two matches that Gameweek a goal
+is filed against is inferred. The player, the club, the Gameweek, the season
+total, the club total and both leaderboards are all exact. Only the match is a
+guess, and the import records that it was one.
+
+Four goals in Gameweek 14 have no scorers at all, because the source is missing
+that match (Blaze 3–0 The Hate Central). If you ever find those rows, they drop
+straight in.
+
+---
+
+## 14 · One thing to confirm before I start
+
+**§12.1 — the three moved goals.** There were several valid ways to do what you
+asked, and I picked the one that invents nothing: two goals added to **Samuel
+Eto&#39;o** in Gameweek 17 and one to **Roy Makaay** in Gameweek 17, taken from
+their own Gameweek 10 and 15 rows.
+
+A yes is enough. If you would rather they went to a different Gameweek or a
+different player — Gameweek 5 is also one short, and Gameweek 14 is four short
+— say which and I will follow that instead.
+
+> **আপনার উত্তর:**
+>
+> <!-- -->
+
+Everything else is settled. Say go and I will build it.
