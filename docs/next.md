@@ -46,7 +46,7 @@ squads, ready for its results.
 
 > **আপনার উত্তর** — Season 09 row-টাকে Season 08 বানিয়ে দেব?
 >
-> <!-- -->
+> <!-- eta keno abar ask korso? ekbar to bollam, season 9 demo chilo, ota r thakbe na, r 12 ta team season 8 er hobe, eta already kore feleso maybe, taw check dio -->
 
 ---
 
@@ -106,7 +106,7 @@ impression.
 
 > **আপনার উত্তর** — Season 8 এর শেষ অংশ দিয়ে লাইভ করব?
 >
-> <!-- -->
+> <!-- live er bepare ami pore bolbo -->
 
 ---
 
@@ -166,7 +166,7 @@ single cell fails to round-trip.
   the Final are not.**
 - **GD is `#NAME?` in both tables** — a broken formula. It does not matter: GD
   is a generated column here, computed from GF and GA, and both are correct.
-
+> <!-- source gulo ami delete kore disi jate r future confusion na hoy, egulo already update kore feleso-->
 ---
 
 ## 4 · The supermatch — the one thing with no home yet
@@ -210,7 +210,7 @@ happen.
 
 > **আপনার উত্তর** — A, B না C? (আমি B বলছি)
 >
-> <!-- -->
+> <!--its already fixed i guess, you can remove this point from here now -->
 
 ### The rule needs recording too, not just the result
 
@@ -218,7 +218,7 @@ Whatever we choose, `competitions.config` should say how _that_ season's ties
 were settled — `{ "level_tie": "replay" }` beside the existing `away_goals` —
 so that Season 9 changing the rule does not silently rewrite what Season 8 did.
 The rulebook already has a place for this; the config is what the engine reads.
-
+> <!--this will discussed once season 9 rule is finalized, you can drop the point now-->
 ---
 
 ## 5 · Decided, 28 August
