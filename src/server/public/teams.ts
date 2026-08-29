@@ -226,6 +226,132 @@ export async function getManager(id: string) {
   return data ?? null;
 }
 
+export type ManagedClub = {
+  teamId: string;
+  name: string;
+  slug: string | null;
+  logoUrl: string | null;
+  /** The seasons they had it, newest first. */
+  seasons: number[];
+  /** True when this is the club they run now, not one they used to. */
+  current: boolean;
+};
+
+/**
+ * The clubs a manager has run, and when.
+ *
+ * `teams.manager_id` answers "which club now" and nothing else — it is unique,
+ * because four RLS and storage rules read it to decide who may edit a club, so
+ * it cannot be made to hold a history without handing out write access to every
+ * club in that history. `season_team_snapshots` is where the history goes: one
+ * row per club per season, with the manager who had it.
+ *
+ * That is why a manager can appear on a retired club here while running a live
+ * one — Tashil Tazim has The Hate Central FC today and Chatgaiya FC in Seasons
+ * 1, 3 and 4 — without the two records fighting over one column.
+ *
+ * The current club comes first and is always included, even with no snapshots
+ * behind it, because a manager appointed this season has run a club whether or
+ * not a season has closed since.
+ */
+export async function getManagedClubs(managerId: string): Promise<ManagedClub[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(TAG.managers, TAG.teams, TAG.seasons);
+  const supabase = publicClient();
+
+  const [{ data: snapshots }, { data: current }] = await Promise.all([
+    supabase
+      .from("season_team_snapshots")
+      .select("team_id, name, seasons(number), teams(slug, logo_url)")
+      .eq("manager_id", managerId),
+    supabase
+      .from("teams")
+      .select("id, name, slug, logo_url, status")
+      .eq("manager_id", managerId)
+      .maybeSingle(),
+  ]);
+
+  const byTeam = new Map<string, ManagedClub>();
+
+  if (current) {
+    byTeam.set(current.id, {
+      teamId: current.id,
+      name: current.name,
+      slug: current.slug,
+      logoUrl: current.logo_url,
+      seasons: [],
+      // Holding a retired club is not managing one now. Sixteen of these
+      // managers sit on `teams.manager_id` for a club that stopped playing
+      // years ago, and calling that "current" would be a plain untruth.
+      current: current.status === "active",
+    });
+  }
+
+  for (const row of snapshots ?? []) {
+    const club = byTeam.get(row.team_id) ?? {
+      teamId: row.team_id,
+      // The snapshot's name is the club as it was that season; a club that has
+      // since been renamed keeps the name it played under.
+      name: row.name,
+      slug: row.teams?.slug ?? null,
+      logoUrl: row.teams?.logo_url ?? null,
+      seasons: [],
+      current: false,
+    };
+    const number = row.seasons?.number;
+    if (typeof number === "number") club.seasons.push(number);
+    byTeam.set(row.team_id, club);
+  }
+
+  return [...byTeam.values()]
+    .map((club) => ({ ...club, seasons: club.seasons.sort((a, b) => b - a) }))
+    .sort((a, b) => {
+      if (a.current !== b.current) return a.current ? -1 : 1;
+      return (b.seasons[0] ?? 0) - (a.seasons[0] ?? 0);
+    });
+}
+
+export type PastManager = {
+  managerId: string | null;
+  name: string;
+  seasons: number[];
+};
+
+/**
+ * Who has run this club, from the snapshots — for a club with no current
+ * manager, which is every retired one.
+ */
+export async function getClubManagers(teamId: string): Promise<PastManager[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(TAG.managers, TAG.teams, TAG.seasons);
+  const supabase = publicClient();
+
+  const { data } = await supabase
+    .from("season_team_snapshots")
+    .select("manager_id, manager_name, seasons(number)")
+    .eq("team_id", teamId)
+    .not("manager_name", "is", null);
+
+  const byName = new Map<string, PastManager>();
+  for (const row of data ?? []) {
+    const key = row.manager_id ?? row.manager_name ?? "";
+    const entry = byName.get(key) ?? {
+      managerId: row.manager_id,
+      name: row.manager_name ?? "",
+      seasons: [],
+    };
+    const number = row.seasons?.number;
+    if (typeof number === "number") entry.seasons.push(number);
+    byName.set(key, entry);
+  }
+
+  return [...byName.values()]
+    .map((m) => ({ ...m, seasons: m.seasons.sort((a, b) => b - a) }))
+    .sort((a, b) => (b.seasons[0] ?? 0) - (a.seasons[0] ?? 0));
+}
+
 export type ClubRecord = {
   played: number;
   won: number;

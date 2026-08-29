@@ -6,6 +6,7 @@ import {
   getSquad,
   getClubHistory,
   getClubSeasonSquads,
+  getClubManagers,
 } from "@/server/public/teams";
 import { getTeamMatches, getTeamMatchesAllTime } from "@/server/public/matches";
 import { StatTile } from "@/components/ui/surface";
@@ -110,14 +111,16 @@ export default async function TeamProfilePage({
   if (!team) notFound();
 
   const season = await getCurrentSeason();
-  const [squad, matches, honours, history, allMatches, seasonSquads] = await Promise.all([
-    getSquad(team.id),
-    season ? getTeamMatches(team.id, season.id) : Promise.resolve([]),
-    getTeamHonours(team.id),
-    getClubHistory(team.id),
-    getTeamMatchesAllTime(team.id),
-    getClubSeasonSquads(team.id),
-  ]);
+  const [squad, matches, honours, history, allMatches, seasonSquads, pastManagers] =
+    await Promise.all([
+      getSquad(team.id),
+      season ? getTeamMatches(team.id, season.id) : Promise.resolve([]),
+      getTeamHonours(team.id),
+      getClubHistory(team.id),
+      getTeamMatchesAllTime(team.id),
+      getClubSeasonSquads(team.id),
+      getClubManagers(team.id),
+    ]);
 
   const fixtures = matches.filter((m) => m.status !== "played");
   const results = matches.filter((m) => m.status === "played");
@@ -197,6 +200,15 @@ export default async function TeamProfilePage({
 
   const manager = team.managers;
 
+  /*
+    A club with nobody on `teams.manager_id` may still have been run by someone.
+    Chatgaiya FC is the case: Tashil Tazim had it in Seasons 1, 3 and 4 and runs
+    The Hate Central FC now, and that column is unique because four RLS rules
+    read it to decide who may edit a club — so he cannot be on both. The
+    snapshots know, and the header asks them when the column is empty.
+  */
+  const formerManagers = manager ? [] : pastManagers;
+
   return (
     <div className="flex flex-col gap-6">
       <EntityHeader
@@ -214,6 +226,19 @@ export default async function TeamProfilePage({
                 {manager.nickname ? ` (${manager.nickname})` : ""}
               </Link>
             ) : null}
+            {formerManagers.map((past) =>
+              past.managerId ? (
+                <Link
+                  key={past.managerId}
+                  href={`/managers/${past.managerId}`}
+                  className="text-accent-blue hover:underline"
+                >
+                  {past.name}
+                </Link>
+              ) : (
+                <span key={past.name}>{past.name}</span>
+              ),
+            )}
             {team.founded ? <span>Est. {team.founded}</span> : null}
             {team.status === "retired" ? <Badge variant="outline">Inactive</Badge> : null}
           </>

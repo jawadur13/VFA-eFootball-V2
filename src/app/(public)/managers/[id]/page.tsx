@@ -4,6 +4,7 @@ import {
   getManager,
   getTeamBySlug,
   getClubHistory,
+  getManagedClubs,
 } from "@/server/public/teams";
 import { getCurrentSeason } from "@/server/public/seasons";
 import { StatTile } from "@/components/ui/surface";
@@ -50,22 +51,29 @@ export default async function ManagerPage({
   const team = manager.teams;
 
   /*
-    Their club's season, not theirs.
+    Two different things, and the difference matters.
 
-    Nothing in this database records who managed what and when —
-    `season_team_snapshots` carries a `manager_id` and is empty, because it is
-    only written when a season is closed and none has been closed since the
-    column existed. So there is no such thing as "seasons managed", "win rate as
-    a manager", or "clubs they have run", and inventing one out of the club's
-    history would credit this manager with results from before they arrived.
+    `clubs` is what this manager has run and when — real, now that
+    `season_team_snapshots` is filled in for the retired clubs. It says which
+    seasons, not how those seasons went.
 
-    What is true and worth showing: this is the club they run, and this is how
-    that club is doing. The heading says whose record it is.
+    The record below is still the *club's*, not theirs. Knowing somebody had a
+    club in Season 4 is not the same as knowing they had it for every match of
+    it, and a "win rate as a manager" built on that would be a guess wearing a
+    number. The heading says whose record it is.
   */
-  const [season, club] = await Promise.all([
+  const [season, club, clubs] = await Promise.all([
     getCurrentSeason(),
     team ? getTeamBySlug(team.slug) : Promise.resolve(null),
+    getManagedClubs(id),
   ]);
+  /*
+    The section earns its place only when there is history the header does not
+    already show — but once it is there it lists every club, current one
+    included. A list headed "Clubs run" that omits the club they run reads as a
+    mistake, whatever the header says a few lines above it.
+  */
+  const past = clubs.some((c) => c.seasons.length > 0) ? clubs : [];
   const history = club ? await getClubHistory(club.id) : null;
   const thisSeason = (history?.seasons ?? []).filter(
     (row) => row.seasonNumber === (season?.number ?? -1),
@@ -116,6 +124,40 @@ export default async function ManagerPage({
 
       <SocialRow socials={manager.socials} />
 
+      {past.length > 0 ? (
+        <section className="flex flex-col gap-3">
+          <h2 className="text-subtitle font-display text-fg">Clubs run</h2>
+          <ul className="flex flex-col gap-2">
+            {past.map((club) => (
+              <li
+                key={club.teamId}
+                className="flex flex-wrap items-center gap-2 text-body text-fg-body"
+              >
+                <TeamCrest name={club.name} logoUrl={club.logoUrl} size={20} />
+                {club.slug ? (
+                  <Link
+                    href={`/teams/${club.slug}`}
+                    className="text-accent-blue hover:underline"
+                  >
+                    {club.name}
+                  </Link>
+                ) : (
+                  <span>{club.name}</span>
+                )}
+                {club.current ? <Badge>Current</Badge> : null}
+                {club.seasons.length > 0 ? (
+                  <span className="text-fg-muted">
+                    {club.seasons.length === 1
+                      ? `Season ${club.seasons[0]}`
+                      : `Seasons ${[...club.seasons].reverse().join(", ")}`}
+                  </span>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
       {team && thisSeason.length > 0 ? (
         <section className="flex flex-col gap-3">
           <h2 className="text-subtitle font-display text-fg">
@@ -149,9 +191,9 @@ export default async function ManagerPage({
             </div>
           ))}
           <p className="text-small text-fg-subtle">
-            The club&apos;s record, not a manager&apos;s: who ran a club in an
-            earlier season was never recorded, so nothing here is a career
-            total.
+            The club&apos;s record, not a manager&apos;s. Which seasons somebody
+            had a club is on record; how much of each season they were there for
+            is not, so nothing here is a career total.
           </p>
         </section>
       ) : null}
