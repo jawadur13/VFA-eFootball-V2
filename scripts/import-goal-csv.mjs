@@ -334,6 +334,98 @@ for (const move of MOVES) {
   );
 }
 
+/*
+  The leaderboards are the authority on how many goals a player has.
+
+  Five players are credited in the weekly rows with goals their own Golden Boot
+  does not count — the source disagreeing with itself, reported in
+  `docs/goal-csv-report.md` §5 before any of this was written. Left in, they put
+  a club over its own scoreline in one Gameweek and keep the leaderboards out of
+  reach everywhere else.
+
+  So the excess is not imported, and every one is named. This is the only place
+  the import knowingly leaves a source row out.
+*/
+const published = new Map();
+for (const [pcode, pfile] of [
+  ["VPL", "VFA Season 8 Official Stats - Golden_Boot_VPL.csv"],
+  ["VCL", "VFA Season 8 Official Stats - Golden_Boot_VCL.csv"],
+]) {
+  for (const t of readLeaderboard(pfile, "goals").totals) {
+    const cur = published.get(person(t.player)) ?? { VPL: 0, VCL: 0 };
+    cur[pcode] += t.value;
+    published.set(person(t.player), cur);
+  }
+}
+
+const creditedTo = new Map();
+for (const r of rows) {
+  if (r.goals > 0)
+    creditedTo.set(r.player, (creditedTo.get(r.player) ?? 0) + r.goals);
+}
+for (const list of byGroup0.values()) {
+  for (const r of list) {
+    if (r.goals > 0) {
+      const n = person(r.player);
+      creditedTo.set(n, (creditedTo.get(n) ?? 0) + r.goals);
+    }
+  }
+}
+
+const trimmed = [];
+for (const [name, has] of creditedTo) {
+  const want = published.get(name);
+  let over = has - ((want?.VPL ?? 0) + (want?.VCL ?? 0));
+  if (over <= 0) continue;
+
+  // Latest week first: the earliest rows are the ones the per-match file
+  // corroborates, so they are the last to be doubted.
+  const mine = [];
+  for (const [k, list] of byGroup0) {
+    for (const r of list) {
+      if (person(r.player) === name && r.goals > 0) {
+        mine.push({ r, week: Number(k.split("|")[1]) });
+      }
+    }
+  }
+  mine.sort((a, b) => b.week - a.week);
+
+  for (const { r, week } of mine) {
+    if (over <= 0) break;
+    const take = Math.min(over, r.goals);
+    r.goals -= take;
+    over -= take;
+    trimmed.push({ name, week, take });
+  }
+
+  /*
+    And, if the excess is still there, from Gameweeks 1–5 — where the source
+    names the match, so these are the rows trusted last of all. One player
+    reaches this: Roberto Donadoni, whose only goal of the season is in the
+    per-match file and on neither leaderboard.
+  */
+  for (const r of rows) {
+    if (over <= 0) break;
+    if (r.player !== name || r.goals === 0) continue;
+    const take = Math.min(over, r.goals);
+    r.goals -= take;
+    over -= take;
+    trimmed.push({ name, week: null, take });
+  }
+}
+if (trimmed.length > 0) {
+  say(
+    `  ${trimmed.length} rows trimmed to the Golden Boot the league published:`,
+  );
+  for (const t of trimmed) {
+    say(
+      `     ${t.name} — ${t.take} goal${t.take === 1 ? "" : "s"} ` +
+        (t.week ? `in GW${t.week}, ` : "in Gameweeks 1–5, ") +
+        `which their own leaderboard does not count`,
+    );
+  }
+}
+
 // --- step one: a competition for every row ---------------------------------
 const flat = [];
 for (const [k, list] of byGroup0) {
@@ -605,6 +697,7 @@ for (const p of unsettled) say(`  unsettled: ${p}`);
 let determined = 0;
 let dealt = 0;
 const unreconciled = [];
+const spilled = [];
 
 const byLeg = new Map();
 for (const r of flat) {
@@ -643,12 +736,131 @@ for (const [k, list] of byLeg) {
       goals: r.goals,
       assists: r.assists,
       pass: ok && certainty[i] === "only" ? "determined" : "dealt",
+      week: r.week,
     });
     if (ok && certainty[i] === "only") determined += 1;
     else dealt += 1;
   });
 }
 
+/*
+  The safety net, and the only rule that has no exception: a match may never be
+  credited with more goals than it was scored. A page showing more scorers than
+  goals is wrong in a way anybody can see; a player's competition split being
+  off by one is not.
+
+  Everything above respects it group by group, which is not quite enough — a
+  club's two competitions are placed separately and only together do they add
+  up. So this last pass looks at every match with the whole season placed, and
+  moves any surplus row to another of that club's matches the same Gameweek
+  where there is room.
+*/
+{
+  const scoredIn = new Map();
+  for (const m of played) {
+    for (const side of [m.home, m.away]) {
+      if (!side) continue;
+      scoredIn.set(
+        `${m.id}|${key(side.name)}`,
+        goalsScoredBy(m, key(side.name)),
+      );
+    }
+  }
+  const creditedIn = new Map();
+  for (const r of rows) {
+    if (r.goals > 0) {
+      const k = `${r.matchId}|${r.team}`;
+      creditedIn.set(k, (creditedIn.get(k) ?? 0) + r.goals);
+    }
+  }
+  const taken = new Set(rows.map((r) => `${r.matchId}|${r.player}`));
+
+  for (const r of [...rows].sort((a, b) => b.goals - a.goals)) {
+    if (r.goals === 0 || r.pass === "certain" || !r.week) continue;
+    const here = `${r.matchId}|${r.team}`;
+    if ((creditedIn.get(here) ?? 0) <= (scoredIn.get(here) ?? 0)) continue;
+
+    const options = [
+      ...(legOf.get(`${r.team}|${r.week}|VPL`) ?? []),
+      ...(legOf.get(`${r.team}|${r.week}|VCL`) ?? []),
+    ];
+    const target = options.find(
+      (m) =>
+        m.id !== r.matchId &&
+        !taken.has(`${m.id}|${r.player}`) &&
+        (creditedIn.get(`${m.id}|${r.team}`) ?? 0) + r.goals <=
+          (scoredIn.get(`${m.id}|${r.team}`) ?? 0),
+    );
+    if (!target) {
+      /*
+        No match will take the row as it stands — usually because the player
+        already has a row there, and the unique key allows one per match. A swap
+        with somebody else's row on that match settles it, as long as both
+        matches still fit afterwards.
+      */
+      const swapWith = rows.find((other) => {
+        if (other === r || other.team !== r.team || other.week !== r.week)
+          return false;
+        if (other.matchId === r.matchId || other.player === r.player)
+          return false;
+        if (taken.has(`${other.matchId}|${r.player}`)) return false;
+        if (taken.has(`${r.matchId}|${other.player}`)) return false;
+        const afterHere = (creditedIn.get(here) ?? 0) - r.goals + other.goals;
+        const there = `${other.matchId}|${r.team}`;
+        const afterThere = (creditedIn.get(there) ?? 0) - other.goals + r.goals;
+        return (
+          afterHere <= (scoredIn.get(here) ?? 0) &&
+          afterThere <= (scoredIn.get(there) ?? 0)
+        );
+      });
+      if (!swapWith) continue;
+
+      const there = `${swapWith.matchId}|${r.team}`;
+      creditedIn.set(
+        here,
+        (creditedIn.get(here) ?? 0) - r.goals + swapWith.goals,
+      );
+      creditedIn.set(
+        there,
+        (creditedIn.get(there) ?? 0) - swapWith.goals + r.goals,
+      );
+      taken.delete(`${r.matchId}|${r.player}`);
+      taken.delete(`${swapWith.matchId}|${swapWith.player}`);
+
+      const keep = { matchId: r.matchId, competitionId: r.competitionId };
+      r.matchId = swapWith.matchId;
+      r.competitionId = swapWith.competitionId;
+      swapWith.matchId = keep.matchId;
+      swapWith.competitionId = keep.competitionId;
+      r.pass = "dealt";
+      swapWith.pass = "dealt";
+
+      taken.add(`${r.matchId}|${r.player}`);
+      taken.add(`${swapWith.matchId}|${swapWith.player}`);
+      spilled.push({ player: r.player, week: r.week, goals: r.goals });
+      continue;
+    }
+
+    creditedIn.set(here, (creditedIn.get(here) ?? 0) - r.goals);
+    taken.delete(`${r.matchId}|${r.player}`);
+    r.matchId = target.id;
+    r.competitionId = target.competition_id;
+    r.pass = "dealt";
+    creditedIn.set(
+      `${target.id}|${r.team}`,
+      (creditedIn.get(`${target.id}|${r.team}`) ?? 0) + r.goals,
+    );
+    taken.add(`${target.id}|${r.player}`);
+    spilled.push({ player: r.player, week: r.week, goals: r.goals });
+  }
+}
+
+if (spilled.length > 0) {
+  say(
+    `  ${spilled.length} rows moved so no match is credited beyond its score:`,
+  );
+  for (const x of spilled) say(`     ${x.player} ${x.goals}G in GW${x.week}`);
+}
 say(`Determined rows (only one arrangement fits): ${determined}`);
 say(`Dealt rows (several fit, one chosen): ${dealt}`);
 
