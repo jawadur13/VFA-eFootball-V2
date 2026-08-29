@@ -164,7 +164,19 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       >
         Skip to content
       </a>
-      <aside className="hidden w-60 shrink-0 flex-col border-r border-sidebar-border bg-sidebar px-3 py-4 md:flex">
+      {/*
+        The sidebar scrolls on its own, and stays put while the page moves.
+
+        Without `h-svh` it inherits the row's height — the whole document — and
+        `sticky` has nothing to do, because an element as tall as its container
+        never needs to move. So: exactly one viewport tall, pinned to the top,
+        and `overflow-y-auto` for the day the nav outgrows a short screen.
+        `self-start` because the row would otherwise stretch it back.
+
+        Below `md` none of this applies: the sidebar is not rendered at all and
+        the header above the content carries the drawer instead.
+      */}
+      <aside className="hidden w-60 shrink-0 flex-col self-start sticky top-0 h-svh overflow-y-auto border-r border-sidebar-border bg-sidebar px-3 py-4 md:flex">
         <Link href="/admin" className="mb-6 flex items-center gap-2 px-2">
           <Image src="/logos/VFA_logo.webp" alt="VFA" width={32} height={32} />
           <span className="text-subtitle font-display text-fg">VFA Admin</span>
