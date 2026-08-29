@@ -6,17 +6,26 @@
  * runners-up, the biggest win anyone has managed, the clubs that stopped
  * playing. This turns that into something a reader can move through.
  *
- * **Every sentence is checked against the database.** Nothing is invented,
- * nothing is rounded up, and where the record is missing the article says so
- * rather than filling the gap — Season 2's results did not survive, and there
- * is a piece about that instead of a piece pretending otherwise.
+ * **Every sentence is checked against the database, as at the date it carries.**
+ * That second half is the hard part, and the thing this file got wrong first
+ * time. A Season 1 report cannot say "778 matches across eight seasons",
+ * because in Season 1 there had been forty. It cannot call a club's first title
+ * their only one, or a competition's first staging its last. Every figure below
+ * was recomputed with the later seasons excluded, and where a fact only becomes
+ * true later, the piece that states it is dated later — which is why three
+ * pieces sit in the season *after* the one they are about. A club has not
+ * "failed to come back" until the next season's entries are in.
+ *
+ * The archive pieces at the end are the one deliberate exception, and they are
+ * scoped rather than fudged: dated at the start of Season 8 and counting
+ * **Seasons 1 to 7 only** — 603 matches, 2,239 goals — so they stay true as
+ * Season 8's own results come in.
  *
  * **What cannot be written.** No goalscorer was recorded before Season 8, so
  * there is not one player story in the archive: who scored, who was best, who
- * carried a club — none of it exists. Every piece here is about clubs and
- * results. Seasons 3 and 7 also hold far fewer matches than the seasons around
- * them (27 and 62 against Season 6's 209), so nothing here claims to describe
- * a whole season of theirs.
+ * carried a club — none of it exists. Season 2 and the Season 3 league have no
+ * results at all. Where the record is missing the piece says so rather than
+ * filling the gap.
  *
  * **The dates are reconstructed.** Only Season 8 has real ones — 2 June to 4
  * September 2026, from its Gameweeks. The rest are laid out backwards at four
@@ -24,11 +33,12 @@
  * in order and an older piece looks its age. They are plausible, not historical,
  * and `SEASON_DAYS` below is the whole of the assumption.
  *
- * Everything is written as a **draft**. Nothing appears on the site until it is
- * published from `/admin/news`.
+ * New articles are written as **drafts**. `--update` rewrites articles that are
+ * already there and deliberately does not touch whether they are published.
  *
  *   node scripts/seed-archive-news.mjs --dry
  *   node scripts/seed-archive-news.mjs
+ *   node scripts/seed-archive-news.mjs --update
  */
 import { createClient } from "@supabase/supabase-js";
 import { loadEnv, requireEnv } from "./lib/env.mjs";
@@ -44,6 +54,7 @@ const db = createClient(NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SECRET_KEY, {
 });
 
 const dry = process.argv.includes("--dry");
+const update = process.argv.includes("--update");
 
 // --- the calendar ------------------------------------------------------------
 /** Season 8's real first Gameweek, from the database. Everything counts back. */
@@ -80,18 +91,9 @@ function during(season, part) {
   start, a title at the end, a record where it happened.
 
   `badge` picks the competition logo. `crests` names clubs whose badge is drawn
-  on the cover — only the twelve still playing have one, so the older clubs
-  appear by name alone.
-*/
-/*
-  `at` is how far through its season the piece is dated. An opener sits at the
-  start, a title at the end, a record where it happened.
-
-  `badge` picks the competition logo. `crests` names clubs whose badge is drawn
   on the cover — only the twelve still playing have one, so the retired clubs
-  appear by name alone.
-
-  Every number below was read out of the database before it was written down.
+  appear by name alone. `wasSlug` lets `--update` find a piece that has since
+  been retitled.
 */
 const ARTICLES = [
   // ---------------------------------------------------------------- Season 1
@@ -111,20 +113,22 @@ Forty matches are scheduled. By the end of them the league will know something i
     badge: "VPL",
     crests: ["Wretchedly Terrible FC"],
     title: "Wretchedly Terrible FC put twelve past Matriskx FC",
-    excerpt: "12–0. Nothing in eight seasons has come close since.",
-    body: `Wretchedly Terrible FC beat Matriskx FC **12–0** this week, in what is comfortably the heaviest defeat the league has seen.
+    excerpt: "12–0, in a league that has not seen anything like it.",
+    body: `Wretchedly Terrible FC beat Matriskx FC **12–0** this week — the heaviest defeat this league has seen.
 
-It is worth saying plainly how far ahead of everything else this is. Across eight seasons and 778 matches, no other result has been won by more than ten goals. It is the biggest win in VFA history, and nobody has been near it since.`,
+There is not a great deal to report beyond the number. Matriskx FC are still looking for their first win of the season. Wretchedly Terrible FC take the points and a scoreline that is going to be difficult for anyone to beat.`,
   },
   {
     season: 1,
     at: 0.98,
     badge: "VPL",
     title: "FC Narsingdi Blasters are the first VFA champions",
-    excerpt: "Chatgaiya FC finish second in the association's first season.",
+    excerpt: "Chatgaiya FC won eight of their ten and still finished second.",
     body: `**FC Narsingdi Blasters** are champions of the first VFA Premier League. **Chatgaiya FC** finish as runners-up.
 
-Forty matches, 139 goals, nine clubs — a small season by what came later, and the one every other season is measured from. The Blasters' name goes on the honours board first.`,
+Chatgaiya FC will wonder how. They won eight of their ten matches, scored twenty-five and conceded seven, and it was not enough. The Blasters won five and drew three, and it is their name that goes on the honours board first.
+
+Forty matches, 139 goals, nine clubs. That is the whole of the association's record so far, and every season after this one gets measured against it.`,
   },
 
   // ---------------------------------------------------------------- Season 2
@@ -142,10 +146,12 @@ Forty matches, 139 goals, nine clubs — a small season by what came later, and 
     badge: "VPL",
     crests: ["Wretchedly Terrible FC", "Blaze Dominion FC"],
     title: "Wretchedly Terrible FC take the title",
-    excerpt: "Blaze Dominion FC are runners-up — the first of six times.",
+    excerpt: "Blaze Dominion FC finish second.",
     body: `**Wretchedly Terrible FC** are champions of Season 2. **Blaze Dominion FC** finish second.
 
-It is the only league title Wretchedly Terrible FC have won. For Blaze Dominion it is the first of what becomes a long and painful habit: six runner-up finishes across the seasons that follow, and one trophy to go with them.`,
+Wretchedly Terrible FC won three of their ten in the first season and finished nowhere, though they did leave it holding the league's heaviest result — the 12–0 against Matriskx FC. A year on they have the trophy as well.
+
+For Blaze Dominion, second place is the closest they have yet come to anything.`,
   },
   {
     season: 2,
@@ -155,11 +161,9 @@ It is the only league title Wretchedly Terrible FC have won. For Blaze Dominion 
     excerpt: "We know who won it. We do not have a single scoreline.",
     body: `Season 2 has a champion and a runner-up on the honours board and **not one match on record**.
 
-Most seasons in the archive can be read through: the fixtures, the scores, the tables they produced. Season 2 cannot. Whatever the results were kept in did not reach us, and rather than reconstruct them from memory the season is left as it is — a title, a runner-up, and an honest gap.
+Season 1 can be read straight through — every fixture, every score, the forty matches and the 139 goals. Season 2 cannot. Whatever the results were kept in did not reach us, and rather than reconstruct them from memory the season is left as it is: a title, a runner-up, and an honest gap.
 
-It happens once more. The Season 3 league is missing in the same way, though the cup that ran alongside it survives in full.
-
-If a record of either turns up, it goes in.`,
+If a record of it turns up, it goes in.`,
   },
 
   // ---------------------------------------------------------------- Season 3
@@ -181,9 +185,9 @@ Until now a season had one winner. From here it has more than one, and a club's 
     excerpt: "The first double in VFA history — the league and the cup in one season.",
     body: `**Ginger FC** have won the Premier League and the Champions League in the same season. **Blaze Dominion FC** finish second in the league; **Lords FC** are runners-up in the cup.
 
-It is the first double anybody has managed, and both of Ginger FC's trophies come from this one season.
+It is the first double anybody has managed. Ginger FC played the first season too and came away from it with nothing; they leave this one with everything.
 
-The cup is documented in full — twenty-seven matches, all of them on record. The league is not: like Season 2, it comes down to us as a champion and a runner-up with no scorelines behind them.`,
+One caution about the record. The cup is documented in full — twenty-seven matches, every score. The league is not: like Season 2, it comes down to us as a champion and a runner-up with no scorelines behind them.`,
   },
 
   // ---------------------------------------------------------------- Season 4
@@ -195,18 +199,19 @@ The cup is documented in full — twenty-seven matches, all of them on record. T
     excerpt: "The widest calendar the association has ever had.",
     body: `Season 4 is the widest the calendar has been. Alongside the Premier League and the Champions League — nine clubs in each — the **VFA Super Shield** is contested for the first time.
 
-It has not been played since.`,
+Three trophies in a season, where the first season had one.`,
   },
   {
     season: 4,
     at: 0.4,
     badge: "VSS",
     crests: ["Astral Warriors", "Blaze Dominion FC"],
-    title: "The Super Shield is the shortest competition in VFA history",
-    excerpt: "Four clubs, three matches, and it has never been played again.",
+    title: "The Super Shield is the shortest competition the VFA has run",
+    excerpt: "Four clubs, three matches, and it is over.",
+    wasSlug: "the-super-shield-is-the-shortest-competition-in-vfa-history",
     body: `The Super Shield takes **four clubs** — Astral Warriors, Athletico Madrid, Blaze Dominion FC and Wretchedly Terrible FC — and settles itself in **three matches**.
 
-Nothing else in the archive is that small. Season 3's Champions League needed twenty-seven; Season 6's league needed a hundred and fifty-six. The Shield is decided in an afternoon's worth of football, and then never appears on a calendar again.`,
+Nothing else the association has run is that small. Season 1's league needed forty matches; Season 3's Champions League needed twenty-seven. The Shield is decided in an afternoon's worth of football.`,
   },
   {
     season: 4,
@@ -217,7 +222,7 @@ Nothing else in the archive is that small. Season 3's Champions League needed tw
     excerpt: "Two of the three trophies, and Athletico Madrid second in both.",
     body: `**Astral Warriors** finish Season 4 with the Premier League and the Super Shield. **Athletico Madrid** are runners-up in both.
 
-It is their first season in the association and it ends with two trophies. A third follows in Season 6, and no other club has managed three.`,
+It is Astral Warriors' first season in the association and it ends with two trophies. Only Ginger FC, last season, have won two in a year before.`,
   },
   {
     season: 4,
@@ -248,17 +253,19 @@ Athletico Madrid end their first season having lost two finals to Astral Warrior
     excerpt: "Eleven goals — the most in a match since the league's first season.",
     body: `Wretchedly Terrible FC beat Lords FC **10–1** this week. Eleven goals in a match, and a nine-goal margin.
 
-Wretchedly Terrible FC have now been involved in two of the heaviest wins on record, four seasons apart. The rest of their form does not suggest it: across the archive they have won 50 of 141 and lost 66, which is a losing record with two of the association's great hidings inside it.`,
+Wretchedly Terrible FC have now been involved in both of the heaviest results the association has recorded, four seasons apart: this, and the 12–0 against Matriskx FC in Season 1. Nothing else on record has been won by more than nine.
+
+Their own form does not especially suggest it. They scored more goals than anyone in the first season and still finished it with more defeats than wins, and they have won nothing since the Season 2 title.`,
   },
   {
     season: 5,
     at: 0.97,
     badge: "VPL",
     title: "Apex Aces are champions",
-    excerpt: "Athletico Madrid second in the league, and champions again in the cup.",
+    excerpt: "Athletico Madrid finish second again.",
     body: `**Apex Aces** win the Premier League, with **Athletico Madrid** second.
 
-It is the only trophy Apex Aces win. Athletico Madrid, second here, take the Champions League for the second season running.`,
+It is Apex Aces' first trophy, in their second season. Athletico Madrid have now finished second three times in two years, counting last season's league and Super Shield.`,
   },
   {
     season: 5,
@@ -270,29 +277,30 @@ It is the only trophy Apex Aces win. Athletico Madrid, second here, take the Cha
 
 Two cups, two seasons. Nobody else has retained a VFA trophy.`,
   },
-  {
-    season: 5,
-    at: 1,
-    badge: "VFA",
-    title: "Apex Aces and Athletico Madrid arrived together and leave together",
-    excerpt: "Two seasons each, three trophies between them, and neither enters again.",
-    body: `Apex Aces and Athletico Madrid both entered the association in Season 4 and both leave it after Season 5.
-
-Between them they take three trophies in two years — Athletico Madrid's two Champions Leagues and Apex Aces' league title — and in the two competitions of this season they finish second to each other, one apiece.
-
-Neither is entered for Season 6.`,
-  },
 
   // ---------------------------------------------------------------- Season 6
   {
     season: 6,
-    at: 0.04,
-    badge: "VPL",
-    title: "Thirteen clubs and the busiest season on record",
-    excerpt: "209 matches — more than any season before or since.",
-    body: `Thirteen clubs enter Season 6, and between them they will play **209 matches** — more than any other season in VFA history, and more than the first three seasons put together.
+    at: 0.02,
+    badge: "VFA",
+    title: "Apex Aces and Athletico Madrid arrived together and leave together",
+    excerpt: "Two seasons each, three trophies between them, and neither has entered again.",
+    body: `Apex Aces and Athletico Madrid both entered the association in Season 4. Neither is in the field for Season 6.
 
-829 goals follow, which is also a record.`,
+Between them they took three trophies in two years — Athletico Madrid's two Champions Leagues and Apex Aces' league title — and last season they finished second to each other, one apiece.
+
+Athletico Madrid leave with the best record anybody has managed: 39 wins from 53 matches.`,
+  },
+  {
+    season: 6,
+    at: 0.05,
+    badge: "VPL",
+    title: "Thirteen clubs and the busiest season the VFA has scheduled",
+    excerpt: "209 matches — more than any season before it.",
+    wasSlug: "thirteen-clubs-and-the-busiest-season-on-record",
+    body: `Thirteen clubs enter Season 6, and between them they are down to play **209 matches** — more than any season the association has run, and more than the first three seasons put together.
+
+The season before this one managed 167 with twelve clubs. Season 1 managed forty with nine.`,
   },
   {
     season: 6,
@@ -301,21 +309,9 @@ Neither is entered for Season 6.`,
     crests: ["Astral Warriors"],
     title: "Fourteen goals: Astral Warriors 10–4 Reybon'$ XI",
     excerpt: "The highest-scoring match in the association's history.",
-    body: `Astral Warriors beat Reybon'$ XI **10–4**. Fourteen goals in one match — more than any other fixture in the archive.
+    body: `Astral Warriors beat Reybon'$ XI **10–4**. Fourteen goals in one match — more than any other fixture on record.
 
 The only thing that comes close is Wretchedly Terrible FC's 12–0 in Season 1, and that was a hiding rather than a game. This was a match both clubs kept playing.`,
-  },
-  {
-    season: 6,
-    at: 0.85,
-    badge: "VPL",
-    title: "Lieutenant FC: one season, and one of the best records in VFA history",
-    excerpt: "23 wins in 33, a runner-up medal, and never seen again.",
-    body: `Lieutenant FC enter for Season 6 and win **23 of their 33 matches** — a 70% return that only Athletico Madrid has bettered in the whole archive.
-
-They finish second in the Premier League. They are not entered for Season 7, or any season after it.
-
-One season is all there is of them, and it is very nearly a title.`,
   },
   {
     season: 6,
@@ -326,7 +322,9 @@ One season is all there is of them, and it is very nearly a title.`,
     excerpt: "After three runner-up finishes, the league is finally theirs.",
     body: `**Blaze Dominion FC** have won the Premier League. **Lieutenant FC** finish second.
 
-Blaze Dominion arrive here having finished second in Seasons 2, 3 and 4. It is their first trophy — and, through to the present day, their only one.`,
+Blaze Dominion arrive here having finished second in Seasons 2, 3 and 4. It is their first trophy, at the fourth time of asking.
+
+They win it in the highest-scoring season the association has had: **829 goals** in 209 matches, both of them records.`,
   },
   {
     season: 6,
@@ -349,7 +347,19 @@ It is Astral Warriors' third trophy — the league and the Super Shield in Seaso
     excerpt: "The smallest field since the association's third season.",
     body: `Seven clubs are entered this season, down from thirteen. The Premier League and the Champions League are both played, over 62 matches between them.
 
-It is the quietest season since Season 3, and the archive holds fewer matches for it than for the seasons on either side.`,
+It is the quietest season since Season 3, when eight clubs played twenty-seven.`,
+  },
+  {
+    season: 7,
+    at: 0.06,
+    badge: "VFA",
+    title: "Lieutenant FC: one season, and one of the best records in VFA history",
+    excerpt: "23 wins in 33, a runner-up medal, and not entered again.",
+    body: `Lieutenant FC entered for Season 6 and won **23 of their 33 matches** — a 70% return that only Athletico Madrid has bettered.
+
+They finished second in the Premier League. They are not in the field for Season 7.
+
+One season is all there is of them, and it was very nearly a title.`,
   },
   {
     season: 7,
@@ -362,59 +372,64 @@ It is the quietest season since Season 3, and the archive holds fewer matches fo
 
 It is the second double in VFA history, after Ginger FC in Season 3. For Blaze Dominion it is the fifth and sixth time they have finished second — two of them in a single season, to the same club.`,
   },
+
+  // ------------------------------------------------------- the archive itself
+  // Dated at the start of Season 8 and counting Seasons 1-7 only, so nothing
+  // here goes stale as Season 8's own results come in.
   {
-    season: 7,
-    at: 1,
+    season: 8,
+    at: 0.015,
     badge: "VFA",
     title: "VAR Team won the double and did not come back",
     excerpt: "Champions of both competitions, and not entered the following season.",
-    body: `VAR Team finish Season 7 as champions of the Premier League and the Champions League. They are not entered for Season 8.
+    body: `VAR Team finished Season 7 as champions of the Premier League and the Champions League. They are not in the field for Season 8.
 
 Three seasons, 77 matches, 25 of them won — a 32% record, which is the strangest thing about this. By the numbers they were not a good side. They were a good side in the weeks that decided everything, twice over, and then they were gone.
 
 They are the only club to leave the association holding all of it.`,
   },
-
-  // ------------------------------------------------------- the archive itself
   {
     season: 8,
-    at: 0.02,
+    at: 0.04,
     badge: "VFA",
-    title: "Eight seasons in: 778 matches and 3,059 goals",
-    excerpt: "The archive, counted — and it comes to just under four goals a game.",
-    body: `With Season 8 under way, the record now runs to **778 matches** and **3,059 goals** — an average of **3.93 a game** across eight seasons.
+    title: "Seven seasons on record: 603 matches and 2,239 goals",
+    excerpt: "The completed archive, counted — and it comes to 3.71 goals a game.",
+    wasSlug: "eight-seasons-in-778-matches-and-3-059-goals",
+    body: `Season 8 has begun, which makes seven seasons complete and countable. The record stands at **603 matches** and **2,239 goals** — an average of **3.71 a game**.
 
-It has not been evenly spread. Season 1 produced 40 matches; Season 6 produced 209. Twenty-nine clubs have played at one time or another, and twelve of them are in the league today.`,
+It has not been evenly spread. Season 1 produced 40 matches; Season 6 produced 209, and 829 goals with them. Season 2 produced none that survive.
+
+Twenty-four clubs have played at least one match across those seven seasons. Twelve are entered for Season 8, five of them for the first time.`,
   },
   {
     season: 8,
-    at: 0.05,
+    at: 0.07,
     badge: "VFA",
     crests: ["Blaze Dominion FC", "Wretchedly Terrible FC"],
     title: "Of the nine clubs that started it, three are still playing",
-    excerpt: "Blaze Dominion, Wretchedly Terrible and The Destroyers have seen all of it.",
+    excerpt: "Blaze Dominion, Wretchedly Terrible and The Destroyers are back for Season 8.",
     body: `Season 1 was played by nine clubs: Blaze Dominion FC, Chatgaiya FC, FC Narsingdi Blasters, Ginger FC, Lords FC, Matriskx FC, Playmaker FC, The Destroyers FC and Wretchedly Terrible FC.
 
-Three of them are in Season 8 — **Blaze Dominion FC**, **Wretchedly Terrible FC** and **The Destroyers FC**. The other six have retired, two of them as champions.
+Three of them are entered for Season 8 — **Blaze Dominion FC**, **Wretchedly Terrible FC** and **The Destroyers FC**. The other six have retired, two of them as champions.
 
-Matriskx FC played that one season and no other.`,
+Matriskx FC played that one season and no other. They lost all eight of their matches, scored once, and conceded thirty-three.`,
   },
   {
     season: 8,
-    at: 0.08,
+    at: 0.1,
     badge: "VFA",
     crests: ["Blaze Dominion FC"],
     title: "Blaze Dominion FC: six times a runner-up, once a champion",
-    excerpt: "154 matches, more than any club has played, and one trophy to show for it.",
-    body: `No club in VFA history has finished second as often as **Blaze Dominion FC**. Six times — Seasons 2, 3, 4, 6, and twice in Season 7, when they lost both finals to VAR Team.
+    excerpt: "123 matches, more than any club has played, and one trophy to show for it.",
+    body: `No club has finished second as often as **Blaze Dominion FC**. Six times in seven seasons — 2, 3, 4, 6, and twice in Season 7, when they lost both finals to VAR Team.
 
 They have won once, the Premier League in Season 6.
 
-The rest of their record is not the record of a nearly-club at all. **154 matches**, more than anyone. **348 goals**, more than anyone. A 59% win rate that only four clubs have bettered, and three of those played fewer than sixty matches in total. They have simply kept meeting somebody better on the day it counted.`,
+The rest of their record is not the record of a nearly-club at all. **123 matches**, more than anyone has played. **257 goals**, second only to Astral Warriors. A 58% win rate that five clubs have bettered — and four of those five played fewer than sixty matches in total. Blaze Dominion have simply kept turning up, and kept meeting somebody better on the day it counted.`,
   },
   {
     season: 8,
-    at: 0.11,
+    at: 0.13,
     badge: "VFA",
     crests: ["Astral Warriors"],
     title: "Astral Warriors, the most decorated club in VFA history",
@@ -423,48 +438,50 @@ The rest of their record is not the record of a nearly-club at all. **154 matche
 
 They have never finished second in anything.
 
-Four clubs have played more than a hundred matches in the VFA. Astral Warriors have the best record of them — 82 wins from 137, and 339 goals.`,
+Four clubs have played more than a hundred matches in the VFA, and Astral Warriors have the best record of them — 64 wins from 108. Their 272 goals are more than any club has scored.`,
   },
   {
     season: 8,
-    at: 0.14,
+    at: 0.16,
     badge: "VFA",
-    title: "The best win rate in VFA history belongs to a club that stopped playing",
-    excerpt: "Athletico Madrid won 39 of 53. Nobody has matched it.",
-    body: `**Athletico Madrid** played 53 matches across Seasons 4 and 5 and won 39 of them — **74%**, the highest of any club to have played more than twenty.
+    title: "The two best records in the archive belong to clubs that stopped playing",
+    excerpt: "Athletico Madrid won 39 of 53. Lieutenant FC won 23 of 33. Neither is here.",
+    wasSlug: "the-best-win-rate-in-vfa-history-belongs-to-a-club-that-stop",
+    body: `**Athletico Madrid** played 53 matches across Seasons 4 and 5 and won 39 of them — **74%**, the best record in the archive. They took the Champions League twice, back to back, finished second three times, and have not entered since Season 5.
 
-They won the Champions League twice, back to back, and finished second three times. They have not entered since Season 5.
+Behind them is **Lieutenant FC**, who played one season, won 23 of 33 — **70%** — finished second in the league, and never entered again.
 
-The best any current club can show against it is NR Elite's 70%, from a single season.`,
+The best of any club still playing is Astral Warriors, at 59%.`,
   },
   {
     season: 8,
-    at: 0.17,
+    at: 0.19,
     badge: "VFA",
     title: "Seventeen of the twenty-nine clubs no longer play",
     excerpt: "They are still in the archive, and every result they earned is still counted.",
-    body: `Twenty-nine clubs have played in the VFA. Twelve are in Season 8. The other **seventeen** have retired.
+    body: `Twenty-nine clubs have played in the VFA. Twelve are entered for Season 8. The other **seventeen** have retired.
 
-Five of them won something: Ginger FC, Athletico Madrid, Apex Aces, FC Narsingdi Blasters and VAR Team. Between them they hold **eight of the association's trophies** — more than half of everything ever handed out.
+Five of them won something: Ginger FC, Athletico Madrid, Apex Aces, FC Narsingdi Blasters and VAR Team. Between them they hold **eight of the thirteen trophies** the association has handed out.
 
 None of them has been deleted. A club that stops playing is marked retired, keeps every result it earned, and stays on the honours board, because it happened.`,
   },
   {
     season: 8,
-    at: 0.2,
+    at: 0.22,
     badge: "VFA",
     crests: ["The Destroyers FC"],
-    title: "The Destroyers FC have played 89 matches and won 14",
-    excerpt: "The hardest road in the association — and they are still turning up.",
-    body: `**The Destroyers FC** have played 89 matches across the archive and won **14** of them. A 16% return, the lowest of any club to have played more than fifty, with 92 goals scored and 271 conceded.
+    title: "The Destroyers FC have played 62 matches and won 13",
+    excerpt: "The hardest road in the association — and they are back again.",
+    wasSlug: "the-destroyers-fc-have-played-89-matches-and-won-14",
+    body: `**The Destroyers FC** have played 62 matches across the archive and won **13** of them. A 21% return, the lowest of any club to have played more than fifty, with 68 goals scored and 150 conceded.
 
-They played in Season 1. They are playing in Season 8.
+They were there in Season 1. They missed Seasons 6 and 7. They are entered for Season 8.
 
 Five clubs that have won trophies are no longer here. The Destroyers FC are.`,
   },
   {
     season: 8,
-    at: 0.23,
+    at: 0.25,
     badge: "VFA",
     title: "Ginger FC: two seasons, two trophies, and gone",
     excerpt: "They won the first double in VFA history and never entered again.",
@@ -476,15 +493,15 @@ Two seasons on record, two trophies in the cabinet, and one of the shortest care
   },
   {
     season: 8,
-    at: 0.26,
+    at: 0.28,
     badge: "VFA",
     title: "Season 8 is the first season with goalscorers on record",
     excerpt: "Seven seasons of results, and not one name attached to a goal.",
     body: `Every result from Seasons 1 to 7 is in the archive. Not one goalscorer is.
 
-We know that 2,239 goals were scored before this season. We do not know who scored a single one of them — no Golden Boot, no assists, no man of the match, nothing that would let you say who the best player of Season 5 was.
+We know that 2,239 goals were scored across those seven seasons. We do not know who scored a single one of them — no Golden Boot, no assists, no man of the match, nothing that would let you say who the best player of Season 5 was.
 
-Season 8 is the first with any of it: **841 goal and assist records**, 150 men of the match, and a player of the week for every Gameweek played. From here, the archive remembers people as well as clubs.`,
+Season 8 is the first with any of it. Goals, assists, a man of the match in every fixture and a player of the week in every Gameweek are all being kept as the season goes. From here, the archive remembers people as well as clubs.`,
   },
 ];
 
@@ -509,69 +526,85 @@ async function crestBuffer(name) {
   return Buffer.from(await res.arrayBuffer());
 }
 
-const { data: existing } = await db.from("news").select("slug");
-const already = new Set((existing ?? []).map((n) => n.slug));
+/** Draw the cover, put it in the public bucket, hand back its URL. */
+async function coverUrl(article, slug) {
+  const crests = [];
+  for (const name of article.crests ?? []) {
+    const buffer = await crestBuffer(name);
+    if (buffer) crests.push(buffer);
+  }
+  const image = await drawCover({
+    kicker: article.season === 8 ? "VFA Archive" : `Season 0${article.season}`,
+    headline: article.title,
+    badge: article.badge,
+    crests,
+  });
+  const path = `news/${slug}.jpg`;
+  const { error } = await db.storage
+    .from("media")
+    .upload(path, image, { contentType: "image/jpeg", upsert: true });
+  if (error) throw new Error(`cover: ${error.message}`);
+  return db.storage.from("media").getPublicUrl(path).data.publicUrl;
+}
+
+const { data: existing } = await db.from("news").select("id, slug, status");
+const bySlug = new Map((existing ?? []).map((n) => [n.slug, n]));
 
 let written = 0;
+let revised = 0;
 let skipped = 0;
 
 for (const a of ARTICLES) {
   const slug = slugOf(a.title);
   const publishedAt = `${during(a.season, a.at)}T12:00:00.000Z`;
+  // A retitled piece is the same piece: find it by the slug it used to have.
+  const row = bySlug.get(slug) ?? (a.wasSlug ? bySlug.get(a.wasSlug) : undefined);
 
-  if (already.has(slug)) {
-    console.log(`  skip   ${slug} — already there`);
+  if (row && !update) {
+    console.log(`  skip     ${slug} — already there (--update to rewrite)`);
     skipped += 1;
     continue;
   }
 
   if (dry) {
-    console.log(`  would  ${publishedAt.slice(0, 10)}  [${a.badge}]  ${a.title}`);
-    written += 1;
+    console.log(
+      `  ${row ? "revise" : "write "}   ${publishedAt.slice(0, 10)}  [${a.badge}]  ${a.title}`,
+    );
+    if (row) revised += 1;
+    else written += 1;
     continue;
   }
 
-  const crests = [];
-  for (const name of a.crests ?? []) {
-    const buffer = await crestBuffer(name);
-    if (buffer) crests.push(buffer);
-  }
-
-  const cover = await drawCover({
-    kicker: a.season === 8 ? "VFA Archive" : `Season 0${a.season}`,
-    headline: a.title,
-    badge: a.badge,
-    crests,
-  });
-
-  const path = `news/${slug}.jpg`;
-  const { error: upload } = await db.storage
-    .from("media")
-    .upload(path, cover, { contentType: "image/jpeg", upsert: true });
-  if (upload) {
-    console.log(`  FAIL   ${slug} cover: ${upload.message}`);
-    continue;
-  }
-  const {
-    data: { publicUrl },
-  } = db.storage.from("media").getPublicUrl(path);
-
-  const { error } = await db.from("news").insert({
+  const fields = {
     title: a.title,
     slug,
     excerpt: a.excerpt,
     body: a.body,
-    cover_url: publicUrl,
-    // Draft, every one. Nothing reaches the site until it is published by hand.
-    status: "draft",
+    cover_url: await coverUrl(a, slug),
     published_at: publishedAt,
-  });
-  if (error) {
-    console.log(`  FAIL   ${slug}: ${error.message}`);
+  };
+
+  if (row) {
+    // `status` is deliberately absent: whether a piece is published is the
+    // admin's decision, not this script's.
+    const { error } = await db.from("news").update(fields).eq("id", row.id);
+    if (error) {
+      console.log(`  FAIL     ${slug}: ${error.message}`);
+      continue;
+    }
+    console.log(
+      `  revised  ${publishedAt.slice(0, 10)}  [${a.badge}]  ${a.title}  (${row.status})`,
+    );
+    revised += 1;
     continue;
   }
 
-  console.log(`  wrote  ${publishedAt.slice(0, 10)}  [${a.badge}]  ${a.title}`);
+  const { error } = await db.from("news").insert({ ...fields, status: "draft" });
+  if (error) {
+    console.log(`  FAIL     ${slug}: ${error.message}`);
+    continue;
+  }
+  console.log(`  wrote    ${publishedAt.slice(0, 10)}  [${a.badge}]  ${a.title}`);
   written += 1;
 }
 
@@ -582,4 +615,7 @@ for (const n of [...window.keys()].sort((a, b) => a - b)) {
   console.log(`  Season 0${n}  ${w.start} → ${w.end}${n === 8 ? "  (real)" : ""}`);
 }
 console.log("");
-console.log(`${written} ${dry ? "would be written" : "written"}, ${skipped} already there.`);
+console.log(
+  `${written} ${dry ? "would be written" : "written"}, ` +
+    `${revised} ${dry ? "would be revised" : "revised"}, ${skipped} left alone.`,
+);
