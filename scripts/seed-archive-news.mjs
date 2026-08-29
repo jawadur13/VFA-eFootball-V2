@@ -16,6 +16,7 @@
  *   node scripts/seed-archive-news.mjs --dry
  *   node scripts/seed-archive-news.mjs
  *   node scripts/seed-archive-news.mjs --update
+ *   node scripts/seed-archive-news.mjs --update --only=destroyers
  */
 import { createClient } from "@supabase/supabase-js";
 import { loadEnv, requireEnv } from "./lib/env.mjs";
@@ -33,6 +34,9 @@ const db = createClient(NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SECRET_KEY, {
 
 const dry = process.argv.includes("--dry");
 const update = process.argv.includes("--update");
+/** `--only=<text>` narrows the run to articles whose slug contains it, so a
+ *  one-line correction does not rewrite and re-upload fifty other covers. */
+const only = process.argv.find((a) => a.startsWith("--only="))?.slice(7).toLowerCase();
 
 // --- write -------------------------------------------------------------------
 const { data: teams } = await db.from("teams").select("name, logo_url");
@@ -76,6 +80,7 @@ let skipped = 0;
 
 for (const a of ARTICLES) {
   const slug = slugOf(a.title);
+  if (only && !slug.includes(only)) continue;
   const publishedAt = publishedAtOf(a);
   // A retitled piece is the same piece. Its slug is derived from its title, so
   // a rename moves it; set `wasSlug` on the article to the slug it had, and

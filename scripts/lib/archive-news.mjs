@@ -622,23 +622,11 @@ Koller takes the player of the week. It is his first of the season and, on this 
 
 The Destroyers FC have now played eleven league matches and lost eleven. They have scored seven and conceded fifty-six.`,
   },
-  {
-    season: 8,
-    on: "2026-07-17",
-    kicker: "Season 08 · Transfer window",
-    badge: "VFA",
-    title: "Eleven players change clubs as the window closes",
-    excerpt: "Messi, Mbappé, Ronaldo and Cruyff all move between Gameweeks 9 and 10.",
-    body: `The transfer window closed with the Gameweek 9 deadline, and **eleven players** have changed clubs.
-
-**The Destroyers FC lose three.** Lionel Messi goes to Star Vipers CF, Kylian Mbappé to The Hate Central FC and Declan Rice to NR Elite. Michael Olise arrives from Beast Era FC — which leaves a club that has lost every league match so far a good deal thinner than it was.
-
-**Blaze Dominion FC lose three and gain two.** Karl-Heinz Rummenigge goes to Mystic Spyder, Johan Cruyff to The Hate Central FC and Hristo Stoichkov to Wretchedly Terrible FC; in come Gianfranco Zola from Wretchedly Terrible FC and Javier Zanetti from Mystic Spyder. They do this while sitting top of the league.
-
-Also moving: **Cristiano Ronaldo**, from The Hate Central FC to Invincible Gunners, and **Luis Suárez**, from Scarlet Shield XI to Star Vipers CF — which gives Star Vipers Messi and Suárez alongside a striker already on twenty-eight goals.
-
-Every goal a player scored before the move stays with the club he scored it for. The archive follows the football, not the shirt.`,
-  },
+  // A transfer-window piece belongs here, dated 2026-07-17, and was written and
+  // then withdrawn: `roster_memberships` holds eleven moves and there were more
+  // that have not reached the database yet, so an article counting them was
+  // counting the ones we happen to know about. It goes back in once the rest
+  // arrive — until then, nothing here states how many players moved.
   {
     season: 8,
     on: "2026-07-29",
@@ -711,7 +699,7 @@ Gameweek 14 produced twenty-nine goals in eight matches — the fewest of any Ga
     excerpt: "3–0, and a clean sheet, after twenty-three defeats and a draw.",
     body: `**The Destroyers FC have won a football match.** 3–0, against The Hate Central FC, in their twenty-fifth game of the season.
 
-The twenty-four before it read: twenty-three defeats and one draw — a 2–2 at Beast Era FC in Gameweek 12 that ended a run of twenty straight losses. They had conceded **117 goals**. They had been beaten 10–0, 11–1 and 10–1 in the space of seven Gameweeks, lost three players in the transfer window, and taken one point all season.
+The twenty-four before it read: twenty-three defeats and one draw — a 2–2 at Beast Era FC in Gameweek 12 that ended a run of twenty straight losses. They had conceded **117 goals**. They had been beaten 10–0, 11–1 and 10–1 in the space of seven Gameweeks, lost Messi, Mbappé and Rice in the transfer window, and taken one point all season.
 
 This was 3–0, and a clean sheet, which they had not managed once.
 

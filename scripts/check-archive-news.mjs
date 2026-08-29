@@ -118,7 +118,10 @@ for (const row of rows) {
   const text = `${row.title} ${row.excerpt ?? ""} ${row.body}`;
   const problems = new Set();
 
-  if (!date) problems.add("no date");
+  // A draft that has never been published has no date yet, which is fine and is
+  // what the admin dialog leaves behind. A *published* article without one is
+  // not: the news list orders by it and the article page prints it.
+  if (!date && row.status === "published") problems.add("published with no date");
 
   if (season) {
     for (const match of text.matchAll(/Season (\d+)/g))
