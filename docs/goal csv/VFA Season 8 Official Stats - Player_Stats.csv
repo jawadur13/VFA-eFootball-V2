@@ -1,0 +1,886 @@
+Match Id,Competition ,Player,Team,Goals,Assists,Rating,Week,,,Player,Team
+VPL01,VPL,Diego Maradona,Dream Fail Team,2,,7.5,1,,,Luis Suárez,Scarlet Shield XI
+VPL01,VPL,Federico Valverde,Dream Fail Team,,1,7,1,,,Wayne Rooney,Scarlet Shield XI
+VPL01,VPL,Lautaro Martínez,Dream Fail Team,,1,7,1,,,Kaká,Scarlet Shield XI
+VPL02,VPL,David Villa,Scarlet Shield XI,2,,7,1,,,David Beckham,Scarlet Shield XI
+VPL02,VPL,Dominik Szoboszlai,Mystic Spyder,1,,7,1,,,David Villa,Scarlet Shield XI
+VPL02,VPL,Serhou Guirassy,Mystic Spyder,1,,7,1,,,Tony Adams,Scarlet Shield XI
+VPL02,VPL,Lamine Yamal,Mystic Spyder,,2,7.5,1,,,Gennaro Gattuso,Scarlet Shield XI
+VPL02,VPL,Zlatan Ibrahimović,Mystic Spyder,1,,7.5,1,,,Dwight Yorke,Scarlet Shield XI
+VPL03,VPL,Ronaldinho Gaúcho,Star Vipers CF,,1,7,1,,,Wesley Sneijder,Scarlet Shield XI
+VPL03,VPL,Michael Owen,Star Vipers CF,1,1,7.5,1,,,Matthijs de Ligt,Scarlet Shield XI
+VPL03,VPL,Andrea Pirlo,Star Vipers CF,,1,7,1,,,Zico,Scarlet Shield XI
+VPL03,VPL,Fernando Torres,Star Vipers CF,2,,7.5,1,,,Rúben Dias,Scarlet Shield XI
+VPL03,VPL,Piotr Zielinski,Wretchedly Terrible FC,,1,6,1,,,Ferland Mendy,Scarlet Shield XI
+VPL03,VPL,Pierre-Emerick Aubameyang,Wretchedly Terrible FC,1,,6.5,1,,,Fikayo Tomori,Scarlet Shield XI
+VPL04,VPL,Samuel Eto'o,Blaze Dominion FC,1,,7.5,1,,,Christian Pulisic,Scarlet Shield XI
+VPL04,VPL,Roy Makaay,Blaze Dominion FC,,1,7.5,1,,,Diogo Jota,Scarlet Shield XI
+VPL06,VPL,Raphinha,NR Elite,1,,7,1,,,Dušan Vlahović,Scarlet Shield XI
+VPL06,VPL,Franz Beckenbauer,NR Elite,1,,7,1,,,Facundo Torres,Scarlet Shield XI
+VPL06,VPL,Eden Hazard,NR Elite,,2,7.5,1,,,Mason Greenwood,Scarlet Shield XI
+VPL06,VPL,Victor Osimhen,NR Elite,2,1,8,1,,,Giorgi Mamardashvili,Scarlet Shield XI
+VPL06,VPL,Dirk Kuyt,Invincible Gunners,2,,7,1,,,Yann Sommer,Scarlet Shield XI
+VPL06,VPL,Robert Pires,Invincible Gunners,,1,6.5,1,,,Jack Grealish,Scarlet Shield XI
+VPL06,VPL,Pelé,Invincible Gunners,,1,6,1,,,Martin Zubimendi,Scarlet Shield XI
+VPL06,VPL,Eric Cantona,Invincible Gunners,1,,6.5,1,,,Moises Caicedo,Scarlet Shield XI
+VPL07,VPL,Zlatan Ibrahimović,Mystic Spyder,5,1,8.5,2,,,Lionel Messi,DESTROYER FC
+VPL07,VPL,Serhou Guirassy,Mystic Spyder,,2,6.5,2,,,Kylian Mbappé,DESTROYER FC
+VPL07,VPL,Lamine Yamal,Mystic Spyder,2,3,7.5,2,,,David Alaba,DESTROYER FC
+VPL08,VPL,Raphinha,NR Elite,,1,6,2,,,Rodrygo,DESTROYER FC
+VPL08,VPL,Franz Beckenbauer,NR Elite,1,,6.5,2,,,Roberto Donadoni ,DESTROYER FC
+VPL08,VPL,Diego Forlán,Astral Warriors,,1,6.5,2,,,Antonio Rüdiger,DESTROYER FC
+VPL08,VPL,Viktor Gyökeres,Astral Warriors,,1,7,2,,,Karim Benzema,DESTROYER FC
+VPL08,VPL,Bojan Krkić,Astral Warriors,1,,7,2,,,Xavi Simons,DESTROYER FC
+VPL08,VPL,Raúl González,Astral Warriors,1,,7,2,,,Lucas Beraldo,DESTROYER FC
+VPL09,VPL,Declan Rice,DESTROYER FC,,1,6.5,2,,,Antonio Silva,DESTROYER FC
+VPL09,VPL,Rodrygo,DESTROYER FC,1,,6.5,2,,,Francesco Acerbi,DESTROYER FC
+VPL09,VPL,Luis Suárez,Scarlet Shield XI,1,2,8.5,2,,,Harvey Barnes ,DESTROYER FC
+VPL09,VPL,David Beckham,Scarlet Shield XI,,1,6.5,2,,,Serginho,DESTROYER FC
+VPL09,VPL,David Villa,Scarlet Shield XI,3,1,7,2,,,Ben White,DESTROYER FC
+VPL10,VPL,Marcus Thuram,Dream Fail Team,,1,6,2,,,Jack Wilshere,DESTROYER FC
+VPL10,VPL,Mikaël Silvestre,Dream Fail Team,,1,6,2,,,Gavi,DESTROYER FC
+VPL10,VPL,Ruud Gullit,Dream Fail Team,1,,7,2,,,Kyle Walker,DESTROYER FC
+VPL10,VPL,Diego Maradona,Dream Fail Team,1,,7,2,,,Yassine Bounou,DESTROYER FC
+VPL10,VPL,Lautaro Martínez,Dream Fail Team,1,,7.5,2,,,Yarnick Carrasco,DESTROYER FC
+VPL10,VPL,Federico Valverde,Dream Fail Team,,1,6,2,,,Declan Rice,DESTROYER FC
+VPL10,VPL,Fernando Torres,Star Vipers CF,1,1,7,2,,,Gabriel Martinelli,DESTROYER FC
+VPL10,VPL,Ronaldinho Gaúcho,Star Vipers CF,1,1,7,2,,,Paul Pogba,DESTROYER FC
+VPL11,VPL,Ronaldinho Gaúcho,Star Vipers CF,,1,7,2,,,Rúben Neves,DESTROYER FC
+VPL11,VPL,Michael Owen,Star Vipers CF,1,,7.5,2,,,Wojciech Szszesny,DESTROYER FC
+VPL12,VPL,Raphinha,NR Elite,,1,6.5,2,,,Paolo Maldini,Dream Fail Team
+VPL12,VPL,Jamal Musiala,NR Elite,2,,7.5,2,,,Ruud Gullit,Dream Fail Team
+VPL12,VPL,Eden Hazard,NR Elite,,2,7,2,,,Mikaël Silvestre,Dream Fail Team
+VPL12,VPL,Victor Osimhen,NR Elite,2,1,7.5,2,,,Diego Maradona,Dream Fail Team
+VPL13,VPL,Désiré Doué,The Hate Central FC ,,2,7,2,,,Didier Drogba,Dream Fail Team
+VPL13,VPL,Erling Haaland,The Hate Central FC ,1,,7,2,,,Andrés Iniesta,Dream Fail Team
+VPL13,VPL,Lothar Matthäus,The Hate Central FC ,,1,6.5,2,,,Paul Scholes,Dream Fail Team
+VPL13,VPL,Jude Bellingham,The Hate Central FC ,1,,7,2,,,Lautaro Martínez,Dream Fail Team
+VPL13,VPL,Ronald Araújo,The Hate Central FC ,1,,7,2,,,Alexis Mac Allister,Dream Fail Team
+VPL13,VPL,Gianfranco Zola,Wretchedly Terrible FC,1,1,7.5,2,,,Lee Dixon,Dream Fail Team
+VPL13,VPL,Alessandro Del Piero,Wretchedly Terrible FC,2,,7.5,2,,,N’Golo Kanté,Dream Fail Team
+VPL14,VPL,Karl-Heinz Rummenigge,Blaze Dominion FC,,1,6.5,2,,,Federico Valverde,Dream Fail Team
+VPL14,VPL,Samuel Eto'o,Blaze Dominion FC,1,,7,2,,,Manuel Neuer,Dream Fail Team
+VPL14,VPL,Johan Cruyff,Blaze Dominion FC,,1,6.5,2,,,Micky van de Ven,Dream Fail Team
+VPL14,VPL,Hristo Stoichkov,Blaze Dominion FC,1,,7,2,,,Dani Carvajal,Dream Fail Team
+VPL14,VPL,Pelé,Invincible Gunners,1,,6.5,2,,,Sven Botman,Dream Fail Team
+VPL14,VPL,Robert Pires,Invincible Gunners,,1,6.5,2,,,Marcus Thuram,Dream Fail Team
+VPL15,VPL,El-Hadji Diouf,Beast Era FC,1,,7.5,2,,,Thomas Müller,Dream Fail Team
+VPL15,VPL,Nicolò Barella	,Beast Era FC,1,,7.5,2,,,Alex Remiro,Dream Fail Team
+VPL15,VPL,Gabriel Batistuta,Beast Era FC,,1,7.5,2,,,Fabinho,Dream Fail Team
+VPL15,VPL,Ruud Gullit,Dream Fail Team,,1,6.5,2,,,Ryan Gravenberch,Dream Fail Team
+VPL15,VPL,Diego Maradona,Dream Fail Team,1,,7,2,,,Nico Schlotterbeck,Dream Fail Team
+VPL16,VPL,Serhou Guirassy,Mystic Spyder,2,,7.5,2,,,Marc-André ter Stegen,Dream Fail Team
+VPL16,VPL,Lamine Yamal,Mystic Spyder,,3,7,2,,,Pedri,Dream Fail Team
+VPL16,VPL,Zlatan Ibrahimović,Mystic Spyder,1,,6.5,2,,,Zlatan Ibrahimović,Mystic Spyder
+VPL16,VPL,Bojan Krkić,Astral Warriors,1,,6.5,2,,,Javier Zanetti,Mystic Spyder
+VPL16,VPL,Tomáš Rosický,Astral Warriors,,2,7,2,,,Frank Rijkaard,Mystic Spyder
+VPL16,VPL,Diego Forlán,Astral Warriors,1,1,7,2,,,Alessandro Costacurta,Mystic Spyder
+VPL16,VPL,Rio Ferdinand,Astral Warriors,1,,6.5,2,,,Luka Modrić,Mystic Spyder
+VPL17,VPL,Leandro Trossard,Invincible Gunners,,1,6.5,2,,,Rafael Leão,Mystic Spyder
+VPL17,VPL,Darwin Núñez,Invincible Gunners,1,,7,2,,,Martin Ødegaard,Mystic Spyder
+VPL17,VPL,Dirk Kuyt,Invincible Gunners,1,1,7.5,2,,,Gianluigi Donnarumma,Mystic Spyder
+VPL17,VPL,Pelé,Invincible Gunners,2,,7.5,2,,,Pepe,Mystic Spyder
+VPL17,VPL,Robert Pires,Invincible Gunners,,1,6.5,2,,,Marquinhos,Mystic Spyder
+VPL17,VPL,Denis Law,Wretchedly Terrible FC,,1,6.5,2,,,Isco,Mystic Spyder
+VPL17,VPL,Benjamin Šeško,Wretchedly Terrible FC,1,1,7,2,,,Dean Huijsen,Mystic Spyder
+VPL17,VPL,Alessandro Del Piero,Wretchedly Terrible FC,1,,7,2,,,Fermín López,Mystic Spyder
+VPL17,VPL,Pierre-Emerick Aubameyang,Wretchedly Terrible FC,1,,7,2,,,Lamine Yamal,Mystic Spyder
+VPL17,VPL,Tijjani Reijnders,Wretchedly Terrible FC,,1,6.5,2,,,Nakata,Mystic Spyder
+VPL18,VPL,Wayne Rooney,Scarlet Shield XI,1,,7.5,2,,,Eric Dier,Mystic Spyder
+VPL18,VPL,Zico,Scarlet Shield XI,1,,7,2,,,Kim Min-jae,Mystic Spyder
+VPL18,VPL,Wesley Sneijder,Scarlet Shield XI,1,,7,2,,,Gonçalo Ramos,Mystic Spyder
+VPL18,VPL,David Villa,Scarlet Shield XI,1,,7,2,,,Serhou Guirassy,Mystic Spyder
+VPL18,VPL,Kaká,Scarlet Shield XI,,2,7,2,,,Ferran Torres,Mystic Spyder
+VPL18,VPL,Luis Suárez,Scarlet Shield XI,,2,7,2,,,Matias Soule,Mystic Spyder
+VCL01,VCL,Lamine Yamal,Mystic Spyder,1,2,7.5,3,,,Jan Oblak,Mystic Spyder
+VCL01,VCL,Zlatan Ibrahimović,Mystic Spyder,3,,8,3,,,Dominik Szoboszlai,Mystic Spyder
+VCL01,VCL,Isco,Mystic Spyder,,1,7,3,,,Claude Makelele,Mystic Spyder
+VCL02,VCL,Jude Bellingham,The Hate Central FC ,,1,7,3,,,Neymar Jr,Star Vipers CF
+VCL02,VCL,Cristiano Ronaldo,The Hate Central FC ,1,,7.5,3,,,Ronaldinho Gaúcho,Star Vipers CF
+VPL19,VPL,El-Hadji Diouf,Beast Era FC,1,,7.5,3,,,José Martín Cáceres,Star Vipers CF
+VPL19,VPL,Omar Marmoush,Beast Era FC,,1,7,3,,,Thibaut Courtois,Star Vipers CF
+VPL20,VPL,Fernando Torres,Star Vipers CF,1,2,7,3,,,Fernando Torres,Star Vipers CF
+VPL20,VPL,Neymar Jr,Star Vipers CF,1,1,6.5,3,,,Michael Owen,Star Vipers CF
+VPL20,VPL,Ronaldinho Gaúcho,Star Vipers CF,4,2,8.5,3,,,Andrea Pirlo,Star Vipers CF
+VPL20,VPL,David Villa,Scarlet Shield XI,1,,6.5,3,,,Julián Álvarez,Star Vipers CF
+VPL20,VPL,Wayne Rooney,Scarlet Shield XI,,1,6,3,,,Aaron Wan-Bissaka,Star Vipers CF
+VPL21,VPL,Lamine Yamal,Mystic Spyder,4,2,9,3,,,Edmílson,Star Vipers CF
+VPL21,VPL,Zlatan Ibrahimović,Mystic Spyder,2,1,7,3,,,Alessandro Bastoni ,Star Vipers CF
+VPL21,VPL,Luka Modrić,Mystic Spyder,,1,6.5,3,,,Achraf Hakimi,Star Vipers CF
+VPL21,VPL,Isco,Mystic Spyder,,2,6.5,3,,,João Félix,Star Vipers CF
+VPL22,VPL,Jude Bellingham,The Hate Central FC ,1,,7,3,,,Pau Cubarsí,Star Vipers CF
+VPL22,VPL,Rodri,The Hate Central FC ,,1,6.5,3,,,Riccardo Calafiori,Star Vipers CF
+VPL22,VPL,Karl-Heinz Rummenigge,Blaze Dominion FC,,1,7,3,,,Stefan de Vrij,Star Vipers CF
+VPL22,VPL,Samuel Eto'o,Blaze Dominion FC,1,,7.5,3,,,Nico Paz,Star Vipers CF
+VPL22,VPL,Luís Figo,Blaze Dominion FC,,1,6.5,3,,,Denílson,Star Vipers CF
+VPL22,VPL,Paul Onuachu,Blaze Dominion FC,1,,7,3,,,Riccardo Ferri,Star Vipers CF
+VPL23,VPL,Tomáš Rosický,Astral Warriors,,1,6.5,3,,,Park Ji-sung,Star Vipers CF
+VPL23,VPL,Adriano,Astral Warriors,1,,7,3,,,Endrick,Star Vipers CF
+VPL23,VPL,Raúl González,Astral Warriors,1,1,7.5,3,,,Eberechi Eze,Star Vipers CF
+VCL03,VCL,Sandro Tonali,Invincible Gunners,,1,7.5,3,,,Frank Kassie,Star Vipers CF
+VCL03,VCL,Darwin Núñez,Invincible Gunners,1,,7.5,3,,,Cristhian Mosquera,Star Vipers CF
+VCL04,VCL,Tomáš Rosický,Astral Warriors,,1,7,3,,,Mohamed Salah,Star Vipers CF
+VCL04,VCL,Adriano,Astral Warriors,1,,7,3,,,Peter Schmeichel,Wretchedly Terrible FC
+VCL04,VCL,Diego Forlán,Astral Warriors,1,,7,3,,,Aurélien Tchouaméni,Wretchedly Terrible FC
+VCL04,VCL,Frank Lampard,Astral Warriors,,1,7,3,,,Gianfranco Zola,Wretchedly Terrible FC
+VCL04,VCL,Pedri,Dream Fail Team,1,1,7.5,3,,,Alessandro Del Piero,Wretchedly Terrible FC
+VCL04,VCL,Ruud Gullit,Dream Fail Team,1,1,7.5,3,,,Steven Gerrard,Wretchedly Terrible FC
+VCL05,VCL,Roberto Donadoni ,DESTROYER FC,1,,6.5,3,,,Alphonso Davies,Wretchedly Terrible FC
+VCL05,VCL,Ben White,DESTROYER FC,,1,6.5,3,,,Éder Militão,Wretchedly Terrible FC
+VCL05,VCL,Eden Hazard,NR Elite,,1,6.5,3,,,Pierre-Emerick Aubameyang,Wretchedly Terrible FC
+VCL05,VCL,Franz Beckenbauer,NR Elite,1,,6.5,3,,,Denis Law,Wretchedly Terrible FC
+VCL05,VCL,Hoenes,NR Elite,1,,6.5,3,,,Xavi Hernández,Wretchedly Terrible FC
+VCL05,VCL,Victor Osimhen,NR Elite,2,1,7,3,,,Amir Rrahmani,Wretchedly Terrible FC
+VCL05,VCL,Raphinha,NR Elite,1,,6.5,3,,,Carlos Augesto,Wretchedly Terrible FC
+VCL05,VCL,Andy Cole,NR Elite,,3,7.5,3,,,Ivan Cordoba,Wretchedly Terrible FC
+VCL06,VCL,David Villa,Scarlet Shield XI,1,,6.5,3,,,Juan Foyth,Wretchedly Terrible FC
+VCL06,VCL,Luis Suárez,Scarlet Shield XI,,1,6,3,,,Pau Torres,Wretchedly Terrible FC
+VCL06,VCL,Pierre-Emerick Aubameyang,Wretchedly Terrible FC,1,,7,3,,,Benjamin Šeško,Wretchedly Terrible FC
+VCL06,VCL,Denis Law,Wretchedly Terrible FC,1,,7,3,,,Mikel Oyarzabal,Wretchedly Terrible FC
+VCL06,VCL,Gianfranco Zola,Wretchedly Terrible FC,1,,7,3,,,Gregor Kobel,Wretchedly Terrible FC
+VCL06,VCL,Alessandro Del Piero,Wretchedly Terrible FC,1,2,7.5,3,,,Bruno Guimarães,Wretchedly Terrible FC
+VCL06,VCL,Steven Gerrard,Wretchedly Terrible FC,,2,7.5,3,,,Boubacar Kamara,Wretchedly Terrible FC
+VPL24,VPL,Pelé,Invincible Gunners,1,,7.5,3,,,Granit Xhaka,Wretchedly Terrible FC
+VPL24,VPL,Eric Cantona,Invincible Gunners,,1,7.5,3,,,Piotr Zielinski,Wretchedly Terrible FC
+VCL07,VCL,Lionel Messi,DESTROYER FC,,1,6.5,4,,,Tijjani Reijnders,Wretchedly Terrible FC
+VCL07,VCL,Kylian Mbappé,DESTROYER FC,1,,6.5,4,,,Reece James,Wretchedly Terrible FC
+VCL07,VCL,Ruud Gullit,Dream Fail Team,3,1,8.5,4,,,Belletti,Wretchedly Terrible FC
+VCL07,VCL,Ryan Gravenberch,Dream Fail Team,,1,6,4,,,Andriy Shevchenko,Beast Era FC
+VCL07,VCL,Federico Valverde,Dream Fail Team,1,1,7,4,,,Fabio Cannavaro,Beast Era FC
+VCL07,VCL,Lautaro Martínez,Dream Fail Team,1,1,7,4,,,Kevin De Bruyne,Beast Era FC
+VCL07,VCL,Diego Maradona,Dream Fail Team,1,1,7,4,,,Orkun Kökçü,Beast Era FC
+VPL25,VPL,Ruud Gullit,Dream Fail Team,1,1,7.5,4,,,El-Hadji Diouf,Beast Era FC
+VPL25,VPL,Lautaro Martínez,Dream Fail Team,2,,8,4,,,Edinson Cavani,Beast Era FC
+VPL25,VPL,Diego Maradona,Dream Fail Team,1,1,7.5,4,,,Andrew Robertson,Beast Era FC
+VPL25,VPL,Mikaël Silvestre,Dream Fail Team,,1,6.5,4,,,Pep Guardiola,Beast Era FC
+VPL26,VPL,Fernando Torres,Star Vipers CF,6,3,9,4,,,Albert Ferrer,Beast Era FC
+VPL26,VPL,Michael Owen,Star Vipers CF,2,3,8.5,4,,,Daniel Van Buyten,Beast Era FC
+VPL26,VPL,Neymar Jr,Star Vipers CF,2,2,7,4,,,Gabriel Batistuta,Beast Era FC
+VCL08,VCL,Fernando Torres,Star Vipers CF,4,1,8.5,4,,,Edwin van der Sar,Beast Era FC
+VCL08,VCL,Michael Owen,Star Vipers CF,1,2,7,4,,,Michael Olise,Beast Era FC
+VCL08,VCL,Neymar Jr,Star Vipers CF,,1,6.5,4,,,Dimitar Berbatov,Beast Era FC
+VCL08,VCL,David Villa,Scarlet Shield XI,1,,6,4,,,Massimo Ambrosini,Beast Era FC
+VCL08,VCL,Luis Suárez,Scarlet Shield XI,1,,6,4,,,Marc Cucurella,Beast Era FC
+VPL27,VPL,Tomáš Rosický,Astral Warriors,,1,6.5,4,,,Luis Garcia,Beast Era FC
+VPL27,VPL,Adriano,Astral Warriors,1,,7,4,,,Luis Díaz,Beast Era FC
+VPL27,VPL,Samuel Eto'o,Blaze Dominion FC,1,,7,4,,,Randal Kolo Muani,Beast Era FC
+VPL27,VPL,Roy Makaay,Blaze Dominion FC,,1,6.5,4,,,Jordan Pickford,Beast Era FC
+VPL28,VPL,Dimitar Berbatov,Beast Era FC,1,,6.5,4,,,Shinji Okazaki,Beast Era FC
+VPL28,VPL,El-Hadji Diouf,Beast Era FC,,1,6.5,4,,,Cole Palmer,Beast Era FC
+VPL28,VPL,Serhou Guirassy,Mystic Spyder,2,,7,4,,,Nicolò Barella,Beast Era FC
+VPL28,VPL,Dominik Szoboszlai,Mystic Spyder,,1,6.5,4,,,Omar Marmoush,Beast Era FC
+VCL09,VCL,Serhou Guirassy,Mystic Spyder,3,,8.5,4,,,Clarence Seedorf,Blaze Dominion FC
+VCL09,VCL,Lamine Yamal,Mystic Spyder,1,1,6.5,4,,,Karl-Heinz Rummenigge,Blaze Dominion FC
+VCL09,VCL,Zlatan Ibrahimović,Mystic Spyder,1,3,7,4,,,Samuel Eto'o,Blaze Dominion FC
+VCL09,VCL,Nakata,Mystic Spyder,,1,6,4,,,Alessandro Nesta,Blaze Dominion FC
+VCL09,VCL,El-Hadji Diouf,Beast Era FC,1,,5.5,4,,,Jan koller,Blaze Dominion FC
+VCL09,VCL,Massimo Ambrosini,Beast Era FC,,1,5.5,4,,,Luís Figo,Blaze Dominion FC
+VCL10,VCL,Jamal Musiala,NR Elite,1,,7.5,4,,,Francesco Totti,Blaze Dominion FC
+VCL10,VCL,Eden Hazard,NR Elite,,1,7,4,,,Angelo Peruzzi,Blaze Dominion FC
+VCL10,VCL,Francesco Totti,Blaze Dominion FC,,1,7,4,,,Theo Hernández,Blaze Dominion FC
+VCL10,VCL,Samuel Eto'o,Blaze Dominion FC,1,,7.5,4,,,Gerd Müller,Blaze Dominion FC
+VCL11,VCL,Erling Haaland,The Hate Central FC ,1,,7.5,4,,,Gilberto Silva,Blaze Dominion FC
+VCL11,VCL,Lothar Matthäus,The Hate Central FC ,,1,7,4,,,Iker Casillas,Blaze Dominion FC
+VPL29,VPL,Denis Law,Wretchedly Terrible FC,,1,6,4,,,Roy Makaay,Blaze Dominion FC
+VPL29,VPL,Alessandro Del Piero,Wretchedly Terrible FC,1,,6.5,4,,,Lewis Dunk,Blaze Dominion FC
+VPL29,VPL,Frenkie de Jong,NR Elite,,1,7,4,,,Manuel Akanji,Blaze Dominion FC
+VPL29,VPL,Hoenes,NR Elite,,1,7,4,,,Paulo Diaz,Blaze Dominion FC
+VPL29,VPL,Jamal Musiala,NR Elite,1,,7.5,4,,,Florian Wirtz,Blaze Dominion FC
+VPL29,VPL,Eden Hazard,NR Elite,1,,7,4,,,Mauro Icardi,Blaze Dominion FC
+VPL29,VPL,Victor Osimhen,NR Elite,1,,7,4,,,Paul Onuachu,Blaze Dominion FC
+VPL30,VPL,Luis Suárez,Scarlet Shield XI,1,1,7.5,4,,,Joan García,Blaze Dominion FC
+VPL30,VPL,Wayne Rooney,Scarlet Shield XI,1,,7.5,4,,,Vitinha,Blaze Dominion FC
+VPL30,VPL,Dušan Vlahović,Scarlet Shield XI,,2,7,4,,,İlkay Gündoğan,Blaze Dominion FC
+VPL30,VPL,Zico,Scarlet Shield XI,1,,7,4,,,Nico O'Reilly,Blaze Dominion FC
+VPL30,VPL,Dwight Yorke,Scarlet Shield XI,1,,7,4,,,Marcus Rashford,Blaze Dominion FC
+VPL30,VPL,David Villa,Scarlet Shield XI,,1,6.5,4,,,Robert Carlos,Blaze Dominion FC
+VCL12,VCL,Adriano,Astral Warriors,1,,7,4,,,Johan Cruyff,Blaze Dominion FC
+VCL12,VCL,Tomáš Rosický,Astral Warriors,,2,7,4,,,Hristo Stoichkov,Blaze Dominion FC
+VCL12,VCL,Raúl González,Astral Warriors,1,,7,4,,,Oliver Kahn,The Hate Central FC 
+,,,,,,,,,,Vítor Baía,The Hate Central FC 
+,,,,,,,,,,Joško Gvardiol,The Hate Central FC 
+VPL32,VPL,Neymar Jr,Star Vipers CF,,1,7,5,,,Takehiro Tomiyasu,The Hate Central FC 
+VPL32,VPL,Fernando Torres,Star Vipers CF,,1,7,5,,,Ronald Araújo,The Hate Central FC 
+VPL32,VPL,Michael Owen,Star Vipers CF,2,,7.5,5,,,Nuno Mendes,The Hate Central FC 
+VPL32,VPL,El-Hadji Diouf,Beast Era FC,1,,6.5,5,,,Federico Dimarco,The Hate Central FC 
+VPL33,VPL,Hristo Stoichkov,Blaze Dominion FC,1,,7,5,,,Pavel Nedvěd,The Hate Central FC 
+VPL33,VPL,Johan Cruyff,Blaze Dominion FC,,1,7,5,,,Guti,The Hate Central FC 
+VPL33,VPL,Karl-Heinz Rummenigge,Blaze Dominion FC,1,,7.5,5,,,Jude Bellingham,The Hate Central FC 
+VPL33,VPL,Samuel Eto'o,Blaze Dominion FC,1,1,7.5,5,,,Rodri,The Hate Central FC 
+VPL33,VPL,Eden Hazard,NR Elite,1,,6.5,5,,,Lothar Matthäus,The Hate Central FC 
+VPL33,VPL,Victor Osimhen,NR Elite,,1,5.5,5,,,Phil Foden,The Hate Central FC 
+VPL34,VPL,Darwin Núñez,Invincible Gunners,3,,8.5,5,,,,
+VPL34,VPL,Philipp Lahm,Invincible Gunners,,1,6.5,5,,,,
+VPL34,VPL,Robert Pirès,Invincible Gunners,,1,6.5,5,,,,
+VPL31,VPL,Lamine Yamal,Mystic Spyder,5,,8.5,5,,,,
+VPL31,VPL,Frank Rijkaard,Mystic Spyder,1,,7,5,,,,
+VPL31,VPL,Zlatan Ibrahimović,Mystic Spyder,2,2,8,5,,,,
+VPL31,VPL,Serhou Guirassy,Mystic Spyder,1,,7,5,,,,
+VPL31,VPL,Isco,Mystic Spyder,,2,7,5,,,,
+VPL31,VPL,Dominik Szoboszlai,Mystic Spyder,,1,6.5,5,,,,
+VPL31,VPL,Pierre-Emerick Aubameyang,Wretchedly Terrible FC,,1,5.5,5,,,,
+VPL31,VPL,Benjamin Šeško,Wretchedly Terrible FC,1,,6,5,,,,
+VPL35,VPL,Rio Ferdinand,Astral Warriors,1,,6.5,5,,,Rui Costa,The Hate Central FC 
+VPL35,VPL,Tomáš Rosický,Astral Warriors,,1,5.5,5,,,Enzo Fernandez,The Hate Central FC 
+VPL35,VPL,Lautaro Martínez,Dream Fail Team,2,,7.5,5,,,Rivaldo,The Hate Central FC 
+VPL35,VPL,Diego Maradona,Dream Fail Team,,1,7,5,,,Bruno Fernandes,The Hate Central FC 
+VPL35,VPL,Federico Valverde,Dream Fail Team,,1,7,5,,,Erling Haaland,The Hate Central FC 
+VPL36,VPL,Luis Suárez,Scarlet Shield XI,1,,6.5,5,,,Cristiano Ronaldo,The Hate Central FC 
+VPL36,VPL,Wayne Rooney,Scarlet Shield XI,,1,6.5,5,,,Désiré Doué,The Hate Central FC 
+VPL36,VPL,Lothar Matthäus,The Hate Central FC,1,,6.5,5,,,Antoine Griezmann,The Hate Central FC 
+VPL36,VPL,Khvicha Kvaratskhelia,The Hate Central FC,,1,6.5,5,,,Khvicha Kvaratskhelia,The Hate Central FC 
+,,,,,,,,,,Safee Sali,The Hate Central FC 
+VCL13,VCL,Bojan Krkić,Astral Warriors,,1,7,5,,,David de Gea,Astral Warriors
+VCL13,VCL,Adriano,Astral Warriors,,1,7,5,,,Rio Ferdinand,Astral Warriors
+VCL13,VCL,Diego Forlán,Astral Warriors,2,,7.5,5,,,Trent Alexander-Arnold,Astral Warriors
+VCL13,VCL,Denis Law,Wretchedly Terrible FC,1,,6.5,5,,,Alejandro Grimaldo,Astral Warriors
+VCL13,VCL,Gianfranco Zola,Wretchedly Terrible FC,,1,5.5,5,,,Franco Baresi,Astral Warriors
+VCL14,VCL,Luis Suárez,Scarlet Shield XI,1,1,7.5,5,,,,
+VCL14,VCL,Wayne Rooney,Scarlet Shield XI,,1,7,5,,,,
+VCL14,VCL,David Villa,Scarlet Shield XI,1,1,7.5,5,,,,
+VCL14,VCL,Wesley Sneijder,Scarlet Shield XI,1,,7,5,,,,
+VCL14,VCL,Dušan Vlahović,Scarlet Shield XI,1,,7,5,,,,
+VCL14,VCL,El-Hadji Diouf,Beast Era FC,1,1,7.5,5,,,,
+VCL14,VCL,Nicolò Barella,Beast Era FC,2,,7.5,5,,,,
+VCL14,VCL,Michael Olise,Beast Era FC,1,,7,5,,,,
+VCL14,VCL,Pep Guardiola,Beast Era FC,,2,7,5,,,,
+VCL15,VCL,Michael Owen,Star Vipers CF,1,2,7.5,5,,,Willian Pacho,Astral Warriors
+VCL15,VCL,Ronaldinho Gaúcho,Star Vipers CF,,1,7,5,,,Cafu,Astral Warriors
+VCL15,VCL,Neymar Jr,Star Vipers CF,2,1,8.5,5,,,Raúl González,Astral Warriors
+VCL15,VCL,Fernando Torres,Star Vipers CF,1,,7,5,,,Frank Lampard,Astral Warriors
+VCL16,VCL,Erling Haaland,The Hate Central FC,1,,7.5,5,,,Eduardo Camavinga,Astral Warriors
+VCL17,VCL,Serhou Guirassy,Mystic Spyder,4,,8.5,5,,,,
+VCL17,VCL,Zlatan Ibrahimović,Mystic Spyder,1,3,7,5,,,,
+VCL17,VCL,Dominik Szoboszlai,Mystic Spyder,,2,6.5,5,,,,
+VCL17,VCL,Eric Cantona,Invincible Gunners,1,,6.5,5,,,,
+VCL17,VCL,Darwin Núñez,Invincible Gunners,,2,6.5,5,,,,
+VCL17,VCL,Pelé,Invincible Gunners,2,1,7,5,,,,
+VCL18,VCL,Victor Osimhen,NR Elite,2,,7,5,,,Dani Olmo,Astral Warriors
+VCL18,VCL,Eden Hazard,NR Elite,2,2,7.5,5,,,Casemiro,Astral Warriors
+VCL18,VCL,Franck Ribéry,NR Elite,,1,6.5,5,,,Joelinton,Astral Warriors
+VCL18,VCL,Lautaro Martínez,Dream Fail Team,,1,5.5,5,,,Joshua Kimmich,Astral Warriors
+VCL18,VCL,Ruud Gullit,Dream Fail Team,1,,6.5,5,,,Bryan Robson,Astral Warriors
+,,,,,,,,,,Tomáš Rosický,Astral Warriors
+,,,,,,,,,,Xabi Alonso,Astral Warriors
+,VPL,Kylian Mbappé,DESTROYER FC,1,,6.5,6,,,Diego Forlán,Astral Warriors
+,VPL,Karim Benzema,DESTROYER FC,1,,6.5,6,,,Robert Lewandowski,Astral Warriors
+,VPL,Rodrygo,DESTROYER FC,,1,5.5,6,,,,
+,VPL,Lionel Messi,DESTROYER FC,,1,5.5,6,,,,
+,VPL,Federico Dimarco,The Hate Central FC,1,,7,6,,,Bojan Krkić,Astral Warriors
+,VPL,Bruno Fernandes,The Hate Central FC,1,3,7.5,6,,,Kai Havertz,Astral Warriors
+,VPL,Cristiano Ronaldo,The Hate Central FC,2,1,7.5,6,,,Rasmus Højlund,Astral Warriors
+,VPL,Erling Haaland,The Hate Central FC,1,,6.5,6,,,Semih Kılıçsoy,Astral Warriors
+,VPL,Khvicha Kvaratskhelia,The Hate Central FC,,1,6.5,6,,,Viktor Gyökeres,Astral Warriors
+,VPL,Diego Forlán,Astral Warriors,3,,8.5,6,,,Adriano,Astral Warriors
+,VPL,Frank Lampard,Astral Warriors,,1,6.5,6,,,Petr Čech,Invincible Gunners
+,VPL,Tomáš Rosický,Astral Warriors,,1,6.5,6,,,David Raya,Invincible Gunners
+,VPL,Bojan Krkić,Astral Warriors,,1,6.5,6,,,Lilian Thuram,Invincible Gunners
+,VPL,Kylian Mbappé,DESTROYER FC,1,,6.5,6,,,Carles Puyol,Invincible Gunners
+,VPL,Rodrygo,DESTROYER FC,,1,5.5,6,,,Philipp Lahm,Invincible Gunners
+,VPL,El-Hadji Diouf,Beast Era FC,1,,6.5,6,,,Jurriën Timber,Invincible Gunners
+,VPL,Dimitar Berbatov,Beast Era FC,,1,5.5,6,,,Marc Guehi,Invincible Gunners
+,VPL,Erling Haaland,The Hate Central FC,1,1,7.5,6,,,Sergi Cardona,Invincible Gunners
+,VPL,Guti,The Hate Central FC,1,,6.5,6,,,Bremer,Invincible Gunners
+,VPL,Lothar Matthäus,The Hate Central FC,,1,6.5,6,,,Gabriel Magalhães,Invincible Gunners
+,VPL,Zlatan Ibrahimović,Mystic Spyder,2,,7.5,6,,,Robert Pires,Invincible Gunners
+,VPL,Dominik Szoboszlai,Mystic Spyder,,1,6.5,6,,,Emmanuel Petit,Invincible Gunners
+,VPL,Isco,Mystic Spyder,,1,6.5,6,,,Hakan Çalhanoğlu,Invincible Gunners
+,VPL,Samuel Eto'o,Blaze Dominion FC,1,,7,6,,,Jordan Henderson,Invincible Gunners
+,VPL,Roy Makaay,Blaze Dominion FC,1,,7,6,,,Sandro Tonali,Invincible Gunners
+,VPL,Karl-Heinz Rummenigge,Blaze Dominion FC,,1,6.5,6,,,Warren Zaïre-Emery,Invincible Gunners
+,VPL,Francesco Totti,Blaze Dominion FC,,1,6.5,6,,,Freddie Ljungberg,Invincible Gunners
+,VPL,Neymar Jr,Star Vipers CF,1,,6.5,6,,,Pelé,Invincible Gunners
+,VPL,Fernando Torres,Star Vipers CF,,1,5.5,6,,,Eric Cantona,Invincible Gunners
+,VPL,Pelé,Invincible Gunners,2,,7.5,6,,,Gabriel Jesus,Invincible Gunners
+,VPL,Sandro Tonali,Invincible Gunners,,1,6.5,6,,,Savinho,Invincible Gunners
+,VPL,Dirk Kuyt,Invincible Gunners,,1,6.5,6,,,Alexander Sørloth,Invincible Gunners
+,VPL,Zlatan Ibrahimović,Mystic Spyder,1,2,7.5,6,,,Darwin Núñez,Invincible Gunners
+,VPL,Lamine Yamal,Mystic Spyder,1,,7,6,,,Estevao,Invincible Gunners
+,VPL,Isco,Mystic Spyder,,1,7,6,,,Dirk Kuyt,Invincible Gunners
+,VPL,Serhou Guirassy,Mystic Spyder,1,,7.5,6,,,Leandro Trossard,Invincible Gunners
+,VPL,Fernando Torres,Star Vipers CF,1,,7,6,,,Son Heung-min,Invincible Gunners
+,VPL,Jan Koller,Blaze Dominion FC,2,,7.5,6,,,Gianluigi Buffon,NR Elite
+,VPL,Francesco Totti,Blaze Dominion FC,1,,7,6,,,Virgil van Dijk,NR Elite
+,VPL,Roberto Carlos,Blaze Dominion FC,,1,6.5,6,,,Klaus Augenthaler,NR Elite
+,VPL,Roy Makaay,Blaze Dominion FC,,1,7.5,6,,,Jules Koundé,NR Elite
+,VPL,Gianfranco Zola,Wretchedly Terrible FC,1,,6.5,6,,,Franz Beckenbauer,NR Elite
+,VPL,Pierre-Emerick Aubameyang,Wretchedly Terrible FC,1,1,7,6,,,Martin Demichelis,NR Elite
+,VPL,Benjamin Šeško,Wretchedly Terrible FC,1,1,7,6,,,Pierre Kalulu,NR Elite
+,VPL,Granit Xhaka,Wretchedly Terrible FC,,1,5.5,6,,,Giorgio Chiellini,NR Elite
+,VPL,Ruud Gullit,Dream Fail Team,2,1,7.5,6,,,Rafael Van der Vaart,NR Elite
+,VPL,Federico Valverde,Dream Fail Team,1,,7,6,,,Bernardo Silva,NR Elite
+,VPL,Lautaro Martínez,Dream Fail Team,1,,7,6,,,Frenkie de Jong,NR Elite
+,VPL,Diego Maradona,Dream Fail Team,,1,7,6,,,Hoenes,NR Elite
+,VPL,Ruud Gullit,Dream Fail Team,3,,8.5,6,,,Koke,NR Elite
+,VPL,Federico Valverde,Dream Fail Team,,2,7,6,,,Franck Ribéry,NR Elite
+,VPL,Lee Dixon,Dream Fail Team,,1,6.5,6,,,Stefano Fiore,NR Elite
+,VPL,Diego Maradona,Dream Fail Team,1,,7,6,,,Jamal Musiala,NR Elite
+,VPL,Ryan Gravenberch,Dream Fail Team,,1,6.5,6,,,Eden Hazard,NR Elite
+,VPL,Raphinha,NR Elite,1,,7,6,,,Victor Osimhen,NR Elite
+,VPL,Victor Osimhen,NR Elite,2,,7.5,6,,,Dennis Bergkamp,NR Elite
+,VPL,Eden Hazard,NR Elite,1,3,8.5,6,,,Ademola Lookman,NR Elite
+,VPL,Franck Ribéry,NR Elite,,1,6.5,6,,,Leroy Sané,NR Elite
+,VPL,Victor Osimhen,NR Elite,1,2,7,6,,,Rafa Silva,NR Elite
+,VPL,Eden Hazard,NR Elite,3,,8.5,6,,,Raphinha,NR Elite
+,VPL,Franck Ribéry,NR Elite,,2,6.5,6,,,Andy Cole,NR Elite
+,VPL,Luis Suárez,Scarlet Shield XI,1,,7,6,,,,
+,VPL,Wayne Rooney,Scarlet Shield XI,1,1,7.5,6,,,,
+,VPL,David Villa,Scarlet Shield XI,1,1,7.5,6,,,,
+,VPL,Zico,Scarlet Shield XI,,1,6.5,6,,,,
+,VPL,Jack Grealish,Scarlet Shield XI,1,,7,6,,,,
+,VPL,Wayne Rooney,Scarlet Shield XI,1,1,7,6,,,,
+,VPL,David Villa,Scarlet Shield XI,1,,6.5,6,,,,
+,VPL,Wesley Sneijder,Scarlet Shield XI,1,1,7,6,,,,
+,VPL,Adriano,Astral Warriors,4,2,8.5,6,,,,
+,VPL,Bojan Krkić,Astral Warriors,2,1,7.5,6,,,,
+,VPL,Tomáš Rosický,Astral Warriors,1,3,7,6,,,,
+,VPL,Diego Forlán,Astral Warriors,,1,6.5,6,,,,
+,VPL,Pelé,Invincible Gunners,1,,7,6,,,,
+,VPL,Eric Cantona,Invincible Gunners,,1,7.5,6,,,,
+,,,,,,,,,,,
+,,,,,,,,,,,
+,VCL,Samuel Eto'o,Blaze Dominion FC,1,,7,7,,,,
+,VCL,Karl-Heinz Rummenigge,Blaze Dominion FC,1,1,7.5,7,,,,
+,VCL,Johan Cruyff,Blaze Dominion FC,1,,7,7,,,,
+,VCL,Jan Koller,Blaze Dominion FC,1,,7,7,,,,
+,VCL,Luís Figo,Blaze Dominion FC,,2,7,7,,,,
+,VCL,Paul Onuachu,Blaze Dominion FC,,1,7,7,,,,
+,VCL,Fernando Torres,Star Vipers CF,2,,7.5,7,,,,
+,VCL,Gabriel Batistuta,Beast Era FC,,1,6.5,7,,,,
+,VCL,Omar Marmoush,Beast Era FC,,1,5.5,7,,,,
+,VCL,Robert Pirès,Invincible Gunners,1,,7,7,,,,
+,VCL,Lautaro Martínez,Dream Fail Team,1,,7.5,7,,,,
+,VCL,Ruud Gullit,Dream Fail Team,1,,7.5,7,,,,
+,VCL,Federico Valverde,Dream Fail Team,,2,7.5,7,,,,
+,VCL,Alessandro Del Piero,Wretchedly Terrible FC,2,3,7.5,7,,,,
+,VCL,Gianfranco Zola,Wretchedly Terrible FC,2,1,7.5,7,,,,
+,VCL,Steven Gerrard,Wretchedly Terrible FC,1,1,7,7,,,,
+,VCL,Kaká,Scarlet Shield XI,1,1,7.5,7,,,,
+,VCL,David Villa,Scarlet Shield XI,1,,7.5,7,,,,
+,VCL,Diego Forlán,Astral Warriors,1,,6,7,,,,
+,VCL,Adriano,Astral Warriors,,1,5.5,7,,,,
+,VCL,Dominik Szoboszlai,Mystic Spyder,,1,6.5,7,,,,
+,VCL,Zlatan Ibrahimović,Mystic Spyder,1,,7,7,,,,
+,VCL,Eden Hazard,NR Elite,1,1,7.5,7,,,,
+,VCL,Uli Hoeneß,NR Elite,1,1,7.5,7,,,,
+,,,,,,,,,,,
+,VPL,Eric Cantona,Invincible Gunners,2,,7.5,7,,,,
+,VPL,Pelé,Invincible Gunners,,1,7,7,,,,
+,VPL,Darwin Núñez,Invincible Gunners,,1,6.5,7,,,,
+,VPL,Zlatan Ibrahimović,Mystic Spyder,1,,7,7,,,,
+,VPL,Lamine Yamal,Mystic Spyder,,1,7,7,,,,
+,VPL,Bojan Krkić,Astral Warriors,1,,7.5,7,,,,
+,VPL,Robert Lewandowski,Astral Warriors,1,,7,7,,,,
+,VPL,Tomáš Rosický,Astral Warriors,,1,6.5,7,,,,
+,VPL,Diego Forlán,Astral Warriors,,1,6.5,7,,,,
+,VPL,Shinji Okazaki,Beast Era FC,1,,6,7,,,,
+,VPL,Luis Suárez,Scarlet Shield XI,1,1,7,7,,,,
+,VPL,Kaká,Scarlet Shield XI,1,1,7,7,,,,
+,VPL,David Villa,Scarlet Shield XI,2,,7,7,,,,
+,VPL,Facundo Torres,Scarlet Shield XI,1,,7,7,,,,
+,VPL,David Beckham,Scarlet Shield XI,,1,6.5,7,,,,
+,VPL,Dwight Yorke,Scarlet Shield XI,,1,6.5,7,,,,
+,VPL,Zico,Scarlet Shield XI,3,1,8,7,,,,
+,VPL,Fernando Torres,Star Vipers CF,5,,8.5,7,,,,
+,VPL,Ronaldinho Gaúcho,Star Vipers CF,,2,6.5,7,,,,
+,VPL,Neymar Jr,Star Vipers CF,,2,6.5,7,,,,
+,VPL,Lothar Matthäus,The Hate Central FC,1,,6,7,,,,
+,VPL,Rodri,The Hate Central FC,,1,5.5,7,,,,
+,VPL,Roy Makaay,Blaze Dominion FC,1,1,7.5,7,,,,
+,VPL,Samuel Eto'o,Blaze Dominion FC,2,,7.5,7,,,,
+,VPL,Jan Koller,Blaze Dominion FC,1,,6.5,7,,,,
+,VPL,Clarence Seedorf,Blaze Dominion FC,,1,6.5,7,,,,
+,VPL,Karl-Heinz Rummenigge,Blaze Dominion FC,,1,6.5,7,,,,
+,VPL,Luís Figo,Blaze Dominion FC,,1,6.5,7,,,,
+,VPL,Marcus Thuram,Dream Fail Team,1,,6,7,,,,
+,VPL,Victor Osimhen,NR Elite,4,2,8.5,7,,,,
+,VPL,Eden Hazard,NR Elite,3,3,9,7,,,,
+,VPL,Uli Hoeneß,NR Elite,,1,6.5,7,,,,
+,,,,,,,,,,,
+,,,,,,,,,,,
+,VPL,Francesco Totti,Blaze Dominion FC,1,1,7,8,,,,
+,VPL,Samuel Eto'o,Blaze Dominion FC,1,1,7,8,,,,
+,VPL,Gerd Müller,Blaze Dominion FC,1,1,7,8,,,,
+,VPL,Luis Suárez,Scarlet Shield XI,1,,6.5,8,,,,
+,VPL,Wayne Rooney,Scarlet Shield XI,,1,5.5,8,,,,
+,VPL,Rio Ferdinand,Astral Warriors,1,,7.5,8,,,,
+,VPL,Tomáš Rosický,Astral Warriors,,1,7.5,8,,,,
+,VPL,Diego Forlán,Astral Warriors,1,,7.5,8,,,,
+,VPL,Ronaldinho Gaúcho,Star Vipers CF,1,,6.5,8,,,,
+,VPL,Neymar Jr,Star Vipers CF,,1,5.5,8,,,,
+,VPL,Diego Maradona,Dream Fail Team,2,1,8.5,8,,,,
+,VPL,Ruud Gullit,Dream Fail Team,1,1,7.5,8,,,,
+,VPL,Paul Scholes,Dream Fail Team,1,,7,8,,,,
+,VPL,Zlatan Ibrahimović,Mystic Spyder,2,,7.5,8,,,,
+,VPL,Nakata,Mystic Spyder,1,,6.5,8,,,,
+,VPL,Dominik Szoboszlai,Mystic Spyder,,1,5.5,8,,,,
+,VPL,Isco,Mystic Spyder,,1,5.5,8,,,,
+,VPL,Serhou Guirassy,Mystic Spyder,,1,5.5,8,,,,
+,VPL,Eric Cantona,Invincible Gunners,1,,7.5,8,,,,
+,VPL,Pelé,Invincible Gunners,1,2,7.5,8,,,,
+,VPL,Sandro Tonali,Invincible Gunners,1,1,7,8,,,,
+,VPL,Erling Haaland,The Hate Central FC,1,,6.5,8,,,,
+,VPL,Lothar Matthäus,The Hate Central FC,,1,5.5,8,,,,
+,VPL,Alessandro Del Piero,Wretchedly Terrible FC,2,,7.5,8,,,,
+,VPL,Gianfranco Zola,Wretchedly Terrible FC,,2,7.5,8,,,,
+,VPL,Steven Gerrard,Wretchedly Terrible FC,,1,7,8,,,,
+,VPL,Denis Law,Wretchedly Terrible FC,1,,7,8,,,,
+,VPL,Lionel Messi,DESTROYER FC,1,,7,8,,,,
+,VPL,Kylian Mbappé,DESTROYER FC,,1,6.5,8,,,,
+,VPL,Eden Hazard,NR Elite,3,1,9,8,,,,
+,VPL,Victor Osimhen,NR Elite,2,2,7,8,,,,
+,VPL,Andy Cole,NR Elite,1,,6.5,8,,,,
+,VPL,Franck Ribéry,NR Elite,,1,6.5,8,,,,
+,VPL,Frenkie de Jong,NR Elite,,1,6.5,8,,,,
+,VPL,El-Hadji Diouf,Beast Era FC,1,,6.5,8,,,,
+,VPL,Massimo Ambrosini,Beast Era FC,1,,6.5,8,,,,
+,VPL,Dimitar Berbatov,Beast Era FC,,1,5.5,8,,,,
+,VPL,Luis Díaz,Beast Era FC,,1,5.5,8,,,,
+,,,,,,,,,,,
+,,,,,,,,,,,
+,VCL,Fernando Torres ,Star Vipers CF,1,1,7.5,8,,,,
+,VCL,Neymar Jr,Star Vipers CF,1,,7,8,,,,
+,VCL,Mohamed Salah,Star Vipers CF,,1,7,8,,,,
+,VCL,Robert Pirès,Invincible Gunners,1,,6.5,8,,,,
+,VCL,Pelé,Invincible Gunners,,1,5.5,8,,,,
+,VCL,Samuel Eto'o,Blaze Dominion FC,1,3,7.5,8,,,,
+,VCL,Karl-Heinz Rummenigge,Blaze Dominion FC,3,1,8,8,,,,
+,VCL,Roy Makaay,Blaze Dominion FC,1,,6.5,8,,,,
+,VCL,Hristo Stoichkov,Blaze Dominion FC,1,,6.5,8,,,,
+,VCL,Johan Cruyff,Blaze Dominion FC,1,,6.5,8,,,,
+,VCL,Clarence Seedorf,Blaze Dominion FC,,1,6,8,,,,
+,VCL,Francesco Totti,Blaze Dominion FC,,1,6,8,,,,
+,VCL,Lionel Messi,DESTROYER FC,1,,6,8,,,,
+,VCL,Gabriel Martinelli,DESTROYER FC,,1,5.5,8,,,,
+,VCL,Kaká,Scarlet Shield XI,1,1,7,8,,,,
+,VCL,Wayne Rooney,Scarlet Shield XI,1,,6.5,8,,,,
+,VCL,David Villa,Scarlet Shield XI,1,1,7,8,,,,
+,VCL,Ruud Gullit,Dream Fail Team,2,1,7.5,8,,,,
+,VCL,Diego Maradona,Dream Fail Team,,5,7.5,8,,,,
+,VCL,Lautaro Martínez,Dream Fail Team,3,1,8.5,8,,,,
+,VCL,Ryan Gravenberch,Dream Fail Team,1,,7,8,,,,
+,VCL,Federico Valverde,Dream Fail Team,1,,7,8,,,,
+,VCL,Zlatan Ibrahimović,Mystic Spyder,6,,9,8,,,,
+,VCL,Lamine Yamal,Mystic Spyder,2,2,7.5,8,,,,
+,VCL,Rafael Leão,Mystic Spyder,1,2,7,8,,,,
+,VCL,Dominik Szoboszlai,Mystic Spyder,,2,7,8,,,,
+,VCL,Javier Zanetti,Mystic Spyder,,1,6.5,8,,,,
+,VCL,Gianfranco Zola,Wretchedly Terrible FC,1,,6.5,8,,,,
+,VCL,Pierre-Emerick Aubameyang,Wretchedly Terrible FC,1,,6.5,8,,,,
+,VCL,Benjamin Šeško,Wretchedly Terrible FC,1,,6.5,8,,,,
+,VCL,Mikel Oyarzabal,Wretchedly Terrible FC,,2,6.5,8,,,,
+,VCL,Victor Osimhen,NR Elite,2,2,7,8,,,,
+,VCL,Eden Hazard,NR Elite,3,1,8.5,8,,,,
+,VCL,Franck Ribéry,NR Elite,,2,6.5,8,,,,
+,VCL,Bojan Krkić,Astral Warriors,2,,7,8,,,,
+,VCL,Tomáš Rosický,Astral Warriors,,2,6.5,8,,,,
+,VCL,Diego Forlán,Astral Warriors,1,1,6.5,8,,,,
+,VCL,Gabriel Batistuta,Beast Era FC,1,,7,8,,,,
+,VCL,El-Hadji Diouf,Beast Era FC,1,,6.5,8,,,,
+,VCL,Dimitar Berbatov,Beast Era FC,2,,7.5,8,,,,
+,VCL,Omar Marmoush,Beast Era FC,,1,6,8,,,,
+,VCL,Massimo Ambrosini,Beast Era FC,,1,6.5,8,,,,
+,VCL,Kevin De Bruyne,Beast Era FC,,1,6,8,,,,
+,,,,,,,,,,,
+,,,,,,,,,,,
+,VCL,Zlatan Ibrahimović,Mystic Spyder,3,,8.5,9,,,,
+,VCL,Serhou Guirassy,Mystic Spyder,2,3,8,9,,,,
+,VCL,Lamine Yamal,Mystic Spyder,1,,6.5,9,,,,
+,VCL,Luka Modrić,Mystic Spyder,,1,6.5,9,,,,
+,VCL,Dominik Szoboszlai,Mystic Spyder,,1,6,9,,,,
+,VCL,Tijjani Reijnders,Wretchedly Terrible FC,1,,6,9,,,,
+,VCL,Adriano,Astral Warriors,1,,7.5,9,,,,
+,VCL,Tomáš Rosický,Astral Warriors,,2,7,9,,,,
+,VCL,Rio Ferdinand,Astral Warriors,1,,7,9,,,,
+,VPL,Jan Koller,Blaze Dominion FC,6,,9,9,,,,
+,VPL,Paul Onuachu,Blaze Dominion FC,2,,7.5,9,,,,
+,VPL,Samuel Eto'o,Blaze Dominion FC,2,1,7.5,9,,,,
+,VPL,Francesco Totti,Blaze Dominion FC,1,2,7.5,9,,,,
+,VPL,Luís Figo,Blaze Dominion FC,,5,8,9,,,,
+,VPL,Roberto Carlos,Blaze Dominion FC,,1,6.5,9,,,,
+,VPL,Karl-Heinz Rummenigge,Blaze Dominion FC,,1,6.5,9,,,,
+,VPL,Lionel Messi,DESTROYER FC,1,,6.5,9,,,,
+,VCL,Fernando Torres,Star Vipers CF,2,1,7.5,9,,,,
+,VCL,Neymar Jr,Star Vipers CF,,2,7,9,,,,
+,VCL,Ronaldinho Gaúcho,Star Vipers CF,1,,7,9,,,,
+,VCL,Dimitar Berbatov,Beast Era FC,2,,7,9,,,,
+,VCL,Luis Díaz,Beast Era FC,,1,5.5,9,,,,
+,VCL,Jan Koller,Blaze Dominion FC,3,,8,9,,,,
+,VCL,Samuel Eto'o,Blaze Dominion FC,1,2,7.5,9,,,,
+,VCL,Johan Cruyff,Blaze Dominion FC,1,1,7,9,,,,
+,VPL,Lautaro Martínez,Dream Fail Team,1,,7,9,,,,
+,VPL,Ruud Gullit,Dream Fail Team,1,,7,9,,,,
+,VPL,Paul Scholes,Dream Fail Team,,2,7,9,,,,
+,VPL,David Villa,Scarlet Shield XI,2,,7.5,9,,,,
+,VPL,Kaká,Scarlet Shield XI,,1,7,9,,,,
+,VPL,Adriano,Astral Warriors,1,,7,9,,,,
+,VPL,Tomáš Rosický,Astral Warriors,,1,6,9,,,,
+,VPL,Eric Cantona,Invincible Gunners,1,,7,9,,,,
+,VPL,Sandro Tonali,Invincible Gunners,,1,6,9,,,,
+,VPL,Zlatan Ibrahimović,Mystic Spyder,1,,7,9,,,,
+,VPL,Serhou Guirassy,Mystic Spyder,2,1,8,9,,,,
+,VPL,Lamine Yamal,Mystic Spyder,,2,7,9,,,,
+,VPL,Victor Osimhen,NR Elite,1,1,6.5,9,,,,
+,VPL,Eden Hazard,NR Elite,1,,6,9,,,,
+,VPL,Fernando Torres,Star Vipers CF,2,2,7.5,9,,,,
+,VPL,Mohamed Salah,Star Vipers CF,1,,7,9,,,,
+,VPL,Ronaldinho Gaúcho,Star Vipers CF,1,1,7,9,,,,
+,VPL,Neymar Jr,Star Vipers CF,,1,6,9,,,,
+,VCL,Victor Osimhen,NR Elite,3,,8.5,9,,,,
+,VCL,Raphinha,NR Elite,,1,6.5,9,,,,
+,VCL,Frenkie de Jong,NR Elite,,1,6.5,9,,,,
+,VCL,Eden Hazard,NR Elite,,1,6.5,9,,,,
+,VCL,Luis Suárez,Scarlet Shield XI,1,,6,9,,,,
+,VCL,David Villa,Scarlet Shield XI,1,,6,9,,,,
+,VCL,Darwin Núñez,Invincible Gunners,1,,7,9,,,,
+,VCL,Eric Cantona,Invincible Gunners,1,2,7.5,9,,,,
+,VCL,Pelé,Invincible Gunners,2,,7,9,,,,
+,VCL,Philipp Lahm,Invincible Gunners,,1,6.5,9,,,,
+,VCL,Dirk Kuyt,Invincible Gunners,,1,6,9,,,,
+,VPL,Steven Gerrard,Wretchedly Terrible FC,1,,7,9,,,,
+,VPL,Gianfranco Zola,Wretchedly Terrible FC,1,1,7.5,9,,,,
+,VPL,Denis Law,Wretchedly Terrible FC,,1,7,9,,,,
+,VPL,Pierre-Emerick Aubameyang,Wretchedly Terrible FC,1,,7,9,,,,
+,VPL,Mikel Oyarzabal,Wretchedly Terrible FC,,1,6.5,9,,,,
+,VPL,Pep Guardiola,Beast Era FC,1,,7.5,9,,,,
+,VPL,Nicolò Barella,Beast Era FC,1,,7,9,,,,
+,VPL,Cole Palmer,Beast Era FC,1,,7,9,,,,
+,VPL,Gabriel Batistuta,Beast Era FC,,1,7,9,,,,
+,VPL,Dimitar Berbatov,Beast Era FC,,1,6.5,9,,,,
+,,,,,,,,,,,
+,VPL,Francesco Totti,Blaze Dominion FC,4,0,8.5,11,,,,
+,VPL,Samuel Eto'o,Blaze Dominion FC,1,1,7.5,11,,,,
+,VPL,Roy Makaay,Blaze Dominion FC,0,1,7,11,,,,
+,VPL,Daniele De Rossi,Blaze Dominion FC,0,1,7,11,,,,
+,VPL,Luis Suárez,Star Vipers CF,1,0,6.5,11,,,,
+,VPL,Ronaldinho Gaúcho,Star Vipers CF,1,0,6.5,11,,,,
+,VPL,Neymar Jr,Star Vipers CF,0,2,6,11,,,,
+,VPL,Diego Forlán,Astral Warriors,2,1,7.5,11,,,,
+,VPL,Adriano,Astral Warriors,1,0,7,11,,,,
+,VPL,Semih Kılıçsoy,Astral Warriors,1,0,7,11,,,,
+,VPL,Frank Lampard,Astral Warriors,0,1,7,11,,,,
+,VPL,Tomáš Rosický,Astral Warriors,0,2,7,11,,,,
+,VPL,Martin Ødegaard,The Hate Central FC,1,0,6,11,,,,
+,VPL,Ousmane Dembélé,NR Elite,3,0,8.5,11,,,,
+,VPL,Victor Osimhen,NR Elite,1,1,7,11,,,,
+,VPL,Declan Rice,NR Elite,0,1,7,11,,,,
+,VPL,Rafael Van der Vaart,NR Elite,0,1,7,11,,,,
+,VPL,Gabriel Batistuta,Beast Era FC,1,0,6.5,11,,,,
+,VPL,Omar Marmoush,Beast Era FC,0,1,5.5,11,,,,
+,VPL,Francesco Totti,Blaze Dominion FC,1,0,7,11,,,,
+,VPL,Jan Koller,Blaze Dominion FC,1,0,7,11,,,,
+,VPL,Samuel Eto'o,Blaze Dominion FC,0,1,7,11,,,,
+,VPL,Luís Figo,Blaze Dominion FC,0,1,7,11,,,,
+,VPL,Michael Olise,DESTROYER FC,1,0,6,11,,,,
+,VPL,Lautaro Martínez,Dream Fail Team,4,2,9,11,,,,
+,VPL,Diego Maradona,Dream Fail Team,4,6,8.5,11,,,,
+,VPL,Ruud Gullit,Dream Fail Team,1,0,7,11,,,,
+,VPL,Andrés Iniesta,Dream Fail Team,1,1,7,11,,,,
+,VPL,Federico Valverde,Dream Fail Team,0,1,7,11,,,,
+,VPL,Tomáš Rosický,Astral Warriors,1,0,7.5,11,,,,
+,VPL,Fernando Torres,Star Vipers CF,2,1,7.5,11,,,,
+,VPL,Lionel Messi,Star Vipers CF,0,1,6,11,,,,
+,VPL,Ronaldinho Gaúcho,Star Vipers CF,0,1,6,11,,,,
+,VPL,Bebeto,Wretchedly Terrible FC,2,0,7.5,11,,,,
+,VPL,Steven Gerrard,Wretchedly Terrible FC,1,0,7,11,,,,
+,VPL,George Best,Wretchedly Terrible FC,1,2,8,11,,,,
+,VPL,Alessandro Del Piero,Wretchedly Terrible FC,1,1,7.5,11,,,,
+,VPL,Victor Osimhen,NR Elite,3,0,8.5,11,,,,
+,VPL,Eden Hazard,NR Elite,0,1,7,11,,,,
+,VPL,Franck Ribéry,NR Elite,0,1,7,11,,,,
+,VPL,Declan Rice,NR Elite,0,1,6.5,11,,,,
+,VPL,Pelé,Invincible Gunners,1,0,6.5,11,,,,
+,VPL,David Villa,Scarlet Shield XI,2,0,7.5,11,,,,
+,VPL,Dwight Yorke,Scarlet Shield XI,2,0,7.5,11,,,,
+,VPL,Kaká,Scarlet Shield XI,1,0,7,11,,,,
+,VPL,Julián Álvarez,Destroyers FC,1,0,6.5,11,,,,
+,VPL,Michael Olise,Destroyers FC,1,0,6.5,11,,,,
+,VPL,Frank Rijkaard,Mystic Spyder,1,0,7,11,,,,
+,VPL,Zlatan Ibrahimović,Mystic Spyder,1,1,7.5,11,,,,
+,VPL,Alessandro Costacurta,Mystic Spyder,0,1,7,11,,,,
+,VPL,Kaká,Scarlet Shield XI,1,0,6.5,11,,,,
+,VPL,Ruud Gullit,Dream Fail Team,2,0,7.5,11,,,,
+,VPL,Diego Maradona,Dream Fail Team,0,1,6.5,11,,,,
+,VPL,El-Hadji Diouf,Beast Era FC,2,0,7.5,11,,,,
+,VPL,Albert Ferrer,Beast Era FC,0,1,6.5,11,,,,
+,VPL,Pierre-Emerick Aubameyang,Wretchedly Terrible FC,1,0,7,11,,,,
+,VPL,George Best,Wretchedly Terrible FC,0,1,7,11,,,,
+,VPL,Cristiano Ronaldo,Invincible Gunners,2,0,7.5,11,,,,
+,VPL,Vitinha,Invincible Gunners,0,1,6.5,11,,,,
+,VPL,Philipp Lahm,Invincible Gunners,0,1,6.5,11,,,,
+,,,,,,,,,,,
+,VPL,Lautaro Martínez,Dream Fail Team,1,0,7.5,12,,,,
+,VPL,Ruud Gullit,Dream Fail Team,1,0,7,12,,,,
+,VPL,Diego Maradona,Dream Fail Team,0,1,7,12,,,,
+,VPL,Federico Valverde,Dream Fail Team,0,1,7,12,,,,
+,VPL,Fernando Torres,Star Vipers CF,1,0,6.5,12,,,,
+,VPL,Lionel Messi,Star Vipers CF,0,1,5.5,12,,,,
+,VPL,Samuel Eto'o,Blaze Dominion FC,1,0,7.5,12,,,,
+,VPL,Roy Makaay,Blaze Dominion FC,0,1,7.5,12,,,,
+,VPL,Zlatan Ibrahimović,Mystic Spyder,2,0,7.5,12,,,,
+,VPL,Phil Foden,Mystic Spyder,1,2,7,12,,,,
+,VPL,Karl-Heinz Rummenigge,Mystic Spyder,1,2,7.5,12,,,,
+,VPL,Dominik Szoboszlai,Mystic Spyder,1,0,6.5,12,,,,
+,VPL,Julián Álvarez,Destroyers FC,1,0,6.5,12,,,,
+,VPL,Rafael Van der Vaart,NR Elite,1,0,7,12,,,,
+,VPL,Ousmane Dembélé,NR Elite,2,0,7.5,12,,,,
+,VPL,Eden Hazard,NR Elite,1,1,7,12,,,,
+,VPL,Raphinha,NR Elite,0,1,6.5,12,,,,
+,VPL,Adriano,Astral Warriors,1,0,6.5,12,,,,
+,VPL,Semih Kılıçsoy,Astral Warriors,1,0,6.5,12,,,,
+,VPL,Diego Forlán,Astral Warriors,0,1,5.5,12,,,,
+,VPL,Alessandro Del Piero,Wretchedly Terrible FC,1,2,7.5,12,,,,
+,VPL,Bebeto,Wretchedly Terrible FC,1,0,7,12,,,,
+,VPL,George Best,Wretchedly Terrible FC,3,0,8.5,12,,,,
+,VPL,Steven Gerrard,Wretchedly Terrible FC,0,1,7,12,,,,
+,VPL,Bruno Guimarães,Wretchedly Terrible FC,0,1,6.5,12,,,,
+,VPL,Kylian Mbappé,The Hate Central FC,1,1,7,12,,,,
+,VPL,Johan Cruyff,The Hate Central FC,1,0,6.5,12,,,,
+,VPL,Erling Haaland,The Hate Central FC,0,1,5.5,12,,,,
+,VCL,Bryan Robson,Astral Warriors,1,0,7,12,,,,
+,VCL,Tomáš Rosický,Astral Warriors,1,1,7.5,12,,,,
+,VCL,Frank Lampard,Astral Warriors,1,0,6.5,12,,,,
+,VCL,Adriano,Astral Warriors,0,1,6.5,12,,,,
+,VCL,Semih Kılıçsoy,Astral Warriors,0,1,6.5,12,,,,
+,VCL,Kylian Mbappé,The Hate Central FC,1,0,6.5,12,,,,
+,VCL,Johan Cruyff,The Hate Central FC,0,1,5.5,12,,,,
+,VCL,Ruud Gullit,Dream Fail Team,3,2,8,12,,,,
+,VCL,Diego Maradona,Dream Fail Team,1,2,7,12,,,,
+,VCL,Lautaro Martínez,Dream Fail Team,2,0,7.5,12,,,,
+,VCL,Marcus Thuram,Dream Fail Team,1,0,6.5,12,,,,
+,VCL,Federico Valverde,Dream Fail Team,0,1,6,12,,,,
+,VCL,Andrés Iniesta,Dream Fail Team,0,1,7,12,,,,
+,VCL,Bebeto,Wretchedly Terrible FC,1,0,6.5,12,,,,
+,VCL,George Best,Wretchedly Terrible FC,1,2,7.5,12,,,,
+,VCL,Alessandro Del Piero,Wretchedly Terrible FC,1,0,6.5,12,,,,
+,VCL,Steven Gerrard,Wretchedly Terrible FC,0,1,5.5,12,,,,
+,,,,,,,,,,,
+,,,,,,,,,,,
+,VPL,Lamine Yamal,Mystic Spyder,1,0,6.5,13,,,,
+,VPL,Victor Osimhen,NR Elite,1,1,7.5,13,,,,
+,VPL,Eden Hazard,NR Elite,1,1,7,13,,,,
+,VPL,Ousmane Dembélé,NR Elite,1,2,7.5,13,,,,
+,VPL,Declan Rice,NR Elite,0,1,7,13,,,,
+,VPL,Zlatan Ibrahimović,Mystic Spyder,1,0,6.5,13,,,,
+,VPL,Nakata,Mystic Spyder,1,0,6.5,13,,,,
+,VPL,Phil Foden,Mystic Spyder,0,1,5.5,13,,,,
+,VPL,Dominik Szoboszlai,Mystic Spyder,0,1,5.5,13,,,,
+,VPL,Kylian Mbappé,The Hate Central FC ,1,0,7,13,,,,
+,VPL,Johan Cruyff,The Hate Central FC ,1,1,7.5,13,,,,
+,VPL,Gianfranco Zola,Blaze Dominion FC,1,0,7,13,,,,
+,VPL,Miroslav Klose,Blaze Dominion FC,1,0,7,13,,,,
+,VPL,Roy Makaay,Blaze Dominion FC,0,1,6,13,,,,
+,VPL,Fernando Torres,Star Vipers CF,5,3,9,13,,,,
+,VPL,Lionel Messi,Star Vipers CF,2,2,7.5,13,,,,
+,VPL,Luis Suárez,Star Vipers CF,1,2,7,13,,,,
+,VPL,Cristiano Ronaldo,Invincible Gunners,2,0,7.5,13,,,,
+,VPL,Pelé,Invincible Gunners,1,1,7,13,,,,
+,VPL,Eric Cantona,Invincible Gunners,0,1,7,13,,,,
+,VPL,Vitinha,Invincible Gunners,0,1,7,13,,,,
+,VPL,Ruud Gullit,Dream Fail Team,1,0,6.5,13,,,,
+,VPL,Andrés Iniesta,Dream Fail Team,0,1,5.5,13,,,,
+,VPL,Gabriel Batistuta,Beast Era FC,1,0,7,13,,,,
+,VPL,Alexander Sørloth,Beast Era FC,1,1,7,13,,,,
+,VPL,Cole Palmer,Beast Era FC,0,1,6.5,13,,,,
+,VPL,Julián Álvarez,Destroyers FC,2,0,7.5,13,,,,
+,VPL,Michael Olise,Destroyers FC,0,1,6.5,13,,,,
+,VCL,Kylian Mbappé,The Hate Central FC ,2,1,7.5,13,,,,
+,VCL,Lothar Matthäus,The Hate Central FC ,1,1,7,13,,,,
+,VCL,Marcus Rashford,The Hate Central FC ,0,1,7,13,,,,
+,,,,,,,,,,,
+,,,,,,,,,,,
+,,,,,,,,,,,
+,VPL,Fernando Torres,Star Vipers CF,3,1,8.5,14,,,,
+,VPL,Lionel Messi,Star Vipers CF,2,2,8,14,,,,
+,VPL,Luis Suárez,Star Vipers CF,2,2,8,14,,,,
+,VPL,Frank Kessié,Star Vipers CF,0,1,7,14,,,,
+,VPL,Andriy Shevchenko,Destroyers FC,1,0,7,14,,,,
+,VPL,Andy Cole,NR Elite,3,0,8,14,,,,
+,VPL,Victor Osimhen,NR Elite,2,1,7,14,,,,
+,VPL,Eden Hazard,NR Elite,1,2,7,14,,,,
+,VPL,Virgil van Dijk,NR Elite,1,0,6.5,14,,,,
+,VPL,Raphinha,NR Elite,1,0,6.5,14,,,,
+,VPL,Franck Ribéry,NR Elite,0,2,6.5,14,,,,
+,VPL,Rafael Van der Vaart,NR Elite,0,2,6.5,14,,,,
+,VPL,Declan Rice,NR Elite,0,1,6,14,,,,
+,VPL,George Best,Wretchedly Terrible FC,1,0,6.5,14,,,,
+,VPL,Pierre-Emerick Aubameyang,Wretchedly Terrible FC,1,0,6.5,14,,,,
+,VPL,Bebeto,Wretchedly Terrible FC,0,1,6,14,,,,
+,VPL,Hristo Stoichkov,Wretchedly Terrible FC,0,1,6,14,,,,
+,VPL,Roy Makaay,Blaze Dominion FC,3,0,8.5,14,,,,
+,VPL,Jan Koller,Blaze Dominion FC,1,0,7,14,,,,
+,VPL,Gerd Müller,Blaze Dominion FC,1,0,7,14,,,,
+,VPL,Francesco Totti,Blaze Dominion FC,1,2,7.5,14,,,,
+,VPL,Samuel Eto'o,Blaze Dominion FC,0,1,6,14,,,,
+,VPL,Gianfranco Zola,Blaze Dominion FC,0,1,6,14,,,,
+,VPL,Omar Marmoush,Beast Era FC,1,0,7.5,14,,,,
+,VPL,Pelé,Invincible Gunners,1,0,7,14,,,,
+,VPL,Johan Cruyff,The Hate Central FC,1,1,,14,,,,
+,VPL,Nico O'Reilly,The Hate Central FC,1,0,,14,,,,
+,VPL,Marcus Rashford,The Hate Central FC,0,1,,14,,,,
+,VPL,Diego Maradona,Dream Fail Team,1,1,,14,,,,
+,VPL,Federico Valverde,Dream Fail Team,1,0,,14,,,,
+,VPL,Ruud Gullit,Dream Fail Team,1,0,,14,,,,
+,VPL,Paolo Maldini,Dream Fail Team,0,1,,14,,,,
+,VCL,Federico Valverde,Dream Fail Team,1,0,7.5,14,,,,
+,VCL,Lautaro Martínez,Dream Fail Team,1,0,7,14,,,,
+,VCL,Ruud Gullit,Dream Fail Team,0,1,6,14,,,,
+,VCL,Diego Maradona,Dream Fail Team,0,1,7,14,,,,
+,VCL,Samuel Eto'o,Blaze Dominion FC,1,1,7.5,14,,,,
+,VCL,Roy Makaay,Blaze Dominion FC,1,0,7,14,,,,
+,VCL,Gerd Müller,Blaze Dominion FC,1,1,7.5,14,,,,
+,VCL,Luís Figo,Blaze Dominion FC,1,0,7,14,,,,
+,VCL,Francesco Totti,Blaze Dominion FC,0,1,6,14,,,,
+,VCL,Kylian Mbappé,The Hate Central FC,1,0,6.5,14,,,,
+,VCL,Lothar Matthäus,The Hate Central FC,0,1,5.5,14,,,,
+,,,,,,,,,,,
+,VPL,Lionel Messi,Star Vipers CF,2,2,8,15,,,,
+,VPL,Luis Suárez,Star Vipers CF,1,1,7,15,,,,
+,VPL,Fernando Torres,Star Vipers CF,1,1,7,15,,,,
+,VPL,Victor Osimhen,NR Elite,3,0,8.5,15,,,,
+,VPL,Ousmane Dembélé,NR Elite,1,3,7.5,15,,,,
+,VPL,Rafael Van der Vaart,NR Elite,0,1,6.5,15,,,,
+,VPL,Diego Forlán,Astral Warriors,2,1,8,15,,,,
+,VPL,Raúl González,Astral Warriors,1,0,7,15,,,,
+,VPL,Tomáš Rosický,Astral Warriors,0,2,7.5,15,,,,
+,VPL,Cristiano Ronaldo,Invincible Gunners,3,0,8.5,15,,,,
+,VPL,Marco Reus,Invincible Gunners,1,0,7,15,,,,
+,VPL,Jordi Alba,Invincible Gunners,0,1,6.5,15,,,,
+,VPL,Eric Cantona,Invincible Gunners,0,1,6,15,,,,
+,VPL,Pelé,Invincible Gunners,0,1,6,15,,,,
+,VPL,Philipp Lahm,Invincible Gunners,0,1,6.5,15,,,,
+,VCL,Lionel Messi,Star Vipers CF,2,0,7.5,15,,,,
+,VCL,Fernando Torres,Star Vipers CF,0,2,7,15,,,,
+,VCL,Diego Maradona,Dream Fail Team,1,0,7,15,,,,
+,,,,,,,,,,,
+,VPL,Victor Osimhen,NR Elite,4,1,8.5,16,,,,
+,VPL,Eden Hazard,NR Elite,1,3,6.5,16,,,,
+,VPL,Ousmane Dembélé,NR Elite,1,1,6,16,,,,
+,VPL,Declan Rice,NR Elite,0,1,6.5,16,,,,
+,VPL,Adriano,Astral Warriors,1,0,7.5,16,,,,
+,VPL,Tomáš Rosický,Astral Warriors,1,0,7,16,,,,
+,VPL,Diego Forlán,Astral Warriors,0,1,6,16,,,,
+,VPL,Raúl González,Astral Warriors,0,1,7,16,,,,
+,VPL,Andriy Shevchenko,DESTROYER FC,1,0,6,16,,,,
+,VPL,Jamal Musiala,NR Elite,1,0,7,16,,,,
+,VPL,Victor Osimhen,NR Elite,0,1,7,16,,,,
+,VPL,Roy Makaay,Blaze Dominion FC,2,1,7.5,16,,,,
+,VPL,Samuel Eto'o,Blaze Dominion FC,1,1,6.5,16,,,,
+,VPL,Francesco Totti,Blaze Dominion FC,1,1,7,16,,,,
+,VPL,Gianfranco Zola,Blaze Dominion FC,1,0,7,16,,,,
+,VPL,Gerd Müller,Blaze Dominion FC,0,1,6.5,16,,,,
+,VPL,Bebeto,Wretchedly Terrible FC,1,0,6,16,,,,
+,VPL,Alessandro Del Piero,Wretchedly Terrible FC,0,1,5,16,,,,
+,VPL,Lionel Messi,Star Vipers CF,1,0,7,16,,,,
+,VPL,Luis Suárez,Star Vipers CF,0,1,6.5,16,,,,
+,VPL,Thibaut Courtois,Star Vipers CF,0,0,7.5,16,,,,
+,VPL,Lamine Yamal,Mystic Spyder,1,0,7,16,,,,
+,VPL,Serhou Guirassy,Mystic Spyder,1,0,7,16,,,,
+,VPL,Phil Foden,Mystic Spyder,0,1,6.5,16,,,,
+,VPL,Karl-Heinz Rummenigge,Mystic Spyder,0,1,6,16,,,,
+,VPL,Roy Makaay,Blaze Dominion FC,1,0,7.5,16,,,,
+,VPL,Gerd Müller,Blaze Dominion FC,1,0,7,16,,,,
+,VPL,Samuel Eto'o,Blaze Dominion FC,0,1,6.5,16,,,,
+,VPL,Francesco Totti,Blaze Dominion FC,0,1,6.5,16,,,,
+,VPL,Adriano,Astral Warriors,3,0,8.5,16,,,,
+,VPL,Diego Forlán,Astral Warriors,1,0,7,16,,,,
+,VPL,Raúl González,Astral Warriors,0,3,7,16,,,,
+,VPL,Alessandro Del Piero,Wretchedly Terrible FC,2,0,7,16,,,,
+,VPL,Steven Gerrard,Wretchedly Terrible FC,0,2,7,16,,,,
+,VPL,Lautaro Martínez,Dream Fail Team,1,1,7,16,,,,
+,VPL,Diego Maradona,Dream Fail Team,2,0,7,16,,,,
+,VPL,Ruud Gullit,Dream Fail Team,4,3,8.5,16,,,,
+,VPL,Marcus Thuram,Dream Fail Team,1,0,6.5,16,,,,
+,VPL,Federico Valverde,Dream Fail Team,0,2,7,16,,,,
+,VPL,Fernando Torres,Star Vipers CF,2,1,8,16,,,,
+,VPL,Luis Suárez,Star Vipers CF,1,1,7,16,,,,
+,VPL,Lionel Messi,Star Vipers CF,1,2,7,16,,,,
+,VPL,Pelé,Invincible Gunners,1,0,7,16,,,,
+,VPL,Cristiano Ronaldo,Invincible Gunners,0,1,6.5,16,,,,
+,VPL,Cole Palmer,Beast Era FC,1,0,7,16,,,,
+,VPL,Luis Díaz,Beast Era FC,1,0,7,16,,,,
+,VPL,Dimitar Berbatov,Beast Era FC,0,2,6.5,16,,,,
+,VPL,Eric Cantona,Invincible Gunners,1,0,7.5,16,,,,
+,VPL,Pelé,Invincible Gunners,1,0,7,16,,,,
+,VPL,Darwin Núñez,Invincible Gunners,1,0,6.5,16,,,,
+,VPL,Cristiano Ronaldo,Invincible Gunners,0,1,6.5,16,,,,
+,VPL,Marco Reus,Invincible Gunners,0,1,6.5,16,,,,
+,,,,,,,,,,,
+,,,,,,,,,,,
+,VPL,Eden Hazard,NR Elite,1,,7,17,,,,
+,VPL,Victor Osimhen,NR Elite,,1,7,17,,,,
+,VPL,Ousmane Dembélé,NR Elite,2,,7.5,17,,,,
+,VPL,Rafael Van der Vaart,NR Elite,,1,6.5,17,,,,
+,VPL,Franck Ribéry,NR Elite,,1,6,17,,,,
+,VPL,Michael Olise,DESTROYER FC,1,,7,17,,,,
+,VPL,Rúben Neves,DESTROYER FC,,1,7,17,,,,
+,VPL,George Best,Wretchedly Terrible FC,1,0,6,17,,,,
+,VPL,Pierre-Emerick Aubameyang,Wretchedly Terrible FC,1,0,6,17,,,,
+,VPL,Alessandro Del Piero,Wretchedly Terrible FC,0,2,6.5,17,,,,
+,VPL,Diego Forlán,Astral Warriors,2,0,7.5,17,,,,
+,VPL,Adriano,Astral Warriors,1,0,7,17,,,,
+,VPL,Bojan Krkić,Astral Warriors,1,0,6.5,17,,,,
+,VPL,Frank Lampard,Astral Warriors,0,1,6,17,,,,
+,VPL,Tomáš Rosický,Astral Warriors,0,1,6,17,,,,
+,VPL,El-Hadji Diouf,Beast Era FC,1,0,6.5,17,,,,
+,VPL,Omar Marmoush,Beast Era FC,0,1,5.5,17,,,,
+,VPL,Fernando Torres,Star Vipers CF,2,0,,17,,,,
+,VPL,Lionel Messi,Star Vipers CF,1,0,,17,,,,
+,,,,,,,,,,,
+,,,,,,,,,,,
+,VCL,Miroslav Klose,Blaze Dominion FC,2,0,7.5,17,,,,
+,VCL,Javier Zanetti,Blaze Dominion FC,0,1,6.5,17,,,,
+,VCL,Luís Figo,Blaze Dominion FC,0,1,6.5,17,,,,
+,VCL,Ousmane Dembélé,NR Elite,1,0,6.5,17,,,,
+,VCL,Frenkie de Jong,NR Elite,0,1,5.5,17,,,,
+,VPL,Ruud Gullit,Dream Fail Team,2,1,8,18,,,,
+,VPL,Diego Maradona,Dream Fail Team,0,1,6.5,18,,,,
+,VPL,Federico Valverde,Dream Fail Team,0,1,6.5,18,,,,
+,VPL,Lamine Yamal,Mystic Spyder,1,0,6.5,18,,,,
+,VPL,Jules Koundé,Mystic Spyder,0,1,5.5,18,,,,
+,VPL,Adriano,Astral Warriors,2,0,7.5,18,,,,
+,VPL,Diego Forlán,Astral Warriors,1,0,7,18,,,,
+,VPL,Raúl González,Astral Warriors,0,2,7,18,,,,
+,VPL,Fernando Torres,Star Vipers CF,1,0,6.5,18,,,,
+,VPL,Lionel Messi,Star Vipers CF,1,0,6.5,18,,,,
+,VPL,Luis Suárez,Star Vipers CF,0,1,5.5,18,,,,
+,VPL,Frank Kassie,Star Vipers CF,0,1,5.5,18,,,,
+,VPL,Samuel Eto'o,Blaze Dominion FC,3,2,8.5,18,,,,
+,VPL,Roy Makaay,Blaze Dominion FC,1,1,7.5,18,,,,
+,VPL,Jan koller,Blaze Dominion FC,1,0,7,18,,,,
+,VPL,Miroslav Klose,Blaze Dominion FC,1,0,7,18,,,,
+,VPL,Paul Onuachu,Blaze Dominion FC,1,0,6.5,18,,,,
+,VPL,Luís Figo,Blaze Dominion FC,0,2,6.5,18,,,,
+,VCL,Ruud Gullit,Dream Fail Team,1,1,7.5,18,,,,
+,VCL,Marcus Thuram,Dream Fail Team,1,0,7,18,,,,
+,VCL,Paul Scholes,Dream Fail Team,1,1,7.5,18,,,,
+,VCL,N’Golo Kanté,Dream Fail Team,0,1,6.5,18,,,,
+,VCL,Zlatan Ibrahimović,Mystic Spyder,1,1,7,18,,,,
+,VCL,Karl-Heinz Rummenigge,Mystic Spyder,1,1,7,18,,,,
+,VCL,Zlatan Ibrahimović,Mystic Spyder,3,1,8.5,18,,,,
+,VCL,Karl-Heinz Rummenigge,Mystic Spyder,1,1,7,18,,,,
+,VCL,Phil Foden,Mystic Spyder,0,1,6.5,18,,,,
+,VCL,Lamine Yamal,Mystic Spyder,0,1,6.5,18,,,,
+,VCL,Nakata,Mystic Spyder,0,1,6.5,18,,,,
+,VCL,Ruud Gullit,Dream Fail Team,1,1,7,18,,,,
+,VCL,Andrés Iniesta,Dream Fail Team,1,0,6.5,18,,,,
+,VCL,Paul Scholes,Dream Fail Team,1,1,7,18,,,,
+,VCL,Lautaro Martínez,Dream Fail Team,0,1,5.5,18,,,,
+,VCL,Eden Hazard,NR Elite,1,0,7.5,18,,,,
+,VCL,Gianluca Zambrotta,NR Elite,0,1,7,18,,,,
+,VCL,Eden Hazard,NR Elite,3,3,8.5,18,,,,
+,VCL,Ousmane Dembélé,NR Elite,1,0,7,18,,,,
+,VCL,Declan Rice,NR Elite,0,1,6.5,18,,,,
+,VCL,Andy Cole,NR Elite,2,1,7.5,18,,,,
+,VCL,Victor Osimhen,NR Elite,0,1,6.5,18,,,,
+,VCL,Ruud Gullit,Dream Fail Team,2,,7.5,18,,,,
+,VCL,Andrés Iniesta,Dream Fail Team,,1,6.5,18,,,,
+,VCL,Federico Valverde,Dream Fail Team,,1,6.5,18,,,,
+,VCL,Lautaro Martínez,Dream Fail Team,1,,7,18,,,,
+,VCL,Zlatan Ibrahimović,Mystic Spyder,1,,6.5,18,,,,
+,VCL,Frank Rijkaard,Mystic Spyder,,1,5.5,18,,,,
+,VPL,Morgan Rogers,DESTROYER FC,1,,7,18,,,,
+,VPL,George Best,Wretchedly Terrible FC,1,,7,18,,,,
+,VPL,Cristiano Ronaldo,Invincible Gunners,1,,7.5,18,,,,
+,VPL,Pelé,Invincible Gunners,,1,7,18,,,,
+,VPL,Zlatan Ibrahimović,Mystic Spyder,1,,7,18,,,,
