@@ -73,9 +73,9 @@ export function during(season, part) {
   `at` is how far through its season the piece is dated. An opener sits at the
   start, a title at the end, a record where it happened.
 
-  `badge` picks the competition logo. `crests` names clubs whose badge is drawn
-  on the cover — only the twelve still playing have one, so the retired clubs
-  appear by name alone.
+  `badge` picks the competition logo. `crests` names the clubs whose badge is
+  drawn on the cover — at most two, subject first, and the retired clubs have
+  one now too.
 */
 export const ARTICLES = [
   // ---------------------------------------------------------------- Season 1
@@ -93,7 +93,7 @@ Forty matches are scheduled. By the end of them the league will know something i
     season: 1,
     at: 0.55,
     badge: "VPL",
-    crests: ["Wretchedly Terrible FC"],
+    crests: ["Wretchedly Terrible FC", "Matriskx FC"],
     title: "Wretchedly Terrible FC put twelve past Matriskx FC",
     excerpt: "12–0, in a league that has not seen anything like it.",
     body: `Wretchedly Terrible FC beat Matriskx FC **12–0** this week — the heaviest defeat this league has seen.
@@ -104,6 +104,7 @@ There is not a great deal to report beyond the number. Matriskx FC are still loo
     season: 1,
     at: 0.98,
     badge: "VPL",
+    crests: ["FC Narsingdi Blasters", "Chatgaiya FC"],
     title: "FC Narsingdi Blasters are the first VFA champions",
     excerpt: "Chatgaiya FC won eight of their ten and still finished second.",
     body: `**FC Narsingdi Blasters** are champions of the first VFA Premier League. **Chatgaiya FC** finish as runners-up.
@@ -163,6 +164,7 @@ Until now a season had one winner. From here it has more than one, and a club's 
     season: 3,
     at: 0.98,
     badge: "VPL",
+    crests: ["Ginger FC"],
     title: "Ginger FC win both trophies",
     excerpt: "The first double in VFA history — the league and the cup in one season.",
     body: `**Ginger FC** have won the Premier League and the Champions League in the same season. **Blaze Dominion FC** finish second in the league; **Lords FC** are runners-up in the cup.
@@ -198,7 +200,7 @@ Nothing else the association has run is that small. Season 1's league needed for
     season: 4,
     at: 0.97,
     badge: "VPL",
-    crests: ["Astral Warriors"],
+    crests: ["Astral Warriors", "Athletico Madrid"],
     title: "Astral Warriors win the league and the Super Shield",
     excerpt: "Two of the three trophies, and Athletico Madrid second in both.",
     body: `**Astral Warriors** finish Season 4 with the Premier League and the Super Shield. **Athletico Madrid** are runners-up in both.
@@ -209,6 +211,7 @@ It is Astral Warriors' first season in the association and it ends with two trop
     season: 4,
     at: 0.99,
     badge: "VCL",
+    crests: ["Athletico Madrid", "Blaze Dominion FC"],
     title: "Athletico Madrid take the Champions League",
     excerpt: "Beaten twice by Astral Warriors, and champions in the one that was theirs.",
     body: `**Athletico Madrid** are Champions League winners. **Blaze Dominion FC** finish as runners-up — their third second place in three seasons.
@@ -229,7 +232,7 @@ Athletico Madrid end their first season having lost two finals to Astral Warrior
     season: 5,
     at: 0.6,
     badge: "VPL",
-    crests: ["Wretchedly Terrible FC"],
+    crests: ["Wretchedly Terrible FC", "Lords FC"],
     title: "Wretchedly Terrible FC 10–1 Lords FC",
     excerpt: "Eleven goals — the most in a match since the league's first season.",
     body: `Wretchedly Terrible FC beat Lords FC **10–1** this week. Eleven goals in a match, and a nine-goal margin.
@@ -242,6 +245,7 @@ Their own form does not especially suggest it. They scored more goals than anyon
     season: 5,
     at: 0.97,
     badge: "VPL",
+    crests: ["Apex Aces", "Athletico Madrid"],
     title: "Apex Aces are champions",
     excerpt: "Athletico Madrid finish second again.",
     body: `**Apex Aces** win the Premier League, with **Athletico Madrid** second.
@@ -252,6 +256,7 @@ It is Apex Aces' first trophy, in their second season. Athletico Madrid have now
     season: 5,
     at: 0.99,
     badge: "VCL",
+    crests: ["Athletico Madrid", "Apex Aces"],
     title: "Athletico Madrid go back to back in the Champions League",
     excerpt: "A second cup in two seasons, with Apex Aces beaten this time.",
     body: `**Athletico Madrid** have won the Champions League for the second season in a row, with **Apex Aces** runners-up.
@@ -264,6 +269,7 @@ Two cups, two seasons. Nobody else has retained a VFA trophy.`,
     season: 6,
     at: 0.02,
     badge: "VFA",
+    crests: ["Apex Aces", "Athletico Madrid"],
     title: "Apex Aces and Athletico Madrid arrived together and leave together",
     excerpt: "Two seasons each, three trophies between them, and neither has entered again.",
     body: `Apex Aces and Athletico Madrid both entered the association in Season 4. Neither is in the field for Season 6.
@@ -286,7 +292,7 @@ The season before this one managed 167 with twelve clubs. Season 1 managed forty
     season: 6,
     at: 0.5,
     badge: "VPL",
-    crests: ["Astral Warriors"],
+    crests: ["Astral Warriors", "Reybon'$ XI"],
     title: "Fourteen goals: Astral Warriors 10–4 Reybon'$ XI",
     excerpt: "The highest-scoring match in the association's history.",
     body: `Astral Warriors beat Reybon'$ XI **10–4**. Fourteen goals in one match — more than any other fixture on record.
@@ -333,6 +339,7 @@ It is the quietest season since Season 3, when eight clubs played twenty-seven.`
     season: 7,
     at: 0.06,
     badge: "VFA",
+    crests: ["Lieutenant FC"],
     title: "Lieutenant FC: one season, and one of the best records in VFA history",
     excerpt: "23 wins in 33, a runner-up medal, and not entered again.",
     body: `Lieutenant FC entered for Season 6 and won **23 of their 33 matches** — a 70% return that only Athletico Madrid has bettered.
@@ -345,7 +352,7 @@ One season is all there is of them, and it was very nearly a title.`,
     season: 7,
     at: 0.98,
     badge: "VCL",
-    crests: ["Blaze Dominion FC"],
+    crests: ["VAR Team", "Blaze Dominion FC"],
     title: "VAR Team win both trophies",
     excerpt: "A clean double — and Blaze Dominion FC beaten in both finals.",
     body: `**VAR Team** have won the Premier League and the Champions League. **Blaze Dominion FC** are runners-up in both.
@@ -360,6 +367,7 @@ It is the second double in VFA history, after Ginger FC in Season 3. For Blaze D
     season: 8,
     at: 0.015,
     badge: "VFA",
+    crests: ["VAR Team"],
     title: "VAR Team won the double and did not come back",
     excerpt: "Champions of both competitions, and not entered the following season.",
     body: `VAR Team finished Season 7 as champions of the Premier League and the Champions League. They are not in the field for Season 8.
@@ -423,6 +431,7 @@ Four clubs have played more than a hundred matches in the VFA, and Astral Warrio
     season: 8,
     at: 0.16,
     badge: "VFA",
+    crests: ["Athletico Madrid", "Lieutenant FC"],
     title: "The two best records in the archive belong to clubs that stopped playing",
     excerpt: "Athletico Madrid won 39 of 53. Lieutenant FC won 23 of 33. Neither is here.",
     body: `**Athletico Madrid** played 53 matches across Seasons 4 and 5 and won 39 of them — **74%**, the best record in the archive. They took the Champions League twice, back to back, finished second three times, and have not entered since Season 5.
@@ -460,6 +469,7 @@ Five clubs that have won trophies are no longer here. The Destroyers FC are.`,
     season: 8,
     at: 0.25,
     badge: "VFA",
+    crests: ["Ginger FC"],
     title: "Ginger FC: two seasons, two trophies, and gone",
     excerpt: "They won the first double in VFA history and never entered again.",
     body: `Ginger FC played Season 1 and Season 3. In the second of them they won the Premier League and the Champions League — the first double anyone had managed.
