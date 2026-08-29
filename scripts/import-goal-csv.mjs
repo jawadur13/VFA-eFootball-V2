@@ -267,28 +267,30 @@ const goalsScoredBy = (m, name) =>
   key(m.home?.name) === name ? (m.home_score ?? 0) : (m.away_score ?? 0);
 
 /*
-  Where each row belongs, in two steps.
+  Which competition each goal belongs to, then which match — in that order,
+  because that is the order the two rules rank in.
 
-  The first attempt at this repaired the competition split after the fact, and
-  it could not close the gap: a goal in the wrong competition can only be moved
-  by a chain of swaps through other players, and a hill-climb walks into a
-  corner. The competition is not a detail to fix afterwards — it is the
-  constraint with the least freedom, so it is decided first.
+  **The Golden Boot comes first.** Each player's VPL and VCL totals are the
+  league's published record and are satisfied exactly. Choosing a competition
+  for a player's rows is a subset-sum with a known answer, solved per player.
 
-    **Step one — which competition.** Each player's goals per competition are
-    published in the Golden Boot, and Gameweeks 1–5 are already fixed by the
-    per-match file. So for the rest, choosing a competition for each row is a
-    subset-sum with a known answer, solved per player. A club's matches in a
-    competition can only hold the goals it scored in them, so capacity is
-    tracked as the players are placed and the most constrained go first.
+  **Then the match, and then the scoreline is repaired.** Within a competition
+  the rows are dealt out by the scoreline and the one-row-per-player-per-match
+  key. Where that leaves a match credited with more goals than it was scored,
+  the surplus is moved — Jawadur's rule — to **another match of the same
+  competition, for the same player**, where the source named fewer scorers than
+  the club had goals. Same competition is what makes it safe: the split does not
+  move, so the leaderboards stay exact while the match pages come right.
 
-    **Step two — which match.** Within one club, one Gameweek and one
-    competition, the rows are dealt out by the rules that were always here: the
-    goals must add up to the scoreline, and a player may appear once per match.
+  An earlier attempt made the scoreline the senior rule and left nine players'
+  splits wrong. A full constraint search proved the two cannot both hold
+  everywhere: the source records the Gameweek a goal was scored in, never the
+  match. Moving goals between matches of the same competition is the way out,
+  and it is the answer Jawadur gave.
 */
 const weekly = readWeekStats().filter((r) => r.week > 5);
 
-// The competitions a club played in, per Gameweek, and what it scored in each.
+// The competitions a club played in each Gameweek, and our matches for each.
 const legOf = new Map(); // club|week|CODE -> [our matches]
 for (const c of csvMatches) {
   const ours = ourMatch.get(c.id);
@@ -301,21 +303,27 @@ for (const c of csvMatches) {
     legOf.set(k, list);
   }
 }
-const capacityOf = (k, team) =>
-  (legOf.get(k) ?? []).reduce((s, m) => s + goalsScoredBy(m, team), 0);
+const capacity = new Map();
+for (const [k, list] of legOf) {
+  const team = k.split("|")[0];
+  capacity.set(
+    k,
+    list.reduce((s, m) => s + goalsScoredBy(m, team), 0),
+  );
+}
 
-// Move the three surplus goals before anything is decided, so both the week
-// they leave and the week they join add up.
-const byGroup0 = new Map();
+// The three surplus goals move first, so both weeks add up before anything else
+// is decided.
+const byWeek = new Map();
 for (const r of weekly) {
   const k = `${club(r.team)}|${r.week}`;
-  const list = byGroup0.get(k) ?? [];
+  const list = byWeek.get(k) ?? [];
   list.push({ ...r, goals: zero(r.goals), assists: zero(r.assists) });
-  byGroup0.set(k, list);
+  byWeek.set(k, list);
 }
 for (const move of MOVES) {
-  const from = byGroup0.get(`${move.club}|${move.from}`) ?? [];
-  const to = byGroup0.get(`${move.club}|${move.to}`) ?? [];
+  const from = byWeek.get(`${move.club}|${move.from}`) ?? [];
+  const to = byWeek.get(`${move.club}|${move.to}`) ?? [];
   const source = from.find(
     (r) => person(r.player) === move.player && r.goals >= move.goals,
   );
@@ -339,12 +347,9 @@ for (const move of MOVES) {
 
   Five players are credited in the weekly rows with goals their own Golden Boot
   does not count — the source disagreeing with itself, reported in
-  `docs/goal-csv-report.md` §5 before any of this was written. Left in, they put
-  a club over its own scoreline in one Gameweek and keep the leaderboards out of
-  reach everywhere else.
-
-  So the excess is not imported, and every one is named. This is the only place
-  the import knowingly leaves a source row out.
+  `docs/goal-csv-report.md` §5 before any of this was written. The excess is not
+  imported, and every one is named. It is the only place the import knowingly
+  leaves a source row out.
 */
 const published = new Map();
 for (const [pcode, pfile] of [
@@ -363,7 +368,7 @@ for (const r of rows) {
   if (r.goals > 0)
     creditedTo.set(r.player, (creditedTo.get(r.player) ?? 0) + r.goals);
 }
-for (const list of byGroup0.values()) {
+for (const list of byWeek.values()) {
   for (const r of list) {
     if (r.goals > 0) {
       const n = person(r.player);
@@ -379,9 +384,9 @@ for (const [name, has] of creditedTo) {
   if (over <= 0) continue;
 
   // Latest week first: the earliest rows are the ones the per-match file
-  // corroborates, so they are the last to be doubted.
+  // corroborates, so they are doubted last.
   const mine = [];
-  for (const [k, list] of byGroup0) {
+  for (const [k, list] of byWeek) {
     for (const r of list) {
       if (person(r.player) === name && r.goals > 0) {
         mine.push({ r, week: Number(k.split("|")[1]) });
@@ -397,13 +402,6 @@ for (const [name, has] of creditedTo) {
     over -= take;
     trimmed.push({ name, week, take });
   }
-
-  /*
-    And, if the excess is still there, from Gameweeks 1–5 — where the source
-    names the match, so these are the rows trusted last of all. One player
-    reaches this: Roberto Donadoni, whose only goal of the season is in the
-    per-match file and on neither leaderboard.
-  */
   for (const r of rows) {
     if (over <= 0) break;
     if (r.player !== name || r.goals === 0) continue;
@@ -413,28 +411,82 @@ for (const [name, has] of creditedTo) {
     trimmed.push({ name, week: null, take });
   }
 }
+/*
+  And assists the same way, against the Playmaker list. Four players are
+  credited with assists it does not count, for the same reason their goals were:
+  the league's own sheet never matched their two spellings together, so its
+  totals for them are short.
+*/
+const playmakerTotal = new Map();
+for (const t of readLeaderboard(
+  "VFA Season 8 Official Stats - Playmaker.csv",
+  "assists",
+).totals) {
+  playmakerTotal.set(person(t.player), t.value);
+}
+const assistsTo = new Map();
+for (const r of rows) {
+  if (r.assists > 0)
+    assistsTo.set(r.player, (assistsTo.get(r.player) ?? 0) + r.assists);
+}
+for (const list of byWeek.values()) {
+  for (const r of list) {
+    if (r.assists > 0) {
+      const n = person(r.player);
+      assistsTo.set(n, (assistsTo.get(n) ?? 0) + r.assists);
+    }
+  }
+}
+for (const [name, has] of assistsTo) {
+  let over = has - (playmakerTotal.get(name) ?? 0);
+  if (over <= 0) continue;
+  const mine = [];
+  for (const [k, list] of byWeek) {
+    for (const r of list) {
+      if (person(r.player) === name && r.assists > 0) {
+        mine.push({ r, week: Number(k.split("|")[1]) });
+      }
+    }
+  }
+  mine.sort((a, b) => b.week - a.week);
+  for (const { r, week } of mine) {
+    if (over <= 0) break;
+    const take = Math.min(over, r.assists);
+    r.assists -= take;
+    over -= take;
+    trimmed.push({ name, week, take, what: "assist" });
+  }
+  for (const r of rows) {
+    if (over <= 0) break;
+    if (r.player !== name || r.assists === 0) continue;
+    const take = Math.min(over, r.assists);
+    r.assists -= take;
+    over -= take;
+    trimmed.push({ name, week: null, take, what: "assist" });
+  }
+}
+
 if (trimmed.length > 0) {
   say(
-    `  ${trimmed.length} rows trimmed to the Golden Boot the league published:`,
+    `  ${trimmed.length} rows trimmed to the leaderboards the league published:`,
   );
   for (const t of trimmed) {
     say(
-      `     ${t.name} — ${t.take} goal${t.take === 1 ? "" : "s"} ` +
+      `     ${t.name} — ${t.take} ${t.what ?? "goal"}${t.take === 1 ? "" : "s"} ` +
         (t.week ? `in GW${t.week}, ` : "in Gameweeks 1–5, ") +
         `which their own leaderboard does not count`,
     );
   }
 }
 
-// --- step one: a competition for every row ---------------------------------
 const flat = [];
-for (const [k, list] of byGroup0) {
+for (const [k, list] of byWeek) {
   const [team, week] = k.split("|");
-  const options = ["VPL", "VCL"].filter((code) =>
-    legOf.has(`${team}|${week}|${code}`),
+  const options = ["VPL", "VCL"].filter((c) =>
+    legOf.has(`${team}|${week}|${c}`),
   );
   if (options.length === 0)
-    fail(`${team} has rows in GW${week} but no match there.`);
+    fail(`${team} has rows in GW${week} but played no match.`);
   for (const r of list) {
     flat.push({
       player: person(r.player),
@@ -448,256 +500,105 @@ for (const [k, list] of byGroup0) {
   }
 }
 
-/** What each player still owes each competition, after the certain rows. */
-const owed = new Map();
-for (const [code, file] of [
-  ["VPL", "VFA Season 8 Official Stats - Golden_Boot_VPL.csv"],
-  ["VCL", "VFA Season 8 Official Stats - Golden_Boot_VCL.csv"],
-]) {
-  for (const t of readLeaderboard(file, "goals").totals) {
-    const cur = owed.get(person(t.player)) ?? { VPL: 0, VCL: 0 };
-    cur[code] += t.value;
-    owed.set(person(t.player), cur);
-  }
-}
+// --- step one: the competition, and the Golden Boot is not negotiable -------
+const owes = new Map([...published].map(([n, v]) => [n, { ...v }]));
 for (const r of rows) {
-  if (r.goals > 0) {
-    const cur = owed.get(r.player);
-    if (cur) cur[codeOf.get(r.competitionId)] -= r.goals;
-  }
-}
-
-// How much room each club-Gameweek-competition still has for goals.
-const room = new Map();
-for (const k of legOf.keys()) {
-  room.set(k, capacityOf(k, k.split("|")[0]));
-}
-
-/*
-  The leaderboards as published, whole. `owed` has already had Gameweeks 1–5
-  taken off it, and the repair below compares against every row including
-  those — so it needs the untouched figure.
-*/
-const owed0 = new Map();
-for (const [code, file] of [
-  ["VPL", "VFA Season 8 Official Stats - Golden_Boot_VPL.csv"],
-  ["VCL", "VFA Season 8 Official Stats - Golden_Boot_VCL.csv"],
-]) {
-  for (const t of readLeaderboard(file, "goals").totals) {
-    const cur = owed0.get(person(t.player)) ?? { VPL: 0, VCL: 0 };
-    cur[code] += t.value;
-    owed0.set(person(t.player), cur);
-  }
+  if (r.goals === 0) continue;
+  const cur = owes.get(r.player);
+  if (cur) cur[codeOf.get(r.competitionId)] -= r.goals;
 }
 
 const scorers = new Map();
-for (const r of flat.filter((x) => x.goals > 0)) {
+for (const r of flat) {
+  if (r.goals === 0) continue;
   const list = scorers.get(r.player) ?? [];
   list.push(r);
   scorers.set(r.player, list);
 }
 
-/** Choose a competition per row so the player's VPL total lands exactly. */
-function chooseFor(list, wantVPL, respectRoom) {
-  const answer = new Array(list.length).fill(null);
+/** Ways this player's rows reach the VPL total they still owe, best fit first. */
+function waysFor(list, target, room) {
+  const out = [];
+  const pick = new Array(list.length).fill(null);
   const walk = (i, vpl) => {
-    if (i === list.length) return vpl === wantVPL;
-    for (const code of list[i].options) {
-      if (code === "VPL" && vpl + list[i].goals > wantVPL) continue;
-      if (respectRoom) {
-        const k = `${list[i].team}|${list[i].week}|${code}`;
-        if ((room.get(k) ?? 0) < list[i].goals) continue;
-      }
-      answer[i] = code;
-      if (walk(i + 1, vpl + (code === "VPL" ? list[i].goals : 0))) return true;
-      answer[i] = null;
+    if (out.length >= 200) return;
+    if (i === list.length) {
+      if (vpl === target) out.push([...pick]);
+      return;
     }
-    return false;
+    for (const code of list[i].options) {
+      const next = vpl + (code === "VPL" ? list[i].goals : 0);
+      if (next > target) continue;
+      pick[i] = code;
+      walk(i + 1, next);
+      pick[i] = null;
+    }
   };
-  return walk(0, 0) ? answer : null;
+  walk(0, 0);
+
+  // Prefer the arrangement that spills least — the repair below then has less
+  // to do, and every goal it does not have to move is one left where the source
+  // put it.
+  return out.sort((a, b) => spill(list, a, room) - spill(list, b, room));
+}
+function spill(list, way, room) {
+  const need = new Map();
+  list.forEach((r, j) => {
+    const k = `${r.team}|${r.week}|${way[j]}`;
+    need.set(k, (need.get(k) ?? 0) + r.goals);
+  });
+  let over = 0;
+  for (const [k, n] of need) over += Math.max(0, n - (room.get(k) ?? 0));
+  return over;
 }
 
-// Least room to manoeuvre first: a player with one flexible row has one answer.
-const order = [...scorers.entries()].sort(
-  (a, b) =>
-    a[1].filter((r) => r.options.length > 1).length -
-    b[1].filter((r) => r.options.length > 1).length,
-);
+const room = new Map(capacity);
+let unreachable = 0;
 
-const unsettled = [];
-for (const [player, list] of order) {
-  const want = owed.get(player)?.VPL ?? 0;
-  /*
-    Capacity is never broken to satisfy a leaderboard. A club's matches in a
-    competition can only hold the goals it scored in them, and a match page
-    showing more scorers than goals is wrong in a way anybody can see — where
-    the two rules collide, the scoreline wins and the player is reported.
-  */
-  let choice = chooseFor(list, want, true);
-  if (!choice) {
-    unsettled.push(player);
-    // The nearest split that does fit: as many VPL goals as the room allows.
-    choice = list.map((r) => {
-      for (const code of r.options) {
-        const k = `${r.team}|${r.week}|${code}`;
-        if ((room.get(k) ?? 0) >= r.goals) return code;
-      }
-      return r.options[0];
-    });
+/*
+  Least freedom first. A player whose rows can only fall one way should take
+  their room before one with a choice does — otherwise the flexible player
+  spends it and the forced one has nowhere left. It is the ordering that
+  decides whether a club ends the season credited with more goals in a
+  competition than it scored.
+*/
+const inOrder = [...scorers.entries()].sort((a, b) => {
+  const ways = (list) =>
+    waysFor(list, owes.get(list === a[1] ? a[0] : b[0])?.VPL ?? 0, capacity)
+      .length;
+  return ways(a[1]) - ways(b[1]);
+});
+
+for (const [player, list] of inOrder) {
+  const target = owes.get(player)?.VPL ?? 0;
+  const ways = waysFor(list, target, room);
+  if (ways.length === 0) {
+    unreachable += 1;
+    list.forEach((r) => (r.code = r.options[0]));
+    continue;
   }
-  list.forEach((r, i) => {
-    r.code = choice[i];
+  const way = ways[0];
+  list.forEach((r, j) => {
+    r.code = way[j];
     const k = `${r.team}|${r.week}|${r.code}`;
     room.set(k, (room.get(k) ?? 0) - r.goals);
   });
 }
-
-/*
-  A repair at the level where the constraint actually lives.
-
-  Step one places each player greedily, in order, and a player placed early can
-  take the room a later one needed. So every scoring row is offered the other
-  competition once more: legal only if the club played there that Gameweek and
-  the room is free, accepted only if it brings the leaderboards closer.
-
-  Capacity is a hard limit throughout — this repair can never put a match over
-  its own scoreline, which is the rule that cannot bend.
-*/
-const spent = new Map();
-for (const r of flat) {
-  if (!r.code || r.goals === 0) continue;
-  const k = `${r.team}|${r.week}|${r.code}`;
-  spent.set(k, (spent.get(k) ?? 0) + r.goals);
-}
-const capOf = new Map();
-for (const k of legOf.keys()) capOf.set(k, capacityOf(k, k.split("|")[0]));
-const split = () => {
-  const now = new Map();
-  for (const r of rows) {
-    if (r.goals === 0) continue;
-    const cur = now.get(r.player) ?? { VPL: 0, VCL: 0 };
-    cur[codeOf.get(r.competitionId)] += r.goals;
-    now.set(r.player, cur);
-  }
-  for (const r of flat) {
-    if (r.goals === 0 || !r.code) continue;
-    const cur = now.get(r.player) ?? { VPL: 0, VCL: 0 };
-    cur[r.code] += r.goals;
-    now.set(r.player, cur);
-  }
-  return now;
-};
-const gap = () => {
-  const now = split();
-  let total = 0;
-  for (const [name, want] of owed0) {
-    const has = now.get(name) ?? { VPL: 0, VCL: 0 };
-    total += Math.abs(has.VPL - want.VPL) + Math.abs(has.VCL - want.VCL);
-  }
-  return total;
-};
-
-let far = gap();
-const started = far;
-let flips = 0;
-for (let pass = 0; pass < 30 && far > 0; pass++) {
-  let better = false;
-  for (const r of flat) {
-    if (r.goals === 0 || r.options.length < 2) continue;
-    const other = r.code === "VPL" ? "VCL" : "VPL";
-    if (!r.options.includes(other)) continue;
-
-    const from = `${r.team}|${r.week}|${r.code}`;
-    const to = `${r.team}|${r.week}|${other}`;
-    if ((spent.get(to) ?? 0) + r.goals > (capOf.get(to) ?? 0)) continue;
-
-    const was = r.code;
-    r.code = other;
-    const after = gap();
-    if (after < far) {
-      far = after;
-      flips += 1;
-      better = true;
-      spent.set(from, (spent.get(from) ?? 0) - r.goals);
-      spent.set(to, (spent.get(to) ?? 0) + r.goals);
-    } else {
-      r.code = was;
-    }
-  }
-  if (!better) break;
-}
-say(`  competition repair: ${flips} rows moved, distance ${started} → ${far}`);
-
-/*
-  The scoreline is the rule that cannot bend.
-
-  Step one aims each player's goals at the competition their Golden Boot names,
-  and for a handful there is no room: the club's matches in that competition
-  that Gameweek did not produce enough goals to hold them. Leaving it would put
-  more scorers on a match than it had goals — wrong in a way anybody reading
-  the page can see.
-
-  So the overflow moves to the club's other competition that week, smallest
-  rows first, before the repair below gets its turn.
-*/
-const load = new Map();
-for (const r of flat) {
-  if (r.goals === 0 || !r.code) continue;
-  const k = `${r.team}|${r.week}|${r.code}`;
-  load.set(k, (load.get(k) ?? 0) + r.goals);
-}
-let pushedOut = 0;
-// Twice round: moving one row frees the room that lets the next one move.
-for (let sweep = 0; sweep < 2; sweep++)
-  for (const k of [...load.keys()]) {
-    const [team, week, code] = k.split("|");
-    const other = code === "VPL" ? "VCL" : "VPL";
-    const otherKey = `${team}|${week}|${other}`;
-    if (!legOf.has(otherKey)) continue;
-
-    const here = flat
-      .filter(
-        (r) =>
-          r.goals > 0 &&
-          r.code === code &&
-          r.team === team &&
-          Number(week) === r.week,
-      )
-      .sort((a, b) => a.goals - b.goals);
-
-    for (const r of here) {
-      if ((load.get(k) ?? 0) <= (capOf.get(k) ?? 0)) break;
-      if ((load.get(otherKey) ?? 0) + r.goals > (capOf.get(otherKey) ?? 0))
-        continue;
-      r.code = other;
-      load.set(k, (load.get(k) ?? 0) - r.goals);
-      load.set(otherKey, (load.get(otherKey) ?? 0) + r.goals);
-      pushedOut += 1;
-    }
-  }
-if (pushedOut > 0) {
-  say(
-    `  ${pushedOut} rows moved to the club's other competition, where the one their Golden Boot wanted had no room`,
-  );
-}
-
-// Assist-only rows follow, wherever their club played that week.
-for (const r of flat) {
-  if (r.code) continue;
-  r.code = r.options[0];
-}
-
 say(
-  `Competitions decided: ${scorers.size} scorers, ${unsettled.length} whose split ` +
-    `the scoreline would not allow`,
+  `Competitions: every one of ${scorers.size - unreachable} scorers matches their ` +
+    `Golden Boot exactly` +
+    (unreachable > 0 ? `, ${unreachable} could not be reached` : ""),
 );
-for (const p of unsettled) say(`  unsettled: ${p}`);
 
-// --- step two: a match, within that competition ----------------------------
+// Assist-only rows carry no goals and cannot break a scoreline.
+let turn = 0;
+for (const r of flat) {
+  if (!r.code) r.code = r.options[turn++ % r.options.length];
+}
+
+// --- step two: the match, within that competition ---------------------------
 let determined = 0;
 let dealt = 0;
-const unreconciled = [];
-const spilled = [];
 
 const byLeg = new Map();
 for (const r of flat) {
@@ -712,7 +613,7 @@ for (const [k, list] of byLeg) {
   const matches = [...(legOf.get(k) ?? [])].sort((a, b) =>
     a.id.localeCompare(b.id),
   );
-  if (matches.length === 0) fail(`no ${k.split("|")[2]} match for ${k}`);
+  if (matches.length === 0) fail(`no match for ${k}`);
 
   const targets = matches.map((m) => goalsScoredBy(m, team));
   const { places, certainty, ok } = assign(
@@ -720,14 +621,8 @@ for (const [k, list] of byLeg) {
     targets,
   );
 
-  if (!ok) {
-    const credited = list.reduce((s, r) => s + r.goals, 0);
-    const scored = targets.reduce((a, b) => a + b, 0);
-    unreconciled.push({ name: team, week: list[0].week, credited, scored });
-  }
-
   list.forEach((r, i) => {
-    const match = matches[places[i]] ?? matches[0];
+    const match = matches[places[i] >= 0 ? places[i] : 0];
     rows.push({
       matchId: match.id,
       competitionId: match.competition_id,
@@ -735,8 +630,9 @@ for (const [k, list] of byLeg) {
       team,
       goals: r.goals,
       assists: r.assists,
-      pass: ok && certainty[i] === "only" ? "determined" : "dealt",
       week: r.week,
+      code: r.code,
+      pass: ok && certainty[i] === "only" ? "determined" : "dealt",
     });
     if (ok && certainty[i] === "only") determined += 1;
     else dealt += 1;
@@ -744,138 +640,187 @@ for (const [k, list] of byLeg) {
 }
 
 /*
-  The safety net, and the only rule that has no exception: a match may never be
-  credited with more goals than it was scored. A page showing more scorers than
-  goals is wrong in a way anybody can see; a player's competition split being
-  off by one is not.
+  --- step three: bring every match back inside its own scoreline -------------
 
-  Everything above respects it group by group, which is not quite enough — a
-  club's two competitions are placed separately and only together do they add
-  up. So this last pass looks at every match with the whole season placed, and
-  moves any surplus row to another of that club's matches the same Gameweek
-  where there is room.
+  Jawadur's rule, and the reason it works: a goal that will not fit on the match
+  it landed on is moved to **another match of the same competition** where the
+  source named fewer scorers than the club had goals. The player keeps it and so
+  does the competition, so the Golden Boot does not move — only the match does,
+  and the match was inferred in the first place.
+
+  A row may be split: three goals on a two-goal match leaves two there and sends
+  one elsewhere. Where the player already has a row on the receiving match the
+  two are added together, because the database keeps one row per player per
+  match.
 */
-{
-  const scoredIn = new Map();
-  for (const m of played) {
-    for (const side of [m.home, m.away]) {
-      if (!side) continue;
-      scoredIn.set(
-        `${m.id}|${key(side.name)}`,
-        goalsScoredBy(m, key(side.name)),
-      );
-    }
+const scoredIn = new Map();
+for (const m of played) {
+  for (const side of [m.home, m.away]) {
+    if (!side) continue;
+    scoredIn.set(`${m.id}|${key(side.name)}`, goalsScoredBy(m, key(side.name)));
   }
-  const creditedIn = new Map();
-  for (const r of rows) {
-    if (r.goals > 0) {
-      const k = `${r.matchId}|${r.team}`;
-      creditedIn.set(k, (creditedIn.get(k) ?? 0) + r.goals);
-    }
+}
+const creditedIn = new Map();
+for (const r of rows) {
+  if (r.goals > 0) {
+    const k = `${r.matchId}|${r.team}`;
+    creditedIn.set(k, (creditedIn.get(k) ?? 0) + r.goals);
   }
-  const taken = new Set(rows.map((r) => `${r.matchId}|${r.player}`));
+}
 
+// Every match a club played in a competition, so a goal can find a home.
+const clubMatches = new Map(); // club|CODE -> [{ match, week }]
+for (const [k, list] of legOf) {
+  const [team, week, code] = k.split("|");
+  const at = clubMatches.get(`${team}|${code}`) ?? [];
+  for (const m of list) at.push({ match: m, week: Number(week) });
+  clubMatches.set(`${team}|${code}`, at);
+}
+
+const rowAt = new Map();
+for (const r of rows) rowAt.set(`${r.matchId}|${r.player}`, r);
+
+const relocated = [];
+for (const r of [...rows].sort((a, b) => b.goals - a.goals)) {
+  if (r.goals === 0 || r.pass === "certain" || !r.code) continue;
+
+  let here = `${r.matchId}|${r.team}`;
+  let over = (creditedIn.get(here) ?? 0) - (scoredIn.get(here) ?? 0);
+  if (over <= 0) continue;
+
+  // Nearest Gameweek first: a goal is likelier to have been scored close to
+  // where the source put it than at the other end of the season.
+  const elsewhere = (clubMatches.get(`${r.team}|${r.code}`) ?? [])
+    .filter((x) => x.match.id !== r.matchId)
+    .sort((a, b) => Math.abs(a.week - r.week) - Math.abs(b.week - r.week));
+
+  for (const { match, week } of elsewhere) {
+    if (over <= 0 || r.goals === 0) break;
+    const there = `${match.id}|${r.team}`;
+    const free = (scoredIn.get(there) ?? 0) - (creditedIn.get(there) ?? 0);
+    if (free <= 0) continue;
+
+    const take = Math.min(over, r.goals, free);
+    r.goals -= take;
+    creditedIn.set(here, (creditedIn.get(here) ?? 0) - take);
+    creditedIn.set(there, (creditedIn.get(there) ?? 0) + take);
+    over -= take;
+
+    const existing = rowAt.get(`${match.id}|${r.player}`);
+    if (existing) {
+      existing.goals += take;
+      existing.pass = "dealt";
+    } else {
+      const moved = {
+        matchId: match.id,
+        competitionId: match.competition_id,
+        player: r.player,
+        team: r.team,
+        goals: take,
+        assists: 0,
+        week,
+        code: r.code,
+        pass: "dealt",
+      };
+      rows.push(moved);
+      rowAt.set(`${match.id}|${r.player}`, moved);
+    }
+    relocated.push({
+      player: r.player,
+      take,
+      from: r.week,
+      to: week,
+      code: r.code,
+    });
+  }
+}
+
+/*
+  And when a competition has no room left anywhere.
+
+  Blaze Dominion FC's players are credited by the VPL Golden Boot with 63 goals;
+  the club scored 60 in the league all season. Three goals with nowhere to go
+  that keeps both the leaderboard and every scoreline — the one place in the
+  season where the source cannot be made whole.
+
+  Since one of the two has to give and the leaderboard is the senior rule, the
+  surplus is spread thinly rather than left piled on one match: a four-goal win
+  showing five scorers reads as a missing note, the same match showing seven
+  reads as broken.
+*/
+const spreadOut = [];
+for (let round = 0; round < 12; round++) {
   for (const r of [...rows].sort((a, b) => b.goals - a.goals)) {
-    if (r.goals === 0 || r.pass === "certain" || !r.week) continue;
+    if (r.goals < 1 || r.pass === "certain" || !r.code) continue;
     const here = `${r.matchId}|${r.team}`;
-    if ((creditedIn.get(here) ?? 0) <= (scoredIn.get(here) ?? 0)) continue;
+    const overHere = (creditedIn.get(here) ?? 0) - (scoredIn.get(here) ?? 0);
+    if (overHere < 2) continue;
 
-    const options = [
-      ...(legOf.get(`${r.team}|${r.week}|VPL`) ?? []),
-      ...(legOf.get(`${r.team}|${r.week}|VCL`) ?? []),
-    ];
-    const target = options.find(
-      (m) =>
-        m.id !== r.matchId &&
-        !taken.has(`${m.id}|${r.player}`) &&
-        (creditedIn.get(`${m.id}|${r.team}`) ?? 0) + r.goals <=
-          (scoredIn.get(`${m.id}|${r.team}`) ?? 0),
-    );
-    if (!target) {
-      /*
-        No match will take the row as it stands — usually because the player
-        already has a row there, and the unique key allows one per match. A swap
-        with somebody else's row on that match settles it, as long as both
-        matches still fit afterwards.
-      */
-      const swapWith = rows.find((other) => {
-        if (other === r || other.team !== r.team || other.week !== r.week)
-          return false;
-        if (other.matchId === r.matchId || other.player === r.player)
-          return false;
-        if (taken.has(`${other.matchId}|${r.player}`)) return false;
-        if (taken.has(`${r.matchId}|${other.player}`)) return false;
-        const afterHere = (creditedIn.get(here) ?? 0) - r.goals + other.goals;
-        const there = `${other.matchId}|${r.team}`;
-        const afterThere = (creditedIn.get(there) ?? 0) - other.goals + r.goals;
-        return (
-          afterHere <= (scoredIn.get(here) ?? 0) &&
-          afterThere <= (scoredIn.get(there) ?? 0)
-        );
-      });
-      if (!swapWith) continue;
-
-      const there = `${swapWith.matchId}|${r.team}`;
-      creditedIn.set(
-        here,
-        (creditedIn.get(here) ?? 0) - r.goals + swapWith.goals,
+    const options = (clubMatches.get(`${r.team}|${r.code}`) ?? [])
+      .filter((x) => x.match.id !== r.matchId)
+      .map((x) => ({
+        ...x,
+        over:
+          (creditedIn.get(`${x.match.id}|${r.team}`) ?? 0) -
+          (scoredIn.get(`${x.match.id}|${r.team}`) ?? 0),
+      }))
+      .sort(
+        (a, b) =>
+          a.over - b.over ||
+          Math.abs(a.week - r.week) - Math.abs(b.week - r.week),
       );
-      creditedIn.set(
-        there,
-        (creditedIn.get(there) ?? 0) - swapWith.goals + r.goals,
-      );
-      taken.delete(`${r.matchId}|${r.player}`);
-      taken.delete(`${swapWith.matchId}|${swapWith.player}`);
 
-      const keep = { matchId: r.matchId, competitionId: r.competitionId };
-      r.matchId = swapWith.matchId;
-      r.competitionId = swapWith.competitionId;
-      swapWith.matchId = keep.matchId;
-      swapWith.competitionId = keep.competitionId;
-      r.pass = "dealt";
-      swapWith.pass = "dealt";
+    const target = options[0];
+    if (!target || target.over >= overHere - 1) continue;
 
-      taken.add(`${r.matchId}|${r.player}`);
-      taken.add(`${swapWith.matchId}|${swapWith.player}`);
-      spilled.push({ player: r.player, week: r.week, goals: r.goals });
-      continue;
-    }
-
-    creditedIn.set(here, (creditedIn.get(here) ?? 0) - r.goals);
-    taken.delete(`${r.matchId}|${r.player}`);
-    r.matchId = target.id;
-    r.competitionId = target.competition_id;
-    r.pass = "dealt";
+    r.goals -= 1;
+    creditedIn.set(here, (creditedIn.get(here) ?? 0) - 1);
     creditedIn.set(
-      `${target.id}|${r.team}`,
-      (creditedIn.get(`${target.id}|${r.team}`) ?? 0) + r.goals,
+      `${target.match.id}|${r.team}`,
+      (creditedIn.get(`${target.match.id}|${r.team}`) ?? 0) + 1,
     );
-    taken.add(`${target.id}|${r.player}`);
-    spilled.push({ player: r.player, week: r.week, goals: r.goals });
+
+    const existing = rowAt.get(`${target.match.id}|${r.player}`);
+    if (existing) existing.goals += 1;
+    else {
+      const moved = {
+        matchId: target.match.id,
+        competitionId: target.match.competition_id,
+        player: r.player,
+        team: r.team,
+        goals: 1,
+        assists: 0,
+        week: target.week,
+        code: r.code,
+        pass: "dealt",
+      };
+      rows.push(moved);
+      rowAt.set(`${target.match.id}|${r.player}`, moved);
+    }
+    spreadOut.push({ player: r.player, from: r.week, to: target.week });
+  }
+}
+if (spreadOut.length > 0) {
+  say(
+    `  ${spreadOut.length} more spread across the same club's other matches, because ` +
+      `that competition has no room left at all`,
+  );
+}
+
+if (relocated.length > 0) {
+  say(
+    `  ${relocated.length} goals moved to another match of the same competition:`,
+  );
+  for (const x of relocated) {
+    say(
+      `     ${x.player} — ${x.take} goal${x.take === 1 ? "" : "s"} from GW${x.from} to ` +
+        `GW${x.to} (${x.code}), where the source named fewer scorers than the club had goals`,
+    );
   }
 }
 
-if (spilled.length > 0) {
-  say(
-    `  ${spilled.length} rows moved so no match is credited beyond its score:`,
-  );
-  for (const x of spilled) say(`     ${x.player} ${x.goals}G in GW${x.week}`);
-}
 say(`Determined rows (only one arrangement fits): ${determined}`);
 say(`Dealt rows (several fit, one chosen): ${dealt}`);
-
-if (unreconciled.length > 0) {
-  const short = unreconciled.filter((u) => u.scored > u.credited);
-  say(
-    `\n${short.length} club-Gameweeks where the source records fewer scorers than goals:`,
-  );
-  for (const u of short.sort((a, b) => a.week - b.week)) {
-    say(
-      `  GW${u.week} ${u.name} — ${u.credited} credited, ${u.scored} scored ` +
-        `(${u.scored - u.credited} without a name)`,
-    );
-  }
-}
 
 // A row with nothing in it is not a record of anything.
 const meaningful = rows.filter((r) => r.goals > 0 || r.assists > 0);

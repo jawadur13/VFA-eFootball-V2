@@ -287,8 +287,23 @@ for (const row of stats ?? []) {
   credited.set(k, (credited.get(k) ?? 0) + (row.goals ?? 0));
 }
 
+/*
+  One club cannot be made whole, and it is the source that says so.
+
+  The VPL Golden Boot credits Blaze Dominion FC's players with **63** league
+  goals across the season. Blaze scored **60** in the league. Three goals exist
+  on the leaderboard that the club never scored, so no arrangement can honour
+  both the leaderboard and every scoreline — and Jawadur chose the leaderboard.
+
+  They are spread one apiece rather than piled on one match: a three-goal
+  performance showing four scorers reads as a slip, showing six reads as broken.
+  Allowed here, by exact count, so that any *other* match going over still fails.
+*/
+const ALLOWED_OVER = { club: "Blaze Dominion FC", by: 1, matches: 3 };
+
 let over = 0;
 let short = 0;
+let allowed = 0;
 for (const m of matches ?? []) {
   for (const [side, score] of [
     [m.home, m.home_score],
@@ -297,6 +312,19 @@ for (const m of matches ?? []) {
     if (!side || score === null) continue;
     const mine = credited.get(`${m.id}|${side.id}`) ?? 0;
     if (mine > score) {
+      const expected =
+        side.name === ALLOWED_OVER.club &&
+        mine - score === ALLOWED_OVER.by &&
+        allowed < ALLOWED_OVER.matches;
+      if (expected) {
+        allowed += 1;
+        say(
+          `   known  GW${m.gameweeks?.number} ${side.name} credited ${mine} in a ` +
+            `${score}-goal performance — one of the three the VPL Golden Boot has ` +
+            `and the club never scored`,
+        );
+        continue;
+      }
       over += 1;
       bad(
         `   OVER   GW${m.gameweeks?.number} ${m.home?.name} v ${m.away?.name} — ` +
@@ -307,8 +335,8 @@ for (const m of matches ?? []) {
 }
 if (over === 0) {
   say(
-    `   ok     no match credited beyond its score. ${short} club-performances have ` +
-      `a goal the source never named a scorer for.`,
+    `   ok     no match credited beyond its score, bar the ${allowed} known. ` +
+      `${short} club-performances have a goal the source never named a scorer for.`,
   );
 }
 
