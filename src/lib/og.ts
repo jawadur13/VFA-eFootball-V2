@@ -71,9 +71,11 @@ export const OG_ACCENT: Record<Code, string> = {
 /**
  * A club's initials, for the card's crest.
  *
- * The card draws initials rather than the uploaded crest: three quarters of
- * the clubs have no logo at all, and a card that fetches a remote image is a
- * card that can fail to render.
+ * The card draws initials rather than the uploaded crest. That began because
+ * three quarters of the clubs had no crest; all twenty-nine have one now, so
+ * only the second reason still stands, and it is the one that mattered — a
+ * card is generated at request time by a crawler that will not wait, and a
+ * card that fetches a remote image is a card that can fail to render.
  */
 export function ogInitials(name: string): string {
   return name

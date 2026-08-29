@@ -31,6 +31,20 @@ export const metadata: Metadata = {
   description,
   applicationName: siteName,
   /*
+    Every page canonical to itself.
+
+    The site answers on more than one host — the vercel.app address still
+    resolves and redirects here — and `/fixtures?competition=vpl&round=3` is the
+    same page as `/fixtures` as far as a crawler is concerned. Without this
+    there was no `<link rel="canonical">` anywhere on the site, so which URL got
+    indexed was Google's guess.
+
+    `"./"` rather than `"/"`: the same trick as `OG_BASE.url`, and for the same
+    reason. An absolute `"/"` would make every page claim to be the home page.
+    No route sets `alternates` of its own, so this one reaches all of them.
+  */
+  alternates: { canonical: "./" },
+  /*
     No title or description here either.
 
     Next fills og:title from the page's own `title` — but only where the
