@@ -480,6 +480,328 @@ We know that 2,239 goals were scored across those seven seasons. We do not know 
 
 Season 8 is the first with any of it. Goals, assists, a man of the match in every fixture and a player of the week in every Gameweek are all being kept as the season goes. From here, the archive remembers people as well as clubs.`,
   },
+  // ------------------------------------------------------------- Season 8
+  // Match reports and season pieces, dated to the Gameweek they happened in.
+  // Season 8 has real Gameweeks, so these use `on` rather than `at`.
+  //
+  // Nothing here goes past Gameweek 17. Gameweeks 18 and 19 have not been
+  // played, and the Champions League final is one of the fixtures waiting in
+  // them, so neither is written about.
+  {
+    season: 8,
+    on: "2026-06-03",
+    kicker: "Season 08 · Gameweek 1",
+    badge: "VPL",
+    title: "Season 8 begins, and this time the goals have names on them",
+    excerpt: "Twelve clubs, two competitions, nineteen Gameweeks.",
+    body: `Season 8 is under way. Twelve clubs are entered in both the Premier League and the Champions League, over nineteen Gameweeks running to the fourth of September.
+
+The Premier League is a straight twenty-two rounds — 132 matches, everyone against everyone. The Champions League is new in shape: a **Swiss league phase** of six rounds, and a knockout drawn from it, rather than the groups of previous seasons.
+
+One other thing is new, and it appears on no fixture list. From this season the association records **who scored**. Seven seasons of results sit in the archive with not one goalscorer attached to them; from today every goal, every assist and a man of the match in every fixture goes on the record. In September there will be a Golden Boot with a name on it, for the first time.
+
+Victor Osimhen of NR Elite takes the first player of the week.`,
+  },
+  {
+    season: 8,
+    on: "2026-06-09",
+    kicker: "Season 08 · Gameweek 2",
+    badge: "VPL",
+    crests: ["Mystic Spyder", "The Destroyers FC"],
+    title: "Ibrahimović scores five as Mystic Spyder win 7–0",
+    excerpt: "The Destroyers FC concede seven at home in Gameweek 2.",
+    body: `Mystic Spyder beat The Destroyers FC **7–0**, and five of the goals were Zlatan Ibrahimović's.
+
+It is the heaviest result of the season so far, and the first time anyone has scored five in a match under the new records. Ibrahimović takes the man of the match and the player of the week with it.
+
+The Destroyers FC have now lost all three of their matches. They have scored once and conceded thirteen.`,
+  },
+  {
+    season: 8,
+    on: "2026-06-14",
+    kicker: "Season 08 · Gameweek 3",
+    badge: "VPL",
+    crests: ["Mystic Spyder", "NR Elite"],
+    title: "Mystic Spyder 6–0 NR Elite, and a four for Lamine Yamal",
+    excerpt: "NR Elite are taken apart in Gameweek 3.",
+    body: `Mystic Spyder beat NR Elite **6–0**, with four of them from **Lamine Yamal** — his first man of the match, and the player of the week.
+
+It is the second time in a fortnight Mystic Spyder have put six or more past somebody. They have scored **twenty-three** goals in three Gameweeks; NR Elite, on fourteen, are the next best, and nobody else has reached thirteen.
+
+Elsewhere in the round, Ronaldinho Gaúcho also scored four, for Scarlet Shield XI against Star Vipers CF.`,
+  },
+  {
+    season: 8,
+    on: "2026-06-19",
+    kicker: "Season 08 · Gameweek 4",
+    badge: "VPL",
+    crests: ["Star Vipers CF", "The Destroyers FC"],
+    title: "Ten for Star Vipers, six for Torres — and four more the same week",
+    excerpt: "Fernando Torres scores ten goals in a single Gameweek.",
+    body: `Star Vipers CF beat The Destroyers FC **10–0**, the biggest win of the season so far, and **Fernando Torres** scored six of them.
+
+Days later he scored four more, in the Champions League, in a 5–2 win at Scarlet Shield XI. **Ten goals in one Gameweek** — not something the association has ever been able to say about anybody, because until this season it did not know.
+
+Torres takes the man of the match in both, and the player of the week.
+
+The Destroyers FC have played seven across the two competitions and lost seven. They have scored three and conceded thirty-five.`,
+  },
+  {
+    season: 8,
+    on: "2026-06-25",
+    kicker: "Season 08 · Gameweek 5",
+    badge: "VPL",
+    crests: ["Mystic Spyder", "Star Vipers CF"],
+    title: "Mystic Spyder lead with thirty goals in six",
+    excerpt: "Five wins and a draw, and the best attack in the league by some way.",
+    body: `Mystic Spyder lead the Premier League after six rounds: five wins, a draw, sixteen points and **thirty goals**. Star Vipers CF are a point behind them with twenty-four.
+
+Nobody else has reached twenty. Blaze Dominion FC are third on thirteen points having scored nine, which is a different way of going about it and, so far, an effective one — they have conceded five.
+
+At the other end, The Destroyers FC have lost all six of their league matches, scored one and conceded twenty-seven.
+
+Ibrahimović takes his second player of the week and is on sixteen goals for the season. In the same round Lamine Yamal scored five in a 9–1 win over Wretchedly Terrible FC.`,
+  },
+  {
+    season: 8,
+    on: "2026-06-29",
+    kicker: "Season 08 · Gameweek 6",
+    badge: "VPL",
+    crests: ["Astral Warriors", "Scarlet Shield XI"],
+    title: "Astral Warriors 7–3 Scarlet Shield XI",
+    excerpt: "Ten goals, four of them from Adriano.",
+    body: `Astral Warriors beat Scarlet Shield XI **7–3** in a match that produced ten goals, four from **Adriano**, who takes the man of the match.
+
+Gameweek 6 produced sixty-three goals across twelve matches — the most in any Gameweek so far this season.
+
+Eden Hazard of NR Elite takes the player of the week.`,
+  },
+  {
+    season: 8,
+    on: "2026-07-09",
+    kicker: "Season 08 · Gameweek 8",
+    badge: "VCL",
+    crests: ["Mystic Spyder", "The Hate Central FC"],
+    title: "Ibrahimović scores six in a 9–0 Champions League win",
+    excerpt: "Mystic Spyder end the league phase as they began it.",
+    body: `Mystic Spyder beat The Hate Central FC **9–0** in the Champions League, and **Zlatan Ibrahimović** scored six — equalling Fernando Torres's six in Gameweek 4 as the most anyone has managed in a match this season.
+
+He is on twenty-nine goals, five ahead of Torres, and has taken the man of the match six times.
+
+Gameweek 8 was the heaviest of the season by a distance: **seventy-five goals** in twelve matches, twelve more than any other.`,
+  },
+  {
+    season: 8,
+    on: "2026-07-11",
+    kicker: "Season 08 · Gameweek 8",
+    badge: "VPL",
+    crests: ["NR Elite"],
+    title: "Three in a row: Eden Hazard keeps the player of the week",
+    excerpt: "Gameweeks 6, 7 and 8, and nobody has done it twice running.",
+    body: `**Eden Hazard** has been player of the week for the third Gameweek running — 6, 7 and 8.
+
+Only Ibrahimović has won it more than once besides him, and not consecutively.
+
+Hazard has done it mostly by passing. He leads the assists with seventeen, one ahead of Lamine Yamal and Tomáš Rosický, and has eighteen goals of his own on top.
+
+NR Elite are seventh, which is the odd part.`,
+  },
+  {
+    season: 8,
+    on: "2026-07-14",
+    kicker: "Season 08 · Gameweek 9",
+    badge: "VPL",
+    crests: ["Blaze Dominion FC", "The Destroyers FC"],
+    title: "Jan Koller scores six as Blaze Dominion win 11–1",
+    excerpt: "The leaders stretch clear, and The Destroyers lose an eleventh from eleven.",
+    body: `Blaze Dominion FC beat The Destroyers FC **11–1**, with six goals from **Jan Koller**, and lead the Premier League by three.
+
+Blaze went top a Gameweek ago and have eight wins and two draws from eleven. Twenty-six points, and the meanest defence in the league at ten conceded — Mystic Spyder, in second, have let in sixteen and Star Vipers seventeen.
+
+Koller takes the player of the week. It is his first of the season and, on this evidence, unlikely to be argued with.
+
+The Destroyers FC have now played eleven league matches and lost eleven. They have scored seven and conceded fifty-six.`,
+  },
+  {
+    season: 8,
+    on: "2026-07-17",
+    kicker: "Season 08 · Transfer window",
+    badge: "VFA",
+    title: "Eleven players change clubs as the window closes",
+    excerpt: "Messi, Mbappé, Ronaldo and Cruyff all move between Gameweeks 9 and 10.",
+    body: `The transfer window closed with the Gameweek 9 deadline, and **eleven players** have changed clubs.
+
+**The Destroyers FC lose three.** Lionel Messi goes to Star Vipers CF, Kylian Mbappé to The Hate Central FC and Declan Rice to NR Elite. Michael Olise arrives from Beast Era FC — which leaves a club that has lost every league match so far a good deal thinner than it was.
+
+**Blaze Dominion FC lose three and gain two.** Karl-Heinz Rummenigge goes to Mystic Spyder, Johan Cruyff to The Hate Central FC and Hristo Stoichkov to Wretchedly Terrible FC; in come Gianfranco Zola from Wretchedly Terrible FC and Javier Zanetti from Mystic Spyder. They do this while sitting top of the league.
+
+Also moving: **Cristiano Ronaldo**, from The Hate Central FC to Invincible Gunners, and **Luis Suárez**, from Scarlet Shield XI to Star Vipers CF — which gives Star Vipers Messi and Suárez alongside a striker already on twenty-eight goals.
+
+Every goal a player scored before the move stays with the club he scored it for. The archive follows the football, not the shirt.`,
+  },
+  {
+    season: 8,
+    on: "2026-07-29",
+    kicker: "Season 08 · Champions League",
+    badge: "VCL",
+    crests: ["The Hate Central FC", "Astral Warriors"],
+    title: "The Hate Central FC knock out Astral Warriors",
+    excerpt: "Beaten at home, and then 3–0 away at the most decorated club in the VFA.",
+    body: `The Hate Central FC have put **Astral Warriors** out of the Champions League, 5–3 on aggregate.
+
+It did not look like it after the first leg, which Astral won **3–2** away. The second leg finished **3–0** to The Hate Central, at Astral Warriors' place.
+
+Astral Warriors have won more than any club in VFA history — three trophies, and no runner-up finish anywhere. The Hate Central FC are tenth in the Premier League with two wins from fifteen.
+
+In the other playoff, Dream Fail Team beat Wretchedly Terrible FC 7–3 and then 3–0, which was rather more what the table suggested.`,
+  },
+  {
+    season: 8,
+    on: "2026-08-03",
+    kicker: "Season 08 · Gameweek 13",
+    badge: "VPL",
+    crests: ["Blaze Dominion FC", "Astral Warriors"],
+    title: "Blaze Dominion beat Astral 6–2 and go seven clear",
+    excerpt: "Roy Makaay scores four; the leaders have lost once in sixteen.",
+    body: `Blaze Dominion FC beat Astral Warriors **6–2**, with four goals from **Roy Makaay**, and lead the Premier League by seven points.
+
+Blaze have played sixteen and lost one. Thirty-nine points, forty-seven scored, seventeen conceded — the fewest in the league by a distance, in a season where NR Elite in second have already let in thirty-seven.
+
+Makaay takes the player of the week.
+
+Behind them it is congested: NR Elite on thirty-two, Astral Warriors thirty-one, Dream Fail Team thirty, Mystic Spyder twenty-nine, Star Vipers CF and Invincible Gunners twenty-seven.`,
+  },
+  {
+    season: 8,
+    on: "2026-08-04",
+    kicker: "Season 08 · Golden Boot",
+    badge: "VPL",
+    crests: ["Star Vipers CF", "Mystic Spyder"],
+    title: "Torres goes past Ibrahimović at the top of the scoring charts",
+    excerpt: "39 to 37, after trailing by five a month ago.",
+    body: `**Fernando Torres** leads the association's scoring for the first time this season, on **39 goals** to Zlatan Ibrahimović's 37.
+
+At the end of Gameweek 9 it was Ibrahimović 33, Torres 28. Four Gameweeks later it is the other way round.
+
+Victor Osimhen of NR Elite is third on 31 and Ruud Gullit fourth on 26; nobody else has passed twenty-five. Between them the top three have scored 107 goals — about a sixth of everything scored in the season so far.
+
+Six Gameweeks remain.`,
+  },
+  {
+    season: 8,
+    on: "2026-08-08",
+    kicker: "Season 08 · Gameweek 14",
+    badge: "VPL",
+    crests: ["Star Vipers CF"],
+    title: "Messi takes the player of the week, three weeks after the move",
+    excerpt: "Signed from a club that had lost every match; now at one in the top five.",
+    body: `**Lionel Messi** is player of the week, his first since joining Star Vipers CF in the window.
+
+He arrived from The Destroyers FC, who at the time of the transfer had played eleven league matches and lost eleven. Star Vipers are fifth and have scored sixty-one, more than anyone above them.
+
+Gameweek 14 produced twenty-nine goals in eight matches — the fewest of any Gameweek since the opening one.`,
+  },
+  {
+    season: 8,
+    on: "2026-08-13",
+    kicker: "Season 08 · Gameweek 15",
+    badge: "VPL",
+    crests: ["The Destroyers FC", "The Hate Central FC"],
+    title: "At the twenty-fifth attempt, The Destroyers FC win a match",
+    excerpt: "3–0, and a clean sheet, after twenty-three defeats and a draw.",
+    body: `**The Destroyers FC have won a football match.** 3–0, against The Hate Central FC, in their twenty-fifth game of the season.
+
+The twenty-four before it read: twenty-three defeats and one draw — a 2–2 at Beast Era FC in Gameweek 12 that ended a run of twenty straight losses. They had conceded **117 goals**. They had been beaten 10–0, 11–1 and 10–1 in the space of seven Gameweeks, lost three players in the transfer window, and taken one point all season.
+
+This was 3–0, and a clean sheet, which they had not managed once.
+
+They are still bottom and it does not change the season. It is the best afternoon anybody at that club has had in a very long time.`,
+  },
+  {
+    season: 8,
+    on: "2026-08-18",
+    kicker: "Season 08 · Champions League",
+    badge: "VCL",
+    crests: ["Blaze Dominion FC", "Dream Fail Team"],
+    title: "Both Champions League semi-finals are one goal apart",
+    excerpt: "Blaze Dominion 2–1 NR Elite; Dream Fail Team 3–2 Mystic Spyder.",
+    body: `Neither semi-final first leg settled anything.
+
+**Blaze Dominion FC 2–1 NR Elite.** **Dream Fail Team 3–2 Mystic Spyder.** A single goal in each, and both second legs away.
+
+Blaze Dominion lead the Premier League and have the best defence in it. NR Elite have scored more than anybody. Dream Fail Team and Mystic Spyder are level on points in the table.
+
+The second legs are in Gameweek 17.`,
+  },
+  {
+    season: 8,
+    on: "2026-08-23",
+    kicker: "Season 08 · Champions League",
+    badge: "VCL",
+    crests: ["Dream Fail Team", "NR Elite"],
+    title: "Both semi-finals go to a decider",
+    excerpt: "6–6 and 2–2 on aggregate, and neither could be separated over two legs.",
+    body: `Both Champions League semi-finals finished level, and both needed a decider.
+
+**Mystic Spyder 4–3 Dream Fail Team**, which made it **6–6** across the two legs after Dream Fail Team had won the first 3–2. **NR Elite 1–0 Blaze Dominion FC**, which made it **2–2** after Blaze won the first 2–1.
+
+Dream Fail Team and NR Elite go through.
+
+Two ties, four legs, sixteen goals, and neither settled in the two matches it was given. Blaze Dominion FC, who lead the Premier League and have conceded fewer than anyone in it, are out having scored two across the tie.`,
+  },
+  {
+    season: 8,
+    on: "2026-08-24",
+    kicker: "Season 08 · Gameweek 17",
+    badge: "VPL",
+    crests: ["Blaze Dominion FC", "Scarlet Shield XI"],
+    title: "Twelve goals: Blaze Dominion 7–5 Scarlet Shield XI",
+    excerpt: "The highest-scoring match of the season, and four for Samuel Eto'o.",
+    body: `Blaze Dominion FC beat Scarlet Shield XI **7–5**. Twelve goals, the most in any match this season, four of them from **Samuel Eto'o**, who takes the man of the match.
+
+It is an unusual way for these two to meet. Blaze Dominion have conceded twenty-nine all season, fewer than anybody in the league — and five of those came in this one afternoon.
+
+In eight seasons of VFA football only one match has ever produced more than twelve goals.`,
+  },
+  {
+    season: 8,
+    on: "2026-08-25",
+    kicker: "Season 08 · Gameweek 17",
+    badge: "VPL",
+    crests: ["Blaze Dominion FC", "Astral Warriors"],
+    title: "One point covers the top three",
+    excerpt: "Blaze Dominion and Astral Warriors on 46, NR Elite on 45.",
+    body: `The Premier League after Gameweek 17:
+
+| | Club | P | GD | Pts |
+|---|---|---|---|---|
+| 1 | Blaze Dominion FC | 20 | +31 | 46 |
+| 2 | Astral Warriors | 21 | +20 | 46 |
+| 3 | NR Elite | 21 | +36 | 45 |
+| 4 | Star Vipers CF | 21 | +36 | 39 |
+
+Blaze Dominion have led since Gameweek 8 and were seven clear four Gameweeks ago. They have taken ten points from their last five and are still top, with a match in hand on both of the clubs beside them.
+
+All three have won fourteen. NR Elite have the best goal difference of them and have scored seventy-seven, seventeen more than anyone else in the league. Astral Warriors have the worst of the three and are level on points regardless.
+
+Star Vipers CF, seven back in fourth, can no longer reach them.`,
+  },
+  {
+    season: 8,
+    on: "2026-08-25",
+    kicker: "Season 08 · Playmaker",
+    badge: "VFA",
+    crests: ["NR Elite", "Astral Warriors"],
+    title: "Hazard has made more goals than all but four players have scored",
+    excerpt: "29 assists, and the only man near the top of both lists.",
+    body: `**Eden Hazard** leads the association for assists with **29** — four clear of Tomáš Rosický of Astral Warriors on 25, and six clear of Diego Maradona on 23.
+
+Only four players this season have scored more goals than Hazard has made. He has twenty-eight of his own on top of that, which puts him fifth on the scoring lists as well, and he is the only player anywhere near the top of both.
+
+Behind Maradona come Fernando Torres on 22 and Victor Osimhen on 20, who are first and third for goals. Rosický, second on this list, has scored four all season.
+
+None of it was counted a year ago.`,
+  },
 ];
 
 /**
@@ -493,6 +815,19 @@ Season 8 is the first with any of it. Goals, assists, a man of the match in ever
  */
 export const slugOf = slugify;
 
-/** The moment an article is dated, as stored. */
+/**
+ * The moment an article is dated, as stored.
+ *
+ * `on` wins where it is given. The older seasons have no calendar of their own,
+ * so their pieces are placed by `at` — a fraction of the way through a
+ * reconstructed window. Season 8 has real Gameweeks, so its pieces name the day
+ * they happened instead of being spread evenly across a guess.
+ */
 export const publishedAtOf = (article) =>
-  `${during(article.season, article.at)}T12:00:00.000Z`;
+  article.on
+    ? `${article.on}T12:00:00.000Z`
+    : `${during(article.season, article.at)}T12:00:00.000Z`;
+
+/** The small line above the headline on the cover. */
+export const kickerOf = (article) =>
+  article.kicker ?? (article.season === 8 ? "VFA Archive" : `Season 0${article.season}`);

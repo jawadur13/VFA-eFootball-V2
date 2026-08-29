@@ -20,7 +20,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { loadEnv, requireEnv } from "./lib/env.mjs";
 import { drawCover } from "./lib/news-cover.mjs";
-import { ARTICLES, window, slugOf, publishedAtOf } from "./lib/archive-news.mjs";
+import { ARTICLES, window, slugOf, publishedAtOf, kickerOf } from "./lib/archive-news.mjs";
 
 loadEnv();
 const { NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SECRET_KEY } = requireEnv(
@@ -54,7 +54,7 @@ async function coverUrl(article, slug) {
     if (buffer) crests.push(buffer);
   }
   const image = await drawCover({
-    kicker: article.season === 8 ? "VFA Archive" : `Season 0${article.season}`,
+    kicker: kickerOf(article),
     headline: article.title,
     badge: article.badge,
     crests,
@@ -77,7 +77,6 @@ let skipped = 0;
 for (const a of ARTICLES) {
   const slug = slugOf(a.title);
   const publishedAt = publishedAtOf(a);
-  // A retitled piece is the same piece: find it by the slug it used to have.
   // A retitled piece is the same piece. Its slug is derived from its title, so
   // a rename moves it; set `wasSlug` on the article to the slug it had, and
   // this finds it rather than writing a second copy.
