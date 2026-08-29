@@ -63,6 +63,8 @@ week earlier, in Gameweek 16 — which is where the workbook you sent in August
 put them, and where `verify-season-08` checks they are. So the cup's last two
 Gameweeks are blurred together in this source. It matters, and §7 shows how.
 
+> <!-- you dont need to change any gameweek now or think about it,,, just try to match the scorer list -->
+
 ---
 
 ## 4 · `Player_of_Week` is per match, not per week
@@ -83,6 +85,8 @@ Across the whole file: **514** player-Gameweeks have one row, **168** have two,
 This is why the job is smaller than you thought. We are not splitting a weekly
 total — we are **dealing labelled rows onto matches**.
 
+> <!-- if per match, then fine, but check all again carefully -->
+
 ---
 
 ## 5 · Matches and names — all clean
@@ -95,6 +99,8 @@ Hate Central FC — which is the kind of gap you said not to worry about.
 
 **Clubs.** Thirteen names for twelve clubs: the source writes both `DESTROYER
 FC` and `Destroyers FC`. One alias handles it.
+
+> <!-- they are same club, keep whats in our website now-->
 
 **Players.** 338 named, 338 in our squads, and five spelt differently:
 
@@ -135,6 +141,8 @@ Row by row:
 
 So roughly **a third of the goal-rows land by themselves**, and the rest need a
 rule. §9.1 is that question.
+
+> <!-- the goal assist you cant say which match, but i think you know which gameweek, right? see and calculate the player team that weeek and see where it can be added-->
 
 ---
 
@@ -184,6 +192,8 @@ Team and Mystic Spyder exactly**. NR Elite and Blaze Dominion still fall short
 by 3 and 4 — and the supermatch between them was NR Elite 6–4 Blaze, so it looks
 as though that match's scorers were never recorded.
 
+> <!-- if team score is more than players have credited, thats not a problem i guess.. that goal dont recorded the player or lost the player name... but is there any team thats player have more goal in a week than the team score? -->
+
 ---
 
 ## 8 · The two awards
@@ -206,6 +216,8 @@ of ours. **Eight name a player who was at neither club:**
 
 The database refuses these: a trigger checks that a man of the match belongs to
 one of the two clubs. So these eight cannot be imported as they stand.
+
+> <!--there was a  transfer window after gameweek 9 so they were in those team before, for these players profile you can change their team to these teams , for gameweek 1-9, their current team will be the team they are in right now (from gameweek 10) -->
 
 ### Player of the week
 
@@ -238,6 +250,8 @@ disagree in **8 of the 17 Gameweeks**:
 
 I have not picked one. §9.3.
 
+> <!-- player of the week will be from Best Gameweek total column you wrote here-->
+
 ---
 
 ## 9 · What I need from you
@@ -268,7 +282,7 @@ I lean to **B**, because the thing people look at is the leaderboard and a
 player's page, and both are exactly right under B. But it puts invented detail
 on 369 rows, and that is your call rather than mine.
 
-> **আপনার উত্তর:**
+> **আপনার উত্তর: yes, option B. match the leaderboard exactly , with calculative guess **
 >
 > <!-- -->
 
@@ -281,7 +295,7 @@ Two are **over**-credited (Blaze Dominion FC, Gameweeks 10 and 15). Do you want
 to look at those two, or shall I import what the source says and let the club's
 credited goals exceed its scoreline?
 
-> **আপনার উত্তর:**
+> **আপনার উত্তর: dont exceed scoreline, you can put and match them where the goals are uncredited**
 >
 > <!-- -->
 
@@ -291,7 +305,7 @@ Best single match, or best Gameweek total? They differ in 8 of 17 weeks. If you
 already announced winners each week, the announced list beats both — send it and
 I will use that.
 
-> **আপনার উত্তর:**
+> **আপনার উত্তর: i answered it above, check it**
 >
 > <!-- -->
 
@@ -302,7 +316,7 @@ is right and the name belongs to a different match, or it is just a slip. The
 database will not accept them either way. Skip them, or do you want to correct
 them?
 
-> **আপনার উত্তর:**
+> **আপনার উত্তর: i answer it above, this was due to a transfer window. and i also said how to fix**
 >
 > <!-- -->
 
@@ -312,7 +326,7 @@ them?
 Carrasco. And we have `Andy Robertson` where the CSV says `Andrew`. Shall I
 correct ours, or leave both and just map them?
 
-> **আপনার উত্তর:**
+> **আপনার উত্তর: keep the spelling what we have**
 >
 > <!-- -->
 
@@ -324,24 +338,179 @@ verification checks. I will keep ours and read the source's week 18 as covering
 both — it reconciles Dream Fail Team and Mystic Spyder exactly. Say if you would
 rather it went the other way.
 
+> **আপনার উত্তর:keep the game week as ours, just ad the scorers**
+>
+> <!-- -->
+
+---
+
+## 10 · Your answers, read back
+
+So I am certain I have them right before writing anything:
+
+|                                | You said                                                                | What I take that to mean                                                                     |
+| ------------------------------ | ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Gameweeks (§3, 9.6)            | "keep the game week as ours, just add the scorers"                      | Our Gameweeks are untouched. The source's numbering is only used to find the right match.    |
+| Per-match rows (§4)            | "if per match, then fine, but check all again carefully"                | Confirmed, and the import will not be trusted until the leaderboards reproduce (§12 step 6). |
+| Spellings (§5, 9.5)            | "they are same club, keep whats in our website now"                     | Our names stay. The five variants are mapped, not corrected.                                 |
+| Placing goals (§6, 9.1)        | "option B... match the leaderboard exactly, with calculative guess"     | Every goal and assist gets placed. The leaderboards must come out exact.                     |
+| Under-credited weeks (§7, 9.2) | "if team score is more than players have credited, thats not a problem" | The club's extra goals stay unattributed.                                                    |
+| Over-credited weeks (9.2)      | "dont exceed scoreline"                                                 | See §11.1 — this is the one place two of your answers collide.                               |
+| Man of the match (§8, 9.4)     | "there was a transfer window after gameweek 9"                          | Recorded as history, not by editing profiles. See §11.2.                                     |
+| Player of the week (§8, 9.3)   | "from Best Gameweek total column"                                       | A player's rows in a Gameweek are summed, and the highest total wins it.                     |
+
+**And your question back to me, from §7** — _"is there any team thats player have
+more goal in a week than the team score?"_
+
+**Yes. Exactly two, both Blaze Dominion FC.**
+
+|          | Matches that Gameweek                       | Club scored   | Players credited                                                   | Over by |
+| -------- | ------------------------------------------- | ------------- | ------------------------------------------------------------------ | ------- |
+| **GW10** | Star Vipers 2–4 Blaze · Blaze 2–1 Beast Era | 4 + 2 = **6** | Totti 4, Totti 1, Eto&#39;o 1, Koller 1 = **7**                    | 1       |
+| **GW15** | Blaze 2–2 Mystic · Blaze 3–1 Wretchedly     | 2 + 3 = **5** | Makaay 2, Eto&#39;o 1, Totti 1, Zola 1, Makaay 1, Müller 1 = **7** | 2       |
+
+Three goals in the whole season. Every other club-Gameweek is either exact or
+short.
+
+---
+
+## 11 · Two things I still need before I write a line
+
+### 11.1 · Blaze Dominion, Gameweeks 10 and 15 — which answer wins?
+
+Your two instructions cannot both hold here, and it is worth ten seconds of your
+time rather than a guess of mine:
+
+- **9.1** says match the leaderboards exactly.
+- **9.2** says do not exceed the scoreline.
+
+For those two Gameweeks the source credits 3 more goals than Blaze Dominion
+scored. So either a match page shows more scorers than goals, or three goals go
+missing from Francesco Totti's and Roy Makaay's totals and the Golden Boot is
+wrong by that much.
+
+**a.** Leaderboard wins — place all seven, and one match page each week shows a
+scorer too many.
+
+**b.** Scoreline wins — place what fits, and up to three goals never appear.
+
+**c.** You look at those two Gameweeks and tell me the right numbers. It is two
+weeks and six rows, and it is the only answer that leaves nothing wrong.
+
+I would take **c** if you have five minutes, and **a** otherwise — a leaderboard
+is read far more often than a single match's scorer list.
+
+> **আপনার উত্তর:**
+>
+> <!-- -->
+
+### 11.2 · The transfer window — how much of it do you want recorded?
+
+Your explanation checks out completely. **Eleven players moved club**, and the
+source names both clubs itself:
+
+| Player                | Gameweeks 1–9          | From Gameweek 10 onward |
+| --------------------- | ---------------------- | ----------------------- |
+| Declan Rice           | The Destroyers FC      | NR Elite                |
+| Luis Suárez           | Scarlet Shield XI      | Star Vipers CF          |
+| Cristiano Ronaldo     | The Hate Central FC    | Invincible Gunners      |
+| Lionel Messi          | The Destroyers FC      | Star Vipers CF          |
+| Michael Olise         | Beast Era FC           | The Destroyers FC       |
+| Kylian Mbappé         | The Destroyers FC      | The Hate Central FC     |
+| Karl-Heinz Rummenigge | Blaze Dominion FC      | Mystic Spyder           |
+| Johan Cruyff          | Blaze Dominion FC      | The Hate Central FC     |
+| Gianfranco Zola       | Wretchedly Terrible FC | Blaze Dominion FC       |
+| Hristo Stoichkov      | Blaze Dominion FC      | Wretchedly Terrible FC  |
+| Javier Zanetti        | Mystic Spyder          | Blaze Dominion FC       |
+
+Our database has all eleven at the **right current club**, so nothing is wrong
+today. And all **eight** of the odd men of the match are Gameweeks 2–9 — every
+one of them before the window. Your explanation accounts for all eight exactly.
+
+Goals are no problem: `player_match_stats` records the club per match, so a
+Gameweek 5 goal will be filed under the club they were at then.
+
+**The man of the match is the problem.** A trigger checks that the player is at
+one of the two clubs _now_, so those eight will be refused. Two ways out:
+
+**a. Record the transfers properly.** `roster_memberships` already exists for
+exactly this — a log with `joined_on` and `left_on` — and today it holds one
+open membership per player. I would close the eleven old ones at the Gameweek 9
+deadline, open the new ones, and teach the man-of-the-match check to ask "was
+this player at that club **when the match was played**" instead of "now". All
+eight import, the history is true, and a player's page could one day show that
+they moved. About half a day.
+
+**b. Skip the eight.** Ten minutes. Those matches keep no man of the match, and
+the transfer stays unrecorded.
+
+I would take **a** — you told me the transfer happened, and a database that
+cannot say so will trip over this again next season.
+
 > **আপনার উত্তর:**
 >
 > <!-- -->
 
 ---
 
-## 10 · What I would do once you have answered
+## 12 · The plan, once those two are answered
 
-In this order, and nothing before you say so:
+Nothing is written until you have answered §11.
 
-1. **Man of the match** — 142 of the 150, straight in. No ambiguity at all: the
-   source names the match and the player.
-2. **Goals and assists for Gameweeks 1–5** — these have match ids already. 258
-   rows, no guessing.
-3. **Gameweeks 6–17** — by whichever rule you pick in §9.1.
-4. **Verify against the leaderboards.** The three leaderboards are the check: if
-   after importing, our VPL top scorers, VCL top scorers and playmakers do not
-   match the source rank for rank, the import is wrong and I will say so rather
-   than ship it. This is the same gate `verify-season-08` gives the tables.
-5. **Player of the week** — as a `player_awards` row per Gameweek, once §9.3 is
-   settled.
+**1 · A migration, only if §11.2 is (a).** `roster_memberships` gets the eleven
+transfers, and `enforce_motm` starts asking whether the player was at the club
+on the day rather than today. Nothing else in the schema changes — every column
+the import needs already exists.
+
+**2 · Two spelling maps, in the importer and nowhere else.** `DESTROYER FC` to
+The Destroyers FC, and the five player variants. Our database is not edited.
+
+**3 · Men of the match — 150 rows.** The source names the match and the player,
+so there is nothing to decide. 142 go straight in; the other eight depend on
+§11.2.
+
+**4 · Goals and assists, in three passes of decreasing certainty**, and the
+importer will record which pass each row came from so you can see the
+difference:
+
+- **Certain — 258 rows.** Gameweeks 1–5 carry their own match id.
+- **Determined — 296 rows.** Gameweeks 6–17 where the answer is forced. Two
+  facts do the forcing: a club's players' goals in a match must add up to what
+  the club scored, and the database allows a player only one row per match — so
+  a player with two rows in a Gameweek **must** have played in two different
+  matches. Together those pin 238 goal rows and 58 assist rows with no choice
+  left.
+- **Dealt — 304 rows.** The rest, placed by best fit. This is your "calculative
+  guess": the player, the Gameweek, the club and the totals are all true, and
+  only _which of that club's two matches_ is inferred.
+
+**5 · Player of the week — 17 rows.** Highest Gameweek total, as you chose,
+written as `player_awards`. Three Gameweeks have a tie and I will list them for
+you rather than break the tie myself.
+
+**6 · The gate, and this is the part that matters.** After importing, I rebuild
+the three leaderboards from our own database and compare them with the source
+**rank for rank**:
+
+- VPL Golden Boot — 338 players, 533 goals
+- VCL Golden Boot — 338 players, 216 goals
+- Playmaker — 338 players, 626 assists
+
+If they do not reproduce exactly, the import is wrong and I will say so rather
+than ship it — the same way `verify-season-08` gates the league tables. The
+three players whose weekly rows already disagree with the leaderboards by one
+(Nicolò Barella, Roberto Donadoni, Fernando Torres) will be reported as known
+exceptions rather than silently absorbed.
+
+**7 · What the site gains.** `/stats` fills in — top scorers, assists,
+involvement, per competition and overall. Every match page gains its scorers and
+its man of the match. Player pages gain real numbers. And Season 8 can be closed
+with a player of the tournament chosen from evidence rather than memory.
+
+**Rough size:** a day, plus half a day if §11.2 is (a).
+
+**What stays untrue afterwards, and I would rather say it now than be asked
+later:** for the 304 dealt rows, the _match_ a goal is filed against is inferred.
+Season totals, club totals, Gameweek totals and both leaderboards are exact. If
+you ever want every match right too, the only way is the match id — and 53
+matches already have one, so the spreadsheet can clearly carry it.
