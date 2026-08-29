@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import {
   Card,
   CardContent,
@@ -21,7 +22,7 @@ export const metadata = {
  */
 export default function LoginPage() {
   return (
-    <main className="flex flex-1 items-center justify-center px-4 py-12 sm:px-6 sm:py-16">
+    <main className="flex flex-1 flex-col items-center justify-center gap-4 px-4 py-12 sm:px-6 sm:py-16">
       <Card className="w-full max-w-sm">
         <CardHeader className="items-center text-center">
           <Image
@@ -41,6 +42,20 @@ export default function LoginPage() {
           <LoginForm />
         </CardContent>
       </Card>
+      {/*
+        The way out.
+
+        This route sits in `(auth)`, which has no layout, so there is no nav and
+        no footer — and until this link there was not a single anchor on the
+        page. Anyone who reached /login without an account, or changed their
+        mind, had the back button and nothing else.
+      */}
+      <Link
+        href="/"
+        className="text-small text-fg-muted transition-colors hover:text-fg"
+      >
+        ← Back to the site
+      </Link>
     </main>
   );
 }
