@@ -40,6 +40,8 @@ const PUBLIC_ROUTES = [
   { path: "/results", expect: "Results" },
   { path: "/standings", expect: "Standings" },
   { path: "/teams", expect: "Teams" },
+  { path: "/players", expect: "Players" },
+  { path: "/managers", expect: "Managers" },
   { path: "/stats", expect: "Statistics" },
   { path: "/honours", expect: "Honours" },
   { path: "/records", expect: "Records" },

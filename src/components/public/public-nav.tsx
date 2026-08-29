@@ -59,7 +59,11 @@ const GROUPS: NavGroup[] = [
     // is the odd one that names a page instead of a kind of thing.
     label: "Clubs",
     href: "/teams",
-    links: [{ href: "/teams", label: "Teams", hint: "Every club in the association" }],
+    links: [
+      { href: "/teams", label: "Teams", hint: "Every club in the association" },
+      { href: "/players", label: "Players", hint: "Every player, by club and position" },
+      { href: "/managers", label: "Managers", hint: "Who runs each club" },
+    ],
   },
   {
     label: "More",

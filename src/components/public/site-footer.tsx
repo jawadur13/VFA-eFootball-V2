@@ -37,6 +37,8 @@ const COLUMNS: { heading: string; links: FooterLink[] }[] = [
       { href: "/standings", label: "Standings" },
       { href: "/stats", label: "Statistics" },
       { href: "/teams", label: "Teams" },
+      { href: "/players", label: "Players" },
+      { href: "/managers", label: "Managers" },
     ],
   },
   {

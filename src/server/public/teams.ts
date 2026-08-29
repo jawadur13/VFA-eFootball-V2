@@ -19,6 +19,19 @@ export type TeamSummary = {
   retired: boolean;
 };
 
+/** A player as the directory shows them — a squad player plus their club. */
+export type DirectoryEntry = {
+  id: string;
+  name: string;
+  position: Position;
+  jerseyNo: number | null;
+  captainRank: number | null;
+  photoUrl: string | null;
+  clubName: string | null;
+  clubSlug: string | null;
+  clubLogo: string | null;
+};
+
 export type SquadPlayer = {
   id: string;
   name: string;
@@ -59,6 +72,89 @@ export async function listTeams(): Promise<TeamSummary[]> {
     managerName: t.managers?.name ?? null,
     retired: t.status === "retired",
   }));
+}
+
+/**
+ * Every player in the league, for `/players`.
+ *
+ * The whole set in one read, filtered and paged in the page. At 338 players
+ * that is a few hundred short rows — far less than the club pages already
+ * fetch — and it buys ordering by club, which the database cannot do from
+ * here: PostgREST orders embedded rows, not parent rows, so `teams(name)`
+ * cannot be an `order by` (the same wall `/admin/matches` hit).
+ *
+ * Retired players are left out. A player without a club is not retired — they
+ * are a free agent, and they belong in a directory more than most.
+ */
+export async function listPlayers(): Promise<DirectoryEntry[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(TAG.players, TAG.teams);
+  const supabase = publicClient();
+  const { data } = await supabase
+    .from("players")
+    .select("id, name, position, jersey_no, photo_url, captain_rank, teams(name, slug, logo_url)")
+    .eq("status", "active")
+    .order("name");
+
+  return (data ?? []).map((p) => ({
+    id: p.id,
+    name: p.name,
+    position: p.position,
+    jerseyNo: p.jersey_no,
+    captainRank: p.captain_rank,
+    photoUrl: p.photo_url,
+    clubName: p.teams?.name ?? null,
+    clubSlug: p.teams?.slug ?? null,
+    clubLogo: p.teams?.logo_url ?? null,
+  }));
+}
+
+export type ManagerSummary = {
+  id: string;
+  name: string;
+  nickname: string | null;
+  photoUrl: string | null;
+  retired: boolean;
+  clubName: string | null;
+  clubSlug: string | null;
+  clubLogo: string | null;
+};
+
+/**
+ * Every manager, for `/managers`.
+ *
+ * Read from `teams` rather than from `managers`, because the link lives on the
+ * club — `teams.manager_id` — and a left join the other way is not something
+ * PostgREST will give from the managers side. So: all managers, then the clubs,
+ * then joined here.
+ */
+export async function listManagers(): Promise<ManagerSummary[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(TAG.managers, TAG.teams);
+  const supabase = publicClient();
+
+  const [{ data: managers }, { data: clubs }] = await Promise.all([
+    supabase.from("managers").select("id, name, nickname, photo_url, status").order("name"),
+    supabase.from("teams").select("name, slug, logo_url, manager_id").not("manager_id", "is", null),
+  ]);
+
+  const clubOf = new Map((clubs ?? []).map((c) => [c.manager_id as string, c]));
+
+  return (managers ?? []).map((m) => {
+    const club = clubOf.get(m.id);
+    return {
+      id: m.id,
+      name: m.name,
+      nickname: m.nickname,
+      photoUrl: m.photo_url,
+      retired: m.status === "retired",
+      clubName: club?.name ?? null,
+      clubSlug: club?.slug ?? null,
+      clubLogo: club?.logo_url ?? null,
+    };
+  });
 }
 
 export async function getTeamBySlug(slug: string) {

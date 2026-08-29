@@ -104,6 +104,10 @@ function counting(marker) {
 const matchCards = counting('data-slot="match-card"');
 const teamCards = counting('data-slot="team-card"');
 const newsCards = counting('data-slot="news-card"');
+const playerCards = counting('data-slot="player-card"');
+/** `/players/<uuid>` in a rendered page — built here so the source stays plain. */
+const PLAYER_HREF = new RegExp("/players/([0-9a-f-]{36})", "g");
+const managerCards = counting('data-slot="manager-card"');
 
 /** Did the page render the empty state? */
 function isEmpty(html) {
@@ -571,6 +575,95 @@ if (playingTeam) {
 }
 
 console.log("\nPublic lists\n");
+
+/**
+ * The two directories, and the thing about `/players` worth proving.
+ *
+ * It holds 338 players and shows fifty, ordered by club — an order the
+ * database cannot produce, because PostgREST orders embedded rows rather than
+ * parent rows. So the page sorts the whole set and slices it, and the slice is
+ * only honest if page 2 continues page 1. Slicing an unordered set would show
+ * some players twice and leave others unreachable.
+ */
+{
+  const { data: somebody } = await db
+    .from("players")
+    .select("name")
+    .eq("status", "active")
+    .not("team_id", "is", null)
+    .limit(1)
+    .maybeSingle();
+
+  if (somebody) {
+    await assertList({
+      name: "/players",
+      path: "/players",
+      term: somebody.name.split(" ")[0],
+      count: playerCards,
+    });
+
+    const first = await get("/players");
+    const second = await get("/players?page=2");
+    const ids = (html) => [
+      ...new Set([...html.matchAll(PLAYER_HREF)].map((m) => m[1])),
+    ];
+    const onOne = ids(first.body);
+    const onTwo = ids(second.body);
+    const repeated = onTwo.filter((id) => onOne.includes(id));
+
+    check(
+      "/players: a page is capped, not the whole league",
+      playerCards(first.body) === 50,
+      `${playerCards(first.body)} cards on page 1`,
+    );
+    check(
+      "/players: page 2 continues page 1 rather than repeating it",
+      onTwo.length > 0 && repeated.length === 0,
+      `${repeated.length} player(s) on both pages`,
+    );
+
+    const far = await get("/players?page=99");
+    check(
+      "/players: a page past the end says so",
+      far.status === 200 && playerCards(far.body) === 0 && isEmpty(far.body),
+      `${playerCards(far.body)} cards`,
+    );
+
+    const keepers = await get("/players?position=GK");
+    check(
+      "/players: the position filter narrows to goalkeepers",
+      keepers.status === 200 &&
+        playerCards(keepers.body) > 0 &&
+        playerCards(keepers.body) < playerCards(first.body),
+      `${playerCards(keepers.body)} goalkeepers`,
+    );
+  }
+}
+
+{
+  const { data: boss } = await db.from("managers").select("name").limit(1).maybeSingle();
+
+  if (boss) {
+    await assertList({
+      name: "/managers",
+      path: "/managers",
+      term: boss.name.split(" ")[0],
+      count: managerCards,
+    });
+
+    /*
+      And that every manager reaches a club. Seven of the twelve were attached
+      to none until 29 August — the accounts existed and `teams.manager_id` did
+      not — which showed as "No club" here and "no manager" on /teams.
+    */
+    const all = await get("/managers");
+    check(
+      "/managers: every manager has a club",
+      all.status === 200 && !all.body.includes(">No club<"),
+      "a manager with no club means teams.manager_id was never set",
+    );
+  }
+}
 
 if (team) {
   await assertList({

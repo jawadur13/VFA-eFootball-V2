@@ -39,6 +39,8 @@ const PUBLIC_ROUTES = [
   "/results",
   "/standings",
   "/teams",
+  "/players",
+  "/managers",
   "/stats",
   "/honours",
   "/records",

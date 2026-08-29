@@ -57,6 +57,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "schedule", changeFrequency: "weekly", priority: 0.6 },
     { path: "standings", changeFrequency: "daily", priority: 0.8 },
     { path: "teams", changeFrequency: "weekly", priority: 0.7 },
+    // The two directories. Their individual pages were already listed below,
+    // and until now nothing on the site linked to them — a page a crawler can
+    // only reach through the sitemap is a page nobody can reach.
+    { path: "players", changeFrequency: "weekly", priority: 0.6 },
+    { path: "managers", changeFrequency: "weekly", priority: 0.6 },
     { path: "stats", changeFrequency: "daily", priority: 0.7 },
     { path: "seasons", changeFrequency: "yearly", priority: 0.5 },
     { path: "honours", changeFrequency: "yearly", priority: 0.5 },

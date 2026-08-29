@@ -54,13 +54,7 @@ leaderboards at `/stats` are empty without them, and every match page says
 nobody scored), then the 17 archive crests, then the manager photos — which are
 the managers' own job, but nobody has been told that.
 
-**3 · `/players` and `/managers`.** The pages for one player and one manager
-exist and are in the sitemap; the lists that would lead to them do not. The only
-route to a player is through a club's squad. Manager pages could carry win rate,
-seasons managed, trophies and every club they have run — all already in the
-database and unused.
-
-**4 · Before you share it — the whole battery against the live site.** Every run
+**3 · Before you share it — the whole battery against the live site.** Every run
 so far has been against localhost. Production caches differently and sits on a
 different origin, which is exactly what hid two metadata bugs in August. No date
 is needed for this: tell me when you are close and it runs then.
@@ -72,7 +66,7 @@ on this list and I will not ask about it again.
 
 ## 3 · What I need to know
 
-Three left. The other three you have answered, and they have moved into §2.
+Two left. The rest you have answered, and `/players` and `/managers` are built.
 
 ### 3.1 · Goalscorers — what shape can you give them in?
 
@@ -115,35 +109,6 @@ PNG, নামের আদ্যক্ষর আর একটা রঙ। দ�
 **গ · আদ্যক্ষরই থাক।** এখন যা আছে। সৎ, কেউ ভুল বুঝবে না, আর কোনো কাজও নেই।
 
 > **আপনার উত্তর** — ক (সোর্স দিতে পারবেন), খ (বানিয়ে দিই), না গ (থাক)?
->
-> <!-- -->
-
-### 3.3 · `/players` আর `/managers` তালিকা
-
-**"already build na?" — অর্ধেক।** পার্থক্যটা এই:
-
-| আছে                                          | নেই                           |
-| -------------------------------------------- | ----------------------------- |
-| `/players/<id>` — **একজন** প্লেয়ারের পাতা   | `/players` — **সবার** তালিকা  |
-| `/managers/<id>` — **একজন** ম্যানেজারের পাতা | `/managers` — **সবার** তালিকা |
-
-লাইভ সাইটে যাচাই করা: `/players` আর `/managers` দুটোই এখন **404**।
-
-**মানে কী দাঁড়ায়:** একজন প্লেয়ারের কাছে পৌঁছানোর রাস্তা দুটো — তার ক্লাবের Squad
-ট্যাব দিয়ে (ক্লাবটা জানতে হবে), অথবা `/search`-এ নাম লিখে (নামটা জানতে হবে)।
-**চোখ বুলিয়ে দেখার কোনো পাতা নেই** — "সব প্লেয়ার", "সব ম্যানেজার" বলে কিছু নেই।
-
-**যেটা বানাতে চাইছি:**
-
-- **`/players`** — ৩৩৮ জনের তালিকা, ক্লাব আর পজিশন দিয়ে ফিল্টার, নামে সার্চ,
-  পাতা-ভাগ করা। ঠিক `/admin/players` যেমন, তবে বাইরের লোকের জন্য।
-- **`/managers`** — ১২ জনের তালিকা, ছবি আর ক্লাব সহ। আর ম্যানেজারের নিজের পাতায়
-  win rate, কত সিজন, কী কী ট্রফি, কোন কোন ক্লাব চালিয়েছে — **সব ডেটাবেসে আছে,
-  একটাও দেখানো হচ্ছে না।**
-
-দুটো মিলিয়ে মোটামুটি একদিন।
-
-> **আপনার উত্তর** — বানাব? দুটোই, নাকি শুধু `/managers`?
 >
 > <!-- -->
 
@@ -200,6 +165,12 @@ Kept short because each one has already cost a conversation.
 - **The rate limiter counts per server instance.** On Vercel each server keeps
   its own count. It matters when strangers can reach the admin panel; yours is
   fifteen people behind a login.
+- **No manager history exists.** `season_team_snapshots` carries a `manager_id`
+  and is empty — it is only written when a season closes, and none has closed
+  since the column existed. So there is no "seasons managed", no manager win
+  rate and no "clubs they have run", and a manager's page shows **their club's**
+  record, labelled as the club's. I had claimed the opposite in this file; it
+  was wrong.
 - **Answered "no":** match kickoff times (Gameweek only), appearances and
   lineups, cards and bans, live match-day updates, background photography,
   animation, standings-table polish, error tracking, analytics, and a light
