@@ -60,16 +60,22 @@ const TEAM_ALIAS = new Map([
   ["destroyer fc", "the destroyers fc"],
   ["destroyers fc", "the destroyers fc"],
 ]);
+/*
+  Every spelling the source uses that is not ours, mapped to ours.
+
+  Two of these used to run the other way. We spelt Yannick Carrasco "Yarnick"
+  and Roberto Carlos "Robert"; the league had both right, and
+  `fix-player-spelling.mjs` corrected our database on 29 August. What is left is
+  the league's spellings that differ from the corrected ones — including
+  `Robert Carlos`, which is how its own leaderboards still write him.
+*/
 const PLAYER_ALIAS = new Map([
   ["andrew robertson", "andy robertson"],
-  ["yannick carrasco", "yarnick carrasco"],
   ["wojciech szszesny", "wojciech szczęsny"],
   ["carlos augesto", "carlos augusto"],
   ["piotr zielinski", "piotr zieliński"],
-  // Four more the leaderboards did not show, because they only appear in the
-  // weekly and per-match rows. Each is the only close name at its club.
   ["robert pirès", "robert pires"],
-  ["roberto carlos", "robert carlos"],
+  ["robert carlos", "roberto carlos"],
   ["uli hoeneß", "hoenes"],
   ["frank kessié", "frank kassie"],
 ]);
@@ -343,13 +349,30 @@ for (const move of MOVES) {
 }
 
 /*
-  The leaderboards are the authority on how many goals a player has.
+  What the league's own sheet failed to count.
 
-  Five players are credited in the weekly rows with goals their own Golden Boot
-  does not count — the source disagreeing with itself, reported in
-  `docs/goal-csv-report.md` §5 before any of this was written. The excess is not
-  imported, and every one is named. It is the only place the import knowingly
-  leaves a source row out.
+  Its published totals are short for seven players. For four we know exactly
+  why: the sheet writes the same person two ways — `Uli Hoeneß` and `Hoenes`,
+  `Robert Pirès` and `Robert Pires`, `Roberto Carlos` and `Robert Carlos`,
+  `Frank Kessié` and `Frank Kassie` — and only ever totalled one of them. For
+  Barella, Donadoni and Torres there is no explanation, only a difference of one.
+
+  An earlier version dropped those rows to match what was published. Jawadur's
+  instruction on 29 August is that nobody loses a goal or an assist they earned,
+  and the evidence is on the rows' side: the weekly file reconciled 209 of 209
+  against the per-match file for Gameweeks 1–5, while the published totals are
+  now demonstrably wrong four times over.
+
+  So nothing is dropped. The uncounted goals are **held back** while the season
+  is solved against the published figures — a problem with a known answer — and
+  then placed where their club still has room. Their competition is the one
+  thing the source never says: they are weekly rows, and the leaderboard that
+  would have settled it is the very thing that missed them. Room is the only
+  signal there is, and it is a real one — a match short of a scorer is a match
+  that had one nobody wrote down.
+
+  Assists need none of this. Nothing bounds the assists in a match, so they are
+  simply kept.
 */
 const published = new Map();
 for (const [pcode, pfile] of [
@@ -377,104 +400,50 @@ for (const list of byWeek.values()) {
   }
 }
 
-const trimmed = [];
+const heldBack = [];
 for (const [name, has] of creditedTo) {
   const want = published.get(name);
-  let over = has - ((want?.VPL ?? 0) + (want?.VCL ?? 0));
-  if (over <= 0) continue;
+  if (!want) continue;
+  let extra = has - (want.VPL + want.VCL);
+  if (extra <= 0) continue;
 
-  // Latest week first: the earliest rows are the ones the per-match file
-  // corroborates, so they are doubted last.
+  // From the latest week first: the earliest rows are the ones the per-match
+  // file corroborates, so they are the last to be lifted.
   const mine = [];
   for (const [k, list] of byWeek) {
     for (const r of list) {
       if (person(r.player) === name && r.goals > 0) {
-        mine.push({ r, week: Number(k.split("|")[1]) });
+        mine.push({ r, week: Number(k.split("|")[1]), team: k.split("|")[0] });
       }
     }
   }
   mine.sort((a, b) => b.week - a.week);
 
-  for (const { r, week } of mine) {
-    if (over <= 0) break;
-    const take = Math.min(over, r.goals);
+  for (const { r, week, team } of mine) {
+    if (extra <= 0) break;
+    const take = Math.min(extra, r.goals);
     r.goals -= take;
-    over -= take;
-    trimmed.push({ name, week, take });
+    extra -= take;
+    heldBack.push({ player: name, team, week, goals: take });
   }
-  for (const r of rows) {
-    if (over <= 0) break;
-    if (r.player !== name || r.goals === 0) continue;
-    const take = Math.min(over, r.goals);
-    r.goals -= take;
-    over -= take;
-    trimmed.push({ name, week: null, take });
-  }
-}
-/*
-  And assists the same way, against the Playmaker list. Four players are
-  credited with assists it does not count, for the same reason their goals were:
-  the league's own sheet never matched their two spellings together, so its
-  totals for them are short.
-*/
-const playmakerTotal = new Map();
-for (const t of readLeaderboard(
-  "VFA Season 8 Official Stats - Playmaker.csv",
-  "assists",
-).totals) {
-  playmakerTotal.set(person(t.player), t.value);
-}
-const assistsTo = new Map();
-for (const r of rows) {
-  if (r.assists > 0)
-    assistsTo.set(r.player, (assistsTo.get(r.player) ?? 0) + r.assists);
-}
-for (const list of byWeek.values()) {
-  for (const r of list) {
-    if (r.assists > 0) {
-      const n = person(r.player);
-      assistsTo.set(n, (assistsTo.get(n) ?? 0) + r.assists);
-    }
-  }
-}
-for (const [name, has] of assistsTo) {
-  let over = has - (playmakerTotal.get(name) ?? 0);
-  if (over <= 0) continue;
-  const mine = [];
-  for (const [k, list] of byWeek) {
-    for (const r of list) {
-      if (person(r.player) === name && r.assists > 0) {
-        mine.push({ r, week: Number(k.split("|")[1]) });
-      }
-    }
-  }
-  mine.sort((a, b) => b.week - a.week);
-  for (const { r, week } of mine) {
-    if (over <= 0) break;
-    const take = Math.min(over, r.assists);
-    r.assists -= take;
-    over -= take;
-    trimmed.push({ name, week, take, what: "assist" });
-  }
-  for (const r of rows) {
-    if (over <= 0) break;
-    if (r.player !== name || r.assists === 0) continue;
-    const take = Math.min(over, r.assists);
-    r.assists -= take;
-    over -= take;
-    trimmed.push({ name, week: null, take, what: "assist" });
-  }
+
+  // Donadoni's is in the per-match file, where the match is named — so it is
+  // already placed, and simply stays.
+  if (extra > 0)
+    heldBack.push({ player: name, team: null, week: null, goals: extra });
 }
 
-if (trimmed.length > 0) {
+if (heldBack.length > 0) {
   say(
-    `  ${trimmed.length} rows trimmed to the leaderboards the league published:`,
+    `  ${heldBack.length} goals the league's own sheet never counted — held back, ` +
+      `to be placed once the rest is solved:`,
   );
-  for (const t of trimmed) {
+  for (const h of heldBack) {
     say(
-      `     ${t.name} — ${t.take} ${t.what ?? "goal"}${t.take === 1 ? "" : "s"} ` +
-        (t.week ? `in GW${t.week}, ` : "in Gameweeks 1–5, ") +
-        `which their own leaderboard does not count`,
+      `     ${h.player} — ${h.goals} goal${h.goals === 1 ? "" : "s"}` +
+        (h.week
+          ? ` from GW${h.week}`
+          : " (already on a named match, left alone)"),
     );
   }
 }
@@ -816,6 +785,72 @@ if (relocated.length > 0) {
       `     ${x.player} — ${x.take} goal${x.take === 1 ? "" : "s"} from GW${x.from} to ` +
         `GW${x.to} (${x.code}), where the source named fewer scorers than the club had goals`,
     );
+  }
+}
+
+/*
+  And the held-back goals, now that everything else has settled.
+
+  Each goes to a match of its own club where the source named fewer scorers than
+  the club had goals — nearest Gameweek to where it came from first, because a
+  goal is likelier to have been scored close to where the sheet put it. Either
+  competition: the source never said which, and the one place that would have —
+  the leaderboard — is the record that missed it.
+*/
+const placedBack = [];
+for (const h of heldBack) {
+  if (!h.team || h.goals === 0) continue;
+
+  const homes = [];
+  for (const [k, list] of legOf) {
+    const [team, week] = k.split("|");
+    if (team !== h.team) continue;
+    for (const m of list) homes.push({ match: m, week: Number(week) });
+  }
+  homes.sort((a, b) => Math.abs(a.week - h.week) - Math.abs(b.week - h.week));
+
+  let left = h.goals;
+  for (const { match, week } of homes) {
+    if (left <= 0) break;
+    const there = `${match.id}|${h.team}`;
+    const free = (scoredIn.get(there) ?? 0) - (creditedIn.get(there) ?? 0);
+    if (free <= 0) continue;
+
+    const take = Math.min(left, free);
+    left -= take;
+    creditedIn.set(there, (creditedIn.get(there) ?? 0) + take);
+
+    const existing = rowAt.get(`${match.id}|${h.player}`);
+    if (existing) existing.goals += take;
+    else {
+      const added = {
+        matchId: match.id,
+        competitionId: match.competition_id,
+        player: h.player,
+        team: h.team,
+        goals: take,
+        assists: 0,
+        week,
+        code: codeOf.get(match.competition_id),
+        pass: "dealt",
+      };
+      rows.push(added);
+      rowAt.set(`${match.id}|${h.player}`, added);
+    }
+    placedBack.push({ player: h.player, take, from: h.week, to: week });
+  }
+  if (left > 0) {
+    say(
+      `  ${h.player}: ${left} goal could not be placed — no match of theirs has room`,
+    );
+  }
+}
+if (placedBack.length > 0) {
+  say(
+    `  ${placedBack.length} held-back goals placed where the club was short a scorer:`,
+  );
+  for (const x of placedBack) {
+    say(`     ${x.player} — ${x.take} from GW${x.from} to GW${x.to}`);
   }
 }
 

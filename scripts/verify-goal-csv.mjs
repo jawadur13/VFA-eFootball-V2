@@ -21,7 +21,12 @@
  */
 import { createClient } from "@supabase/supabase-js";
 import { loadEnv, requireEnv } from "./lib/env.mjs";
-import { readMatches, readLeaderboard } from "./lib/goal-csv.mjs";
+import {
+  readMatches,
+  readMatchStats,
+  readWeekStats,
+  readLeaderboard,
+} from "./lib/goal-csv.mjs";
 
 loadEnv();
 const { NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SECRET_KEY } = requireEnv(
@@ -40,28 +45,75 @@ const key = (s) =>
 /** The same maps the importer uses. Written out so a change here is deliberate. */
 const PLAYER_ALIAS = new Map([
   ["andrew robertson", "andy robertson"],
-  ["yannick carrasco", "yarnick carrasco"],
   ["wojciech szszesny", "wojciech szczęsny"],
   ["carlos augesto", "carlos augusto"],
   ["piotr zielinski", "piotr zieliński"],
   ["robert pirès", "robert pires"],
-  ["roberto carlos", "robert carlos"],
+  ["robert carlos", "roberto carlos"],
   ["uli hoeneß", "hoenes"],
   ["frank kessié", "frank kassie"],
 ]);
 const person = (s) => PLAYER_ALIAS.get(key(s)) ?? key(s);
 
 /*
-  Three players whose weekly rows already disagreed with the league's own
-  leaderboards, by one, before anything was imported — recorded in
-  `docs/goal-csv-report.md` §5. They are named here so the gate reports them as
-  known rather than absorbing them silently or failing on them for ever.
+  The published leaderboards are short, and this is by how much.
+
+  Seven players are credited in the source's own weekly rows with goals or
+  assists its leaderboards never counted. For four we know exactly why — the
+  sheet writes the same person two ways and only ever totalled one of them:
+
+      Uli Hoeneß / Hoenes        Robert Pirès / Robert Pires
+      Roberto Carlos / Robert Carlos    Frank Kessié / Frank Kassie
+
+  For Barella, Donadoni and Torres there is no explanation, only a difference of
+  one. Jawadur's instruction on 29 August: nobody loses a goal they earned. So
+  the import keeps every row, and this gate compares against the **corrected**
+  figure — published plus what the sheet missed — while printing the difference
+  from the published one, so it is never quietly buried.
+
+  Counted here from the source itself rather than typed, so it cannot drift.
 */
-const KNOWN_GAPS = new Map([
-  ["nicolò barella", { goals: 1 }],
-  ["roberto donadoni", { goals: 1 }],
-  ["fernando torres", { goals: 1, assists: 1 }],
-]);
+function missedByTheSheet() {
+  const dataRows = [
+    ...readMatchStats(),
+    ...readWeekStats().filter((r) => r.week > 5),
+  ];
+  const inRows = new Map();
+  for (const r of dataRows) {
+    const n = person(r.player);
+    const cur = inRows.get(n) ?? { goals: 0, assists: 0 };
+    cur.goals += r.goals ?? 0;
+    cur.assists += r.assists ?? 0;
+    inRows.set(n, cur);
+  }
+
+  const onBoard = new Map();
+  for (const [field, file] of [
+    ["goals", "VFA Season 8 Official Stats - Golden_Boot_VPL.csv"],
+    ["goals", "VFA Season 8 Official Stats - Golden_Boot_VCL.csv"],
+    ["assists", "VFA Season 8 Official Stats - Playmaker.csv"],
+  ]) {
+    for (const t of readLeaderboard(file, field).totals) {
+      const n = person(t.player);
+      const cur = onBoard.get(n) ?? { goals: 0, assists: 0 };
+      cur[field] += t.value;
+      onBoard.set(n, cur);
+    }
+  }
+
+  const missed = new Map();
+  for (const [name, has] of inRows) {
+    const board = onBoard.get(name) ?? { goals: 0, assists: 0 };
+    const gap = {
+      goals: Math.max(0, has.goals - board.goals),
+      assists: Math.max(0, has.assists - board.assists),
+    };
+    if (gap.goals > 0 || gap.assists > 0) missed.set(name, gap);
+  }
+  return missed;
+}
+
+const MISSED = missedByTheSheet();
 
 let failures = 0;
 let compared = 0;
@@ -130,19 +182,29 @@ function check(title, board, field, code) {
   say(title);
 
   let wrong = 0;
-  let known = 0;
+  let corrected = 0;
   for (const t of theirs.totals) {
     const name = person(t.player);
     const mine = ours.get(name) ?? 0;
     compared += 1;
     if (mine === t.value) continue;
 
-    const gap = KNOWN_GAPS.get(name);
-    const allowed = gap?.[field] ?? 0;
-    if (Math.abs(mine - t.value) === allowed && allowed > 0) {
-      known += 1;
+    /*
+      More than the league published is right when the difference is exactly
+      what its own sheet failed to count. The combined check further down keeps
+      that honest: a player may hold more than one board says only if their
+      season total holds more than both boards together.
+    */
+    const missed = MISSED.get(name)?.[field] ?? 0;
+    if (missed > 0 && mine > t.value && mine - t.value <= missed) {
+      corrected += 1;
+      say(
+        `   +${mine - t.value}     ${t.player.padEnd(22)} ours ${mine}, published ` +
+          `${t.value} — the sheet never counted ${missed} of theirs`,
+      );
       continue;
     }
+
     wrong += 1;
     if (wrong <= 12) {
       bad(
@@ -162,34 +224,57 @@ function check(title, board, field, code) {
   if (wrong === 0 && extra.length === 0) {
     say(
       `   ok     ${theirs.totals.length} players, ${mineTotal} ${field} against their ${total}` +
-        (known > 0
-          ? `  (${known} known exception${known === 1 ? "" : "s"})`
+        (corrected > 0
+          ? `  (${corrected} corrected upward, listed above)`
           : ""),
     );
   }
 
-  // The ranking, which is what anybody actually looks at.
+  /*
+    The ranking, which is what anybody actually looks at.
+
+    Ordered on the **corrected** figures: a player whose total we raised because
+    the sheet missed some of their rows should sit where the correction puts
+    them, not where the omission did.
+  */
+  const expected = theirs.totals
+    .map((t) => {
+      /*
+        A missed goal belongs to one competition or the other, and the source
+        never said which — so it may lift this board's figure or the other's,
+        but not both. Adding it to each in turn would invent a goal here.
+
+        So a corrected player's expected figure is what we hold, provided it
+        sits inside the range the correction allows. Anything outside that
+        range falls back to the published number and is reported.
+      */
+      const name = person(t.player);
+      const ceiling = t.value + (MISSED.get(name)?.[field] ?? 0);
+      const mine = ours.get(name) ?? 0;
+      const within = mine >= t.value && mine <= ceiling;
+      return { label: t.player, value: within ? mine : t.value };
+    })
+    .filter((t) => t.value > 0)
+    .sort((a, b) => b.value - a.value);
+
   const top = [...ours.entries()]
     .filter(([, v]) => v > 0)
     .sort((a, b) => b[1] - a[1]);
-  const theirTop = theirs.ranked.filter((r) => r.value > 0).slice(0, 10);
+
   let rankWrong = 0;
-  for (const [i, r] of theirTop.entries()) {
+  for (const [i, r] of expected.slice(0, 10).entries()) {
     const mine = top[i];
-    if (!mine || mine[0] !== person(r.player) || mine[1] !== r.value) {
-      // A tie on the same value is not a disagreement about the football.
-      const sameValue = mine && mine[1] === r.value;
-      if (!sameValue) {
-        rankWrong += 1;
-        bad(
-          `   RANK   #${r.rank} should be ${r.player} on ${r.value}, ours has ` +
-            `${mine ? `${mine[0]} on ${mine[1]}` : "nobody"}`,
-        );
-      }
-    }
+    // A tie on the same figure is not a disagreement about the football.
+    if (mine && mine[1] === r.value) continue;
+    rankWrong += 1;
+    bad(
+      `   RANK   #${i + 1} should be ${r.label} on ${r.value}, ours has ` +
+        `${mine ? `${mine[0]} on ${mine[1]}` : "nobody"}`,
+    );
   }
-  if (rankWrong === 0)
+  if (rankWrong === 0) {
     say(`   ok     top ten in the same order, on the same figures`);
+  }
 }
 
 check(
@@ -242,16 +327,25 @@ const invented = [];
 const misfiled = [];
 for (const [name, want] of bothBoards) {
   const has = { VPL: oursVPL.get(name) ?? 0, VCL: oursVCL.get(name) ?? 0 };
-  if (has.VPL + has.VCL !== want.VPL + want.VCL) {
-    invented.push({ name, has, want });
-  } else if (has.VPL !== want.VPL || has.VCL !== want.VCL) {
+  /*
+    Against the corrected total, not the published one. The whole point of the
+    correction is that the published figure is short, so measuring against it
+    would report the fix as the fault.
+  */
+  const owed = want.VPL + want.VCL + (MISSED.get(name)?.goals ?? 0);
+  if (has.VPL + has.VCL !== owed) {
+    invented.push({ name, has, owed });
+  } else if (has.VPL < want.VPL || has.VCL < want.VCL) {
+    // Short of either published figure means a goal left a competition it
+    // belonged to. Above it is expected, where the sheet missed rows.
     misfiled.push({ name, has, want });
   }
 }
 
 say(
   `   ${bothBoards.size - invented.length} of ${bothBoards.size} players have exactly ` +
-    `the number of goals the league credits them with.`,
+    `the goals they are owed — what the league published, plus anything its own ` +
+    `sheet failed to count.`,
 );
 if (invented.length > 0) {
   say(
@@ -259,7 +353,7 @@ if (invented.length > 0) {
   );
   for (const p of invented) {
     say(
-      `      ${p.name.padEnd(24)} ours ${p.has.VPL + p.has.VCL}, league ${p.want.VPL + p.want.VCL}`,
+      `      ${p.name.padEnd(24)} ours ${p.has.VPL + p.has.VCL}, owed ${p.owed}`,
     );
   }
 }
