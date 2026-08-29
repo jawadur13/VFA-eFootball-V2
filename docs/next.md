@@ -43,10 +43,11 @@ managers without a photo.
 
 ## 2 · What is left, in the order I would do it
 
-**1 · Finish Season 8.** Nine results, then close it. Closing means the champion
-and runner-up for both competitions, and player of the tournament — none of
-which exist yet (`season_awards` is empty for Season 8). The close flow is built
-and tested; nobody has run it on a real season.
+**1 · Finish Season 8.** **You are entering the nine results** — "match khela
+hole ami enter korbo". Then it gets closed: champion and runner-up for both
+competitions, and player of the tournament, none of which exist yet
+(`season_awards` is empty for Season 8). The close flow is built and tested but
+has never been run on a real season, so that part is worth doing together.
 
 **2 · The content gaps**, in the order they are visible: goalscorers (the
 leaderboards at `/stats` are empty without them, and every match page says
@@ -61,27 +62,19 @@ database and unused.
 
 **4 · Before you share it — the whole battery against the live site.** Every run
 so far has been against localhost. Production caches differently and sits on a
-different origin, which is exactly what hid two metadata bugs in August.
+different origin, which is exactly what hid two metadata bugs in August. No date
+is needed for this: tell me when you are close and it runs then.
 
-**5 · Season 9.** A fresh draft with changed clubs, so this is real work rather
-than a rollover: new squads, possibly new clubs, and the archive snapshot of
-Season 8 taken before any of it.
+**Season 9 is parked.** Nothing is decided and you will say when — so it is not
+on this list and I will not ask about it again.
 
 ---
 
 ## 3 · What I need to know
 
-### 3.1 · The last nine results — who enters them?
+Three left. The other three you have answered, and they have moved into §2.
 
-You, in the admin panel, is what I would expect, and it is also the rehearsal
-that matters: it is the flow every future Gameweek uses. But if you would rather
-send me the scores, I will put them in. Gameweek 18 closes on 30 August.
-
-> **আপনার উত্তর:**
->
-> <!-- -->
-
-### 3.2 · Goalscorers — what shape can you give them in?
+### 3.1 · Goalscorers — what shape can you give them in?
 
 You said you would try to tidy them up later. Whatever the shape, I would rather
 build the importer around what you actually have than ask you to reformat: a
@@ -95,46 +88,62 @@ well?
 >
 > <!-- -->
 
-### 3.3 · The 17 archive crests — find them, generate them, or leave them?
+### 3.2 · The 17 archive crests
 
-If the old site has badges for the retired clubs I will pull them the way I
-pulled the Season 8 twelve. If it does not, I can generate them the way the demo
-clubs got theirs — real-looking, but invented, which on a page that is otherwise
-a record is worth you saying yes to first. Leaving the initials is also a
-perfectly good answer.
+**যা এখন হচ্ছে:** Season 8-এর ১২টা ক্লাবের আসল ব্যাজ আছে, পুরনো সাইট থেকে আনা।
+বাকি **১৭টা** — সব retired, Season 1–7-এর — কোনো ব্যাজ নেই, তাই সাইট ওদের নামের
+আদ্যক্ষর একটা বৃত্তে দেখায় (Apex Aces → "AA")। ক্লাব পাতায়, পুরনো ম্যাচের
+তালিকায়, honours বোর্ডে — সব জায়গায়।
 
-> **আপনার উত্তর:**
+ওই ১৭টা: Apex Aces · Athletico Madrid · Chaos FC · Chatgaiya FC · Dragonstone FC
+· Dynasty 3176 · FC Narsingdi Blasters · Ginger FC · Lieutenant FC · Lords FC ·
+Matriskx FC · Playmaker FC · Reybon'$ XI · Tatakae FC · Urban Warriors · Vampire
+FC · VAR Team
+
+**তিনটে পথ ছিল, কিন্তু প্রথমটা আমি নিজে করতে পারছি না:**
+
+**ক · আসল ব্যাজ খুঁজে আনা।** সবচেয়ে ভালো, কিন্তু **আমার কাছে সোর্স নেই।** যে ১২টা
+এনেছিলাম সেগুলো পুরনো সাইটের Season 8 team পাতা থেকে; ওখানে retired ক্লাব নেই।
+**আপনার কাছে কি কোথাও আছে?** — পুরনো সাইটের কোনো আর্কাইভ পাতা, Discord, ড্রাইভের
+ফোল্ডার, যেখান থেকে ব্যাজগুলো প্রথমে এসেছিল। থাকলে দিন, বসিয়ে দেব।
+
+**খ · আমি বানিয়ে দেব।** demo ক্লাবগুলো যেভাবে পেয়েছিল — স্ক্রিপ্টে তৈরি ৫১২×৫১২
+PNG, নামের আদ্যক্ষর আর একটা রঙ। দেখতে ব্যাজের মতো, **কিন্তু আসল না, আমার বানানো**।
+এখানেই আমার দ্বিধা: আর্কাইভ পাতাটা একটা রেকর্ড, আর বানানো ব্যাজ আসল ব্যাজের মতোই
+দেখাবে — কেউ বুঝবে না কোনটা সত্যি। তাই আপনার "হ্যাঁ" ছাড়া করব না।
+
+**গ · আদ্যক্ষরই থাক।** এখন যা আছে। সৎ, কেউ ভুল বুঝবে না, আর কোনো কাজও নেই।
+
+> **আপনার উত্তর** — ক (সোর্স দিতে পারবেন), খ (বানিয়ে দিই), না গ (থাক)?
 >
 > <!-- -->
 
-### 3.4 · `/players` and `/managers` — build them?
+### 3.3 · `/players` আর `/managers` তালিকা
 
-Roughly a day for both, with the manager stats. It is the thing most likely to
-make a manager open the site on a day their club is not playing.
+**"already build na?" — অর্ধেক।** পার্থক্যটা এই:
 
-> **আপনার উত্তর:**
->
-> <!-- -->
+| আছে                                          | নেই                           |
+| -------------------------------------------- | ----------------------------- |
+| `/players/<id>` — **একজন** প্লেয়ারের পাতা   | `/players` — **সবার** তালিকা  |
+| `/managers/<id>` — **একজন** ম্যানেজারের পাতা | `/managers` — **সবার** তালিকা |
 
-### 3.5 · When do you plan to share it?
+লাইভ সাইটে যাচাই করা: `/players` আর `/managers` দুটোই এখন **404**।
 
-> You have said: **"live er bepare ami pore bolbo."** Nothing is waiting on it
-> today — this is only so the order of §2 can be set. A rough date decides
-> whether the crests and the player list happen before or after, and when the
-> live-site battery run should be.
+**মানে কী দাঁড়ায়:** একজন প্লেয়ারের কাছে পৌঁছানোর রাস্তা দুটো — তার ক্লাবের Squad
+ট্যাব দিয়ে (ক্লাবটা জানতে হবে), অথবা `/search`-এ নাম লিখে (নামটা জানতে হবে)।
+**চোখ বুলিয়ে দেখার কোনো পাতা নেই** — "সব প্লেয়ার", "সব ম্যানেজার" বলে কিছু নেই।
 
-> **আপনার উত্তর:**
->
-> <!-- -->
+**যেটা বানাতে চাইছি:**
 
-### 3.6 · Season 9 — when, and what changes?
+- **`/players`** — ৩৩৮ জনের তালিকা, ক্লাব আর পজিশন দিয়ে ফিল্টার, নামে সার্চ,
+  পাতা-ভাগ করা। ঠিক `/admin/players` যেমন, তবে বাইরের লোকের জন্য।
+- **`/managers`** — ১২ জনের তালিকা, ছবি আর ক্লাব সহ। আর ম্যানেজারের নিজের পাতায়
+  win rate, কত সিজন, কী কী ট্রফি, কোন কোন ক্লাব চালিয়েছে — **সব ডেটাবেসে আছে,
+  একটাও দেখানো হচ্ছে না।**
 
-You said a fresh draft with changes in teams. Knowing roughly when it starts, and
-whether the club list changes, decides whether Season 8 needs its archive
-snapshot taken first and whether the draft needs anything the admin panel does
-not have.
+দুটো মিলিয়ে মোটামুটি একদিন।
 
-> **আপনার উত্তর:**
+> **আপনার উত্তর** — বানাব? দুটোই, নাকি শুধু `/managers`?
 >
 > <!-- -->
 
@@ -195,6 +204,9 @@ Kept short because each one has already cost a conversation.
   lineups, cards and bans, live match-day updates, background photography,
   animation, standings-table polish, error tracking, analytics, and a light
   theme.
+- **Season 9 — do not ask.** Nothing is decided yet; you will say when.
+- **The launch date — do not ask.** "Somoy holei share korbo." Nothing in §2 is
+  waiting on it.
 
 **The context I build against:** managers first and spectators second; 12 clubs,
 15–20 managers, squads of 24–38; Seasons 1–7 are the archive, Season 8 is live,
