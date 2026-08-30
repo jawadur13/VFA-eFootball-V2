@@ -122,7 +122,7 @@ export function AdminDialog({
         <form action={action} className="flex flex-col gap-4">
           {editing ? <input type="hidden" name="profile_id" value={admin!.id} /> : null}
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="flex flex-col gap-2">
               <Label htmlFor="name">Name</Label>
               <Input id="name" name="name" defaultValue={admin?.name ?? ""} required />
@@ -187,7 +187,7 @@ export function AdminDialog({
               </Button>
             </div>
 
-            <div className="grid gap-1 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
               {grantable.map((capability) => (
                 <label
                   key={capability}

@@ -60,7 +60,7 @@ export function ConfigForm({ competition }: { competition: Competition }) {
       <input type="hidden" name="id" value={competition.id} />
       <input type="hidden" name="slug" value={competition.slug} />
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-2">
           <Label htmlFor="format">Format</Label>
           <Select name="format" defaultValue={competition.format}>

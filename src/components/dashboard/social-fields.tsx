@@ -32,7 +32,7 @@ export function SocialFields({
       <p className="text-small text-fg-subtle">
         All optional. A username is enough — a full address works too.
       </p>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {SOCIALS.map((social) => (
           <div key={social.key} className="flex flex-col gap-2">
             <Label htmlFor={`${idPrefix}-${social.key}`}>{social.label}</Label>

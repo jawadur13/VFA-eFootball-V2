@@ -409,7 +409,7 @@ export default async function MatchPage({
               No goals or assists were recorded for this match.
             </p>
           ) : (
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {[
                 { name: match.homeName, rows: homeScorers },
                 { name: match.awayName, rows: awayScorers },
@@ -471,7 +471,7 @@ export default async function MatchPage({
           <p className="text-small text-fg-subtle">
             Last five across every competition this season, oldest first.
           </p>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {[
               { name: match.homeName, teamId: match.homeTeamId },
               { name: match.awayName, teamId: match.awayTeamId },

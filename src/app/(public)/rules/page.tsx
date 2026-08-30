@@ -64,7 +64,7 @@ export default async function RulesPage({
       </FilterBar>
 
       {q ? null : (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {(
             Object.entries(COMPETITION_META) as [
               keyof typeof COMPETITION_META,

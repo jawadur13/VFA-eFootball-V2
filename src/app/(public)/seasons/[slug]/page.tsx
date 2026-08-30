@@ -42,7 +42,7 @@ export default async function ArchivedSeasonPage({
       <section className="flex flex-col gap-3">
         <h2 className="text-subtitle font-display text-fg">Honours</h2>
         {honours ? (
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {honours.competitions.map((competition) => (
               <div
                 key={competition.competitionId ?? "combined"}

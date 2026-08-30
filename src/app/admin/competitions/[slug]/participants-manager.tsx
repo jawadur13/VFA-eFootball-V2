@@ -153,7 +153,7 @@ export function ParticipantsManager({
             : `No club matches “${query}”.`}
         </p>
       ) : (
-        <ul className="grid gap-1 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-1 sm:grid-cols-2 lg:grid-cols-3">
           {visible.map((team) => {
             const on = selected.has(team.id);
             const wasEnrolled = enrolled.has(team.id);

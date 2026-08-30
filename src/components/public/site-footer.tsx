@@ -76,7 +76,7 @@ export async function SiteFooter() {
   return (
     <footer className="mt-8 border-t border-border bg-bg-elev">
       <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-10">
-        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
           <div className="flex flex-col gap-3">
             <Link href="/" className="flex items-center gap-2">
               <Image src="/logos/VFA_logo.webp" alt="" width={36} height={36} />
@@ -117,7 +117,7 @@ export async function SiteFooter() {
             <span className="text-small font-medium tracking-wide text-fg-subtle uppercase">
               Competitions
             </span>
-            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
               {competitions.map((competition) => {
                 const meta = COMPETITION_META[competition.code];
                 return (

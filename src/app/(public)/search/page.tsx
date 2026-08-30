@@ -17,7 +17,10 @@ const GROUPS: { kind: SearchKind; heading: string; all: string; allLabel: string
 
 function Hit({ hit }: { hit: SearchHit }) {
   return (
-    <li>
+    // `min-w-0`: this is an item in the results grid, and a grid item will not
+    // go below its content's width unless it is allowed to — which is what kept
+    // the truncated headline below at its full length and took the page sideways.
+    <li className="min-w-0">
       <Link
         data-slot="search-hit"
         href={hit.href}
@@ -37,7 +40,13 @@ function Hit({ hit }: { hit: SearchHit }) {
           />
         ) : null}
 
-        <span className="flex min-w-0 flex-col">
+        {/*
+          `flex-1` as well as `min-w-0`. Permission to shrink is not the same as
+          being made to: without it this box sizes to its longest headline, and
+          the `truncate` below never engages. A news title took /search 175px
+          past the edge of a 390px phone. Same shape as the home page's list.
+        */}
+        <span className="flex min-w-0 flex-1 flex-col">
           <span className="truncate text-body font-medium text-fg">{hit.title}</span>
           {hit.detail ? (
             <span className="truncate text-small text-fg-subtle">{hit.detail}</span>
@@ -106,7 +115,7 @@ export default async function SearchPage({
                   {group.allLabel} →
                 </Link>
               </div>
-              <ul className="grid gap-2 sm:grid-cols-2">
+              <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 {group.hits.map((hit) => (
                   <Hit key={`${hit.kind}-${hit.id}`} hit={hit} />
                 ))}

@@ -328,7 +328,7 @@ export default async function RecordsPage({
             Season by season →
           </Link>
         </div>
-        <div className="grid gap-3 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           <Leaders
             title="Most trophies"
             note="Champions of any VFA competition."
@@ -352,7 +352,7 @@ export default async function RecordsPage({
           </span>
         </div>
         {/* The floor keeps a club that played four and won three off every list. */}
-        <div className="grid gap-3 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
           <Leaders
             title="Best win rate"
             note="All competitions."
@@ -374,7 +374,7 @@ export default async function RecordsPage({
 
       <section className="flex flex-col gap-4">
         <h2 className="text-title font-display text-fg">Extremes</h2>
-        <div className="grid gap-3 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
           {biggestWin ? (
             <Extreme
               icon={Swords}

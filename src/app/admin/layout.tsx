@@ -201,7 +201,16 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </Suspense>
       </aside>
 
-      <div className="flex flex-1 flex-col">
+      {/*
+        `min-w-0` is what stops the admin scrolling sideways on a phone.
+
+        This column is an item in the row above, and a flex item's `min-width`
+        defaults to `auto` — it refuses to shrink below its content. So one wide
+        table, or one long unbreakable string, pushed the whole column past the
+        viewport and took the page with it: seven admin screens scrolled
+        sideways, /admin/matches by 511px.
+      */}
+      <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-14 items-center justify-between border-b border-border px-4 md:hidden">
           <div className="flex items-center gap-2">
             <Suspense fallback={<Skeleton className="size-9" />}>

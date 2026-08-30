@@ -86,7 +86,11 @@ export function MatchCard({ match }: { match: PublicMatch }) {
     <div
       data-slot="match-card"
       style={{ ["--comp" as string]: COMPETITION_META[match.competitionCode].accentVar }}
-      className="comp-edge relative flex flex-col gap-3 rounded-xl bg-bg-elev p-4 shadow-e1 transition-colors focus-within:bg-bg-raised/60 hover:bg-bg-raised/60"
+      // `min-w-0`: the card is a grid item on every page that lists matches, and
+      // a grid item refuses to shrink below its content unless told it may.
+      // Without it the widest card pushed the whole page sideways — 14px on
+      // /fixtures, 35px on /schedule, at 390px.
+      className="comp-edge relative flex min-w-0 flex-col gap-3 rounded-xl bg-bg-elev p-4 shadow-e1 transition-colors focus-within:bg-bg-raised/60 hover:bg-bg-raised/60"
     >
       {/*
         The whole card opens the match.
@@ -138,7 +142,14 @@ export function MatchCard({ match }: { match: PublicMatch }) {
           <span className="text-small text-fg-subtle">— rests this round</span>
         </div>
       ) : (
-        <div className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2">
+        /*
+          `minmax(0,1fr)` rather than `1fr`. A grid track sized `1fr` still
+          carries `min-width: auto`, so it refuses to go below the widest
+          unbreakable thing in it — and the `truncate` on the team name inside
+          never gets the chance to do its job. On a 390px phone the two cards
+          holding "Wretchedly Terrible FC" pushed the whole page 14px sideways.
+        */
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2">
           <TeamRow
             name={match.homeName}
             slug={match.homeSlug}

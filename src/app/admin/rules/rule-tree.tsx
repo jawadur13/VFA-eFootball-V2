@@ -739,7 +739,7 @@ function EditDialog({
             <form action={action} className="flex flex-col gap-4">
               <input type="hidden" name="id" value={node.id} />
 
-              <div className="grid gap-4 sm:grid-cols-[1fr_auto]">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-[1fr_auto]">
                 <div className="flex flex-col gap-2">
                   <Label htmlFor="rule-heading">Heading (optional)</Label>
                   <Input

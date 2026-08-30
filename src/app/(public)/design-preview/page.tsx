@@ -41,7 +41,7 @@ export default function DesignPreviewPage() {
         title="Surfaces"
         note="Three steps, each about 1.26 lighter than the one below. A card should be visible here without any outline — that is the whole test."
       >
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <Surface name="--bg" className="bg-bg" hint="The page" />
           <Surface name="--bg-elev" className="bg-bg-elev" hint="A card" />
           <Surface name="--bg-raised" className="bg-bg-raised" hint="A card on a card" />
@@ -86,7 +86,7 @@ export default function DesignPreviewPage() {
         title="Competition colour"
         note="A wash across the header and a 3px edge, so a page says which competition it belongs to before you read a word."
       >
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {(
             Object.entries(COMPETITION_META) as [
               keyof typeof COMPETITION_META,
@@ -109,7 +109,7 @@ export default function DesignPreviewPage() {
         title="A match"
         note="The score is the element. Everything else steps down around it, and the left edge says which competition it belongs to."
       >
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <div
             style={{ ["--comp" as string]: COMPETITION_META.VPL.accentVar }}
             className="comp-edge rounded-xl bg-bg-elev p-4 shadow-e1"
@@ -130,7 +130,7 @@ export default function DesignPreviewPage() {
         title="A table"
         note="Zebra rows instead of a full grid of lines; the position and the points carry weight of their own."
       >
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <div className="overflow-hidden rounded-xl bg-bg-elev shadow-e1">
             <table className="w-full">
               <thead>

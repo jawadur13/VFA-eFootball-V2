@@ -64,7 +64,7 @@ export default async function SeasonsIndexPage() {
       />
 
       {/* Where to go if you came for the sweep rather than one season. */}
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Link
           href="/records"
           className="flex items-center gap-3 rounded-xl bg-bg-elev p-4 shadow-e1 transition-colors hover:bg-bg-hover"

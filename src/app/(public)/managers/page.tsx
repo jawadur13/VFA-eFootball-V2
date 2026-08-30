@@ -84,7 +84,7 @@ export default async function ManagersPage({
             : "No managers yet. They appear here as clubs are given one."}
         </EmptyState>
       ) : (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {managers.map((manager) => (
             <Link
               key={manager.id}

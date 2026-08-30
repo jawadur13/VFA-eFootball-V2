@@ -82,7 +82,7 @@ export function AdjustmentsPanel({
   return (
     <div className="flex flex-col gap-4">
       <form action={submit} className="flex flex-col gap-4 rounded-xl bg-bg-elev shadow-e1 p-4">
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="flex flex-col gap-2">
             <Label htmlFor="adjust-table">Table</Label>
             <Select
@@ -122,7 +122,7 @@ export function AdjustmentsPanel({
           </div>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-[auto_auto_1fr]">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-[auto_auto_1fr]">
           <div className="flex flex-col gap-2">
             <Label htmlFor="adjust-direction">Action</Label>
             <Select name="direction" defaultValue="deduct">

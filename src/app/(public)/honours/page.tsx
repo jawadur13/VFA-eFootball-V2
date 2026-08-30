@@ -185,7 +185,7 @@ export default async function HonoursPage({
           {seasons.map((season) => (
             <section key={season.seasonSlug} className="flex flex-col gap-3">
               <h2 className="text-subtitle font-display text-fg">{season.seasonName}</h2>
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {season.competitions.map((competition) => (
                   <div
                     key={competition.competitionId ?? "combined"}

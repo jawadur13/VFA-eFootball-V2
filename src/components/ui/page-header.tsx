@@ -9,6 +9,16 @@ import { cn } from "@/lib/utils";
  * some with the action beside the title, some below, some with the description
  * in a card. Consistency here is most of what makes a site feel finished.
  */
+/*
+  The action buttons wrap on a phone.
+
+  They used to be `shrink-0`, which is right on a wide screen — a long title
+  should not squash the buttons beside it — and wrong on a narrow one. A
+  `shrink-0` box keeps its max-content width, so it never shrinks, so its own
+  `flex-wrap` never gets a reason to wrap: on /admin/players three buttons sat
+  in a 489px row on a 390px screen and took the page with them. Below `sm` they
+  may shrink, and having shrunk, they wrap.
+*/
 export function PageHeader({
   title,
   description,
@@ -46,7 +56,7 @@ export function PageHeader({
           <p className="max-w-2xl text-body text-fg-muted">{description}</p>
         ) : null}
       </div>
-      {action ? <div className="flex shrink-0 items-center gap-2">{action}</div> : null}
+      {action ? <div className="flex flex-wrap items-center gap-2 sm:shrink-0">{action}</div> : null}
     </div>
   );
 }
@@ -74,7 +84,7 @@ export function SectionHeader({
           <p className="max-w-2xl text-small text-fg-muted">{description}</p>
         ) : null}
       </div>
-      {action ? <div className="flex shrink-0 items-center gap-2">{action}</div> : null}
+      {action ? <div className="flex flex-wrap items-center gap-2 sm:shrink-0">{action}</div> : null}
     </div>
   );
 }
@@ -124,7 +134,7 @@ export function EntityHeader({
         ) : null}
       </div>
       {action ? (
-        <div className="ml-auto flex shrink-0 items-center gap-2">{action}</div>
+        <div className="ml-auto flex flex-wrap items-center gap-2 sm:shrink-0">{action}</div>
       ) : null}
     </div>
   );

@@ -64,7 +64,7 @@ export default async function DashboardPage() {
 
       <HonoursStrip honours={honours} />
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <StatTile
           label="League position"
           value={standing?.rank ?? "—"}
@@ -129,7 +129,7 @@ export default async function DashboardPage() {
         ) : null}
 
         {fixtures.length > 0 ? (
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {fixtures.map((match) => (
               <MatchCard key={match.id} match={match} />
             ))}
@@ -151,7 +151,7 @@ export default async function DashboardPage() {
           }
         />
         {results.length > 0 ? (
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {results.map((match) => (
               <MatchCard key={match.id} match={match} />
             ))}

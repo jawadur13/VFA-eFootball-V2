@@ -150,7 +150,7 @@ export function FilterSelect({
     <Select value={current} onValueChange={(value) => setParams({ [param]: value })}>
       <SelectTrigger
         aria-label={label ?? allLabel}
-        className={cn("w-full sm:w-52", className)}
+        className={cn("w-full min-w-0 sm:w-52", className)}
       >
         <SelectValue placeholder={allLabel} />
       </SelectTrigger>
@@ -187,7 +187,7 @@ export function SortSelect({
 
   return (
     <Select value={current} onValueChange={(value) => setParams({ [param]: value })}>
-      <SelectTrigger aria-label="Sort by" className={cn("w-full sm:w-52", className)}>
+      <SelectTrigger aria-label="Sort by" className={cn("w-full min-w-0 sm:w-52", className)}>
         <SelectValue />
       </SelectTrigger>
       <SelectContent>

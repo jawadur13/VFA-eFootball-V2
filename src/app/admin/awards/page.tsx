@@ -234,7 +234,7 @@ export default async function AdminAwardsPage({
           One per competition, for when it finishes. It appears on the honours
           board beside the champions.
         </p>
-        <div className="grid gap-3 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
           {(competitions ?? []).map((competition) => {
             const award = awardFor("competition_id", competition.id);
             return (
@@ -282,7 +282,7 @@ export default async function AdminAwardsPage({
                 : "No Gameweek has one yet."}
           </p>
         ) : (
-          <div className="grid gap-3 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
             {weeks.map((week) => {
               const award = awardFor("gameweek_id", week.id);
               return (
