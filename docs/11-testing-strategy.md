@@ -89,6 +89,43 @@ npm run ui:mobile      # needs Chrome installed; no package to add
 npm run news:check
 ```
 
+## 3.5 · Running them against the live site
+
+Only some of these can be pointed at production, and the split is not about
+convenience.
+
+**The seven HTTP checks are read-only and are the ones worth running there:**
+`smoke`, `ui:filters`, `ui:contrast`, `ui:responsive`, `ui:og`, `ui:mobile`,
+`news:check`. They fetch pages and assert on what comes back. Point them with
+`--base` or `SMOKE_BASE_URL`:
+
+```bash
+SMOKE_BASE_URL=https://vfa-efootball.pro.bd npm run smoke
+npm run ui:mobile -- --base https://vfa-efootball.pro.bd
+```
+
+`assertOurApp` fetches the home page and looks for the organisation's name
+before any of them runs, so a wrong address fails loudly instead of passing
+quietly against somebody else's server.
+
+**The six `db:*` checks write, and there is only one Supabase project** — so
+"against production" is not a choice anyone makes: they already are. Five of
+them create real rows and delete them afterwards; only `engine-check` is safe by
+construction, running everything inside one transaction and rolling it back at
+the end. If one of the other five is interrupted, its cleanup does not run and
+its fixtures stay. Two seasons from `season-close-check` are in the database that
+way, and they are on the public `/seasons` page.
+
+Two things a production run has already caught that a local one could not:
+
+- `robots.txt`, all 685 sitemap URLs and every `og:url` naming the old
+  vercel.app host, because `NEXT_PUBLIC_SITE_URL` was unset on the host and the
+  fallback was Vercel's own project domain.
+- `ui:responsive` reporting 101 hazards on pages that had none locally. A
+  streaming response carries its later chunks as `<table hidden id="S:3">`
+  fragments that an inline script moves into place; the check was reading the
+  scaffolding. It now skips anything `hidden`.
+
 ## 4 · What these have caught
 
 Not hypothetical:

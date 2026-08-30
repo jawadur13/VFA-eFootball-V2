@@ -157,6 +157,21 @@ function unscrolledTables(html) {
   const hits = [];
   let index = html.indexOf("<table");
   while (index !== -1) {
+    const tag = html.slice(index, html.indexOf(">", index) + 1);
+    /*
+      Skip React's streaming scaffolding.
+
+      A page that streams sends its later chunks as `<table hidden id="S:3">`
+      fragments that an inline script then moves into place. They are not in
+      the rendered document and have no wrapper, so every one of them looked
+      like an unscrolled table: pointed at production, where the response is
+      still streaming when it is read, this reported 101 hazards on pages that
+      had none locally.
+    */
+    if (/\shidden(\s|>|=)/.test(tag)) {
+      index = html.indexOf("<table", index + 1);
+      continue;
+    }
     // Look back far enough to catch a wrapper two or three levels up.
     const before = html.slice(Math.max(0, index - 600), index);
     const opens = [...before.matchAll(/<div[^>]*class="([^"]*)"[^>]*>/g)];
