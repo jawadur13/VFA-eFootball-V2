@@ -4,19 +4,19 @@ import {
   afterRefusal,
   snoozeDays,
   MAX_SNOOZE_DAYS,
-  VIEWS_BEFORE_ASKING,
+  DWELL_MS,
   type InstallState,
 } from "./install-prompt";
 
 const NOW = Date.UTC(2026, 7, 30);
 const DAY = 86_400_000;
 
-/** Somebody on a phone, third page, who has never been asked. */
+/** Somebody on a phone who has settled on a page and never been asked. */
 const ready: InstallState = {
   installed: false,
   standalone: false,
   phone: true,
-  views: VIEWS_BEFORE_ASKING,
+  settled: true,
   snoozedAt: 0,
   refusals: 0,
   now: NOW,
@@ -41,24 +41,22 @@ describe("snoozeDays", () => {
 });
 
 describe("shouldAsk", () => {
-  it("asks a phone visitor on their third page", () => {
+  it("asks once they have settled on a page", () => {
     expect(shouldAsk(ready)).toBe(true);
   });
 
-  it("says nothing on the first two", () => {
-    expect(shouldAsk({ ...ready, views: 1 })).toBe(false);
-    expect(shouldAsk({ ...ready, views: 2 })).toBe(false);
+  it("says nothing in the first few seconds", () => {
+    expect(shouldAsk({ ...ready, settled: false })).toBe(false);
   });
 
-  it("asks again on the next page when it was ignored rather than refused", () => {
-    // Moving on without answering is not an answer. No refusal, no snooze.
-    expect(shouldAsk({ ...ready, views: 4 })).toBe(true);
-    expect(shouldAsk({ ...ready, views: 12 })).toBe(true);
+  it("waits five seconds", () => {
+    // The number itself, so changing it is a deliberate act rather than a typo.
+    expect(DWELL_MS).toBe(5000);
   });
 
   it("never asks somebody who already installed it", () => {
     expect(shouldAsk({ ...ready, installed: true })).toBe(false);
-    expect(shouldAsk({ ...ready, installed: true, views: 100 })).toBe(false);
+    expect(shouldAsk({ ...ready, installed: true, settled: true })).toBe(false);
   });
 
   it("never asks inside the installed app", () => {

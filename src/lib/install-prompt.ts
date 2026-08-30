@@ -10,8 +10,15 @@
  * rule below reachable from a test instead of from a phone.
  */
 
-/** Pages looked at before the first ask. Two is a visitor; three is an interest. */
-export const VIEWS_BEFORE_ASKING = 3;
+/**
+ * How long somebody stays on a page before being asked.
+ *
+ * A page-view counter was the obvious gate and the wrong one: it cannot tell a
+ * reader from a bounce, and it made the third page special for no reason a
+ * visitor could feel. Five seconds on any page is the same signal, sooner —
+ * long enough that somebody who opened the wrong link is already gone.
+ */
+export const DWELL_MS = 5000;
 /** However many times they have said no, it never sleeps longer than this. */
 export const MAX_SNOOZE_DAYS = 3;
 
@@ -24,8 +31,8 @@ export type InstallState = {
   standalone: boolean;
   /** A touch device narrow enough that a home-screen icon makes sense. */
   phone: boolean;
-  /** Pages seen, this one included. */
-  views: number;
+  /** Five seconds have passed on this page. */
+  settled: boolean;
   /** When they last said no, as a timestamp. 0 if never. */
   snoozedAt: number;
   /** How many times they have said no. */
@@ -52,7 +59,7 @@ export function snoozeDays(refusals: number): number {
  *
  * Note what is *not* here: nothing hides the prompt for someone who simply
  * moved on without answering. Ignoring it is not refusing it, so the next page
- * asks again — the counter only ever gates the first ask.
+ * asks again once they have settled on it.
  */
 export function shouldAsk(state: InstallState): boolean {
   if (state.installed) return false;
@@ -63,7 +70,7 @@ export function shouldAsk(state: InstallState): boolean {
     state.now - state.snoozedAt < snoozeDays(state.refusals) * DAY
   )
     return false;
-  return state.views >= VIEWS_BEFORE_ASKING;
+  return state.settled;
 }
 
 /**

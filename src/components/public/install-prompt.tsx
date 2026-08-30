@@ -2,9 +2,9 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
-import { X, Share, Plus, Download } from "lucide-react";
+import { X, Share, Plus, Download, MoreVertical } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { shouldAsk, afterRefusal } from "@/lib/install-prompt";
+import { shouldAsk, afterRefusal, DWELL_MS } from "@/lib/install-prompt";
 
 /**
  * "Install the app" — the nudge, and the rules about when not to give it.
@@ -12,22 +12,26 @@ import { shouldAsk, afterRefusal } from "@/lib/install-prompt";
  * The site can be added to a phone's home screen and run without browser
  * chrome. Nothing tells anybody that, and nobody goes looking, so this asks.
  *
- * **It says "app", not "PWA".** Nobody outside this file needs the word.
+ * **It says "app", not "PWA".** Nobody outside these files needs the word.
  *
- * The hard part of a prompt like this is not showing it. It is knowing when to
- * stay quiet — already installed, not a phone, not before a third page, and for
- * a day or two after a no. Those rules are in `lib/install-prompt.ts`, pure and
- * tested; this file only reads the browser and hands them the answers.
+ * The hard part is knowing when to stay quiet — already installed, not a phone,
+ * not before five seconds on the page, and for a day or two after a no. Those
+ * rules live in `lib/install-prompt.ts`, pure and tested; this file reads the
+ * browser and hands them the answers.
  *
- * One of them is worth stating here because it is a deliberate absence:
- * **ignoring the prompt is not refusing it**, so somebody who scrolls past will
- * see it again on the next page. Only the ✕ and "Not now" buy silence.
+ * One rule is worth stating here because it is a deliberate absence:
+ * **ignoring the prompt is not refusing it**, so somebody who scrolls past sees
+ * it again on the next page. Only the ✕ and "Not now" buy silence.
  *
- * Two platforms, two mechanisms. Chrome fires `beforeinstallprompt`, which can
- * be saved and replayed against a real button — one tap and it is installed.
- * **Safari fires nothing and has no API**, so iOS gets the instructions
- * instead: Share, then Add to Home Screen. Half a prompt is still better than a
- * feature nobody can find.
+ * Three ways in, because the platforms do not agree:
+ *
+ *   · **Chrome** fires `beforeinstallprompt`, which can be saved and replayed
+ *     against a real button. One tap and it is installed.
+ *   · **Safari** fires nothing and has no API at all, so iOS is told the two
+ *     taps: Share, then Add to Home Screen.
+ *   · **Anything else**, including a Chrome that decided not to fire, gets the
+ *     menu named instead. A prompt that appears and then cannot explain itself
+ *     is worse than one that never appeared.
  *
  * Everything it remembers is in `localStorage` and is one device's business —
  * no account, no server, nothing that follows anybody around.
@@ -39,7 +43,6 @@ type InstallEvent = Event & {
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 };
 
-const SEEN_KEY = "vfa.install.views";
 const SNOOZE_KEY = "vfa.install.snoozed";
 const REFUSED_KEY = "vfa.install.refused";
 /*
@@ -66,145 +69,126 @@ const write = (key: string, value: string) => {
   }
 };
 
-/**
- * What to show, in one value. Two booleans would have needed the platform set
- * from inside the effect, which is a lint error and a fair one — the platform
- * is not a second fact to keep in step, it is which prompt this is.
- */
-type Mode = null | "ios" | "chrome";
-
 export function InstallPrompt() {
-  const [mode, setMode] = useState<Mode>(null);
+  const [visible, setVisible] = useState(false);
   const [installEvent, setInstallEvent] = useState<InstallEvent | null>(null);
+  const [isIOS, setIsIOS] = useState(false);
 
-  const dismiss = useCallback(
-    () => {
-      setMode(null);
-      const next = afterRefusal(Number(read(REFUSED_KEY) ?? "0"), Date.now());
-      write(REFUSED_KEY, String(next.refusals));
-      write(SNOOZE_KEY, String(next.snoozedAt));
-    },
-    [],
-  );
+  const dismiss = useCallback(() => {
+    setVisible(false);
+    const next = afterRefusal(Number(read(REFUSED_KEY) ?? "0"), Date.now());
+    write(REFUSED_KEY, String(next.refusals));
+    write(SNOOZE_KEY, String(next.snoozedAt));
+  }, []);
 
   useEffect(() => {
-    // Installed already — on Android the window is standalone; on iOS the flag
-    // is on `navigator`, and has been since long before the media query worked.
-    const standalone =
-      window.matchMedia("(display-mode: standalone)").matches ||
-      ("standalone" in window.navigator &&
-        (window.navigator as Navigator & { standalone?: boolean }).standalone === true);
-    // A phone, by pointer rather than by user agent: a coarse pointer on a
-    // narrow screen is the thing that matters, and it does not need a list of
-    // device names that goes stale.
-    const phone =
-      window.matchMedia("(pointer: coarse)").matches && window.innerWidth < 900;
-
-    // Counted before the decision, so the third page is the third page whether
-    // or not the first two were allowed to ask.
-    const views = Number(read(SEEN_KEY) ?? "0") + 1;
-    write(SEEN_KEY, String(views));
-
-    if (
-      !shouldAsk({
-        installed: read(DONE_KEY) === "1",
-        standalone,
-        phone,
-        views,
-        snoozedAt: Number(read(SNOOZE_KEY) ?? "0"),
-        refusals: Number(read(REFUSED_KEY) ?? "0"),
-        now: Date.now(),
-      })
-    )
-      return;
-
-    if (/iphone|ipad|ipod/i.test(window.navigator.userAgent)) {
-      // Safari has no event to wait for, so the instructions go up on a timer.
-      const timer = setTimeout(() => setMode("ios"), 2500);
-      return () => clearTimeout(timer);
-    }
-
     /*
-      Chrome fires this instead of showing its own bar, and the event is the
-      only way to trigger the real install dialog later. `preventDefault` keeps
-      Chrome's own mini-infobar out of the way so there is one ask, not two.
+      Chrome fires this early — usually before the five seconds are up — and it
+      is the only way to open the real install dialog later, so it is captured
+      whether or not the prompt will be shown. `preventDefault` keeps Chrome's
+      own mini-infobar out of the way so there is one ask, not two.
     */
     const onPrompt = (event: Event) => {
       event.preventDefault();
       setInstallEvent(event as InstallEvent);
-      setMode("chrome");
     };
     window.addEventListener("beforeinstallprompt", onPrompt);
-    return () => window.removeEventListener("beforeinstallprompt", onPrompt);
-  }, []);
 
-  useEffect(() => {
     // Installed from anywhere — Chrome's own menu, say. Stop asking for good.
     const onInstalled = () => {
-      setMode(null);
+      setVisible(false);
       write(DONE_KEY, "1");
     };
     window.addEventListener("appinstalled", onInstalled);
-    return () => window.removeEventListener("appinstalled", onInstalled);
+
+    const timer = setTimeout(() => {
+      const standalone =
+        window.matchMedia("(display-mode: standalone)").matches ||
+        ("standalone" in window.navigator &&
+          (window.navigator as Navigator & { standalone?: boolean }).standalone === true);
+
+      // A phone by pointer rather than by user agent: a coarse pointer on a
+      // narrow screen is the thing that matters, and it needs no list of device
+      // names that goes stale. The user agent is asked only *which* phone,
+      // below, because that is the one thing a pointer cannot say.
+      const phone =
+        window.matchMedia("(pointer: coarse)").matches && window.innerWidth < 900;
+
+      if (
+        !shouldAsk({
+          installed: read(DONE_KEY) === "1",
+          standalone,
+          phone,
+          settled: true,
+          snoozedAt: Number(read(SNOOZE_KEY) ?? "0"),
+          refusals: Number(read(REFUSED_KEY) ?? "0"),
+          now: Date.now(),
+        })
+      )
+        return;
+
+      setIsIOS(/iphone|ipad|ipod/i.test(window.navigator.userAgent));
+      setVisible(true);
+    }, DWELL_MS);
+
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("beforeinstallprompt", onPrompt);
+      window.removeEventListener("appinstalled", onInstalled);
+    };
   }, []);
 
   const install = async () => {
     if (!installEvent) return;
     await installEvent.prompt();
     const { outcome } = await installEvent.userChoice;
-    setMode(null);
+    setVisible(false);
     // "Not now" in the browser's own dialog is a refusal like any other.
     if (outcome === "dismissed") dismiss();
     else write(DONE_KEY, "1");
   };
 
-  if (!mode) return null;
-  const isIOS = mode === "ios";
+  if (!visible) return null;
 
   return (
+    /*
+      A card near the top, floating over the content.
+
+      `pt-safe` on the band rather than a margin on the card: installed, the page
+      reaches under the status bar, and the gap has to be whatever that phone's
+      notch needs rather than a number guessed here. `--pt-safe-min` keeps a
+      sensible gap on a phone with no notch at all.
+
+      `pointer-events-none` on the band and `auto` on the card, so the empty
+      strip either side does not swallow taps meant for the page underneath.
+    */
     <div
-      role="dialog"
-      aria-label="Install the VFA app"
-      /*
-        Above the content, below nothing. `pb-safe` keeps it clear of the home
-        indicator; `bottom-0` rather than a float, because a card that hovers
-        over a list is a card that covers the row somebody was reading.
-      */
-      className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-bg-elev/95 px-4 pt-4 pb-safe shadow-e3 backdrop-blur md:hidden"
-      style={{ ["--pb-safe-min" as string]: "1rem" }}
+      className="pointer-events-none fixed inset-x-0 top-0 z-50 px-3 pt-safe md:hidden"
+      style={{ ["--pt-safe-min" as string]: "0.75rem" }}
     >
-      <div className="mx-auto flex max-w-md items-start gap-3">
+      <div
+        role="dialog"
+        aria-label="Install the VFA app"
+        className="pointer-events-auto mx-auto flex max-w-md items-start gap-3 rounded-2xl border border-border bg-bg-elev/95 p-3 shadow-e3 backdrop-blur"
+      >
         <Image
           src="/icon-192.png"
           alt=""
-          width={44}
-          height={44}
+          width={40}
+          height={40}
           className="mt-0.5 shrink-0 rounded-xl"
         />
         <div className="flex min-w-0 flex-1 flex-col gap-2">
           <div>
             <p className="text-body font-medium text-fg">Install the VFA app</p>
             <p className="text-small text-fg-muted">
-              {isIOS
-                ? "Add it to your home screen — it opens without the browser bar."
-                : "Full screen, off your home screen, no browser bar."}
+              {installEvent
+                ? "Full screen, off your home screen, no browser bar."
+                : "Add it to your home screen — it opens without the browser bar."}
             </p>
           </div>
 
-          {isIOS ? (
-            /*
-              No button can do this on iOS. Safari's Share sheet is the only
-              route, so the prompt names the two taps rather than pretending.
-            */
-            <p className="flex flex-wrap items-center gap-1 text-small text-fg-body">
-              Tap
-              <Share className="size-4 text-accent-blue" aria-hidden />
-              <span className="font-medium">Share</span>
-              then
-              <Plus className="size-4 text-accent-blue" aria-hidden />
-              <span className="font-medium">Add to Home Screen</span>
-            </p>
-          ) : (
+          {installEvent ? (
             <div className="flex gap-2">
               <Button size="sm" onClick={install}>
                 <Download className="size-4" aria-hidden />
@@ -214,6 +198,26 @@ export function InstallPrompt() {
                 Not now
               </Button>
             </div>
+          ) : (
+            /*
+              No button can do this without the event. Safari's Share sheet and
+              Chrome's menu are the only routes, so the prompt names the taps
+              rather than pretending it can do it for them.
+            */
+            <p className="flex flex-wrap items-center gap-1 text-small text-fg-body">
+              Tap
+              {isIOS ? (
+                <Share className="size-4 text-accent-blue" aria-hidden />
+              ) : (
+                <MoreVertical className="size-4 text-accent-blue" aria-hidden />
+              )}
+              <span className="font-medium">{isIOS ? "Share" : "Menu"}</span>
+              then
+              <Plus className="size-4 text-accent-blue" aria-hidden />
+              <span className="font-medium">
+                {isIOS ? "Add to Home Screen" : "Install app"}
+              </span>
+            </p>
           )}
         </div>
 
