@@ -276,6 +276,33 @@
 
 @layer utilities {
   /*
+    Room for the notch, the status bar and the home indicator.
+
+    Only an installed app needs these: in a browser tab the chrome already sits
+    in that space, and `env(safe-area-inset-*)` reports 0. `viewport-fit: cover`
+    in `layout.tsx` is what makes them report anything at all — without it these
+    utilities are inert, which is exactly what a browser tab wants.
+
+    Written as `max(...)` so the existing padding is a floor: a phone with no
+    notch keeps the spacing the design asked for, and one with a notch gets
+    whatever it needs instead.
+  */
+  .pt-safe {
+    padding-top: max(var(--pt-safe-min, 0px), env(safe-area-inset-top));
+  }
+  .pb-safe {
+    padding-bottom: max(var(--pb-safe-min, 0px), env(safe-area-inset-bottom));
+  }
+  /*
+    A sticky bar reaches the top of the screen, so its *inside* has to move
+    down rather than the bar itself — otherwise the background stops short and
+    the status bar sits on the site's own colour with a seam.
+  */
+  .inset-top-safe {
+    padding-top: env(safe-area-inset-top);
+  }
+
+  /*
     The numeric roles always want tabular figures — a column of scores that
     shifts as the digits change is the thing that makes a table look homemade.
   */

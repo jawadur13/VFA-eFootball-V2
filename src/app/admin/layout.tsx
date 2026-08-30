@@ -191,7 +191,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         Below `md` none of this applies: the sidebar is not rendered at all and
         the header above the content carries the drawer instead.
       */}
-      <aside className="hidden w-60 shrink-0 flex-col self-start sticky top-0 h-svh overflow-hidden border-r border-sidebar-border bg-sidebar px-3 py-4 md:flex">
+      <aside className="hidden w-60 shrink-0 flex-col self-start sticky top-0 h-svh overflow-hidden border-r border-sidebar-border bg-sidebar px-3 py-4 pt-safe md:flex">
         <Link href="/admin" className="mb-6 flex items-center gap-2 px-2">
           <Image src="/logos/VFA_logo.webp" alt="VFA" width={32} height={32} />
           <span className="text-subtitle font-display text-fg">VFA Admin</span>
@@ -211,7 +211,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         sideways, /admin/matches by 511px.
       */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-14 items-center justify-between border-b border-border px-4 md:hidden">
+        <header className="flex h-14 shrink-0 items-center justify-between border-b border-border px-4 inset-top-safe md:hidden">
           <div className="flex items-center gap-2">
             <Suspense fallback={<Skeleton className="size-9" />}>
               <MobileNavSection />

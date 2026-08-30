@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { PublicNav } from "@/components/public/public-nav";
 import { SiteFooter } from "@/components/public/site-footer";
+import { InstallPrompt } from "@/components/public/install-prompt";
 
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -23,6 +24,12 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
         {children}
       </main>
       <SiteFooter />
+      {/*
+        Public pages only. A manager or an admin reaches the site through here
+        anyway, and an install nag over a half-entered result would be its own
+        kind of rude.
+      */}
+      <InstallPrompt />
     </div>
   );
 }

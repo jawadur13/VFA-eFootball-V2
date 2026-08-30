@@ -48,7 +48,7 @@ export function AdminMobileNav({ groups }: { groups: NavGroup[] }) {
             aria-hidden="true"
           />
           {/* Drawer */}
-          <div className="absolute inset-y-0 left-0 flex w-64 max-w-[80vw] flex-col border-r border-sidebar-border bg-sidebar px-3 py-4">
+          <div className="absolute inset-y-0 left-0 flex w-64 max-w-[80vw] flex-col border-r border-sidebar-border bg-sidebar px-3 py-4 pt-safe pb-safe">
             <div className="mb-6 flex shrink-0 items-center justify-between px-2">
               <span className="text-subtitle font-display text-fg">
                 VFA Admin

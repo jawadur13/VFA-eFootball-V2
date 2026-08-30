@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, Sora } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
 import { SITE_URL } from "@/lib/site-url";
@@ -18,6 +18,24 @@ const sora = Sora({
 const siteName = "Virtual Football Alliance";
 const description =
   "The official platform of the Virtual Football Alliance: tournaments, leagues, fixtures, standings, and stats.";
+
+/*
+  `viewport-fit: cover` is what lets the page reach under the notch and the home
+  indicator — and what makes `env(safe-area-inset-*)` mean anything. Without it
+  those insets are all zero and the padding in `globals.css` does nothing.
+
+  The pair matters: cover alone would put the sticky nav under the clock. The
+  insets alone would do nothing. Neither is useful without the other.
+
+  `themeColor` is the status bar in an installed app, and the address bar in
+  Chrome on Android. One colour, because the site is dark in both schemes.
+*/
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#050d1a",
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

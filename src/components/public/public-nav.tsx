@@ -166,7 +166,13 @@ export function PublicNav() {
   }, [open, pathname]);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-bg/90 backdrop-blur">
+    /*
+      `inset-top-safe`: installed, this bar reaches the top of the screen, so the
+      padding goes inside it — the background has to run under the status bar or
+      there is a seam where the site's colour stops. In a browser tab the inset
+      is 0 and nothing moves.
+    */
+    <header className="sticky top-0 z-40 inset-top-safe border-b border-border bg-bg/90 backdrop-blur">
       <div
         ref={bar}
         className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3"
