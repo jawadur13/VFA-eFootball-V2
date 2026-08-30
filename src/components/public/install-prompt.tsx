@@ -15,13 +15,15 @@ import { shouldAsk, afterRefusal, DWELL_MS } from "@/lib/install-prompt";
  * **It says "app", not "PWA".** Nobody outside these files needs the word.
  *
  * The hard part is knowing when to stay quiet — already installed, not a phone,
- * not before five seconds on the page, and for a day or two after a no. Those
- * rules live in `lib/install-prompt.ts`, pure and tested; this file reads the
- * browser and hands them the answers.
+ * not before five seconds on the page, and for half an hour to three after a
+ * no. Those rules live in `lib/install-prompt.ts`, pure and tested; this file
+ * reads the browser and hands them the answers.
  *
- * One rule is worth stating here because it is a deliberate absence:
- * **ignoring the prompt is not refusing it**, so somebody who scrolls past sees
- * it again on the next page. Only the ✕ and "Not now" buy silence.
+ * **Only the ✕ counts as a no**, and it is the only way to give one — which is
+ * why there is no "Not now" button beside Install. Scrolling past, navigating
+ * away, cancelling the browser's own install dialog: none of those record a
+ * refusal, so the next page asks again. One way to say yes, one to say no, and
+ * everything else means "not answered".
  *
  * Three ways in, because the platforms do not agree:
  *
@@ -143,9 +145,12 @@ export function InstallPrompt() {
     await installEvent.prompt();
     const { outcome } = await installEvent.userChoice;
     setVisible(false);
-    // "Not now" in the browser's own dialog is a refusal like any other.
-    if (outcome === "dismissed") dismiss();
-    else write(DONE_KEY, "1");
+    /*
+      Cancelling Chrome's own dialog is not the ✕. It hides the card for this
+      page and records nothing, so the next page asks again — the same as
+      walking away from it.
+    */
+    if (outcome === "accepted") write(DONE_KEY, "1");
   };
 
   if (!visible) return null;
@@ -189,15 +194,15 @@ export function InstallPrompt() {
           </div>
 
           {installEvent ? (
-            <div className="flex gap-2">
-              <Button size="sm" onClick={install}>
-                <Download className="size-4" aria-hidden />
-                Install
-              </Button>
-              <Button size="sm" variant="ghost" onClick={dismiss}>
-                Not now
-              </Button>
-            </div>
+            /*
+              Install and nothing beside it. A "Not now" would be a second way
+              to refuse, and the ✕ above is already that one — two of them only
+              makes it unclear which is remembered.
+            */
+            <Button size="sm" className="self-start" onClick={install}>
+              <Download className="size-4" aria-hidden />
+              Install
+            </Button>
           ) : (
             /*
               No button can do this without the event. Safari's Share sheet and

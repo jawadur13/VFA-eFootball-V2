@@ -19,10 +19,21 @@
  * long enough that somebody who opened the wrong link is already gone.
  */
 export const DWELL_MS = 5000;
-/** However many times they have said no, it never sleeps longer than this. */
-export const MAX_SNOOZE_DAYS = 3;
 
-const DAY = 86_400_000;
+const MINUTE = 60_000;
+
+/**
+ * What a "no" buys, by how many times they have said it.
+ *
+ * Thirty minutes, an hour, three hours — and three hours from then on. Short,
+ * because this is a nudge and not a decision anyone should have to make once
+ * and for ever; a ladder, because the first refusal is often "not while I am
+ * reading this" and the third is closer to a preference.
+ */
+const SNOOZE_LADDER_MS = [30 * MINUTE, 60 * MINUTE, 180 * MINUTE];
+
+/** However many times they have said no, it never sleeps longer than this. */
+export const MAX_SNOOZE_MS = SNOOZE_LADDER_MS[SNOOZE_LADDER_MS.length - 1];
 
 export type InstallState = {
   /** They installed it. Not "declined" — done, and never to be asked again. */
@@ -40,35 +51,26 @@ export type InstallState = {
   now: number;
 };
 
-/**
- * How long a "no" lasts: one day the first time, two the second, three after
- * that and no longer.
- *
- * A ladder rather than a flat wait, because the first refusal is often "not
- * while I am reading this" and the third is closer to a preference. It is
- * capped rather than ended: somebody who says no three times in a week may
- * still want the app in a month, and the alternative — never asking again — is
- * a decision this cannot undo for them.
- */
-export function snoozeDays(refusals: number): number {
-  return Math.min(Math.max(refusals, 1), MAX_SNOOZE_DAYS);
+/** How long the nth refusal keeps it quiet. */
+export function snoozeMs(refusals: number): number {
+  const rung = Math.max(refusals, 1) - 1;
+  return SNOOZE_LADDER_MS[Math.min(rung, SNOOZE_LADDER_MS.length - 1)];
 }
 
 /**
  * The silences, in the order they cost least to check.
  *
- * Note what is *not* here: nothing hides the prompt for someone who simply
- * moved on without answering. Ignoring it is not refusing it, so the next page
- * asks again once they have settled on it.
+ * Note what is *not* here, and is the point of the whole design: **only the ✕
+ * counts as a no.** Scrolling past it, navigating away, cancelling the
+ * browser's own install dialog — none of those record a refusal, so none of
+ * them start a snooze, and the next page asks again once they settle on it.
+ * There is exactly one way to say no and it is the one that looks like one.
  */
 export function shouldAsk(state: InstallState): boolean {
   if (state.installed) return false;
   if (state.standalone) return false;
   if (!state.phone) return false;
-  if (
-    state.snoozedAt > 0 &&
-    state.now - state.snoozedAt < snoozeDays(state.refusals) * DAY
-  )
+  if (state.snoozedAt > 0 && state.now - state.snoozedAt < snoozeMs(state.refusals))
     return false;
   return state.settled;
 }
