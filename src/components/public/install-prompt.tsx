@@ -4,11 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 import { X, Share, Plus, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  shouldAsk,
-  afterRefusal,
-  REFUSALS_BEFORE_GIVING_UP,
-} from "@/lib/install-prompt";
+import { shouldAsk, afterRefusal } from "@/lib/install-prompt";
 
 /**
  * "Install the app" — the nudge, and the rules about when not to give it.
@@ -18,13 +14,14 @@ import {
  *
  * **It says "app", not "PWA".** Nobody outside this file needs the word.
  *
- * The hard part of a prompt like this is not showing it. It is the four times
- * it must stay quiet, because a nag that ignores any of them is worse than no
- * nag at all:
+ * The hard part of a prompt like this is not showing it. It is knowing when to
+ * stay quiet — already installed, not a phone, not before a third page, and for
+ * a day or two after a no. Those rules are in `lib/install-prompt.ts`, pure and
+ * tested; this file only reads the browser and hands them the answers.
  *
- *   · **Already installed** · **not a phone** · **first look** · **already said
- *     no.** The rules themselves are in `lib/install-prompt.ts`, pure and
- *     tested; this file only reads the browser and hands them the answers.
+ * One of them is worth stating here because it is a deliberate absence:
+ * **ignoring the prompt is not refusing it**, so somebody who scrolls past will
+ * see it again on the next page. Only the ✕ and "Not now" buy silence.
  *
  * Two platforms, two mechanisms. Chrome fires `beforeinstallprompt`, which can
  * be saved and replayed against a real button — one tap and it is installed.
@@ -45,6 +42,12 @@ type InstallEvent = Event & {
 const SEEN_KEY = "vfa.install.views";
 const SNOOZE_KEY = "vfa.install.snoozed";
 const REFUSED_KEY = "vfa.install.refused";
+/*
+  Installing is not the same as declining, and used to be stored as though it
+  were — a refusal count pushed to its maximum. Its own flag, because "done" and
+  "asked too often" want different answers, and only one of them is permanent.
+*/
+const DONE_KEY = "vfa.install.done";
 
 const read = (key: string) => {
   try {
@@ -75,9 +78,9 @@ export function InstallPrompt() {
   const [installEvent, setInstallEvent] = useState<InstallEvent | null>(null);
 
   const dismiss = useCallback(
-    (permanent = false) => {
+    () => {
       setMode(null);
-      const next = afterRefusal(Number(read(REFUSED_KEY) ?? "0"), Date.now(), permanent);
+      const next = afterRefusal(Number(read(REFUSED_KEY) ?? "0"), Date.now());
       write(REFUSED_KEY, String(next.refusals));
       write(SNOOZE_KEY, String(next.snoozedAt));
     },
@@ -104,6 +107,7 @@ export function InstallPrompt() {
 
     if (
       !shouldAsk({
+        installed: read(DONE_KEY) === "1",
         standalone,
         phone,
         views,
@@ -138,7 +142,7 @@ export function InstallPrompt() {
     // Installed from anywhere — Chrome's own menu, say. Stop asking for good.
     const onInstalled = () => {
       setMode(null);
-      write(REFUSED_KEY, String(REFUSALS_BEFORE_GIVING_UP));
+      write(DONE_KEY, "1");
     };
     window.addEventListener("appinstalled", onInstalled);
     return () => window.removeEventListener("appinstalled", onInstalled);
@@ -151,7 +155,7 @@ export function InstallPrompt() {
     setMode(null);
     // "Not now" in the browser's own dialog is a refusal like any other.
     if (outcome === "dismissed") dismiss();
-    else write(REFUSED_KEY, String(REFUSALS_BEFORE_GIVING_UP));
+    else write(DONE_KEY, "1");
   };
 
   if (!mode) return null;
@@ -206,7 +210,7 @@ export function InstallPrompt() {
                 <Download className="size-4" aria-hidden />
                 Install
               </Button>
-              <Button size="sm" variant="ghost" onClick={() => dismiss()}>
+              <Button size="sm" variant="ghost" onClick={dismiss}>
                 Not now
               </Button>
             </div>
@@ -216,7 +220,7 @@ export function InstallPrompt() {
         <button
           type="button"
           aria-label="Dismiss"
-          onClick={() => dismiss()}
+          onClick={dismiss}
           className="-mt-1 -mr-1 shrink-0 rounded-md p-2 text-fg-subtle hover:bg-bg-hover hover:text-fg"
         >
           <X className="size-4" aria-hidden />
