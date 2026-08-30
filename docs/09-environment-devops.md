@@ -62,6 +62,27 @@ database, so the Supabase variables must exist in the Vercel project.
 A Vercel cron calls `/api/keep-alive` so the free-tier database is not paused
 for inactivity. It authenticates with `CRON_SECRET`.
 
+### The custom domain
+
+The site answers on **<https://vfa-efootball.pro.bd/>**. The old
+`vfa-efootball-v2beta.vercel.app` address still resolves and 308-redirects here,
+so nothing that links to it is broken and there is no duplicate content.
+
+**`NEXT_PUBLIC_SITE_URL` must be set in the Vercel project** for the custom
+domain to be the canonical one. Without it `SITE_URL` falls back to
+`VERCEL_PROJECT_PRODUCTION_URL`, which was still the vercel.app address — so
+`robots.txt` named the wrong host, all 685 sitemap URLs pointed at it, and every
+`og:url` and `og:image` sent a shared link back to the beta address. All three
+read the same resolver, so one variable fixes all of them:
+
+```
+NEXT_PUBLIC_SITE_URL = https://vfa-efootball.pro.bd
+```
+
+`www.vfa-efootball.pro.bd` has no certificate — it is not registered as a domain
+in the Vercel project, so anyone typing `www` gets a browser security warning.
+Adding it there issues a certificate and redirects it.
+
 ## 5 · Continuous integration
 
 `.github/workflows/ci.yml`, in three jobs:

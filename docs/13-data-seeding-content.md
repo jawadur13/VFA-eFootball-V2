@@ -59,9 +59,24 @@ reads as a record rather than as a guess.
 
 ## 4 · Club crests
 
-`scripts/generate-crests.mjs` produced the SVG crests that were uploaded to
-Storage. Crests are now uploaded through the admin panel like any other image;
-the script remains as a record of how the originals were made.
+All twenty-nine clubs have a real crest. The twelve still playing came from the
+old site; the seventeen retired ones were supplied by the association on 30
+August and imported by
+[`import-retired-crests.mjs`](../scripts/import-retired-crests.mjs).
+
+That script resizes rather than uploading what it was given: the files were
+1920×1920 and about 5 MB each, the `media` bucket refuses anything over 2 MB,
+and the crests already there are 512×512 at around 100 KB. A palette PNG holds
+that — 148 KB at the worst of them, no visible loss at the sizes a crest is
+drawn at, and transparency survives, which JPEG would not have. The file-to-club
+mapping is written out by hand rather than matched from filenames: two of the
+files are spelt the way the artwork is rather than the way the club is, and a
+fuzzy match that got one wrong would put the wrong badge on a club with nothing
+to complain about it.
+
+Crests are otherwise uploaded through the admin panel like any other image.
+`scripts/generate-crests.mjs` produced the original placeholder SVGs and remains
+as a record of how those were made.
 
 ## 5 · The rulebook
 
@@ -80,6 +95,40 @@ Markdown, written in the shared editor, with a cover image and an excerpt.
 Drafts are invisible until published. The link picker searches clubs, players,
 managers, competitions, articles and rule points, so an article can cite rule
 3.2 by its number without anyone typing a URL.
+
+### The archive articles
+
+`/news` sat empty while the database held eight seasons nobody had written up.
+Fifty-three pieces now cover them, written by
+[`seed-archive-news.mjs`](../scripts/seed-archive-news.mjs) from
+[`lib/archive-news.mjs`](../scripts/lib/archive-news.mjs), which is the source
+of what each one says and when it is dated.
+
+Three things about them are worth knowing before editing any of it.
+
+**Every figure was read from the database, as at the date the piece carries.**
+That second half is the hard part: a Season 1 report cannot say "778 matches
+across eight seasons", because in Season 1 there had been forty. Eighteen of the
+first thirty-four pieces had some version of that fault. Where a fact only
+becomes true later, the piece stating it is dated later — which is why three sit
+in the season *after* the one they describe. A club has not "failed to come
+back" until the next season's entries are in. `npm run news:check` is the gate.
+
+**The dates before Season 8 are reconstructed, not historical.** Only Season 8
+has real ones, from its Gameweeks. The rest are laid out backwards at four and a
+half months a season with a short break between, so the archive reads in order
+and an older piece looks its age. `SEASON_DAYS` is the whole of the assumption.
+
+**The covers are composed from VFA's own assets** — its logos, the four
+competition marks, and the club crests — by
+[`lib/news-cover.mjs`](../scripts/lib/news-cover.mjs). Not photographs:
+`next.config.ts` allows images from Supabase storage and nowhere else, so an
+external link renders as nothing at all, and eFootball artwork and press
+photographs are not ours to publish.
+
+A transfer-window piece is deliberately absent. `roster_memberships` holds
+eleven moves and there were more that have not reached the database, so an
+article counting them was counting the ones we happen to know about.
 
 ## 7 · Exports
 

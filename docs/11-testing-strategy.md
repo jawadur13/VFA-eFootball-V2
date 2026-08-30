@@ -51,7 +51,7 @@ it.
 | `db:rulebook-check`     | That a draft edit is invisible on `/rules` until it is published, and visible immediately after — plus that the rows a move writes are ones the database depth guard accepts.                                                                                                                                                                                                                                                                               |
 | `smoke`                 | Every route fetched and asserted — signed out, and signed in as the owner and a manager. A route it could not build for want of data is reported as SKIPPED and fails the run, because "37/37 passed" once meant six routes had quietly gone untested.                                                                                                                                                                                                      |
 
-Four more check the interface rather than the database. They need a running
+Six more check the interface rather than the database. They need a running
 site and take `--base`, so they can be pointed at production as easily as at
 localhost:
 
@@ -61,6 +61,20 @@ localhost:
 | `ui:contrast`   | Every colour pair on screen against WCAG 2.2 — 4.5:1 for text, 3:1 for the edge of a control.                                                                                                                          |
 | `ui:responsive` | Every page scanned for what would push it wider than a 360px phone. A static check: it finds overflow, not ugliness.                                                                                                   |
 | `ui:og`         | What a pasted link looks like — an image that exists, loads and is small enough for WhatsApp; a title that names the page rather than the site; an `og:url` that is the page's own; and nothing advertising localhost. |
+| `ui:mobile`     | The same pages **laid out** at 390px in the Chrome already on the machine, driven over the DevTools Protocol. Reports what actually sticks out, blames the innermost box rather than `<main>`, ignores anything inside something that scrolls, and opens the admin drawer to check its last link can be reached. |
+| `news:check`    | The archive articles against `scripts/lib/archive-news.mjs` — each one present, titled and dated as written, no piece naming a season later than its own, and every cover on a host `next.config.ts` will load.        |
+
+`ui:responsive` and `ui:mobile` are complements, not rivals. The static one
+reads classes, so it catches a hazard on a page whose data happens not to
+trigger it today; the browser one catches what only a layout engine knows. It
+was written after `ui:responsive` reported zero hazards on eight pages that
+scrolled sideways on a phone, one of them by 511px.
+
+Two things `ui:mobile` learned about itself, both now in its comments: a blank
+page has no horizontal overflow, so it waits for the URL it asked for; and an
+app shell is stable while the page is still streaming, so it settles on the
+element count and never before 1.5 seconds. Without those it reported thirty
+blank pages as thirty clean ones.
 
 ```bash
 npm run dev            # one terminal
@@ -71,6 +85,8 @@ npm run db:permission-matrix
 npm run db:season-close-check
 npm run db:tiebreak-check
 npm run db:rulebook-check
+npm run ui:mobile      # needs Chrome installed; no package to add
+npm run news:check
 ```
 
 ## 4 · What these have caught

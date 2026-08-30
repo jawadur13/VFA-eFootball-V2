@@ -1,7 +1,7 @@
 # 00 · Overview
 
 > Documentation for the **Virtual Football Alliance (VFA)** platform.
-> Status: **built and live** at <https://vfa-efootball-v2beta.vercel.app/>.
+> Status: **built and live** at <https://vfa-efootball.pro.bd/>.
 > The public site, manager dashboard and admin console are complete, including
 > seasons, honours, the archive, permissions, the rulebook CMS, the seven
 > imported seasons and the awards. What is still open is

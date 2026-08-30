@@ -306,6 +306,13 @@ head-to-head, `/seasons` as its front door — share cards for every kind of
 page, `/matchday`, chosen club short names, and three awards an admin gives:
 man of the match, player of the week, player of the tournament.
 
-The site is live at <https://vfa-efootball-v2beta.vercel.app/>. What is still
+Since then, Season 8 stopped being a table of results: 847 goals and assists
+with names on them, a man of the match in 151 matches, `/players` and
+`/managers` as directories, a crest on all twenty-nine clubs, a manager on
+twenty-eight of them with the history of who ran what in which season, and
+fifty-four news articles covering all eight seasons — every figure in them read
+from the database as at the date the piece carries.
+
+The site is live at <https://vfa-efootball.pro.bd/>. What is still
 open is [docs/next.md](./docs/next.md); how the rebuild itself went is
 [§9 of the build execution plan](./docs/audit/14-build-execution-plan.md).

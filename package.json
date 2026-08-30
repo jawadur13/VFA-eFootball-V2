@@ -25,6 +25,8 @@
     "ui:responsive": "node scripts/responsive-check.mjs",
     "ui:filters": "node scripts/filter-check.mjs",
     "ui:og": "node scripts/og-check.mjs",
+    "ui:mobile": "node scripts/mobile-check.mjs",
+    "news:check": "node scripts/check-archive-news.mjs",
     "og:build": "node scripts/make-og.mjs",
     "legacy:inspect": "node scripts/legacy-inspect.mjs",
     "legacy:dump": "node scripts/legacy-dump.mjs",

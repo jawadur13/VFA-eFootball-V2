@@ -96,6 +96,19 @@ reason).
 **Archive** — `roster_memberships` (a live log with `joined_on` / `left_on`, not
 a photograph), `season_team_snapshots`, `season_awards`.
 
+`season_team_snapshots` is the club as it stood in one season — its name, crest
+and manager — and it is also **where manager history lives**. `teams.manager_id`
+answers only "who runs this club now", and must: four RLS and storage policies
+read `manager_id = current_manager_id()` to decide who may edit a club, upload
+its crest and name its captain, so it is unique and a manager on two clubs would
+mean write access to both. One person can therefore hold a live club and appear
+against a retired one — Tashil Tazim runs The Hate Central FC and ran Chatgaiya
+FC in Seasons 1, 3 and 4 — without the two records fighting over one column.
+
+It is written when a season closes, and was back-filled for the seventeen
+retired clubs by
+[`backfill-manager-history.mjs`](../scripts/backfill-manager-history.mjs).
+
 **Awards an admin gives** — `player_awards`, one table for player of the week
 and player of the tournament: one parent apiece, a check constraint keeping the
 parent and the kind in step, and the winner's name recorded as it was. Separate
