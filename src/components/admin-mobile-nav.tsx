@@ -49,7 +49,7 @@ export function AdminMobileNav({ groups }: { groups: NavGroup[] }) {
           />
           {/* Drawer */}
           <div className="absolute inset-y-0 left-0 flex w-64 max-w-[80vw] flex-col border-r border-sidebar-border bg-sidebar px-3 py-4">
-            <div className="mb-6 flex items-center justify-between px-2">
+            <div className="mb-6 flex shrink-0 items-center justify-between px-2">
               <span className="text-subtitle font-display text-fg">
                 VFA Admin
               </span>
@@ -62,7 +62,22 @@ export function AdminMobileNav({ groups }: { groups: NavGroup[] }) {
                 <X className="size-5" />
               </button>
             </div>
-            <div onClick={() => setOpen(false)}>
+            {/*
+              The nav scrolls inside the drawer.
+
+              Fifteen links do not fit on a phone, and without this they were
+              simply cut off at the bottom — everything below Rulebook was
+              unreachable. Not merely awkward: opening the drawer sets
+              `body { overflow: hidden }` so the page behind cannot move either,
+              which left nothing on screen that would scroll at all.
+
+              `min-h-0` because a flex child will not shrink below its own
+              content without it, so the overflow would never engage.
+            */}
+            <div
+              className="min-h-0 flex-1 overflow-y-auto"
+              onClick={() => setOpen(false)}
+            >
               <SidebarNav groups={groups} />
             </div>
           </div>
