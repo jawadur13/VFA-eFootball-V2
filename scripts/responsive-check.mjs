@@ -63,6 +63,7 @@ const ADMIN_ROUTES = [
   "/admin/news",
   "/admin/seasons",
   "/admin/admins",
+  "/admin/chat",
 ];
 
 const BREAKPOINT = /^(sm|md|lg|xl|2xl):/;

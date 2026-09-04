@@ -103,6 +103,7 @@ const ADMIN_ROUTES = [
   "/admin/news",
   "/admin/seasons",
   "/admin/admins",
+  "/admin/chat",
 ];
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

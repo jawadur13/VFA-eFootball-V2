@@ -75,6 +75,7 @@ const ADMIN_ROUTES = [
   { path: "/admin/seasons", expect: "Close season" },
   { path: "/admin/admins", expect: "Admins" },
   { path: "/admin/audit", expect: "Activity log" },
+  { path: "/admin/chat", expect: "Assistant" },
 ];
 
 const MANAGER_ROUTES = [
