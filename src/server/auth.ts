@@ -47,6 +47,7 @@ export const GRANTABLE_CAPABILITIES: AdminCapability[] = [
   "news.manage",
   "rules.manage",
   "season.manage",
+  "chat.read",
 ];
 
 export const CAPABILITY_LABELS: Record<AdminCapability, string> = {
@@ -62,6 +63,7 @@ export const CAPABILITY_LABELS: Record<AdminCapability, string> = {
   "news.manage": "Publish news",
   "rules.manage": "Edit the rulebook",
   "season.manage": "Create & export seasons",
+  "chat.read": "Read the assistant's log",
   "season.close": "Close a season",
   "season.reopen": "Reopen a closed season",
   "admins.manage": "Manage admin accounts",

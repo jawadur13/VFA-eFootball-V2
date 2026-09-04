@@ -26,6 +26,12 @@ export const TAG = {
   news: "news",
   rules: "rules",
   honours: "honours",
+  /*
+    The assistant's log. Not read by any page the public sees — only by
+    /admin/chat — but it is a cached read like any other, and a tag it can be
+    expired under is what lets a new message show up there without a reload.
+  */
+  chat: "chat",
 } as const;
 
 export type CacheTag = (typeof TAG)[keyof typeof TAG];
@@ -63,4 +69,11 @@ export const TAGS_FOR_TABLE: Record<string, CacheTag[]> = {
   player_awards: [TAG.honours, TAG.gameweeks, TAG.players],
   season_team_snapshots: [TAG.honours],
   roster_memberships: [TAG.teams, TAG.players],
+  /*
+    Written by the chat route rather than by a Server Action, so `expire()`
+    never runs for it — a route handler cannot call `updateTag`. The entry is
+    here so the mapping stays complete and so the admin page has a tag to hang
+    its read on; the page's own `cacheLife` is what keeps it current.
+  */
+  chat_messages: [TAG.chat],
 };

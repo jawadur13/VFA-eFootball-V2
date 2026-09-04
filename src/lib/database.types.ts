@@ -92,6 +92,60 @@ export type Database = {
           },
         ]
       }
+      chat_messages: {
+        Row: {
+          id: string
+          session_id: string
+          question: string
+          answer: string | null
+          outcome: string
+          refusal_reason: string | null
+          ip: string | null
+          user_agent: string | null
+          language: string | null
+          tokens_in: number | null
+          tokens_out: number | null
+          latency_ms: number | null
+          model: string | null
+          cached: boolean
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          session_id: string
+          question: string
+          answer?: string | null
+          outcome: string
+          refusal_reason?: string | null
+          ip?: string | null
+          user_agent?: string | null
+          language?: string | null
+          tokens_in?: number | null
+          tokens_out?: number | null
+          latency_ms?: number | null
+          model?: string | null
+          cached?: boolean
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          session_id?: string
+          question?: string
+          answer?: string | null
+          outcome?: string
+          refusal_reason?: string | null
+          ip?: string | null
+          user_agent?: string | null
+          language?: string | null
+          tokens_in?: number | null
+          tokens_out?: number | null
+          latency_ms?: number | null
+          model?: string | null
+          cached?: boolean
+          created_at?: string
+        }
+        Relationships: []
+      }
       competition_teams: {
         Row: {
           id: string
@@ -1461,6 +1515,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      played_for_at: {
+        Args: { player: string; club: string; match: string }
+        Returns: Json
+      }
       rank_stage_standings: {
         Args: { p_stage_id: string }
         Returns: undefined
@@ -1475,7 +1533,7 @@ export type Database = {
       }
     }
     Enums: {
-      admin_capability: "teams.manage" | "players.manage" | "managers.manage" | "competitions.manage" | "fixtures.manage" | "results.enter" | "gameweeks.manage" | "standings.resolve" | "news.manage" | "rules.manage" | "season.manage" | "season.close" | "season.reopen" | "admins.manage" | "standings.adjust"
+      admin_capability: "teams.manage" | "players.manage" | "managers.manage" | "competitions.manage" | "fixtures.manage" | "results.enter" | "gameweeks.manage" | "standings.resolve" | "news.manage" | "rules.manage" | "season.manage" | "season.close" | "season.reopen" | "admins.manage" | "standings.adjust" | "chat.read"
       award_kind: "champion" | "runner_up" | "top_scorer" | "top_assister"
       competition_code: "VPL" | "VCL" | "VCC" | "VSS"
       competition_format: "round_robin" | "swiss_ko" | "groups_ko" | "knockout"
@@ -1576,7 +1634,7 @@ export type Enums<
 export const Constants = {
   public: {
     Enums: {
-      admin_capability: ["teams.manage", "players.manage", "managers.manage", "competitions.manage", "fixtures.manage", "results.enter", "gameweeks.manage", "standings.resolve", "news.manage", "rules.manage", "season.manage", "season.close", "season.reopen", "admins.manage", "standings.adjust"],
+      admin_capability: ["teams.manage", "players.manage", "managers.manage", "competitions.manage", "fixtures.manage", "results.enter", "gameweeks.manage", "standings.resolve", "news.manage", "rules.manage", "season.manage", "season.close", "season.reopen", "admins.manage", "standings.adjust", "chat.read"],
       award_kind: ["champion", "runner_up", "top_scorer", "top_assister"],
       competition_code: ["VPL", "VCL", "VCC", "VSS"],
       competition_format: ["round_robin", "swiss_ko", "groups_ko", "knockout"],
