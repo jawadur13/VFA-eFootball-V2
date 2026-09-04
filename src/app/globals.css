@@ -294,6 +294,14 @@
     padding-bottom: max(var(--pb-safe-min, 0px), env(safe-area-inset-bottom));
   }
   /*
+    Margin rather than padding, for something that floats clear of the edge
+    instead of reaching it — a round button in the corner has nothing to bleed
+    to the bottom of the screen, it just must not sit under the home indicator.
+  */
+  .mb-safe {
+    margin-bottom: max(var(--mb-safe-min, 0px), env(safe-area-inset-bottom));
+  }
+  /*
     A sticky bar reaches the top of the screen, so its *inside* has to move
     down rather than the bar itself — otherwise the background stops short and
     the status bar sits on the site's own colour with a seam.
