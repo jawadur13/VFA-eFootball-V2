@@ -15,29 +15,39 @@ import "server-only";
 const ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models";
 
 /**
- * Flash-Lite — the cheapest model that can hold the whole league in its head.
+ * The models to try, in order.
  *
- * The digest is about 74,000 tokens and goes out with every single question, so
- * input price is the only price that matters here: a question costs a fraction
- * of a cent even when it is being paid for, and Flash-Lite is the model the free
- * tier is most generous with. What it needs from the model is a large context
- * window and the discipline to read it, not reasoning.
+ * **Why this is a list and not a string.** Flash-Lite is the right primary: the
+ * digest is about 74,000 tokens and goes out with every question, so input
+ * price is the only price that matters, and it is the model the free tier is
+ * most generous with. What the assistant needs is a large window and the
+ * discipline to read it, not reasoning.
  *
- * **Pinned to a version, and the pin will go stale.** `gemini-2.5-flash-lite`
- * was written here first and Google had already stopped serving it to new keys —
- * a 404 saying "no longer available to new users", which is not what a 404
- * usually means and took a log to find. So when this starts returning 404, that
- * is what happened: list the models with
+ * But a free-tier request that size is the first thing shed when Google is
+ * busy. On 4 September every flash-lite model returned 503 to this prompt for
+ * the better part of an hour — "this model is currently experiencing high
+ * demand" — while `gemini-3-flash-preview` answered the identical request in
+ * four seconds. One model meant the assistant was simply down; a list means it
+ * answers on the next one and nobody notices.
+ *
+ * Models also retire underneath you. `gemini-2.5-flash-lite` was the first
+ * default here and the key issued the same day could not use it: a 404 reading
+ * "no longer available to new users", which is not what a 404 usually means and
+ * took a server log to find. A 404 therefore falls through to the next model
+ * too, rather than taking the assistant off the air until somebody redeploys.
+ *
+ * Both are overridable, because the day this list is wrong should cost an
+ * environment variable and not a deploy. List what a key can actually reach:
  *
  *     curl "https://generativelanguage.googleapis.com/v1beta/models?key=$KEY"
- *
- * and set `GEMINI_MODEL` to whichever flash-lite is current. That is an
- * environment variable rather than a deploy precisely so it can be fixed in a
- * minute. `gemini-flash-lite-latest` is a floating alias that never 404s, but it
- * lets the model change under a prompt tuned against a specific one — which is a
- * worse surprise than a clear error.
  */
-const MODEL = process.env.GEMINI_MODEL ?? "gemini-3.5-flash-lite";
+const MODELS: string[] = [
+  process.env.GEMINI_MODEL ?? "gemini-3.5-flash-lite",
+  ...(process.env.GEMINI_FALLBACK_MODELS ?? "gemini-3-flash-preview")
+    .split(",")
+    .map((m) => m.trim())
+    .filter((m) => m.length > 0),
+];
 
 /* ------------------------------------------------------------------ keys -- */
 
@@ -190,119 +200,249 @@ export async function ask(
   }
 
   const startedAt = Date.now();
-  let lastStatus = 0;
-  let retriedOverload = false;
-  for (let attempt = 0; attempt < keys.size; attempt++) {
-    const key = keys.take();
-    if (key === null) break;
+  const payload = requestBody(system, history);
+  let overloaded: GeminiError | null = null;
 
-    const response = await fetch(
-      `${ENDPOINT}/${MODEL}:streamGenerateContent?alt=sse&key=${key}`,
-      {
-        method: "POST",
-        headers: { "content-type": "application/json" },
+  /*
+    Every model in turn, and every key within each.
+
+    Models outermost because the failure this exists for is a model being shed,
+    not a key being spent: on 4 September the free tier returned 503 to this
+    prompt on all three flash-lite models for the best part of an hour, while a
+    different model answered the identical request in four seconds. Trying the
+    second key of an overloaded model just fails twice.
+  */
+  for (const model of availableModels()) {
+    let retried = false;
+
+    for (let attempt = 0; attempt < keys.size; attempt++) {
+      const key = keys.take();
+      if (key === null) break;
+
+      const response = await headersWithin(
+        `${ENDPOINT}/${model}:streamGenerateContent?alt=sse&key=${key}`,
+        payload,
         signal,
-        body: JSON.stringify({
-          /*
-            The league goes in `systemInstruction`, not in the conversation.
-
-            Gemini 2.5 caches long identical prefixes automatically, and a
-            prefix only stays identical if it is not being rebuilt behind each
-            new question. Same text, same place, every request — which also
-            means the digest cannot be pushed out of the window by a long
-            conversation.
-          */
-          systemInstruction: { parts: [{ text: system }] },
-          contents: history.map((turn) => ({
-            role: turn.role,
-            parts: [{ text: turn.text }],
-          })),
-          generationConfig: {
-            // Warmth needs a little room; facts come from the prompt, not from
-            // sampling, so this does not trade accuracy for it.
-            temperature: 0.7,
-            // Roughly 400 words. Long enough for a table of eight rows, short
-            // enough that a runaway generation is not a bill.
-            maxOutputTokens: 800,
-          },
-          /*
-            The model is being asked about a fictional league whose clubs have
-            names like "Blaze Dominion", and it will occasionally be asked about
-            a heavy defeat. Default safety settings read some of that as
-            "violence". These loosen the two categories that misfire on football
-            talk and leave the rest at their defaults.
-          */
-          safetySettings: [
-            { category: "HARM_CATEGORY_HARASSMENT", threshold: "BLOCK_ONLY_HIGH" },
-            { category: "HARM_CATEGORY_DANGEROUS_CONTENT", threshold: "BLOCK_ONLY_HIGH" },
-          ],
-        }),
-      },
-    );
-
-    if (response.status === 429) {
-      /*
-        Google says how long to wait, so wait that long rather than a number
-        guessed here.
-
-        It matters most with one key, which is the normal case: cooling the only
-        key for a flat minute takes the assistant offline for a minute, and a
-        free-tier per-minute limit is usually clear again in a few seconds. The
-        delay comes back in the error body as a `RetryInfo` with `retryDelay:
-        "21s"`. Absent or unparseable, a minute is the fallback — that is the
-        window a per-minute quota resets on.
-      */
-      const body = await response.text().catch(() => "");
-      keys.cool(key, retryDelayMs(body));
-      lastStatus = 429;
-      continue;
-    }
-
-    /*
-      503 is Google shedding the request — "spikes in demand are usually
-      temporary". Worth one more try, but only if there is time for one.
-
-      **The time check is the important half.** Measured during an outage on 4
-      September, a 503 took between fifteen and seventy seconds to come back,
-      against a function budget of thirty. A retry that fires after an
-      eighteen-second failure cannot finish; it just turns an honest error into
-      a killed function, which the visitor sees as nothing at all. So it retries
-      only when the first attempt failed quickly enough that a second fits —
-      which is exactly the case where retrying was going to help.
-    */
-    if (
-      response.status === 503 &&
-      !retriedOverload &&
-      Date.now() - startedAt < RETRY_BUDGET_MS
-    ) {
-      retriedOverload = true;
-      await new Promise((resolve) => setTimeout(resolve, 1_000));
-      attempt -= 1;
-      continue;
-    }
-
-    if (!response.ok || !response.body) {
-      const detail = await response.text().catch(() => "");
-      throw new GeminiError(
-        `Gemini returned ${response.status}. ${detail.slice(0, 200)}`,
-        response.status,
-        response.status === 503
-          ? "overloaded"
-          : response.status === 404
-            ? "model_gone"
-            : "upstream",
       );
-    }
 
-    return readStream(response.body);
+      /*
+        Null means this model did not answer in time. Not an error to report —
+        a model that is too slow to reach is indistinguishable, from here, from
+        one that is shedding, and both mean "try the next one".
+      */
+      if (response === null) {
+        modelCooling.set(model, Date.now() + MODEL_COOLDOWN_MS);
+        overloaded ??= new GeminiError(
+          `${model} did not respond within ${HEADERS_TIMEOUT_MS}ms.`,
+          503,
+          "overloaded",
+        );
+        break;
+      }
+
+      if (response.status === 429) {
+        /*
+          Google says how long to wait, so wait that long rather than a number
+          guessed here.
+
+          It matters most with one key, which is the normal case: cooling the
+          only key for a flat minute takes the assistant offline for a minute,
+          and a free-tier per-minute limit is usually clear again in seconds.
+          The delay comes back in the error body as `retryDelay: "21s"`.
+        */
+        keys.cool(key, retryDelayMs(await response.text().catch(() => "")));
+        continue;
+      }
+
+      /*
+        A 503 is Google shedding the request. Retry it once on the same model,
+        but only if the first attempt failed fast enough that a second fits.
+
+        **The time check is the important half.** Measured during that outage, a
+        503 took between fifteen and seventy seconds to come back, against a
+        thirty-second function budget. A retry fired after an eighteen-second
+        failure cannot finish; it converts an honest error into a killed
+        function, which the visitor sees as nothing at all.
+      */
+      if (response.status === 503) {
+        if (!retried && Date.now() - startedAt < RETRY_BUDGET_MS) {
+          retried = true;
+          await new Promise((resolve) => setTimeout(resolve, 1_000));
+          attempt -= 1;
+          continue;
+        }
+        modelCooling.set(model, Date.now() + MODEL_COOLDOWN_MS);
+        overloaded ??= new GeminiError(
+          `${model} returned 503. ${(await response.text().catch(() => "")).slice(0, 160)}`,
+          503,
+          "overloaded",
+        );
+        break; // this model is shedding; try the next one
+      }
+
+      if (!response.ok || !response.body) {
+        const detail = await response.text().catch(() => "");
+        const error = new GeminiError(
+          `${model} returned ${response.status}. ${detail.slice(0, 160)}`,
+          response.status,
+          response.status === 404 ? "model_gone" : "upstream",
+        );
+        /*
+          A retired model is the next model's problem to solve, not a reason to
+          give up — this is exactly the case the fallback list exists for, and
+          it has already happened once to a key issued the same day.
+        */
+        if (response.status === 404) {
+          // Retirement is permanent, so rest it for far longer than an outage.
+          modelCooling.set(model, Date.now() + 24 * 60 * 60_000);
+          if (model !== MODELS[MODELS.length - 1]) {
+            overloaded ??= error;
+            break;
+          }
+        }
+        throw error;
+      }
+
+      modelCooling.delete(model);
+      return readStream(response.body, model);
+    }
   }
 
-  throw new GeminiError(
-    lastStatus === 429 ? "Every key is rate limited." : "No key was available.",
-    429,
-    "rate_limited",
-  );
+  if (overloaded) throw overloaded;
+  throw new GeminiError("Every key is rate limited.", 429, "rate_limited");
 }
+
+/**
+ * Wait only so long for a model to *start* answering.
+ *
+ * The timeout is on the response headers, not on the answer. Once a model has
+ * begun, it may take as long as it likes — a long answer streaming for twenty
+ * seconds is working exactly as intended, and aborting it would be the one
+ * failure worse than slowness.
+ *
+ * Why it is needed: falling through to a second model is only useful if there
+ * is time left to use it. Measured, a healthy model returns headers in two to
+ * four seconds and a shedding one takes fifteen to seventy — so without a cap
+ * the primary's 503 eats the whole thirty-second budget and the fallback
+ * answers into a function that has already been killed. That is precisely what
+ * happened on the first attempt: a correct answer, at thirty-seven seconds.
+ *
+ * The caller's own signal is honoured too, so a visitor closing the panel still
+ * stops the request rather than waiting for this.
+ */
+const HEADERS_TIMEOUT_MS = 8_000;
+
+/**
+ * A model that has just shed a request, and when it may be asked again.
+ *
+ * The same idea as the key cooldown and for the same reason. Without it, every
+ * question during an outage pays the primary's full timeout before reaching the
+ * model that will actually answer — eight seconds added to every single
+ * request, to re-learn something the last request already found out.
+ *
+ * Module-level, so it survives between requests on a warm instance. A cold one
+ * pays the timeout once and then knows.
+ */
+const modelCooling = new Map<string, number>();
+const MODEL_COOLDOWN_MS = 60_000;
+
+/** The models worth trying now — or all of them, if none is. */
+function availableModels(now = Date.now()): string[] {
+  const usable = MODELS.filter((m) => (modelCooling.get(m) ?? 0) <= now);
+  /*
+    Everything is cooling. Try the lot anyway rather than refusing outright: a
+    cooldown is a guess about the near future, and a guess is not a good enough
+    reason to tell somebody no without asking.
+  */
+  return usable.length > 0 ? usable : MODELS;
+}
+
+async function headersWithin(
+  url: string,
+  body: string,
+  signal: AbortSignal | undefined,
+): Promise<Response | null> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), HEADERS_TIMEOUT_MS);
+  const onAbort = () => controller.abort();
+  signal?.addEventListener("abort", onAbort, { once: true });
+
+  try {
+    return await fetch(url, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      signal: controller.signal,
+      body,
+    });
+  } catch (error) {
+    // The visitor left. That is not a model failure and must not be retried
+    // on the next one.
+    if (signal?.aborted) throw error;
+    if ((error as Error)?.name === "AbortError") return null;
+    throw error;
+  } finally {
+    /*
+      Cleared as soon as the headers are in. The body is still streaming at this
+      point and must not be aborted — this timer only ever guarded the wait for
+      the first byte.
+    */
+    clearTimeout(timer);
+    signal?.removeEventListener("abort", onAbort);
+  }
+}
+
+/** The same body every time, built once rather than per model attempt. */
+function requestBody(system: string, history: Turn[]): string {
+  return JSON.stringify({
+    /*
+      The league goes in `systemInstruction`, not in the conversation.
+
+      Gemini caches long identical prefixes automatically, and a prefix only
+      stays identical if it is not being rebuilt behind each new question. Same
+      text, same place, every request — which also means the digest cannot be
+      pushed out of the window by a long conversation.
+    */
+    systemInstruction: { parts: [{ text: system }] },
+    contents: history.map((turn) => ({
+      role: turn.role,
+      parts: [{ text: turn.text }],
+    })),
+    generationConfig: {
+      // Warmth needs a little room; facts come from the prompt, not from
+      // sampling, so this does not trade accuracy for it.
+      temperature: 0.7,
+      /*
+        3000, and it is not a limit on the answer's length.
+
+        **Thinking tokens count against this**, and that is what it is sized
+        for. Gemini 3 models reason before they write, invisibly, and at 800
+        the fallback model spent 768 of them thinking and had nothing left to
+        say with: answers arrived cut off mid-sentence, which reads as a bug in
+        the answer rather than a truncation.
+
+        No `thinkingConfig` here, deliberately. `thinkingBudget: 0` would stop
+        it, and 3.5-flash-lite rejects that field with a 400; `thinkingLevel:
+        "low"` is accepted by both and still left 556 tokens of thinking. There
+        is no one setting that fits every model in the list, and a per-model
+        config is a thing to keep correct for ever. A ceiling generous enough
+        for the worst of them costs a fraction of a cent per question — the
+        answer itself is still two hundred tokens — and cannot 400.
+      */
+      maxOutputTokens: 3000,
+    },
+    /*
+      The model is being asked about a league whose clubs have names like
+      "Blaze Dominion", and it will be asked about heavy defeats. Default safety
+      settings read some of that as violence. These loosen the two categories
+      that misfire on football talk and leave the rest at their defaults.
+    */
+    safetySettings: [
+      { category: "HARM_CATEGORY_HARASSMENT", threshold: "BLOCK_ONLY_HIGH" },
+      { category: "HARM_CATEGORY_DANGEROUS_CONTENT", threshold: "BLOCK_ONLY_HIGH" },
+    ],
+  });
+}
+
 
 /**
  * Server-sent events into text.
@@ -313,7 +453,7 @@ export async function ask(
  * separate promise: the caller starts writing to the visitor immediately and
  * learns what it cost when the stream ends.
  */
-function readStream(body: ReadableStream<Uint8Array>): StreamResult {
+function readStream(body: ReadableStream<Uint8Array>, model: string): StreamResult {
   let settle: (usage: Usage | null) => void = () => {};
   const usage = new Promise<Usage | null>((resolve) => {
     settle = resolve;
@@ -354,7 +494,7 @@ function readStream(body: ReadableStream<Uint8Array>): StreamResult {
             reported = {
               tokensIn: meta.promptTokenCount ?? 0,
               tokensOut: meta.candidatesTokenCount ?? 0,
-              model: MODEL,
+              model,
             };
           }
 
