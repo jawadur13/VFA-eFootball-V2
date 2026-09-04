@@ -212,8 +212,13 @@ export async function ask(
     different model answered the identical request in four seconds. Trying the
     second key of an overloaded model just fails twice.
   */
-  for (const model of availableModels()) {
+  const models = availableModels();
+
+  for (const [index, model] of models.entries()) {
+    // Counting this one — it is the divisor for its own share of the budget.
+    const modelsLeft = models.length - index;
     let retried = false;
+
 
     for (let attempt = 0; attempt < keys.size; attempt++) {
       const key = keys.take();
@@ -223,6 +228,7 @@ export async function ask(
         `${ENDPOINT}/${model}:streamGenerateContent?alt=sse&key=${key}`,
         payload,
         signal,
+        sliceFor(TOTAL_BUDGET_MS - (Date.now() - startedAt), modelsLeft),
       );
 
       /*
@@ -233,7 +239,7 @@ export async function ask(
       if (response === null) {
         modelCooling.set(model, Date.now() + MODEL_COOLDOWN_MS);
         overloaded ??= new GeminiError(
-          `${model} did not respond within ${HEADERS_TIMEOUT_MS}ms.`,
+          `${model} sent nothing in the time it had.`,
           503,
           "overloaded",
         );
@@ -330,7 +336,27 @@ export async function ask(
  * The caller's own signal is honoured too, so a visitor closing the panel still
  * stops the request rather than waiting for this.
  */
-const HEADERS_TIMEOUT_MS = 8_000;
+const TOTAL_BUDGET_MS = 24_000;
+const MIN_SLICE_MS = 7_000;
+
+/**
+ * How long *this* model gets to start answering.
+ *
+ * A flat eight seconds was wrong in both directions, and the log showed it:
+ * requests killed at 8,096 ms that succeeded on the identical question twenty
+ * seconds later, and successful answers arriving at 36 seconds against a
+ * thirty-second function budget.
+ *
+ * Two rules fix it. Share what is left between the models still to try, so the
+ * first one cannot eat the budget — and **give the last model everything that
+ * remains**, because cutting it short achieves nothing: there is no third model
+ * to fall through to, so killing it converts an answer that was coming into an
+ * error. A timeout is only ever worth having when there is somewhere to go.
+ */
+function sliceFor(remaining: number, modelsLeft: number): number {
+  if (modelsLeft <= 1) return Math.max(remaining, MIN_SLICE_MS);
+  return Math.max(Math.floor(remaining / modelsLeft), MIN_SLICE_MS);
+}
 
 /**
  * A model that has just shed a request, and when it may be asked again.
@@ -344,7 +370,16 @@ const HEADERS_TIMEOUT_MS = 8_000;
  * pays the timeout once and then knows.
  */
 const modelCooling = new Map<string, number>();
-const MODEL_COOLDOWN_MS = 60_000;
+/*
+  Five minutes, not one.
+
+  A minute is shorter than the gap between two visitors' questions, so during an
+  outage almost every request re-discovered that the primary was shedding and
+  paid a full timeout to do it. Five means the first question after a failure
+  pays, and the rest go straight to the model that works. It clears the moment
+  the primary answers again.
+*/
+const MODEL_COOLDOWN_MS = 5 * 60_000;
 
 /** The models worth trying now — or all of them, if none is. */
 function availableModels(now = Date.now()): string[] {
@@ -361,9 +396,10 @@ async function headersWithin(
   url: string,
   body: string,
   signal: AbortSignal | undefined,
+  timeoutMs: number,
 ): Promise<Response | null> {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), HEADERS_TIMEOUT_MS);
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
   const onAbort = () => controller.abort();
   signal?.addEventListener("abort", onAbort, { once: true });
 
