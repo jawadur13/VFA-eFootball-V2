@@ -19,6 +19,7 @@ import {
   KeyRound,
   ScrollText,
   Star,
+  MessageCircle,
   type LucideIcon,
 } from "lucide-react";
 
@@ -37,7 +38,8 @@ export type NavIcon =
   | "season"
   | "admins"
   | "audit"
-  | "awards";
+  | "awards"
+  | "chat";
 
 export type NavItem = {
   href: string;
@@ -72,6 +74,7 @@ const ICONS: Record<NavIcon, LucideIcon> = {
   admins: KeyRound,
   audit: ScrollText,
   awards: Star,
+  chat: MessageCircle,
 };
 
 export function SidebarNav({ groups }: { groups: NavGroup[] }) {

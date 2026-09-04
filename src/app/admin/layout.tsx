@@ -102,6 +102,18 @@ const NAV: { title: string; items: NavEntry[] }[] = [
         icon: "audit",
         needs: ["admins.manage"],
       },
+      /*
+        Its own capability rather than `admins.manage`. What visitors typed,
+        with an address beside it, is a different kind of trust from the list of
+        who may edit a scoreline — and the person who should read one need not
+        be the person who may read the other.
+      */
+      {
+        href: "/admin/chat",
+        label: "Assistant",
+        icon: "chat",
+        needs: ["chat.read"],
+      },
     ],
   },
 ];
