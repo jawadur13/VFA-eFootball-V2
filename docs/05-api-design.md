@@ -11,8 +11,26 @@ for permissions to drift out of step. Reads go through a typed server module;
 writes go through server actions. Both are guarded by the same RLS that would
 have guarded an API.
 
-The one HTTP endpoint is `/api/keep-alive`, a cron ping that stops the free tier
-pausing the database. It authenticates with `CRON_SECRET`.
+There are two HTTP endpoints, and both are exceptions with a reason.
+
+`/api/keep-alive` is a cron ping that stops the free tier pausing the database.
+It authenticates with `CRON_SECRET`. It also clears the IP from chat rows older
+than 150 days, hung off this schedule rather than given its own — a second cron
+is a second thing that can quietly stop running, and a retention rule nobody
+notices has stopped is not a retention rule.
+
+`/api/chat` is the assistant. It is a route and not a server action for exactly
+one reason: **an action returns a value, and this has to return a stream.** The
+answer is written a word at a time and shown a word at a time, over a prompt of
+some 74,000 tokens whose first token takes a second or two to arrive; the same
+answer delivered whole, five seconds later, reads as broken. There is no way to
+stream from a server action.
+
+Nothing else about it departs from the rules above. It reads through the same
+cached, tagged layer as every page, writes nothing a visitor can see, takes no
+authenticated action, and is excluded from the proxy's auth round trip in
+`src/proxy.ts` because it has no user to look up. Its guards run cheapest-first:
+rate limit, then length, then the model.
 
 ## 2 · The read layer
 

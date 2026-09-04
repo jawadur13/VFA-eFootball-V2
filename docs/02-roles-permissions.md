@@ -31,8 +31,8 @@ Promotion to super admin is the owner's alone, and is a deliberate act on
 
 ## 3 · Capabilities
 
-Fifteen values of the `admin_capability` enum. Twelve can be granted; three are
-reserved and can never be handed out.
+Sixteen values of the `admin_capability` enum. Thirteen can be granted; three
+are reserved and can never be handed out.
 
 | Capability            | Lets you                                                                                                                               |
 | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
@@ -47,10 +47,18 @@ reserved and can never be handed out.
 | `standings.adjust`    | Dock or award points, with a published reason                                                                                          |
 | `news.manage`         | Write and publish news                                                                                                                 |
 | `rules.manage`        | Edit and publish the rulebook                                                                                                          |
+| `chat.read`           | Read what visitors asked the assistant                                                                                                 |
 | `season.manage`       | Create, activate and export seasons                                                                                                    |
 | **`season.close`**    | Close a season — _reserved, owner and super admin_                                                                                     |
 | **`season.reopen`**   | Reopen a closed season — _reserved, owner only_                                                                                        |
 | **`admins.manage`**   | Create admins and grant capabilities — _reserved_                                                                                      |
+
+`chat.read` is deliberately its own capability rather than part of
+`admins.manage`. What visitors typed, with their address beside it, is a
+different kind of trust from the list of who may edit a scoreline — and the
+person who should read one need not be the person who may read the other. It
+guards `/admin/chat` and the `chat_messages` read policy, which is the same
+capability in both places rather than the page being the only thing in the way.
 
 ## 4 · How it is enforced
 

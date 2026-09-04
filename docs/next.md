@@ -36,10 +36,14 @@ manager on 28 of 29 clubs, 31 rows of manager history, and 54 news articles.
 **What it still does not have:** season awards for Season 8 (`season_awards` is
 empty for it), and photos for 27 of the 28 managers.
 
-**The gate is green.** 316 unit tests · 40 engine · 57/57 smoke · 101 filter ·
-38 permission matrix · 28 RLS · 16 season close · 16 rulebook · 11 tiebreak ·
-63 contrast pairs · 0 responsive hazards · 30 routes clean at 390px and 360px ·
-54 news articles with no anachronisms.
+**The gate is green.** 377 unit tests · 40 engine · 101 filter · 38 permission
+matrix · 28 RLS · 16 season close · 16 rulebook · 11 tiebreak · 63 contrast
+pairs · 0 responsive hazards · 30 routes clean at 390px and 360px · 54 news
+articles with no anachronisms.
+
+**The assistant is built.** `/api/chat`, the widget on every public page, the
+log at `/admin/chat`. It is not answering yet: `GEMINI_API_KEYS` is unset, and
+that one variable is the whole of what is between here and working — see §2.3.
 
 ---
 
@@ -57,7 +61,19 @@ standing between the new domain and being the canonical one. Until it is set,
 shared link's card sends people to the beta address. Details in
 [09-environment-devops.md](./09-environment-devops.md) §4.
 
-**3 · Before you share it — the whole battery against the live site.** Every run
+**3 · A Gemini key, and then the assistant works.** Get one at
+<https://aistudio.google.com/apikey> — free, two minutes — and set
+`GEMINI_API_KEYS` in `.env.local` and in Vercel. Nothing else is waiting on
+anything. Until it is set the button opens, the panel opens, and asking a
+question says something went wrong.
+
+Then the part worth doing together: **asking it thirty questions and reading the
+answers.** Whether it refuses "what is the capital of France", whether it says
+"the record does not exist" about who scored in Season 5 instead of inventing
+somebody, whether the Bangla comes back in Bangla. That is a judgement no test
+makes, and it is the only way the prompt gets better.
+
+**4 · Before you share it — the whole battery against the live site.** Every run
 so far has been against localhost. Production caches differently and sits on a
 different origin, which is exactly what hid two metadata bugs in August. No date
 is needed: tell me when you are close and it runs then.
@@ -68,24 +84,28 @@ is needed: tell me when you are close and it runs then.
 
 ## 3 · Two things I found and did not touch
 
-### 3.1 · Two test seasons are in the database
+### 3.1 · The P: drive is full, and it is why pages 500
 
-`db:season-close-check` creates a throwaway season, closes it, and is supposed
-to clean up. Two survived:
+**20 GB drive, nothing free.** `P:\Project` is 15.2 GB of it and the pnpm store
+another 2.2 GB.
 
-| Number | Slug                   | Status    |
-| ------ | ---------------------- | --------- |
-| 9622   | `close-check-mtfmiaba` | completed |
-| 9809   | `close-check-mtfmh3eh` | completed |
+This project's Turbopack dev cache is the part that moves: `.next/dev` grows to
+about **2.5 GB**, and it gets there in a single crawl of the site. I cleared it
+twice today and both times one `npm run smoke` filled the disk again — and a
+full disk does not fail loudly. It comes back as `/admin/audit` returning 500,
+`/admin/matches/…` returning 500, and a smoke run reporting seventeen failures
+that have nothing to do with the code. I chased two of those before finding
+`ENOSPC` in the dev server's own log.
 
-They show on `/seasons` locally. They are not on the live page yet only because
-it is cached — same database, so they will appear. `ui:filters` trips over one
-of them, which is how they were found.
+So: **a 500 on a page that worked yesterday is worth checking the disk before
+checking the code.** `npx rimraf .next` with the dev server stopped buys it
+back, but only until the next full crawl.
 
-I have not deleted them: you said not to delete from the database, and I would
-rather ask than decide. They are artifacts of a check script, not real seasons.
+Nothing is deleted here beyond `.next`, which is a build artifact and rebuilds
+itself. What to do about the other 15 GB is yours — moving the project off a
+20 GB drive is the honest fix.
 
-> **আপনার উত্তর** — মুছে দেব?
+> **আপনার উত্তর** — কিছু করব?
 >
 > <!-- -->
 

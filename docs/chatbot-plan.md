@@ -1,5 +1,26 @@
 # VFA Chatbot — plan, draft 2
 
+> ## ✅ Built — 4 September 2026
+>
+> Everything below is implemented, with your comments in §3, §4, §5 and §7
+> followed as written. Kept as the record of what was decided and why.
+>
+> | Decision | Where it lives now |
+> | --- | --- |
+> | The whole league in the prompt, no retrieval | [`src/server/chat/digest.ts`](../src/server/chat/digest.ts) — 46k tokens, every cache tag |
+> | Voice, refusals, "the joke goes in the sentence" | [`src/server/chat/prompt.ts`](../src/server/chat/prompt.ts) |
+> | One key, rotation written anyway | [`src/server/chat/gemini.ts`](../src/server/chat/gemini.ts) — `KeyRing`, 60s cooldown |
+> | The endpoint, streaming | [`src/app/api/chat/route.ts`](../src/app/api/chat/route.ts) |
+> | Floating button, floating panel, no privacy line | [`src/components/public/chat/chat-widget.tsx`](../src/components/public/chat/chat-widget.tsx) |
+> | 68 starters, four at random from four categories | [`src/lib/chat-starters.ts`](../src/lib/chat-starters.ts) |
+> | The log, and 150-day IP clearing | [`0031_chat_log.sql`](../supabase/migrations/0031_chat_log.sql), [`src/server/chat/log.ts`](../src/server/chat/log.ts) |
+> | Its own capability | [`0030_chat_read_capability.sql`](../supabase/migrations/0030_chat_read_capability.sql) — `chat.read` |
+> | Reading it back | [`/admin/chat`](../src/app/admin/chat/page.tsx) |
+>
+> **One thing left: `GEMINI_API_KEYS`.** Until it is set the panel opens and
+> asking a question says something went wrong. Then §8 — the thirty questions —
+> which is yours to run.
+
 > **আপনার মন্তব্যের জায়গা প্রতিটা সেকশনের শেষে।** যেটা বদলাতে চান লিখে দিন;
 > যেটায় কিছু লেখেননি ধরে নেব ঠিক আছে।
 

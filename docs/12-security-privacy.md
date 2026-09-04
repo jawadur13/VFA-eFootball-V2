@@ -64,6 +64,13 @@ SVG crests are optimised by `next/image`, which is off by default because SVG ca
 carry scripts. It is enabled together with the hardening Next documents: served
 as an attachment, under a CSP that forbids scripts and sandboxes the document.
 
+The assistant's answers render through that same parser. A language model can be
+talked into writing `<script>` far more easily than an admin can be, and the
+answer to that here is not a sanitiser to remember but the fact that there is
+nowhere for markup to go: the parser emits nodes. Model output is one more
+untrusted string arriving at a renderer that has never been able to produce
+HTML.
+
 ## 5 · Accountability
 
 `audit_log` records actor, action, entity, before and after, append-only. With
@@ -82,6 +89,33 @@ No addresses, no payment data, nothing special-category.
 Neither people nor clubs are ever deleted, because their history is the point —
 they are retired instead. A player with no recorded statistics can be hard
 deleted, which covers the typo case without endangering an archive.
+
+### The assistant's log
+
+`chat_messages` holds every exchange: the question, the answer, a random
+per-tab session id, the address it came from, the user agent, and what it cost.
+Written by the service role, readable only with `chat.read`, and never readable
+by the person who asked — a visitor typing into a box has no way to read the box
+back, and anonymous rows that anonymous users may select are a table waiting to
+be scraped.
+
+**The IP is cleared after 150 days.** Not the row: the address, and only the
+address. Questions and answers stay, because those say how the league uses this
+and say nothing about who asked. The clearing runs daily as part of
+`/api/keep-alive`, and there is no way for an admin to edit any of these rows —
+a log somebody can tidy up says whatever the tidier preferred.
+
+Refusals are logged with the reason. That is the half of this worth reading: a
+refused question is either a fair one the prompt wrongly turned down — a bug
+that is otherwise completely invisible, because the person who hit it simply
+went away — or somebody finding out what the assistant will do.
+
+**What leaves the building.** Questions go to Google's Gemini API. On the free
+tier, outside the EEA, UK and Switzerland, Google may use them to improve its
+products; the paid tier does not. This is not disclosed in the widget, by
+decision — the league's members are told in the printed documents shared with
+them, and that is where it belongs. Nothing about a visitor is sent beyond the
+question itself: no address, no session, no account, no page they came from.
 
 ## 7 · Secrets
 

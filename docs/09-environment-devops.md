@@ -28,11 +28,61 @@ verification scripts all create their own throwaway rows and remove them, and
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD`                 | The owner account; also used by the verification scripts                                                                                                          |
 | `CRON_SECRET`                                    | Shared secret for the keep-alive route                                                                                                                            |
 | `ERROR_WEBHOOK_URL`                              | Optional. Server-side failures are POSTed here as well as logged                                                                                                  |
+| `GEMINI_API_KEYS`                                | **Server only.** Comma-separated Gemini keys for the assistant. Unset, the chat endpoint errors and nothing else is affected                                       |
+| `GEMINI_MODEL`                                   | Optional. Defaults to `gemini-3.5-flash-lite`. Set it when that 404s — see below                                                                                   |
 | `SMOKE_BASE_URL`                                 | Optional. Where the scripts point; defaults to localhost:3000                                                                                                     |
 | `SMOKE_MANAGER_EMAIL` / `SMOKE_MANAGER_PASSWORD` | Optional. Includes the manager dashboard in the smoke run                                                                                                         |
 
 Supabase's newer key naming is used throughout: `sb_publishable_…` and
 `sb_secret_…`, not the legacy anon/service-role names.
+
+### `GEMINI_API_KEYS`, and why it is a list
+
+The assistant sends the whole league — around 74,000 tokens — with every
+question, so input quota is the only quota that matters. One key is the normal
+case, and the code rotates through a list of one without noticing.
+
+**Adding a second key only helps if it comes from a second Google account.**
+Google applies free-tier limits per *project*, not per key: five keys made in
+one account share one quota and buy nothing at all. More quota means more
+accounts, each with its own project, and each a thing to maintain — a flagged
+account's key stops working *silently*, and nothing tells you which one died.
+
+Before going down that road, price the alternative. At a thousand questions a
+month, a paid key on Flash-Lite is roughly a dollar or two: less trouble than
+five Google accounts, no question about the terms of service, and the paid tier
+does not train on what visitors type.
+
+### When the model 404s
+
+`gemini-2.5-flash-lite` was the first default here and the key issued on 4
+September could not use it: **"no longer available to new users"** — a 404, for
+a model still serving everybody who already had it. So a working deployment can
+keep running while a fresh key cannot start.
+
+The fix is one environment variable, which is why the model is one. List what a
+key can actually reach:
+
+```bash
+curl "https://generativelanguage.googleapis.com/v1beta/models?key=$KEY"
+```
+
+and set `GEMINI_MODEL` to whichever flash-lite is current. `gemini-flash-lite-latest`
+is a floating alias that never 404s — but it lets the model change underneath a
+prompt tuned against a specific one, which is a worse surprise than a clear
+error.
+
+Rotation behaviour: round-robin, and a key that returns `429` is rested for
+sixty seconds while the ring moves on. If every key is cooling, the request
+fails fast rather than waiting — a visitor watching an empty panel is not helped
+by a request that eventually succeeds.
+
+### Vercel function limits
+
+`vercel.json` raises `/api/chat` to `maxDuration: 30`. The Hobby default is ten
+seconds, and a long answer over a prompt that size can exceed it — being cut off
+mid-sentence is the worst failure available, because it reads as a bug in the
+answer rather than a timeout.
 
 ## 3 · Migrations
 
