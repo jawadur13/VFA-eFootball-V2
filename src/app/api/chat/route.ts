@@ -120,10 +120,21 @@ export async function POST(request: Request) {
   // --- 3 · the model --------------------------------------------------------
   try {
     const digest = await getLeagueDigest();
+    /*
+      The deadline counts from the top of the request, not from the model call.
+
+      Building the digest is part of the same thirty seconds — on a cold
+      function it reads a dozen tables — and a budget that started at the model
+      overran live by exactly that much: an answer cut off mid-sentence at 29.8
+      seconds, which reads as a broken answer rather than a timeout. Four
+      seconds of the thirty are left spare for the last of the stream to reach
+      the browser.
+    */
     const { chunks, usage } = await ask(
       systemPrompt(digest.text),
       history,
       request.signal,
+      started + (maxDuration - 4) * 1000,
     );
 
     let answer = "";
