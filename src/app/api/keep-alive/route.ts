@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { redactOldIps } from "@/server/chat/log";
 
 /**
  * Keeps the Supabase free tier from pausing.
@@ -42,5 +43,24 @@ export async function GET(request: Request) {
     return Response.json({ ok: false, error: error.message }, { status: 500 });
   }
 
-  return Response.json({ ok: true, ms: Date.now() - started });
+  /*
+    While it is here: clear the IP off chat rows older than 150 days.
+
+    Hung off this cron rather than given its own, because a second schedule is a
+    second thing that can quietly stop running — and a retention rule nobody
+    notices has stopped is not a retention rule. This one either runs with the
+    keep-alive or the keep-alive is already broken and visible.
+
+    A failure here does not fail the route. The point of this endpoint is to
+    keep the database awake; it has already done that by the time this runs, and
+    reporting failure would make an alert fire about the wrong thing.
+  */
+  let redacted: number | null = null;
+  try {
+    redacted = await redactOldIps();
+  } catch (redactError) {
+    console.error("chat ip redaction:", redactError);
+  }
+
+  return Response.json({ ok: true, ms: Date.now() - started, redacted });
 }
