@@ -129,8 +129,17 @@ export default async function AdminChatPage({
               ) : null}
 
               {row.refusalReason ? (
-                <p className="text-small text-fg-muted">
-                  Refused: {row.refusalReason}
+                /*
+                  The column is named for refusals and now carries the reason a
+                  request failed as well, so the label follows the outcome
+                  rather than the column. An error row reading "Refused:
+                  overloaded" says two contradictory things at once.
+                */
+                <p className="text-small break-words text-fg-muted">
+                  <span className="text-fg-subtle">
+                    {row.outcome === "refused" ? "Refused" : "Why"}:{" "}
+                  </span>
+                  {row.refusalReason}
                 </p>
               ) : null}
             </li>

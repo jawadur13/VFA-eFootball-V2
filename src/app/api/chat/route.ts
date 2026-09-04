@@ -190,7 +190,9 @@ export async function POST(request: Request) {
       sessionId,
       question: question.text,
       outcome: "error",
-      refusalReason: failure ? `${failure.reason}: ${failure.message}` : String(error),
+      refusalReason: failure
+        ? `${failure.reason}: ${tidy(failure.message)}`
+        : String(error).slice(0, 300),
       ip,
       userAgent,
       language: detectLanguage(question.text),
@@ -200,6 +202,18 @@ export async function POST(request: Request) {
     const { status, text } = visitorFacing(failure);
     return Response.json({ error: text }, { status });
   }
+}
+
+/**
+ * Google's error body, as one readable line.
+ *
+ * It arrives as a pretty-printed JSON envelope, so the log showed four lines of
+ * braces before the sentence that mattered. The sentence is the whole of what
+ * anybody reads it for.
+ */
+function tidy(message: string): string {
+  const sentence = message.match(/"message"\s*:\s*"([^"]+)"/)?.[1];
+  return (sentence ?? message).replace(/\s+/g, " ").trim().slice(0, 300);
 }
 
 /**
