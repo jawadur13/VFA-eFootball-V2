@@ -173,28 +173,63 @@ export async function POST(request: Request) {
 
     return new Response(stream, { headers: STREAM_HEADERS });
   } catch (error) {
-    const status = error instanceof GeminiError ? error.status : 500;
+    const failure = error instanceof GeminiError ? error : null;
     console.error("chat:", error);
 
+    /*
+      The reason is written to the row, not just to the console.
+
+      "Something went wrong" covered three unrelated failures — no key, the
+      model overloaded, the model retired — and telling them apart meant
+      reading a server log. On a deployment whose logs live somewhere else that
+      is guesswork, and it was: a live 500 could not be told from a local one
+      without timing the request. The row is the copy anybody will actually
+      have later, so the reason goes in it.
+    */
     await logExchange({
       sessionId,
       question: question.text,
       outcome: "error",
+      refusalReason: failure ? `${failure.reason}: ${failure.message}` : String(error),
       ip,
       userAgent,
       language: detectLanguage(question.text),
       latencyMs: Date.now() - started,
     });
 
-    return Response.json(
-      {
-        error:
-          status === 429
-            ? "The assistant is busy. Try again in a minute."
-            : "Something went wrong. Try again.",
-      },
-      { status: status === 429 ? 429 : 500 },
-    );
+    const { status, text } = visitorFacing(failure);
+    return Response.json({ error: text }, { status });
+  }
+}
+
+/**
+ * What the person in the panel is told.
+ *
+ * Different words for different failures, because "try again" is bad advice
+ * when the key is missing and good advice when the model is momentarily busy —
+ * and somebody who follows bad advice four times concludes the thing is broken
+ * rather than that it is not switched on.
+ *
+ * None of these name the model, the provider or the environment variable. That
+ * belongs in the log, which an admin reads; a visitor asking who won Season 3
+ * is owed a sentence, not a diagnosis.
+ */
+function visitorFacing(failure: GeminiError | null): { status: number; text: string } {
+  switch (failure?.reason) {
+    case "rate_limited":
+      return { status: 429, text: "The assistant is busy. Try again in a minute." };
+    case "overloaded":
+      return { status: 503, text: "The assistant is very busy right now. Try again in a moment." };
+    case "not_configured":
+    case "model_gone":
+      /*
+        Both are the site's fault and neither is fixed by trying again, so the
+        message does not suggest it. They stay one sentence to the visitor and
+        are told apart in the log.
+      */
+      return { status: 500, text: "The assistant is not available at the moment." };
+    default:
+      return { status: 500, text: "Something went wrong. Try again." };
   }
 }
 

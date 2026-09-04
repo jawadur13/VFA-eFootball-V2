@@ -113,6 +113,15 @@ export function keyRing(): KeyRing {
   return ring;
 }
 
+/**
+ * How long into a request a retry is still worth starting.
+ *
+ * The route has thirty seconds on Vercel Hobby. Eight leaves room for a second
+ * attempt and the generation that follows it; past that, failing honestly beats
+ * being killed halfway.
+ */
+const RETRY_BUDGET_MS = 8_000;
+
 /* --------------------------------------------------------------- request -- */
 
 export type Turn = { role: "user" | "model"; text: string };
@@ -126,10 +135,28 @@ export type StreamResult = {
   usage: Promise<Usage | null>;
 };
 
+/**
+ * Why the model could not answer.
+ *
+ * Three quite different failures used to arrive as one opaque "something went
+ * wrong": no key configured, the model overloaded, and the model retired out
+ * from under a new key. Telling them apart took a server log every time, and on
+ * a deployment whose logs are somewhere else it took guesswork. So the reason
+ * travels with the error, reaches the visitor as different words, and is
+ * written to the row — which is the only copy anyone will have later.
+ */
+export type FailureReason =
+  | "not_configured"
+  | "overloaded"
+  | "rate_limited"
+  | "model_gone"
+  | "upstream";
+
 export class GeminiError extends Error {
   constructor(
     message: string,
     readonly status: number,
+    readonly reason: FailureReason = "upstream",
   ) {
     super(message);
     this.name = "GeminiError";
@@ -155,10 +182,16 @@ export async function ask(
 ): Promise<StreamResult> {
   const keys = keyRing();
   if (keys.size === 0) {
-    throw new GeminiError("No Gemini API key is configured.", 500);
+    throw new GeminiError(
+      "GEMINI_API_KEYS is not set. The assistant cannot answer anything.",
+      500,
+      "not_configured",
+    );
   }
 
+  const startedAt = Date.now();
   let lastStatus = 0;
+  let retriedOverload = false;
   for (let attempt = 0; attempt < keys.size; attempt++) {
     const key = keys.take();
     if (key === null) break;
@@ -225,11 +258,39 @@ export async function ask(
       continue;
     }
 
+    /*
+      503 is Google shedding the request — "spikes in demand are usually
+      temporary". Worth one more try, but only if there is time for one.
+
+      **The time check is the important half.** Measured during an outage on 4
+      September, a 503 took between fifteen and seventy seconds to come back,
+      against a function budget of thirty. A retry that fires after an
+      eighteen-second failure cannot finish; it just turns an honest error into
+      a killed function, which the visitor sees as nothing at all. So it retries
+      only when the first attempt failed quickly enough that a second fits —
+      which is exactly the case where retrying was going to help.
+    */
+    if (
+      response.status === 503 &&
+      !retriedOverload &&
+      Date.now() - startedAt < RETRY_BUDGET_MS
+    ) {
+      retriedOverload = true;
+      await new Promise((resolve) => setTimeout(resolve, 1_000));
+      attempt -= 1;
+      continue;
+    }
+
     if (!response.ok || !response.body) {
       const detail = await response.text().catch(() => "");
       throw new GeminiError(
         `Gemini returned ${response.status}. ${detail.slice(0, 200)}`,
         response.status,
+        response.status === 503
+          ? "overloaded"
+          : response.status === 404
+            ? "model_gone"
+            : "upstream",
       );
     }
 
@@ -237,10 +298,9 @@ export async function ask(
   }
 
   throw new GeminiError(
-    lastStatus === 429
-      ? "Every key is rate limited."
-      : "No key was available.",
+    lastStatus === 429 ? "Every key is rate limited." : "No key was available.",
     429,
+    "rate_limited",
   );
 }
 
