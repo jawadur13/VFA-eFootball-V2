@@ -15,6 +15,16 @@ export default defineConfig({
   resolve: {
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),
+      /*
+        `server-only` is a build-time guard with no runtime behaviour and no
+        resolvable export outside a bundler, so a module that correctly declares
+        itself server-only cannot be imported here at all. Stubbing it makes
+        those modules testable and gives up nothing: `next build` still resolves
+        the real package, and still fails if one of them reaches the client.
+      */
+      "server-only": fileURLToPath(
+        new URL("./test/stubs/server-only.ts", import.meta.url),
+      ),
     },
   },
 });
