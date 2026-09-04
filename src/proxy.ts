@@ -6,8 +6,17 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Run on all paths except static assets and image optimization.
+  /*
+    All paths except static assets, image optimization — and the assistant.
+
+    `/api/chat` is excluded because `updateSession` calls Supabase Auth on every
+    request that reaches it, and the chat route has no user, reads nothing
+    behind RLS and takes no authenticated action. That round trip would be pure
+    added latency in front of a response whose entire design is about getting
+    the first word out quickly, bought in exchange for a session that nothing
+    downstream ever looks at.
+  */
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|logos|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|logos|api/chat|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
   ],
 };
