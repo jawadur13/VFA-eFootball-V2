@@ -27,7 +27,7 @@
 
 - Five parallel reviews: security; database and data layer; responsive UI and a11y; Next.js, SEO and tooling; domain logic and chat.
 - Plus tool runs: `tsc`, `eslint`, `vitest` and `next build`.
-- No dev server or live site was available: there is no `.env.local` and no production URL. So responsive findings come from reading the classes, not from rendering. See §9 for how to close that gap.
+- Responsive findings were first found by reading the code, then **checked on production** (`https://vfa-efootball.pro.bd/`) in a headless Chromium sweep: 31 public routes × 9 viewports, GET requests only. Results are in **§6.1**. A finding confirmed on the live site is marked 🌐.
 
 ---
 
@@ -326,7 +326,7 @@ The serious problems sit in a few places:
 
 ## 6 · Responsive matrix — what each screen size needs
 
-This audit read the classes and did not render them. ✅ = no issue found in code · ⚠️ = known issue · ❓ = not tested anywhere.
+Public columns were rendered on production (§6.1). Admin and dashboard columns come from reading the code, because those pages need a login. ✅ = no issue found · ⚠️ = known issue · ❓ = not tested anywhere.
 
 | Width | Public | Admin | Dashboard | Key items |
 |---|:--:|:--:|:--:|---|
@@ -339,6 +339,45 @@ This audit read the classes and did not render them. ✅ = no issue found in cod
 | **1920** | ✅ | ⚠️ | ✅ | UI-9 admin stretches |
 | **2560+** | ✅ (capped `max-w-6xl`) | ⚠️ | ✅ (`max-w-4xl`) | UI-9 |
 | **iPhone installed PWA** | ✅ | ✅ | ⚠️ | UI-11 notch |
+
+### 6.1 · 🌐 Live production sweep (2026-11-06)
+
+**Setup.** Headless Chromium against `https://vfa-efootball.pro.bd/`, read-only GETs.
+
+- **Viewports:** 320×640, 375×812, 414×896, 768×1024, 1024×768, 1440×900, 1920×1080, 2560×1440, 844×390 (landscape).
+- **Routes:** every public list page; one team, player, manager, match, news article, competition and archive season (with its standings, stats and results); `/login`; and a 404.
+- **Measured on each route:** page-level overflow, elements wider than the viewport outside a scroll container, clipped tab lists, table columns that start off-screen, input font sizes, tap targets under 32px, the `<h1>` count, images without `alt`, and console and network errors.
+
+**The good news**
+
+- **No page scrolls sideways** at any width, on any route, except the 404 page at 320px (6px, UI-19).
+- **Zero console errors and zero failed requests** on all 31 routes. The only exception is the intended 404.
+- At 1920 and 2560 the public `<main>` is capped at 1152px, so ultra-wide screens are fine.
+- Every image has an `alt` attribute.
+
+**Confirmed on the live site**
+
+| Finding | Evidence |
+|---|---|
+| **UI-1 🌐 Tabs clipped** | `/teams/apex-aces`: 6 tabs. The first tab sits **201px (320) / 173px (375) / 154px (414) before the scroll start** and setting `scrollLeft` cannot reach it. "Overview" and "Squad" are unreachable on every phone, so the default tab can't be returned to. Screenshot: `img-15/team-320.png`. |
+| **UI-4 🌐 Standings Pts off-screen** | At 320 the hidden columns are `D/L/GF/GA/GD/Pts`, at 375 `GF/GA/GD/Pts`, at 414 `GA/GD/Pts`. This affects `/`, `/standings`, `/competitions/[slug]` and `/seasons/[slug]/standings`. A long name ("Wretchedly Terrible FC") also runs into the **P** column, and the chat button covers rows 9–10. Screenshot: `img-15/standings-375.png`. |
+| **UI-13 🌐 Other tables** | `/stats`: the ranked metric (**Goals**, G, A) is off-screen at 320–414. `/players/[id]`: **G/A** is off-screen. `/records`: `GF…Win %/Titles`. `/honours`: **Won** at 320–375. |
+| **UI-2 🌐 iOS zoom** | Chat textarea is **13px**. Mobile-menu search is **15px**. At ≥768 (iPad, which zooms too) the nav search, the page filter search and the login email/password inputs are **15px**. Phone-width login inputs are 16px, which is correct. |
+| **UI-3 🌐 Chat in landscape** | At 844×390 the panel is **294px tall**, with about 160px for messages *before* the keyboard opens. Screenshot: `img-15/chat-landscape.png`. |
+| **UI-12 🌐 Tap targets** | Elements under 32px at phone widths: `/schedule` **~580**, `/results` 138, `/stats` 118, `/records` 84, `/honours` 55, and about 18–46 everywhere else (nav and footer links). |
+| **UI-19 🌐 404 buttons** | At 320, `div.flex.gap-3` ends at x=326, making the page 6px wider than the viewport. |
+| **UI-20 🌐 No h1** | `/login` and `/matches/[id]` have **0** `<h1>` at every width. |
+| **CHAT-5 🌐 Stale copy** | The panel subtitle reads "Eight seasons of it, off by heart." Screenshot: `img-15/chat-375.png`. |
+| **DOM-4 🌐 Times shown in UTC** | The home hero shows the GW18 deadline as **"30 Aug 2026, 17:59"**. 17:59 UTC is 23:59 in Dhaka, so the stored value looks right but fans see UTC. |
+
+**Observation (data, not code):** in November the home page still shows *Season 08 · Gameweek 18 · Deadline passed (30 Aug)*. If Season 9 has started, the active season or current gameweek hasn't been switched in admin.
+
+| | |
+|---|---|
+| ![Team tabs at 320px — Overview and Squad cut off](img-15/team-320.png) | ![Standings at 375px — Pts off-screen, chat button covering rows](img-15/standings-375.png) |
+| Team page, 320px: tabs start at "Fixtures" | Standings, 375px: no GF/GA/GD/**Pts** |
+| ![Chat at 375px](img-15/chat-375.png) | ![Chat on a landscape phone](img-15/chat-landscape.png) |
+| Chat, 375px: 13px input, stale subtitle | Chat, 844×390: about 160px for messages |
 
 ---
 
@@ -390,6 +429,7 @@ Ordered by value for effort, for the three audiences.
 
 ## 9 · Limits of this audit and how to close them
 
-- **No rendering.** No `.env.local` and no production URL were available, so responsive findings come from reading Tailwind classes. To confirm, run `npm run dev` with credentials and then the widened `ui:responsive` / `ui:mobile` checks (UI-6), or share the production URL for a headless-browser sweep at every width in §6.
+- **Rendering covers public pages only.** The live sweep (§6.1) covered every public route. **Admin and dashboard pages need a login and were not rendered**, so their UI findings (UI-5, UI-8 to UI-11, UI-15, UI-16) come from reading the code. A sweep with a test admin account would confirm them.
+- **Headless Chromium is not iOS Safari.** iOS zoom and keyboard behaviour (UI-2, UI-3) were inferred from measured font sizes and panel heights. A real iPhone check would confirm them.
 - **No live database.** Everything marked **[verify]**, and especially SEC-1, SEC-5 and SEC-6, depends on the live project's grants. A 5-minute check with a test manager account settles SEC-1.
 - **The build stops at prerender** without Supabase env vars, so bundle sizes and the route table were not measured.
