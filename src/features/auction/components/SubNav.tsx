@@ -1,0 +1,80 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useI18n } from "../i18n/context";
+import { cx } from "./ui";
+
+const LINKS = ["overview", "rules", "retention", "simulator", "scenarios", "faq"] as const;
+
+/**
+ * The explainer's own top bar, reduced to what the site header does not do:
+ * the section links and the language switch. It sticks just under the site
+ * header, whose height is measured rather than assumed — the header grows on a
+ * phone (a 44px menu button) and in an installed app (the safe-area inset).
+ */
+export function SubNav() {
+  const { t, toggle } = useI18n();
+  const [active, setActive] = useState<string>("overview");
+  const [top, setTop] = useState<number | null>(null);
+
+  useEffect(() => {
+    const sections = LINKS.map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
+    const io = new IntersectionObserver(
+      (entries) => {
+        const vis = entries.filter((e) => e.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (vis[0]) setActive(vis[0].target.id);
+      },
+      { rootMargin: "-35% 0px -55% 0px", threshold: [0, 0.25, 0.5] },
+    );
+    sections.forEach((s) => io.observe(s));
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const header = document.querySelector<HTMLElement>("body header.sticky");
+    if (!header) return;
+    const ro = new ResizeObserver(() => setTop(header.offsetHeight));
+    ro.observe(header);
+    return () => ro.disconnect();
+  }, []);
+
+  return (
+    <div
+      className={cx(
+        "sticky z-30 border-b border-auc-line/60 bg-auc-bg/90 backdrop-blur-md",
+        top === null && "top-[69px] lg:top-[61px]",
+      )}
+      style={top === null ? undefined : { top }}
+    >
+      <div className="mx-auto flex h-12 max-w-6xl items-center gap-3 px-4 sm:px-6">
+        <span className="display hidden shrink-0 text-sm font-bold md:block">{t.nav.product}</span>
+        <nav aria-label="Sections" className="no-scrollbar -mx-1 flex min-w-0 flex-1 justify-start overflow-x-auto md:justify-center">
+          <ul className="flex gap-0.5 px-1">
+            {LINKS.map((id) => (
+              <li key={id}>
+                <a
+                  href={`#${id}`}
+                  aria-current={active === id ? "true" : undefined}
+                  className={cx(
+                    "block whitespace-nowrap rounded-md px-2.5 py-1.5 text-[13px] font-medium transition-colors sm:px-3 sm:text-sm",
+                    active === id ? "bg-auc-brand-2 text-auc-fg" : "text-auc-muted hover:bg-auc-elev hover:text-auc-fg",
+                  )}
+                >
+                  {t.nav[id]}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <button
+          type="button"
+          onClick={toggle}
+          aria-label={t.nav.switchLabel}
+          className="shrink-0 rounded-md border border-auc-input px-2.5 py-1 text-[13px] font-semibold text-auc-fg transition-colors hover:bg-auc-elev sm:px-3"
+        >
+          {t.nav.switchTo}
+        </button>
+      </div>
+    </div>
+  );
+}

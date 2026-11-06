@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { getCurrentSeason, listSeasons } from "@/server/public/seasons";
 import { getSitemapData } from "@/server/public/sitemap-data";
 import { SITE_URL } from "@/lib/site-url";
+import { AUCTION_PROMO } from "@/features/auction/promo"; // Season 09 auction — temporary
 
 /**
  * Only public, indexable URLs.
@@ -42,6 +43,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "seasons", changeFrequency: "yearly", priority: 0.5 },
     { path: "honours", changeFrequency: "yearly", priority: 0.5 },
     { path: "rules", changeFrequency: "monthly", priority: 0.4 },
+    ...(AUCTION_PROMO ? [{ path: "auction-rule", changeFrequency: "weekly" as const, priority: 0.7 }] : []),
   ];
 
   const entries: MetadataRoute.Sitemap = staticPaths.map((s) => ({

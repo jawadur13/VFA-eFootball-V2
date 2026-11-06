@@ -1,0 +1,13 @@
+/**
+ * The one switch for the Season 09 auction promotion.
+ *
+ * While true: an "Auction S09" entry in the public nav (desktop and the phone
+ * menu), a banner near the top of the home page, and /auction-rule in the
+ * sitemap. The /auction-rule page itself works either way.
+ *
+ * No end date on purpose — the owner will say when the auction is over. Then
+ * set this to false (or remove the feature: see README.md beside this file).
+ */
+export const AUCTION_PROMO = true;
+
+export const AUCTION_HREF = "/auction-rule";

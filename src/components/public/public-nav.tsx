@@ -6,6 +6,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { ChevronDown, Menu, Search, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { AuctionNavLink } from "@/features/auction/promo-links"; // Season 09 auction — temporary
 
 /**
  * The public navigation, grouped.
@@ -208,6 +209,7 @@ export function PublicNav() {
           >
             {NEWS.label}
           </Link>
+          <AuctionNavLink variant="bar" />
 
           {GROUPS.map((group) => {
             const isOpen = menu === group.label;
@@ -382,6 +384,7 @@ export function PublicNav() {
             />
           </form>
 
+          <AuctionNavLink variant="drawer" />
           <div className="grid grid-cols-2 gap-1">
             {ALL_LINKS.map((link, index) => (
               <Link
