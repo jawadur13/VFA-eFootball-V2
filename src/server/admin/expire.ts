@@ -1,7 +1,7 @@
 import "server-only";
 
 import { updateTag } from "next/cache";
-import { TAGS_FOR_TABLE, type CacheTag } from "@/server/cache";
+import { TAGS_FOR_TABLE, type CacheTag, type TableName } from "@/server/cache";
 
 /**
  * Expire the caches a write just invalidated.
@@ -16,10 +16,10 @@ import { TAGS_FOR_TABLE, type CacheTag } from "@/server/cache";
  * their own change on the next request, not stale content while it refreshes.
  * Must be called from inside a Server Action.
  */
-export function expire(...tables: string[]): void {
+export function expire(...tables: TableName[]): void {
   const tags = new Set<CacheTag>();
   for (const table of tables) {
-    for (const tag of TAGS_FOR_TABLE[table] ?? []) tags.add(tag);
+    for (const tag of TAGS_FOR_TABLE[table]) tags.add(tag);
   }
   for (const tag of tags) updateTag(tag);
 }

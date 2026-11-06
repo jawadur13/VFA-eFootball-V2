@@ -1,6 +1,7 @@
 import "server-only";
 
 import { must } from "@/server/public/must";
+import { onlyGames } from "@/server/public/only-games";
 
 import { cacheLife, cacheTag } from "next/cache";
 import { TAG } from "@/server/cache";
@@ -38,15 +39,16 @@ export async function getFormGuides(
   cacheLife("minutes");
   cacheTag(TAG.standings);
   const supabase = publicClient();
-  const data = must(await supabase
-    .from("matches")
-    .select(
-      "home_team_id, away_team_id, home_score, away_score, created_at, competitions(code), gameweeks(number), rounds(number), home:home_team_id(name)",
-    )
-    .eq("competition_id", competitionId)
-    // A tie is a bracket node, not a game: its aggregate would count as a
-    // third result on top of the two legs it is the sum of (0025).
-    .eq("is_two_legged", false)
+  // A tie is a bracket node, not a game: its aggregate would count as a
+  // third result on top of the two legs it is the sum of (0025).
+  const data = must(await onlyGames(
+    supabase
+      .from("matches")
+      .select(
+        "home_team_id, away_team_id, home_score, away_score, created_at, competitions(code), gameweeks(number), rounds(number), home:home_team_id(name)",
+      )
+      .eq("competition_id", competitionId),
+  )
     .eq("status", "played")
     .not("home_score", "is", null)
     .not("away_score", "is", null)
@@ -182,15 +184,16 @@ export async function getSeasonForm(seasonId: string): Promise<SeasonForm[]> {
   cacheTag(TAG.standings, TAG.matches);
   const supabase = publicClient();
 
-  const data = must(await supabase
-    .from("matches")
-    .select(
-      "home_team_id, away_team_id, home_score, away_score, created_at, competitions!inner(season_id, code), gameweeks(number), rounds(number), home:home_team_id(name, slug, logo_url), away:away_team_id(name, slug, logo_url)",
-    )
-    .eq("competitions.season_id", seasonId)
-    // A tie is a bracket node, not a game: its aggregate would count as a
-    // third result on top of the two legs it is the sum of (0025).
-    .eq("is_two_legged", false)
+  // A tie is a bracket node, not a game: its aggregate would count as a
+  // third result on top of the two legs it is the sum of (0025).
+  const data = must(await onlyGames(
+    supabase
+      .from("matches")
+      .select(
+        "home_team_id, away_team_id, home_score, away_score, created_at, competitions!inner(season_id, code), gameweeks(number), rounds(number), home:home_team_id(name, slug, logo_url), away:away_team_id(name, slug, logo_url)",
+      )
+      .eq("competitions.season_id", seasonId),
+  )
     .eq("status", "played")
     .not("home_score", "is", null)
     .not("away_score", "is", null)

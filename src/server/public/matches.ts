@@ -1,6 +1,7 @@
 import "server-only";
 
 import { must, mustMaybe } from "@/server/public/must";
+import { onlyGames } from "@/server/public/only-games";
 import { fetchAll } from "@/server/public/paged";
 import { fixtureWindow } from "@/server/public/fixture-window";
 import { getCurrentGameweek, listGameweeks } from "@/server/public/gameweeks";
@@ -22,8 +23,8 @@ export { compareMatches } from "@/lib/match-order";
  *
  * Since 0025 it also decides what a *list of football* is. A two-legged tie has
  * a `matches` row of its own, holding the aggregate, but nobody played it — its
- * two legs are the games. So every reader that answers "what was played" adds
- * `.eq("is_two_legged", false)`, and the two that feed a bracket
+ * two legs are the games. So every reader that answers "what was played" applies
+ * `onlyGames`, and the two that feed a bracket
  * (`getCompetitionMatches`, `getMatch`) deliberately do not. See `@/lib/tie`.
  */
 
@@ -323,7 +324,7 @@ function matchQuery() {
  * Applied in the query rather than after it, so that a `limit` counts games.
  */
 function gameQuery() {
-  return matchQuery().eq("is_two_legged", false);
+  return onlyGames(matchQuery());
 }
 
 /**

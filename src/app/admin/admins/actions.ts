@@ -1,6 +1,5 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import {
   requireCapability,
   can,
@@ -8,6 +7,7 @@ import {
   type AdminCapability,
 } from "@/server/auth";
 import { authedClient, serviceClient } from "@/server/db";
+import { invalidate } from "@/server/admin/invalidate";
 import { writeAudit } from "@/server/audit";
 import { guarded, ok, fail, type ActionResult } from "@/server/admin/shared";
 import { adminTargetError } from "@/server/admin/targets";
@@ -27,8 +27,7 @@ function parseCapabilities(formData: FormData): AdminCapability[] {
 }
 
 function revalidateAdmins() {
-  revalidatePath("/admin/admins");
-  revalidatePath("/admin", "layout");
+  invalidate([], ["/admin/admins", ["/admin", "layout"]]);
 }
 
 export async function createAdmin(

@@ -1,7 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
-import { expire } from "@/server/admin/expire";
+import { invalidate } from "@/server/admin/invalidate";
 import { requireCapability } from "@/server/auth";
 import { authedClient } from "@/server/db";
 import { writeAudit } from "@/server/audit";
@@ -17,12 +16,7 @@ function parseStatus(formData: FormData): NewsStatus {
 }
 
 function revalidateNews() {
-  expire("news");
-  revalidatePath("/admin/news");
-  expire("news");
-  revalidatePath("/news");
-  expire("news");
-  revalidatePath("/");
+  invalidate(["news"], ["/admin/news", "/news", "/"]);
 }
 
 /** Append -2, -3 … until the slug is free. */

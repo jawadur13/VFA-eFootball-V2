@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { signTurn, verifyHistory, MAX_HISTORY_CHARS, MAX_TURNS } from "./history";
+import { signTurn, verifyHistory, } from "./history";
+import { CHAT_MAX_HISTORY_CHARS as MAX_HISTORY_CHARS, CHAT_MAX_TURNS as MAX_TURNS } from "@/server/limits";
 
 /**
  * The conversation a visitor sends back (audit SEC-4b, CHAT-2).

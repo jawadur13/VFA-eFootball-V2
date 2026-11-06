@@ -1,5 +1,11 @@
 import "server-only";
 
+import {
+  CHAT_MAX_HISTORY_CHARS,
+  CHAT_MAX_HISTORY_ITEMS,
+  CHAT_MAX_MODEL_TURN_CHARS,
+  CHAT_MAX_TURNS,
+} from "@/server/limits";
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { gate, MAX_QUESTION } from "./prompt";
 import type { Turn } from "./gemini";
@@ -22,14 +28,6 @@ import type { Turn } from "./gemini";
  *   for it to be.
  */
 
-/** No more turns than this go to the model; older ones are dropped. */
-export const MAX_TURNS = 8;
-/** And no more characters, across all of them. Dropped oldest-first. */
-export const MAX_HISTORY_CHARS = 6000;
-/** More items than any real client sends. Beyond this the request is junk. */
-const MAX_ITEMS = 40;
-/** An assistant turn longer than this was not written by the assistant. */
-const MAX_MODEL_TURN = 20_000;
 
 let fallbackSecret: string | null = null;
 
@@ -83,14 +81,14 @@ function signatureMatches(text: string, sig: unknown, secret: string): boolean {
  * `MAX_QUESTION` or failing `gate()`; a list that does not end with the
  * visitor's question. The route refuses the request outright in that case.
  *
- * Otherwise trimmed to the last `MAX_TURNS`, then oldest-first until the total
- * fits in `MAX_HISTORY_CHARS`, and always starting with a visitor turn.
+ * Otherwise trimmed to the last `CHAT_MAX_TURNS`, then oldest-first until the total
+ * fits in `CHAT_MAX_HISTORY_CHARS`, and always starting with a visitor turn.
  */
 export function verifyHistory(
   input: unknown,
   secret: string = historySecret(),
 ): Turn[] | null {
-  if (!Array.isArray(input) || input.length === 0 || input.length > MAX_ITEMS) return null;
+  if (!Array.isArray(input) || input.length === 0 || input.length > CHAT_MAX_HISTORY_ITEMS) return null;
 
   const turns: Turn[] = [];
   for (const item of input as unknown[]) {
@@ -103,7 +101,7 @@ export function verifyHistory(
       if (!gate(text).ok) return null;
       turns.push({ role: "user", text });
     } else if (role === "model") {
-      if (text.length > MAX_MODEL_TURN) return null;
+      if (text.length > CHAT_MAX_MODEL_TURN_CHARS) return null;
       if (!signatureMatches(text, sig, secret)) return null;
       turns.push({ role: "model", text });
     } else {
@@ -113,9 +111,9 @@ export function verifyHistory(
 
   if (turns.at(-1)?.role !== "user") return null;
 
-  let kept = turns.slice(-MAX_TURNS);
+  let kept = turns.slice(-CHAT_MAX_TURNS);
   let total = kept.reduce((sum, turn) => sum + turn.text.length, 0);
-  while (kept.length > 1 && total > MAX_HISTORY_CHARS) {
+  while (kept.length > 1 && total > CHAT_MAX_HISTORY_CHARS) {
     total -= kept[0].text.length;
     kept = kept.slice(1);
   }

@@ -1,4 +1,11 @@
 import { headers } from "next/headers";
+import {
+  CHAT_DAILY_CAP_DEFAULT,
+  CHAT_DAILY_WINDOW_MS,
+  CHAT_LIMIT,
+  CHAT_MAX_BODY_BYTES,
+  CHAT_WINDOW_MS,
+} from "@/server/limits";
 import { getLeagueDigest } from "@/server/chat/digest";
 import { systemPrompt, gate, refusalText, MAX_QUESTION } from "@/server/chat/prompt";
 import { ask, GeminiError } from "@/server/chat/gemini";
@@ -40,10 +47,6 @@ import { leagueToday } from "@/lib/league-time";
 */
 export const maxDuration = 30;
 
-/** Ten questions per address per five minutes. */
-const LIMIT = 10;
-const WINDOW_MS = 5 * 60 * 1000;
-
 /**
  * Questions per league day, from everybody together.
  *
@@ -55,12 +58,10 @@ const WINDOW_MS = 5 * 60 * 1000;
  */
 function dailyCap(): number {
   const configured = Number(process.env.CHAT_DAILY_CAP);
-  return Number.isInteger(configured) && configured > 0 ? configured : 2000;
+  return Number.isInteger(configured) && configured > 0
+    ? configured
+    : CHAT_DAILY_CAP_DEFAULT;
 }
-const DAY_MS = 24 * 60 * 60 * 1000;
-
-/** Comfortably more than a question and eight turns of history. */
-const MAX_BODY_BYTES = 64 * 1024;
 
 /**
  * A public endpoint onto a language model is a free language model for whoever
@@ -96,14 +97,14 @@ export async function POST(request: Request) {
     refused without being read into memory first.
   */
   const declared = Number(headerList.get("content-length") ?? "0");
-  if (declared > MAX_BODY_BYTES) {
+  if (declared > CHAT_MAX_BODY_BYTES) {
     return Response.json({ error: "That message is too long." }, { status: 413 });
   }
 
   let body: Body;
   try {
     const raw = await request.text();
-    if (raw.length > MAX_BODY_BYTES) {
+    if (raw.length > CHAT_MAX_BODY_BYTES) {
       return Response.json({ error: "That message is too long." }, { status: 413 });
     }
     body = JSON.parse(raw) as Body;
@@ -125,7 +126,7 @@ export async function POST(request: Request) {
     for every refusal meant a script ignoring the 429 filled the database for
     free, which is the opposite of what a rate limit is for (audit SEC-4a).
   */
-  const limit = await rateLimitShared(`chat:${ip ?? "unknown"}`, LIMIT, WINDOW_MS);
+  const limit = await rateLimitShared(`chat:${ip ?? "unknown"}`, CHAT_LIMIT, CHAT_WINDOW_MS);
   if (!limit.ok) {
     return Response.json(
       { error: "Too many questions just now. Give it a minute." },
@@ -181,7 +182,7 @@ export async function POST(request: Request) {
     After the gate, so a refused question does not spend the day's allowance:
     this counts only what is about to reach the model. Not logged either.
   */
-  const day = await rateLimitShared(`chat:global:${leagueToday()}`, dailyCap(), DAY_MS);
+  const day = await rateLimitShared(`chat:global:${leagueToday()}`, dailyCap(), CHAT_DAILY_WINDOW_MS);
   if (!day.ok) {
     return Response.json(
       { error: "The assistant has answered all it can for today. Try again tomorrow." },

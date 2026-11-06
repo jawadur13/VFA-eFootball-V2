@@ -1,33 +1,26 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
-import { expire } from "@/server/admin/expire";
+import { invalidate } from "@/server/admin/invalidate";
 import { roundRobin, BYE } from "@/lib/fixtures";
 import { validateWiring } from "@/lib/bracket-wiring";
 import { requireCapability } from "@/server/auth";
 import { authedClient } from "@/server/db";
 import { writeAudit } from "@/server/audit";
+import { onlyGames } from "@/server/public/only-games";
 
 import { ok, fail, guarded, type ActionResult } from "@/server/admin/shared";
 
 function revalidateCompetition(slug: string) {
-  expire("matches", "rounds", "stages");
-  revalidatePath(`/admin/competitions/${slug}`);
-  // The public pages are prerendered now, so they only refresh when told to.
-  expire("matches", "rounds", "stages");
-  revalidatePath(`/competitions/${slug}`);
-  expire("matches", "rounds", "stages");
-  revalidatePath("/competitions");
-  expire("matches", "rounds", "stages");
-  revalidatePath("/standings");
-  expire("matches", "rounds", "stages");
-  revalidatePath("/fixtures");
-  expire("matches", "rounds", "stages");
-  revalidatePath("/results");
-  expire("matches", "rounds", "stages");
-  revalidatePath("/schedule");
-  expire("matches", "rounds", "stages");
-  revalidatePath("/");
+  invalidate(["matches", "rounds", "stages"], [
+    `/admin/competitions/${slug}`,
+    `/competitions/${slug}`,
+    "/competitions",
+    "/standings",
+    "/fixtures",
+    "/results",
+    "/schedule",
+    "/",
+  ]);
 }
 
 /**
@@ -576,12 +569,13 @@ export async function assignRoundToGameweek(
     const weekId = weekRaw && weekRaw !== "__none__" ? weekRaw : null;
     if (!roundId) return fail("Missing round id.");
 
-    const { error } = await supabase
-      .from("matches")
-      .update({ gameweek_id: weekId })
-      .eq("round_id", roundId)
-      .is("tie_id", null)
-      .eq("is_two_legged", false);
+    const { error } = await onlyGames(
+      supabase
+        .from("matches")
+        .update({ gameweek_id: weekId })
+        .eq("round_id", roundId)
+        .is("tie_id", null),
+    );
     if (error) return fail(error.message);
 
     await writeAudit(actor, {

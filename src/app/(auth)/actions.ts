@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { authedClient } from "@/server/db";
+import { LOGIN_LIMIT, LOGIN_WINDOW_MS } from "@/server/limits";
 import { rateLimit, clearRateLimit, clientKey } from "@/server/rate-limit";
 
 export type LoginState = { error: string | null };
@@ -24,7 +25,7 @@ export async function login(
   // Ten attempts per quarter hour from one address. A person who mistypes
   // their password never notices; a script does immediately.
   const key = await clientKey("login");
-  const limited = rateLimit(key, 10, 15 * 60 * 1000);
+  const limited = rateLimit(key, LOGIN_LIMIT, LOGIN_WINDOW_MS);
   if (!limited.ok) {
     return {
       error: `Too many sign-in attempts. Try again in ${Math.ceil(limited.retryAfter / 60)} minute(s).`,

@@ -1,7 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
-import { expire } from "@/server/admin/expire";
+import { invalidate } from "@/server/admin/invalidate";
 import { authedClient } from "@/server/db";
 import { writeAudit } from "@/server/audit";
 import { getManagerContext } from "@/server/manager";
@@ -57,10 +56,7 @@ export async function updateOwnSquadPlayer(
       },
     });
 
-    expire("players");
-    revalidatePath("/dashboard/squad");
-    expire("players");
-    revalidatePath(`/teams/${team.slug}`);
+    invalidate(["players"], ["/dashboard/squad", `/teams/${team.slug}`]);
     return ok;
   });
 }

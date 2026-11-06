@@ -1,7 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
-import { expire } from "@/server/admin/expire";
+import { invalidate } from "@/server/admin/invalidate";
 import { requireManager } from "@/server/auth";
 import { authedClient } from "@/server/db";
 import { writeAudit } from "@/server/audit";
@@ -67,12 +66,7 @@ export async function updateTeamBranding(
       after: { bio: bio || null, logo_url: logoUrl || null },
     });
 
-    expire("teams");
-    revalidatePath("/dashboard");
-    expire("teams");
-    revalidatePath("/dashboard/team");
-    expire("teams");
-    revalidatePath("/teams");
+    invalidate(["teams"], ["/dashboard", "/dashboard/team", "/teams"]);
     return ok;
   });
 }
@@ -128,12 +122,8 @@ export async function updateOwnProfile(
       after: { nickname: nickname || null, bio: bio || null, photo_url: photoUrl || null },
     });
 
-    expire("managers");
-    revalidatePath("/dashboard/profile");
-    expire("managers");
-    revalidatePath(`/managers/${data.id}`);
-    expire("managers", "teams");
-    revalidatePath("/teams");
+    invalidate(["managers"], ["/dashboard/profile", `/managers/${data.id}`]);
+    invalidate(["managers", "teams"], ["/teams"]);
     return ok;
   });
 }

@@ -1,5 +1,6 @@
 import "server-only";
 
+import { RATE_LIMIT_SWEEP_AT } from "@/server/limits";
 import { headers } from "next/headers";
 
 /**
@@ -26,12 +27,9 @@ type Window = { count: number; resetAt: number };
 
 const hits = new Map<string, Window>();
 
-/** How large the map may grow before expired windows are swept out. */
-export const SWEEP_AT = 5000;
-
 /** Keep the map from growing without bound on a long-lived instance. */
 function sweep(now: number) {
-  if (hits.size < SWEEP_AT) return;
+  if (hits.size < RATE_LIMIT_SWEEP_AT) return;
   for (const [key, window] of hits) {
     if (window.resetAt <= now) hits.delete(key);
   }

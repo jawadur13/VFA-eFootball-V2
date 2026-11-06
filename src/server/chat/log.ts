@@ -1,5 +1,6 @@
 import "server-only";
 
+import { IP_RETENTION_DAYS, ONE_DAY_MS } from "@/server/limits";
 import { after } from "next/server";
 import { serviceClient } from "@/server/db";
 import { hashAddress, truncateUserAgent } from "./privacy";
@@ -129,8 +130,6 @@ export function deferExchange(
   return settleRow;
 }
 
-/** 150 days, then the address goes. */
-export const IP_RETENTION_DAYS = 150;
 
 /**
  * Clear the IP from anything older than the retention window.
@@ -146,7 +145,7 @@ export const IP_RETENTION_DAYS = 150;
 export async function redactOldIps(): Promise<number> {
   const supabase = serviceClient();
   const cutoff = new Date(
-    Date.now() - IP_RETENTION_DAYS * 24 * 60 * 60 * 1000,
+    Date.now() - IP_RETENTION_DAYS * ONE_DAY_MS,
   ).toISOString();
 
   const { data, error } = await supabase

@@ -1,5 +1,6 @@
 import "server-only";
 
+import { MIN_SLICE_MS, MODEL_COOLDOWN_MS, RETRY_BUDGET_MS } from "@/server/limits";
 import { redactSecrets } from "./privacy";
 
 /**
@@ -160,7 +161,6 @@ export function keyRing(): KeyRing {
  * than this left, failing honestly beats being killed halfway through an
  * answer somebody is already reading.
  */
-const RETRY_BUDGET_MS = 12_000;
 
 /* --------------------------------------------------------------- request -- */
 
@@ -427,7 +427,6 @@ export async function ask(
  * The caller's own signal is honoured too, so a visitor closing the panel still
  * stops the request rather than waiting for this.
  */
-const MIN_SLICE_MS = 7_000;
 
 /**
  * How long *this* model gets to start answering.
@@ -469,7 +468,6 @@ const modelCooling = new Map<string, number>();
   pays, and the rest go straight to the model that works. It clears the moment
   the primary answers again.
 */
-const MODEL_COOLDOWN_MS = 5 * 60_000;
 
 /** The models worth trying now — or all of them, if none is. */
 function availableModels(now = Date.now()): string[] {

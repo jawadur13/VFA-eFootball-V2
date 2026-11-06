@@ -1,7 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
-import { expire } from "@/server/admin/expire";
+import { invalidate } from "@/server/admin/invalidate";
 import { requireCapability } from "@/server/auth";
 import { authedClient } from "@/server/db";
 import { writeAudit } from "@/server/audit";
@@ -20,16 +19,7 @@ type AwardInsert = Database["public"]["Tables"]["player_awards"]["Insert"];
  */
 
 function revalidateAwards() {
-  expire("player_awards");
-  revalidatePath("/admin/awards");
-  expire("player_awards");
-  revalidatePath("/matchday");
-  expire("player_awards");
-  revalidatePath("/schedule");
-  expire("player_awards");
-  revalidatePath("/honours");
-  expire("player_awards");
-  revalidatePath("/");
+  invalidate(["player_awards"], ["/admin/awards", "/matchday", "/schedule", "/honours", "/"]);
 }
 
 export async function savePlayerAward(

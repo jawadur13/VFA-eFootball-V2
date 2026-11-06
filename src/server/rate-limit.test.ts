@@ -6,8 +6,8 @@ import {
   rateLimitShared,
   rateLimitStoreSize,
   resetRateLimits,
-  SWEEP_AT,
 } from "./rate-limit";
+import { RATE_LIMIT_SWEEP_AT } from "./limits";
 
 /**
  * The limiter (audit SEC-4c).
@@ -57,17 +57,17 @@ describe("in memory", () => {
   });
 
   it("sweeps expired windows once the map is large", () => {
-    for (let i = 0; i < SWEEP_AT; i++) rateLimit(`old:${i}`, 1, 1_000);
-    expect(rateLimitStoreSize()).toBe(SWEEP_AT);
+    for (let i = 0; i < RATE_LIMIT_SWEEP_AT; i++) rateLimit(`old:${i}`, 1, 1_000);
+    expect(rateLimitStoreSize()).toBe(RATE_LIMIT_SWEEP_AT);
     vi.advanceTimersByTime(1_001);
     rateLimit("fresh", 1, 1_000);
     expect(rateLimitStoreSize()).toBe(1);
   });
 
   it("does not sweep live windows", () => {
-    for (let i = 0; i < SWEEP_AT; i++) rateLimit(`live:${i}`, 1, 60_000);
+    for (let i = 0; i < RATE_LIMIT_SWEEP_AT; i++) rateLimit(`live:${i}`, 1, 60_000);
     rateLimit("fresh", 1, 60_000);
-    expect(rateLimitStoreSize()).toBe(SWEEP_AT + 1);
+    expect(rateLimitStoreSize()).toBe(RATE_LIMIT_SWEEP_AT + 1);
   });
 });
 

@@ -1,7 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
-import { expire } from "@/server/admin/expire";
+import { invalidate } from "@/server/admin/invalidate";
 import { requireCapability } from "@/server/auth";
 import { authedClient } from "@/server/db";
 import { writeAudit } from "@/server/audit";
@@ -9,27 +8,19 @@ import { guarded, ok, fail, type ActionResult } from "@/server/admin/shared";
 import { bothLegsPlayed, needsSupermatch, supermatchDefaults } from "@/lib/tie";
 import { validateKnockoutResult } from "@/lib/knockout-result";
 import { checkPlayerStat } from "@/lib/player-stat";
+import { parseScore } from "@/lib/form-parse";
 import type { Database } from "@/lib/database.types";
 
 type MatchStatus = Database["public"]["Enums"]["match_status"];
 const STATUSES: MatchStatus[] = ["scheduled", "live", "played", "postponed", "bye"];
 
-function parseScore(value: FormDataEntryValue | null): number | null {
-  const trimmed = String(value ?? "").trim();
-  if (!trimmed) return null;
-  const parsed = Number(trimmed);
-  return Number.isInteger(parsed) && parsed >= 0 ? parsed : null;
-}
-
 function revalidateMatch(id: string) {
-  expire("matches", "player_match_stats");
-  revalidatePath(`/admin/matches/${id}`);
-  expire("matches", "player_match_stats");
-  revalidatePath("/results");
-  expire("matches", "player_match_stats");
-  revalidatePath("/standings");
-  expire("matches", "player_match_stats");
-  revalidatePath("/");
+  invalidate(["matches", "player_match_stats"], [
+    `/admin/matches/${id}`,
+    "/results",
+    "/standings",
+    "/",
+  ]);
 }
 
 /**
@@ -331,8 +322,7 @@ export async function savePlayerStat(
       after: { player: player.name, goals, assists },
     });
     revalidateMatch(matchId);
-    expire("matches", "player_match_stats");
-    revalidatePath("/stats");
+    invalidate(["matches", "player_match_stats"], ["/stats"]);
     return ok;
   });
 }
@@ -364,10 +354,7 @@ export async function assignGameweek(
       after: { gameweek_id: gameweekId },
     });
     revalidateMatch(id);
-    expire("matches", "player_match_stats");
-    revalidatePath("/schedule");
-    expire("matches", "player_match_stats");
-    revalidatePath("/fixtures");
+    invalidate(["matches", "player_match_stats"], ["/schedule", "/fixtures"]);
     return ok;
   });
 }

@@ -1,7 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
-import { expire } from "@/server/admin/expire";
+import { invalidate } from "@/server/admin/invalidate";
 import { requireCapability } from "@/server/auth";
 import { authedClient, serviceClient } from "@/server/db";
 import { writeAudit } from "@/server/audit";
@@ -17,12 +16,7 @@ function parseTeamId(formData: FormData): string | null {
 }
 
 function revalidateManagers() {
-  expire("managers", "teams");
-  revalidatePath("/admin/managers");
-  expire("managers", "teams");
-  revalidatePath("/admin/teams");
-  expire("managers", "teams");
-  revalidatePath("/teams");
+  invalidate(["managers", "teams"], ["/admin/managers", "/admin/teams", "/teams"]);
 }
 
 /**

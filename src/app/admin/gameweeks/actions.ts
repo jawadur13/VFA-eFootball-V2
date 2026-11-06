@@ -1,7 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
-import { expire } from "@/server/admin/expire";
+import { invalidate } from "@/server/admin/invalidate";
 import { requireCapability } from "@/server/auth";
 import { authedClient } from "@/server/db";
 import { writeAudit } from "@/server/audit";
@@ -10,12 +9,7 @@ import { getCurrentSeason } from "@/server/public/seasons";
 import { parseLeagueLocal } from "@/lib/league-time";
 
 function revalidateGameweeks() {
-  expire("gameweeks");
-  revalidatePath("/admin/gameweeks");
-  expire("gameweeks");
-  revalidatePath("/schedule");
-  expire("gameweeks");
-  revalidatePath("/");
+  invalidate(["gameweeks"], ["/admin/gameweeks", "/schedule", "/"]);
 }
 
 type Parsed =

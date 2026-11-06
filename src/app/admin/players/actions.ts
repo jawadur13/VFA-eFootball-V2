@@ -1,7 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
-import { expire } from "@/server/admin/expire";
+import { invalidate } from "@/server/admin/invalidate";
 import { requireCapability } from "@/server/auth";
 import { authedClient } from "@/server/db";
 import { writeAudit } from "@/server/audit";
@@ -10,22 +9,13 @@ import { transferPlayer } from "@/server/admin/transfer";
 import { getCurrentSeason } from "@/server/public/seasons";
 import type { Database } from "@/lib/database.types";
 import { leagueToday } from "@/lib/league-time";
+import { parseOptionalInt } from "@/lib/form-parse";
 
 type Position = Database["public"]["Enums"]["player_position"];
 const POSITIONS: Position[] = ["GK", "DF", "MF", "FW"];
 
 function revalidatePlayers() {
-  expire("players", "roster_memberships");
-  revalidatePath("/admin/players");
-  expire("players", "roster_memberships");
-  revalidatePath("/teams");
-}
-
-function parseOptionalInt(value: FormDataEntryValue | null): number | null {
-  const trimmed = String(value ?? "").trim();
-  if (!trimmed) return null;
-  const parsed = Number(trimmed);
-  return Number.isInteger(parsed) ? parsed : null;
+  invalidate(["players", "roster_memberships"], ["/admin/players", "/teams"]);
 }
 
 type Client = Awaited<ReturnType<typeof authedClient>>;

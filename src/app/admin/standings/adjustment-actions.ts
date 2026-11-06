@@ -1,7 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
-import { expire } from "@/server/admin/expire";
+import { invalidate } from "@/server/admin/invalidate";
 import { requireCapability } from "@/server/auth";
 import { authedClient } from "@/server/db";
 import { writeAudit } from "@/server/audit";
@@ -57,9 +56,7 @@ export async function addAdjustment(
       after: { team_id: teamId, group_id: groupId, points, reason },
     });
 
-    expire("standings_adjustments");
-    revalidatePath("/admin/standings");
-    revalidatePath("/standings");
+    invalidate(["standings_adjustments"], ["/admin/standings", "/standings"]);
     return ok;
   });
 }
@@ -92,9 +89,7 @@ export async function removeAdjustment(
       before,
     });
 
-    expire("standings_adjustments");
-    revalidatePath("/admin/standings");
-    revalidatePath("/standings");
+    invalidate(["standings_adjustments"], ["/admin/standings", "/standings"]);
     return ok;
   });
 }

@@ -1,6 +1,7 @@
 import "server-only";
 
 import { must, mustMaybe } from "@/server/public/must";
+import { onlyGames } from "@/server/public/only-games";
 
 import { cacheLife, cacheTag } from "next/cache";
 import { TAG } from "@/server/cache";
@@ -425,19 +426,20 @@ export async function getClubHistory(teamId: string): Promise<{
   const supabase = publicClient();
 
   const [matchesRes, awardsRes, standingsRes] = await Promise.all([
-    supabase
-      .from("matches")
-      .select(
-        "home_team_id, away_team_id, home_score, away_score, competitions!inner(id, code, name, slug, season_id, seasons!inner(id, number, name, slug))",
-      )
-      /*
-        Games, not ties. This count is the reason 0025 happened: a two-legged
-        tie is a `matches` row holding the aggregate that nobody played, so
-        counting it made a club's record disagree with its own fixture list —
-        and a 6–6 aggregate arrived as a draw for both clubs, when in fact each
-        had won one leg and lost the other.
-      */
-      .eq("is_two_legged", false)
+    /*
+      Games, not ties. This count is the reason 0025 happened: a two-legged
+      tie is a `matches` row holding the aggregate that nobody played, so
+      counting it made a club's record disagree with its own fixture list —
+      and a 6–6 aggregate arrived as a draw for both clubs, when in fact each
+      had won one leg and lost the other.
+    */
+    onlyGames(
+      supabase
+        .from("matches")
+        .select(
+          "home_team_id, away_team_id, home_score, away_score, competitions!inner(id, code, name, slug, season_id, seasons!inner(id, number, name, slug))",
+        ),
+    )
       .eq("status", "played")
       .not("home_score", "is", null)
       .not("away_score", "is", null)

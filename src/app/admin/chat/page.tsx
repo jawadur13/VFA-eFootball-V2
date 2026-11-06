@@ -1,7 +1,7 @@
 import { requireAdmin, can } from "@/server/auth";
 import { NoAccess } from "@/components/admin/no-access";
 import { listChatLog, chatSummary } from "@/server/admin/chat-log";
-import { IP_RETENTION_DAYS } from "@/server/chat/log";
+import { IP_RETENTION_DAYS } from "@/server/limits";
 import { PageHeader } from "@/components/ui/page-header";
 import { FilterBar, FilterSelect, SearchInput } from "@/components/ui/filters";
 import { EmptyState } from "@/components/public/empty-state";
