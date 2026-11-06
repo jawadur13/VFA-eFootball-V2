@@ -11,6 +11,7 @@ import { Dialog } from "radix-ui";
 import { MessageCircle, X, ArrowUp, Loader2 } from "lucide-react";
 import { Markdown } from "@/components/markdown";
 import { pickStarters, type Starter } from "@/lib/chat-starters";
+import { markdownToText } from "@/lib/markdown";
 import { cn } from "@/lib/utils";
 import {
   CHAT_MOBILE_QUERY,
@@ -129,7 +130,10 @@ export function ChatWidget() {
    * it once, instead of the log announcing fragments as the text grows. A later
    * unit that adds a trailing control frame should call this when it sees it.
    */
-  const finishAnswer = useCallback((text: string) => setAnnouncement(text), []);
+  const finishAnswer = useCallback(
+    (text: string) => setAnnouncement(markdownToText(text, true)),
+    [],
+  );
 
   const send = useCallback(
     async (question: string) => {
@@ -294,7 +298,7 @@ export function ChatWidget() {
             ref={scroller}
             className="flex-1 overflow-y-auto overscroll-contain px-4 py-4"
           >
-            {/* Mounted before the first message so screen readers register it. */}
+            {/* Lives inside the dialog, so it mounts when the panel opens: always before the first question can be asked. */}
             <p role="status" aria-live="polite" className="sr-only">
               {announcement}
             </p>

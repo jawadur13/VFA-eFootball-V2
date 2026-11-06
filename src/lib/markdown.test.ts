@@ -184,3 +184,14 @@ describe("markdownToText", () => {
     expect(markdownToText("## Title\n\n- one\n- two", true)).toBe("Title\n\none two");
   });
 });
+
+describe("markdownToText for spoken answers", () => {
+  it("keeps link text, drops URLs, emphasis, and list/heading markers", () => {
+    const text = markdownToText(
+      "## Title\n\n**Bold** and [Rafid](/players/1) *won*.\n\n- one\n- two",
+      true,
+    );
+    expect(text).toBe("Title\n\nBold and Rafid won.\n\none two");
+    expect(text).not.toMatch(/[\[\]()*#]|\/players/);
+  });
+});
