@@ -8,6 +8,8 @@ export type ThreadMessage = {
   failed?: boolean;
   /** How the server said the answer ended (`src/lib/chat-frame.ts`). */
   outcome?: Outcome;
+  /** Set when the visitor pressed Stop on this answer. */
+  stopped?: boolean;
   /** The server's signature for this answer; sent back with it next time. */
   sig?: string;
 };

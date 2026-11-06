@@ -4,6 +4,7 @@ import { systemPrompt, gate, refusalText, MAX_QUESTION } from "@/server/chat/pro
 import { ask, GeminiError } from "@/server/chat/gemini";
 import { signTurn, verifyHistory } from "@/server/chat/history";
 import { clean, endFrame } from "@/lib/chat-frame";
+import { settle } from "@/server/chat/outcome";
 import { logExchange, detectLanguage } from "@/server/chat/log";
 import { rateLimitShared, clientAddress } from "@/server/rate-limit";
 import { siteOrigins, originAllowed } from "@/server/chat/origin";
@@ -164,14 +165,16 @@ export async function POST(request: Request) {
     visitor turn is bounded and gated the same way, and every assistant turn
     must carry the signature this server gave it (audit SEC-4b). A thread that
     fails is not one this site produced — a forged turn or a hand-built request
-    — so it is refused whole rather than quietly repaired. Not logged, for the
+    — so it is refused whole rather than quietly repaired. 409, which the widget
+    answers by asking the question again on its own: a signing key that changed
+    under a long-open tab costs the visitor nothing. Not logged, for the
     same reason a 429 is not.
   */
   const history = verifyHistory(body.messages);
   if (!history) {
     return Response.json(
       { error: "That conversation could not be continued. Start a new one." },
-      { status: 400 },
+      { status: 409 },
     );
   }
 
@@ -201,63 +204,112 @@ export async function POST(request: Request) {
       seconds of the thirty are left spare for the last of the stream to reach
       the browser.
     */
-    const { chunks, usage } = await ask(
+    /*
+      One signal for "stop reading the model": the visitor's request going away,
+      or the response stream being cancelled under us (the Stop button, a
+      closed tab). Either way the reader is cancelled at once rather than left
+      to run on against the deadline, and the row still gets written.
+    */
+    const stopReading = new AbortController();
+    const onGone = () => stopReading.abort();
+    request.signal.addEventListener("abort", onGone, { once: true });
+
+    const { chunks, end } = await ask(
       systemPrompt(digest.text),
       history,
-      request.signal,
+      stopReading.signal,
       started + (maxDuration - 4) * 1000,
     );
 
-    let answer = "";
     const encoder = new TextEncoder();
+    /*
+      Guarded, because the stream can be closed from the other side at any
+      moment — and enqueue() or close() on a cancelled stream throws, which in
+      the old code skipped straight past the log write.
+    */
+    let closed = false;
     const stream = new ReadableStream<Uint8Array>({
       async start(controller) {
+        const send = (text: string) => {
+          if (closed || text.length === 0) return;
+          try {
+            controller.enqueue(encoder.encode(text));
+          } catch {
+            closed = true;
+          }
+        };
+
+        let answer = "";
+        let broke: unknown = null;
         try {
           for await (const chunk of chunks) {
             const text = clean(chunk);
             answer += text;
-            controller.enqueue(encoder.encode(text));
+            send(text);
           }
-          controller.enqueue(
-            encoder.encode(
-              answer.length > 0
-                ? endFrame({ outcome: "answered", sig: signTurn(answer) })
-                : endFrame({ outcome: "error" }),
-            ),
-          );
-          controller.close();
         } catch (error) {
-          /*
-            The stream broke after the visitor had already seen some of the
-            answer. There is nothing useful to send — the connection is the
-            error — so it is closed with what arrived and the row records that
-            it did not finish.
-          */
+          // The upstream broke mid-answer. What arrived stays; the frame and
+          // the row say it did not finish.
           console.error("chat stream:", error);
-          controller.close();
-        } finally {
-          /*
-            Logged here rather than after the response is returned, because by
-            then this handler has long since gone. `usage` resolves when the
-            model's last event arrives, which is the same moment the loop above
-            ends.
-          */
-          const reported = await usage;
-          await logExchange({
-            sessionId,
-            question: question.text,
-            answer,
-            outcome: answer.length > 0 ? "answered" : "error",
-            refusalReason: answer.length > 0 ? null : "empty response",
-            ip,
-            userAgent,
-            language: detectLanguage(question.text),
-            tokensIn: reported?.tokensIn ?? null,
-            tokensOut: reported?.tokensOut ?? null,
-            latencyMs: Date.now() - started,
-            model: reported?.model ?? null,
-          });
+          broke = error;
         }
+
+        /*
+          `end` settles in the reader's own `finally`, which has run by now
+          whichever way the loop above ended — finished, timed out, cancelled
+          or thrown.
+        */
+        const ending = await end.catch(() => null);
+        const verdict = settle(answer, ending, {
+          aborted: stopReading.signal.aborted,
+          broke,
+        });
+
+        if (verdict.extraText) {
+          answer = verdict.extraText;
+          send(answer);
+        }
+        send(
+          endFrame({
+            outcome: verdict.outcome,
+            sig: answer.trim().length > 0 ? signTurn(answer) : undefined,
+          }),
+        );
+        if (!closed) {
+          closed = true;
+          try {
+            controller.close();
+          } catch {
+            // Already closed from the other side.
+          }
+        }
+        request.signal.removeEventListener("abort", onGone);
+
+        /*
+          Logged here rather than after the response is returned, because by
+          then this handler has long since gone — and logged on every path,
+          including a stall, a Stop and a dropped connection, which are exactly
+          the rows worth having (audit CHAT-1).
+        */
+        const reported = ending?.usage ?? null;
+        await logExchange({
+          sessionId,
+          question: question.text,
+          answer: answer.length > 0 ? answer : null,
+          outcome: verdict.outcome,
+          refusalReason: verdict.reason,
+          ip,
+          userAgent,
+          language: detectLanguage(question.text),
+          tokensIn: reported?.tokensIn ?? null,
+          tokensOut: reported?.tokensOut ?? null,
+          latencyMs: Date.now() - started,
+          model: reported?.model ?? null,
+        });
+      },
+      cancel() {
+        closed = true;
+        stopReading.abort();
       },
     });
 

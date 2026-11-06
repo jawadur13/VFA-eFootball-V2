@@ -79,6 +79,7 @@ export default async function AdminChatPage({
           allLabel="Any outcome"
           options={[
             { value: "answered", label: "Answered" },
+            { value: "partial", label: "Cut off" },
             { value: "refused", label: "Refused" },
             { value: "rate_limited", label: "Rate limited" },
             { value: "error", label: "Error" },
@@ -172,6 +173,8 @@ function label(outcome: string): string {
   switch (outcome) {
     case "answered":
       return "Answered";
+    case "partial":
+      return "Cut off";
     case "refused":
       return "Refused";
     case "rate_limited":
@@ -183,6 +186,6 @@ function label(outcome: string): string {
 
 function badgeFor(outcome: string) {
   if (outcome === "answered") return "secondary" as const;
-  if (outcome === "refused") return "outline" as const;
+  if (outcome === "refused" || outcome === "partial") return "outline" as const;
   return "destructive" as const;
 }

@@ -8,7 +8,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import { Dialog } from "radix-ui";
-import { MessageCircle, X, ArrowUp, Loader2 } from "lucide-react";
+import { MessageCircle, X, ArrowUp, Square, RotateCcw } from "lucide-react";
 import { Markdown } from "@/components/markdown";
 import { pickStarters, type Starter } from "@/lib/chat-starters";
 import { markdownToText } from "@/lib/markdown";
@@ -124,54 +124,71 @@ export function ChatWidget() {
 
   /**
    * The one place an answer counts as finished. The live status below speaks
-   * it once, instead of the log announcing fragments as the text grows. A later
-   * unit that adds a trailing control frame should call this when it sees it.
+   * it once, instead of the log announcing fragments as the text grows. Called
+   * when the server's end frame arrives (`src/lib/chat-frame.ts`), or when the
+   * answer ends without one.
    */
   const finishAnswer = useCallback(
     (text: string) => setAnnouncement(markdownToText(text, true)),
     [],
   );
 
+  /** Set by the Stop button, so its abort is told apart from an unmount. */
+  const stopping = useRef(false);
+
+  /**
+   * Ask `question`, after the thread `base` (the current one by default; a
+   * retry passes the thread without the exchange being retried).
+   */
   const send = useCallback(
-    async (question: string) => {
+    async (question: string, base: Message[] = messages) => {
       const text = question.trim();
       if (text.length === 0 || busy) return;
 
-      const history: Message[] = [...messages, { role: "user", text }];
+      const history: Message[] = [...base, { role: "user", text }];
       setMessages([...history, { role: "model", text: "" }]);
-      setDraft("");
       setBusy(true);
       setAnnouncement("");
 
       const controller = new AbortController();
       abort.current = controller;
+      stopping.current = false;
 
-      try {
-        const response = await fetch("/api/chat", {
+      const post = (turns: ReturnType<typeof historyToSend>) =>
+        fetch("/api/chat", {
           method: "POST",
           headers: { "content-type": "application/json" },
           signal: controller.signal,
-          body: JSON.stringify({
-            sessionId: sessionId.current,
-            // Signed answers only, with their signatures; see historyToSend.
-            messages: historyToSend(messages, text),
-          }),
+          body: JSON.stringify({ sessionId: sessionId.current, messages: turns }),
         });
+
+      /** Put `message` in place of the answer bubble, and say it once. */
+      const land = (message: Message, spoken: string) => {
+        setMessages([...history, message]);
+        finishAnswer(spoken);
+      };
+
+      let body = "";
+      try {
+        // Signed answers only, with their signatures; see historyToSend.
+        let response = await post(historyToSend(base, text));
+        /*
+          409: the server could not verify the thread it was sent back — most
+          likely its signing key changed under a long-open tab. The question is
+          still worth answering, so it is asked again on its own rather than
+          leaving the panel stuck refusing everything from here on.
+        */
+        if (response.status === 409) {
+          response = await post(historyToSend([], text));
+        }
 
         if (!response.ok || !response.body) {
           const problem = await response
             .json()
-            .then((body: { error?: string }) => body.error)
+            .then((json: { error?: string }) => json.error)
             .catch(() => null);
-          finishAnswer(problem ?? "Something went wrong. Try again.");
-          setMessages([
-            ...history,
-            {
-              role: "model",
-              text: problem ?? "Something went wrong. Try again.",
-              failed: true,
-            },
-          ]);
+          const said = problem ?? "Something went wrong. Try again.";
+          land({ role: "model", text: said, failed: true }, said);
           return;
         }
 
@@ -182,7 +199,6 @@ export function ChatWidget() {
         */
         const reader = response.body.getReader();
         const decoder = new TextDecoder();
-        let body = "";
 
         for (;;) {
           const { done, value } = await reader.read();
@@ -194,45 +210,64 @@ export function ChatWidget() {
         body += decoder.decode();
 
         const { text: answer, end } = splitFrame(body);
-        if (answer.trim().length > 0) {
-          setMessages([
-            ...history,
-            { role: "model", text: answer, outcome: end?.outcome, sig: end?.sig },
-          ]);
-          finishAnswer(answer);
-        }
-
         if (answer.trim().length === 0) {
-          finishAnswer("No answer came back. Try again.");
-          setMessages([
-            ...history,
-            {
-              role: "model",
-              text: "No answer came back. Try again.",
-              failed: true,
-            },
-          ]);
+          const said = "No answer came back. Try again.";
+          land({ role: "model", text: said, failed: true }, said);
+          return;
         }
+        /*
+          No end frame at all means the connection ended before the server
+          could finish — the answer is as cut off as one the server called
+          partial, and is shown the same way.
+        */
+        const outcome = end?.outcome ?? "partial";
+        land(
+          { role: "model", text: answer, outcome, sig: end?.sig },
+          outcome === "partial" ? `${answer}\n\nThe answer was cut off.` : answer,
+        );
       } catch (error) {
-        // Aborting is the component unmounting or the person closing the panel,
-        // not a failure worth telling them about.
-        if ((error as Error)?.name === "AbortError") return;
-        finishAnswer("Could not reach the assistant.");
-        setMessages([
-          ...history,
-          {
-            role: "model",
-            text: "Could not reach the assistant.",
-            failed: true,
-          },
-        ]);
+        if ((error as Error)?.name === "AbortError") {
+          // Unmounting is not worth telling anybody about; Stop is.
+          if (!stopping.current) return;
+          const so = splitFrame(body).text;
+          if (so.trim().length > 0) {
+            land({ role: "model", text: so, outcome: "partial", stopped: true }, "Stopped.");
+          } else {
+            land({ role: "model", text: "Stopped.", failed: true }, "Stopped.");
+          }
+          return;
+        }
+        const so = splitFrame(body).text;
+        if (so.trim().length > 0) {
+          land(
+            { role: "model", text: so, outcome: "partial" },
+            `${so}\n\nThe answer was cut off.`,
+          );
+        } else {
+          const said = "Could not reach the assistant.";
+          land({ role: "model", text: said, failed: true }, said);
+        }
       } finally {
         setBusy(false);
         abort.current = null;
+        stopping.current = false;
       }
     },
     [busy, messages, finishAnswer],
   );
+
+  /** Stop the answer being written. What has arrived stays. */
+  const stop = useCallback(() => {
+    stopping.current = true;
+    abort.current?.abort();
+  }, []);
+
+  /** Ask the last question again, in place of the answer it got. */
+  const retry = useCallback(() => {
+    const asked = messages.at(-2);
+    if (!asked || asked.role !== "user") return;
+    void send(asked.text, messages.slice(0, -2));
+  }, [messages, send]);
 
   const viewportHeight = viewportHeightPx(vh);
 
@@ -363,6 +398,27 @@ export function ChatWidget() {
                       is a link nobody clicks.
                     */}
                         <Markdown source={message.text} className="gap-2" />
+                        {index === messages.length - 1 &&
+                          !busy &&
+                          (message.failed || message.outcome === "partial") && (
+                            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+                              {message.outcome === "partial" && (
+                                <p className="text-small text-fg-muted">
+                                  {message.stopped
+                                    ? "Stopped."
+                                    : "The answer was cut off."}
+                                </p>
+                              )}
+                              <button
+                                type="button"
+                                onClick={retry}
+                                className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-small font-medium text-accent-blue hover:bg-bg-hover pointer-coarse:min-h-11 focus-visible:ring-2 focus-visible:ring-accent-blue focus-visible:outline-none"
+                              >
+                                <RotateCcw className="size-3.5" aria-hidden />
+                                Retry
+                              </button>
+                            </div>
+                          )}
                       </div>
                     )}
                   </li>
@@ -376,7 +432,9 @@ export function ChatWidget() {
             style={{ ["--pb-safe-min" as string]: "0.75rem" }}
             onSubmit={(event) => {
               event.preventDefault();
+              if (busy || draft.trim().length === 0) return;
               void send(draft);
+              setDraft("");
             }}
           >
             <textarea
@@ -388,7 +446,9 @@ export function ChatWidget() {
                 // chat box has, and the one people's hands already know.
                 if (event.key === "Enter" && !event.shiftKey) {
                   event.preventDefault();
+                  if (busy || draft.trim().length === 0) return;
                   void send(draft);
+                  setDraft("");
                 }
               }}
               rows={1}
@@ -397,18 +457,30 @@ export function ChatWidget() {
               aria-label="Your question"
               className="max-h-28 min-w-0 flex-1 resize-none rounded-xl border border-border bg-bg px-3 py-2 text-base text-fg placeholder:text-fg-subtle md:text-small focus-visible:border-accent-blue focus-visible:outline-none"
             />
-            <button
-              type="submit"
-              disabled={busy || draft.trim().length === 0}
-              aria-label="Send"
-              className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-accent-blue pointer-coarse:size-11 text-white transition hover:brightness-110 disabled:opacity-40"
-            >
-              {busy ? (
-                <Loader2 className="size-4 animate-spin" aria-hidden />
-              ) : (
+            {/*
+              While an answer is being written the send button becomes Stop:
+              the same place, the same size, so the thumb that sent it can stop
+              it.
+            */}
+            {busy ? (
+              <button
+                type="button"
+                onClick={stop}
+                aria-label="Stop"
+                className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-border bg-bg pointer-coarse:size-11 text-fg transition hover:bg-bg-hover focus-visible:ring-2 focus-visible:ring-accent-blue focus-visible:outline-none"
+              >
+                <Square className="size-3.5 fill-current" aria-hidden />
+              </button>
+            ) : (
+              <button
+                type="submit"
+                disabled={draft.trim().length === 0}
+                aria-label="Send"
+                className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-accent-blue pointer-coarse:size-11 text-white transition hover:brightness-110 disabled:opacity-40"
+              >
                 <ArrowUp className="size-4" aria-hidden />
-              )}
-            </button>
+              </button>
+            )}
           </form>
         </Dialog.Content>
       </Dialog.Portal>

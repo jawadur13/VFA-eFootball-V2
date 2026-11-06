@@ -24,7 +24,12 @@ import { serviceClient } from "@/server/db";
  * this, and they say nothing about who asked.
  */
 
-export type Outcome = "answered" | "refused" | "rate_limited" | "error";
+/**
+ * `partial` (migration 0045) is an answer that stopped before it finished; the
+ * reason is in `refusalReason`. `rate_limited` is no longer written (a refusal
+ * is not logged, audit SEC-4a) but older rows still carry it.
+ */
+export type Outcome = "answered" | "partial" | "refused" | "rate_limited" | "error";
 
 export type Exchange = {
   sessionId: string;
