@@ -5,6 +5,7 @@ function row(over: Partial<LevelRow> & { team_id: string }): LevelRow {
   return {
     standing_id: `s-${over.team_id}`,
     group_id: null,
+    played: 4,
     points: 10,
     adjustment: 0,
     total_points: 10,
@@ -63,5 +64,27 @@ describe("levelBuckets", () => {
         row({ team_id: "b" }),
       ]),
     ).toEqual([["c", "a", "b"]]);
+  });
+
+  it("clubs that have played nothing are not a tie to decide, however level they are", () => {
+    const fresh = { played: 0, points: 0, total_points: 0, goal_diff: 0, goals_for: 0 };
+    expect(
+      clusters([
+        row({ team_id: "a", ...fresh }),
+        row({ team_id: "b", ...fresh }),
+        row({ team_id: "c", ...fresh, adjustment: -3, total_points: -3 }),
+        row({ team_id: "d", ...fresh, adjustment: -3, total_points: -3 }),
+      ]),
+    ).toEqual([]);
+  });
+
+  it("a club that has played is not clustered with one that has not", () => {
+    // Drew 0-0 and was docked a point: level on every number with a fresh club.
+    expect(
+      clusters([
+        row({ team_id: "a", played: 1, points: 1, adjustment: -1, total_points: 0, goal_diff: 0, goals_for: 0 }),
+        row({ team_id: "b", played: 0, points: 0, total_points: 0, goal_diff: 0, goals_for: 0 }),
+      ]),
+    ).toEqual([]);
   });
 });

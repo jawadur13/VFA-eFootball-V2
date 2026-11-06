@@ -211,6 +211,40 @@ describe("every participant has a row", () => {
     expect(rows.filter((r) => r.group_id === g2.id).map((r) => r.rank)).toEqual([1, 2, 3]);
   });
 
+  it("a group-stage adjustment naming no group, or the wrong one, never gives a club a second row", async () => {
+    const w = await competition(db, 4);
+    const [a, b, c, d] = w.teams;
+    const s = await stage(db, w.competition, "group");
+    const [g1] = await q<{ id: string }>(
+      db,
+      "insert into groups (stage_id, name, \"order\") values ($1, 'A', 1) returning id",
+      [s],
+    );
+    const [g2] = await q<{ id: string }>(
+      db,
+      "insert into groups (stage_id, name, \"order\") values ($1, 'B', 2) returning id",
+      [s],
+    );
+    for (const t of [a, b]) {
+      await db.query("insert into group_teams (group_id, team_id) values ($1, $2)", [g1.id, t]);
+    }
+    for (const t of [c, d]) {
+      await db.query("insert into group_teams (group_id, team_id) values ($1, $2)", [g2.id, t]);
+    }
+    // d has played nothing; one adjustment with no group, one in a group it is not in.
+    await db.query(
+      `insert into standings_adjustments (stage_id, group_id, team_id, points, reason)
+       values ($1, null, $2, -3, 'No group'), ($1, $3, $2, -1, 'Wrong group')`,
+      [s, d, g1.id],
+    );
+    await match(db, w, s, a, b, [1, 0], g1.id);
+
+    const rows = await table(db, s);
+    expect(rows).toHaveLength(4);
+    expect(rows.filter((r) => r.team_id === d).map((r) => r.group_id)).toEqual([g2.id]);
+    expect(rows.filter((r) => r.group_id === null)).toEqual([]);
+  });
+
   it("an admin entering a result still rebuilds the table (the trigger is not blocked by 0033's revoke)", async () => {
     const w = await competition(db);
     const [a, b] = w.teams;

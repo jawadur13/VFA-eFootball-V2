@@ -66,13 +66,17 @@ export async function findLevelClusters(seasonId: string): Promise<LevelCluster[
 
   const stageIds = stages.map((s) => s.id);
 
-  const [{ data: groups }, { data: overrides }] = await Promise.all([
+  const [{ data: groups }, { data: overrides }, { data: standings }] = await Promise.all([
     supabase.from("groups").select("id, stage_id, name").in("stage_id", stageIds),
     supabase
       .from("standings_overrides")
       .select("stage_id, group_id, team_id, position")
       .in("stage_id", stageIds),
+    // stage_level_rows has no `played`; levelBuckets needs it to leave out
+    // clubs that have not started (0039 seeds them as all-zero rows).
+    supabase.from("standings").select("id, played").in("stage_id", stageIds),
   ]);
+  const playedByStanding = new Map((standings ?? []).map((s) => [s.id, s.played]));
 
   const groupName = new Map((groups ?? []).map((g) => [g.id, g.name]));
   const overridePosition = new Map(
@@ -85,7 +89,9 @@ export async function findLevelClusters(seasonId: string): Promise<LevelCluster[
 
   for (const stage of stages) {
     const { data } = await supabase.rpc("stage_level_rows", { p_stage_id: stage.id });
-    const rows = (data ?? []) as unknown as LevelRow[];
+    const rows = ((data ?? []) as unknown as Omit<LevelRow, "played">[]).map(
+      (row): LevelRow => ({ ...row, played: playedByStanding.get(row.standing_id) ?? 0 }),
+    );
     if (rows.length === 0) continue;
 
     // Level on total points, the number the table ranks on (DATA-5).

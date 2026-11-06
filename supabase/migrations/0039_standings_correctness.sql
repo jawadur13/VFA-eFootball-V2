@@ -28,8 +28,9 @@
 -- group stage. A club already in the table from a played match keeps exactly
 -- that row; a participant is only added when it has no row in the stage at
 -- all, so the seeding can never put a club in a second group or duplicate it.
--- A club with an adjustment and nothing else is seeded too, so a deduction
--- always has somewhere to show.
+-- In a league or swiss stage a club with an adjustment and nothing else is
+-- seeded too, so a deduction always has somewhere to show; in a group stage
+-- group_teams already seeds every club, in its own group.
 create or replace function public.recompute_stage_standings(p_stage_id uuid)
 returns void
 language plpgsql
@@ -86,10 +87,17 @@ begin
       join group_teams gt on gt.group_id = g.id
      where g.stage_id = p_stage_id
        and v_stage_type = 'group'
+    -- A league or swiss club with only an adjustment. Only one with no group,
+    -- the only kind apply_stage_adjustments can land on a league row. Not for
+    -- group stages: a group's clubs are all seeded from group_teams above, and
+    -- an adjustment's own group_id (null, or a group the club is not in)
+    -- would otherwise seed a second row in a group that does not hold it.
     union
-    select a.group_id, a.team_id
+    select null::uuid, a.team_id
       from standings_adjustments a
      where a.stage_id = p_stage_id
+       and a.group_id is null
+       and v_stage_type in ('league', 'swiss')
   ),
   entries as (
     select distinct group_id, team_id from team_rows

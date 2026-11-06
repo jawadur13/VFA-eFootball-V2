@@ -6,6 +6,11 @@ export type LevelRow = {
   standing_id: string;
   team_id: string;
   group_id: string | null;
+  /**
+   * Matches played. Not returned by stage_level_rows; the caller joins it from
+   * the standings row (`standing_id`).
+   */
+  played: number;
   /** Earned on the pitch. */
   points: number;
   /** Docked or awarded by an admin. */
@@ -22,6 +27,10 @@ export type LevelRow = {
  * difference, goals scored and head-to-head. Clusters of two or more, each
  * in the order the rows were given.
  *
+ * Clubs that have played nothing are left out. Since 0039 every participant
+ * has a row from the start of a stage, all zeros and so all "level"; that is
+ * a table that has not started, not a tie for an admin to decide.
+ *
  * Total points, not pitch points: `rank_stage_standings` ranks on the total
  * and prunes an override as soon as the totals differ, so keying on `points`
  * showed ties the table did not have and hid the ones a deduction created
@@ -30,6 +39,7 @@ export type LevelRow = {
 export function levelBuckets<T extends LevelRow>(rows: readonly T[]): T[][] {
   const buckets = new Map<string, T[]>();
   for (const row of rows) {
+    if (row.played === 0) continue;
     const key = levelKey(row);
     const list = buckets.get(key) ?? [];
     list.push(row);
