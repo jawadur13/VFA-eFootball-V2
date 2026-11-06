@@ -259,7 +259,7 @@ function GenerateFixturesDialog({ stage, slug }: { stage: Stage; slug: string })
 
           <DialogFooter>
             <Button type="submit" disabled={pending || confirm !== "REGENERATE"}>
-              {pending ? "Generating…" : "Generate fixtures"}
+              {pending ? "Generatingâ€¦" : "Generate fixtures"}
             </Button>
           </DialogFooter>
         </form>
