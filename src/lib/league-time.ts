@@ -7,8 +7,8 @@ const OFFSET = "+06:00"; // Bangladesh has no DST
 
 /** Reads a datetime-local value ("YYYY-MM-DDTHH:mm") as Dhaka time. */
 export function parseLeagueLocal(value: string): Date {
-  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)) throw new Error("Expected YYYY-MM-DDTHH:mm");
-  const date = new Date(`${value}:00${OFFSET}`);
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/.test(value)) throw new Error("Expected YYYY-MM-DDTHH:mm");
+  const date = new Date(`${value.slice(0, 16)}:${value.slice(17, 19) || "00"}${OFFSET}`);
   if (Number.isNaN(date.getTime())) throw new Error("Invalid date");
   return date;
 }

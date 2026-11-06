@@ -13,6 +13,11 @@ describe("league time (Asia/Dhaka, UTC+6)", () => {
     expect(parseLeagueLocal("2026-08-30T23:59").toISOString()).toBe("2026-08-30T17:59:00.000Z"));
   it("round-trips without drift", () =>
     expect(toLeagueLocalInput(parseLeagueLocal("2026-08-30T23:59").toISOString())).toBe("2026-08-30T23:59"));
+  it("accepts seconds from the browser", () =>
+    expect(parseLeagueLocal("2026-08-30T23:59:30").toISOString()).toBe("2026-08-30T17:59:30.000Z"));
+  it("rejects an impossible date", () => expect(() => parseLeagueLocal("2026-13-45T10:00")).toThrow());
+  it("leagueDate uses the Dhaka day after 18:00Z", () =>
+    expect(leagueDate("2026-08-30T18:30:00Z")).toBe("2026-08-31"));
   it("rejects a malformed value", () => expect(() => parseLeagueLocal("30/08/2026")).toThrow());
   it("formats in Dhaka regardless of host zone", () => {
     expect(formatLeague("2026-08-30T17:59:00Z", "time")).toMatch(/23:59/);

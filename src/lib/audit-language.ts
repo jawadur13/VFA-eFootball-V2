@@ -1,4 +1,4 @@
-import { formatLeague } from "./league-time";
+import { formatCalendarDate, formatLeague } from "./league-time";
 /**
  * Turning the audit log into sentences.
  *
@@ -249,6 +249,8 @@ export function formatValue(value: unknown, names?: ReadonlyMap<string, string>)
     if (UUID.test(value)) return names?.get(value) ?? "a linked record";
     if (CODES[value]) return CODES[value];
     if (ISO_DATE.test(value)) {
+      // A date-only value is a calendar day, not an instant: no time, no shift.
+      if (!value.includes("T")) return formatCalendarDate(value);
       const date = new Date(value);
       if (!Number.isNaN(date.getTime())) {
         return formatLeague(date, "datetime");

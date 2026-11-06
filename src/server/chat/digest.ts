@@ -14,7 +14,7 @@ import { listGameweeks } from "@/server/public/gameweeks";
 import { getPublishedRulebook, listNews } from "@/server/public/content";
 import { buildRulebook, flattenRulebook, isPublication } from "@/lib/rulebook";
 import { markdownToText } from "@/lib/markdown";
-import { leagueToday } from "@/lib/league-time";
+import { leagueDate, leagueToday } from "@/lib/league-time";
 
 /**
  * The whole league, as text a model can read.
@@ -140,7 +140,7 @@ export async function getLeagueDigest(): Promise<Digest> {
     section(`SEASON ${live.number} CALENDAR`, [
       `${gameweeks.length} Gameweeks, ${done} completed.`,
       ...gameweeks.map((g) =>
-        row(`GW${g.number}`, g.start_date, String(g.deadline).slice(0, 10), g.status),
+        row(`GW${g.number}`, g.start_date, leagueDate(g.deadline), g.status),
       ),
       "",
       "There are no kickoff times anywhere in this league — a Gameweek is the",
@@ -401,7 +401,7 @@ export async function getLeagueDigest(): Promise<Digest> {
   if (rulebook && isPublication(rulebook.content)) {
     const tree = buildRulebook(rulebook.content.nodes);
     section("RULEBOOK", [
-      `Published ${String(rulebook.publishedAt).slice(0, 10)}. Page: /rules`,
+      `Published ${leagueDate(rulebook.publishedAt)}. Page: /rules`,
       "",
       /*
         `node.number` — not `ruleLabel()`, which returns a *display* name (the
@@ -435,7 +435,7 @@ export async function getLeagueDigest(): Promise<Digest> {
   section("NEWS", [
     ...news.map((n) =>
       [
-        `### ${n.title}  (${String(n.publishedAt ?? "").slice(0, 10)}, /news/${n.slug})`,
+        `### ${n.title}  (${n.publishedAt ? leagueDate(n.publishedAt) : ""}, /news/${n.slug})`,
         markdownToText(bodyOf.get(n.slug) ?? n.excerpt ?? "", true),
       ].join("\n"),
     ),

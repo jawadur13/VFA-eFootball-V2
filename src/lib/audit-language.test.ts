@@ -49,6 +49,11 @@ describe("fieldLabel", () => {
 });
 
 describe("formatValue", () => {
+  it("shows a date-only value as a calendar day, with no invented time", () => {
+    expect(formatValue("2026-08-30")).toBe("30 Aug 2026");
+    expect(formatValue("2026-08-30T17:59:00Z")).toBe("30 Aug 2026, 23:59");
+  });
+
   it("says nothing rather than leaving a blank that looks like a bug", () => {
     expect(formatValue(null)).toBe("nothing");
     expect(formatValue(undefined)).toBe("nothing");

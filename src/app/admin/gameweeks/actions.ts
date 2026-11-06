@@ -33,7 +33,12 @@ function parseForm(formData: FormData): Parsed {
   if (!startDate) return { error: "Start date is required." };
   if (!deadline) return { error: "Deadline is required." };
 
-  const deadlineIso = parseLeagueLocal(deadline).toISOString();
+  let deadlineIso: string;
+  try {
+    deadlineIso = parseLeagueLocal(deadline).toISOString();
+  } catch {
+    return { error: "The deadline is not a valid date and time." };
+  }
   if (new Date(deadlineIso) < new Date(`${startDate}T00:00:00+06:00`))
     return { error: "The deadline cannot be before the start date." };
 

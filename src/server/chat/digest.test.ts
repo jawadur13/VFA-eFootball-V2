@@ -31,6 +31,13 @@ const SOURCE = readFileSync(join(__dirname, "digest.ts"), "utf8");
 /** Read by /admin/chat, never by anything the digest describes. */
 const NOT_ABOUT_THE_LEAGUE = new Set(["chat"]);
 
+describe("the digest's dates", () => {
+  it("cuts days in Dhaka time, never from the raw UTC string", () => {
+    expect(SOURCE).not.toMatch(/slice(0, 10)/);
+    expect(SOURCE).toContain("leagueDate(g.deadline)");
+  });
+});
+
 describe("the digest's cache tags", () => {
   const expected = Object.values(TAG).filter(
     (tag) => !NOT_ABOUT_THE_LEAGUE.has(tag),
