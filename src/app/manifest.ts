@@ -58,6 +58,16 @@ export default function manifest(): MetadataRoute.Manifest {
       },
     ],
     /*
+      Chrome's richer install sheet shows these, and without any it warns
+      "Richer PWA Install UI won't be available". Narrow for phones, wide for
+      desktop; captured from the live site.
+    */
+    screenshots: [
+      { src: "/screenshots/home-narrow.png", sizes: "540x1170", type: "image/png", form_factor: "narrow", label: "Home: the gameweek and latest results" },
+      { src: "/screenshots/standings-narrow.png", sizes: "540x1170", type: "image/png", form_factor: "narrow", label: "Standings" },
+      { src: "/screenshots/home-wide.png", sizes: "1280x800", type: "image/png", form_factor: "wide", label: "Home on desktop" },
+    ],
+    /*
       Long-press the icon and these are the jumps offered. Deliberately the
       three a phone is opened for — what is on, what happened, and the table.
       Not the admin panel: it is not a phone job, and a shortcut into it on a

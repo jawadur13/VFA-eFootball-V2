@@ -96,6 +96,18 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${inter.variable} ${sora.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col bg-bg text-fg-body">
+        {/*
+          Chrome fires `beforeinstallprompt` once, often before React has
+          hydrated, and the install card's own listener used to miss it — so the
+          card fell back to "Menu → Install app" instead of a one-tap Install.
+          Caught here, before any bundle loads, and picked up by the card.
+        */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              'addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__vfaInstall=e;dispatchEvent(new Event("vfa:installable"))})',
+          }}
+        />
         {/* Reads the search params, so it suspends; nothing else waits on it. */}
         <Suspense fallback={null}>
           <NavigationProgress />
