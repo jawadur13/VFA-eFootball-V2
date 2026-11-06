@@ -32,6 +32,19 @@ const files = readdirSync(dir)
 
 const sha = (text) => createHash("sha256").update(text).digest("hex").slice(0, 12);
 
+/**
+ * A file's checksum, independent of line endings. Git on Windows checks files
+ * out with CRLF and elsewhere with LF, so the same unchanged file would
+ * otherwise hash differently per machine. New rows record the LF form; older
+ * rows recorded whatever the applying machine had, so a match on either form
+ * counts as unchanged.
+ */
+const lf = (text) => text.replace(/\r\n/g, "\n");
+const checksums = (text) => {
+  const unix = lf(text);
+  return { record: sha(unix), accepted: new Set([sha(unix), sha(unix.replace(/\n/g, "\r\n"))]) };
+};
+
 const client = new pg.Client({
   connectionString: SUPABASE_DB_URL,
   // Supabase requires TLS; its pooler presents a certificate Node does not
@@ -74,12 +87,12 @@ async function main() {
   const pending = [];
   for (const name of files) {
     const sql = readFileSync(`${dir}/${name}`, "utf8");
-    const checksum = sha(sql);
+    const { record: checksum, accepted } = checksums(sql);
     const previous = applied.get(name);
 
     if (previous === undefined) {
       pending.push({ name, sql, checksum });
-    } else if (previous !== checksum) {
+    } else if (!accepted.has(previous)) {
       console.warn(
         `!  ${name} changed since it was applied (${previous} → ${checksum}). ` +
           `Migrations are immutable once applied — add a new file instead.`,

@@ -101,7 +101,6 @@ export type Database = {
           outcome: string
           refusal_reason: string | null
           ip: string | null
-          ip_hash: string | null
           user_agent: string | null
           language: string | null
           tokens_in: number | null
@@ -110,6 +109,7 @@ export type Database = {
           model: string | null
           cached: boolean
           created_at: string
+          ip_hash: string | null
         }
         Insert: {
           id?: string
@@ -119,7 +119,6 @@ export type Database = {
           outcome: string
           refusal_reason?: string | null
           ip?: string | null
-          ip_hash?: string | null
           user_agent?: string | null
           language?: string | null
           tokens_in?: number | null
@@ -128,6 +127,7 @@ export type Database = {
           model?: string | null
           cached?: boolean
           created_at?: string
+          ip_hash?: string | null
         }
         Update: {
           id?: string
@@ -137,7 +137,6 @@ export type Database = {
           outcome?: string
           refusal_reason?: string | null
           ip?: string | null
-          ip_hash?: string | null
           user_agent?: string | null
           language?: string | null
           tokens_in?: number | null
@@ -146,6 +145,7 @@ export type Database = {
           model?: string | null
           cached?: boolean
           created_at?: string
+          ip_hash?: string | null
         }
         Relationships: []
       }
