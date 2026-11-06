@@ -53,9 +53,6 @@ export function requireEnv(...keys) {
  */
 export const PRODUCTION_REFS = ["codumhpwmlmweptbessv"];
 
-/** Flags that mean "look, do not write", whatever else is on the line. */
-const READ_ONLY_FLAGS = ["--dry", "--dry-run", "--status"];
-
 /** The production ref a connection string names, or null. */
 export function productionRefIn(...values) {
   for (const value of values) {
@@ -75,21 +72,26 @@ export function productionRefIn(...values) {
  * were passed. Anything else — a local stack, a branch database — passes
  * untouched.
  *
- * A run that cannot write does not need the flags: pass `--dry`, `--dry-run` or
- * `--status`, or, for a script that is dry until told otherwise, name the flag
- * that turns writing on in `optIn` (`["--commit"]`) and leave it off.
+ * A run that cannot write does not need the flags, but only the script knows
+ * which of its flags really stop it writing, so each call site names them:
+ * `readOnly` lists the flags that script honours as "look, do not write"
+ * (`["--dry"]`, `["--status"]`); a script that is dry until told otherwise names
+ * the flag that turns writing on in `optIn` (`["--commit"]`) and leaves it off.
+ * A flag the script ignores must not be listed - it would wave a real write
+ * through. Both default to empty, so the default is to guard.
  *
  * Returns true when the script may carry on. `env` and `argv` are injectable so
  * the rule can be tested without touching the process.
  */
 export function assertSafeTarget({
   optIn = [],
+  readOnly = [],
   argv = process.argv.slice(2),
   env = process.env,
   exit = (code) => process.exit(code),
 } = {}) {
   const has = (flag) => argv.includes(flag);
-  if (READ_ONLY_FLAGS.some(has)) return true;
+  if (readOnly.some(has)) return true;
   if (optIn.length > 0 && !optIn.some(has)) return true;
 
   const ref = productionRefIn(env.NEXT_PUBLIC_SUPABASE_URL, env.SUPABASE_DB_URL);

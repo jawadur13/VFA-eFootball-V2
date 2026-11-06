@@ -4,7 +4,12 @@ import { assertSafeTarget, productionRefIn } from "../../scripts/lib/env.mjs";
 const PROD = { NEXT_PUBLIC_SUPABASE_URL: "https://codumhpwmlmweptbessv.supabase.co" };
 const LOCAL = { NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:54321" };
 
-function run(argv: string[], env: Record<string, string>, optIn: string[] = [] as string[]) {
+function run(
+  argv: string[],
+  env: Record<string, string>,
+  optIn: string[] = [],
+  readOnly: string[] = [],
+) {
   const exit = vi.fn() as unknown as ((code: number) => never) & ReturnType<typeof vi.fn>;
   vi.spyOn(console, "error").mockImplementation(() => {});
   vi.spyOn(console, "warn").mockImplementation(() => {});
@@ -12,6 +17,7 @@ function run(argv: string[], env: Record<string, string>, optIn: string[] = [] a
     argv,
     env: env as unknown as NodeJS.ProcessEnv,
     optIn: optIn as never[],
+    readOnly: readOnly as never[],
     exit,
   });
   return { ok, exit };
@@ -39,10 +45,18 @@ describe("assertSafeTarget", () => {
     expect(run([], LOCAL).ok).toBe(true);
   });
 
-  it("lets a dry run or a status check read production", () => {
-    expect(run(["--dry"], PROD).ok).toBe(true);
-    expect(run(["--dry-run"], PROD).ok).toBe(true);
-    expect(run(["--status"], PROD).ok).toBe(true);
+  it("lets a flag the script honours read production", () => {
+    expect(run(["--dry"], PROD, [], ["--dry"]).ok).toBe(true);
+    expect(run(["--dry-run"], PROD, [], ["--dry-run"]).ok).toBe(true);
+    expect(run(["--status"], PROD, [], ["--status"]).ok).toBe(true);
+  });
+
+  it("does not trust a read-only flag the script never declared", () => {
+    // db-migrate honours --status only; --dry would apply migrations.
+    expect(run(["--dry"], PROD, [], ["--status"]).ok).toBe(false);
+    // rls-check and friends honour nothing.
+    expect(run(["--dry"], PROD).ok).toBe(false);
+    expect(run(["--status"], PROD).ok).toBe(false);
   });
 
   it("treats an opt-in script as read-only until its write flag is given", () => {

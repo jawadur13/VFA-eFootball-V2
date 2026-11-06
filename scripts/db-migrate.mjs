@@ -20,7 +20,7 @@ import pg from "pg";
 import { loadEnv, requireEnv, assertSafeTarget } from "./lib/env.mjs";
 
 loadEnv();
-assertSafeTarget();
+assertSafeTarget({ readOnly: ["--status"] });
 const { SUPABASE_DB_URL } = requireEnv("SUPABASE_DB_URL");
 
 const statusOnly = process.argv.includes("--status");

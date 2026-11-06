@@ -24,7 +24,7 @@ import { drawCover } from "./lib/news-cover.mjs";
 import { ARTICLES, window, slugOf, publishedAtOf, kickerOf } from "./lib/archive-news.mjs";
 
 loadEnv();
-assertSafeTarget();
+assertSafeTarget({ readOnly: ["--dry"] });
 const { NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SECRET_KEY } = requireEnv(
   "NEXT_PUBLIC_SUPABASE_URL",
   "SUPABASE_SECRET_KEY",
