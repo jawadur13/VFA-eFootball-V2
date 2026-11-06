@@ -100,6 +100,13 @@ const hitRpc: HitRpc = async (key, limit, windowSeconds) => {
   });
 };
 
+let warnedFallback = false;
+
+/** Test seam: forget that the fallback warning was already given. */
+export function resetFallbackWarning(): void {
+  warnedFallback = false;
+}
+
 /**
  * The same limit, counted in Postgres so every instance shares one counter.
  *
@@ -128,7 +135,10 @@ export async function rateLimitShared(
     if (data) return { ok: true, retryAfter: 0 };
     return { ok: false, retryAfter: secondsToNextWindow(windowSeconds) };
   } catch (error) {
-    console.error("rate limit: shared counter unavailable, counting locally:", error);
+    if (!warnedFallback) {
+      warnedFallback = true;
+      console.warn("rate limit: shared counter unavailable, counting locally (said once per process):", error);
+    }
     return rateLimit(key, limit, windowMs);
   }
 }

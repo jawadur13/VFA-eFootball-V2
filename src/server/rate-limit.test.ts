@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   clientAddress,
+  resetFallbackWarning,
   rateLimit,
   rateLimitShared,
   rateLimitStoreSize,
@@ -87,7 +88,7 @@ describe("shared", () => {
 
   it("falls back to the in-memory limiter when the RPC errors", async () => {
     const rpc = vi.fn().mockResolvedValue({ data: null, error: { message: "down" } });
-    const quiet = vi.spyOn(console, "error").mockImplementation(() => {});
+    const quiet = vi.spyOn(console, "warn").mockImplementation(() => {});
     expect((await rateLimitShared("k", 1, 60_000, rpc)).ok).toBe(true);
     expect((await rateLimitShared("k", 1, 60_000, rpc)).ok).toBe(false);
     quiet.mockRestore();
@@ -95,10 +96,22 @@ describe("shared", () => {
 
   it("falls back when the RPC throws", async () => {
     const rpc = vi.fn().mockRejectedValue(new Error("SUPABASE_SECRET_KEY is not set"));
-    const quiet = vi.spyOn(console, "error").mockImplementation(() => {});
+    const quiet = vi.spyOn(console, "warn").mockImplementation(() => {});
     expect((await rateLimitShared("k", 1, 60_000, rpc)).ok).toBe(true);
     expect((await rateLimitShared("k", 1, 60_000, rpc)).ok).toBe(false);
     quiet.mockRestore();
+  });
+
+  it("says the fallback is in use once per process, not on every request", async () => {
+    resetFallbackWarning();
+    const rpc = vi.fn().mockRejectedValue(new Error("down"));
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    for (let i = 0; i < 5; i++) await rateLimitShared(`k${i}`, 1, 60_000, rpc);
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(error).not.toHaveBeenCalled();
+    warn.mockRestore();
+    error.mockRestore();
   });
 });
 
