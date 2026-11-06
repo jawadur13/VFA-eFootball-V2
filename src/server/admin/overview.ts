@@ -70,6 +70,8 @@ export async function buildOverview(actor: Actor): Promise<Overview> {
       .from("matches")
       .select("id", { count: "exact", head: true })
       .eq("gameweek_id", gameweek.id)
+      // Games, not ties: a two-legged tie has no result of its own to enter.
+      .eq("is_two_legged", false)
       .in("status", ["scheduled", "live"]);
     items.push({
       label: "Results to enter",
@@ -87,6 +89,8 @@ export async function buildOverview(actor: Actor): Promise<Overview> {
       .select("id", { count: "exact", head: true })
       .in("competition_id", scoped)
       .is("gameweek_id", null)
+      // Games, not ties (U23 replaces this with the shared onlyGames helper).
+      .eq("is_two_legged", false)
       .eq("status", "scheduled");
     items.push({
       label: "Fixtures without a Gameweek",

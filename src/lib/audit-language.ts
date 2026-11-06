@@ -39,6 +39,7 @@ const ACTIONS: Record<string, string> = {
   "match.supermatch.add": "added the supermatch for a level tie",
   "match.leg.save": "entered the score for one leg of a tie",
   "match.player_stat.save": "recorded goals and assists",
+  "match.player_stat.delete": "removed a player's goals and assists",
   "match.motm.save": "chose the man of the match",
   "award.player.save": "chose a player of the week or of the tournament",
   "award.player.clear": "took back a player award",

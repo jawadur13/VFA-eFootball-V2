@@ -1456,6 +1456,14 @@ export type Database = {
       }
     }
     Views: {
+      news_authors: {
+        Row: {
+          news_id: string | null
+          slug: string | null
+          display_name: string | null
+        }
+        Relationships: []
+      }
       player_competition_stats: {
         Row: {
           player_id: string | null
@@ -1496,6 +1504,10 @@ export type Database = {
       club_at_match: {
         Args: { p_player: string; p_match: string }
         Returns: string | null
+      }
+      create_knockout_tie: {
+        Args: { p_competition: string; p_stage: string; p_home: string; p_away: string; p_bracket_slot: string; p_two_legged: boolean }
+        Returns: string
       }
       current_manager_id: {
         Args: Record<PropertyKey, never>

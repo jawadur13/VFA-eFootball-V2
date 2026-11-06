@@ -201,58 +201,30 @@ export async function createMatch(
   const isTwoLegged =
     formData.get("is_two_legged") === null ? Boolean(config.two_legged_ko) : twoLegged;
 
-  const { data: created, error } = await supabase
-    .from("matches")
-    .insert({
-      competition_id: competitionId,
-      stage_id: stageId,
-      home_team_id: homeTeamId,
-      away_team_id: awayTeamId,
-      bracket_slot: bracketSlot,
-      is_two_legged: isTwoLegged,
-      status: "scheduled",
-    })
-    .select("id")
-    .single();
-  if (error) return fail(error.message);
-
   /*
     A tie is a pairing, and the two matches under it are the football (0025).
-    They are created here rather than left for later because a tie on its own
-    has nowhere to enter a score — the scores live on the legs.
+    They are created with it, in one database call (0043), rather than left for
+    later because a tie on its own has nowhere to enter a score: the scores
+    live on the legs. One call is one transaction, so a tie can never exist
+    without its legs.
 
     Neither leg has a Gameweek yet: they are played a week apart and each gets
     its own, assigned from the match's page like every other fixture. A fixture
     with no Gameweek stays unpublished (D36), so nothing appears on the site
-    until somebody says when.
+    until somebody says when. The venues swap in the second leg.
 
     The clubs may still be TBD, waiting on the round below. 0027 carries them
     down as soon as the bracket advances.
   */
-  if (isTwoLegged) {
-    const { error: legError } = await supabase.from("matches").insert([
-      {
-        competition_id: competitionId,
-        stage_id: stageId,
-        home_team_id: homeTeamId,
-        away_team_id: awayTeamId,
-        tie_id: created.id,
-        leg: 1,
-        status: "scheduled" as const,
-      },
-      {
-        // The venues swap in the second leg.
-        competition_id: competitionId,
-        stage_id: stageId,
-        home_team_id: awayTeamId,
-        away_team_id: homeTeamId,
-        tie_id: created.id,
-        leg: 2,
-        status: "scheduled" as const,
-      },
-    ]);
-    if (legError) return fail(`The tie was created, but its legs were not: ${legError.message}`);
-  }
+  const { error } = await supabase.rpc("create_knockout_tie", {
+    p_competition: competitionId,
+    p_stage: stageId,
+    p_home: homeTeamId as string,
+    p_away: awayTeamId as string,
+    p_bracket_slot: bracketSlot as string,
+    p_two_legged: isTwoLegged,
+  });
+  if (error) return fail(error.message);
 
   revalidateCompetition(slug);
   return ok;

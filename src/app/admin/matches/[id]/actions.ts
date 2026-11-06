@@ -8,6 +8,7 @@ import { writeAudit } from "@/server/audit";
 import { guarded, ok, fail, type ActionResult } from "@/server/admin/shared";
 import { bothLegsPlayed, needsSupermatch, supermatchDefaults } from "@/lib/tie";
 import { validateKnockoutResult } from "@/lib/knockout-result";
+import { checkPlayerStat } from "@/lib/player-stat";
 import type { Database } from "@/lib/database.types";
 
 type MatchStatus = Database["public"]["Enums"]["match_status"];
@@ -240,7 +241,7 @@ export async function savePlayerStat(
 
     const { data: match } = await supabase
       .from("matches")
-      .select("id, competition_id, home_team_id, away_team_id, status")
+      .select("id, competition_id, home_team_id, away_team_id, status, home_score, away_score")
       .eq("id", matchId)
       .maybeSingle();
     if (!match) return fail("Match not found.");
@@ -263,17 +264,52 @@ export async function savePlayerStat(
     const goals = parseScore(formData.get("goals")) ?? 0;
     const assists = parseScore(formData.get("assists")) ?? 0;
 
-    // Zero on both counts means "no contribution" — keep the table clean.
+    // Zero on both counts means "no contribution" — keep the table clean. Taking
+    // a stat away is allowed whatever the match status, and it is audited.
     if (goals === 0 && assists === 0) {
+      const { data: existing } = await supabase
+        .from("player_match_stats")
+        .select("goals, assists")
+        .eq("match_id", matchId)
+        .eq("player_id", playerId)
+        .maybeSingle();
       const { error } = await supabase
         .from("player_match_stats")
         .delete()
         .eq("match_id", matchId)
         .eq("player_id", playerId);
       if (error) return fail(error.message);
+      if (existing) {
+        await writeAudit(actor, {
+          action: "match.player_stat.delete",
+          entity: "player_match_stats",
+          entityId: matchId,
+          before: { player: player.name, goals: existing.goals, assists: existing.assists },
+        });
+      }
       revalidateMatch(matchId);
       return ok;
     }
+
+    // What the club's other players already have, so the total cannot pass the score.
+    const { data: others, error: othersError } = await supabase
+      .from("player_match_stats")
+      .select("goals")
+      .eq("match_id", matchId)
+      .eq("team_id", club.teamId)
+      .neq("player_id", playerId);
+    if (othersError) return fail("Could not read the other scorers. Try again.");
+    const refusal = checkPlayerStat({
+      status: match.status,
+      homeTeamId: match.home_team_id,
+      awayTeamId: match.away_team_id,
+      homeScore: match.home_score,
+      awayScore: match.away_score,
+      clubTeamId: club.teamId,
+      goals,
+      clubGoalsFromOthers: (others ?? []).reduce((sum, row) => sum + row.goals, 0),
+    });
+    if (refusal) return fail(refusal);
 
     const { error } = await supabase.from("player_match_stats").upsert(
       {
