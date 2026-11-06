@@ -14,6 +14,7 @@ function r(over: Partial<ResultInput> = {}): ResultInput {
     penalties: true,
     homePens: 4,
     awayPens: 3,
+    penaltyWinnerTeamId: null,
     ...over,
   };
 }
@@ -78,5 +79,34 @@ describe("validateKnockoutResult", () => {
     expect(
       validateKnockoutResult(r({ deciderMatchId: "d", penalties: false, homePens: null, awayPens: null })),
     ).toBeNull();
+  });
+
+  it("lets a winner-only shootout (0013) be re-saved", () => {
+    expect(
+      validateKnockoutResult(r({ homePens: null, awayPens: null, penaltyWinnerTeamId: "a" })),
+    ).toBeNull();
+  });
+
+  it("still refuses level pens scores when a winner is stored", () => {
+    expect(
+      validateKnockoutResult(r({ homePens: 3, awayPens: 3, penaltyWinnerTeamId: "a" })),
+    ).toMatch(/cannot end level/);
+  });
+
+  it("still refuses pens on a non-level match when a winner is stored", () => {
+    expect(
+      validateKnockoutResult(
+        r({ homeScore: 2, awayScore: 1, homePens: null, awayPens: null, penaltyWinnerTeamId: "a" }),
+      ),
+    ).toMatch(/level/);
+  });
+
+  it("refuses half-entered pens without a stored winner", () => {
+    expect(validateKnockoutResult(r({ homePens: null, awayPens: 4 }))).toMatch(/both penalty/);
+    expect(validateKnockoutResult(r({ homePens: null, awayPens: null }))).toMatch(/both penalty/);
+  });
+
+  it("only asks for both pens scores once the match is played", () => {
+    expect(validateKnockoutResult(r({ status: "live", homePens: 2, awayPens: null }))).toBeNull();
   });
 });

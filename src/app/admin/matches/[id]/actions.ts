@@ -59,7 +59,7 @@ export async function saveResult(
     const { data: match } = await supabase
       .from("matches")
       .select(
-        "id, is_two_legged, status, home_score, away_score, tie_id, leg, decider_match_id, stages(type)",
+        "id, is_two_legged, status, home_score, away_score, tie_id, leg, decider_match_id, penalty_winner_team_id, stages(type)",
       )
       .eq("id", id)
       .maybeSingle();
@@ -112,6 +112,7 @@ export async function saveResult(
       penalties,
       homePens: update.home_pens ?? null,
       awayPens: update.away_pens ?? null,
+      penaltyWinnerTeamId: match.penalty_winner_team_id,
     });
     if (invalid) return fail(invalid);
 

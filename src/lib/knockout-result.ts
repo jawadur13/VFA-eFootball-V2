@@ -24,6 +24,12 @@ export type ResultInput = {
   penalties: boolean;
   homePens: number | null;
   awayPens: number | null;
+  /**
+   * The shootout's winner as already stored (0013). The form never writes it,
+   * but a row that has one is a settled shootout without a score, and must
+   * stay re-saveable.
+   */
+  penaltyWinnerTeamId: string | null;
 };
 
 const NO_PENALTIES = new Set(["league", "group"]);
@@ -39,11 +45,12 @@ export function validateKnockoutResult(r: ResultInput): string | null {
     if (scored && !level) {
       return "Penalties are only taken when the score is level.";
     }
-    if (r.homePens === null || r.awayPens === null) {
+    if (r.homePens !== null && r.awayPens !== null) {
+      if (r.homePens === r.awayPens) {
+        return "A penalty shootout cannot end level.";
+      }
+    } else if (r.penaltyWinnerTeamId === null && r.status === "played") {
       return "Enter both penalty scores.";
-    }
-    if (r.homePens === r.awayPens) {
-      return "A penalty shootout cannot end level.";
     }
   }
 
