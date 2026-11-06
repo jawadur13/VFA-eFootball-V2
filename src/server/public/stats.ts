@@ -1,6 +1,8 @@
 import "server-only";
 
 import { must } from "@/server/public/must";
+import { fetchAll } from "@/server/public/paged";
+import { aggregateLeaderboard, type StatRow } from "@/server/public/leaderboard-agg";
 
 import { cacheLife, cacheTag } from "next/cache";
 import { TAG } from "@/server/cache";
@@ -55,45 +57,28 @@ export async function getLeaderboard(options: {
   const supabase = publicClient();
   const { seasonId, competitionId, teamId, metric, limit = 50 } = options;
 
-  // Aggregate from the raw stat rows so a team filter can apply to the club the
-  // player actually played for, not the club they are at now.
-  let query = supabase
-    .from("player_match_stats")
-    .select(
-      "player_id, team_id, goals, assists, competitions!inner(season_id), players(name), teams(name, slug, logo_url)",
-    )
-    .eq("competitions.season_id", seasonId);
+  /*
+    Aggregated from the raw stat rows, paged, rather than read from the
+    player_season_stats / player_competition_stats views. The views do not fit:
+    the season view has no club columns and cannot take a team filter, and the
+    competition view is grouped per club, so one player can be several rows and
+    still needs summing here. Paging the raw rows keeps the exact semantics
+    (the club filter applies to the club the player played for) and is not
+    capped at 1000 rows.
+  */
+  const rows = await fetchAll<StatRow>((from, to) => {
+    let query = supabase
+      .from("player_match_stats")
+      .select(
+        "player_id, team_id, goals, assists, competitions!inner(season_id), players(name), teams(name, slug, logo_url)",
+      )
+      .eq("competitions.season_id", seasonId);
+    if (competitionId) query = query.eq("competition_id", competitionId);
+    if (teamId) query = query.eq("team_id", teamId);
+    return query.order("id", { ascending: true }).range(from, to);
+  });
 
-  if (competitionId) query = query.eq("competition_id", competitionId);
-  if (teamId) query = query.eq("team_id", teamId);
-
-  const data = must(await query);
-
-  const totals = new Map<string, LeaderboardRow>();
-  for (const row of data ?? []) {
-    const existing = totals.get(row.player_id);
-    if (existing) {
-      existing.goals += row.goals;
-      existing.assists += row.assists;
-      existing.involvement += row.goals + row.assists;
-      continue;
-    }
-    totals.set(row.player_id, {
-      playerId: row.player_id,
-      playerName: row.players?.name ?? "—",
-      teamName: row.teams?.name ?? "—",
-      teamSlug: row.teams?.slug ?? null,
-      teamLogo: row.teams?.logo_url ?? null,
-      goals: row.goals,
-      assists: row.assists,
-      involvement: row.goals + row.assists,
-    });
-  }
-
-  return [...totals.values()]
-    .filter((r) => r[metric] > 0)
-    .sort((a, b) => b[metric] - a[metric] || a.playerName.localeCompare(b.playerName))
-    .slice(0, limit);
+  return aggregateLeaderboard(rows, metric, limit);
 }
 
 /** A player's season totals, broken down per competition. */

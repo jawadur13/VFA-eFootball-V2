@@ -1,6 +1,9 @@
 import "server-only";
 
 import { must, mustMaybe } from "@/server/public/must";
+import { fetchAll } from "@/server/public/paged";
+import { fixtureWindow } from "@/server/public/fixture-window";
+import { getCurrentGameweek, listGameweeks } from "@/server/public/gameweeks";
 
 import { cacheLife, cacheTag } from "next/cache";
 import { TAG } from "@/server/cache";
@@ -302,8 +305,16 @@ function mapRows(data: unknown): PublicMatch[] {
   return ((data ?? []) as RawMatch[]).map(toPublicMatch).sort(compareMatches);
 }
 
+/*
+  The SQL order is only a stable key for paging (created_at is not unique, id
+  breaks the tie). Display order is still `compareMatches`.
+*/
 function matchQuery() {
-  return publicClient().from("matches").select(MATCH_SELECT);
+  return publicClient()
+    .from("matches")
+    .select(MATCH_SELECT)
+    .order("created_at", { ascending: true })
+    .order("id", { ascending: true });
 }
 
 /**
@@ -344,17 +355,28 @@ export async function getFixtures(seasonId: string, limit?: number, offset = 0) 
   "use cache";
   cacheLife("minutes");
   cacheTag(TAG.matches);
-  let query = gameQuery()
-    .eq("competitions.season_id", seasonId)
-    .in("status", ["scheduled", "live", "postponed"])
-    .not("gameweek_id", "is", null)
-    .not("home_team_id", "is", null)
-    .not("away_team_id", "is", null);
-  // The sort is applied after fetching (compareMatches), so a page is a slice
-  // of the ordered whole rather than a database range.
-  if (limit && offset === 0) query = query.limit(limit);
-  const data = must(await query);
-  const rows = mapRows(data);
+  const base = () =>
+    gameQuery()
+      .eq("competitions.season_id", seasonId)
+      .in("status", ["scheduled", "live", "postponed"])
+      .not("gameweek_id", "is", null)
+      .not("home_team_id", "is", null)
+      .not("away_team_id", "is", null);
+
+  // A limited list is the current and the next gameweek, filtered in SQL: a
+  // LIMIT before the sort would keep arbitrary rows, not the earliest ones.
+  // The sort is applied after fetching (compareMatches), then sliced.
+  if (limit) {
+    const current = await getCurrentGameweek(seasonId);
+    const window = fixtureWindow(await listGameweeks(seasonId), current?.id ?? null);
+    if (window) {
+      const inWindow = mapRows(must(await base().in("gameweek_id", window)));
+      if (inWindow.length >= offset + limit) return inWindow.slice(offset, offset + limit);
+      // Too few left in those two rounds to fill the list: read the season.
+    }
+  }
+
+  const rows = mapRows(await fetchAll((from, to) => base().range(from, to)));
   return limit ? rows.slice(offset, offset + limit) : rows;
 }
 
@@ -363,9 +385,12 @@ export async function getResults(seasonId: string, limit?: number, offset = 0) {
   "use cache";
   cacheLife("minutes");
   cacheTag(TAG.matches);
-  const data = must(await gameQuery()
-    .eq("competitions.season_id", seasonId)
-    .eq("status", "played"));
+  const data = await fetchAll((from, to) =>
+    gameQuery()
+      .eq("competitions.season_id", seasonId)
+      .eq("status", "played")
+      .range(from, to),
+  );
   // Most recent first: newest Gameweek at the top.
   const rows = mapRows(data).reverse();
   return limit ? rows.slice(offset, offset + limit) : rows;
@@ -398,9 +423,12 @@ export async function getGameweekMatches(seasonId: string) {
   "use cache";
   cacheLife("minutes");
   cacheTag(TAG.matches);
-  const data = must(await gameQuery()
-    .eq("competitions.season_id", seasonId)
-    .not("gameweek_id", "is", null));
+  const data = await fetchAll((from, to) =>
+    gameQuery()
+      .eq("competitions.season_id", seasonId)
+      .not("gameweek_id", "is", null)
+      .range(from, to),
+  );
   return mapRows(data);
 }
 
@@ -557,9 +585,11 @@ export async function getTeamMatchesAllTime(teamId: string) {
   cacheLife("minutes");
   cacheTag(TAG.matches);
 
-  const data = must(await gameQuery().or(
-    `home_team_id.eq.${teamId},away_team_id.eq.${teamId}`,
-  ));
+  const data = await fetchAll((from, to) =>
+    gameQuery()
+      .or(`home_team_id.eq.${teamId},away_team_id.eq.${teamId}`)
+      .range(from, to),
+  );
 
   const rows = mapRows(data);
 
@@ -583,7 +613,9 @@ export async function getAllResults() {
   cacheLife("minutes");
   cacheTag(TAG.matches);
 
-  const data = must(await gameQuery().eq("status", "played"));
+  const data = await fetchAll((from, to) =>
+    gameQuery().eq("status", "played").range(from, to),
+  );
 
   return mapRows(data).sort((a, b) => {
     const season = (b.seasonNumber ?? 0) - (a.seasonNumber ?? 0);

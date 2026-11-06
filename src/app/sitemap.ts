@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { publicClient } from "@/server/db";
 import { getCurrentSeason, listSeasons } from "@/server/public/seasons";
+import { fetchAll } from "@/server/public/paged";
 import { SITE_URL } from "@/lib/site-url";
 
 /**
@@ -22,8 +23,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // name should find one (P6.5). Retired people keep their page (D30/D44), so
   // they stay listed.
   const [players, managers] = await Promise.all([
-    supabase.from("players").select("id"),
-    supabase.from("managers").select("id"),
+    fetchAll((from, to) =>
+      supabase.from("players").select("id").order("id").range(from, to),
+    ),
+    fetchAll((from, to) =>
+      supabase.from("managers").select("id").order("id").range(from, to),
+    ),
   ]);
 
   /*
@@ -106,7 +111,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     });
   }
 
-  for (const player of players.data ?? []) {
+  for (const player of players) {
     entries.push({
       url: `${SITE_URL}/players/${player.id}`,
       lastModified: now,
@@ -115,7 +120,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     });
   }
 
-  for (const manager of managers.data ?? []) {
+  for (const manager of managers) {
     entries.push({
       url: `${SITE_URL}/managers/${manager.id}`,
       lastModified: now,
