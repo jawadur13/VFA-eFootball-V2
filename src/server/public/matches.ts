@@ -363,7 +363,7 @@ export async function getFixtures(seasonId: string, limit?: number, offset = 0) 
       .not("home_team_id", "is", null)
       .not("away_team_id", "is", null);
 
-  // A limited list is the current and the next gameweek, filtered in SQL: a
+  // A limited list is every gameweek up to the next one, filtered in SQL: a
   // LIMIT before the sort would keep arbitrary rows, not the earliest ones.
   // The sort is applied after fetching (compareMatches), then sliced.
   if (limit) {
