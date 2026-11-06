@@ -58,13 +58,7 @@ export default async function MatchDetailPage({
     { data: stats },
     { data: gameweeks },
   ] = await Promise.all([
-    teamIds.length > 0
-      ? supabase
-          .from("players")
-          .select("id, name, team_id, teams(name)")
-          .in("team_id", teamIds)
-          .order("name")
-      : Promise.resolve({ data: [] as never[] }),
+    teamIds.length > 0 ? matchPlayers(supabase, id) : Promise.resolve({ data: [] }),
     tieId
       ? supabase
           .from("matches")
@@ -87,11 +81,13 @@ export default async function MatchDetailPage({
       : Promise.resolve({ data: [] as never[] }),
   ]);
 
+  const clubName = (teamId: string) =>
+    teamId === match.home_team_id ? homeName : teamId === match.away_team_id ? awayName : "—";
   const playerOptions = (players ?? []).map((p) => ({
     id: p.id,
     name: p.name,
-    team_id: p.team_id ?? "",
-    team_name: p.teams?.name ?? "—",
+    team_id: p.team_id,
+    team_name: clubName(p.team_id),
   }));
 
   const existing: Record<string, { goals: number; assists: number }> = {};
@@ -510,4 +506,28 @@ export default async function MatchDetailPage({
       ) : null}
     </div>
   );
+}
+
+/**
+ * The players who could have played in this match, each with the club they
+ * played for then (`players_at_match`, migration 0038) — so a goal scored
+ * before a transfer can still be entered for the old club.
+ */
+async function matchPlayers(
+  supabase: Awaited<ReturnType<typeof authedClient>>,
+  matchId: string,
+): Promise<{ data: { id: string; name: string; team_id: string }[] }> {
+  const { data: squad } = await supabase.rpc("players_at_match", { p_match: matchId });
+  const clubs = new Map((squad ?? []).map((row) => [row.player_id, row.team_id]));
+  if (clubs.size === 0) return { data: [] };
+
+  const { data: players } = await supabase
+    .from("players")
+    .select("id, name")
+    .in("id", [...clubs.keys()])
+    .order("name");
+
+  return {
+    data: (players ?? []).map((p) => ({ id: p.id, name: p.name, team_id: clubs.get(p.id) ?? "" })),
+  };
 }

@@ -78,13 +78,16 @@ export async function savePlayerAward(
       return ok;
     }
 
+    // No current club is needed: after "Release all squads" every player is a
+    // free agent, and a past Gameweek still has its winner. The database
+    // judges the pick by the squads of that Gameweek (or that competition's
+    // season) and stores the club and its name as they were (0038).
     const { data: player } = await supabase
       .from("players")
-      .select("id, name, team_id")
+      .select("id, name")
       .eq("id", playerId)
       .maybeSingle();
     if (!player) return fail("Player not found.");
-    if (!player.team_id) return fail(`${player.name} has no club.`);
 
     /*
       `subject_name` is the name as it is today, which is the whole point: the

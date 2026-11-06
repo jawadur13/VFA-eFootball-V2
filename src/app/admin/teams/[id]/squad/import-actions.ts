@@ -4,12 +4,11 @@ import { revalidatePath } from "next/cache";
 import { expire } from "@/server/admin/expire";
 import { requireCapability } from "@/server/auth";
 import { authedClient } from "@/server/db";
-import { getCurrentSeason } from "@/server/public/seasons";
 import { writeAudit } from "@/server/audit";
 import { guarded, ok, fail, type ActionResult } from "@/server/admin/shared";
+import { transferPlayer } from "@/server/admin/transfer";
 import { findPlayers, describePlayer, NEAR_MATCH } from "@/server/admin/players";
 import { parseSquadList, type Position } from "@/lib/squad-list";
-import { leagueToday } from "@/lib/league-time";
 
 /**
  * Importing a squad from the auction sheet.
@@ -124,17 +123,6 @@ export async function applySquadList(
       return fail("Nothing to import.");
     }
 
-    const season = await getCurrentSeason();
-    const { data: currentWeek } = season
-      ? await supabase
-          .from("gameweeks")
-          .select("id")
-          .eq("season_id", season.id)
-          .eq("is_current", true)
-          .maybeSingle()
-      : { data: null };
-
-    const today = leagueToday();
     let assigned = 0;
     let created = 0;
     const problems: string[] = [];
@@ -169,7 +157,6 @@ export async function applySquadList(
         }
         playerId = madeRow?.id ?? null;
         name = decision.name;
-        created++;
       } else {
         const { data: player } = await supabase
           .from("players")
@@ -186,22 +173,9 @@ export async function applySquadList(
           continue;
         }
 
-        // Leaving one club before joining another, so the season never shows
-        // them at two at once.
-        if (player.team_id && player.team_id !== teamId && season) {
-          await supabase
-            .from("roster_memberships")
-            .update({ left_on: today, left_gameweek_id: currentWeek?.id ?? null })
-            .eq("season_id", season.id)
-            .eq("team_id", player.team_id)
-            .eq("player_id", player.id)
-            .is("left_on", null);
-        }
-
         const { error } = await supabase
           .from("players")
           .update({
-            team_id: teamId,
             position: decision.position ?? player.position,
             jersey_no: decision.jersey ?? player.jersey_no,
           })
@@ -213,34 +187,19 @@ export async function applySquadList(
         }
         playerId = player.id;
         name = player.name;
-        assigned++;
       }
 
-      if (playerId && season) {
-        const { data: open } = await supabase
-          .from("roster_memberships")
-          .select("id")
-          .eq("season_id", season.id)
-          .eq("team_id", teamId)
-          .eq("player_id", playerId)
-          .is("left_on", null)
-          .maybeSingle();
+      if (!playerId) continue;
 
-        if (!open) {
-          await supabase.from("roster_memberships").insert({
-            season_id: season.id,
-            team_id: teamId,
-            player_id: playerId,
-            name,
-            position:
-              decision.action === "create"
-                ? decision.position
-                : (decision.position ?? "MF"),
-            jersey_no: decision.jersey,
-            joined_gameweek_id: currentWeek?.id ?? null,
-          });
-        }
+      // The move and its squad history, as one write. For a player created
+      // just now, who is already at the club, it only opens the spell.
+      const problem = await transferPlayer(supabase, playerId, teamId);
+      if (problem) {
+        problems.push(`${name}: ${problem}`);
+        continue;
       }
+      if (decision.action === "create") created++;
+      else assigned++;
     }
 
     await writeAudit(actor, {

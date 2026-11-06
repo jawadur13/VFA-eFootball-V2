@@ -28,6 +28,7 @@ type Row = {
   player_id: string;
   subject_name: string;
   team_id: string | null;
+  club_name: string | null;
   note: string | null;
   teams: { name: string; slug: string } | null;
 };
@@ -37,13 +38,15 @@ function toAward(row: Row): PlayerAward {
     playerId: row.player_id,
     playerName: row.subject_name,
     teamId: row.team_id,
-    teamName: row.teams?.name ?? null,
+    // The club's name when the award was given (0038); older awards fall back
+    // to the club's name today.
+    teamName: row.club_name ?? row.teams?.name ?? null,
     teamSlug: row.teams?.slug ?? null,
     note: row.note,
   };
 }
 
-const SELECT = "player_id, subject_name, team_id, note, teams(name, slug)";
+const SELECT = "player_id, subject_name, team_id, club_name, note, teams(name, slug)";
 
 /** The award for one Gameweek, if one has been given. */
 export async function getGameweekAward(gameweekId: string): Promise<PlayerAward | null> {

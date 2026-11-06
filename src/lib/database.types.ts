@@ -618,6 +618,7 @@ export type Database = {
           player_id: string
           team_id: string | null
           subject_name: string
+          club_name: string | null
           note: string | null
           created_at: string
         }
@@ -629,6 +630,7 @@ export type Database = {
           player_id: string
           team_id?: string | null
           subject_name: string
+          club_name?: string | null
           note?: string | null
           created_at?: string
         }
@@ -640,6 +642,7 @@ export type Database = {
           player_id?: string
           team_id?: string | null
           subject_name?: string
+          club_name?: string | null
           note?: string | null
           created_at?: string
         }
@@ -1515,6 +1518,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      club_at_match: {
+        Args: { p_player: string; p_match: string }
+        Returns: string | null
+      }
       merge_players: {
         Args: { p_keep: string; p_merge: string }
         Returns: undefined
@@ -1523,8 +1530,16 @@ export type Database = {
         Args: { player: string; club: string; match: string }
         Returns: Json
       }
+      players_at_match: {
+        Args: { p_match: string }
+        Returns: { player_id: string; team_id: string }[]
+      }
       regenerate_stage_fixtures: {
         Args: { p_stage_id: string; p_rounds: Json }
+        Returns: undefined
+      }
+      transfer_player: {
+        Args: { p_player: string; p_to_team: string | null }
         Returns: undefined
       }
       rank_stage_standings: {

@@ -119,6 +119,25 @@ export async function saveResult(
  * here is a wrong published table.
  */
 /**
+ * The club a player played for in this match — home, away or neither — by the
+ * squads as they were in its Gameweek (`club_at_match`, migration 0038). The
+ * database applies the same rule again on write; asking first lets the
+ * message name the player.
+ */
+async function clubAtMatch(
+  supabase: Awaited<ReturnType<typeof authedClient>>,
+  playerId: string,
+  matchId: string,
+): Promise<{ teamId: string | null } | { error: string }> {
+  const { data, error } = await supabase.rpc("club_at_match", {
+    p_player: playerId,
+    p_match: matchId,
+  });
+  if (error) return { error: "Could not check that player's club. Try again." };
+  return { teamId: data ?? null };
+}
+
+/**
  * Man of the match.
  *
  * An empty selection clears it, which is the only way to take one back — the
@@ -155,16 +174,15 @@ export async function saveMotm(
     if (playerId) {
       const { data: player } = await supabase
         .from("players")
-        .select("id, name, team_id")
+        .select("id, name")
         .eq("id", playerId)
         .maybeSingle();
       if (!player) return fail("Player not found.");
 
-      if (
-        !player.team_id ||
-        (player.team_id !== match.home_team_id && player.team_id !== match.away_team_id)
-      ) {
-        return fail(`${player.name} does not play for either club in this match.`);
+      const club = await clubAtMatch(supabase, playerId, matchId);
+      if ("error" in club) return fail(club.error);
+      if (!club.teamId) {
+        return fail(`${player.name} did not play for either club in this match.`);
       }
     }
 
@@ -208,16 +226,17 @@ export async function savePlayerStat(
 
     const { data: player } = await supabase
       .from("players")
-      .select("id, name, team_id")
+      .select("id, name")
       .eq("id", playerId)
       .maybeSingle();
     if (!player) return fail("Player not found.");
 
-    if (
-      !player.team_id ||
-      (player.team_id !== match.home_team_id && player.team_id !== match.away_team_id)
-    ) {
-      return fail(`${player.name} does not play for either club in this match.`);
+    // The club they played for in this match, not the one they are at now: a
+    // goal scored before a transfer belongs to the old club.
+    const club = await clubAtMatch(supabase, playerId, matchId);
+    if ("error" in club) return fail(club.error);
+    if (!club.teamId) {
+      return fail(`${player.name} did not play for either club in this match.`);
     }
 
     const goals = parseScore(formData.get("goals")) ?? 0;
@@ -239,7 +258,7 @@ export async function savePlayerStat(
       {
         match_id: matchId,
         competition_id: match.competition_id,
-        team_id: player.team_id,
+        team_id: club.teamId,
         player_id: playerId,
         goals,
         assists,
