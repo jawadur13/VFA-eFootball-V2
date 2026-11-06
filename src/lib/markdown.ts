@@ -29,7 +29,19 @@ export type Block =
   | { type: "heading"; level: 2 | 3; children: Inline[] }
   | { type: "list"; ordered: boolean; items: Inline[][] }
   | { type: "quote"; children: Inline[] }
-  | { type: "image"; src: string; alt: string };
+  | { type: "image"; src: string; alt: string }
+  | { type: "table"; header: Inline[][]; rows: Inline[][][] };
+
+/** `| a | b |` → ["a", "b"]: the outer pipes are optional, cells are trimmed. */
+function tableCells(line: string): string[] {
+  let inner = line.trim();
+  if (inner.startsWith("|")) inner = inner.slice(1);
+  if (inner.endsWith("|")) inner = inner.slice(0, -1);
+  return inner.split("|").map((cell) => cell.trim());
+}
+
+/** The `|---|:--:|` line that turns a pipe line above it into a table header. */
+const TABLE_SEPARATOR = /^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?$/;
 
 export type LinkKind = "internal" | "external";
 
@@ -214,6 +226,29 @@ export function parseMarkdown(source: string, rich = false): Block[] {
         continue;
       }
 
+      // A table: a pipe line, then a separator line, then pipe lines until one
+      // isn't. Every row is cut or padded to the header's width so a stray
+      // pipe can't shift a column.
+      if (
+        trimmed.startsWith("|") &&
+        i + 1 < lines.length &&
+        TABLE_SEPARATOR.test(lines[i + 1].trim())
+      ) {
+        flushParagraph();
+        const header = tableCells(trimmed).map(parseInline);
+        const width = header.length;
+        const rows: Inline[][][] = [];
+        i += 2;
+        while (i < lines.length && lines[i].trim().startsWith("|")) {
+          const cells = tableCells(lines[i]).slice(0, width);
+          while (cells.length < width) cells.push("");
+          rows.push(cells.map(parseInline));
+          i += 1;
+        }
+        blocks.push({ type: "table", header, rows });
+        continue;
+      }
+
       const bullet = /^[-*]\s+(.*)$/.exec(trimmed);
       const ordered = /^\d+[.)]\s+(.*)$/.exec(trimmed);
       if (bullet || ordered) {
@@ -273,6 +308,11 @@ export function markdownToText(source: string, rich = false): string {
           return block.alt;
         case "list":
           return block.items.map(strip).join(" ");
+        case "table":
+          return [block.header, ...block.rows]
+            .map((row) => row.map(strip).filter(Boolean).join(" "))
+            .filter(Boolean)
+            .join("\n");
         default:
           return strip(block.children);
       }
