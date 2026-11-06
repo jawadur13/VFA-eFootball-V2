@@ -1,3 +1,4 @@
+import { atLeastOne, isNoParam } from "@/lib/static-params";
 import { JsonLd } from "@/components/json-ld";
 import { breadcrumbs, sportsEvent } from "@/lib/structured-data";
 import Link from "next/link";
@@ -34,8 +35,8 @@ const STATUS_LABEL: Record<PublicMatch["status"], string> = {
 /** The live season's played matches; older ones render on first request. */
 export async function generateStaticParams() {
   const season = await getCurrentSeason();
-  if (!season) return [];
-  return (await getResults(season.id)).map((match) => ({ id: match.id }));
+  const rows = season ? (await getResults(season.id)).map((match) => ({ id: match.id })) : [];
+  return atLeastOne(rows, "id");
 }
 
 export async function generateMetadata({
@@ -43,7 +44,9 @@ export async function generateMetadata({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const match = await getMatch((await params).id);
+  const { id: matchId } = await params;
+  if (isNoParam(matchId)) return { title: "Match — VFA" };
+  const match = await getMatch(matchId);
   if (!match) return { title: "Match — VFA" };
 
   const clubs = `${match.homeName ?? "TBD"} v ${match.awayName ?? "TBD"}`;
@@ -127,6 +130,7 @@ export default async function MatchPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  if (isNoParam(id)) notFound();
   const match = await getMatch(id);
   if (!match) notFound();
 

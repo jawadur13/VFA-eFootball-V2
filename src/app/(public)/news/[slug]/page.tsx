@@ -1,3 +1,4 @@
+import { atLeastOne } from "@/lib/static-params";
 import { JsonLd } from "@/components/json-ld";
 import { newsArticle } from "@/lib/structured-data";
 import { listNews } from "@/server/public/content";
@@ -10,7 +11,7 @@ import { DEFAULT_OG_IMAGE, OG_BASE } from "@/lib/og";
 import { formatLeague } from "@/lib/league-time";
 
 export async function generateStaticParams() {
-  return (await listNews()).map((article) => ({ slug: article.slug }));
+  return atLeastOne((await listNews()).map((article) => ({ slug: article.slug })), "slug");
 }
 
 export async function generateMetadata({

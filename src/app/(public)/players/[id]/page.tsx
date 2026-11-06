@@ -1,3 +1,4 @@
+import { atLeastOne, isNoParam } from "@/lib/static-params";
 import { JsonLd } from "@/components/json-ld";
 import { person } from "@/lib/structured-data";
 import { listPlayers } from "@/server/public/teams";
@@ -30,11 +31,13 @@ import { DEFAULT_OG_IMAGE, OG_BASE } from "@/lib/og";
 
 /** Active players only; a retired profile renders on first request. */
 export async function generateStaticParams() {
-  return (await listPlayers()).map((player) => ({ id: player.id }));
+  return atLeastOne((await listPlayers()).map((player) => ({ id: player.id })), "id");
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  if (isNoParam(id)) notFound();
+  if (isNoParam(id)) return {};
   const player = await getPlayer(id);
   const title = `${player?.name ?? "Player"} — VFA`;
   const description = player

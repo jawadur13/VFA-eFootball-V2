@@ -1,3 +1,4 @@
+import { atLeastOne } from "@/lib/static-params";
 import { listCompetitions } from "@/server/public/competitions";
 import { notFound } from "next/navigation";
 import { getCurrentSeason } from "@/server/public/seasons";
@@ -8,8 +9,10 @@ import { OG_BASE } from "@/lib/og";
 /** The live season's competitions; the archive has its own route. */
 export async function generateStaticParams() {
   const season = await getCurrentSeason();
-  if (!season) return [];
-  return (await listCompetitions(season.id)).map((c) => ({ slug: c.slug }));
+  const rows = season
+    ? (await listCompetitions(season.id)).map((c) => ({ slug: c.slug }))
+    : [];
+  return atLeastOne(rows, "slug");
 }
 
 export async function generateMetadata({

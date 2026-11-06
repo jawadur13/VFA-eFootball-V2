@@ -49,9 +49,17 @@ describe("structured data builders", () => {
     expect(e.url).toBe(`${SITE}/matches/m1`);
     expect(e.homeTeam.name).toBe("Apex Aces");
     expect(e.awayTeam.name).toBe("Astral Warriors");
-    expect(e.eventStatus).toBe("https://schema.org/EventScheduled");
+    expect(e.eventStatus).toBeUndefined();
     expect(e.description).toContain("2-1");
     expect(e.startDate).toBeUndefined();
+  });
+
+  it("calls an upcoming match scheduled", () => {
+    const e = sportsEvent({
+      id: "m3", homeName: "A", awayName: "B", competitionName: "Cup",
+      status: "scheduled", homeScore: null, awayScore: null,
+    });
+    expect(e.eventStatus).toBe("https://schema.org/EventScheduled");
   });
 
   it("keeps a stored instant as ISO and marks postponed matches", () => {
@@ -121,6 +129,12 @@ describe("structured data builders", () => {
 });
 
 describe("serializeJsonLd", () => {
+  it("escapes the line separators that break script parsing", () => {
+    const out = serializeJsonLd({ name: "a\u2028b\u2029c" });
+    expect(out).not.toMatch(/[\u2028\u2029]/);
+    expect(JSON.parse(out).name).toBe("a\u2028b\u2029c");
+  });
+
   it("escapes < so a value cannot close the script tag", () => {
     const out = serializeJsonLd({ name: "</script><script>alert(1)</script>" });
     expect(out).not.toContain("<");

@@ -1,3 +1,4 @@
+import { atLeastOne, isNoParam } from "@/lib/static-params";
 import { JsonLd } from "@/components/json-ld";
 import { person } from "@/lib/structured-data";
 import { listManagers } from "@/server/public/teams";
@@ -19,9 +20,12 @@ import { SocialRow } from "@/components/public/social-row";
 import { DEFAULT_OG_IMAGE, OG_BASE } from "@/lib/og";
 
 export async function generateStaticParams() {
-  return (await listManagers())
-    .filter((manager) => !manager.retired)
-    .map((manager) => ({ id: manager.id }));
+  return atLeastOne(
+    (await listManagers())
+      .filter((manager) => !manager.retired)
+      .map((manager) => ({ id: manager.id })),
+    "id",
+  );
 }
 
 export async function generateMetadata({
@@ -30,6 +34,8 @@ export async function generateMetadata({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  if (isNoParam(id)) notFound();
+  if (isNoParam(id)) return {};
   const manager = await getManager(id);
   const title = `${manager?.name ?? "Manager"} — VFA`;
   const description = manager

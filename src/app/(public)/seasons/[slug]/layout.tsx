@@ -1,3 +1,4 @@
+import { atLeastOne } from "@/lib/static-params";
 import { listSeasons } from "@/server/public/seasons";
 import { notFound } from "next/navigation";
 import { getSeasonBySlug, listSwitchableSeasons } from "@/server/public/seasons";
@@ -6,9 +7,12 @@ import { ArchiveNav } from "./archive-nav";
 import { SeasonTitle } from "./season-title";
 
 export async function generateStaticParams() {
-  return (await listSeasons())
-    .filter((season) => season.status !== "upcoming")
-    .map((season) => ({ slug: season.slug }));
+  return atLeastOne(
+    (await listSeasons())
+      .filter((season) => season.status !== "upcoming")
+      .map((season) => ({ slug: season.slug })),
+    "slug",
+  );
 }
 
 /**

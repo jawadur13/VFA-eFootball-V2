@@ -17,7 +17,11 @@ const iso = (value: string) => new Date(value).toISOString();
  * rest run as markup. `<` is the same string to a JSON parser.
  */
 export function serializeJsonLd(data: unknown): string {
-  return JSON.stringify(data).replace(/</g, String.raw`\u003c`);
+  return JSON.stringify(data)
+    .replace(/</g, String.raw`\u003c`)
+    // Legal in JSON, but line terminators in older JavaScript parsers.
+    .replace(/\u2028/g, String.raw`\u2028`)
+    .replace(/\u2029/g, String.raw`\u2029`);
 }
 
 export function organization() {
@@ -43,6 +47,13 @@ export function website() {
       "query-input": "required name=search_term_string",
     },
   };
+}
+
+/** schema.org has no "finished" status, so a played match carries none. */
+function eventStatus(status: string): string | undefined {
+  if (status === "postponed") return "https://schema.org/EventPostponed";
+  if (status === "played") return undefined;
+  return "https://schema.org/EventScheduled";
 }
 
 export function sportsEvent(match: {
@@ -73,10 +84,7 @@ export function sportsEvent(match: {
     url: abs(`/matches/${match.id}`),
     sport: "Soccer",
     ...(match.startDate ? { startDate: iso(match.startDate) } : {}),
-    eventStatus:
-      match.status === "postponed"
-        ? "https://schema.org/EventPostponed"
-        : "https://schema.org/EventScheduled",
+    ...(eventStatus(match.status) ? { eventStatus: eventStatus(match.status) } : {}),
     description: played
       ? `${match.competitionName}: ${home} ${match.homeScore}-${match.awayScore} ${away}`
       : `${match.competitionName}: ${home} v ${away}`,

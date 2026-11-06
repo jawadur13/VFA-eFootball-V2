@@ -1,3 +1,4 @@
+import { atLeastOne } from "@/lib/static-params";
 import { JsonLd } from "@/components/json-ld";
 import { sportsTeam } from "@/lib/structured-data";
 import { listTeams } from "@/server/public/teams";
@@ -67,7 +68,7 @@ import { OG_BASE } from "@/lib/og";
 
 /** Every club is known at build time, so each profile prerenders. */
 export async function generateStaticParams() {
-  return (await listTeams()).map((team) => ({ slug: team.slug }));
+  return atLeastOne((await listTeams()).map((team) => ({ slug: team.slug })), "slug");
 }
 
 export async function generateMetadata({
