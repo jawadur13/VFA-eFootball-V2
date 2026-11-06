@@ -1519,6 +1519,10 @@ export type Database = {
         Args: { player: string; club: string; match: string }
         Returns: Json
       }
+      regenerate_stage_fixtures: {
+        Args: { p_stage_id: string; p_rounds: Json }
+        Returns: undefined
+      }
       rank_stage_standings: {
         Args: { p_stage_id: string }
         Returns: undefined
