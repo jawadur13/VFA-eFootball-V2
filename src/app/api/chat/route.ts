@@ -1,7 +1,9 @@
 import { headers } from "next/headers";
 import { getLeagueDigest } from "@/server/chat/digest";
 import { systemPrompt, gate, refusalText, MAX_QUESTION } from "@/server/chat/prompt";
-import { ask, GeminiError, type Turn } from "@/server/chat/gemini";
+import { ask, GeminiError } from "@/server/chat/gemini";
+import { signTurn, verifyHistory } from "@/server/chat/history";
+import { clean, endFrame } from "@/lib/chat-frame";
 import { logExchange, detectLanguage } from "@/server/chat/log";
 import { rateLimitShared, clientAddress } from "@/server/rate-limit";
 import { siteOrigins, originAllowed } from "@/server/chat/origin";
@@ -56,6 +58,9 @@ function dailyCap(): number {
 }
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+/** Comfortably more than a question and eight turns of history. */
+const MAX_BODY_BYTES = 64 * 1024;
+
 /**
  * A public endpoint onto a language model is a free language model for whoever
  * finds it. This is the only thing standing between the league's quota and
@@ -84,9 +89,23 @@ export async function POST(request: Request) {
   const ip = clientAddress(headerList);
   const userAgent = headerList.get("user-agent");
 
+  /*
+    A real request is a question and a few turns of history — a few kilobytes.
+    The limit is checked before the body is parsed, so a megabyte of JSON is
+    refused without being read into memory first.
+  */
+  const declared = Number(headerList.get("content-length") ?? "0");
+  if (declared > MAX_BODY_BYTES) {
+    return Response.json({ error: "That message is too long." }, { status: 413 });
+  }
+
   let body: Body;
   try {
-    body = (await request.json()) as Body;
+    const raw = await request.text();
+    if (raw.length > MAX_BODY_BYTES) {
+      return Response.json({ error: "That message is too long." }, { status: 413 });
+    }
+    body = JSON.parse(raw) as Body;
   } catch {
     return Response.json({ error: "Expected JSON." }, { status: 400 });
   }
@@ -96,9 +115,8 @@ export async function POST(request: Request) {
       ? body.sessionId
       : "unknown";
 
-  const history = parseHistory(body.messages);
-  const question = history.at(-1);
-  if (!question || question.role !== "user") {
+  const question = lastQuestion(body.messages);
+  if (!question) {
     return Response.json({ error: "No question." }, { status: 400 });
   }
 
@@ -135,7 +153,26 @@ export async function POST(request: Request) {
       a sentence in the panel like any other answer, and the client has one
       code path instead of two.
     */
-    return new Response(text, { headers: STREAM_HEADERS });
+    return new Response(text + endFrame({ outcome: "refused", sig: signTurn(text) }), {
+      headers: STREAM_HEADERS,
+    });
+  }
+
+  // --- 2b · every earlier turn, and the assistant's own words ---------------
+  /*
+    The question passed the gate; now the rest of the thread has to. Every
+    visitor turn is bounded and gated the same way, and every assistant turn
+    must carry the signature this server gave it (audit SEC-4b). A thread that
+    fails is not one this site produced — a forged turn or a hand-built request
+    — so it is refused whole rather than quietly repaired. Not logged, for the
+    same reason a 429 is not.
+  */
+  const history = verifyHistory(body.messages);
+  if (!history) {
+    return Response.json(
+      { error: "That conversation could not be continued. Start a new one." },
+      { status: 400 },
+    );
   }
 
   // --- 3 · the day's allowance, for everybody together -----------------------
@@ -177,9 +214,17 @@ export async function POST(request: Request) {
       async start(controller) {
         try {
           for await (const chunk of chunks) {
-            answer += chunk;
-            controller.enqueue(encoder.encode(chunk));
+            const text = clean(chunk);
+            answer += text;
+            controller.enqueue(encoder.encode(text));
           }
+          controller.enqueue(
+            encoder.encode(
+              answer.length > 0
+                ? endFrame({ outcome: "answered", sig: signTurn(answer) })
+                : endFrame({ outcome: "error" }),
+            ),
+          );
           controller.close();
         } catch (error) {
           /*
@@ -304,29 +349,16 @@ const STREAM_HEADERS = {
 };
 
 /**
- * The conversation so far, trimmed to what is worth sending.
- *
- * Only the last few turns. The panel's thread can grow all afternoon, and every
- * turn of it is paid for on every question — while the answer to "and what
- * about their away record?" needs the question before it and nothing from an
- * hour ago.
+ * The question being asked: the last turn of the thread, which must be the
+ * visitor's. Read on its own, before the rest of the thread is verified, so an
+ * over-long or obviously hostile question still gets its polite one-sentence
+ * refusal rather than a bare 400.
  */
-function parseHistory(input: unknown): Turn[] {
-  if (!Array.isArray(input)) return [];
-  return input
-    .filter(
-      (item): item is { role: string; text: string } =>
-        typeof item === "object" &&
-        item !== null &&
-        (("role" in item && item.role === "user") || item.role === "model") &&
-        "text" in item &&
-        typeof item.text === "string",
-    )
-    .map((item) => ({
-      role: item.role as "user" | "model",
-      // A model turn is our own text coming back; capping it keeps a long
-      // answer from crowding out the turns that matter.
-      text: item.text.slice(0, 4000),
-    }))
-    .slice(-8);
+function lastQuestion(input: unknown): { role: "user"; text: string } | null {
+  if (!Array.isArray(input) || input.length === 0) return null;
+  const last: unknown = input[input.length - 1];
+  if (typeof last !== "object" || last === null) return null;
+  const { role, text } = last as { role?: unknown; text?: unknown };
+  if (role !== "user" || typeof text !== "string") return null;
+  return { role: "user", text };
 }

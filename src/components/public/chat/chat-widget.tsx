@@ -12,6 +12,8 @@ import { MessageCircle, X, ArrowUp, Loader2 } from "lucide-react";
 import { Markdown } from "@/components/markdown";
 import { pickStarters, type Starter } from "@/lib/chat-starters";
 import { markdownToText } from "@/lib/markdown";
+import { splitFrame } from "@/lib/chat-frame";
+import { historyToSend, type ThreadMessage } from "@/lib/chat-history";
 import { cn } from "@/lib/utils";
 import {
   CHAT_MOBILE_QUERY,
@@ -40,12 +42,7 @@ import {
  * thing you have to remember to do; this is a thing that cannot happen.
  */
 
-type Message = {
-  role: "user" | "model";
-  text: string;
-  /** Set on a model turn that failed, so it can be shown differently. */
-  failed?: boolean;
-};
+type Message = ThreadMessage;
 
 function subscribeMobile(onChange: () => void) {
   const mql = window.matchMedia(CHAT_MOBILE_QUERY);
@@ -156,7 +153,8 @@ export function ChatWidget() {
           signal: controller.signal,
           body: JSON.stringify({
             sessionId: sessionId.current,
-            messages: history.map(({ role, text }) => ({ role, text })),
+            // Signed answers only, with their signatures; see historyToSend.
+            messages: historyToSend(messages, text),
           }),
         });
 
@@ -184,16 +182,25 @@ export function ChatWidget() {
         */
         const reader = response.body.getReader();
         const decoder = new TextDecoder();
-        let answer = "";
+        let body = "";
 
         for (;;) {
           const { done, value } = await reader.read();
           if (done) break;
-          answer += decoder.decode(value, { stream: true });
-          setMessages([...history, { role: "model", text: answer }]);
+          body += decoder.decode(value, { stream: true });
+          // Text up to the control frame only; the frame is never painted.
+          setMessages([...history, { role: "model", text: splitFrame(body).text }]);
         }
+        body += decoder.decode();
 
-        if (answer.trim().length > 0) finishAnswer(answer);
+        const { text: answer, end } = splitFrame(body);
+        if (answer.trim().length > 0) {
+          setMessages([
+            ...history,
+            { role: "model", text: answer, outcome: end?.outcome, sig: end?.sig },
+          ]);
+          finishAnswer(answer);
+        }
 
         if (answer.trim().length === 0) {
           finishAnswer("No answer came back. Try again.");
