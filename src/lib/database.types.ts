@@ -1515,6 +1515,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      merge_players: {
+        Args: { p_keep: string; p_merge: string }
+        Returns: undefined
+      }
       played_for_at: {
         Args: { player: string; club: string; match: string }
         Returns: Json
