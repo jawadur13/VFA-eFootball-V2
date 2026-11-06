@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { expire } from "@/server/admin/expire";
 import { requireManager } from "@/server/auth";
 import { authedClient } from "@/server/db";
+import { writeAudit } from "@/server/audit";
 import { guarded, ok, fail, type ActionResult } from "@/server/admin/shared";
 import { SOCIAL_KEYS } from "@/lib/socials";
 import { BIO_MAX } from "@/lib/limits";
@@ -36,7 +37,7 @@ export async function updateTeamBranding(
   formData: FormData,
 ): Promise<ActionResult> {
   return guarded(async () => {
-    await requireManager();
+    const actor = await requireManager();
     const supabase = await authedClient();
 
     const teamId = String(formData.get("team_id") ?? "");
@@ -58,6 +59,13 @@ export async function updateTeamBranding(
       .eq("id", teamId);
 
     if (error) return fail(error.message);
+
+    await writeAudit(actor, {
+      action: "team.branding.update",
+      entity: "teams",
+      entityId: teamId,
+      after: { bio: bio || null, logo_url: logoUrl || null },
+    });
 
     expire("teams");
     revalidatePath("/dashboard");
@@ -112,6 +120,13 @@ export async function updateOwnProfile(
 
     if (error) return fail(error.message);
     if (!data) return fail("You do not have a manager profile yet.");
+
+    await writeAudit(actor, {
+      action: "manager.profile.update",
+      entity: "managers",
+      entityId: data.id,
+      after: { nickname: nickname || null, bio: bio || null, photo_url: photoUrl || null },
+    });
 
     expire("managers");
     revalidatePath("/dashboard/profile");

@@ -223,7 +223,11 @@ export async function setManagerStatus(
     // A retired manager releases their club so it can be handed over.
     if (status === "retired") {
       const service = serviceClient();
-      await service.from("teams").update({ manager_id: null }).eq("manager_id", id);
+      const { error: releaseError } = await service
+        .from("teams")
+        .update({ manager_id: null })
+        .eq("manager_id", id);
+      if (releaseError) return fail(releaseError.message);
     }
 
     await writeAudit(actor, {

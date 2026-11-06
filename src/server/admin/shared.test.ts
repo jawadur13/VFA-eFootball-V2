@@ -1,0 +1,88 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const reportError = vi.fn();
+vi.mock("@/server/observability", () => ({ reportError }));
+vi.mock("@/server/rate-limit", () => ({
+  rateLimit: () => ({ ok: true, retryAfter: 0 }),
+  clientKey: async () => "test",
+}));
+// Next's own signals carry a digest; the real helper rethrows exactly those.
+vi.mock("next/navigation", () => ({
+  unstable_rethrow(error: unknown) {
+    const digest = (error as { digest?: string } | null)?.digest;
+    if (typeof digest === "string" && digest.startsWith("NEXT_")) throw error;
+  },
+}));
+
+const { guarded, ok, GENERIC_ERROR } = await import("@/server/admin/shared");
+
+beforeEach(() => reportError.mockClear());
+
+describe("guarded", () => {
+  it("returns what the action returns", async () => {
+    expect(await guarded(async () => ok)).toBe(ok);
+  });
+
+  it("lets a redirect pass through instead of showing NEXT_REDIRECT", async () => {
+    const redirect = Object.assign(new Error("NEXT_REDIRECT"), {
+      digest: "NEXT_REDIRECT;replace;/login;307;",
+    });
+    await expect(
+      guarded(async () => {
+        throw redirect;
+      }),
+    ).rejects.toBe(redirect);
+    expect(reportError).not.toHaveBeenCalled();
+  });
+
+  it("lets notFound pass through too", async () => {
+    const notFound = Object.assign(new Error("NEXT_HTTP_ERROR_FALLBACK;404"), {
+      digest: "NEXT_HTTP_ERROR_FALLBACK;404",
+    });
+    await expect(
+      guarded(async () => {
+        throw notFound;
+      }),
+    ).rejects.toBe(notFound);
+  });
+
+  it("shows a permission refusal as written and does not report it", async () => {
+    const result = await guarded(async () => {
+      throw new Error("You do not have permission to manage fixtures.");
+    });
+    expect(result.error).toBe("You do not have permission to manage fixtures.");
+    expect(reportError).not.toHaveBeenCalled();
+  });
+
+  it("keeps a plain sentence a database function raised on purpose", async () => {
+    const result = await guarded(async () => {
+      throw Object.assign(new Error("ERROR: Club not found."), { code: "P0001" });
+    });
+    expect(result.error).toBe("Club not found.");
+  });
+
+  it("keeps a raised sentence when the error is a bare PostgREST object", async () => {
+    const result = await guarded(async () => {
+      throw { code: "P0001", message: "Choose both players." };
+    });
+    expect(result.error).toBe("Choose both players.");
+  });
+
+  it("maps an unknown database error to a plain sentence and reports it", async () => {
+    const result = await guarded(async () => {
+      throw Object.assign(
+        new Error('insert or update on table "matches" violates foreign key constraint'),
+        { code: "23503" },
+      );
+    });
+    expect(result.error).toBe(GENERIC_ERROR);
+    expect(reportError).toHaveBeenCalledOnce();
+  });
+
+  it("maps a non-Error throw to the same sentence", async () => {
+    const result = await guarded(async () => {
+      throw "boom";
+    });
+    expect(result.error).toBe(GENERIC_ERROR);
+  });
+});

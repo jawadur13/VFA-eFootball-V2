@@ -224,5 +224,5 @@ export async function deleteGameweek(
 
 /** Form-friendly wrapper: a plain <form action> cannot return a value. */
 export async function makeCurrentGameweek(formData: FormData): Promise<void> {
-  await setCurrentGameweek({ error: null }, formData);
+  await setCurrentGameweek(ok, formData);
 }

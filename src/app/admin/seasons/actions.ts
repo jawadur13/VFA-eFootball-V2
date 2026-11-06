@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { unstable_rethrow } from "next/navigation";
 import { expire } from "@/server/admin/expire";
 import { requireCapability } from "@/server/auth";
 import { authedClient } from "@/server/db";
@@ -160,8 +161,14 @@ export async function exportSeason(
       },
     };
   } catch (error) {
+    // requireCapability redirects an expired session to /login; that must
+    // travel on rather than come back as text.
+    unstable_rethrow(error);
     return {
-      error: error instanceof Error ? error.message : "Export failed.",
+      error:
+        error instanceof Error && /permission/i.test(error.message)
+          ? error.message
+          : "The export failed. Try again.",
       data: null,
     };
   }
