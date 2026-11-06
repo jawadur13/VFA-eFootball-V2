@@ -103,3 +103,15 @@ begin
   return _parts[1:array_length(_parts, 1) - 1];
 end
 $$;
+
+-- ---------------------------------------------------------------------------
+-- Not Supabase, but there before 0001 all the same: scripts/db-migrate.mjs
+-- creates its ledger, public.schema_migrations, before applying any
+-- migration. On production it therefore picked up 0003's blanket grants to
+-- `authenticated` (audit SEC-6), and 0033 has to be proved against that.
+-- ---------------------------------------------------------------------------
+create table if not exists public.schema_migrations (
+  name       text primary key,
+  checksum   text not null,
+  applied_at timestamptz not null default now()
+);

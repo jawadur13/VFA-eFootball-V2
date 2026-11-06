@@ -343,6 +343,44 @@ async function main() {
     );
   }
 
+  // SEC-5 (0033): internal engine functions are not callable over REST.
+  {
+    const { error } = await anon().rpc("recompute_stage_standings", {
+      p_stage_id: stage.id,
+    });
+    check("anon cannot call recompute_stage_standings", Boolean(error), "call succeeded");
+    const { error: mgrRpcErr } = await mgr.rpc("recompute_stage_standings", {
+      p_stage_id: stage.id,
+    });
+    check(
+      "a manager cannot call recompute_stage_standings",
+      Boolean(mgrRpcErr),
+      "call succeeded",
+    );
+  }
+
+  // SEC-6 (0033): the migration ledger is not client-writable. The probe only
+  // ever targets a throwaway row it inserted itself, so a database that still
+  // has the hole loses nothing real to this check.
+  {
+    const probe = `zz-rls-probe-${stamp}.sql`;
+    await admin.from("schema_migrations").insert({ name: probe, checksum: "probe" });
+    const { error, count } = await mgr
+      .from("schema_migrations")
+      .delete({ count: "exact" })
+      .eq("name", probe);
+    const { data: still } = await admin
+      .from("schema_migrations")
+      .select("name")
+      .eq("name", probe);
+    await admin.from("schema_migrations").delete().eq("name", probe);
+    check(
+      "a manager cannot delete from schema_migrations",
+      (Boolean(error) || count === 0) && (still ?? []).length === 1,
+      error ? "" : `deleted ${count} rows`,
+    );
+  }
+
   // --- limited admin: results.enter only -----------------------------------
   console.log("\nAdmin with results.enter only");
   const scorer = await clientFor(`rlscheck-scorer-${stamp}@vfa.test`);

@@ -330,3 +330,135 @@ describe("0032 · managers: a manager edits only their own presentation", () => 
     expect((await manager(target)).name).toBe("Service Name");
   });
 });
+
+describe("0033 · internal engine functions are not an API (SEC-5)", () => {
+  const internal = [
+    "select public.recompute_stage_standings(gen_random_uuid())",
+    "select public.rank_stage_standings(gen_random_uuid())",
+    "select public.apply_stage_adjustments(gen_random_uuid())",
+    "select public.played_for_at(gen_random_uuid(), gen_random_uuid(), gen_random_uuid())",
+  ];
+
+  for (const sql of internal) {
+    const name = sql.match(/public\.(\w+)/)![1];
+
+    it(`anon cannot call ${name}`, async () => {
+      await expect(as(db, { role: "anon" }, (d) => d.query(sql))).rejects.toThrow(
+        /permission denied for function/,
+      );
+    });
+
+    it(`a signed-in user cannot call ${name}`, async () => {
+      const me = await makeProfile(db, { role: "manager" });
+      await expect(asUser(me, sql)).rejects.toThrow(/permission denied for function/);
+    });
+
+    it(`service_role can still call ${name}`, async () => {
+      await expect(as(db, { role: "service_role" }, (d) => d.query(sql))).resolves.toBeDefined();
+    });
+  }
+
+  it("the triggers that call them still work for an admin entering a result", async () => {
+    // A league stage in Season 9's (active) Premier League, with one fixture
+    // between two clubs, built as the server would build it.
+    const { stageId, matchId, outsider } = await as(db, { role: "service_role" }, async (d) => {
+      const { rows: stage } = await d.query<{ id: string }>(
+        `insert into stages (competition_id, name, type)
+         select c.id, 'Probe league', 'league'
+         from competitions c join seasons s on s.id = c.season_id
+         where s.number = 9 and c.code = 'VPL'
+         returning id`,
+      );
+      const { rows: teams } = await d.query<{ id: string }>(
+        "select id from teams where name <> 'NR Elite' order by name limit 2",
+      );
+      const { rows: match } = await d.query<{ id: string }>(
+        `insert into matches (competition_id, stage_id, home_team_id, away_team_id)
+         select s.competition_id, s.id, $2, $3 from stages s where s.id = $1
+         returning id`,
+        [stage[0].id, teams[0].id, teams[1].id],
+      );
+      // A player at neither club, so the MOTM guard has to ask played_for_at().
+      const { rows: player } = await d.query<{ id: string }>(
+        `select p.id from players p join teams t on t.id = p.team_id
+         where t.name = 'NR Elite' limit 1`,
+      );
+      return { stageId: stage[0].id, matchId: match[0].id, outsider: player[0].id };
+    });
+
+    const scorer = await makeProfile(db, { role: "admin" });
+    await grantCapability(db, scorer, "results.enter");
+
+    // matches_recompute_standings -> recompute_stage_standings ->
+    // apply_stage_adjustments + rank_stage_standings.
+    const { affectedRows } = await asUser(
+      scorer,
+      "update matches set status = 'played', home_score = 2, away_score = 1 where id = $1",
+      [matchId],
+    );
+    expect(affectedRows).toBe(1);
+    const { rows: table } = await db.query<{ n: number }>(
+      "select count(*)::int as n from standings where stage_id = $1",
+      [stageId],
+    );
+    expect(table[0].n).toBe(2);
+
+    // enforce_motm -> played_for_at: the trigger's own refusal, not a
+    // permission error, proves the call went through.
+    await expect(
+      asUser(scorer, "update matches set motm_player_id = $2 where id = $1", [
+        matchId,
+        outsider,
+      ]),
+    ).rejects.toThrow(/Man of the match must play for one of the two clubs/);
+  });
+});
+
+describe("0033 · schema_migrations is not client-writable (SEC-6)", () => {
+  async function ledgerCount() {
+    const { rows } = await db.query<{ n: number }>(
+      "select count(*)::int as n from public.schema_migrations",
+    );
+    return rows[0].n;
+  }
+
+  it("a manager cannot delete the migration ledger", async () => {
+    await db.query(
+      "insert into public.schema_migrations (name, checksum) values ('probe.sql', 'abc') on conflict do nothing",
+    );
+    const before = await ledgerCount();
+    expect(before).toBeGreaterThan(0);
+    const me = await makeProfile(db, { role: "manager" });
+    await expect(
+      asUser(me, "delete from public.schema_migrations where name <> ''"),
+    ).rejects.toThrow(/permission denied for table schema_migrations/);
+    expect(await ledgerCount()).toBe(before);
+  });
+
+  it("anon cannot read or write it", async () => {
+    await expect(
+      as(db, { role: "anon" }, (d) => d.query("select * from public.schema_migrations")),
+    ).rejects.toThrow(/permission denied for table schema_migrations/);
+    await expect(
+      as(db, { role: "anon" }, (d) =>
+        d.query("insert into public.schema_migrations (name, checksum) values ('x', 'y')"),
+      ),
+    ).rejects.toThrow(/permission denied for table schema_migrations/);
+  });
+
+  it("new tables no longer give authenticated write access by default", async () => {
+    const fresh = await freshDb();
+    try {
+      await fresh.exec("create table public.probe_default_grants (id int primary key)");
+      const { rows } = await fresh.query<{ ins: boolean; upd: boolean; del: boolean; sel: boolean }>(
+        `select has_table_privilege('authenticated', 'public.probe_default_grants', 'insert') as ins,
+                has_table_privilege('authenticated', 'public.probe_default_grants', 'update') as upd,
+                has_table_privilege('authenticated', 'public.probe_default_grants', 'delete') as del,
+                has_table_privilege('authenticated', 'public.probe_default_grants', 'select') as sel`,
+      );
+      expect(rows[0]).toEqual({ ins: false, upd: false, del: false, sel: true });
+    } finally {
+      await fresh.close();
+    }
+  });
+});
