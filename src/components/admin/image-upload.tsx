@@ -20,7 +20,8 @@ import { cn } from "@/lib/utils";
  * legitimate case and taking it away would be a downgrade.
  */
 
-const ACCEPT = "image/png,image/jpeg,image/webp,image/avif,image/svg+xml";
+// Matches the media bucket (migration 0048), which does not take SVG.
+const ACCEPT = "image/png,image/jpeg,image/webp,image/avif";
 const MAX_BYTES = 2 * 1024 * 1024; // the bucket's own limit, checked early
 
 export function ImageUpload({
@@ -56,7 +57,7 @@ export function ImageUpload({
       return;
     }
     if (!ACCEPT.split(",").includes(file.type)) {
-      setError("Images only — PNG, JPEG, WebP, AVIF or SVG.");
+      setError("Images only — PNG, JPEG, WebP or AVIF.");
       return;
     }
 
@@ -175,7 +176,7 @@ export function ImageUpload({
       ) : null}
 
       <p className="text-small text-fg-subtle">
-        PNG, JPEG, WebP, AVIF or SVG, up to 2 MB.
+        PNG, JPEG, WebP or AVIF, up to 2 MB.
       </p>
 
       {error ? (

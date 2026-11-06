@@ -6,6 +6,7 @@ import { authedClient } from "@/server/db";
 import { writeAudit } from "@/server/audit";
 import { guarded, ok, fail, isUniqueViolation, type ActionResult, dbFail, dbMessage } from "@/server/admin/shared";
 import { slugify } from "@/lib/utils";
+import { bioOverLimitMessage } from "@/lib/limits";
 
 function revalidateTeams() {
   invalidate(["teams"], ["/admin/teams", "/teams"]);
@@ -72,6 +73,8 @@ export async function updateTeam(
 
     if (!id) return fail("Missing club id.");
     if (!name || !shortName) return fail("Name and short name are required.");
+    const bioProblem = bioOverLimitMessage(bio);
+    if (bioProblem) return fail(bioProblem);
 
     const { data: before } = await supabase
       .from("teams")

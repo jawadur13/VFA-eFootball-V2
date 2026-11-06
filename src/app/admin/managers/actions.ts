@@ -6,6 +6,7 @@ import { authedClient, serviceClient } from "@/server/db";
 import { writeAudit } from "@/server/audit";
 import { guarded, ok, fail, type ActionResult, dbFail, dbMessage } from "@/server/admin/shared";
 import { managerTargetProfile } from "@/server/admin/targets";
+import { bioOverLimitMessage } from "@/lib/limits";
 
 /** The manager dialog's club Select uses this sentinel for "no club". */
 const NO_TEAM = "__none__";
@@ -135,6 +136,8 @@ export async function updateManager(
 
     if (!id) return fail("Missing manager id.");
     if (!name) return fail("Manager name is required.");
+    const bioProblem = bioOverLimitMessage(bio);
+    if (bioProblem) return fail(bioProblem);
     if (password && password.length < 8)
       return fail("Password must be at least 8 characters.");
 
