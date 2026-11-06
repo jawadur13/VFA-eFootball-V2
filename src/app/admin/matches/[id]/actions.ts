@@ -6,7 +6,7 @@ import { requireCapability } from "@/server/auth";
 import { authedClient } from "@/server/db";
 import { writeAudit } from "@/server/audit";
 import { guarded, ok, fail, type ActionResult } from "@/server/admin/shared";
-import { needsSupermatch, supermatchDefaults } from "@/lib/tie";
+import { bothLegsPlayed, needsSupermatch, supermatchDefaults } from "@/lib/tie";
 import type { Database } from "@/lib/database.types";
 
 type MatchStatus = Database["public"]["Enums"]["match_status"];
@@ -80,13 +80,15 @@ export async function saveResult(
       update.home_score = homeScore;
       update.away_score = awayScore;
     } else if (status === "played") {
-      const { count } = await supabase
+      // A tie is settled by two played legs, not one (0036). The engine would
+      // leave the winner empty anyway; this says why instead of saving a
+      // "played" tie that nobody has won.
+      const { data: legs } = await supabase
         .from("matches")
-        .select("id", { count: "exact", head: true })
-        .eq("tie_id", id)
-        .not("home_score", "is", null);
-      if ((count ?? 0) === 0) {
-        return fail("Enter at least one leg before marking this tie as played.");
+        .select("status")
+        .eq("tie_id", id);
+      if (!bothLegsPlayed(legs ?? [])) {
+        return fail("Both legs must be played before the tie is settled.");
       }
     }
 
@@ -335,12 +337,14 @@ export async function addSupermatch(
 
     const { data: legs } = await supabase
       .from("matches")
-      .select("leg, home_team_id, away_team_id, gameweek_id, home_score, away_score")
+      .select("leg, status, home_team_id, away_team_id, gameweek_id, home_score, away_score")
       .eq("tie_id", tieId)
       .order("leg");
 
+    // Played legs only, the same as the engine's aggregate (0036): a live
+    // leg's running score is not a result.
     const scored = (legs ?? []).filter(
-      (l) => l.home_score !== null && l.away_score !== null,
+      (l) => l.status === "played" && l.home_score !== null && l.away_score !== null,
     );
 
     /*

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   aggregateFor,
+  bothLegsPlayed,
   aggregateSummary,
   games,
   isGame,
@@ -231,6 +232,24 @@ describe("when a tie is owed a supermatch", () => {
     expect(
       needsSupermatch({ ...level, homeScore: null, awayScore: null, legsScored: 0 }),
     ).toBe(false);
+  });
+});
+
+describe("when a tie can be settled", () => {
+  it("needs both legs played", () => {
+    expect(bothLegsPlayed([{ status: "played" }, { status: "played" }])).toBe(true);
+  });
+
+  it("is not settled by one played leg and one still to come", () => {
+    expect(bothLegsPlayed([{ status: "played" }, { status: "scheduled" }])).toBe(false);
+  });
+
+  it("does not count a live leg as played", () => {
+    expect(bothLegsPlayed([{ status: "played" }, { status: "live" }])).toBe(false);
+  });
+
+  it("is not settled with no legs at all", () => {
+    expect(bothLegsPlayed([])).toBe(false);
   });
 });
 

@@ -223,7 +223,10 @@ export default async function MatchDetailPage({
                   winnerTeamId: match.winner_team_id,
                   deciderMatchId: match.decider_match_id,
                   legsScored: (legs ?? []).filter(
-                    (l) => l.home_score !== null && l.away_score !== null,
+                    (l) =>
+                      l.status === "played" &&
+                      l.home_score !== null &&
+                      l.away_score !== null,
                   ).length,
                 }) ? (
                   <div className="flex flex-col gap-3 rounded-lg border border-warning/40 bg-bg-raised p-3">
