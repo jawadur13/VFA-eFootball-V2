@@ -420,7 +420,7 @@ export async function getClubHistory(teamId: string): Promise<{
 }> {
   "use cache";
   cacheLife("minutes");
-  cacheTag(TAG.matches, TAG.teams, TAG.honours);
+  cacheTag(TAG.matches, TAG.teams, TAG.honours, TAG.standings);
 
   const supabase = publicClient();
 

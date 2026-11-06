@@ -53,7 +53,7 @@ export async function getLeaderboard(options: {
 }): Promise<LeaderboardRow[]> {
   "use cache";
   cacheLife("minutes");
-  cacheTag(TAG.stats);
+  cacheTag(TAG.stats, TAG.matches);
   const supabase = publicClient();
   const { seasonId, competitionId, teamId, metric, limit = 50 } = options;
 
@@ -70,7 +70,7 @@ export async function getLeaderboard(options: {
     let query = supabase
       .from("player_match_stats")
       .select(
-        "player_id, team_id, goals, assists, competitions!inner(season_id), players(name), teams(name, slug, logo_url)",
+        "player_id, team_id, goals, assists, competitions!inner(season_id), players(name), teams(name, slug, logo_url), matches(created_at, gameweeks(number))",
       )
       .eq("competitions.season_id", seasonId);
     if (competitionId) query = query.eq("competition_id", competitionId);
@@ -104,14 +104,16 @@ export async function getPlayerMotmCount(playerId: string): Promise<number> {
 export async function getPlayerStats(playerId: string, seasonId: string) {
   "use cache";
   cacheLife("minutes");
-  cacheTag(TAG.stats);
+  cacheTag(TAG.stats, TAG.matches);
   const supabase = publicClient();
   const data = must(await supabase
     .from("player_match_stats")
     .select(
-      "goals, assists, competition_id, competitions!inner(name, code, slug, season_id)",
+      "goals, assists, competition_id, matches!inner(status), competitions!inner(name, code, slug, season_id)",
     )
     .eq("player_id", playerId)
+    // Same rule as getPlayerCareer: only a match that was played counts.
+    .eq("matches.status", "played")
     .eq("competitions.season_id", seasonId));
 
   const perCompetition = new Map<
@@ -211,7 +213,7 @@ export type PlayerCareer = {
 export async function getPlayerCareer(playerId: string): Promise<PlayerCareer> {
   "use cache";
   cacheLife("minutes");
-  cacheTag(TAG.stats, TAG.players, TAG.teams);
+  cacheTag(TAG.stats, TAG.players, TAG.teams, TAG.matches);
 
   const supabase = publicClient();
 

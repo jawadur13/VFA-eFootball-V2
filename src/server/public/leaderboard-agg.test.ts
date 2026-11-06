@@ -87,3 +87,38 @@ describe("aggregateLeaderboard", () => {
     expect(out[0]).toMatchObject({ playerId: "b", playerName: "—", teamName: "—", teamSlug: null });
   });
 });
+
+describe("aggregateLeaderboard: a transferred player's club", () => {
+  const at = (
+    player: string,
+    team: string,
+    created: string,
+    gw: number | null = null,
+  ): StatRow => ({
+    ...row(player, "Mover", 1, 0, team),
+    matches: { created_at: created, gameweeks: gw === null ? null : { number: gw } },
+  });
+
+  it("shows the club with the most appearances, whatever order the rows arrive in", () => {
+    const rows = [
+      at("p", "Old", "2026-01-01", 1),
+      at("p", "New", "2026-02-01", 5),
+      at("p", "Old", "2026-01-08", 2),
+      at("p", "Old", "2026-01-15", 3),
+      at("p", "New", "2026-02-08", 6),
+    ];
+    expect(aggregateLeaderboard(rows, "goals", 5)[0].teamName).toBe("Old");
+    expect(aggregateLeaderboard([...rows].reverse(), "goals", 5)[0].teamName).toBe("Old");
+  });
+
+  it("breaks a tie by the club of the most recent appearance", () => {
+    const rows = [at("p", "Old", "2026-01-01", 1), at("p", "New", "2026-02-01", 5)];
+    expect(aggregateLeaderboard(rows, "goals", 5)[0].teamName).toBe("New");
+    expect(aggregateLeaderboard([...rows].reverse(), "goals", 5)[0].teamName).toBe("New");
+  });
+
+  it("uses match creation to order two appearances with no Gameweek", () => {
+    const rows = [at("p", "New", "2026-02-01"), at("p", "Old", "2026-01-01")];
+    expect(aggregateLeaderboard(rows, "goals", 5)[0].teamName).toBe("New");
+  });
+});
