@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -6,6 +7,10 @@ import { SidebarNav, type NavGroup, type NavItem } from "@/components/sidebar-na
 import { AdminMobileNav } from "@/components/admin-mobile-nav";
 import { LogoutButton } from "@/components/logout-button";
 import { Skeleton } from "@/components/ui/skeleton";
+
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+};
 
 /**
  * The sidebar shows only what this admin can actually open (spec 11 §2.3), so

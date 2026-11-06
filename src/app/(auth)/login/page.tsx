@@ -11,6 +11,7 @@ import { LoginForm } from "./login-form";
 
 export const metadata = {
   title: "Sign in — VFA",
+  robots: { index: false, follow: false },
 };
 
 /**

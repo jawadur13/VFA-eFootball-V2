@@ -1,3 +1,4 @@
+import { archiveCanonical } from "@/lib/season-canonical";
 import { notFound } from "next/navigation";
 import { getSeasonBySlug } from "@/server/public/seasons";
 import { getResults } from "@/server/public/matches";
@@ -16,7 +17,10 @@ export async function generateMetadata({
 }) {
   const { slug } = await params;
   const season = await getSeasonBySlug(slug);
-  return { title: `Results — ${season?.name ?? "Season"} — VFA` };
+  return {
+    title: `Results — ${season?.name ?? "Season"} — VFA`,
+    alternates: archiveCanonical(season?.status, "/results"),
+  };
 }
 
 export default async function ArchivedResultsPage({

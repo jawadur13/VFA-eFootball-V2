@@ -1,3 +1,4 @@
+import { archiveCanonical } from "@/lib/season-canonical";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Trophy, Medal } from "lucide-react";
@@ -22,6 +23,7 @@ export async function generateMetadata({
   return {
     title,
     description,
+    alternates: archiveCanonical(season?.status, ""),
     openGraph: { ...OG_BASE, title, description, type: "website" },
   };
 }

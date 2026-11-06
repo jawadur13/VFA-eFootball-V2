@@ -1,3 +1,4 @@
+import { archiveCanonical } from "@/lib/season-canonical";
 import { notFound } from "next/navigation";
 import { getSeasonBySlug } from "@/server/public/seasons";
 import { getCompetition } from "@/server/public/competitions";
@@ -14,6 +15,7 @@ export async function generateMetadata({
   return {
     title: `${found?.name ?? "Competition"} — ${season?.name ?? "Season"} — VFA`,
     icons: { icon: found ? `/icons/${found.slug}.png` : "/icon.png" },
+    alternates: archiveCanonical(season?.status, `/competitions/${competition}`),
   };
 }
 

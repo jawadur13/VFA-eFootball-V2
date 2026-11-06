@@ -1,9 +1,14 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { requireManager } from "@/server/auth";
 import { LogoutButton } from "@/components/logout-button";
 import { DashboardNav } from "./dashboard-nav";
+
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+};
 
 /**
  * Who is signed in is request data, so it suspends on its own rather than
