@@ -343,6 +343,33 @@ async function main() {
     );
   }
 
+  // SEC-4c (0044): the shared rate-limit table is nobody's to read or write,
+  // and only the service role may count against it.
+  {
+    const { data: rlRows, error: rlReadErr } = await anon()
+      .from("rate_limits")
+      .select("key")
+      .limit(1);
+    check(
+      "anon cannot read rate_limits",
+      Boolean(rlReadErr) || (rlRows ?? []).length === 0,
+      "rows were returned",
+    );
+    const { error: rlWriteErr } = await anon().from("rate_limits").insert({
+      key: "rls-check",
+      window_start: new Date().toISOString(),
+      count: 0,
+      expires_at: new Date().toISOString(),
+    });
+    check("anon cannot write rate_limits", Boolean(rlWriteErr), "insert was accepted");
+    const { error: rlRpcErr } = await anon().rpc("hit_rate_limit", {
+      p_key: "rls-check",
+      p_limit: 1,
+      p_window_seconds: 60,
+    });
+    check("anon cannot call hit_rate_limit", Boolean(rlRpcErr), "call succeeded");
+  }
+
   // SEC-5 (0033): internal engine functions are not callable over REST.
   {
     const { error } = await anon().rpc("recompute_stage_standings", {

@@ -79,6 +79,8 @@ cp .env.example .env.local
 | `SUPABASE_DB_URL`                      | Direct Postgres connection string, used by the migration runner                                                   |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD`       | The owner account — seeded once, and used by the verification scripts                                             |
 | `CRON_SECRET`                          | Shared secret for the keep-alive route that stops the free tier pausing                                           |
+| `GEMINI_API_KEYS`                      | **Server only** — the assistant's model keys, comma-separated. Unset, the assistant says it is unavailable         |
+| `CHAT_DAILY_CAP`                       | Optional. Questions the assistant answers per league day, from everybody together. Defaults to 2000               |
 
 Optional, for the verification scripts: `SMOKE_BASE_URL` (defaults to
 `http://localhost:3000`) and `SMOKE_MANAGER_EMAIL` / `SMOKE_MANAGER_PASSWORD` to

@@ -822,6 +822,27 @@ export type Database = {
           },
         ]
       }
+      rate_limits: {
+        Row: {
+          key: string
+          window_start: string
+          count: number
+          expires_at: string
+        }
+        Insert: {
+          key: string
+          window_start: string
+          count?: number
+          expires_at: string
+        }
+        Update: {
+          key?: string
+          window_start?: string
+          count?: number
+          expires_at?: string
+        }
+        Relationships: []
+      }
       roster_memberships: {
         Row: {
           id: string
@@ -1519,6 +1540,10 @@ export type Database = {
       }
       has_capability: {
         Args: { cap: Database["public"]["Enums"]["admin_capability"] }
+        Returns: boolean
+      }
+      hit_rate_limit: {
+        Args: { p_key: string; p_limit: number; p_window_seconds: number }
         Returns: boolean
       }
       immutable_unaccent: {

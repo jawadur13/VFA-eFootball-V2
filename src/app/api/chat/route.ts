@@ -3,7 +3,9 @@ import { getLeagueDigest } from "@/server/chat/digest";
 import { systemPrompt, gate, refusalText, MAX_QUESTION } from "@/server/chat/prompt";
 import { ask, GeminiError, type Turn } from "@/server/chat/gemini";
 import { logExchange, detectLanguage } from "@/server/chat/log";
-import { rateLimit, clientKey } from "@/server/rate-limit";
+import { rateLimitShared, clientAddress } from "@/server/rate-limit";
+import { siteOrigins, originAllowed } from "@/server/chat/origin";
+import { leagueToday } from "@/lib/league-time";
 
 /**
  * The assistant's endpoint.
@@ -19,9 +21,10 @@ import { rateLimit, clientKey } from "@/server/rate-limit";
  * Nothing else about it is exceptional. It reads, it never writes anything a
  * visitor can see, and it takes no authenticated action at all.
  *
- * Guards run cheapest-first, which is also most-likely-first: the rate limit
- * costs a map lookup, the gate a regular expression, and only what survives
- * both is worth 74,000 tokens of Gemini.
+ * Guards run cheapest-first, which is also most-likely-first: the origin is a
+ * string comparison, the rate limit one database round trip, the gate a regular
+ * expression, the daily cap another round trip, and only what survives all of
+ * them is worth 74,000 tokens of Gemini.
  */
 
 /*
@@ -39,6 +42,21 @@ const LIMIT = 10;
 const WINDOW_MS = 5 * 60 * 1000;
 
 /**
+ * Questions per league day, from everybody together.
+ *
+ * The per-address limit stops one visitor; this stops a thousand of them, or
+ * one with a thousand addresses. 2000 is several times the busiest real day,
+ * and still a bill nobody would be surprised by. Overridable with
+ * `CHAT_DAILY_CAP` because the day it is too low should cost an environment
+ * variable, not a deploy.
+ */
+function dailyCap(): number {
+  const configured = Number(process.env.CHAT_DAILY_CAP);
+  return Number.isInteger(configured) && configured > 0 ? configured : 2000;
+}
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
  * A public endpoint onto a language model is a free language model for whoever
  * finds it. This is the only thing standing between the league's quota and
  * somebody's script — the prompt refuses off-topic questions, but it costs a
@@ -54,10 +72,16 @@ type Body = {
 export async function POST(request: Request) {
   const started = Date.now();
   const headerList = await headers();
-  const ip =
-    headerList.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-    headerList.get("x-real-ip") ??
-    null;
+
+  // --- 0 · only the site's own pages may ask ---------------------------------
+  if (!originAllowed(headerList.get("origin"), siteOrigins())) {
+    return Response.json(
+      { error: "The assistant only answers questions asked on the VFA site." },
+      { status: 403 },
+    );
+  }
+
+  const ip = clientAddress(headerList);
   const userAgent = headerList.get("user-agent");
 
   let body: Body;
@@ -79,16 +103,13 @@ export async function POST(request: Request) {
   }
 
   // --- 1 · rate limit -------------------------------------------------------
-  const limit = rateLimit(await clientKey("chat"), LIMIT, WINDOW_MS);
+  /*
+    Shared across instances (migration 0044), and **not logged**. Writing a row
+    for every refusal meant a script ignoring the 429 filled the database for
+    free, which is the opposite of what a rate limit is for (audit SEC-4a).
+  */
+  const limit = await rateLimitShared(`chat:${ip ?? "unknown"}`, LIMIT, WINDOW_MS);
   if (!limit.ok) {
-    await logExchange({
-      sessionId,
-      question: question.text,
-      outcome: "rate_limited",
-      ip,
-      userAgent,
-      language: detectLanguage(question.text),
-    });
     return Response.json(
       { error: "Too many questions just now. Give it a minute." },
       { status: 429, headers: { "retry-after": String(limit.retryAfter) } },
@@ -117,7 +138,20 @@ export async function POST(request: Request) {
     return new Response(text, { headers: STREAM_HEADERS });
   }
 
-  // --- 3 · the model --------------------------------------------------------
+  // --- 3 · the day's allowance, for everybody together -----------------------
+  /*
+    After the gate, so a refused question does not spend the day's allowance:
+    this counts only what is about to reach the model. Not logged either.
+  */
+  const day = await rateLimitShared(`chat:global:${leagueToday()}`, dailyCap(), DAY_MS);
+  if (!day.ok) {
+    return Response.json(
+      { error: "The assistant has answered all it can for today. Try again tomorrow." },
+      { status: 429, headers: { "retry-after": String(day.retryAfter) } },
+    );
+  }
+
+  // --- 4 · the model --------------------------------------------------------
   try {
     const digest = await getLeagueDigest();
     /*
