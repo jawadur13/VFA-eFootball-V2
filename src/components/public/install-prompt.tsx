@@ -95,6 +95,13 @@ export function InstallPrompt() {
       setInstallEvent(event as InstallEvent);
     };
     window.addEventListener("beforeinstallprompt", onPrompt);
+    // Usually it has already fired: the root layout's inline script kept it.
+    const early = () => {
+      const kept = (window as Window & { __vfaInstall?: InstallEvent }).__vfaInstall;
+      if (kept) setInstallEvent(kept);
+    };
+    early();
+    window.addEventListener("vfa:installable", early);
 
     // Installed from anywhere — Chrome's own menu, say. Stop asking for good.
     const onInstalled = () => {
@@ -136,6 +143,7 @@ export function InstallPrompt() {
     return () => {
       clearTimeout(timer);
       window.removeEventListener("beforeinstallprompt", onPrompt);
+      window.removeEventListener("vfa:installable", early);
       window.removeEventListener("appinstalled", onInstalled);
     };
   }, []);
@@ -145,6 +153,9 @@ export function InstallPrompt() {
     await installEvent.prompt();
     const { outcome } = await installEvent.userChoice;
     setVisible(false);
+    // The event can be replayed only once; a used one must not be offered again.
+    setInstallEvent(null);
+    (window as Window & { __vfaInstall?: InstallEvent }).__vfaInstall = undefined;
     /*
       Cancelling Chrome's own dialog is not the ✕. It hides the card for this
       page and records nothing, so the next page asks again — the same as
