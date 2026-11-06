@@ -209,7 +209,6 @@ export function PublicNav() {
           >
             {NEWS.label}
           </Link>
-          <AuctionNavLink variant="bar" />
 
           {GROUPS.map((group) => {
             const isOpen = menu === group.label;
@@ -304,6 +303,7 @@ export function PublicNav() {
                         ) : null}
                       </Link>
                     ))}
+                    {group.label === "More" ? <AuctionNavLink variant="menu" /> : null}
                   </div>
                 ) : null}
               </div>

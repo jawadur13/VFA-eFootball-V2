@@ -1,5 +1,6 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
 import { useI18n } from "../i18n/context";
 import { MAX_KEPT, initialState, keptCost, maxBid, reserved } from "../lib/auction";
 import { BudgetBar, CR, Reveal, SectionHead, cx } from "./ui";
@@ -14,9 +15,17 @@ function daysToDeadline() {
   }
 }
 
+/*
+  The clock is read on the client only. The page is prerendered, and reading
+  the time while rendering on the server would make it per-request; until
+  mounted, `d` is null and the countdown pill simply is not shown.
+*/
+const noSubscribe = () => () => {};
+const serverDays = () => null;
+
 function Deadline() {
   const { t, n } = useI18n();
-  const d = daysToDeadline();
+  const d = useSyncExternalStore(noSubscribe, daysToDeadline, serverDays);
   const status =
     d === null ? null : d > 1 ? t.keep.daysLeft(n(d)) : d === 1 ? t.keep.oneDay : d === 0 ? t.keep.today : t.keep.closed;
   return (

@@ -1,7 +1,7 @@
 /**
  * The one switch for the Season 09 auction promotion.
  *
- * While true: an "Auction S09" entry in the public nav (desktop and the phone
+ * While true: an "Auction S09" entry in the public nav (desktop "More" menu and the phone
  * menu), a banner near the top of the home page, and /auction-rule in the
  * sitemap. The /auction-rule page itself works either way.
  *

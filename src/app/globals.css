@@ -411,8 +411,7 @@ html[data-nav-pending] [data-pending-region] {
 /*
   Everything the /auction-rule page needs, and nothing that reaches the rest
   of the site: colours are `auc-*` utilities, every rule is under
-  `.auction-scope` (the page's wrapper), keyframes are `auc-*`, and the only
-  rule on <html> applies while that wrapper is on the page.
+  `.auction-scope` (the page's wrapper), and keyframes are `auc-*`. Nothing is set on <html> or <body>.
   Colour jobs: blue (auction) = spendable budget, green (protect) = the
   protected 1 CR-per-slot reserve, gold = your bidding power, purple (keep) =
   the retention / direct-signing cut.
@@ -467,10 +466,12 @@ html[data-nav-pending] [data-pending-region] {
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }
-html:has(.auction-scope) {
-  scroll-behavior: smooth;
-  /* Site header + the explainer's section bar. */
-  scroll-padding-top: 8rem;
+/* Room for the site header + the explainer's section bar when a section is
+   scrolled to. In-page links scroll smoothly from JS (AuctionExplainer), not
+   via scroll-behavior on <html>, which would also animate Next's
+   scroll-to-top on arriving at the page. */
+.auction-scope [id] {
+  scroll-margin-top: 8rem;
 }
 .auction-scope :focus-visible {
   outline: 2px solid var(--auc-auction);
@@ -682,9 +683,6 @@ html:has(.auction-scope) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html:has(.auction-scope) {
-    scroll-behavior: auto;
-  }
   .auction-scope .reveal {
     opacity: 1;
     transform: none;

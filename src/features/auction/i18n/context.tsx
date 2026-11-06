@@ -61,15 +61,25 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const toggle = useCallback(
-    () =>
-      setLang((l) => {
-        const next = l === "en" ? "bn" : "en";
-        remember(next);
-        return next;
-      }),
-    [],
-  );
+  /*
+    The tab title in Bangla, as the original did. Only while Bangla is on: the
+    cleanup puts the page's own title back on switching to English or leaving
+    the page — unless something else (the next page) has already replaced it.
+  */
+  useEffect(() => {
+    if (lang !== "bn") return;
+    const previous = document.title;
+    document.title = bn.meta.title;
+    return () => {
+      if (document.title === bn.meta.title) document.title = previous;
+    };
+  }, [lang]);
+
+  const toggle = useCallback(() => {
+    const next: Lang = lang === "en" ? "bn" : "en";
+    remember(next);
+    setLang(next);
+  }, [lang]);
   const force = useCallback((l: Lang) => {
     forced.current = true;
     remember(l);

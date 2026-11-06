@@ -31,11 +31,28 @@ export function SubNav() {
   }, []);
 
   useEffect(() => {
-    const header = document.querySelector<HTMLElement>("body header.sticky");
-    if (!header) return;
-    const ro = new ResizeObserver(() => setTop(header.offsetHeight));
-    ro.observe(header);
-    return () => ro.disconnect();
+    /*
+      The site header streams in behind its own Suspense boundary, so it may
+      not exist yet when this mounts: watch the document until it appears,
+      then follow its size.
+    */
+    let ro: ResizeObserver | null = null;
+    const attach = () => {
+      const header = document.querySelector<HTMLElement>("body header.sticky");
+      if (!header) return false;
+      ro = new ResizeObserver(() => setTop(header.offsetHeight));
+      ro.observe(header);
+      return true;
+    };
+    if (attach()) return () => ro?.disconnect();
+    const mo = new MutationObserver(() => {
+      if (attach()) mo.disconnect();
+    });
+    mo.observe(document.body, { childList: true, subtree: true });
+    return () => {
+      mo.disconnect();
+      ro?.disconnect();
+    };
   }, []);
 
   return (

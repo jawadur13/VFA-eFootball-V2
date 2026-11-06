@@ -22,18 +22,41 @@ function SeasonPill() {
   );
 }
 
-/** "Auction S09" in the public nav — `drawer` for the phone menu. */
-export function AuctionNavLink({ variant }: { variant: "bar" | "drawer" }) {
+/**
+ * "Auction S09" in the public nav.
+ *
+ * `menu`: inside the desktop "More" dropdown, at every desktop width. There is
+ * no top-row entry — the row is already full at lg (the owner's call).
+ * `drawer`: the phone menu.
+ */
+export function AuctionNavLink({ variant }: { variant: "menu" | "drawer" }) {
   const pathname = usePathname();
   if (!AUCTION_PROMO) return null;
   const active = pathname === AUCTION_HREF;
+  if (variant === "menu") {
+    return (
+      <Link
+        href={AUCTION_HREF}
+        aria-current={active ? "page" : undefined}
+        className={cn(
+          "flex flex-col gap-0.5 rounded-lg px-3 py-2 transition-colors",
+          active ? "bg-bg-hover text-fg" : "text-fg-body hover:bg-bg-hover",
+        )}
+      >
+        <span className="flex items-center gap-1.5 text-body font-medium">
+          Auction
+          <SeasonPill />
+        </span>
+        <span className="text-small text-fg-subtle">Season 09 auction rules</span>
+      </Link>
+    );
+  }
   return (
     <Link
       href={AUCTION_HREF}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "flex items-center gap-1.5 rounded-md text-body transition-colors",
-        variant === "bar" ? "px-3 py-2" : "mb-1 px-3 py-2.5",
+        "mb-1 flex items-center gap-1.5 rounded-md px-3 py-2.5 text-body transition-colors",
         active ? "bg-bg-hover font-medium text-fg" : "text-fg-muted hover:bg-bg-elev hover:text-fg",
       )}
     >

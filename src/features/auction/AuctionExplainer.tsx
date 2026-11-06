@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useCallback } from "react";
+import { Suspense, useCallback, type MouseEvent } from "react";
 import { SubNav } from "./components/SubNav";
 import { Hero } from "./components/Hero";
 import { Rules } from "./components/Rules";
@@ -49,6 +49,27 @@ function Explainer({ fontClassName }: { fontClassName?: string }) {
     [loadScenario, reduce],
   );
 
+  /*
+    In-page links (section bar, hero, closing CTA) scroll smoothly from here
+    rather than through scroll-behavior on <html>, which would also animate
+    Next's scroll-to-top when arriving at the page. scroll-margin-top in
+    globals.css keeps the target clear of the two sticky bars.
+  */
+  const onAnchorClick = useCallback(
+    (e: MouseEvent<HTMLDivElement>) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = (e.target as Element).closest<HTMLAnchorElement>('a[href^="#"]');
+      if (!a) return;
+      const hash = a.getAttribute("href")!;
+      const el = hash.length > 1 ? document.getElementById(decodeURIComponent(hash.slice(1))) : null;
+      if (!el) return;
+      e.preventDefault();
+      el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+      history.pushState(null, "", hash);
+    },
+    [reduce],
+  );
+
   return (
     /*
       `auction-scope` is where every explainer style lives (globals.css), and
@@ -58,6 +79,7 @@ function Explainer({ fontClassName }: { fontClassName?: string }) {
       as they did in the standalone page.
     */
     <div
+      onClick={onAnchorClick}
       lang={lang}
       className={`auction-scope ${fontClassName ?? ""} -mx-4 -my-6 overflow-x-clip sm:-my-8`}
     >

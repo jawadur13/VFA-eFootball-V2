@@ -12,7 +12,7 @@ auction, served at **/auction-rule**. Ported from the standalone
 | `components/` | Page sections. `SubNav` replaces the original top bar (section links + language switch) |
 | `AuctionExplainer.tsx` | The page body, wrapped in `.auction-scope` |
 | `promo.ts` | `AUCTION_PROMO` — the one switch for the nav entry, home banner and sitemap entry |
-| `promo-links.tsx` | The nav entry and the home banner |
+| `promo-links.tsx` | The nav entry (desktop "More" dropdown, phone menu) and the home banner |
 
 Language: the switch in the section bar, remembered per browser (`localStorage`
 key `vfa-s9-lang`); `?lang=bn` / `?lang=en` forces one.
@@ -35,7 +35,7 @@ sitemap entry disappear; /auction-rule keeps working for anyone with the link.
    to `/* --- end Season 09 auction explainer --- */` (the end of the file).
 4. Delete these 7 lines (each is marked or is a one-line component):
    - `src/components/public/public-nav.tsx:9` — `import { AuctionNavLink } …`
-   - `src/components/public/public-nav.tsx:212` — `<AuctionNavLink variant="bar" />`
+   - `src/components/public/public-nav.tsx:306` — `{group.label === "More" ? <AuctionNavLink variant="menu" /> : null}`
    - `src/components/public/public-nav.tsx:387` — `<AuctionNavLink variant="drawer" />`
    - `src/app/(public)/page.tsx:24` — `import { AuctionHomeBanner } …`
    - `src/app/(public)/page.tsx:188` — `<AuctionHomeBanner />` (and the blank line after it)

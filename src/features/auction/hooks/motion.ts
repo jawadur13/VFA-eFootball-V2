@@ -24,9 +24,12 @@ export function useTween(target: number, duration = 650) {
   const [value, setValue] = useState(target);
   const current = useRef(target);
 
+  // No easing under reduced motion: the value follows `target` exactly, so
+  // turning motion back on starts from the right place.
+  if (reduce && value !== target) setValue(target);
+
   useEffect(() => {
     if (reduce) {
-      // No easing: the value is printed straight from `target` below.
       current.current = target;
       return;
     }
