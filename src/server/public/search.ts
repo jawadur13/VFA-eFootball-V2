@@ -6,6 +6,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { TAG } from "@/server/cache";
 import { publicClient } from "@/server/db";
 import { likePattern } from "@/lib/list-params";
+import { formatLeague } from "@/lib/league-time";
 
 /**
  * One search across everything a visitor can reach.
@@ -124,11 +125,7 @@ export async function search(query: string): Promise<SearchResults> {
       id: row.id,
       title: row.title,
       detail: row.published_at
-        ? new Date(row.published_at).toLocaleDateString("en-GB", {
-            day: "numeric",
-            month: "long",
-            year: "numeric",
-          })
+        ? formatLeague(row.published_at, "date")
         : null,
       href: `/news/${row.slug}`,
       image: row.cover_url,

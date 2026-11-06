@@ -7,13 +7,13 @@ import { FilterBar, FilterSelect, SearchInput } from "@/components/ui/filters";
 import { EmptyState } from "@/components/public/empty-state";
 import { Pagination, parsePage } from "@/components/public/pagination";
 import { Badge } from "@/components/ui/badge";
+import { formatLeague } from "@/lib/league-time";
 
 export const metadata = { title: "Assistant — VFA Admin" };
 
-const when = new Intl.DateTimeFormat("en-GB", {
-  dateStyle: "medium",
-  timeStyle: "short",
-});
+const when = {
+  format: (value: string | Date) => formatLeague(value, "datetime"),
+};
 
 /**
  * What visitors asked the assistant, and what it said back.

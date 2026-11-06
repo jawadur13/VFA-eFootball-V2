@@ -4,6 +4,7 @@ import { Markdown } from "@/components/markdown";
 import { notFound } from "next/navigation";
 import { getArticle } from "@/server/public/content";
 import { DEFAULT_OG_IMAGE, OG_BASE } from "@/lib/og";
+import { formatLeague } from "@/lib/league-time";
 
 export async function generateMetadata({
   params,
@@ -36,11 +37,7 @@ export default async function ArticlePage({
   if (!article) notFound();
 
   const publishedAt = article.published_at
-    ? new Date(article.published_at).toLocaleDateString("en-GB", {
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-      })
+    ? formatLeague(article.published_at, "date")
     : null;
 
   return (

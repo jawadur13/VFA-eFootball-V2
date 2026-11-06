@@ -1,3 +1,4 @@
+import { formatLeague } from "./league-time";
 /**
  * Turning the audit log into sentences.
  *
@@ -250,7 +251,7 @@ export function formatValue(value: unknown, names?: ReadonlyMap<string, string>)
     if (ISO_DATE.test(value)) {
       const date = new Date(value);
       if (!Number.isNaN(date.getTime())) {
-        return date.toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
+        return formatLeague(date, "datetime");
       }
     }
     return value;

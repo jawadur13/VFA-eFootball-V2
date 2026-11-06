@@ -5,16 +5,13 @@ import { EmptyState } from "@/components/public/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { FilterBar, SearchInput } from "@/components/ui/filters";
 import { matchesText } from "@/lib/filter";
+import { formatLeague } from "@/lib/league-time";
 
 export const metadata = { title: "News — VFA" };
 
 function formatDate(iso: string | null) {
   if (!iso) return "";
-  return new Date(iso).toLocaleDateString("en-GB", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
+  return formatLeague(iso, "date");
 }
 
 export default async function NewsPage({

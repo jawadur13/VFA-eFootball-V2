@@ -7,6 +7,7 @@ import { authedClient } from "@/server/db";
 import { writeAudit } from "@/server/audit";
 import { guarded, ok, fail, isUniqueViolation, type ActionResult } from "@/server/admin/shared";
 import { getCurrentSeason } from "@/server/public/seasons";
+import { parseLeagueLocal } from "@/lib/league-time";
 
 function revalidateGameweeks() {
   expire("gameweeks");
@@ -32,8 +33,8 @@ function parseForm(formData: FormData): Parsed {
   if (!startDate) return { error: "Start date is required." };
   if (!deadline) return { error: "Deadline is required." };
 
-  const deadlineIso = new Date(deadline).toISOString();
-  if (new Date(deadlineIso) < new Date(`${startDate}T00:00:00Z`))
+  const deadlineIso = parseLeagueLocal(deadline).toISOString();
+  if (new Date(deadlineIso) < new Date(`${startDate}T00:00:00+06:00`))
     return { error: "The deadline cannot be before the start date." };
 
   return { number, name: name || null, startDate, deadline: deadlineIso };

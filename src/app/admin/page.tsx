@@ -6,6 +6,7 @@ import { PageHeader, SectionHeader } from "@/components/ui/page-header";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/public/empty-state";
 import { cn } from "@/lib/utils";
+import { formatLeague } from "@/lib/league-time";
 
 export const metadata = { title: "Overview — VFA Admin" };
 
@@ -114,7 +115,7 @@ export default async function AdminOverviewPage() {
               >
                 <span className="text-body text-fg-body">{entry.action}</span>
                 <span className="text-small text-fg-subtle">
-                  {entry.actor} · {new Date(entry.at).toLocaleString()}
+                  {entry.actor} · {formatLeague(entry.at, "datetime")}
                 </span>
               </li>
             ))}

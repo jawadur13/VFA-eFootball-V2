@@ -9,6 +9,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { formatLeague } from "@/lib/league-time";
 import { NewsDialog } from "./news-dialog";
 import { DeleteButton } from "@/components/delete-button";
 import { deleteNews } from "./actions";
@@ -24,11 +25,9 @@ import { likePattern, parseListParams } from "@/lib/list-params";
 
 export const metadata = { title: "News — VFA Admin" };
 
-const dateFmt = new Intl.DateTimeFormat("en-GB", {
-  day: "2-digit",
-  month: "short",
-  year: "numeric",
-});
+const dateFmt = {
+  format: (value: string | Date) => formatLeague(value, "date"),
+};
 
 /** Newest first, because the article you want is nearly always the last one. */
 const SORTABLE = ["created_at", "title", "status", "published_at"] as const;

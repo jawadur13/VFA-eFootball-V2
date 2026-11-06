@@ -20,6 +20,7 @@ import { Trophy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { DEFAULT_OG_IMAGE, OG_BASE } from "@/lib/og";
+import { formatLeague } from "@/lib/league-time";
 
 /*
   The one page that has to name its own canonical URL.
@@ -88,10 +89,7 @@ export default async function Home() {
   const vplTop = vplTables[0]?.rows.slice(0, 5) ?? [];
 
   const formatDeadline = (iso: string) =>
-    new Date(iso).toLocaleString("en-GB", {
-      dateStyle: "medium",
-      timeStyle: "short",
-    });
+    formatLeague(iso, "datetime");
 
   return (
     <div className="flex flex-col gap-10">

@@ -9,6 +9,7 @@ import { guarded, ok, fail, type ActionResult } from "@/server/admin/shared";
 import { buildSeasonCloseReport, closePhrase } from "@/server/admin/season-close";
 import { seasonStarted, seasonEnded } from "@/lib/season-window";
 import type { Database } from "@/lib/database.types";
+import { leagueToday } from "@/lib/league-time";
 
 type AwardInsert = Database["public"]["Tables"]["season_awards"]["Insert"];
 
@@ -53,7 +54,7 @@ export async function closeSeason(
     // is finalised, so `started_on` is recomputed here too: a season activated
     // late (Season 8 was, by eleven weeks) gets the right date in the end.
     // Today is the fallback for a season closed with nothing played.
-    const today = new Date().toISOString().slice(0, 10);
+    const today = leagueToday();
     const { data: gameweeks } = await supabase
       .from("gameweeks")
       .select("start_date, deadline")

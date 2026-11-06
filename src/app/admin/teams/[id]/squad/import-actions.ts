@@ -9,6 +9,7 @@ import { writeAudit } from "@/server/audit";
 import { guarded, ok, fail, type ActionResult } from "@/server/admin/shared";
 import { findPlayers, describePlayer, NEAR_MATCH } from "@/server/admin/players";
 import { parseSquadList, type Position } from "@/lib/squad-list";
+import { leagueToday } from "@/lib/league-time";
 
 /**
  * Importing a squad from the auction sheet.
@@ -133,7 +134,7 @@ export async function applySquadList(
           .maybeSingle()
       : { data: null };
 
-    const today = new Date().toISOString().slice(0, 10);
+    const today = leagueToday();
     let assigned = 0;
     let created = 0;
     const problems: string[] = [];

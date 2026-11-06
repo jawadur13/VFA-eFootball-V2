@@ -12,6 +12,7 @@ import {
   isUniqueViolation,
   type ActionResult,
 } from "@/server/admin/shared";
+import { leagueToday } from "@/lib/league-time";
 import { seasonStarted } from "@/lib/season-window";
 
 export type SeasonExport = {
@@ -279,7 +280,7 @@ export async function activateSeason(
       .select("start_date, deadline")
       .eq("season_id", id);
     const startedOn =
-      seasonStarted(gameweeks ?? []) ?? new Date().toISOString().slice(0, 10);
+      seasonStarted(gameweeks ?? []) ?? leagueToday();
 
     const { error } = await supabase
       .from("seasons")

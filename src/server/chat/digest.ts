@@ -14,6 +14,7 @@ import { listGameweeks } from "@/server/public/gameweeks";
 import { getPublishedRulebook, listNews } from "@/server/public/content";
 import { buildRulebook, flattenRulebook, isPublication } from "@/lib/rulebook";
 import { markdownToText } from "@/lib/markdown";
+import { leagueToday } from "@/lib/league-time";
 
 /**
  * The whole league, as text a model can read.
@@ -120,7 +121,7 @@ export async function getLeagueDigest(): Promise<Digest> {
       `${records.coverage.clubs} clubs, ${records.coverage.matches} matches played, ` +
       `${records.coverage.goals} goals — ${records.coverage.goalsPerMatch.toFixed(2)} a game.`,
     live ? `Season ${live.number} is being played now.` : "No season is live.",
-    `Today is ${new Date().toISOString().slice(0, 10)}.`,
+    `Today is ${leagueToday()}.`,
   );
 
   if (records.gaps.length > 0) {

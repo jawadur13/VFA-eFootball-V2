@@ -10,6 +10,7 @@ import { DeleteButton } from "@/components/delete-button";
 import { GameweekDialog } from "./gameweek-dialog";
 import { deleteGameweek, makeCurrentGameweek } from "./actions";
 import { PageHeader } from "@/components/ui/page-header";
+import { formatLeague } from "@/lib/league-time";
 
 export const metadata = { title: "Gameweeks — VFA Admin" };
 
@@ -71,10 +72,7 @@ export default async function AdminGameweeksPage() {
   }
 
   const formatDeadline = (iso: string) =>
-    new Date(iso).toLocaleString("en-GB", {
-      dateStyle: "medium",
-      timeStyle: "short",
-    });
+    formatLeague(iso, "datetime");
 
   return (
     <div className="flex flex-col gap-6">

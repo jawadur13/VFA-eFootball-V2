@@ -8,6 +8,7 @@ import { writeAudit } from "@/server/audit";
 import { guarded, ok, fail, type ActionResult } from "@/server/admin/shared";
 import { getCurrentSeason } from "@/server/public/seasons";
 import type { Database } from "@/lib/database.types";
+import { leagueToday } from "@/lib/league-time";
 
 type Position = Database["public"]["Enums"]["player_position"];
 const POSITIONS: Position[] = ["GK", "DF", "MF", "FW"];
@@ -59,7 +60,7 @@ async function closeMembership(
 
   await supabase
     .from("roster_memberships")
-    .update({ left_on: new Date().toISOString().slice(0, 10) })
+    .update({ left_on: leagueToday() })
     .eq("season_id", season.id)
     .eq("team_id", teamId)
     .eq("player_id", playerId)
@@ -302,7 +303,7 @@ export async function clearRoster(
     if (season) {
       await supabase
         .from("roster_memberships")
-        .update({ left_on: new Date().toISOString().slice(0, 10) })
+        .update({ left_on: leagueToday() })
         .eq("season_id", season.id)
         .eq("team_id", teamId)
         .is("left_on", null);
@@ -360,7 +361,7 @@ export async function releaseAllSquads(
     if (season) {
       await supabase
         .from("roster_memberships")
-        .update({ left_on: new Date().toISOString().slice(0, 10) })
+        .update({ left_on: leagueToday() })
         .eq("season_id", season.id)
         .is("left_on", null);
     }

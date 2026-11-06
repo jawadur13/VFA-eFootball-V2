@@ -9,6 +9,7 @@ import { writeAudit } from "@/server/audit";
 import { guarded, ok, fail, type ActionResult } from "@/server/admin/shared";
 import { applySquadEdit, readSquadEdit } from "@/server/admin/squad-edit";
 import type { Database } from "@/lib/database.types";
+import { leagueToday } from "@/lib/league-time";
 
 type Position = Database["public"]["Enums"]["player_position"];
 const POSITIONS: Position[] = ["GK", "DF", "MF", "FW"];
@@ -82,7 +83,7 @@ export async function addToSquad(
       await supabase
         .from("roster_memberships")
         .update({
-          left_on: new Date().toISOString().slice(0, 10),
+          left_on: leagueToday(),
           left_gameweek_id: gameweekId,
         })
         .eq("season_id", season.id)
@@ -220,7 +221,7 @@ export async function removeFromSquad(
       await supabase
         .from("roster_memberships")
         .update({
-          left_on: new Date().toISOString().slice(0, 10),
+          left_on: leagueToday(),
           left_gameweek_id: await currentGameweekId(supabase, season.id),
         })
         .eq("season_id", season.id)
