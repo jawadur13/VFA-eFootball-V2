@@ -401,8 +401,8 @@ export function ReopenSeasonDialog({
               them from the corrected data.
             </li>
             <li>
-              Squad memberships closed on the season&apos;s end date are reopened,
-              including any player genuinely released that day.
+              Squad memberships the close ended are reopened. Players who left
+              their club during the season stay where they went.
             </li>
           </ul>
           <div className="flex flex-col gap-2">

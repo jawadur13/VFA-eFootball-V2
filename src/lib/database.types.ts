@@ -835,6 +835,7 @@ export type Database = {
           left_on: string | null
           joined_gameweek_id: string | null
           left_gameweek_id: string | null
+          closed_by_season_close: boolean
         }
         Insert: {
           id?: string
@@ -848,6 +849,7 @@ export type Database = {
           left_on?: string | null
           joined_gameweek_id?: string | null
           left_gameweek_id?: string | null
+          closed_by_season_close?: boolean
         }
         Update: {
           id?: string
@@ -861,6 +863,7 @@ export type Database = {
           left_on?: string | null
           joined_gameweek_id?: string | null
           left_gameweek_id?: string | null
+          closed_by_season_close?: boolean
         }
         Relationships: [
           {
@@ -1522,9 +1525,17 @@ export type Database = {
         Args: { p_player: string; p_match: string }
         Returns: string | null
       }
+      close_season: {
+        Args: { p_season: string; p_payload: Json }
+        Returns: Json
+      }
       merge_players: {
         Args: { p_keep: string; p_merge: string }
         Returns: undefined
+      }
+      reopen_season: {
+        Args: { p_season: string }
+        Returns: Json
       }
       played_for_at: {
         Args: { player: string; club: string; match: string }
