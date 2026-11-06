@@ -19,12 +19,16 @@ export function FormGuide({
     return <span className="text-small text-fg-subtle">—</span>;
   }
   return (
-    <div className={cn("flex gap-1", className)}>
+    <div
+      className={cn("flex gap-1", className)}
+      aria-label={"Form: " + results.join(", ")}
+      role="img"
+    >
       {results.map((r, i) => (
         <span
           key={i}
           className={cn(
-            "flex size-5 items-center justify-center rounded border text-[10px] font-bold",
+            "flex size-5 items-center justify-center rounded border text-[11px] font-bold",
             STYLE[r],
           )}
         >

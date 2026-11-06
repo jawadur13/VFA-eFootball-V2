@@ -146,12 +146,12 @@ export default async function PlayerPage({
             </span>
           </div>
           <div className="overflow-x-auto rounded-xl bg-bg-elev shadow-e1">
-            <Table className="min-w-[560px]">
+            <Table className="sm:min-w-[560px]">
               <TableHeader>
                 <TableRow>
-                  <TableHead>Season</TableHead>
+                  <TableHead className="sticky left-0 z-10 bg-bg-elev">Season</TableHead>
                   <TableHead>Club</TableHead>
-                  <TableHead className="w-24 text-center">Gameweeks</TableHead>
+                  <TableHead className="hidden w-24 text-center sm:table-cell">Gameweeks</TableHead>
                   {/*
                     No appearances column: nothing records that a player was in
                     a squad for a match, only that they scored or assisted in
@@ -165,7 +165,7 @@ export default async function PlayerPage({
               <TableBody>
                 {career.seasons.map((spell, index) => (
                   <TableRow key={`${spell.seasonId}-${spell.teamId}-${index}`}>
-                    <TableCell className="text-fg">{spell.seasonName}</TableCell>
+                    <TableCell className="sticky left-0 z-10 bg-bg-elev text-fg">{spell.seasonName}</TableCell>
                     <TableCell>
                       {spell.teamSlug ? (
                         <Link
@@ -178,7 +178,7 @@ export default async function PlayerPage({
                         spell.teamName
                       )}
                     </TableCell>
-                    <TableCell className="text-center text-small text-fg-subtle">
+                    <TableCell className="hidden text-center text-small text-fg-subtle sm:table-cell">
                       {/* Only where a spell did not last the whole season. */}
                       {spell.fromGameweek || spell.toGameweek
                         ? `GW ${spell.fromGameweek ?? 1}–${spell.toGameweek ?? ""}`

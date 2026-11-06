@@ -48,6 +48,7 @@ import { MatchList } from "@/components/public/match-list";
 import { EmptyState } from "@/components/public/empty-state";
 import { TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
+import { ProfilePhoto } from "@/components/public/profile-photo";
 import {
   Table,
   TableBody,
@@ -327,7 +328,42 @@ export default async function TeamProfilePage({
                     : "No player in that position."}
                 </EmptyState>
               ) : (
-                <div className="overflow-x-auto rounded-xl bg-bg-elev shadow-e1">
+                <>
+                {/* Phones get a card list; the table is for tablets and up. */}
+                <ul className="flex flex-col gap-2 sm:hidden">
+                  {shownSquad.map((player) => (
+                    <li key={player.id}>
+                      <Link
+                        href={`/players/${player.id}`}
+                        className="flex items-center gap-3 rounded-xl bg-bg-elev p-3 shadow-e1"
+                      >
+                        <ProfilePhoto
+                          src={player.photoUrl}
+                          size={44}
+                          fallback={player.jerseyNo ?? player.name.charAt(0)}
+                        />
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate font-medium text-fg">
+                            {player.name}
+                          </span>
+                          <span className="block text-small text-fg-muted">
+                            {player.jerseyNo != null ? `#${player.jerseyNo} · ` : ""}
+                            {player.position}
+                          </span>
+                        </span>
+                        {captainBadge(player.captainRank) ? (
+                          <Badge
+                            variant="outline"
+                            title={captainTitle(player.captainRank) ?? undefined}
+                          >
+                            {captainBadge(player.captainRank)}
+                          </Badge>
+                        ) : null}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+                <div className="hidden overflow-x-auto rounded-xl bg-bg-elev shadow-e1 sm:block">
                   <Table>
                     <TableHeader>
                       <TableRow>
@@ -387,6 +423,7 @@ export default async function TeamProfilePage({
                     </TableBody>
                   </Table>
                 </div>
+                </>
               )}
             </div>
           )}
@@ -417,7 +454,7 @@ export default async function TeamProfilePage({
                   <Table className="min-w-[640px]">
                     <TableHeader>
                       <TableRow>
-                        <TableHead>Season</TableHead>
+                        <TableHead className="sticky left-0 z-10 bg-bg-elev">Season</TableHead>
                         <TableHead>Competition</TableHead>
                         <TableHead className="w-16 text-center">Pos</TableHead>
                         <TableHead className="w-12 text-center">P</TableHead>
@@ -433,7 +470,7 @@ export default async function TeamProfilePage({
                         const meta = COMPETITION_META[row.competitionCode];
                         return (
                           <TableRow key={`${row.seasonId}-${row.competitionSlug}`}>
-                            <TableCell className="font-medium text-fg">
+                            <TableCell className="sticky left-0 z-10 bg-bg-elev font-medium text-fg">
                               <Link
                                 href={`/seasons/${row.seasonSlug}`}
                                 className="hover:underline"
@@ -581,7 +618,7 @@ export default async function TeamProfilePage({
                 <Table className="min-w-[560px]">
                   <TableHeader>
                     <TableRow>
-                      <TableHead>
+                      <TableHead className="sticky left-0 z-10 bg-bg-elev">
                         <SortHeader field="name">Opponent</SortHeader>
                       </TableHead>
                       <TableHead className="w-12 text-center">
@@ -619,7 +656,7 @@ export default async function TeamProfilePage({
                   <TableBody>
                     {searchedOpponents.map((row) => (
                       <TableRow key={row.teamId}>
-                        <TableCell>
+                        <TableCell className="sticky left-0 z-10 bg-bg-elev">
                           <span className="flex min-w-0 items-center gap-2 font-medium text-fg">
                             <TeamCrest name={row.name} logoUrl={row.logo} size={24} />
                             {row.slug ? (

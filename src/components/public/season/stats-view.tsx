@@ -75,7 +75,7 @@ export async function StatsView({
               <TableRow>
                 <TableHead className="w-10">#</TableHead>
                 <TableHead>Player</TableHead>
-                <TableHead>Club</TableHead>
+                <TableHead className="hidden sm:table-cell">Club</TableHead>
                 <TableHead className="text-center">{METRIC_LABEL[metric]}</TableHead>
                 <TableHead className="text-center">G</TableHead>
                 <TableHead className="text-center">A</TableHead>
@@ -92,8 +92,11 @@ export async function StatsView({
                     >
                       {row.playerName}
                     </Link>
+                    <span className="block text-small text-fg-muted sm:hidden">
+                      {row.teamName}
+                    </span>
                   </TableCell>
-                  <TableCell>
+                  <TableCell className="hidden sm:table-cell">
                     {row.teamSlug ? (
                       <Link
                         href={`/teams/${row.teamSlug}`}
