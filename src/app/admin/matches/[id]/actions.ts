@@ -83,10 +83,13 @@ export async function saveResult(
       // A tie is settled by two played legs, not one (0036). The engine would
       // leave the winner empty anyway; this says why instead of saving a
       // "played" tie that nobody has won.
-      const { data: legs } = await supabase
+      const { data: legs, error: legsError } = await supabase
         .from("matches")
-        .select("status")
+        .select("status, home_score, away_score")
         .eq("tie_id", id);
+      if (legsError) {
+        return fail("Could not read this tie's legs. Try again.");
+      }
       if (!bothLegsPlayed(legs ?? [])) {
         return fail("Both legs must be played before the tie is settled.");
       }

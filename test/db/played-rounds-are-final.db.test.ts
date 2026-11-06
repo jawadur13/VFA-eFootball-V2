@@ -147,6 +147,35 @@ describe("0035 · a played next round is final", () => {
     expect((await row(sf)).home_team_id).toBe(b);
   });
 
+  it("refuses when the next round is a two-legged tie with a leg already played", async () => {
+    const { qf, sf, a, b, c } = await bracket();
+    // Make the SF a tie, with two unscored legs carrying its clubs.
+    const legs = await asService(async (d) => {
+      await d.query("update matches set is_two_legged = true where id = $1", [sf]);
+      const { rows } = await d.query<{ id: string }>(
+        `insert into matches (competition_id, stage_id, round_id, home_team_id, away_team_id, tie_id, leg)
+         select competition_id, stage_id, round_id, null::uuid, $2::uuid, id, 1 from matches where id = $1
+         union all
+         select competition_id, stage_id, round_id, $2::uuid, null::uuid, id, 2 from matches where id = $1
+         returning id`,
+        [sf, c],
+      );
+      return rows.map((r) => r.id);
+    });
+    await setResult(qf, "played", 2, 0);
+    expect((await row(sf)).home_team_id).toBe(a);
+    expect(await row(legs[0])).toMatchObject({ home_team_id: a, away_team_id: c });
+
+    // Leg 1 is played; the tie itself is still scheduled.
+    await setResult(legs[0], "played", 2, 1);
+    expect((await row(sf)).status).toBe("scheduled");
+
+    await expect(setResult(qf, "played", 0, 2)).rejects.toThrow(REFUSAL);
+    expect((await row(sf)).home_team_id).toBe(a);
+    expect(await row(legs[1])).toMatchObject({ home_team_id: c, away_team_id: a });
+    void b;
+  });
+
   it("does not refuse linking a played match to a played next round that already holds its winner", async () => {
     // The Season 8 shape: the admin placed the club by hand and the SF was
     // played before the bracket was wired up.
