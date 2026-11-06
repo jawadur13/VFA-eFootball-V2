@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState, useTransition } from "react";
+import { useActionState, useEffect, useId, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Trash2, Plus, Wand2 } from "lucide-react";
 import {
@@ -120,6 +120,7 @@ function CreateStage({
   slug: string;
   competitionFormat: string;
 }) {
+  const uid = useId();
   const stageTypes = STAGE_TYPES_BY_FORMAT[competitionFormat] ?? [];
   const [type, setType] = useState(stageTypes[0]?.value ?? "knockout");
   const [action, pending] = useToastAction(createStage);
@@ -145,9 +146,9 @@ function CreateStage({
       </div>
       {stageTypes.length > 1 ? (
         <div className="flex flex-col gap-1">
-          <Label className="text-small">Type</Label>
+          <Label htmlFor={`${uid}-type`} className="text-small">Type</Label>
           <Select value={type} onValueChange={setType}>
-            <SelectTrigger className="w-full sm:w-44">
+            <SelectTrigger id={`${uid}-type`} className="w-full sm:w-44">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -196,6 +197,7 @@ function canGenerateFixtures(competitionCode: string, stageType: string): boolea
  * live; the sentence says so before anyone gets that far.
  */
 function GenerateFixturesDialog({ stage, slug }: { stage: Stage; slug: string }) {
+  const uid = useId();
   const [open, setOpen] = useState(false);
   const [confirm, setConfirm] = useState("");
   const [pending, startTransition] = useTransition();
@@ -246,8 +248,9 @@ function GenerateFixturesDialog({ stage, slug }: { stage: Stage; slug: string })
           </p>
 
           <div className="flex flex-col gap-1">
-            <Label className="text-small">Type REGENERATE to confirm</Label>
+            <Label htmlFor={`${uid}-confirm`} className="text-small">Type REGENERATE to confirm</Label>
             <Input
+              id={`${uid}-confirm`}
               name="confirm"
               autoComplete="off"
               placeholder="REGENERATE"

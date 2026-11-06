@@ -118,7 +118,7 @@ export function SquadEditor({
                 name="captain_rank"
                 defaultValue={player.captainRank ? String(player.captainRank) : NONE}
               >
-                <SelectTrigger className="w-40" aria-label={`Armband for ${player.name}`}>
+                <SelectTrigger className="w-full sm:w-40" aria-label={`Armband for ${player.name}`}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

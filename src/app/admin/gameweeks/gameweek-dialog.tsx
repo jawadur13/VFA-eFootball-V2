@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useId, useState, useTransition } from "react";
 import { Plus, Pencil } from "lucide-react";
 import { createGameweek, updateGameweek } from "./actions";
 import { toLeagueLocalInput } from "@/lib/league-time";
@@ -37,6 +37,7 @@ const initial: ActionResult = { error: null };
 
 export function GameweekDialog({ gameweek }: { gameweek?: Gameweek }) {
   const editing = Boolean(gameweek);
+  const uid = useId();
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState(
     gameweek?.status === "completed" ? "completed" : "active",
@@ -130,9 +131,9 @@ export function GameweekDialog({ gameweek }: { gameweek?: Gameweek }) {
 
           {editing ? (
             <div className="flex flex-col gap-2">
-              <Label>Status</Label>
+              <Label htmlFor={`${uid}-status`}>Status</Label>
               <Select value={status} onValueChange={setStatus}>
-                <SelectTrigger>
+                <SelectTrigger id={`${uid}-status`}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

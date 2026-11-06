@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useId, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { X } from "lucide-react";
 import {
@@ -60,6 +60,7 @@ export function SquadBuilder({
   players: SquadPlayer[];
 }) {
   const [pending, startTransition] = useTransition();
+  const uid = useId();
   const [creating, setCreating] = useState<string | null>(null);
   const inSquad = new Set(players.map((player) => player.id));
 
@@ -109,13 +110,13 @@ export function SquadBuilder({
             className="flex flex-wrap items-end gap-3 rounded-lg bg-bg-raised p-3"
           >
             <div className="flex flex-col gap-1">
-              <Label className="text-small">Name</Label>
-              <Input name="name" defaultValue={creating} className="w-56" required />
+              <Label htmlFor={`${uid}-name`} className="text-small">Name</Label>
+              <Input id={`${uid}-name`} name="name" defaultValue={creating} className="w-full sm:w-56" required />
             </div>
             <div className="flex flex-col gap-1">
-              <Label className="text-small">Position</Label>
+              <Label htmlFor={`${uid}-position`} className="text-small">Position</Label>
               <Select name="position" defaultValue="MF">
-                <SelectTrigger className="w-32">
+                <SelectTrigger id={`${uid}-position`} className="w-32">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -128,14 +129,15 @@ export function SquadBuilder({
               </Select>
             </div>
             <div className="flex flex-col gap-1">
-              <Label className="text-small">
+              <Label htmlFor={`${uid}-note`} className="text-small">
                 Note{" "}
                 <span className="text-fg-subtle">(only to tell namesakes apart)</span>
               </Label>
               <Input
+                id={`${uid}-note`}
                 name="disambiguator"
                 placeholder="Juventus"
-                className="w-40"
+                className="w-full sm:w-40"
                 maxLength={40}
               />
             </div>
@@ -207,7 +209,7 @@ export function SquadBuilder({
                   className="flex items-center gap-2"
                 >
                   <Select name="position" defaultValue={player.position}>
-                    <SelectTrigger className="w-20" aria-label="Position">
+                    <SelectTrigger className="w-20" aria-label={`Position for ${player.name}`}>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -222,7 +224,7 @@ export function SquadBuilder({
                     name="jersey_no"
                     defaultValue={player.jersey_no ?? ""}
                     placeholder="—"
-                    aria-label="Shirt number"
+                    aria-label={`Shirt number for ${player.name}`}
                     className={`w-16 text-center ${
                       player.jersey_no !== null && shared.includes(player.jersey_no)
                         ? "border-warning"
@@ -235,7 +237,7 @@ export function SquadBuilder({
                       player.captain_rank ? String(player.captain_rank) : NONE
                     }
                   >
-                    <SelectTrigger className="w-36" aria-label="Armband">
+                    <SelectTrigger className="w-36" aria-label={`Armband for ${player.name}`}>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>

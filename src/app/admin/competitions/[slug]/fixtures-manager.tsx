@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useActionState, useEffect, useId, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Trash2, Plus } from "lucide-react";
 import {
@@ -338,6 +338,7 @@ function CreateMatch({
   stages: StageOption[];
   participants: Team[];
 }) {
+  const uid = useId();
   const [stageId, setStageId] = useState(stages[0]?.id ?? "");
   const [home, setHome] = useState("");
   const [away, setAway] = useState("");
@@ -358,9 +359,9 @@ function CreateMatch({
       <input type="hidden" name="away_team_id" value={away} />
 
       <div className="flex w-full flex-col gap-1 sm:w-auto">
-        <Label className="text-small">Stage</Label>
+        <Label htmlFor={`${uid}-stage`} className="text-small">Stage</Label>
         <Select value={stageId} onValueChange={setStageId}>
-          <SelectTrigger className="w-full sm:w-40">
+          <SelectTrigger id={`${uid}-stage`} className="w-full sm:w-40">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -374,11 +375,11 @@ function CreateMatch({
       </div>
 
       <div className="flex w-full flex-col gap-1 sm:w-auto">
-        <Label className="text-small">
+        <Label htmlFor={`${uid}-home`} className="text-small">
           {isSwiss ? "Home (required)" : "Home (optional / TBD)"}
         </Label>
         <Select value={home} onValueChange={setHome}>
-          <SelectTrigger className="w-full sm:w-40">
+          <SelectTrigger id={`${uid}-home`} className="w-full sm:w-40">
             <SelectValue placeholder={isSwiss ? "Select home team" : "TBD"} />
           </SelectTrigger>
           <SelectContent>
@@ -392,11 +393,11 @@ function CreateMatch({
       </div>
 
       <div className="flex w-full flex-col gap-1 sm:w-auto">
-        <Label className="text-small">
+        <Label htmlFor={`${uid}-away`} className="text-small">
           {isSwiss ? "Away (required)" : "Away (optional / TBD)"}
         </Label>
         <Select value={away} onValueChange={setAway}>
-          <SelectTrigger className="w-full sm:w-40">
+          <SelectTrigger id={`${uid}-away`} className="w-full sm:w-40">
             <SelectValue placeholder={isSwiss ? "Select away team" : "TBD"} />
           </SelectTrigger>
           <SelectContent>
@@ -504,14 +505,16 @@ function AssignMatchRound({
 
 // Add a new round to a stage.
 function CreateRound({ slug, stageId }: { slug: string; stageId: string }) {
+  const uid = useId();
   const [action, pending] = useToastAction(createRound);
   return (
     <form action={action} className="flex flex-wrap items-end gap-2">
       <input type="hidden" name="stage_id" value={stageId} />
       <input type="hidden" name="slug" value={slug} />
       <div className="flex flex-col gap-1">
-        <Label className="text-small">No.</Label>
+        <Label htmlFor={`${uid}-number`} className="text-small">No.</Label>
         <Input
+          id={`${uid}-number`}
           name="number"
           type="number"
           min={1}
@@ -521,8 +524,8 @@ function CreateRound({ slug, stageId }: { slug: string; stageId: string }) {
         />
       </div>
       <div className="flex flex-col gap-1">
-        <Label className="text-small">Label (optional)</Label>
-        <Input name="label" placeholder="Round 1" className="w-36" />
+        <Label htmlFor={`${uid}-label`} className="text-small">Label (optional)</Label>
+        <Input id={`${uid}-label`} name="label" placeholder="Round 1" className="w-36" />
       </div>
       <Button type="submit" variant="secondary" size="sm" disabled={pending}>
         <Plus className="size-4" />
@@ -637,6 +640,7 @@ function BracketWiring({
   slug: string;
   matches: MatchRow[];
 }) {
+  const uid = useId();
   const [source, setSource] = useState("");
   const [target, setTarget] = useState("");
   const [slot, setSlot] = useState("home");
@@ -659,9 +663,9 @@ function BracketWiring({
         slot.
       </p>
       <div className="flex flex-col gap-1">
-        <Label className="text-small">Winner of</Label>
+        <Label htmlFor={`${uid}-source`} className="text-small">Winner of</Label>
         <Select value={source} onValueChange={setSource}>
-          <SelectTrigger className="w-full sm:w-56">
+          <SelectTrigger id={`${uid}-source`} className="w-full sm:w-56">
             <SelectValue placeholder="Source match" />
           </SelectTrigger>
           <SelectContent>
@@ -674,9 +678,9 @@ function BracketWiring({
         </Select>
       </div>
       <div className="flex flex-col gap-1">
-        <Label className="text-small">Advances to</Label>
+        <Label htmlFor={`${uid}-target`} className="text-small">Advances to</Label>
         <Select value={target} onValueChange={setTarget}>
-          <SelectTrigger className="w-full sm:w-56">
+          <SelectTrigger id={`${uid}-target`} className="w-full sm:w-56">
             <SelectValue placeholder="Target match" />
           </SelectTrigger>
           <SelectContent>
@@ -691,9 +695,9 @@ function BracketWiring({
         </Select>
       </div>
       <div className="flex flex-col gap-1">
-        <Label className="text-small">Slot</Label>
+        <Label htmlFor={`${uid}-slot`} className="text-small">Slot</Label>
         <Select value={slot} onValueChange={setSlot}>
-          <SelectTrigger className="w-28">
+          <SelectTrigger id={`${uid}-slot`} className="w-28">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

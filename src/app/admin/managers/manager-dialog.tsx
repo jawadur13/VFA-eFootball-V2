@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useId, useState, useTransition } from "react";
 import { Plus, Pencil } from "lucide-react";
 import { createManager, updateManager } from "./actions";
 import type { ActionResult } from "@/server/admin/shared";
@@ -46,6 +46,7 @@ export function ManagerDialog({
   manager?: Manager;
 }) {
   const editing = Boolean(manager);
+  const uid = useId();
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -83,8 +84,14 @@ export function ManagerDialog({
         <form action={action} className="flex flex-col gap-4">
           {editing ? <input type="hidden" name="id" value={manager!.id} /> : null}
 
-          <div className="flex flex-col gap-2">
-            <Label>Photo</Label>
+          <div
+            className="flex flex-col gap-2"
+            role="group"
+            aria-labelledby={`${uid}-image`}
+          >
+            <Label asChild>
+              <span id={`${uid}-image`}>Photo</span>
+            </Label>
             <ImageUpload
               name="photo_url"
               folder="managers"

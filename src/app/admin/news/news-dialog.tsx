@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useId, useState, useTransition } from "react";
 import { Plus, Pencil } from "lucide-react";
 import { createNews, updateNews } from "./actions";
 import type { ActionResult } from "@/server/admin/shared";
@@ -39,6 +39,7 @@ const initial: ActionResult = { error: null };
 
 export function NewsDialog({ article }: { article?: Article }) {
   const editing = Boolean(article);
+  const uid = useId();
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -107,8 +108,14 @@ export function NewsDialog({ article }: { article?: Article }) {
             />
           </div>
 
-          <div className="flex flex-col gap-2">
-            <Label>Cover image (optional)</Label>
+          <div
+            className="flex flex-col gap-2"
+            role="group"
+            aria-labelledby={`${uid}-image`}
+          >
+            <Label asChild>
+              <span id={`${uid}-image`}>Cover image (optional)</span>
+            </Label>
             <ImageUpload
               name="cover_url"
               folder="news"

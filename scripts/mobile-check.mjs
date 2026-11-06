@@ -348,6 +348,19 @@ const MEASURE = `(() => {
     if (size < 16) smallInputs.push((el.getAttribute("name") || el.getAttribute("aria-label") || el.tagName.toLowerCase()) + " " + size + "px");
   }
 
+  // Every visible field needs a name a screen reader can announce.
+  const unnamed = [];
+  for (const el of document.querySelectorAll("input, select, textarea, [role=combobox]")) {
+    if (el.tagName === "INPUT" && /^(hidden|submit|button|image|reset)$/.test(el.type)) continue;
+    if (!shown(el)) continue;
+    const named =
+      el.getAttribute("aria-label")?.trim() ||
+      el.getAttribute("aria-labelledby") ||
+      el.getAttribute("title")?.trim() ||
+      (el.labels && el.labels.length > 0 && [...el.labels].some((l) => l.textContent.trim()));
+    if (!named) unnamed.push(el.getAttribute("name") || el.id || el.tagName.toLowerCase());
+  }
+
   const small = [];
   for (const el of document.querySelectorAll("button, a[href], [role=tab]")) {
     const r = shown(el);
@@ -367,6 +380,7 @@ const MEASURE = `(() => {
     clippedTabs,
     offscreenColumns,
     smallInputs,
+    unnamed,
     smallTargets: small.length,
     smallSample: small.slice(0, 3),
     h1: document.querySelectorAll("h1").length,
@@ -458,6 +472,9 @@ function problems(r) {
   for (const t of r.clippedTabs) out.push(`tab list clips first tab "${t.first}" by ${t.hidden}px`);
   if (r.offscreenColumns.length > 0) {
     out.push(`columns start off-screen: ${r.offscreenColumns.slice(0, 8).join(", ")}`);
+  }
+  if (r.unnamed.length > 0) {
+    out.push(`${r.unnamed.length} field(s) with no accessible name: ${r.unnamed.slice(0, 3).join(", ")}`);
   }
   if (coarse && r.smallInputs.length > 0) {
     out.push(`input under 16px: ${r.smallInputs.slice(0, 3).join(", ")}`);
@@ -553,6 +570,7 @@ const classify = (issue) =>
     : issue.startsWith("tab list") ? "clipped tab list"
     : issue.startsWith("columns start") ? "columns off-screen"
     : issue.startsWith("input under") ? "input under 16px"
+    : issue.includes("no accessible name") ? "field without a name"
     : issue.includes("tap target") ? "tap targets under 44px"
     : issue.endsWith(" h1") ? "h1 count"
     : issue.startsWith("console") ? "console error"

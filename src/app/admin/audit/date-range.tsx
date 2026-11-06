@@ -40,7 +40,7 @@ export function DateRange() {
           type="date"
           value={params.get("from") ?? ""}
           onChange={(event) => set("from", event.target.value)}
-          className="w-40"
+          className="w-full sm:w-40"
         />
       </div>
       <div className="flex flex-col gap-1">
@@ -52,7 +52,7 @@ export function DateRange() {
           type="date"
           value={params.get("to") ?? ""}
           onChange={(event) => set("to", event.target.value)}
-          className="w-40"
+          className="w-full sm:w-40"
         />
       </div>
     </div>
