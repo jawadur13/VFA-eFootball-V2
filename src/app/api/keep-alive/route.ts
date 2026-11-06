@@ -11,16 +11,19 @@ import { reportError } from "@/server/observability";
  * problem entirely: this route runs one trivial query.
  *
  * Scheduled by `vercel.json`. Vercel Cron sends `Authorization: Bearer
- * $CRON_SECRET`, so the route stays private when the secret is configured.
+ * $CRON_SECRET`. Without CRON_SECRET the route answers 503.
  */
 export async function GET(request: Request) {
   const secret = process.env.CRON_SECRET;
 
-  if (secret) {
-    const authorization = request.headers.get("authorization");
-    if (authorization !== `Bearer ${secret}`) {
-      return Response.json({ error: "Unauthorized" }, { status: 401 });
-    }
+  // Fail closed: with no secret configured the route is not "open", it is off.
+  if (!secret) {
+    return new Response("Not configured", { status: 503 });
+  }
+
+  const authorization = request.headers.get("authorization");
+  if (authorization !== `Bearer ${secret}`) {
+    return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -41,7 +44,9 @@ export async function GET(request: Request) {
     .select("id", { count: "exact", head: true });
 
   if (error) {
-    return Response.json({ ok: false, error: error.message }, { status: 500 });
+    // The detail goes to the error log, not to whoever called the URL.
+    reportError(new Error(error.message), { scope: "cron:keep-alive.query" });
+    return Response.json({ ok: false, error: "Keep-alive failed" }, { status: 500 });
   }
 
   /*

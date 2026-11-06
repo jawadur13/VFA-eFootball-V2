@@ -6,6 +6,11 @@ import { requireManager } from "@/server/auth";
 import { authedClient } from "@/server/db";
 import { guarded, ok, fail, type ActionResult } from "@/server/admin/shared";
 import { SOCIAL_KEYS } from "@/lib/socials";
+import { BIO_MAX } from "@/lib/limits";
+import { isOwnStorageUrl } from "@/lib/storage-url";
+
+const BAD_BIO = `Keep it to ${BIO_MAX} characters or fewer.`;
+const BAD_IMAGE = "Use the upload button to set the image.";
 
 /** Every platform on the form, as it was filled in. Blanks are not stored. */
 function readSocials(formData: FormData): Record<string, string> | null {
@@ -39,6 +44,9 @@ export async function updateTeamBranding(
 
     const bio = String(formData.get("bio") ?? "").trim();
     const logoUrl = String(formData.get("logo_url") ?? "").trim();
+    if (bio.length > BIO_MAX) return fail(BAD_BIO);
+    if (logoUrl && !isOwnStorageUrl(logoUrl, process.env.NEXT_PUBLIC_SUPABASE_URL))
+      return fail(BAD_IMAGE);
 
     const { error } = await supabase
       .from("teams")
@@ -86,6 +94,9 @@ export async function updateOwnProfile(
     const nickname = String(formData.get("nickname") ?? "").trim();
     const bio = String(formData.get("bio") ?? "").trim();
     const photoUrl = String(formData.get("photo_url") ?? "").trim();
+    if (bio.length > BIO_MAX) return fail(BAD_BIO);
+    if (photoUrl && !isOwnStorageUrl(photoUrl, process.env.NEXT_PUBLIC_SUPABASE_URL))
+      return fail(BAD_IMAGE);
 
     const { data, error } = await supabase
       .from("managers")

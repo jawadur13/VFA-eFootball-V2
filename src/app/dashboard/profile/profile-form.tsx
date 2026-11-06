@@ -1,5 +1,6 @@
 "use client";
 
+import { bioOverLimitMessage } from "@/lib/limits";
 import { useActionState, useEffect, useRef } from "react";
 import { toast } from "sonner";
 import { updateOwnProfile } from "../actions";
@@ -74,6 +75,9 @@ export function ProfileForm({ manager }: { manager: ManagerProfile }) {
           defaultValue={manager.bio ?? ""}
           placeholder="How you got here, how you play, anything worth knowing."
         />
+        {bioOverLimitMessage(manager.bio) && (
+          <p className="text-small text-danger">{bioOverLimitMessage(manager.bio)}</p>
+        )}
       </div>
 
       <SocialFields values={socials} idPrefix="me" />
