@@ -377,6 +377,28 @@ async function main() {
         .maybeSingle();
       if (data) created.gameweeks.push(data.id);
       check("gameweeks.manage can create a Gameweek", Boolean(data), error?.message);
+      // 0040: who advances is not a Gameweek's business (audit DATA-10). The
+      // full cases, with a real shootout, are in test/db/guards-catch-up.
+      check(
+        "gameweeks.manage cannot link a supermatch",
+        !(await allowed(
+          client
+            .from("matches")
+            .update({ decider_match_id: match.id })
+            .eq("id", match.id)
+            .select("id"),
+        )),
+      );
+      check(
+        "gameweeks.manage cannot name a shootout winner",
+        !(await allowed(
+          client
+            .from("matches")
+            .update({ penalty_winner_team_id: teamA.id })
+            .eq("id", match.id)
+            .select("id"),
+        )),
+      );
       check(
         "gameweeks.manage cannot create a club",
         !(await allowed(

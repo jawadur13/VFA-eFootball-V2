@@ -383,7 +383,26 @@ export async function deletePlayer(
       );
     }
 
+    const { count: awards } = await supabase
+      .from("player_awards")
+      .select("id", { count: "exact", head: true })
+      .eq("player_id", id);
+
+    if ((awards ?? 0) > 0) {
+      return fail(
+        "This player has won an award, so deleting them would erase it. " +
+          "Remove them from the squad instead.",
+      );
+    }
+
     const { error } = await supabase.from("players").delete().eq("id", id);
+    // 23503: something else still records him (a squad spell, an award).
+    if (error?.code === "23503") {
+      return fail(
+        "This player is part of a season's record, so they cannot be deleted. " +
+          "Remove them from the squad instead.",
+      );
+    }
     if (error) return fail(error.message);
 
     await writeAudit(actor, { action: "player.delete", entity: "players", entityId: id });
