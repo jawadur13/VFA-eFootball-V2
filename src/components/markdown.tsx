@@ -2,7 +2,21 @@ import Link from "next/link";
 import { ExternalLink } from "lucide-react";
 import { parseMarkdown, classifyHref, type Block, type Inline } from "@/lib/markdown";
 import { RemoteImage } from "@/components/public/remote-image";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { cn } from "@/lib/utils";
+
+/** A cell's plain text, to decide whether it reads as a number. */
+const cellText = (nodes: Inline[]): string =>
+  nodes.map((n) => (n.type === "text" ? n.value : cellText(n.children))).join("");
+/** "22", "+34", "−38", "9th", "4.64": numbers line up at the right. */
+const isNumeric = (nodes: Inline[]) => /^[+\-−]?\d[\d.,]*(st|nd|rd|th)?$/.test(cellText(nodes).trim());
 
 /**
  * Renders the editor's markdown subset (spec 08 §4).
@@ -123,6 +137,61 @@ function Blocks({ blocks, internalOnly }: { blocks: Block[]; internalOnly: boole
                 <Inlines nodes={block.children} internalOnly={internalOnly} />
               </blockquote>
             );
+          case "table": {
+            // A column is numeric when every body cell in it is a number or
+            // empty, so its header lines up with its figures.
+            const numeric = block.header.map((_, col) =>
+              block.rows.every((row) => cellText(row[col]).trim() === "" || isNumeric(row[col])) &&
+              block.rows.some((row) => isNumeric(row[col])),
+            );
+            const align = (col: number) =>
+              numeric[col] ? "text-right tabular-nums" : "text-left";
+            // The first column names the row; it stays put while the figures
+            // scroll on a narrow phone.
+            // It may wrap onto two lines on a phone so more figures fit beside it.
+            const sticky =
+              "sticky left-0 z-10 bg-bg-elev whitespace-normal min-w-[7rem] max-w-[9.5rem] sm:max-w-none";
+            return (
+              // min-w-0 + max-w-full: a flex child otherwise grows to the table's
+              // natural width and pushes the whole page sideways on a phone.
+              <div
+                key={index}
+                className="min-w-0 max-w-full overflow-hidden rounded-xl bg-bg-elev shadow-e1"
+              >
+                <Table aria-label="Table">
+                  <TableHeader>
+                    <TableRow className="hover:bg-transparent">
+                      {block.header.map((cell, col) => (
+                        <TableHead
+                          key={col}
+                          className={cn("text-small", align(col), col === 0 && sticky)}
+                        >
+                          <Inlines nodes={cell} internalOnly={internalOnly} />
+                        </TableHead>
+                      ))}
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {block.rows.map((row, rowIndex) => (
+                      <TableRow key={rowIndex}>
+                        {row.map((cell, col) => (
+                          <TableCell
+                            key={col}
+                            className={cn(
+                              align(col),
+                              col === 0 && cn(sticky, "font-medium text-fg"),
+                            )}
+                          >
+                            <Inlines nodes={cell} internalOnly={internalOnly} />
+                          </TableCell>
+                        ))}
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            );
+          }
           case "image":
             return (
               <RemoteImage

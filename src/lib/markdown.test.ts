@@ -221,3 +221,48 @@ describe("markdownToText for spoken answers", () => {
     expect(text).not.toMatch(/[\[\]()*#]|\/players/);
   });
 });
+
+describe("tables (news articles only)", () => {
+  const source = [
+    "Intro line.",
+    "",
+    "| | P | Pts | Pos |",
+    "|---|---|---|---|",
+    "| Premier League | 22 | 16 | **9th** |",
+    "| All competitions | 30 | | |",
+    "",
+    "After.",
+  ].join("\n");
+
+  it("parses a header, a separator and body rows into one table block", () => {
+    const blocks = parseMarkdown(source, true);
+    expect(blocks.map((b) => b.type)).toEqual(["paragraph", "table", "paragraph"]);
+    const table = blocks[1];
+    if (table.type !== "table") throw new Error("not a table");
+    expect(table.header.map((cell) => cell.map((n) => (n.type === "text" ? n.value : "")).join(""))).toEqual(["", "P", "Pts", "Pos"]);
+    expect(table.rows).toHaveLength(2);
+    expect(table.rows[0][3]).toEqual([{ type: "bold", children: [{ type: "text", value: "9th" }] }]);
+    expect(table.rows[1]).toHaveLength(4);
+    expect(table.rows[1][2]).toEqual([]);
+  });
+
+  it("pads short rows and trims long ones to the header's width", () => {
+    const blocks = parseMarkdown("| a | b |\n|---|---|\n| 1 |\n| 1 | 2 | 3 |", true);
+    const table = blocks[0];
+    if (table.type !== "table") throw new Error("not a table");
+    expect(table.rows.map((r) => r.length)).toEqual([2, 2]);
+  });
+
+  it("is not a table without the separator line", () => {
+    const blocks = parseMarkdown("| a | b |\n| 1 | 2 |", true);
+    expect(blocks.map((b) => b.type)).toEqual(["paragraph"]);
+  });
+
+  it("stays plain text in the rulebook (non-rich) grammar", () => {
+    expect(parseMarkdown(source, false).every((b) => b.type === "paragraph")).toBe(true);
+  });
+
+  it("reads as plain text with the cells separated", () => {
+    expect(markdownToText("| a | b |\n|---|---|\n| **1** | 2 |", true)).toBe("a b\n1 2");
+  });
+});
