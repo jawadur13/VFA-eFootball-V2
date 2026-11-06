@@ -6,7 +6,8 @@ import { cacheLife, cacheTag } from "next/cache";
 import { TAG } from "@/server/cache";
 
 import { publicClient } from "@/server/db";
-import { outcome, type Outcome } from "@/lib/competitions";
+import { type Outcome } from "@/lib/competitions";
+import { formRuns, type FormMatch } from "@/lib/form-guide";
 
 /** Points an admin docked or awarded, and why. */
 export type Adjustment = {
@@ -54,7 +55,9 @@ export async function getFormGuides(
   const supabase = publicClient();
   const data = must(await supabase
     .from("matches")
-    .select("home_team_id, away_team_id, home_score, away_score, gameweek_id, created_at")
+    .select(
+      "home_team_id, away_team_id, home_score, away_score, created_at, competitions(code), gameweeks(number), rounds(number), home:home_team_id(name)",
+    )
     .eq("competition_id", competitionId)
     // A tie is a bracket node, not a game: its aggregate would count as a
     // third result on top of the two legs it is the sum of (0025).
@@ -64,19 +67,23 @@ export async function getFormGuides(
     .not("away_score", "is", null)
     .order("created_at", { ascending: true }));
 
-  const form = new Map<string, Outcome[]>();
+  // Played order is the site's match order, not created_at alone (DOM-10).
+  const played: FormMatch[] = [];
   for (const m of data ?? []) {
-    if (m.home_team_id && m.home_score !== null && m.away_score !== null) {
-      const list = form.get(m.home_team_id) ?? [];
-      list.push(outcome(m.home_score, m.away_score));
-      form.set(m.home_team_id, list);
-    }
-    if (m.away_team_id && m.home_score !== null && m.away_score !== null) {
-      const list = form.get(m.away_team_id) ?? [];
-      list.push(outcome(m.away_score, m.home_score));
-      form.set(m.away_team_id, list);
-    }
+    if (m.home_score === null || m.away_score === null) continue;
+    played.push({
+      homeTeamId: m.home_team_id,
+      awayTeamId: m.away_team_id,
+      homeScore: m.home_score,
+      awayScore: m.away_score,
+      competitionCode: m.competitions?.code ?? "VPL",
+      gameweekNumber: m.gameweeks?.number ?? null,
+      roundNumber: m.rounds?.number ?? null,
+      createdAt: m.created_at,
+      homeName: m.home?.name ?? null,
+    });
   }
+  const form = formRuns(played);
   for (const [team, list] of form) form.set(team, list.slice(-5));
   return form;
 }
@@ -275,7 +282,7 @@ export async function getSeasonForm(seasonId: string): Promise<SeasonForm[]> {
   const data = must(await supabase
     .from("matches")
     .select(
-      "home_team_id, away_team_id, home_score, away_score, created_at, competitions!inner(season_id), home:home_team_id(name, slug, logo_url), away:away_team_id(name, slug, logo_url)",
+      "home_team_id, away_team_id, home_score, away_score, created_at, competitions!inner(season_id, code), gameweeks(number), rounds(number), home:home_team_id(name, slug, logo_url), away:away_team_id(name, slug, logo_url)",
     )
     .eq("competitions.season_id", seasonId)
     // A tie is a bracket node, not a game: its aggregate would count as a
@@ -288,21 +295,29 @@ export async function getSeasonForm(seasonId: string): Promise<SeasonForm[]> {
 
   type Club = { name: string; slug: string; logo_url: string | null } | null;
   const clubs = new Map<string, Club>();
-  const runs = new Map<string, Outcome[]>();
-
-  const record = (id: string | null, club: Club, scored: number, conceded: number) => {
-    if (!id) return;
-    if (club) clubs.set(id, club);
-    const run = runs.get(id) ?? [];
-    run.push(outcome(scored, conceded));
-    runs.set(id, run);
-  };
+  const played: FormMatch[] = [];
 
   for (const match of data ?? []) {
     if (match.home_score === null || match.away_score === null) continue;
-    record(match.home_team_id, match.home as Club, match.home_score, match.away_score);
-    record(match.away_team_id, match.away as Club, match.away_score, match.home_score);
+    const home = match.home as Club;
+    const away = match.away as Club;
+    if (match.home_team_id && home) clubs.set(match.home_team_id, home);
+    if (match.away_team_id && away) clubs.set(match.away_team_id, away);
+    played.push({
+      homeTeamId: match.home_team_id,
+      awayTeamId: match.away_team_id,
+      homeScore: match.home_score,
+      awayScore: match.away_score,
+      competitionCode: match.competitions.code,
+      gameweekNumber: match.gameweeks?.number ?? null,
+      roundNumber: match.rounds?.number ?? null,
+      createdAt: match.created_at,
+      homeName: home?.name ?? null,
+    });
   }
+
+  // Across competitions, in the site's match order (DOM-10).
+  const runs = formRuns(played);
 
   const rows: SeasonForm[] = [];
   for (const [teamId, run] of runs) {

@@ -1,6 +1,7 @@
 import "server-only";
 
 import { authedClient } from "@/server/db";
+import { levelBuckets, levelKey, type LevelRow } from "@/lib/level-clusters";
 
 /**
  * Teams the database cannot separate (D19–D21).
@@ -16,6 +17,7 @@ export type LevelTeam = {
   teamId: string;
   name: string;
   logoUrl: string | null;
+  /** Total points (pitch points plus any adjustment) — what the table shows. */
   points: number;
   goalDiff: number;
   goalsFor: number;
@@ -33,22 +35,13 @@ export type LevelCluster = {
   competitionSlug: string;
   stageName: string;
   groupName: string | null;
+  /** Total points, shared by every club in the cluster. */
   points: number;
   goalDiff: number;
   goalsFor: number;
   h2hPts: number;
   teams: LevelTeam[];
   resolved: boolean;
-};
-
-type LevelRow = {
-  standing_id: string;
-  team_id: string;
-  group_id: string | null;
-  points: number;
-  goal_diff: number;
-  goals_for: number;
-  h2h_pts: number;
 };
 
 export async function findLevelClusters(seasonId: string): Promise<LevelCluster[]> {
@@ -95,16 +88,9 @@ export async function findLevelClusters(seasonId: string): Promise<LevelCluster[
     const rows = (data ?? []) as unknown as LevelRow[];
     if (rows.length === 0) continue;
 
-    const buckets = new Map<string, LevelRow[]>();
-    for (const row of rows) {
-      const key = `${row.group_id ?? ""}|${row.points}|${row.goal_diff}|${row.goals_for}|${row.h2h_pts}`;
-      const list = buckets.get(key) ?? [];
-      list.push(row);
-      buckets.set(key, list);
-    }
-
-    for (const [key, members] of buckets) {
-      if (members.length < 2) continue;
+    // Level on total points, the number the table ranks on (DATA-5).
+    for (const members of levelBuckets(rows)) {
+      const key = levelKey(members[0]);
       const competition = competitionById.get(stage.competition_id);
       if (!competition) continue;
 
@@ -119,7 +105,7 @@ export async function findLevelClusters(seasonId: string): Promise<LevelCluster[
         competitionSlug: competition.slug,
         stageName: stage.name,
         groupName: first.group_id ? (groupName.get(first.group_id) ?? null) : null,
-        points: first.points,
+        points: first.total_points,
         goalDiff: first.goal_diff,
         goalsFor: first.goals_for,
         h2hPts: first.h2h_pts,
@@ -127,7 +113,7 @@ export async function findLevelClusters(seasonId: string): Promise<LevelCluster[
           teamId: member.team_id,
           name: "",
           logoUrl: null,
-          points: member.points,
+          points: member.total_points,
           goalDiff: member.goal_diff,
           goalsFor: member.goals_for,
           h2hPts: member.h2h_pts,

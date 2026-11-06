@@ -67,16 +67,17 @@ async function applyFile(db: PGlite, label: string, sql: string): Promise<void> 
   }
 }
 
-async function buildTemplate(): Promise<PGlite> {
+async function buildTemplate(through?: string): Promise<PGlite> {
   const started = performance.now();
   const db = await PGlite.create({ extensions: { pg_trgm, unaccent } });
-  timings.bootMs = performance.now() - started;
-  timings.migrations = [];
+  const timed: MigrationTiming[] = [];
+  const bootMs = performance.now() - started;
 
   await applyFile(db, "supabase-stub.sql", readFileSync(stubFile, "utf8"));
 
   const files = readdirSync(migrationsDir)
     .filter((f) => f.endsWith(".sql"))
+    .filter((f) => through === undefined || f <= through)
     .sort();
 
   for (const file of files) {
@@ -85,11 +86,34 @@ async function buildTemplate(): Promise<PGlite> {
     const seed = seedFor(file);
     if (seed !== null) await applyFile(db, `seed-before/${file}`, seed);
     await applyFile(db, file, readFileSync(`${migrationsDir}/${file}`, "utf8"));
-    timings.migrations.push({ file, ms: performance.now() - t, seeded: seed !== null });
+    timed.push({ file, ms: performance.now() - t, seeded: seed !== null });
   }
 
-  timings.totalMs = performance.now() - started;
+  // Only the full build is the one the report describes.
+  if (through === undefined) {
+    timings.bootMs = bootMs;
+    timings.migrations = timed;
+    timings.totalMs = performance.now() - started;
+  }
   return db;
+}
+
+/**
+ * A database migrated only up to and including `file` (a migration file
+ * name), for proving what a later migration changes: build the state the
+ * production database is in, then apply the new file with `applyMigration`.
+ * Not cached: each call pays the migration cost.
+ */
+export function migratedThrough(file: string): Promise<PGlite> {
+  if (!existsSync(`${migrationsDir}/${file}`)) {
+    return Promise.reject(new Error(`no migration called ${file}`));
+  }
+  return buildTemplate(file);
+}
+
+/** Apply one migration file to `db` the way the runner does: one transaction. */
+export async function applyMigration(db: PGlite, file: string): Promise<void> {
+  await applyFile(db, file, readFileSync(`${migrationsDir}/${file}`, "utf8"));
 }
 
 let template: Promise<PGlite> | null = null;
