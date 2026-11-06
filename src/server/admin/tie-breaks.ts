@@ -113,7 +113,7 @@ export async function findLevelClusters(seasonId: string): Promise<LevelCluster[
 
   for (const stage of stages) {
     const data = must(await supabase.rpc("stage_level_rows", { p_stage_id: stage.id }));
-    const rows = (data as unknown as Omit<LevelRow, "played">[]).map(
+    const rows = data.map(
       (row): LevelRow => ({
         ...row,
         // Unknown (a club that joined the table after the read) counts as

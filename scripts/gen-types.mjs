@@ -1,12 +1,15 @@
 /**
- * Generate src/lib/database.types.ts by introspecting the live database.
+ * Generate src/lib/database.types.ts by introspecting a database.
  *
  * `npx supabase gen types` needs Docker (it runs pg-meta in a container) and this
  * machine has none, so we introspect directly over SUPABASE_DB_URL with `pg` and
  * emit the same shape supabase-js expects: Row / Insert / Update / Relationships
  * per table, plus Enums, Views, Functions and the Constants export.
  *
- *   npm run db:types
+ *   npm run db:types                 # the live database (SUPABASE_DB_URL)
+ *   node scripts/gen-types.mjs --pglite   # an in-memory PGlite with every migration
+ *                                         # applied (test/db/harness.ts); never
+ *                                         # connects to Supabase
  *
  * Re-run after every migration. See docs/audit/14-build-execution-plan.md §0.2.
  */
@@ -15,15 +18,33 @@ import { fileURLToPath } from "node:url";
 import pg from "pg";
 import { loadEnv, requireEnv } from "./lib/env.mjs";
 
-loadEnv();
-const { SUPABASE_DB_URL } = requireEnv("SUPABASE_DB_URL");
+const USE_PGLITE = process.argv.includes("--pglite");
 
 const OUT = fileURLToPath(new URL("../src/lib/database.types.ts", import.meta.url));
 
-const client = new pg.Client({
-  connectionString: SUPABASE_DB_URL,
-  ssl: { rejectUnauthorized: false },
-});
+/**
+ * One way to run the catalog queries, whichever database is behind it.
+ * Returns `{ client, close }` where `client.query(sql)` resolves to `{ rows }`.
+ */
+async function connect() {
+  if (USE_PGLITE) {
+    // The harness is TypeScript; Node strips the types on import. It applies the
+    // Supabase stub and every migration in memory.
+    const { freshDb } = await import(
+      new URL("../test/db/harness.ts", import.meta.url).href
+    );
+    const db = await freshDb();
+    return { client: db, close: () => db.close() };
+  }
+  loadEnv();
+  const { SUPABASE_DB_URL } = requireEnv("SUPABASE_DB_URL");
+  const client = new pg.Client({
+    connectionString: SUPABASE_DB_URL,
+    ssl: { rejectUnauthorized: false },
+  });
+  await client.connect();
+  return { client, close: () => client.end() };
+}
 
 /** Postgres type → TypeScript type. Anything unknown falls back to Json. */
 const SCALARS = {
@@ -49,8 +70,86 @@ function tsType(udt, enums) {
 
 const quoteKey = (name) => (/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(name) ? name : `"${name}"`);
 
+/**
+ * What the catalogue cannot say: pg_proc has no per-argument or per-column
+ * nullability, so a function that takes or returns null says so here. Keyed by
+ * function name. `args`: arguments that accept null. `columns`: TABLE(...)
+ * return columns that can be null. `nullable: true`: the scalar result can be.
+ */
+const NULLABLE = {
+  transfer_player: { args: ["p_to_team"] }, // null releases the player
+  club_at_match: { nullable: true }, // a player with no club at that match
+  find_players: { columns: ["disambiguator", "team_id"] },
+  stage_level_rows: { columns: ["group_id"] }, // null for a league with no groups
+};
+
+/**
+ * TypeScript Args/Returns for one pg_proc row.
+ *
+ * - IN/INOUT/VARIADIC arguments become Args; the last `n_defaults` of them are
+ *   optional (`name?:`), as PostgREST lets callers omit a defaulted argument.
+ * - OUT / TABLE columns become the row type; SETOF / TABLE returns an array.
+ * - A composite return of a table or view uses that relation's Row.
+ * - void returns undefined.
+ */
+function describeFunction(fn, enums, relations) {
+  const names = fn.arg_names ?? [];
+  const modes = fn.arg_modes ?? [];
+  const udts = fn.arg_udts ?? [];
+
+  const inputs = [];
+  const outputs = [];
+  udts.forEach((udt, i) => {
+    const mode = modes[i] ?? "i";
+    const name = names[i] || `arg${i + 1}`;
+    if (mode === "o" || mode === "t") outputs.push({ name, udt });
+    else inputs.push({ name, udt });
+  });
+
+  const nullable = NULLABLE[fn.name] ?? {};
+  const firstOptional = inputs.length - fn.n_defaults;
+  const args = inputs.map(
+    (a, i) =>
+      `${quoteKey(a.name)}${i >= firstOptional ? "?" : ""}: ${tsType(a.udt, enums)}${
+        nullable.args?.includes(a.name) ? " | null" : ""
+      }`,
+  );
+
+  let returns;
+  if (outputs.length > 0) {
+    // TABLE(...) or OUT parameters.
+    const row = `{ ${outputs.map((o) => `${quoteKey(o.name)}: ${tsType(o.udt, enums)}${nullable.columns?.includes(o.name) ? " | null" : ""}`).join("; ")} }`;
+    returns = fn.returns_set ? `${row}[]` : row;
+  } else if (fn.ret_udt === "void") {
+    returns = "undefined";
+  } else {
+    let base;
+    if (fn.ret_relation && relations.has(fn.ret_relation)) {
+      const bucket = relations.get(fn.ret_relation).kind === "r" ? "Tables" : "Views";
+      base = `Database["public"]["${bucket}"]["${fn.ret_relation}"]["Row"]`;
+    } else {
+      base = tsType(fn.ret_udt, enums);
+    }
+    if (nullable.nullable) base = `${base} | null`;
+    returns = fn.returns_set ? `${nullable.nullable ? `(${base})` : base}[]` : base;
+  }
+
+  return {
+    args: args.length === 0 ? "Record<PropertyKey, never>" : `{ ${args.join("; ")} }`,
+    returns,
+  };
+}
+
 async function main() {
-  await client.connect();
+  const { client, close } = await connect();
+  try {
+    await generate(client);
+  } finally {
+    await close();
+  }
+}
+
+async function generate(client) {
 
   // --- enums ---------------------------------------------------------------
   const { rows: enumRows } = await client.query(`
@@ -130,16 +229,32 @@ async function main() {
   }
 
   // --- callable functions (trigger functions are not RPC-able) -------------
+  // Read structurally from pg_proc rather than parsing pg_get_function_arguments:
+  // argument names/modes/types, how many trailing inputs have defaults, and the
+  // return type (scalar, SETOF, composite, or TABLE(...) as OUT columns).
   const { rows: fnRows } = await client.query(`
-    select p.proname as name,
-           pg_get_function_arguments(p.oid) as args,
-           pg_get_function_result(p.oid)    as result
+    select p.oid::int                       as oid,
+           p.proname                        as name,
+           p.pronargdefaults                as n_defaults,
+           p.proretset                      as returns_set,
+           rt.typname                       as ret_udt,
+           rt.typtype                       as ret_kind,
+           (select c.relname from pg_class c where c.oid = rt.typrelid and rt.typtype = 'c')
+                                            as ret_relation,
+           p.proargnames::text[]            as arg_names,
+           p.proargmodes::text[]            as arg_modes,
+           (select array_agg(t.typname::text order by u.ord)
+              from unnest(coalesce(p.proallargtypes, p.proargtypes::oid[]))
+                   with ordinality u(oid, ord)
+              join pg_type t on t.oid = u.oid)
+                                            as arg_udts
     from pg_proc p
     join pg_namespace n on n.oid = p.pronamespace
+    join pg_type rt on rt.oid = p.prorettype
     where n.nspname = 'public'
       and p.prokind = 'f'
-      and pg_get_function_result(p.oid) <> 'trigger'
-    order by p.proname
+      and rt.typname <> 'trigger'
+    order by p.proname, p.oid
   `);
 
   // --- emit ----------------------------------------------------------------
@@ -234,22 +349,10 @@ async function main() {
     out.push(`      [_ in never]: never`);
   } else {
     for (const fn of fnRows) {
-      const args = fn.args
-        .split(",")
-        .map((a) => a.trim())
-        .filter(Boolean)
-        .map((a) => {
-          const parts = a.split(/\s+/);
-          const argName = parts[0];
-          const argType = parts.slice(1).join(" ");
-          const udt = argType.replace(/\[\]$/, "").split(".").pop();
-          const mapped = tsType(udt === "character varying" ? "varchar" : udt, enums);
-          return `${quoteKey(argName)}: ${argType.endsWith("[]") ? `${mapped}[]` : mapped}`;
-        });
-      const ret = fn.result === "void" ? "undefined" : tsType(fn.result.replace(/^SETOF\s+/, ""), enums);
+      const sig = describeFunction(fn, enums, relations);
       out.push(`      ${quoteKey(fn.name)}: {`);
-      out.push(`        Args: ${args.length === 0 ? "Record<PropertyKey, never>" : `{ ${args.join("; ")} }`}`);
-      out.push(`        Returns: ${ret}`);
+      out.push(`        Args: ${sig.args}`);
+      out.push(`        Returns: ${sig.returns}`);
       out.push(`      }`);
     }
   }
@@ -365,9 +468,7 @@ export type Enums<
     ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
     : never`;
 
-main()
-  .catch((error) => {
-    console.error(error.message ?? error);
-    process.exitCode = 1;
-  })
-  .finally(() => client.end());
+main().catch((error) => {
+  console.error(error.message ?? error);
+  process.exitCode = 1;
+});

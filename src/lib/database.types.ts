@@ -618,9 +618,9 @@ export type Database = {
           player_id: string
           team_id: string | null
           subject_name: string
-          club_name: string | null
           note: string | null
           created_at: string
+          club_name: string | null
         }
         Insert: {
           id?: string
@@ -630,9 +630,9 @@ export type Database = {
           player_id: string
           team_id?: string | null
           subject_name: string
-          club_name?: string | null
           note?: string | null
           created_at?: string
+          club_name?: string | null
         }
         Update: {
           id?: string
@@ -642,9 +642,9 @@ export type Database = {
           player_id?: string
           team_id?: string | null
           subject_name?: string
-          club_name?: string | null
           note?: string | null
           created_at?: string
+          club_name?: string | null
         }
         Relationships: [
           {
@@ -1487,71 +1487,63 @@ export type Database = {
       }
       can_write_media: {
         Args: { object_name: string }
-        Returns: Json
+        Returns: boolean
       }
-      current_manager_id: {
-        Args: Record<PropertyKey, never>
-        Returns: string
-      }
-      find_players: {
-        Args: { term: string; limit_to: Json }
-        Returns: Json
-      }
-      has_capability: {
-        Args: { cap: Database["public"]["Enums"]["admin_capability"] }
-        Returns: Json
-      }
-      immutable_unaccent: {
-        Args: { text: Json }
-        Returns: string
-      }
-      is_admin: {
-        Args: Record<PropertyKey, never>
-        Returns: Json
-      }
-      is_internal_write: {
-        Args: Record<PropertyKey, never>
-        Returns: Json
-      }
-      is_owner: {
-        Args: Record<PropertyKey, never>
-        Returns: Json
-      }
-      is_service_role: {
-        Args: Record<PropertyKey, never>
+      close_season: {
+        Args: { p_season: string; p_payload: Json }
         Returns: Json
       }
       club_at_match: {
         Args: { p_player: string; p_match: string }
         Returns: string | null
       }
-      close_season: {
-        Args: { p_season: string; p_payload: Json }
-        Returns: Json
+      current_manager_id: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      find_players: {
+        Args: { term: string; limit_to?: number }
+        Returns: { id: string; name: string; disambiguator: string | null; position: Database["public"]["Enums"]["player_position"]; team_id: string | null; score: number }[]
+      }
+      has_capability: {
+        Args: { cap: Database["public"]["Enums"]["admin_capability"] }
+        Returns: boolean
+      }
+      immutable_unaccent: {
+        Args: { arg1: string }
+        Returns: string
+      }
+      is_admin: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      is_internal_write: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      is_owner: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      is_service_role: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      match_squads: {
+        Args: { p_match: string }
+        Returns: { player_id: string; team_id: string; priority: number }[]
       }
       merge_players: {
         Args: { p_keep: string; p_merge: string }
         Returns: undefined
       }
-      reopen_season: {
-        Args: { p_season: string }
-        Returns: Json
-      }
       played_for_at: {
         Args: { player: string; club: string; match: string }
-        Returns: Json
+        Returns: boolean
       }
       players_at_match: {
         Args: { p_match: string }
         Returns: { player_id: string; team_id: string }[]
-      }
-      regenerate_stage_fixtures: {
-        Args: { p_stage_id: string; p_rounds: Json }
-        Returns: undefined
-      }
-      transfer_player: {
-        Args: { p_player: string; p_to_team: string | null }
-        Returns: undefined
       }
       rank_stage_standings: {
         Args: { p_stage_id: string }
@@ -1561,9 +1553,21 @@ export type Database = {
         Args: { p_stage_id: string }
         Returns: undefined
       }
+      regenerate_stage_fixtures: {
+        Args: { p_stage_id: string; p_rounds: Json }
+        Returns: undefined
+      }
+      reopen_season: {
+        Args: { p_season: string }
+        Returns: Json
+      }
       stage_level_rows: {
         Args: { p_stage_id: string }
-        Returns: Json
+        Returns: { standing_id: string; team_id: string; group_id: string | null; points: number; adjustment: number; total_points: number; goal_diff: number; goals_for: number; h2h_pts: number }[]
+      }
+      transfer_player: {
+        Args: { p_player: string; p_to_team: string | null }
+        Returns: undefined
       }
     }
     Enums: {
