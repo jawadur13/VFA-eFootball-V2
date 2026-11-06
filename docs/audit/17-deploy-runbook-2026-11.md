@@ -58,11 +58,12 @@ All 17 files are forward-only and add structure. **None of them rewrites, backfi
 | 0043 | `small_engine_fixes` | Indexes, `news_authors` view, `create_knockout_tie`, faster player search |
 | 0044 | `rate_limits` | Shared chat rate limit |
 | 0045 | `chat_partial_outcome` | `partial` chat outcome |
-| 0046 | `chat_log_privacy` | `ip_hash` column; new rows store no raw IP |
+| 0046 | `chat_log_privacy` | `ip_hash` column; new rows store no raw IP (no user-agent constraint) |
 | 0047 | `text_limits` | 1000-character bio limit (NOT VALID) |
 | 0048 | `media_bucket_no_svg` | Future uploads can't be SVG |
 
 - [ ] Dry run: `npm run db:status`. It should list **0032–0048 as pending** and 0001–0031 as applied.
+  - If `db:status` shows anything other than exactly 0032–0048 pending (e.g. 0001 pending — the ledger wasn't found), **STOP and do not run `--apply`.**
 - [ ] Apply: `npm run db:migrate -- --apply --production`. The script now refuses production without both flags.
 - [ ] Run `npm run db:status` again. It should show everything applied.
 - [ ] Regenerate the types from the live schema: `npm run db:types`. Commit the result if it differs.
@@ -81,11 +82,13 @@ Vercel → Project → Settings → Environment Variables (Production):
 | `CHAT_DAILY_CAP` | Optional | Defaults to 2000 chat answers per day. |
 | `CHAT_DIGEST_TOKEN_BUDGET` | Optional | Defaults to 200000. |
 
-`NEXT_PUBLIC_SITE_URL` must be `https://vfa-efootball.pro.bd`. The chat now refuses requests from other origins.
+`NEXT_PUBLIC_SITE_URL` must be `https://vfa-efootball.pro.bd`. The chat now refuses requests from other origins. The allowlist is `NEXT_PUBLIC_SITE_URL` plus Vercel deployment URLs, so a `www.` host must redirect to the apex.
+
+Production also needs a valid `SUPABASE_SECRET_KEY`: admin writes, rate limiting and the history/IP secret fallbacks all use it.
 
 ## 4 · Deploy the code
 
-- [ ] Push `fix/audit-2026-11` and open a PR into `main`. Let CI run: typecheck, lint, unit tests and the new `npm run test:db`.
+- [ ] Push `fix/audit-2026-11`. Open the PR only after the migrations are applied — CI's build job prerenders against production. Open a PR into `main`. Let CI run: typecheck, lint, unit tests and the new `npm run test:db`.
 - [ ] Merge, and let Vercel deploy.
 
 ## 5 · After deploy (20 min)
@@ -118,5 +121,5 @@ Vercel → Project → Settings → Environment Variables (Production):
 
 ## Rollback
 
-- **Code:** redeploy the previous Vercel deployment. The migrations only add things, so the old code keeps working against the new schema, with one exception: the old "Generate fixtures" path will now be refused for stages with played matches.
+- **Code:** redeploy the previous Vercel deployment. The migrations only add things, so the old code keeps working against the new schema, with one exception: the old "Generate fixtures" path will now be refused for stages with played matches; and the old `deletePlayer` on a player with awards now fails (restrict FK) with a raw error.
 - **Database:** there are no down-migrations. To undo, restore the backup from step 0.

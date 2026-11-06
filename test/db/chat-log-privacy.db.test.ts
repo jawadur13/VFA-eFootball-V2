@@ -2,7 +2,7 @@
  * The chat log keeps no raw IP for new rows (plan Task 4.5, migration 0046,
  * audit SEC-12). Ruling R3: the `ip` column stays, nothing is backfilled, and
  * existing rows are untouched; only rows written from now on carry `ip_hash`
- * and a null `ip`, and a bounded `user_agent`.
+ * and a null `ip`, (the app truncates `user_agent`; no DB check).
  */
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { PGlite } from "@electric-sql/pglite";
@@ -55,10 +55,23 @@ describe("chat_messages privacy columns", () => {
     expect(rows).toEqual([{ ip: "203.0.113.9", ip_hash: null }]);
   });
 
-  it("refuses a user agent past 120 characters on a new row", async () => {
-    await expect(insert({ user_agent: "x".repeat(121) })).rejects.toThrow(
-      /chat_messages_user_agent_short/,
+  it("has no user-agent constraint: redacting old IPs still works on long user agents", async () => {
+    const ua = "x".repeat(200);
+    await insert({ ip: "203.0.113.9", ip_hash: "ab12", user_agent: ua });
+    await as(db, { role: "service_role" }, (d) =>
+      d.query(
+        `update chat_messages set created_at = now() - interval '200 days'`,
+      ),
     );
-    await insert({ user_agent: "x".repeat(120) });
+    await as(db, { role: "service_role" }, (d) =>
+      d.query(
+        `update chat_messages set ip = null, ip_hash = null
+          where created_at < now() - interval '150 days'`,
+      ),
+    );
+    const { rows } = await db.query<{ ip: string | null; ip_hash: string | null; user_agent: string }>(
+      "select ip, ip_hash, user_agent from chat_messages",
+    );
+    expect(rows).toEqual([{ ip: null, ip_hash: null, user_agent: ua }]);
   });
 });
