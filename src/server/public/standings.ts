@@ -77,32 +77,6 @@ const STANDING_COLUMNS =
   "stage_id, group_id, team_id, rank, played, won, drawn, lost, goals_for, goals_against, goal_diff, points, adjustment, total_points, teams(name, slug, logo_url)";
 
 /**
- * One table: a whole league stage, or a single group inside a group stage.
- * Rank comes from the database — points → GD → GF → head-to-head → the admin's
- * decision when teams are still exactly level (D19–D21).
- */
-export async function getStandings(
-  stageId: string,
-  groupId: string | null,
-  form: Map<string, Outcome[]>,
-): Promise<StandingRow[]> {
-  "use cache";
-  cacheLife("minutes");
-  cacheTag(TAG.standings);
-  const supabase = publicClient();
-  let query = supabase
-    .from("standings")
-    .select(STANDING_COLUMNS)
-    .eq("stage_id", stageId)
-    .order("rank", { ascending: true });
-
-  query = groupId ? query.eq("group_id", groupId) : query.is("group_id", null);
-
-  const data = must(await query);
-  return (data ?? []).map((row) => toStandingRow(row, form));
-}
-
-/**
  * Points an admin docked or awarded, keyed by stage and group.
  *
  * Public on purpose: a table whose points do not follow from its own W/D/L

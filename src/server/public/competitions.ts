@@ -112,24 +112,3 @@ export async function getStages(competitionId: string): Promise<Stage[]> {
     groups: [...(s.groups ?? [])].sort((a, b) => a.order - b.order),
   }));
 }
-
-export async function getParticipants(competitionId: string) {
-  "use cache";
-  cacheLife("hours");
-  cacheTag(TAG.competitions);
-  const supabase = publicClient();
-  const data = must(await supabase
-    .from("competition_teams")
-    .select("team_id, seed, teams(name, slug, logo_url)")
-    .eq("competition_id", competitionId));
-
-  return (data ?? [])
-    .map((r) => ({
-      teamId: r.team_id,
-      seed: r.seed,
-      name: r.teams?.name ?? "—",
-      slug: r.teams?.slug ?? null,
-      logoUrl: r.teams?.logo_url ?? null,
-    }))
-    .sort((a, b) => a.name.localeCompare(b.name));
-}

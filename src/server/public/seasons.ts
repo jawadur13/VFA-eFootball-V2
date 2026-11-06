@@ -70,14 +70,3 @@ export async function listSwitchableSeasons(): Promise<
       live: season.status === "active",
     }));
 }
-
-/**
- * Resolve the season a page should show: the named one, or the live one.
- * Returns null only when the database has no season at all.
- */
-export async function resolveSeason(slug?: string): Promise<Season | null> {
-  "use cache";
-  cacheLife("hours");
-  cacheTag(TAG.seasons);
-  return slug ? getSeasonBySlug(slug) : getCurrentSeason();
-}
