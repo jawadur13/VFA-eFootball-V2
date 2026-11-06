@@ -1,5 +1,7 @@
 import "server-only";
 
+import { must, mustMaybe } from "@/server/public/must";
+
 import { cacheLife, cacheTag } from "next/cache";
 import { TAG } from "@/server/cache";
 import { publicClient } from "@/server/db";
@@ -49,11 +51,11 @@ export async function getGameweekAward(gameweekId: string): Promise<PlayerAward 
   cacheLife("minutes");
   cacheTag(TAG.gameweeks, TAG.honours);
 
-  const { data } = await publicClient()
+  const data = mustMaybe(await publicClient()
     .from("player_awards")
     .select(SELECT)
     .eq("gameweek_id", gameweekId)
-    .maybeSingle();
+    .maybeSingle());
 
   return data ? toAward(data as Row) : null;
 }
@@ -71,10 +73,10 @@ export async function getSeasonGameweekAwards(
   cacheLife("minutes");
   cacheTag(TAG.gameweeks, TAG.honours);
 
-  const { data } = await publicClient()
+  const data = must(await publicClient()
     .from("player_awards")
     .select(`gameweek_id, ${SELECT}, gameweeks!inner(season_id)`)
-    .eq("gameweeks.season_id", seasonId);
+    .eq("gameweeks.season_id", seasonId));
 
   const byGameweek = new Map<string, PlayerAward>();
   for (const row of (data ?? []) as (Row & { gameweek_id: string })[]) {
@@ -91,11 +93,11 @@ export async function getCompetitionAward(
   cacheLife("minutes");
   cacheTag(TAG.competitions, TAG.honours);
 
-  const { data } = await publicClient()
+  const data = mustMaybe(await publicClient()
     .from("player_awards")
     .select(SELECT)
     .eq("competition_id", competitionId)
-    .maybeSingle();
+    .maybeSingle());
 
   return data ? toAward(data as Row) : null;
 }
@@ -111,10 +113,10 @@ export async function getAllCompetitionAwards(): Promise<Map<string, PlayerAward
   cacheLife("minutes");
   cacheTag(TAG.competitions, TAG.honours);
 
-  const { data } = await publicClient()
+  const data = must(await publicClient()
     .from("player_awards")
     .select("competition_id, player_id, subject_name, team_id, note, teams(name, slug)")
-    .eq("kind", "player_of_the_tournament");
+    .eq("kind", "player_of_the_tournament"));
 
   const byCompetition = new Map<string, PlayerAward>();
   for (const row of (data ?? []) as (Row & { competition_id: string | null })[]) {
@@ -131,10 +133,10 @@ export async function getPlayerAwardCounts(
   cacheLife("minutes");
   cacheTag(TAG.honours, TAG.players);
 
-  const { data } = await publicClient()
+  const data = must(await publicClient()
     .from("player_awards")
     .select("kind")
-    .eq("player_id", playerId);
+    .eq("player_id", playerId));
 
   let week = 0;
   let tournament = 0;

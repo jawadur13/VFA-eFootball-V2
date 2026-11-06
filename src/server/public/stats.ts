@@ -1,5 +1,7 @@
 import "server-only";
 
+import { must } from "@/server/public/must";
+
 import { cacheLife, cacheTag } from "next/cache";
 import { TAG } from "@/server/cache";
 
@@ -65,7 +67,7 @@ export async function getLeaderboard(options: {
   if (competitionId) query = query.eq("competition_id", competitionId);
   if (teamId) query = query.eq("team_id", teamId);
 
-  const { data } = await query;
+  const data = must(await query);
 
   const totals = new Map<string, LeaderboardRow>();
   for (const row of data ?? []) {
@@ -106,10 +108,11 @@ export async function getPlayerMotmCount(playerId: string): Promise<number> {
   "use cache";
   cacheLife("minutes");
   cacheTag(TAG.matches, TAG.players);
-  const { count } = await publicClient()
+  const { count, error: countError } = await publicClient()
     .from("matches")
     .select("id", { count: "exact", head: true })
     .eq("motm_player_id", playerId);
+  if (countError) throw new Error(`Supabase read failed: ${countError.message}`);
   return count ?? 0;
 }
 
@@ -118,13 +121,13 @@ export async function getPlayerStats(playerId: string, seasonId: string) {
   cacheLife("minutes");
   cacheTag(TAG.stats);
   const supabase = publicClient();
-  const { data } = await supabase
+  const data = must(await supabase
     .from("player_match_stats")
     .select(
       "goals, assists, competition_id, competitions!inner(name, code, slug, season_id)",
     )
     .eq("player_id", playerId)
-    .eq("competitions.season_id", seasonId);
+    .eq("competitions.season_id", seasonId));
 
   const perCompetition = new Map<
     string,
@@ -173,11 +176,12 @@ export async function seasonHasPlayerStats(seasonId: string): Promise<boolean> {
   cacheTag(TAG.stats);
 
   const supabase = publicClient();
-  const { count } = await supabase
+  const { count, error: countError } = await supabase
     .from("player_match_stats")
     .select("id, competitions!inner(season_id)", { count: "exact", head: true })
     .eq("competitions.season_id", seasonId);
 
+  if (countError) throw new Error(`Supabase read failed: ${countError.message}`);
   return (count ?? 0) > 0;
 }
 
@@ -226,7 +230,7 @@ export async function getPlayerCareer(playerId: string): Promise<PlayerCareer> {
 
   const supabase = publicClient();
 
-  const [{ data: spells }, { data: stats }] = await Promise.all([
+  const [spellsRes, statsRes] = await Promise.all([
     supabase
       .from("roster_memberships")
       .select(
@@ -240,6 +244,8 @@ export async function getPlayerCareer(playerId: string): Promise<PlayerCareer> {
       )
       .eq("player_id", playerId),
   ]);
+  const spells = must(spellsRes);
+  const stats = must(statsRes);
 
   /** Goals and assists per season and club. */
   const performance = new Map<string, { goals: number; assists: number }>();

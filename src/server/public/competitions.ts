@@ -1,5 +1,7 @@
 import "server-only";
 
+import { must, mustMaybe } from "@/server/public/must";
+
 import { cacheLife, cacheTag } from "next/cache";
 import { TAG } from "@/server/cache";
 
@@ -63,10 +65,10 @@ export async function listCompetitions(seasonId: string): Promise<Competition[]>
   cacheLife("hours");
   cacheTag(TAG.competitions);
   const supabase = publicClient();
-  const { data } = await supabase
+  const data = must(await supabase
     .from("competitions")
     .select(COMPETITION_COLUMNS)
-    .eq("season_id", seasonId);
+    .eq("season_id", seasonId));
 
   return (data ?? [])
     .map(toCompetition)
@@ -82,12 +84,12 @@ export async function getCompetition(
   cacheLife("hours");
   cacheTag(TAG.competitions);
   const supabase = publicClient();
-  const { data } = await supabase
+  const data = mustMaybe(await supabase
     .from("competitions")
     .select(COMPETITION_COLUMNS)
     .eq("season_id", seasonId)
     .eq("slug", slug)
-    .maybeSingle();
+    .maybeSingle());
   return data ? toCompetition(data) : null;
 }
 
@@ -96,11 +98,11 @@ export async function getStages(competitionId: string): Promise<Stage[]> {
   cacheLife("hours");
   cacheTag(TAG.competitions);
   const supabase = publicClient();
-  const { data } = await supabase
+  const data = must(await supabase
     .from("stages")
     .select("id, name, type, order, groups(id, name, order)")
     .eq("competition_id", competitionId)
-    .order("order");
+    .order("order"));
 
   return (data ?? []).map((s) => ({
     id: s.id,
@@ -116,10 +118,10 @@ export async function getParticipants(competitionId: string) {
   cacheLife("hours");
   cacheTag(TAG.competitions);
   const supabase = publicClient();
-  const { data } = await supabase
+  const data = must(await supabase
     .from("competition_teams")
     .select("team_id, seed, teams(name, slug, logo_url)")
-    .eq("competition_id", competitionId);
+    .eq("competition_id", competitionId));
 
   return (data ?? [])
     .map((r) => ({

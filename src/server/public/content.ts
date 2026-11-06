@@ -1,5 +1,7 @@
 import "server-only";
 
+import { must, mustMaybe } from "@/server/public/must";
+
 import { cacheLife, cacheTag } from "next/cache";
 import { TAG } from "@/server/cache";
 
@@ -28,7 +30,7 @@ export async function listNews(limit?: number): Promise<NewsSummary[]> {
     .order("published_at", { ascending: false });
   if (limit) query = query.limit(limit);
 
-  const { data } = await query;
+  const data = must(await query);
   return (data ?? []).map((n) => ({
     id: n.id,
     title: n.title,
@@ -44,12 +46,12 @@ export async function getArticle(slug: string) {
   cacheLife("hours");
   cacheTag(TAG.news, TAG.rules);
   const supabase = publicClient();
-  const { data } = await supabase
+  const data = mustMaybe(await supabase
     .from("news")
     .select("id, title, body, excerpt, cover_url, published_at, profiles(display_name)")
     .eq("slug", slug)
     .eq("status", "published")
-    .maybeSingle();
+    .maybeSingle());
   return data ?? null;
 }
 
@@ -66,12 +68,12 @@ export async function getPublishedRulebook(): Promise<{
   cacheLife("hours");
   cacheTag(TAG.rules);
   const supabase = publicClient();
-  const { data } = await supabase
+  const data = mustMaybe(await supabase
     .from("rule_publications")
     .select("content, published_at")
     .order("published_at", { ascending: false })
     .limit(1)
-    .maybeSingle();
+    .maybeSingle());
 
   return data ? { content: data.content, publishedAt: data.published_at } : null;
 }

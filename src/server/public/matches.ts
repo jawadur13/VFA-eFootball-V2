@@ -1,5 +1,7 @@
 import "server-only";
 
+import { must, mustMaybe } from "@/server/public/must";
+
 import { cacheLife, cacheTag } from "next/cache";
 import { TAG } from "@/server/cache";
 
@@ -326,7 +328,7 @@ export async function getTieLegs(tieId: string): Promise<PublicMatch[]> {
   cacheLife("minutes");
   cacheTag(TAG.matches);
 
-  const { data } = await matchQuery().eq("tie_id", tieId);
+  const data = must(await matchQuery().eq("tie_id", tieId));
   return ((data ?? []) as RawMatch[])
     .map(toPublicMatch)
     .sort((a, b) => (a.leg ?? 0) - (b.leg ?? 0));
@@ -351,7 +353,7 @@ export async function getFixtures(seasonId: string, limit?: number, offset = 0) 
   // The sort is applied after fetching (compareMatches), so a page is a slice
   // of the ordered whole rather than a database range.
   if (limit && offset === 0) query = query.limit(limit);
-  const { data } = await query;
+  const data = must(await query);
   const rows = mapRows(data);
   return limit ? rows.slice(offset, offset + limit) : rows;
 }
@@ -361,9 +363,9 @@ export async function getResults(seasonId: string, limit?: number, offset = 0) {
   "use cache";
   cacheLife("minutes");
   cacheTag(TAG.matches);
-  const { data } = await gameQuery()
+  const data = must(await gameQuery()
     .eq("competitions.season_id", seasonId)
-    .eq("status", "played");
+    .eq("status", "played"));
   // Most recent first: newest Gameweek at the top.
   const rows = mapRows(data).reverse();
   return limit ? rows.slice(offset, offset + limit) : rows;
@@ -376,7 +378,7 @@ export async function getCompetitionMatches(competitionId: string) {
   cacheTag(TAG.matches);
   // Not `gameQuery`: the hub draws the bracket, which is made of ties. The
   // view splits them — `games()` for the fixture and result tabs.
-  const { data } = await matchQuery().eq("competition_id", competitionId);
+  const data = must(await matchQuery().eq("competition_id", competitionId));
   return mapRows(data);
 }
 
@@ -385,9 +387,9 @@ export async function getTeamMatches(teamId: string, seasonId: string) {
   "use cache";
   cacheLife("minutes");
   cacheTag(TAG.matches);
-  const { data } = await gameQuery()
+  const data = must(await gameQuery()
     .eq("competitions.season_id", seasonId)
-    .or(`home_team_id.eq.${teamId},away_team_id.eq.${teamId}`);
+    .or(`home_team_id.eq.${teamId},away_team_id.eq.${teamId}`));
   return mapRows(data);
 }
 
@@ -396,9 +398,9 @@ export async function getGameweekMatches(seasonId: string) {
   "use cache";
   cacheLife("minutes");
   cacheTag(TAG.matches);
-  const { data } = await gameQuery()
+  const data = must(await gameQuery()
     .eq("competitions.season_id", seasonId)
-    .not("gameweek_id", "is", null);
+    .not("gameweek_id", "is", null));
   return mapRows(data);
 }
 
@@ -412,7 +414,7 @@ export async function getMatchesInGameweek(gameweekId: string) {
   "use cache";
   cacheLife("minutes");
   cacheTag(TAG.matches);
-  const { data } = await gameQuery().eq("gameweek_id", gameweekId);
+  const data = must(await gameQuery().eq("gameweek_id", gameweekId));
   return mapRows(data);
 }
 
@@ -437,7 +439,7 @@ export async function getMatch(id: string): Promise<PublicMatch | null> {
 
   // A tie has a page of its own — the aggregate, and both legs under it — so
   // this reads any match, leg or tie alike.
-  const { data } = await matchQuery().eq("id", id).maybeSingle();
+  const data = mustMaybe(await matchQuery().eq("id", id).maybeSingle());
   if (!data) return null;
 
   const [match] = mapRows([data]);
@@ -466,11 +468,11 @@ export async function getMatchAward(matchId: string): Promise<MatchAward | null>
   cacheLife("minutes");
   cacheTag(TAG.matches, TAG.players);
 
-  const { data } = await publicClient()
+  const data = mustMaybe(await publicClient()
     .from("matches")
     .select("players:motm_player_id(id, name, team_id, teams(name, slug))")
     .eq("id", matchId)
-    .maybeSingle();
+    .maybeSingle());
 
   const player = data?.players;
   if (!player) return null;
@@ -497,10 +499,10 @@ export async function getMatchScorers(matchId: string): Promise<MatchScorer[]> {
   cacheLife("minutes");
   cacheTag(TAG.matches, TAG.stats);
 
-  const { data } = await publicClient()
+  const data = must(await publicClient()
     .from("player_match_stats")
     .select("player_id, team_id, goals, assists, players(name)")
-    .eq("match_id", matchId);
+    .eq("match_id", matchId));
 
   return (
     (data ?? [])
@@ -530,12 +532,12 @@ export async function getMeetings(teamA: string, teamB: string) {
   cacheLife("minutes");
   cacheTag(TAG.matches);
 
-  const { data } = await gameQuery()
+  const data = must(await gameQuery()
     .eq("status", "played")
     .or(
       `and(home_team_id.eq.${teamA},away_team_id.eq.${teamB}),` +
         `and(home_team_id.eq.${teamB},away_team_id.eq.${teamA})`,
-    );
+    ));
 
   return mapRows(data).sort((a, b) => {
     const season = (b.seasonNumber ?? 0) - (a.seasonNumber ?? 0);
@@ -555,9 +557,9 @@ export async function getTeamMatchesAllTime(teamId: string) {
   cacheLife("minutes");
   cacheTag(TAG.matches);
 
-  const { data } = await gameQuery().or(
+  const data = must(await gameQuery().or(
     `home_team_id.eq.${teamId},away_team_id.eq.${teamId}`,
-  );
+  ));
 
   const rows = mapRows(data);
 
@@ -581,7 +583,7 @@ export async function getAllResults() {
   cacheLife("minutes");
   cacheTag(TAG.matches);
 
-  const { data } = await gameQuery().eq("status", "played");
+  const data = must(await gameQuery().eq("status", "played"));
 
   return mapRows(data).sort((a, b) => {
     const season = (b.seasonNumber ?? 0) - (a.seasonNumber ?? 0);

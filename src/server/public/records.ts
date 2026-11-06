@@ -1,5 +1,7 @@
 import "server-only";
 
+import { must } from "@/server/public/must";
+
 import { cacheLife, cacheTag } from "next/cache";
 import { TAG } from "@/server/cache";
 import { publicClient } from "@/server/db";
@@ -86,11 +88,13 @@ export async function getRecords(): Promise<Records> {
 
   const supabase = publicClient();
 
-  const [matches, { data: awards }, { data: allSeasons }] = await Promise.all([
+  const [matches, awardsRes, seasonsRes] = await Promise.all([
     getAllResults(),
     supabase.from("season_awards").select("kind, team_id"),
     supabase.from("seasons").select("name, slug, number").order("number"),
   ]);
+  const awards = must(awardsRes);
+  const allSeasons = must(seasonsRes);
 
   const clubs = new Map<string, ClubTotals>();
   const seasons = new Map<string, SeasonTotals>();

@@ -1,5 +1,7 @@
 import "server-only";
 
+import { must } from "@/server/public/must";
+
 import { cacheLife, cacheTag } from "next/cache";
 import { TAG } from "@/server/cache";
 
@@ -50,7 +52,7 @@ export async function getFormGuides(
   cacheLife("minutes");
   cacheTag(TAG.standings);
   const supabase = publicClient();
-  const { data } = await supabase
+  const data = must(await supabase
     .from("matches")
     .select("home_team_id, away_team_id, home_score, away_score, gameweek_id, created_at")
     .eq("competition_id", competitionId)
@@ -60,7 +62,7 @@ export async function getFormGuides(
     .eq("status", "played")
     .not("home_score", "is", null)
     .not("away_score", "is", null)
-    .order("created_at", { ascending: true });
+    .order("created_at", { ascending: true }));
 
   const form = new Map<string, Outcome[]>();
   for (const m of data ?? []) {
@@ -141,7 +143,7 @@ export async function getStandings(
 
   query = groupId ? query.eq("group_id", groupId) : query.is("group_id", null);
 
-  const { data } = await query;
+  const data = must(await query);
   return (data ?? []).map((row) => toStandingRow(row, form));
 }
 
@@ -153,11 +155,11 @@ export async function getStandings(
  */
 async function adjustmentsFor(stageIds: string[]): Promise<Map<string, Adjustment[]>> {
   const supabase = publicClient();
-  const { data } = await supabase
+  const data = must(await supabase
     .from("standings_adjustments")
     .select("stage_id, group_id, team_id, points, reason, teams(name)")
     .in("stage_id", stageIds)
-    .order("created_at");
+    .order("created_at"));
 
   const byTable = new Map<string, Adjustment[]>();
   for (const row of data ?? []) {
@@ -188,17 +190,17 @@ export async function getCompetitionTables(
   cacheLife("minutes");
   cacheTag(TAG.standings);
   const supabase = publicClient();
-  const { data: stages } = await supabase
+  const stages = must(await supabase
     .from("stages")
     .select("id, name, type, order, groups(id, name, order)")
     .eq("competition_id", competitionId)
     .neq("type", "knockout")
-    .order("order");
+    .order("order"));
 
   if (!stages || stages.length === 0) return [];
 
   const stageIds = stages.map((stage) => stage.id);
-  const [form, { data: rows }, adjustments] = await Promise.all([
+  const [form, rowsRes, adjustments] = await Promise.all([
     getFormGuides(competitionId),
     supabase
       .from("standings")
@@ -207,6 +209,7 @@ export async function getCompetitionTables(
       .order("rank", { ascending: true }),
     adjustmentsFor(stageIds),
   ]);
+  const rows = must(rowsRes);
 
   // Keyed by stage and group so a table is a lookup, not another round trip.
   const byTable = new Map<string, StandingRow[]>();
@@ -269,7 +272,7 @@ export async function getSeasonForm(seasonId: string): Promise<SeasonForm[]> {
   cacheTag(TAG.standings, TAG.matches);
   const supabase = publicClient();
 
-  const { data } = await supabase
+  const data = must(await supabase
     .from("matches")
     .select(
       "home_team_id, away_team_id, home_score, away_score, created_at, competitions!inner(season_id), home:home_team_id(name, slug, logo_url), away:away_team_id(name, slug, logo_url)",
@@ -281,7 +284,7 @@ export async function getSeasonForm(seasonId: string): Promise<SeasonForm[]> {
     .eq("status", "played")
     .not("home_score", "is", null)
     .not("away_score", "is", null)
-    .order("created_at", { ascending: true });
+    .order("created_at", { ascending: true }));
 
   type Club = { name: string; slug: string; logo_url: string | null } | null;
   const clubs = new Map<string, Club>();

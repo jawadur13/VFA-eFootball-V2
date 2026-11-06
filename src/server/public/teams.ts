@@ -1,5 +1,7 @@
 import "server-only";
 
+import { must, mustMaybe } from "@/server/public/must";
+
 import { cacheLife, cacheTag } from "next/cache";
 import { TAG } from "@/server/cache";
 
@@ -58,10 +60,10 @@ export async function listTeams(): Promise<TeamSummary[]> {
   cacheLife("hours");
   cacheTag(TAG.teams, TAG.players);
   const supabase = publicClient();
-  const { data } = await supabase
+  const data = must(await supabase
     .from("teams")
     .select("id, name, short_name, slug, logo_url, status, managers(name)")
-    .order("name");
+    .order("name"));
 
   return (data ?? []).map((t) => ({
     id: t.id,
@@ -91,11 +93,11 @@ export async function listPlayers(): Promise<DirectoryEntry[]> {
   cacheLife("hours");
   cacheTag(TAG.players, TAG.teams);
   const supabase = publicClient();
-  const { data } = await supabase
+  const data = must(await supabase
     .from("players")
     .select("id, name, position, jersey_no, photo_url, captain_rank, teams(name, slug, logo_url)")
     .eq("status", "active")
-    .order("name");
+    .order("name"));
 
   return (data ?? []).map((p) => ({
     id: p.id,
@@ -135,10 +137,12 @@ export async function listManagers(): Promise<ManagerSummary[]> {
   cacheTag(TAG.managers, TAG.teams);
   const supabase = publicClient();
 
-  const [{ data: managers }, { data: clubs }] = await Promise.all([
+  const [managersRes, clubsRes] = await Promise.all([
     supabase.from("managers").select("id, name, nickname, photo_url, status").order("name"),
     supabase.from("teams").select("name, slug, logo_url, manager_id").not("manager_id", "is", null),
   ]);
+  const managers = must(managersRes);
+  const clubs = must(clubsRes);
 
   const clubOf = new Map((clubs ?? []).map((c) => [c.manager_id as string, c]));
 
@@ -162,13 +166,13 @@ export async function getTeamBySlug(slug: string) {
   cacheLife("hours");
   cacheTag(TAG.teams, TAG.players);
   const supabase = publicClient();
-  const { data } = await supabase
+  const data = mustMaybe(await supabase
     .from("teams")
     .select(
       "id, name, short_name, slug, logo_url, bio, socials, founded, status, managers(id, name, nickname, photo_url)",
     )
     .eq("slug", slug)
-    .maybeSingle();
+    .maybeSingle());
   return data ?? null;
 }
 
@@ -178,11 +182,11 @@ export async function getSquad(teamId: string): Promise<SquadPlayer[]> {
   cacheLife("hours");
   cacheTag(TAG.teams, TAG.players);
   const supabase = publicClient();
-  const { data } = await supabase
+  const data = must(await supabase
     .from("players")
     .select("id, name, position, jersey_no, photo_url, captain_rank")
     .eq("team_id", teamId)
-    .eq("status", "active");
+    .eq("status", "active"));
 
   return sortSquad(
     (data ?? []).map((p) => ({
@@ -201,13 +205,13 @@ export async function getPlayer(id: string) {
   cacheLife("hours");
   cacheTag(TAG.teams, TAG.players);
   const supabase = publicClient();
-  const { data } = await supabase
+  const data = mustMaybe(await supabase
     .from("players")
     .select(
       "id, name, position, jersey_no, photo_url, status, teams(id, name, slug, logo_url)",
     )
     .eq("id", id)
-    .maybeSingle();
+    .maybeSingle());
   return data ?? null;
 }
 
@@ -216,13 +220,13 @@ export async function getManager(id: string) {
   cacheLife("hours");
   cacheTag(TAG.teams, TAG.players);
   const supabase = publicClient();
-  const { data } = await supabase
+  const data = mustMaybe(await supabase
     .from("managers")
     .select(
       "id, name, nickname, bio, socials, photo_url, status, teams(name, slug, logo_url)",
     )
     .eq("id", id)
-    .maybeSingle();
+    .maybeSingle());
   return data ?? null;
 }
 
@@ -260,7 +264,7 @@ export async function getManagedClubs(managerId: string): Promise<ManagedClub[]>
   cacheTag(TAG.managers, TAG.teams, TAG.seasons);
   const supabase = publicClient();
 
-  const [{ data: snapshots }, { data: current }] = await Promise.all([
+  const [snapshotsRes, currentRes] = await Promise.all([
     supabase
       .from("season_team_snapshots")
       .select("team_id, name, seasons(number), teams(slug, logo_url)")
@@ -271,6 +275,8 @@ export async function getManagedClubs(managerId: string): Promise<ManagedClub[]>
       .eq("manager_id", managerId)
       .maybeSingle(),
   ]);
+  const snapshots = must(snapshotsRes);
+  const current = mustMaybe(currentRes);
 
   const byTeam = new Map<string, ManagedClub>();
 
@@ -328,11 +334,11 @@ export async function getClubManagers(teamId: string): Promise<PastManager[]> {
   cacheTag(TAG.managers, TAG.teams, TAG.seasons);
   const supabase = publicClient();
 
-  const { data } = await supabase
+  const data = must(await supabase
     .from("season_team_snapshots")
     .select("manager_id, manager_name, seasons(number)")
     .eq("team_id", teamId)
-    .not("manager_name", "is", null);
+    .not("manager_name", "is", null));
 
   const byName = new Map<string, PastManager>();
   for (const row of data ?? []) {
@@ -418,7 +424,7 @@ export async function getClubHistory(teamId: string): Promise<{
 
   const supabase = publicClient();
 
-  const [{ data: matches }, { data: awards }, { data: standings }] = await Promise.all([
+  const [matchesRes, awardsRes, standingsRes] = await Promise.all([
     supabase
       .from("matches")
       .select(
@@ -445,6 +451,9 @@ export async function getClubHistory(teamId: string): Promise<{
       .select("rank, stages!inner(competition_id)")
       .eq("team_id", teamId),
   ]);
+  const matches = must(matchesRes);
+  const awards = must(awardsRes);
+  const standings = must(standingsRes);
 
   const rankByCompetition = new Map<string, number>();
   for (const row of standings ?? []) {
@@ -570,12 +579,12 @@ export async function getClubSeasonSquads(teamId: string): Promise<SeasonSquad[]
 
   const supabase = publicClient();
 
-  const { data } = await supabase
+  const data = must(await supabase
     .from("roster_memberships")
     .select(
       "player_id, name, position, jersey_no, season_id, seasons!inner(name, number), joined:joined_gameweek_id(number), left:left_gameweek_id(number)",
     )
-    .eq("team_id", teamId);
+    .eq("team_id", teamId));
 
   const bySeason = new Map<string, SeasonSquad>();
 
