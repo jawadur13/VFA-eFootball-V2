@@ -13,6 +13,7 @@ import { StatsFilters } from "@/components/public/season/stats-filters";
 import {
   Table,
   TableBody,
+  TableCaption,
   TableCell,
   TableHead,
   TableHeader,
@@ -71,6 +72,9 @@ export async function StatsView({
       ) : (
         <div className="overflow-x-auto rounded-xl bg-bg-elev shadow-e1">
           <Table>
+            <TableCaption className="sr-only">
+              Player leaderboard: {METRIC_LABEL[metric].toLowerCase()}
+            </TableCaption>
             <TableHeader>
               <TableRow>
                 <TableHead className="w-10">#</TableHead>

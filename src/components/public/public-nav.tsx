@@ -234,7 +234,35 @@ export function PublicNav() {
             }
 
             return (
-              <div key={group.label} className="relative">
+              <div
+                key={group.label}
+                className="relative"
+                onBlur={(event) => {
+                  // Tabbing out of the menu closes it. A null target (a click on
+                  // something that takes no focus) is left to the pointer handler.
+                  const next = event.relatedTarget as Node | null;
+                  if (isOpen && next && !event.currentTarget.contains(next)) setMenu(null);
+                }}
+                onKeyDown={(event) => {
+                  if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+                  event.preventDefault();
+                  const wrapper = event.currentTarget;
+                  const stops = () =>
+                    Array.from(wrapper.querySelectorAll<HTMLElement>("button, a[href]"));
+                  if (!isOpen) {
+                    if (event.key === "ArrowDown") {
+                      setMenu(group.label);
+                      // The links exist once the menu has rendered.
+                      setTimeout(() => stops()[1]?.focus(), 0);
+                    }
+                    return;
+                  }
+                  const items = stops();
+                  const at = items.indexOf(document.activeElement as HTMLElement);
+                  const step = event.key === "ArrowDown" ? 1 : -1;
+                  items[(at + step + items.length) % items.length]?.focus();
+                }}
+              >
                 <button
                   type="button"
                   aria-expanded={isOpen}

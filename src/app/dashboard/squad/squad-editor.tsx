@@ -101,13 +101,23 @@ export function SquadEditor({
                   <span title="Assists">{player.assists} A</span>
                 ) : null}
                 {player.motm > 0 ? (
-                  <span title="Man of the match" className="text-warning">
-                    {player.motm} ★
+                  <span
+                    role="img"
+                    aria-label={`${player.motm} man of the match ${player.motm === 1 ? "award" : "awards"}`}
+                    title="Man of the match"
+                    className="text-warning"
+                  >
+                    <span aria-hidden>{player.motm} ★</span>
                   </span>
                 ) : null}
                 {player.awards > 0 ? (
-                  <span title="Player of the week or tournament" className="text-warning">
-                    {player.awards} ◆
+                  <span
+                    role="img"
+                    aria-label={`${player.awards} player of the week or tournament ${player.awards === 1 ? "award" : "awards"}`}
+                    title="Player of the week or tournament"
+                    className="text-warning"
+                  >
+                    <span aria-hidden>{player.awards} ◆</span>
                   </span>
                 ) : null}
               </span>

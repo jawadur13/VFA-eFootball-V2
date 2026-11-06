@@ -5,6 +5,7 @@ import type { Adjustment, StandingRow } from "@/server/public/standings";
 import {
   Table,
   TableBody,
+  TableCaption,
   TableCell,
   TableHead,
   TableHeader,
@@ -51,7 +52,8 @@ export function StandingsTable({
     <div className="overflow-x-auto rounded-xl bg-bg-elev shadow-e1">
       {/* Wide by nature: scroll rather than squeeze, and drop the form guide
           on small screens where it is the least useful column. */}
-      <Table className="sm:min-w-[560px]" aria-label="League standings">
+      <Table className="sm:min-w-[560px]">
+        <TableCaption className="sr-only">League standings</TableCaption>
         <TableHeader>
           <TableRow>
             <TableHead className="sticky left-0 z-10 w-10 bg-bg-elev text-small text-fg-subtle">#</TableHead>
