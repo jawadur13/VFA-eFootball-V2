@@ -65,6 +65,8 @@ export function ChatWidget() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
+  // Read out once per finished answer; see `finishAnswer`.
+  const [announcement, setAnnouncement] = useState("");
   const [starters, setStarters] = useState<Starter[]>([]);
 
   const sessionId = useRef<string>("");
@@ -113,11 +115,21 @@ export function ChatWidget() {
     const on = () => setVh(vv.height);
     on();
     vv.addEventListener("resize", on);
-    return () => vv.removeEventListener("resize", on);
+    return () => {
+      vv.removeEventListener("resize", on);
+      setVh(null);
+    };
   }, [open]);
 
   // A half-finished answer nobody is reading is quota being spent on nothing.
   useEffect(() => () => abort.current?.abort(), []);
+
+  /**
+   * The one place an answer counts as finished. The live status below speaks
+   * it once, instead of the log announcing fragments as the text grows. A later
+   * unit that adds a trailing control frame should call this when it sees it.
+   */
+  const finishAnswer = useCallback((text: string) => setAnnouncement(text), []);
 
   const send = useCallback(
     async (question: string) => {
@@ -128,6 +140,7 @@ export function ChatWidget() {
       setMessages([...history, { role: "model", text: "" }]);
       setDraft("");
       setBusy(true);
+      setAnnouncement("");
 
       const controller = new AbortController();
       abort.current = controller;
@@ -148,6 +161,7 @@ export function ChatWidget() {
             .json()
             .then((body: { error?: string }) => body.error)
             .catch(() => null);
+          finishAnswer(problem ?? "Something went wrong. Try again.");
           setMessages([
             ...history,
             {
@@ -175,7 +189,10 @@ export function ChatWidget() {
           setMessages([...history, { role: "model", text: answer }]);
         }
 
+        if (answer.trim().length > 0) finishAnswer(answer);
+
         if (answer.trim().length === 0) {
+          finishAnswer("No answer came back. Try again.");
           setMessages([
             ...history,
             {
@@ -189,6 +206,7 @@ export function ChatWidget() {
         // Aborting is the component unmounting or the person closing the panel,
         // not a failure worth telling them about.
         if ((error as Error)?.name === "AbortError") return;
+        finishAnswer("Could not reach the assistant.");
         setMessages([
           ...history,
           {
@@ -202,7 +220,7 @@ export function ChatWidget() {
         abort.current = null;
       }
     },
-    [busy, messages],
+    [busy, messages, finishAnswer],
   );
 
   const viewportHeight = viewportHeightPx(vh);
@@ -276,6 +294,10 @@ export function ChatWidget() {
             ref={scroller}
             className="flex-1 overflow-y-auto overscroll-contain px-4 py-4"
           >
+            {/* Mounted before the first message so screen readers register it. */}
+            <p role="status" aria-live="polite" className="sr-only">
+              {announcement}
+            </p>
             {messages.length === 0 ? (
               <div className="flex flex-col gap-3">
                 <p className="text-small text-fg-muted">
@@ -298,8 +320,8 @@ export function ChatWidget() {
             ) : (
               <ol
                 role="log"
-                aria-live="polite"
-                aria-relevant="additions"
+                aria-live="off"
+                aria-busy={busy}
                 aria-label="Conversation"
                 className="flex flex-col gap-4"
               >

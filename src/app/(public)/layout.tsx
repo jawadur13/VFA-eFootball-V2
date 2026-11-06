@@ -21,7 +21,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
       <Suspense fallback={<div className="h-14 border-b border-border bg-bg" />}>
         <PublicNav />
       </Suspense>
-      <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 pb-24 sm:py-8 sm:pb-8">
+      <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:py-8">
         {children}
       </main>
       <SiteFooter />
