@@ -70,7 +70,7 @@ export function NewsDialog({ article }: { article?: Article }) {
           </Button>
         )}
       </DialogTrigger>
-      <DialogContent className="max-h-[90vh] overflow-y-auto">
+      <DialogContent className="sm:max-w-3xl">
         <DialogHeader>
           <DialogTitle>{editing ? "Edit article" : "New article"}</DialogTitle>
         </DialogHeader>

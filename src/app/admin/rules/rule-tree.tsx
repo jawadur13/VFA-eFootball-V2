@@ -723,7 +723,7 @@ function EditDialog({
         }
       }}
     >
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+      <DialogContent className="sm:max-w-2xl">
         {node ? (
           <>
             <DialogHeader>

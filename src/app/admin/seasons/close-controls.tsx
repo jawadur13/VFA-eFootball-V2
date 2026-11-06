@@ -118,7 +118,7 @@ export function CloseSeasonDialog({
           Close season
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-h-[90vh] gap-4 overflow-y-auto sm:max-w-2xl">
+      <DialogContent className="gap-4 sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>Close {season.name}</DialogTitle>
           <DialogDescription>
