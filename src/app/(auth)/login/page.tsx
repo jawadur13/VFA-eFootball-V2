@@ -10,7 +10,7 @@ import {
 import { LoginForm } from "./login-form";
 
 export const metadata = {
-  title: "Sign in — VFA",
+  title: "Sign in",
   robots: { index: false, follow: false },
 };
 
@@ -31,7 +31,7 @@ export default function LoginPage() {
             alt="VFA logo"
             width={64}
             height={64}
-            priority
+            preload
             className="mb-2"
           />
           <CardTitle className="font-display text-2xl">

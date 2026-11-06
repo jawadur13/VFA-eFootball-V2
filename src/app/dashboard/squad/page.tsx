@@ -6,7 +6,7 @@ import { matchesText } from "@/lib/filter";
 import { jerseyWarning, sharedNumbers } from "@/lib/squad-warnings";
 import { SquadEditor } from "./squad-editor";
 
-export const metadata = { title: "Squad — VFA Manager" };
+export const metadata = { title: "Squad" };
 
 export default async function DashboardSquadPage({
   searchParams,

@@ -15,7 +15,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
 
-export const metadata = { title: "Competitions — VFA Admin" };
+export const metadata = { title: "Competitions" };
 
 const FORMAT_LABEL: Record<string, string> = {
   round_robin: "Double round-robin",

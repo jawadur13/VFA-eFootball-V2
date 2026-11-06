@@ -3,7 +3,7 @@ import { BrandingForm } from "../branding-form";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
 
-export const metadata = { title: "Club branding — VFA Manager" };
+export const metadata = { title: "Club branding" };
 
 export default async function DashboardTeamPage() {
   const { team } = await getManagerContext();

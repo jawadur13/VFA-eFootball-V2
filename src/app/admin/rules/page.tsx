@@ -16,7 +16,7 @@ import { RuleTree } from "./rule-tree";
 import { PublishButton } from "./publish-controls";
 import { FilterBar, FilterSelect, SearchInput } from "@/components/ui/filters";
 
-export const metadata = { title: "Rulebook — VFA Admin" };
+export const metadata = { title: "Rulebook" };
 
 export default async function AdminRulesPage({
   searchParams,

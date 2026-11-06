@@ -17,7 +17,7 @@ import { FilterBar, SearchInput } from "@/components/ui/filters";
 import { matchesText } from "@/lib/filter";
 
 export const metadata = {
-  title: "Honours — VFA",
+  title: "Honours",
   description: "Champions, runners-up and award winners from every VFA season.",
 };
 

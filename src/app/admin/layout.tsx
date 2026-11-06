@@ -9,6 +9,7 @@ import { LogoutButton } from "@/components/logout-button";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export const metadata: Metadata = {
+  title: { template: "%s — VFA Admin", default: "VFA Admin" },
   robots: { index: false, follow: false },
 };
 

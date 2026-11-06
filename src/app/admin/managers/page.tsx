@@ -23,7 +23,7 @@ import {
 import { EmptyState } from "@/components/public/empty-state";
 import { likePattern, parseListParams } from "@/lib/list-params";
 
-export const metadata = { title: "Managers — VFA Admin" };
+export const metadata = { title: "Managers" };
 
 const SORTABLE = ["name", "nickname", "status"] as const;
 

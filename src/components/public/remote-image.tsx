@@ -34,7 +34,7 @@ export function RemoteImage({
   height,
   className,
   sizes,
-  priority,
+  preload,
 }: {
   src: string;
   alt: string;
@@ -42,7 +42,7 @@ export function RemoteImage({
   height: number;
   className?: string;
   sizes?: string;
-  priority?: boolean;
+  preload?: boolean;
 }) {
   if (isOptimizable(src)) {
     return (
@@ -52,7 +52,7 @@ export function RemoteImage({
         width={width}
         height={height}
         sizes={sizes}
-        priority={priority}
+        preload={preload}
         className={className}
       />
     );
@@ -64,7 +64,7 @@ export function RemoteImage({
       alt={alt}
       width={width}
       height={height}
-      loading={priority ? "eager" : "lazy"}
+      loading={preload ? "eager" : "lazy"}
       decoding="async"
       className={className}
     />

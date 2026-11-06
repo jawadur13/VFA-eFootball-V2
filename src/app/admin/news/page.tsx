@@ -23,7 +23,7 @@ import {
 import { EmptyState } from "@/components/public/empty-state";
 import { likePattern, parseListParams } from "@/lib/list-params";
 
-export const metadata = { title: "News — VFA Admin" };
+export const metadata = { title: "News" };
 
 const dateFmt = {
   format: (value: string | Date) => formatLeague(value, "date"),

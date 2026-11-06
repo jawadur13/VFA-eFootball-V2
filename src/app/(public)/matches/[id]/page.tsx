@@ -45,9 +45,9 @@ export async function generateMetadata({
   params: Promise<{ id: string }>;
 }) {
   const { id: matchId } = await params;
-  if (isNoParam(matchId)) return { title: "Match — VFA" };
+  if (isNoParam(matchId)) return { title: "Match" };
   const match = await getMatch(matchId);
-  if (!match) return { title: "Match — VFA" };
+  if (!match) return { title: "Match" };
 
   const clubs = `${match.homeName ?? "TBD"} v ${match.awayName ?? "TBD"}`;
   const score =
@@ -57,7 +57,7 @@ export async function generateMetadata({
   const title = `${clubs}${score} — ${match.competitionName}`;
 
   return {
-    title: `${title} — VFA`,
+    title: `${title}`,
     description: `${clubs} in the ${match.competitionName}.`,
     openGraph: { ...OG_BASE, title, type: "website" },
   };

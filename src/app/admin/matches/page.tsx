@@ -20,7 +20,7 @@ import { legLabel } from "@/lib/tie";
 import { Pagination, parsePage } from "@/components/public/pagination";
 import { MatchSortHeaders } from "./match-sort-headers";
 
-export const metadata = { title: "Matches — VFA Admin" };
+export const metadata = { title: "Matches" };
 
 /** The actions column stays in view while a wide table scrolls sideways. */
 const ACTION_CELL =

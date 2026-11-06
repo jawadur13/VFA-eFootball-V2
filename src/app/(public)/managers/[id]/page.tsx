@@ -36,7 +36,7 @@ export async function generateMetadata({
   const { id } = await params;
   if (isNoParam(id)) return {};
   const manager = await getManager(id);
-  const title = `${manager?.name ?? "Manager"} — VFA`;
+  const title = `${manager?.name ?? "Manager"}`;
   const description = manager
     ? `${manager.name}${manager.nickname ? ` (${manager.nickname})` : ""} — VFA manager profile.`
     : undefined;

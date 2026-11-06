@@ -3,7 +3,7 @@ import { CompetitionsView } from "@/components/public/season/competitions-view";
 import { EmptyState } from "@/components/public/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
 
-export const metadata = { title: "Competitions — VFA" };
+export const metadata = { title: "Competitions" };
 
 export default async function CompetitionsPage() {
   const season = await getCurrentSeason();

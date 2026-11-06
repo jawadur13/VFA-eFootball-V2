@@ -13,7 +13,7 @@ import { listCompetitions } from "@/server/public/competitions";
 import { matchesText } from "@/lib/filter";
 import { formatLeague } from "@/lib/league-time";
 
-export const metadata = { title: "Gameweeks — VFA" };
+export const metadata = { title: "Gameweeks" };
 
 export default async function SchedulePage({
   searchParams,

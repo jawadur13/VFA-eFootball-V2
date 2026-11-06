@@ -18,7 +18,7 @@ import { FilterBar, SearchInput } from "@/components/ui/filters";
 import { EmptyState } from "@/components/public/empty-state";
 import { matchesText } from "@/lib/filter";
 
-export const metadata = { title: "Admins — VFA Admin" };
+export const metadata = { title: "Admins" };
 
 export default async function AdminAdminsPage({
   searchParams,

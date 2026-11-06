@@ -17,7 +17,7 @@ import { matchesText } from "@/lib/filter";
 import { OG_BASE } from "@/lib/og";
 
 export const metadata = {
-  title: "Matchday — VFA",
+  title: "Matchday",
   description: "The Gameweek being played right now: what is left, and what is done.",
   openGraph: { ...OG_BASE, title: "Matchday — VFA" },
 };

@@ -18,6 +18,21 @@ const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
  *   /login       → redirect away if already signed in
  */
 export async function updateSession(request: NextRequest) {
+  const path = request.nextUrl.pathname;
+  const needsAdmin = path.startsWith("/admin");
+  const needsManager = path.startsWith("/dashboard");
+  const isLogin = path === "/login";
+
+  /*
+    A public page with no Supabase auth cookie has no session to refresh and no
+    guard to apply, so skip the Auth round trip. The guarded paths always go
+    through it — a signed-out visitor there is sent to the login page.
+  */
+  const hasAuthCookie = request.cookies.getAll().some((c) => c.name.startsWith("sb-"));
+  if (!hasAuthCookie && !(needsAdmin || needsManager || isLogin)) {
+    return NextResponse.next({ request });
+  }
+
   let supabaseResponse = NextResponse.next({ request });
 
   const supabase = createServerClient<Database>(supabaseUrl!, supabaseKey!, {
@@ -42,11 +57,6 @@ export async function updateSession(request: NextRequest) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-
-  const path = request.nextUrl.pathname;
-  const needsAdmin = path.startsWith("/admin");
-  const needsManager = path.startsWith("/dashboard");
-  const isLogin = path === "/login";
 
   // Not signed in and hitting a protected area → login.
   if (!user && (needsAdmin || needsManager)) {

@@ -7,13 +7,17 @@ import { NextRequest } from "next/server";
  */
 type Session = "anon" | "admin" | "manager" | "viewer" | "no-profile";
 let session: Session = "anon";
+let getUserCalls = 0;
 
 vi.mock("@supabase/ssr", () => ({
   createServerClient: () => ({
     auth: {
-      getUser: async () => ({
-        data: { user: session === "anon" ? null : { id: "u1" } },
-      }),
+      getUser: async () => {
+        getUserCalls++;
+        return {
+          data: { user: session === "anon" ? null : { id: "u1" } },
+        };
+      },
     },
     from: () => ({
       select: () => ({
@@ -28,6 +32,7 @@ vi.mock("@supabase/ssr", () => ({
 }));
 
 import { updateSession } from "@/utils/supabase/middleware";
+import { config } from "@/proxy";
 
 async function landing(path: string, who: Session): Promise<string | null> {
   session = who;
@@ -40,6 +45,7 @@ async function landing(path: string, who: Session): Promise<string | null> {
 
 beforeEach(() => {
   session = "anon";
+  getUserCalls = 0;
 });
 
 const cases: [string, Session, string | null][] = [
@@ -88,4 +94,64 @@ describe("proxy redirect matrix", () => {
     );
     expect(new URL(res.headers.get("location")!).search).toBe("");
   });
+});
+
+describe("proxy skips the auth round trip when there is nothing to refresh", () => {
+  const get = (path: string, cookie?: string) =>
+    updateSession(
+      new NextRequest(`http://localhost:3000${path}`, {
+        headers: cookie ? { cookie } : {},
+      }),
+    );
+
+  it("does not call getUser for a public page with no auth cookie", async () => {
+    await get("/matches");
+    expect(getUserCalls).toBe(0);
+  });
+
+  it("calls getUser for a public page when an sb- cookie is present", async () => {
+    await get("/matches", "sb-abc-auth-token=x");
+    expect(getUserCalls).toBe(1);
+  });
+
+  it("ignores cookies that are not Supabase's", async () => {
+    await get("/matches", "theme=dark");
+    expect(getUserCalls).toBe(0);
+  });
+
+  it.each(["/admin", "/dashboard/squad", "/login"])(
+    "still calls getUser on %s without a cookie",
+    async (path) => {
+      await get(path);
+      expect(getUserCalls).toBe(1);
+    },
+  );
+});
+
+describe("proxy matcher", () => {
+  const pattern = new RegExp(`^${config.matcher[0]}$`);
+  const runs = (path: string) => pattern.test(path);
+
+  it.each([
+    "/sitemap.xml",
+    "/robots.txt",
+    "/manifest.webmanifest",
+    "/api/keep-alive",
+    "/api/chat",
+    "/opengraph-image",
+    "/teams/blaze-dominion/opengraph-image",
+    "/twitter-image-1x2y3z",
+    "/favicon.ico",
+    "/apple-icon.png",
+    "/_next/static/chunks/a.js",
+  ])("is skipped for %s", (path) => {
+    expect(runs(path)).toBe(false);
+  });
+
+  it.each(["/", "/admin", "/dashboard/squad", "/login", "/teams/iconic-fc", "/matches"])(
+    "runs for %s",
+    (path) => {
+      expect(runs(path)).toBe(true);
+    },
+  );
 });

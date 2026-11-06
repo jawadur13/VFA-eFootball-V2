@@ -38,7 +38,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const { id } = await params;
   if (isNoParam(id)) return {};
   const player = await getPlayer(id);
-  const title = `${player?.name ?? "Player"} — VFA`;
+  const title = `${player?.name ?? "Player"}`;
   const description = player
     ? `${player.name} — ${player.position}${player.teams?.name ? ` for ${player.teams.name}` : ""}. Goals, assists and honours.`
     : undefined;

@@ -13,7 +13,7 @@ export async function generateMetadata({
   const season = await getSeasonBySlug(slug);
   const found = season ? await getCompetition(season.id, competition) : null;
   return {
-    title: `${found?.name ?? "Competition"} — ${season?.name ?? "Season"} — VFA`,
+    title: `${found?.name ?? "Competition"} — ${season?.name ?? "Season"}`,
     icons: { icon: found ? `/icons/${found.slug}.png` : "/icon.png" },
     alternates: archiveCanonical(season?.status, `/competitions/${competition}`),
   };

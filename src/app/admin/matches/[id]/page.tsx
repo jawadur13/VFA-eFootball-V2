@@ -15,7 +15,7 @@ import {
 import { PageHeader } from "@/components/ui/page-header";
 import { needsSupermatch } from "@/lib/tie";
 
-export const metadata = { title: "Match — VFA Admin" };
+export const metadata = { title: "Match" };
 
 export default async function MatchDetailPage({
   params,

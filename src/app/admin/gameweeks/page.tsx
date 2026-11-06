@@ -12,7 +12,7 @@ import { deleteGameweek, makeCurrentGameweek } from "./actions";
 import { PageHeader } from "@/components/ui/page-header";
 import { formatLeague } from "@/lib/league-time";
 
-export const metadata = { title: "Gameweeks — VFA Admin" };
+export const metadata = { title: "Gameweeks" };
 
 export default async function AdminGameweeksPage() {
   const actor = await requireAdmin();

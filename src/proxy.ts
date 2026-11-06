@@ -17,6 +17,6 @@ export const config = {
     downstream ever looks at.
   */
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|logos|api/chat|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    "/((?!_next/static|_next/image|favicon\\.ico|sitemap\\.xml|robots\\.txt|manifest\\.webmanifest|logos|api/chat|api/keep-alive|(?:.*/)?(?:opengraph|twitter)-image[^/]*$|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
   ],
 };

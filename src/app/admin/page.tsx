@@ -8,7 +8,7 @@ import { EmptyState } from "@/components/public/empty-state";
 import { cn } from "@/lib/utils";
 import { formatLeague } from "@/lib/league-time";
 
-export const metadata = { title: "Overview — VFA Admin" };
+export const metadata = { title: "Overview" };
 
 /**
  * What wants doing, not what exists.

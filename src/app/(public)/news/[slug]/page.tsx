@@ -21,9 +21,9 @@ export async function generateMetadata({
 }) {
   const { slug } = await params;
   const article = await getArticle(slug);
-  if (!article) return { title: "Article — VFA" };
+  if (!article) return { title: "Article" };
   return {
-    title: `${article.title} — VFA`,
+    title: `${article.title}`,
     description: article.excerpt ?? undefined,
     openGraph: {
       ...OG_BASE,
@@ -83,7 +83,7 @@ export default async function ArticlePage({
           alt=""
           width={1200}
           height={675}
-          priority
+          preload
           sizes="(max-width: 768px) 100vw, 768px"
           className="aspect-video w-full rounded-xl object-cover"
         />

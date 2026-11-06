@@ -13,7 +13,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { FilterBar, SearchInput } from "@/components/ui/filters";
 
 export const metadata = {
-  title: "Rules & Regulations — VFA",
+  title: "Rules & Regulations",
   description: "How VFA competitions are run, scored and decided.",
 };
 

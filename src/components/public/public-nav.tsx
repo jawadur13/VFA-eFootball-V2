@@ -178,7 +178,7 @@ export function PublicNav() {
         className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3"
       >
         <Link href="/" className="flex items-center gap-2">
-          <Image src="/logos/VFA_logo.webp" alt="VFA" width={32} height={32} priority />
+          <Image src="/logos/VFA_logo.webp" alt="VFA" width={32} height={32} preload />
           <span className="text-subtitle font-display text-fg">VFA</span>
         </Link>
 

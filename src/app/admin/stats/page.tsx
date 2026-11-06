@@ -15,7 +15,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { EmptyState } from "@/components/public/empty-state";
 import { matchesText } from "@/lib/filter";
 
-export const metadata = { title: "Leaderboards — VFA Admin" };
+export const metadata = { title: "Leaderboards" };
 
 export default async function AdminStatsPage({
   searchParams,

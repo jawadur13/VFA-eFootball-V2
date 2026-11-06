@@ -125,7 +125,7 @@ export default async function Home() {
           src="/logos/VFA_banner.webp"
           alt=""
           fill
-          priority
+          preload
           sizes="(max-width: 1152px) 100vw, 1152px"
           className="object-cover object-center opacity-30"
         />
@@ -139,7 +139,7 @@ export default async function Home() {
                 alt="VFA"
                 width={64}
                 height={64}
-                priority
+                preload
               />
               <div className="flex flex-col gap-2">
                 <h1 className="text-title font-display text-fg sm:text-display">

@@ -13,7 +13,7 @@ import { FilterBar, FilterSelect, SearchInput } from "@/components/ui/filters";
 import { listCompetitions } from "@/server/public/competitions";
 import { matchesText } from "@/lib/filter";
 
-export const metadata = { title: "Results — VFA" };
+export const metadata = { title: "Results" };
 
 const PER_PAGE = 40;
 

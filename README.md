@@ -60,6 +60,9 @@ writes. Only the owner can reopen one.
 
 ### 1. Install
 
+Node 22.18 or newer (`.nvmrc` pins 22.18): the scripts import TypeScript modules
+from `src/` directly and rely on Node's built-in type stripping.
+
 ```bash
 npm install
 ```

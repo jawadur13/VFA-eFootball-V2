@@ -8,7 +8,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { AwardForm } from "./award-forms";
 import { AwardFilters } from "./award-filters";
 
-export const metadata = { title: "Awards — VFA Admin" };
+export const metadata = { title: "Awards" };
 
 /** A player who might deserve it, and the reason they are on the list. */
 type Candidate = { id: string; name: string; team: string; why: string };

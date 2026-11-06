@@ -50,7 +50,7 @@ export async function generateMetadata({
   const { slug } = await params;
   const team = await getTeamBySlug(slug);
   return {
-    title: `${team?.name ?? "Team"} — VFA`,
+    title: `${team?.name ?? "Team"}`,
     description: team?.bio ?? undefined,
     // The crest becomes the tab icon; clubs without one fall back to the VFA mark.
     icons: { icon: team?.logo_url ?? "/icon.png" },

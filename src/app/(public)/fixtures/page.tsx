@@ -11,7 +11,7 @@ import { FilterBar, FilterSelect, SearchInput } from "@/components/ui/filters";
 import { listCompetitions } from "@/server/public/competitions";
 import { matchesText } from "@/lib/filter";
 
-export const metadata = { title: "Fixtures — VFA" };
+export const metadata = { title: "Fixtures" };
 
 /** A season can run to hundreds of matches; a page is 40 of them. */
 const PER_PAGE = 40;

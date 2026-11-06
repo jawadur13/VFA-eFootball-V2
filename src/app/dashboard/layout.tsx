@@ -7,6 +7,7 @@ import { LogoutButton } from "@/components/logout-button";
 import { DashboardNav } from "./dashboard-nav";
 
 export const metadata: Metadata = {
+  title: { template: "%s — VFA Manager", default: "VFA Manager" },
   robots: { index: false, follow: false },
 };
 

@@ -22,7 +22,7 @@ import { POSITIONS } from "@/lib/squad-order";
 import { OG_BASE, DEFAULT_OG_IMAGE } from "@/lib/og";
 
 export const metadata = {
-  title: "Players — VFA",
+  title: "Players",
   description: "Every player in the association, by club and position.",
   openGraph: {
     ...OG_BASE,

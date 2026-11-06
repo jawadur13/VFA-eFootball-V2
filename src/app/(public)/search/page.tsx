@@ -7,7 +7,7 @@ import { FilterBar, SearchInput } from "@/components/ui/filters";
 import { EmptyState } from "@/components/public/empty-state";
 
 export const metadata = {
-  title: "Search — VFA",
+  title: "Search",
   // Result pages are infinite, thin and different per query: never worth indexing.
   robots: { index: false, follow: false },
 };

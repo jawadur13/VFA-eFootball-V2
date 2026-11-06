@@ -4,7 +4,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { Button } from "@/components/ui/button";
 import { ProfileForm } from "./profile-form";
 
-export const metadata = { title: "My profile — VFA Manager" };
+export const metadata = { title: "My profile" };
 
 export default async function DashboardProfilePage() {
   const { manager } = await getManagerContext();

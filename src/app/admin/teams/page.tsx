@@ -25,7 +25,7 @@ import {
 import { EmptyState } from "@/components/public/empty-state";
 import { likePattern, parseListParams } from "@/lib/list-params";
 
-export const metadata = { title: "Teams — VFA Admin" };
+export const metadata = { title: "Teams" };
 
 /** Ordering happens in the database, so it holds across the whole list. */
 const SORTABLE = ["name", "short_name", "status"] as const;

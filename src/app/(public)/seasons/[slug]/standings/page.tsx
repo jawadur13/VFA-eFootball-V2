@@ -11,7 +11,7 @@ export async function generateMetadata({
   const { slug } = await params;
   const season = await getSeasonBySlug(slug);
   return {
-    title: `Standings — ${season?.name ?? "Season"} — VFA`,
+    title: `Standings — ${season?.name ?? "Season"}`,
     alternates: archiveCanonical(season?.status, "/standings"),
   };
 }

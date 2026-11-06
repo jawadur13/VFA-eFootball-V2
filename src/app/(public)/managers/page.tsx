@@ -10,7 +10,7 @@ import { matchesText } from "@/lib/filter";
 import { OG_BASE, DEFAULT_OG_IMAGE } from "@/lib/og";
 
 export const metadata = {
-  title: "Managers — VFA",
+  title: "Managers",
   description: "Every manager in the association, and the club they run.",
   openGraph: {
     ...OG_BASE,

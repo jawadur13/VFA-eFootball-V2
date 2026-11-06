@@ -25,7 +25,7 @@ import { parseListParams } from "@/lib/list-params";
 import { COMPETITION_META } from "@/lib/competitions";
 
 export const metadata = {
-  title: "Records — VFA",
+  title: "Records",
   description:
     "Every VFA season counted at once: the roll of honour, the most dominant clubs, the biggest wins, and an all-time table of every club that has played.",
 };

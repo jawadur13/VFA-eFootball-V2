@@ -26,7 +26,7 @@ import { likePattern, parseListParams } from "@/lib/list-params";
 import { suggestDuplicates } from "@/server/admin/players";
 import { ReleaseAllDialog, MergeDialog } from "./draft-controls";
 
-export const metadata = { title: "Players — VFA Admin" };
+export const metadata = { title: "Players" };
 
 /** Several hundred players across the league; a page is 50 of them. */
 const PER_PAGE = 50;

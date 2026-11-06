@@ -9,7 +9,7 @@ import { Pagination, parsePage } from "@/components/public/pagination";
 import { Badge } from "@/components/ui/badge";
 import { formatLeague } from "@/lib/league-time";
 
-export const metadata = { title: "Assistant — VFA Admin" };
+export const metadata = { title: "Assistant" };
 
 const when = {
   format: (value: string | Date) => formatLeague(value, "datetime"),

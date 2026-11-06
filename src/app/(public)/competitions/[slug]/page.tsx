@@ -23,7 +23,7 @@ export async function generateMetadata({
   const { slug } = await params;
   const season = await getCurrentSeason();
   const competition = season ? await getCompetition(season.id, slug) : null;
-  const title = `${competition?.name ?? "Competition"} — VFA`;
+  const title = `${competition?.name ?? "Competition"}`;
   const description = competition
     ? `Fixtures, results and standings for the ${competition.name}${season ? ` in ${season.name}` : ""}.`
     : undefined;

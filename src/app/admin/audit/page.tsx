@@ -17,7 +17,7 @@ import { Pagination, parsePage } from "@/components/public/pagination";
 import { Badge } from "@/components/ui/badge";
 import { DateRange } from "./date-range";
 
-export const metadata = { title: "Activity log — VFA Admin" };
+export const metadata = { title: "Activity log" };
 
 const when = {
   format: (value: string | Date) => formatLeague(value, "datetime"),
