@@ -1,5 +1,10 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
 import { TeamCrest } from "./team-crest";
 import { cn } from "@/lib/utils";
+import { defaultRoundIndex, shortRoundLabel } from "@/lib/bracket-rounds";
 
 export type BracketMatch = {
   id: string;
@@ -49,14 +54,21 @@ function Side({
 }
 
 /**
- * Knockout bracket rendered as columns of ties grouped by stage order. Ties
- * scroll horizontally on mobile. Winner side is highlighted.
+ * Knockout bracket rendered as columns of ties grouped by stage order.
+ *
+ * From `sm` up every round is a column in a scroll region that can be focused
+ * and scrolled with the arrow keys, with a fade on its right edge while there
+ * is more to see. Below `sm` one round shows at a time, picked from a row of
+ * buttons, because a 224px column per round never fits a phone. Every tie is a
+ * link to its page. Winner side is highlighted.
  */
 export function Bracket({
   stages,
 }: {
   stages: { name: string; matches: BracketMatch[] }[];
 }) {
+  const [picked, setPicked] = useState<number | null>(null);
+
   if (stages.every((s) => s.matches.length === 0)) {
     return (
       <p className="rounded-xl bg-bg-elev shadow-e1 p-6 text-center text-body text-fg-muted">
@@ -65,50 +77,96 @@ export function Bracket({
     );
   }
 
+  const current = picked ?? defaultRoundIndex(stages);
+
   return (
-    <div className="flex gap-6 overflow-x-auto pb-4">
-      {stages.map((stage) => (
-        <div key={stage.name} className="flex min-w-56 flex-col gap-3">
-          <h3 className="font-display text-body font-bold text-fg-body">
-            {stage.name}
-          </h3>
-          <div className="flex flex-1 flex-col justify-around gap-4">
-            {stage.matches.map((m) => {
-              const played = m.status === "played";
-              return (
-                <div
-                  key={m.id}
-                  className="divide-y divide-border rounded-xl bg-bg-elev shadow-e1"
-                >
-                  {m.bracketSlot ? (
-                    <p className="px-2 py-1 text-[10px] uppercase tracking-wide text-fg-subtle">
-                      {m.bracketSlot}
-                    </p>
-                  ) : null}
-                  <Side
-                    name={m.homeName}
-                    logo={m.homeLogo}
-                    score={m.homeScore}
-                    played={played}
-                    isWinner={
-                      m.winnerTeamId !== null && m.winnerTeamId === m.homeTeamId
-                    }
-                  />
-                  <Side
-                    name={m.awayName}
-                    logo={m.awayLogo}
-                    score={m.awayScore}
-                    played={played}
-                    isWinner={
-                      m.winnerTeamId !== null && m.winnerTeamId === m.awayTeamId
-                    }
-                  />
-                </div>
-              );
-            })}
-          </div>
+    <div className="flex flex-col gap-4">
+      <div
+        role="group"
+        aria-label="Round"
+        className="flex flex-wrap gap-2 sm:hidden"
+      >
+        {stages.map((stage, index) => (
+          <button
+            key={stage.name}
+            type="button"
+            aria-pressed={index === current}
+            aria-label={stage.name}
+            onClick={() => setPicked(index)}
+            className={cn(
+              "min-h-11 min-w-11 rounded-full px-4 text-body font-medium transition-colors",
+              index === current
+                ? "bg-primary text-primary-foreground"
+                : "bg-bg-raised text-fg-body hover:bg-bg-hover",
+            )}
+          >
+            {shortRoundLabel(stage.name)}
+          </button>
+        ))}
+      </div>
+
+      <div className="relative sm:after:pointer-events-none sm:after:absolute sm:after:inset-y-0 sm:after:right-0 sm:after:w-10 sm:after:bg-gradient-to-l sm:after:from-bg sm:after:to-transparent">
+        <div
+          tabIndex={0}
+          role="region"
+          aria-label="Knockout bracket"
+          className="flex gap-6 overflow-x-auto pb-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        >
+          {stages.map((stage, index) => (
+            <div
+              key={stage.name}
+              className={cn(
+                "min-w-0 flex-col gap-3 sm:flex sm:min-w-56",
+                index === current ? "flex w-full sm:w-auto" : "hidden",
+              )}
+            >
+              <h3 className="font-display text-body font-bold text-fg-body">
+                {stage.name}
+              </h3>
+              <div className="flex flex-1 flex-col justify-around gap-4">
+                {stage.matches.map((m) => {
+                  const played = m.status === "played";
+                  return (
+                    <Link
+                      key={m.id}
+                      href={`/matches/${m.id}`}
+                      className="block rounded-xl transition-colors hover:bg-bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                    >
+                      <div className="divide-y divide-border rounded-xl bg-bg-elev shadow-e1">
+                        {m.bracketSlot ? (
+                          <p className="px-2 py-1 text-[11px] uppercase tracking-wide text-fg-subtle">
+                            {m.bracketSlot}
+                          </p>
+                        ) : null}
+                        <Side
+                          name={m.homeName}
+                          logo={m.homeLogo}
+                          score={m.homeScore}
+                          played={played}
+                          isWinner={
+                            m.winnerTeamId !== null &&
+                            m.winnerTeamId === m.homeTeamId
+                          }
+                        />
+                        <Side
+                          name={m.awayName}
+                          logo={m.awayLogo}
+                          score={m.awayScore}
+                          played={played}
+                          isWinner={
+                            m.winnerTeamId !== null &&
+                            m.winnerTeamId === m.awayTeamId
+                          }
+                        />
+                      </div>
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
         </div>
-      ))}
+      </div>
     </div>
   );
 }

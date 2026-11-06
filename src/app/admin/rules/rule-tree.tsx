@@ -546,7 +546,7 @@ function SortableRow({
             {...attributes}
             {...listeners}
             aria-label={`Move ${ruleLabel(node)}`}
-            className="mt-0.5 cursor-grab touch-none text-fg-subtle opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 active:cursor-grabbing"
+            className="mt-0.5 cursor-grab touch-none p-2 text-fg-subtle opacity-100 transition-opacity pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 focus-visible:opacity-100 active:cursor-grabbing"
           >
             <GripVertical className="size-4" />
           </button>
@@ -589,7 +589,7 @@ function SortableRow({
           ) : null}
         </span>
 
-        <span className="flex shrink-0 flex-wrap items-center gap-0.5 opacity-60 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
+        <span className="flex shrink-0 flex-wrap items-center gap-0.5 transition-opacity pointer-fine:opacity-60 pointer-fine:group-hover:opacity-100 focus-within:opacity-100">
           {reorderable ? (
             <>
               <IconButton
