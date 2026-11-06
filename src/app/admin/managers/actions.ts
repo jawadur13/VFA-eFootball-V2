@@ -6,6 +6,7 @@ import { requireCapability } from "@/server/auth";
 import { authedClient, serviceClient } from "@/server/db";
 import { writeAudit } from "@/server/audit";
 import { guarded, ok, fail, type ActionResult } from "@/server/admin/shared";
+import { managerTargetProfile } from "@/server/admin/targets";
 
 /** The manager dialog's club Select uses this sentinel for "no club". */
 const NO_TEAM = "__none__";
@@ -132,25 +133,31 @@ export async function updateManager(
     const actor = await requireCapability("managers.manage");
 
     const id = String(formData.get("id") ?? "");
-    const profileId = String(formData.get("profile_id") ?? "");
     const name = String(formData.get("name") ?? "").trim();
     const nickname = String(formData.get("nickname") ?? "").trim();
     const bio = String(formData.get("bio") ?? "").trim();
     const password = String(formData.get("password") ?? "");
     const teamId = parseTeamId(formData);
 
-    if (!id || !profileId) return fail("Missing manager id.");
+    if (!id) return fail("Missing manager id.");
     if (!name) return fail("Manager name is required.");
     if (password && password.length < 8)
       return fail("Password must be at least 8 characters.");
 
     const service = serviceClient();
 
-    const { data: before } = await service
+    // The login this edit (and any password reset) touches is the manager
+    // row's own, read here — never a profile id from the form (audit SEC-2).
+    const { data: target, error: loadError } = await service
       .from("managers")
-      .select("name, nickname")
+      .select("name, nickname, profile_id, profiles!inner(role)")
       .eq("id", id)
       .maybeSingle();
+    if (loadError || !target) return fail("That manager no longer exists.");
+    const resolved = managerTargetProfile(target);
+    if ("error" in resolved) return fail(resolved.error);
+    const profileId = resolved.profileId;
+    const before = { name: target.name, nickname: target.nickname };
 
     const { error: managerError } = await service
       .from("managers")

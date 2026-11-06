@@ -28,7 +28,6 @@ import {
 type TeamOption = { id: string; name: string; status?: string };
 type Manager = {
   id: string;
-  profile_id: string;
   name: string;
   nickname: string | null;
   bio: string | null;
@@ -82,12 +81,7 @@ export function ManagerDialog({
           <DialogTitle>{editing ? "Edit manager" : "New manager"}</DialogTitle>
         </DialogHeader>
         <form action={action} className="flex flex-col gap-4">
-          {editing ? (
-            <>
-              <input type="hidden" name="id" value={manager!.id} />
-              <input type="hidden" name="profile_id" value={manager!.profile_id} />
-            </>
-          ) : null}
+          {editing ? <input type="hidden" name="id" value={manager!.id} /> : null}
 
           <div className="flex flex-col gap-2">
             <Label>Photo</Label>

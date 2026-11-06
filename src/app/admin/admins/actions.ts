@@ -10,6 +10,7 @@ import {
 import { authedClient, serviceClient } from "@/server/db";
 import { writeAudit } from "@/server/audit";
 import { guarded, ok, fail, type ActionResult } from "@/server/admin/shared";
+import { adminTargetError } from "@/server/admin/targets";
 
 /**
  * Who may do what (D31/D35).
@@ -115,10 +116,13 @@ export async function updateAdminCapabilities(
 
     const { data: target } = await supabase
       .from("profiles")
-      .select("id, display_name, is_owner, is_super_admin")
+      .select("id, role, display_name, is_owner, is_super_admin")
       .eq("id", profileId)
       .maybeSingle();
-    if (!target) return fail("Account not found.");
+    // A manager's login is not reached from here: no capabilities, no
+    // password reset (audit L5).
+    const targetError = adminTargetError(target);
+    if (targetError || !target) return fail(targetError ?? "Account not found.");
 
     // The owner is fixed: they hold everything and nobody edits them.
     if (target.is_owner) return fail("The owner's access cannot be changed.");
@@ -204,10 +208,11 @@ export async function setSuperAdmin(
     const service = serviceClient();
     const { data: target } = await service
       .from("profiles")
-      .select("display_name, is_owner")
+      .select("role, display_name, is_owner")
       .eq("id", profileId)
       .maybeSingle();
-    if (!target) return fail("Account not found.");
+    const targetError = adminTargetError(target);
+    if (targetError || !target) return fail(targetError ?? "Account not found.");
     if (target.is_owner) return fail("The owner cannot be demoted.");
 
     const { error } = await service
@@ -242,10 +247,12 @@ export async function deleteAdmin(
     const service = serviceClient();
     const { data: target } = await service
       .from("profiles")
-      .select("display_name, is_owner, is_super_admin")
+      .select("role, display_name, is_owner, is_super_admin")
       .eq("id", profileId)
       .maybeSingle();
-    if (!target) return fail("Account not found.");
+    // Deleting a manager's login is not an admins-page action (audit L5).
+    const targetError = adminTargetError(target);
+    if (targetError || !target) return fail(targetError ?? "Account not found.");
     if (target.is_owner) return fail("The owner cannot be removed.");
     if (target.is_super_admin && !actor.isOwner)
       return fail("Only the owner can remove a super admin.");

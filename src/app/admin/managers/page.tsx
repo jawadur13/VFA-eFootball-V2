@@ -41,7 +41,7 @@ export default async function AdminManagersPage({
 
   let query = supabase
     .from("managers")
-    .select("id, profile_id, name, nickname, bio, status, photo_url, teams(id, name)");
+    .select("id, name, nickname, bio, status, photo_url, teams(id, name)");
 
   // Managers are as often known by their tag as by their name.
   if (q) {
@@ -126,7 +126,6 @@ export default async function AdminManagersPage({
                           teams={teamOptions}
                           manager={{
                             id: manager.id,
-                            profile_id: manager.profile_id,
                             name: manager.name,
                             nickname: manager.nickname,
                             bio: manager.bio,
