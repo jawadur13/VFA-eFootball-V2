@@ -1,5 +1,7 @@
 import "server-only";
 
+import { redactSecrets } from "./privacy";
+
 /**
  * Gemini, over plain `fetch`.
  *
@@ -55,7 +57,7 @@ const ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models";
  * day could not use it: a 404 reading "no longer available to new users", which
  * is not what a 404 usually means. See what a key can actually reach with:
  *
- *     curl "https://generativelanguage.googleapis.com/v1beta/models?key=$KEY"
+ *     curl -H "x-goog-api-key: $KEY" "https://generativelanguage.googleapis.com/v1beta/models"
  */
 const MODELS: string[] = [
   process.env.GEMINI_MODEL ?? "gemini-3.1-flash-lite",
@@ -228,7 +230,9 @@ export class GeminiError extends Error {
     readonly status: number,
     readonly reason: FailureReason = "upstream",
   ) {
-    super(message);
+    // Whatever Google echoed back may include the request URL, and with it the
+    // key. The message is stored and logged, so it is scrubbed here, once.
+    super(redactSecrets(message));
     this.name = "GeminiError";
   }
 }
@@ -304,7 +308,8 @@ export async function ask(
       if (key === null) break;
 
       const response = await headersWithin(
-        `${ENDPOINT}/${model}:streamGenerateContent?alt=sse&key=${key}`,
+        `${ENDPOINT}/${model}:streamGenerateContent?alt=sse`,
+        key,
         payload,
         signal,
         sliceFor(deadline - Date.now(), modelsLeft),
@@ -479,6 +484,7 @@ function availableModels(now = Date.now()): string[] {
 
 async function headersWithin(
   url: string,
+  key: string,
   body: string,
   signal: AbortSignal | undefined,
   timeoutMs: number,
@@ -491,7 +497,9 @@ async function headersWithin(
   try {
     return await fetch(url, {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      // A header, not `?key=`: a URL is logged by proxies, tracing and error
+      // messages; a header is not.
+      headers: { "content-type": "application/json", "x-goog-api-key": key },
       signal: controller.signal,
       body,
     });
@@ -621,7 +629,9 @@ export function readStream(
       // An error event ends the answer; nothing after it is worth reading.
       if (parsed.error) {
         stop = "upstream_error";
-        detail = String(parsed.error.message ?? parsed.error.status ?? "error").slice(0, 300);
+        detail = redactSecrets(
+          String(parsed.error.message ?? parsed.error.status ?? "error"),
+        ).slice(0, 300);
         return null;
       }
 

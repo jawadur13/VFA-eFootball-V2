@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { redactOldIps } from "@/server/chat/log";
+import { reportError } from "@/server/observability";
 
 /**
  * Keeps the Supabase free tier from pausing.
@@ -51,7 +52,7 @@ export async function GET(request: Request) {
     notices has stopped is not a retention rule. This one either runs with the
     keep-alive or the keep-alive is already broken and visible.
 
-    A failure here does not fail the route. The point of this endpoint is to
+    A failure here does not fail the route, but it is reported. The point of this endpoint is to
     keep the database awake; it has already done that by the time this runs, and
     reporting failure would make an alert fire about the wrong thing.
   */
@@ -59,7 +60,9 @@ export async function GET(request: Request) {
   try {
     redacted = await redactOldIps();
   } catch (redactError) {
-    console.error("chat ip redaction:", redactError);
+    // Not silent: ERROR_WEBHOOK_URL fires, so a retention job that has stopped
+    // working is noticed rather than discovered months later.
+    reportError(redactError, { scope: "cron:keep-alive.redact-ip" });
   }
 
   return Response.json({ ok: true, ms: Date.now() - started, redacted });

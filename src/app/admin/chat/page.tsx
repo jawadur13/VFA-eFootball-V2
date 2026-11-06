@@ -112,7 +112,11 @@ export default async function AdminChatPage({
                     · {row.tokensIn.toLocaleString()} in / {row.tokensOut?.toLocaleString() ?? 0} out
                   </span>
                 ) : null}
-                {row.ip ? <span>· {row.ip}</span> : null}
+                {row.ip ? (
+                  <span>· {row.ip}</span>
+                ) : row.ipHash ? (
+                  <span title="Salted hash of the address">· #{row.ipHash.slice(0, 8)}</span>
+                ) : null}
                 {/*
                   The session, shortened. Enough to see that four questions in a
                   row came from one conversation, which is what makes a thread

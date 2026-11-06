@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { PublicNav } from "@/components/public/public-nav";
 import { SiteFooter } from "@/components/public/site-footer";
 import { InstallPrompt } from "@/components/public/install-prompt";
-import { ChatWidget } from "@/components/public/chat/chat-widget";
+import { ChatWidgetLoader } from "@/components/public/chat/chat-widget-loader";
 
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -36,7 +36,9 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
         league has nothing to say to somebody halfway through entering a result,
         and a floating button over the admin panel would only be in the way.
       */}
-      <ChatWidget />
+      <Suspense fallback={null}>
+        <ChatWidgetLoader />
+      </Suspense>
     </div>
   );
 }

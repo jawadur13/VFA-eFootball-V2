@@ -101,6 +101,7 @@ export type Database = {
           outcome: string
           refusal_reason: string | null
           ip: string | null
+          ip_hash: string | null
           user_agent: string | null
           language: string | null
           tokens_in: number | null
@@ -118,6 +119,7 @@ export type Database = {
           outcome: string
           refusal_reason?: string | null
           ip?: string | null
+          ip_hash?: string | null
           user_agent?: string | null
           language?: string | null
           tokens_in?: number | null
@@ -135,6 +137,7 @@ export type Database = {
           outcome?: string
           refusal_reason?: string | null
           ip?: string | null
+          ip_hash?: string | null
           user_agent?: string | null
           language?: string | null
           tokens_in?: number | null

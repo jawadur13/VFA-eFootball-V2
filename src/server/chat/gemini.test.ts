@@ -1,4 +1,6 @@
 import { describe, it, expect } from "vitest";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { KeyRing, readStream, retryDelayMs } from "./gemini";
 
 /**
@@ -291,5 +293,39 @@ describe("readStream", () => {
     setTimeout(() => abort.abort(), 20);
     expect(await drain(result)).toBe("Hi");
     expect((await result.end).stop).toBe("aborted");
+  });
+});
+
+describe("the API key", () => {
+  it("travels in a header, never in the URL, and never survives into an error", async () => {
+    const { vi } = await import("vitest");
+    const key = "AIzaSyABCDEF1234567890abcdef_-xyz";
+    process.env.GEMINI_API_KEYS = key;
+    const { ask, GeminiError } = await import("./gemini");
+
+    const calls: { url: string; headers: Record<string, string> }[] = [];
+    vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
+      calls.push({ url, headers: init.headers as Record<string, string> });
+      // Google echoing the request URL back in an error body.
+      return new Response(`bad request for ${url}?key=${key}`, { status: 400 });
+    });
+    try {
+      const failure = await ask("system", [{ role: "user", text: "hi" }]).catch((e: unknown) => e);
+      expect(failure).toBeInstanceOf(GeminiError);
+      expect((failure as Error).message).not.toContain(key);
+      expect(calls.length).toBeGreaterThan(0);
+      for (const call of calls) {
+        expect(call.url).not.toMatch(/key=/i);
+        expect(call.url).not.toContain(key);
+        expect(call.headers["x-goog-api-key"]).toBe(key);
+      }
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("samples at a low temperature", () => {
+    const source = readFileSync(join(__dirname, "gemini.ts"), "utf8");
+    expect(source).toMatch(/temperature: 0\.3,/);
   });
 });

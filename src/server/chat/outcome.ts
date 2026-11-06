@@ -18,9 +18,56 @@ import type { StreamEnd } from "./gemini";
  */
 export const SAFETY_REFUSAL = "I can't help with that one. Ask me something else about the VFA.";
 
+const STOPS = [
+  "timeout",
+  "aborted",
+  "length",
+  "safety",
+  "upstream_error",
+  "other",
+  "no_finish",
+] as const;
+
+/**
+ * Every value `refusal_reason` may hold (audit SEC-11).
+ *
+ * A fixed list, never free text. The column used to take `String(error)`,
+ * which carried request URLs — and with them the API key — into a table an
+ * admin reads. Detail for diagnosis goes to the server console, redacted,
+ * not to the row.
+ */
+export const REASON_CODES: readonly string[] = [
+  // gate refusals (before the model)
+  "empty",
+  "too_long",
+  "injection",
+  // the model's own content rules stopped it before a word
+  "safety",
+  // the visitor pressed Stop, or left, before any text
+  "visitor_stopped",
+  "stream_error",
+  // an answer that stopped part way
+  ...STOPS.map((s) => `cut_off:${s}`),
+  "cut_off:visitor_stopped",
+  "cut_off:stream_error",
+  // nothing came back at all
+  ...STOPS.map((s) => `empty:${s}`),
+  // the request failed before any stream (see GeminiError.reason)
+  "model:not_configured",
+  "model:overloaded",
+  "model:rate_limited",
+  "model:model_gone",
+  "model:upstream",
+  "internal_error",
+];
+
+export function isReasonCode(value: string): boolean {
+  return REASON_CODES.includes(value);
+}
+
 export type Settled = {
   outcome: Outcome;
-  /** For `refusal_reason`. Null only for a clean answer. */
+  /** For `refusal_reason`: one of REASON_CODES. Null only for a clean answer. */
   reason: string | null;
   /** Text to send when the model wrote none of its own. */
   extraText: string | null;
@@ -35,15 +82,14 @@ export function settle(
 
   if (aborted || end?.stop === "aborted") {
     return hasText
-      ? { outcome: "partial", reason: "cut off: stopped by the visitor", extraText: null }
-      : { outcome: "error", reason: "stopped by the visitor before any text", extraText: null };
+      ? { outcome: "partial", reason: "cut_off:visitor_stopped", extraText: null }
+      : { outcome: "error", reason: "visitor_stopped", extraText: null };
   }
 
   if (broke) {
-    const why = `stream error: ${String(broke instanceof Error ? broke.message : broke).slice(0, 200)}`;
     return hasText
-      ? { outcome: "partial", reason: `cut off: ${why}`, extraText: null }
-      : { outcome: "error", reason: why, extraText: null };
+      ? { outcome: "partial", reason: "cut_off:stream_error", extraText: null }
+      : { outcome: "error", reason: "stream_error", extraText: null };
   }
 
   const stop = end?.stop ?? "no_finish";
@@ -51,17 +97,9 @@ export function settle(
     return { outcome: "answered", reason: null, extraText: null };
   }
 
-  const why = [
-    stop,
-    end?.finishReason ? `(${end.finishReason})` : null,
-    end?.detail ? `— ${end.detail}` : null,
-  ]
-    .filter(Boolean)
-    .join(" ");
-
-  if (hasText) return { outcome: "partial", reason: `cut off: ${why}`, extraText: null };
+  if (hasText) return { outcome: "partial", reason: `cut_off:${stop}`, extraText: null };
   if (stop === "safety") {
-    return { outcome: "refused", reason: `safety: ${why}`, extraText: SAFETY_REFUSAL };
+    return { outcome: "refused", reason: "safety", extraText: SAFETY_REFUSAL };
   }
-  return { outcome: "error", reason: `empty response: ${why}`, extraText: null };
+  return { outcome: "error", reason: `empty:${stop}`, extraText: null };
 }

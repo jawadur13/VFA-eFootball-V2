@@ -13,6 +13,8 @@ import { Markdown } from "@/components/markdown";
 import { pickStarters, type Starter } from "@/lib/chat-starters";
 import { markdownToText } from "@/lib/markdown";
 import { splitFrame } from "@/lib/chat-frame";
+import { seasonsSubtitle } from "@/lib/chat-subtitle";
+import { loadThread, saveThread } from "@/lib/chat-thread-storage";
 import { historyToSend, type ThreadMessage } from "@/lib/chat-history";
 import { cn } from "@/lib/utils";
 import {
@@ -29,9 +31,9 @@ import {
  * thing is `position: fixed` and owns nothing but its own rectangle, which is
  * the only arrangement that cannot break a layout it knows nothing about.
  *
- * **Everything it knows lives in this component's state.** No conversation is
- * stored in the browser and none is kept on the server; closing the tab ends
- * the thread. The server keeps its own log of what was asked — that is a
+ * **Everything it knows lives in this component's state**, with a copy in
+ * `sessionStorage` so a reload does not lose the thread; closing the tab ends
+ * it. None is kept on the server as a conversation. The server keeps its own log of what was asked — that is a
  * different thing, for the people running the league, and not a memory the
  * assistant has.
  *
@@ -58,7 +60,7 @@ function useIsMobilePanel() {
   );
 }
 
-export function ChatWidget() {
+export function ChatWidget({ seasonCount = null }: { seasonCount?: number | null }) {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [draft, setDraft] = useState("");
@@ -68,6 +70,7 @@ export function ChatWidget() {
   const [starters, setStarters] = useState<Starter[]>([]);
 
   const sessionId = useRef<string>("");
+  const restored = useRef(false);
   const scroller = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
   const abort = useRef<AbortController | null>(null);
@@ -89,6 +92,25 @@ export function ChatWidget() {
     point of having sixty of them.
   */
   const openPanel = useCallback(() => {
+    /*
+      The thread comes back after a reload, the first time the panel opens —
+      in a handler, never during render, so the server's HTML and the first
+      client render agree.
+    */
+    if (!restored.current) {
+      restored.current = true;
+      let store: Storage | null = null;
+      try {
+        store = window.sessionStorage;
+      } catch {
+        store = null;
+      }
+      const saved = loadThread(store);
+      if (saved) {
+        sessionId.current = saved.sessionId;
+        setMessages(saved.messages);
+      }
+    }
     if (sessionId.current === "") {
       sessionId.current =
         typeof crypto !== "undefined" && "randomUUID" in crypto
@@ -100,6 +122,18 @@ export function ChatWidget() {
     // The box is the reason it was opened; put the cursor in it.
     setTimeout(() => input.current?.focus(), 50);
   }, []);
+
+  // Saved once an answer has settled; a half-written one is not worth keeping.
+  useEffect(() => {
+    if (!restored.current || busy) return;
+    let store: Storage | null = null;
+    try {
+      store = window.sessionStorage;
+    } catch {
+      store = null;
+    }
+    saveThread(store, { sessionId: sessionId.current, messages });
+  }, [messages, busy]);
 
   // Follow the answer as it is written.
   useEffect(() => {
@@ -323,7 +357,7 @@ export function ChatWidget() {
                 VFA Assistant
               </Dialog.Title>
               <p className="truncate text-small text-fg-muted">
-                Eight seasons of it, off by heart.
+                {seasonsSubtitle(seasonCount)}
               </p>
             </div>
             <button

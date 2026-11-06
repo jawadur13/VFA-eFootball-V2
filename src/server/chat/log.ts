@@ -1,6 +1,9 @@
 import "server-only";
 
+import { after } from "next/server";
 import { serviceClient } from "@/server/db";
+import { hashAddress, truncateUserAgent } from "./privacy";
+import { isReasonCode } from "./outcome";
 
 /**
  * What people asked, and what they were told.
@@ -17,9 +20,10 @@ import { serviceClient } from "@/server/db";
  * invisible — or somebody testing what it will do. Both are worth seeing, and
  * neither shows up anywhere else.
  *
- * The IP is here because a rate limit that resets on every deploy needs
- * something to look back at when a pattern of abuse has to be recognised after
- * the fact. It is cleared after 150 days by `redactOldIps` below. The question
+ * The address is kept only as a salted hash (`ip_hash`, migration 0046): enough
+ * to recognise a pattern of abuse after the fact, not enough to say who. Rows
+ * written before that migration still carry a raw `ip`; both are cleared after
+ * 150 days by `redactOldIps` below. The question
  * and the answer stay, because those are the part that says how the league uses
  * this, and they say nothing about who asked.
  */
@@ -63,9 +67,16 @@ export async function logExchange(exchange: Exchange): Promise<void> {
       question: exchange.question,
       answer: exchange.answer ?? null,
       outcome: exchange.outcome,
-      refusal_reason: exchange.refusalReason ?? null,
-      ip: exchange.ip ?? null,
-      user_agent: exchange.userAgent ?? null,
+      // A fixed list of codes (see outcome.ts); anything else is not stored.
+      refusal_reason:
+        exchange.refusalReason == null
+          ? null
+          : isReasonCode(exchange.refusalReason)
+            ? exchange.refusalReason
+            : "internal_error",
+      ip: null,
+      ip_hash: hashAddress(exchange.ip),
+      user_agent: truncateUserAgent(exchange.userAgent),
       language: exchange.language ?? null,
       tokens_in: exchange.tokensIn ?? null,
       tokens_out: exchange.tokensOut ?? null,
@@ -76,6 +87,46 @@ export async function logExchange(exchange: Exchange): Promise<void> {
   } catch (error) {
     console.error("chat log:", error);
   }
+}
+
+/**
+ * Write the row after the response has ended, whichever way it ended.
+ *
+ * Returns a function to call, once, with the finished exchange (or null if
+ * there is nothing to write). `after()` is registered immediately, while the
+ * request is still in scope; its callback waits for that call. So the row for a
+ * timeout, a Stop or a dropped connection is written even though the response
+ * stream that produced it is long gone (U18 review). Never throws: if `after`
+ * cannot be used (outside a request), the row is written directly.
+ */
+export function deferExchange(
+  schedule: (callback: () => Promise<void>) => void = after,
+): (exchange: Exchange | null) => void {
+  let resolve!: (exchange: Exchange | null) => void;
+  const finished = new Promise<Exchange | null>((r) => {
+    resolve = r;
+  });
+  let done = false;
+  const settleRow = (exchange: Exchange | null) => {
+    if (done) return;
+    done = true;
+    resolve(exchange);
+  };
+
+  try {
+    schedule(async () => {
+      const exchange = await finished;
+      if (exchange) await logExchange(exchange);
+    });
+  } catch (error) {
+    console.error("chat log: could not defer, writing now:", error);
+    return (exchange) => {
+      if (done) return;
+      done = true;
+      if (exchange) void logExchange(exchange);
+    };
+  }
+  return settleRow;
 }
 
 /** 150 days, then the address goes. */
@@ -100,9 +151,9 @@ export async function redactOldIps(): Promise<number> {
 
   const { data, error } = await supabase
     .from("chat_messages")
-    .update({ ip: null })
+    .update({ ip: null, ip_hash: null })
     .lt("created_at", cutoff)
-    .not("ip", "is", null)
+    .or("ip.not.is.null,ip_hash.not.is.null")
     .select("id");
 
   if (error) throw new Error(error.message);

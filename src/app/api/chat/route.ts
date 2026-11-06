@@ -5,7 +5,7 @@ import { ask, GeminiError } from "@/server/chat/gemini";
 import { signTurn, verifyHistory } from "@/server/chat/history";
 import { clean, endFrame } from "@/lib/chat-frame";
 import { settle } from "@/server/chat/outcome";
-import { logExchange, detectLanguage } from "@/server/chat/log";
+import { deferExchange, detectLanguage } from "@/server/chat/log";
 import { rateLimitShared, clientAddress } from "@/server/rate-limit";
 import { siteOrigins, originAllowed } from "@/server/chat/origin";
 import { leagueToday } from "@/lib/league-time";
@@ -112,9 +112,7 @@ export async function POST(request: Request) {
   }
 
   const sessionId =
-    typeof body.sessionId === "string" && body.sessionId.length <= 64
-      ? body.sessionId
-      : "unknown";
+    typeof body.sessionId === "string" && body.sessionId.length <= 64 ? body.sessionId : "unknown";
 
   const question = lastQuestion(body.messages);
   if (!question) {
@@ -139,7 +137,7 @@ export async function POST(request: Request) {
   const verdict = gate(question.text);
   if (!verdict.ok) {
     const text = refusalText(verdict.reason);
-    await logExchange({
+    deferExchange()({
       sessionId,
       question: question.text.slice(0, MAX_QUESTION * 2),
       answer: text,
@@ -192,6 +190,13 @@ export async function POST(request: Request) {
   }
 
   // --- 4 · the model --------------------------------------------------------
+  /*
+    The row is written by `after()`, registered here while the request is
+    still in scope and fed from the stream when it ends. A stream that is
+    cancelled, times out or drops would otherwise take its own log write down
+    with it (U18 review).
+  */
+  const logLater = deferExchange();
   try {
     const digest = await getLeagueDigest();
     /*
@@ -230,82 +235,97 @@ export async function POST(request: Request) {
     let closed = false;
     const stream = new ReadableStream<Uint8Array>({
       async start(controller) {
-        const send = (text: string) => {
-          if (closed || text.length === 0) return;
-          try {
-            controller.enqueue(encoder.encode(text));
-          } catch {
-            closed = true;
-          }
-        };
-
-        let answer = "";
-        let broke: unknown = null;
+        let row: Parameters<typeof logLater>[0] = null;
         try {
-          for await (const chunk of chunks) {
-            const text = clean(chunk);
-            answer += text;
-            send(text);
-          }
-        } catch (error) {
-          // The upstream broke mid-answer. What arrived stays; the frame and
-          // the row say it did not finish.
-          console.error("chat stream:", error);
-          broke = error;
-        }
+          const send = (text: string) => {
+            if (closed || text.length === 0) return;
+            try {
+              controller.enqueue(encoder.encode(text));
+            } catch {
+              closed = true;
+            }
+          };
 
-        /*
+          let answer = "";
+          let broke: unknown = null;
+          try {
+            for await (const chunk of chunks) {
+              const text = clean(chunk);
+              answer += text;
+              send(text);
+            }
+          } catch (error) {
+            // The upstream broke mid-answer. What arrived stays; the frame and
+            // the row say it did not finish.
+            console.error("chat stream:", error);
+            broke = error;
+          }
+
+          /*
           `end` settles in the reader's own `finally`, which has run by now
           whichever way the loop above ended — finished, timed out, cancelled
           or thrown.
         */
-        const ending = await end.catch(() => null);
-        const verdict = settle(answer, ending, {
-          aborted: stopReading.signal.aborted,
-          broke,
-        });
+          const ending = await end.catch(() => null);
+          const verdict = settle(answer, ending, {
+            aborted: stopReading.signal.aborted,
+            broke,
+          });
 
-        if (verdict.extraText) {
-          answer = verdict.extraText;
-          send(answer);
-        }
-        send(
-          endFrame({
-            outcome: verdict.outcome,
-            sig: answer.trim().length > 0 ? signTurn(answer) : undefined,
-          }),
-        );
-        if (!closed) {
-          closed = true;
-          try {
-            controller.close();
-          } catch {
-            // Already closed from the other side.
+          // The row keeps only the code; the detail for diagnosis stays in the console.
+          if (verdict.reason) {
+            console.warn(
+              "chat end:",
+              verdict.reason,
+              ending?.finishReason ?? "-",
+              ending?.detail ?? "-",
+            );
           }
-        }
-        request.signal.removeEventListener("abort", onGone);
 
-        /*
+          if (verdict.extraText) {
+            answer = verdict.extraText;
+            send(answer);
+          }
+          send(
+            endFrame({
+              outcome: verdict.outcome,
+              sig: answer.trim().length > 0 ? signTurn(answer) : undefined,
+            }),
+          );
+          if (!closed) {
+            closed = true;
+            try {
+              controller.close();
+            } catch {
+              // Already closed from the other side.
+            }
+          }
+          request.signal.removeEventListener("abort", onGone);
+
+          /*
           Logged here rather than after the response is returned, because by
           then this handler has long since gone — and logged on every path,
           including a stall, a Stop and a dropped connection, which are exactly
           the rows worth having (audit CHAT-1).
         */
-        const reported = ending?.usage ?? null;
-        await logExchange({
-          sessionId,
-          question: question.text,
-          answer: answer.length > 0 ? answer : null,
-          outcome: verdict.outcome,
-          refusalReason: verdict.reason,
-          ip,
-          userAgent,
-          language: detectLanguage(question.text),
-          tokensIn: reported?.tokensIn ?? null,
-          tokensOut: reported?.tokensOut ?? null,
-          latencyMs: Date.now() - started,
-          model: reported?.model ?? null,
-        });
+          const reported = ending?.usage ?? null;
+          row = {
+            sessionId,
+            question: question.text,
+            answer: answer.length > 0 ? answer : null,
+            outcome: verdict.outcome,
+            refusalReason: verdict.reason,
+            ip,
+            userAgent,
+            language: detectLanguage(question.text),
+            tokensIn: reported?.tokensIn ?? null,
+            tokensOut: reported?.tokensOut ?? null,
+            latencyMs: Date.now() - started,
+            model: reported?.model ?? null,
+          };
+        } finally {
+          logLater(row);
+        }
       },
       cancel() {
         closed = true;
@@ -328,13 +348,13 @@ export async function POST(request: Request) {
       without timing the request. The row is the copy anybody will actually
       have later, so the reason goes in it.
     */
-    await logExchange({
+    logLater({
       sessionId,
       question: question.text,
       outcome: "error",
-      refusalReason: failure
-        ? `${failure.reason}: ${tidy(failure.message)}`
-        : String(error).slice(0, 300),
+      // A code, never the message: that goes to the console above, scrubbed of
+      // keys by GeminiError itself (audit SEC-11).
+      refusalReason: failure ? `model:${failure.reason}` : "internal_error",
       ip,
       userAgent,
       language: detectLanguage(question.text),
@@ -344,18 +364,6 @@ export async function POST(request: Request) {
     const { status, text } = visitorFacing(failure);
     return Response.json({ error: text }, { status });
   }
-}
-
-/**
- * Google's error body, as one readable line.
- *
- * It arrives as a pretty-printed JSON envelope, so the log showed four lines of
- * braces before the sentence that mattered. The sentence is the whole of what
- * anybody reads it for.
- */
-function tidy(message: string): string {
-  const sentence = message.match(/"message"\s*:\s*"([^"]+)"/)?.[1];
-  return (sentence ?? message).replace(/\s+/g, " ").trim().slice(0, 300);
 }
 
 /**
