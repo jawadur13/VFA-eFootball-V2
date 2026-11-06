@@ -108,4 +108,60 @@ describe("roundRobin", () => {
       expect(home.get(team)).toBe(away.get(team));
     }
   });
+  /** H/A/- per round for one team. */
+  const venueString = (rounds: ScheduledRound[], id: string) =>
+    rounds
+      .map((r) =>
+        r.pairings.some((p) => p.home === id) ? "H" : r.pairings.some((p) => p.away === id) ? "A" : "-",
+      )
+      .join("");
+
+  it("no team plays more than two consecutive away games in a single round-robin (n=4,6,8,10)", () => {
+    for (const n of [4, 6, 8, 10]) {
+      const ids = teams(n);
+      const rounds = roundRobin(ids, false);
+      for (const id of ids) {
+        const venues = venueString(rounds, id);
+        expect(venues).not.toMatch(/AAA|HHH/);
+        const homes = [...venues].filter((v) => v === "H").length;
+        expect(Math.abs(homes - (n - 1 - homes))).toBeLessThanOrEqual(1);
+      }
+    }
+  });
+
+  it("alternates venues for odd counts too, with the rest round as a gap", () => {
+    for (const n of [3, 5, 7, 9]) {
+      const ids = teams(n);
+      const rounds = roundRobin(ids, false);
+      for (const id of ids) {
+        const venues = venueString(rounds, id);
+        expect(venues.replace(/-/g, "")).not.toMatch(/AAA|HHH/);
+        const homes = [...venues].filter((v) => v === "H").length;
+        const aways = [...venues].filter((v) => v === "A").length;
+        expect(Math.abs(homes - aways)).toBeLessThanOrEqual(1);
+      }
+    }
+  });
+
+  it("over a double season no team has four in a row, and only the half boundary can have three", () => {
+    // The second half replays the first with venues swapped, in the same order
+    // (the spec for a double round), so a team whose first half ends in a
+    // repeated venue can run three across the boundary. That is the strongest
+    // guarantee the circle method gives here.
+    for (const n of [4, 5, 6, 7, 8, 9, 10]) {
+      const ids = teams(n);
+      const rounds = roundRobin(ids, true);
+      const half = rounds.length / 2;
+      for (const id of ids) {
+        const venues = venueString(rounds, id).replace(/-/g, "");
+        expect(venues).not.toMatch(/AAAA|HHHH/);
+        const playedFirst = venueString(rounds.slice(0, half), id).replace(/-/g, "").length;
+        for (const m of venues.matchAll(/(?=(AAA|HHH))/g)) {
+          // A triple must start in the last two games of the first half.
+          expect(m.index).toBeGreaterThanOrEqual(playedFirst - 2);
+          expect(m.index).toBeLessThan(playedFirst);
+        }
+      }
+    }
+  });
 });

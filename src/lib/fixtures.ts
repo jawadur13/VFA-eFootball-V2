@@ -23,9 +23,9 @@ export const BYE = "__bye__";
  * `doubleRound` appends the reverse fixtures as the second half of the season.
  */
 export function roundRobin(teamIds: string[], doubleRound: boolean): ScheduledRound[] {
-  const teams = [...teamIds];
-  if (teams.length < 2) return [];
-  if (teams.length % 2 === 1) teams.push(BYE);
+  if (teamIds.length < 2) return [];
+  // The BYE goes first so it is the fixed slot: every real team then rotates.
+  const teams = teamIds.length % 2 === 1 ? [BYE, ...teamIds] : [...teamIds];
 
   const n = teams.length;
   const half = n / 2;
@@ -44,7 +44,8 @@ export function roundRobin(teamIds: string[], doubleRound: boolean): ScheduledRo
         roundBye = a === BYE ? b : a;
         continue;
       }
-      pairings.push(r % 2 === 0 ? { home: a, away: b } : { home: b, away: a });
+      const aHome = i === 0 ? r % 2 === 0 : i % 2 === 1;
+      pairings.push(aHome ? { home: a, away: b } : { home: b, away: a });
     }
 
     rounds.push({ pairings, byeTeam: roundBye });
