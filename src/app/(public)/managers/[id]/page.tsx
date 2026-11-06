@@ -34,7 +34,6 @@ export async function generateMetadata({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  if (isNoParam(id)) notFound();
   if (isNoParam(id)) return {};
   const manager = await getManager(id);
   const title = `${manager?.name ?? "Manager"} — VFA`;
@@ -60,6 +59,7 @@ export default async function ManagerPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  if (isNoParam(id)) notFound();
   const [manager, season, clubs] = await Promise.all([
     getManager(id),
     getCurrentSeason(),

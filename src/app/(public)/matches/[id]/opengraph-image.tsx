@@ -1,3 +1,4 @@
+import { isNoParam } from "@/lib/static-params";
 import { ImageResponse } from "next/og";
 import { getMatch } from "@/server/public/matches";
 import { COMPETITION_META } from "@/lib/competitions";
@@ -17,7 +18,7 @@ export const contentType = OG_CONTENT_TYPE;
  */
 export default async function Image({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const match = await getMatch(id);
+  const match = isNoParam(id) ? null : await getMatch(id);
   const crest = await vfaCrest();
 
   if (!match) {

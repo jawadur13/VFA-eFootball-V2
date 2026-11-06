@@ -36,7 +36,6 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  if (isNoParam(id)) notFound();
   if (isNoParam(id)) return {};
   const player = await getPlayer(id);
   const title = `${player?.name ?? "Player"} — VFA`;
@@ -62,6 +61,7 @@ export default async function PlayerPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  if (isNoParam(id)) notFound();
   const [player, season] = await Promise.all([getPlayer(id), getCurrentSeason()]);
   if (!player) notFound();
 
