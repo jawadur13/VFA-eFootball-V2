@@ -73,24 +73,27 @@ async function firstLink(base, listPath, pattern, cookie) {
 /** Public detail routes, found from the list pages. Missing ones are skipped. */
 export async function discoverPublic(base) {
   const found = [];
-  const add = (path) => path && !found.includes(path) && found.push(path);
+  const add = (path, kind) => {
+    if (!path) console.log(`  no ${kind} route found (no matching link on its list page)`);
+    else if (!found.includes(path)) found.push(path);
+  };
   const seg = "[^/\"?#]+";
 
-  add(await firstLink(base, "/teams", `/teams/${seg}`));
-  add(await firstLink(base, "/players", `/players/${seg}`));
-  add(await firstLink(base, "/managers", `/managers/${seg}`));
-  add(await firstLink(base, "/results", `/matches/${seg}`));
-  add(await firstLink(base, "/news", `/news/${seg}`));
-  add(await firstLink(base, "/competitions", `/competitions/${seg}`));
+  add(await firstLink(base, "/teams", `/teams/${seg}`), "team");
+  add(await firstLink(base, "/players", `/players/${seg}`), "player");
+  add(await firstLink(base, "/managers", `/managers/${seg}`), "manager");
+  add(await firstLink(base, "/results", `/matches/${seg}`), "match");
+  add(await firstLink(base, "/news", `/news/${seg}`), "article");
+  add(await firstLink(base, "/competitions", `/competitions/${seg}`), "competition");
 
   const season = await firstLink(base, "/seasons", `/seasons/${seg}`);
+  add(season, "season");
   if (season) {
-    add(season);
     add(`${season}/standings`);
     add(`${season}/stats`);
     add(`${season}/results`);
     add(`${season}/competitions`);
-    add(await firstLink(base, `${season}/competitions`, `${season}/competitions/${seg}`));
+    add(await firstLink(base, `${season}/competitions`, `${season}/competitions/${seg}`), "season competition");
   }
   return found;
 }

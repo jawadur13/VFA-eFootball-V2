@@ -42,6 +42,7 @@ import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { loadEnv } from "./lib/env.mjs";
+import { assertOurApp } from "./lib/base-url.mjs";
 import { signInCookie } from "./lib/session.mjs";
 import {
   ADMIN_ROUTES,
@@ -106,6 +107,22 @@ if (!CHROME) {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// --- preflight ------------------------------------------------------------------
+// Fail in seconds, not after 25s per visit: is anything answering, and is it us?
+try {
+  await fetch(BASE, { signal: AbortSignal.timeout(8000), redirect: "follow" });
+} catch (error) {
+  console.error(
+    `
+Nothing is answering at ${BASE} (${error.message}).
+` +
+      `Start the dev server, or point --base / SMOKE_BASE_URL at where it runs.
+`,
+  );
+  process.exit(1);
+}
+await assertOurApp(BASE);
+
 // --- the browser -------------------------------------------------------------
 const profile = mkdtempSync(join(tmpdir(), "vfa-mobile-"));
 const chrome = spawn(CHROME, [
@@ -116,7 +133,7 @@ const chrome = spawn(CHROME, [
   "--no-first-run",
   "--no-default-browser-check",
   "about:blank",
-]);
+], { stdio: "ignore" });
 
 // Never leave a headless Chrome behind, however this script ends.
 const killChrome = () => {
@@ -193,7 +210,7 @@ const send = (method, params = {}, sessionId) =>
 
 /** A tab, with the events it saw since `reset()`. */
 async function openTab() {
-  const created = (await send("Target.createTarget", { url: "about:blank" })).result;
+  const created = (await send("Target.createTarget", { url: "about:blank", newWindow: true })).result;
   const attached = created
     ? (await send("Target.attachToTarget", { targetId: created.targetId, flatten: true })).result
     : null;
@@ -425,8 +442,9 @@ async function visit(tab, path, [width, height]) {
 }
 
 /** The problems in one measurement, as short phrases. Empty means it passed. */
-function problems(r, coarse) {
+function problems(r) {
   if (r.error) return [r.error];
+  const coarse = r.coarse;
   const out = [];
   if (r.status && r.status !== 200) out.push(`HTTP ${r.status}`);
   if (r.overflow > 1) out.push(`page scrolls ${r.overflow}px sideways`);
@@ -500,12 +518,20 @@ const queue = [];
 for (const viewport of VIEWPORTS) for (const path of routes) queue.push({ viewport, path });
 
 const results = [];
+let warnedCoarse = false;
 const started = Date.now();
 await Promise.all(
   tabs.map(async (tab) => {
     for (let job = queue.shift(); job; job = queue.shift()) {
       const r = await visit(tab, job.path, job.viewport);
-      results.push({ ...job, r, issues: problems(r, isCoarse(...job.viewport)) });
+      if (!r.error && r.coarse !== isCoarse(...job.viewport) && !warnedCoarse) {
+        warnedCoarse = true;
+        console.log(
+          `WARNING: touch emulation did not take effect at ${job.viewport.join("x")} ` +
+            `(pointer: coarse is ${r.coarse}, expected ${!r.coarse}); input and tap-target checks follow the measured value.`,
+        );
+      }
+      results.push({ ...job, r, issues: problems(r) });
     }
   }),
 );
