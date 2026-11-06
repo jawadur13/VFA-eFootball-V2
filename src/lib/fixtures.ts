@@ -17,10 +17,18 @@ export const BYE = "__bye__";
  *
  * Fixes team[0] and rotates the rest, so every team meets every other exactly
  * once. An odd count gets a BYE marker, which means each team sits out exactly
- * one round rather than one team sitting out repeatedly. Home and away
- * alternate by round to keep the split even.
+ * one round rather than one team sitting out repeatedly.
  *
- * `doubleRound` appends the reverse fixtures as the second half of the season.
+ * Venues follow the standard circle-method orientation: the fixed team
+ * alternates by round and every other slot alternates by position. Within one
+ * round-robin no team plays more than two home or two away games in a row, and
+ * home and away differ by at most one. With an odd count the BYE is the fixed
+ * slot, so every real team rotates and alternates strictly.
+ *
+ * `doubleRound` appends the reverse fixtures as the second half of the season:
+ * the first half's rounds in REVERSE order with venues swapped, so the half
+ * boundary alternates and no team plays three of the same venue in a row
+ * anywhere in the season.
  */
 export function roundRobin(teamIds: string[], doubleRound: boolean): ScheduledRound[] {
   if (teamIds.length < 2) return [];
@@ -56,7 +64,7 @@ export function roundRobin(teamIds: string[], doubleRound: boolean): ScheduledRo
 
   return [
     ...rounds,
-    ...rounds.map((round) => ({
+    ...[...rounds].reverse().map((round) => ({
       pairings: round.pairings.map((p) => ({ home: p.away, away: p.home })),
       byeTeam: round.byeTeam,
     })),

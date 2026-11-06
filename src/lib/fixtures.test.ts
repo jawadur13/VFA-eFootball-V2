@@ -72,9 +72,11 @@ describe("roundRobin", () => {
     const double = roundRobin(teams(4), true);
 
     expect(double).toHaveLength(single.length * 2);
-    const first = single[0].pairings[0];
+    // The second half is the first half in reverse order, venues swapped, so
+    // no team can run three of the same venue across the half boundary.
+    const last = single[single.length - 1].pairings[0];
     const mirrored = double[single.length].pairings[0];
-    expect(mirrored).toEqual({ home: first.away, away: first.home });
+    expect(mirrored).toEqual({ home: last.away, away: last.home });
   });
 
   it("has every pair meet twice — once each way — over a double season", () => {
@@ -143,24 +145,13 @@ describe("roundRobin", () => {
     }
   });
 
-  it("over a double season no team has four in a row, and only the half boundary can have three", () => {
-    // The second half replays the first with venues swapped, in the same order
-    // (the spec for a double round), so a team whose first half ends in a
-    // repeated venue can run three across the boundary. That is the strongest
-    // guarantee the circle method gives here.
-    for (const n of [4, 5, 6, 7, 8, 9, 10]) {
+  it("over a double season no team has three in a row anywhere, boundary included (n=2..12)", () => {
+    for (let n = 2; n <= 12; n++) {
       const ids = teams(n);
       const rounds = roundRobin(ids, true);
-      const half = rounds.length / 2;
       for (const id of ids) {
         const venues = venueString(rounds, id).replace(/-/g, "");
-        expect(venues).not.toMatch(/AAAA|HHHH/);
-        const playedFirst = venueString(rounds.slice(0, half), id).replace(/-/g, "").length;
-        for (const m of venues.matchAll(/(?=(AAA|HHH))/g)) {
-          // A triple must start in the last two games of the first half.
-          expect(m.index).toBeGreaterThanOrEqual(playedFirst - 2);
-          expect(m.index).toBeLessThan(playedFirst);
-        }
+        expect(venues, `n=${n} ${id}`).not.toMatch(/AAA|HHH/);
       }
     }
   });

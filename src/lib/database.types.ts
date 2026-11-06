@@ -1499,7 +1499,7 @@ export type Database = {
       }
       current_manager_id: {
         Args: Record<PropertyKey, never>
-        Returns: string
+        Returns: string | null
       }
       find_players: {
         Args: { term: string; limit_to?: number }

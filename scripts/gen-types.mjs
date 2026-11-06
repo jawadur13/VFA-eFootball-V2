@@ -75,9 +75,11 @@ const quoteKey = (name) => (/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(name) ? name : `"$
  * nullability, so a function that takes or returns null says so here. Keyed by
  * function name. `args`: arguments that accept null. `columns`: TABLE(...)
  * return columns that can be null. `nullable: true`: the scalar result can be.
+ * Re-check this map whenever a migration adds or changes a function.
  */
 const NULLABLE = {
   transfer_player: { args: ["p_to_team"] }, // null releases the player
+  current_manager_id: { nullable: true }, // null for anyone who is not a manager
   club_at_match: { nullable: true }, // a player with no club at that match
   find_players: { columns: ["disambiguator", "team_id"] },
   stage_level_rows: { columns: ["group_id"] }, // null for a league with no groups

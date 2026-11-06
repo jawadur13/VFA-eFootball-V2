@@ -17,6 +17,7 @@
     "seed:admin": "node scripts/seed-admin.mjs",
     "smoke": "node scripts/smoke.mjs",
     "db:types": "node scripts/gen-types.mjs",
+    "db:types:local": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/gen-types.mjs --pglite",
     "db:engine-check": "node scripts/engine-check.mjs",
     "db:rls-check": "node scripts/rls-check.mjs",
     "db:season-close-check": "node scripts/season-close-check.mjs",
