@@ -1,18 +1,38 @@
 import { Skeleton } from "@/components/ui/skeleton";
+import {
+  LoadingShell,
+  MatchesBodySkeleton,
+} from "@/components/skeletons";
 
 /**
- * What a filtered list shows while its search params resolve. The page header
- * and the filter bar's slot are already on screen; this holds the place of the
- * rows, so nothing jumps when they arrive.
+ * What a streamed list shows while its search params resolve. The page header
+ * is already on screen; this holds the place of what comes after it.
+ *
+ * `matches` (the default) is a filter bar over dated match cards: fixtures,
+ * results and matchday. `rows` is a bare stack of rows, for a tab body.
  */
-export function ListSkeleton({ rows = 8 }: { rows?: number }) {
+export function ListSkeleton({
+  variant = "matches",
+  rows = 6,
+  lead = false,
+}: {
+  variant?: "matches" | "rows";
+  rows?: number;
+  /** A one-line caption above the filters, as the results page has. */
+  lead?: boolean;
+}) {
+  if (variant === "rows") {
+    return (
+      <LoadingShell label="Loading…" className="gap-2">
+        {Array.from({ length: rows }).map((_, i) => (
+          <Skeleton key={i} className="h-14 w-full rounded-xl" />
+        ))}
+      </LoadingShell>
+    );
+  }
   return (
-    <div className="flex flex-col gap-3" aria-busy="true" aria-live="polite">
-      <span className="sr-only">Loading…</span>
-      <Skeleton className="h-11 w-full" />
-      {Array.from({ length: rows }).map((_, i) => (
-        <Skeleton key={i} className="h-16 w-full" />
-      ))}
-    </div>
+    <LoadingShell label="Loading matches…">
+      <MatchesBodySkeleton lead={lead} />
+    </LoadingShell>
   );
 }

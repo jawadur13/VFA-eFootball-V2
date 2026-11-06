@@ -182,7 +182,7 @@ export default async function TeamProfilePage({
         </section>
       ) : null}
 
-      <Suspense fallback={<ListSkeleton rows={6} />}>
+      <Suspense fallback={<ListSkeleton variant="rows" rows={6} />}>
         <TeamTabs team={team} season={season} searchParams={searchParams} />
       </Suspense>
     </div>

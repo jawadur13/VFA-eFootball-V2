@@ -41,7 +41,7 @@ export default async function ResultsPage({ searchParams }: { searchParams: Resu
           <SeasonSwitcher seasons={seasons} current={season.slug} section="results" />
         }
       />
-      <Suspense fallback={<ListSkeleton />}>
+      <Suspense fallback={<ListSkeleton lead />}>
         <ResultList season={season} searchParams={searchParams} />
       </Suspense>
     </div>
