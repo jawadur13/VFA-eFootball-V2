@@ -1,11 +1,10 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
-import { expire } from "@/server/admin/expire";
+import { invalidate } from "@/server/admin/invalidate";
 import { requireCapability } from "@/server/auth";
 import { authedClient } from "@/server/db";
 import { writeAudit } from "@/server/audit";
-import { guarded, ok, fail, type ActionResult } from "@/server/admin/shared";
+import { guarded, ok, fail, type ActionResult, dbFail } from "@/server/admin/shared";
 import type { Database } from "@/lib/database.types";
 
 type AwardKind = Database["public"]["Enums"]["player_award_kind"];
@@ -20,16 +19,7 @@ type AwardInsert = Database["public"]["Tables"]["player_awards"]["Insert"];
  */
 
 function revalidateAwards() {
-  expire("player_awards");
-  revalidatePath("/admin/awards");
-  expire("player_awards");
-  revalidatePath("/matchday");
-  expire("player_awards");
-  revalidatePath("/schedule");
-  expire("player_awards");
-  revalidatePath("/honours");
-  expire("player_awards");
-  revalidatePath("/");
+  invalidate(["player_awards"], ["/admin/awards", "/matchday", "/schedule", "/honours", "/"]);
 }
 
 export async function savePlayerAward(
@@ -65,7 +55,7 @@ export async function savePlayerAward(
         .from("player_awards")
         .delete()
         .eq("id", existing.id);
-      if (error) return fail(error.message);
+      if (error) return dbFail(error);
 
       await writeAudit(actor, {
         action: "award.player.clear",
@@ -78,13 +68,16 @@ export async function savePlayerAward(
       return ok;
     }
 
+    // No current club is needed: after "Release all squads" every player is a
+    // free agent, and a past Gameweek still has its winner. The database
+    // judges the pick by the squads of that Gameweek (or that competition's
+    // season) and stores the club and its name as they were (0038).
     const { data: player } = await supabase
       .from("players")
-      .select("id, name, team_id")
+      .select("id, name")
       .eq("id", playerId)
       .maybeSingle();
     if (!player) return fail("Player not found.");
-    if (!player.team_id) return fail(`${player.name} has no club.`);
 
     /*
       `subject_name` is the name as it is today, which is the whole point: the
@@ -109,7 +102,7 @@ export async function savePlayerAward(
           .maybeSingle()
       : await supabase.from("player_awards").insert(row).select("id").maybeSingle();
 
-    if (error) return fail(error.message);
+    if (error) return dbFail(error);
 
     await writeAudit(actor, {
       action: "award.player.save",

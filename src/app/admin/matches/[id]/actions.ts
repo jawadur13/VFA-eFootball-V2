@@ -1,33 +1,26 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
-import { expire } from "@/server/admin/expire";
+import { invalidate } from "@/server/admin/invalidate";
 import { requireCapability } from "@/server/auth";
 import { authedClient } from "@/server/db";
 import { writeAudit } from "@/server/audit";
-import { guarded, ok, fail, type ActionResult } from "@/server/admin/shared";
-import { needsSupermatch, supermatchDefaults } from "@/lib/tie";
+import { guarded, ok, fail, type ActionResult, dbFail, dbMessage } from "@/server/admin/shared";
+import { bothLegsPlayed, needsSupermatch, supermatchDefaults } from "@/lib/tie";
+import { validateKnockoutResult } from "@/lib/knockout-result";
+import { checkPlayerStat } from "@/lib/player-stat";
+import { parseScore } from "@/lib/form-parse";
 import type { Database } from "@/lib/database.types";
 
 type MatchStatus = Database["public"]["Enums"]["match_status"];
 const STATUSES: MatchStatus[] = ["scheduled", "live", "played", "postponed", "bye"];
 
-function parseScore(value: FormDataEntryValue | null): number | null {
-  const trimmed = String(value ?? "").trim();
-  if (!trimmed) return null;
-  const parsed = Number(trimmed);
-  return Number.isInteger(parsed) && parsed >= 0 ? parsed : null;
-}
-
 function revalidateMatch(id: string) {
-  expire("matches", "player_match_stats");
-  revalidatePath(`/admin/matches/${id}`);
-  expire("matches", "player_match_stats");
-  revalidatePath("/results");
-  expire("matches", "player_match_stats");
-  revalidatePath("/standings");
-  expire("matches", "player_match_stats");
-  revalidatePath("/");
+  invalidate(["matches", "player_match_stats"], [
+    `/admin/matches/${id}`,
+    "/results",
+    "/standings",
+    "/",
+  ]);
 }
 
 /**
@@ -57,7 +50,9 @@ export async function saveResult(
 
     const { data: match } = await supabase
       .from("matches")
-      .select("id, is_two_legged, status, home_score, away_score")
+      .select(
+        "id, is_two_legged, status, home_score, away_score, tie_id, leg, decider_match_id, penalty_winner_team_id, stages(type)",
+      )
       .eq("id", id)
       .maybeSingle();
     if (!match) return fail("Match not found.");
@@ -80,18 +75,41 @@ export async function saveResult(
       update.home_score = homeScore;
       update.away_score = awayScore;
     } else if (status === "played") {
-      const { count } = await supabase
+      // A tie is settled by two played legs, not one (0036). The engine would
+      // leave the winner empty anyway; this says why instead of saving a
+      // "played" tie that nobody has won.
+      const { data: legs, error: legsError } = await supabase
         .from("matches")
-        .select("id", { count: "exact", head: true })
-        .eq("tie_id", id)
-        .not("home_score", "is", null);
-      if ((count ?? 0) === 0) {
-        return fail("Enter at least one leg before marking this tie as played.");
+        .select("status, home_score, away_score")
+        .eq("tie_id", id);
+      if (legsError) {
+        return fail("Could not read this tie's legs. Try again.");
+      }
+      if (!bothLegsPlayed(legs ?? [])) {
+        return fail("Both legs must be played before the tie is settled.");
       }
     }
 
+    // Penalties that make sense, and no knockout left level with nobody
+    // through (DOM-7). A tie's score is its aggregate, read from the row.
+    const invalid = validateKnockoutResult({
+      stageType: match.stages?.type ?? null,
+      isTwoLegged: match.is_two_legged,
+      tieId: match.tie_id,
+      leg: match.leg,
+      deciderMatchId: match.decider_match_id,
+      status,
+      homeScore: match.is_two_legged ? match.home_score : (update.home_score ?? null),
+      awayScore: match.is_two_legged ? match.away_score : (update.away_score ?? null),
+      penalties,
+      homePens: update.home_pens ?? null,
+      awayPens: update.away_pens ?? null,
+      penaltyWinnerTeamId: match.penalty_winner_team_id,
+    });
+    if (invalid) return fail(invalid);
+
     const { error } = await supabase.from("matches").update(update).eq("id", id);
-    if (error) return fail(error.message);
+    if (error) return dbFail(error);
 
     await writeAudit(actor, {
       action: "match.result.save",
@@ -113,6 +131,25 @@ export async function saveResult(
  * the match's own competition. Statistics feed the leaderboards, so a wrong row
  * here is a wrong published table.
  */
+/**
+ * The club a player played for in this match — home, away or neither — by the
+ * squads as they were in its Gameweek (`club_at_match`, migration 0038). The
+ * database applies the same rule again on write; asking first lets the
+ * message name the player.
+ */
+async function clubAtMatch(
+  supabase: Awaited<ReturnType<typeof authedClient>>,
+  playerId: string,
+  matchId: string,
+): Promise<{ teamId: string | null } | { error: string }> {
+  const { data, error } = await supabase.rpc("club_at_match", {
+    p_player: playerId,
+    p_match: matchId,
+  });
+  if (error) return { error: "Could not check that player's club. Try again." };
+  return { teamId: data ?? null };
+}
+
 /**
  * Man of the match.
  *
@@ -150,16 +187,15 @@ export async function saveMotm(
     if (playerId) {
       const { data: player } = await supabase
         .from("players")
-        .select("id, name, team_id")
+        .select("id, name")
         .eq("id", playerId)
         .maybeSingle();
       if (!player) return fail("Player not found.");
 
-      if (
-        !player.team_id ||
-        (player.team_id !== match.home_team_id && player.team_id !== match.away_team_id)
-      ) {
-        return fail(`${player.name} does not play for either club in this match.`);
+      const club = await clubAtMatch(supabase, playerId, matchId);
+      if ("error" in club) return fail(club.error);
+      if (!club.teamId) {
+        return fail(`${player.name} did not play for either club in this match.`);
       }
     }
 
@@ -167,7 +203,7 @@ export async function saveMotm(
       .from("matches")
       .update({ motm_player_id: playerId || null })
       .eq("id", matchId);
-    if (error) return fail(error.message);
+    if (error) return dbFail(error);
 
     await writeAudit(actor, {
       action: "match.motm.save",
@@ -196,52 +232,88 @@ export async function savePlayerStat(
 
     const { data: match } = await supabase
       .from("matches")
-      .select("id, competition_id, home_team_id, away_team_id, status")
+      .select("id, competition_id, home_team_id, away_team_id, status, home_score, away_score")
       .eq("id", matchId)
       .maybeSingle();
     if (!match) return fail("Match not found.");
 
     const { data: player } = await supabase
       .from("players")
-      .select("id, name, team_id")
+      .select("id, name")
       .eq("id", playerId)
       .maybeSingle();
     if (!player) return fail("Player not found.");
 
-    if (
-      !player.team_id ||
-      (player.team_id !== match.home_team_id && player.team_id !== match.away_team_id)
-    ) {
-      return fail(`${player.name} does not play for either club in this match.`);
+    // The club they played for in this match, not the one they are at now: a
+    // goal scored before a transfer belongs to the old club.
+    const club = await clubAtMatch(supabase, playerId, matchId);
+    if ("error" in club) return fail(club.error);
+    if (!club.teamId) {
+      return fail(`${player.name} did not play for either club in this match.`);
     }
 
     const goals = parseScore(formData.get("goals")) ?? 0;
     const assists = parseScore(formData.get("assists")) ?? 0;
 
-    // Zero on both counts means "no contribution" — keep the table clean.
+    // Zero on both counts means "no contribution" — keep the table clean. Taking
+    // a stat away is allowed whatever the match status, and it is audited.
     if (goals === 0 && assists === 0) {
+      const { data: existing } = await supabase
+        .from("player_match_stats")
+        .select("goals, assists")
+        .eq("match_id", matchId)
+        .eq("player_id", playerId)
+        .maybeSingle();
       const { error } = await supabase
         .from("player_match_stats")
         .delete()
         .eq("match_id", matchId)
         .eq("player_id", playerId);
-      if (error) return fail(error.message);
+      if (error) return dbFail(error);
+      if (existing) {
+        await writeAudit(actor, {
+          action: "match.player_stat.delete",
+          entity: "player_match_stats",
+          entityId: matchId,
+          before: { player: player.name, goals: existing.goals, assists: existing.assists },
+        });
+      }
       revalidateMatch(matchId);
       return ok;
     }
+
+    // What the club's other players already have, so the total cannot pass the score.
+    const { data: others, error: othersError } = await supabase
+      .from("player_match_stats")
+      .select("goals")
+      .eq("match_id", matchId)
+      .eq("team_id", club.teamId)
+      .neq("player_id", playerId);
+    if (othersError) return fail("Could not read the other scorers. Try again.");
+    const refusal = checkPlayerStat({
+      status: match.status,
+      homeTeamId: match.home_team_id,
+      awayTeamId: match.away_team_id,
+      homeScore: match.home_score,
+      awayScore: match.away_score,
+      clubTeamId: club.teamId,
+      goals,
+      clubGoalsFromOthers: (others ?? []).reduce((sum, row) => sum + row.goals, 0),
+    });
+    if (refusal) return fail(refusal);
 
     const { error } = await supabase.from("player_match_stats").upsert(
       {
         match_id: matchId,
         competition_id: match.competition_id,
-        team_id: player.team_id,
+        team_id: club.teamId,
         player_id: playerId,
         goals,
         assists,
       },
       { onConflict: "match_id,player_id" },
     );
-    if (error) return fail(error.message);
+    if (error) return dbFail(error);
 
     await writeAudit(actor, {
       action: "match.player_stat.save",
@@ -250,8 +322,7 @@ export async function savePlayerStat(
       after: { player: player.name, goals, assists },
     });
     revalidateMatch(matchId);
-    expire("matches", "player_match_stats");
-    revalidatePath("/stats");
+    invalidate(["matches", "player_match_stats"], ["/stats"]);
     return ok;
   });
 }
@@ -274,7 +345,7 @@ export async function assignGameweek(
       .from("matches")
       .update({ gameweek_id: gameweekId })
       .eq("id", id);
-    if (error) return fail(error.message);
+    if (error) return dbFail(error);
 
     await writeAudit(actor, {
       action: "match.gameweek.assign",
@@ -283,10 +354,7 @@ export async function assignGameweek(
       after: { gameweek_id: gameweekId },
     });
     revalidateMatch(id);
-    expire("matches", "player_match_stats");
-    revalidatePath("/schedule");
-    expire("matches", "player_match_stats");
-    revalidatePath("/fixtures");
+    invalidate(["matches", "player_match_stats"], ["/schedule", "/fixtures"]);
     return ok;
   });
 }
@@ -335,12 +403,14 @@ export async function addSupermatch(
 
     const { data: legs } = await supabase
       .from("matches")
-      .select("leg, home_team_id, away_team_id, gameweek_id, home_score, away_score")
+      .select("leg, status, home_team_id, away_team_id, gameweek_id, home_score, away_score")
       .eq("tie_id", tieId)
       .order("leg");
 
+    // Played legs only, the same as the engine's aggregate (0036): a live
+    // leg's running score is not a result.
     const scored = (legs ?? []).filter(
-      (l) => l.home_score !== null && l.away_score !== null,
+      (l) => l.status === "played" && l.home_score !== null && l.away_score !== null,
     );
 
     /*
@@ -387,7 +457,7 @@ export async function addSupermatch(
       })
       .select("id")
       .single();
-    if (error) return fail(error.message);
+    if (error) return dbFail(error);
 
     /*
       And the link, which is the whole point of doing this in one action.
@@ -402,7 +472,7 @@ export async function addSupermatch(
       .eq("id", tieId);
     if (linkError) {
       return fail(
-        `The match was created, but it is not linked to the tie: ${linkError.message}`,
+        `The match was created, but it is not linked to the tie: ${dbMessage(linkError)}`,
       );
     }
 

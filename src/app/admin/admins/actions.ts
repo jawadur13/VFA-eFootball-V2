@@ -1,6 +1,5 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import {
   requireCapability,
   can,
@@ -8,8 +7,10 @@ import {
   type AdminCapability,
 } from "@/server/auth";
 import { authedClient, serviceClient } from "@/server/db";
+import { invalidate } from "@/server/admin/invalidate";
 import { writeAudit } from "@/server/audit";
-import { guarded, ok, fail, type ActionResult } from "@/server/admin/shared";
+import { guarded, ok, fail, type ActionResult, dbFail } from "@/server/admin/shared";
+import { adminTargetError } from "@/server/admin/targets";
 
 /**
  * Who may do what (D31/D35).
@@ -26,8 +27,7 @@ function parseCapabilities(formData: FormData): AdminCapability[] {
 }
 
 function revalidateAdmins() {
-  revalidatePath("/admin/admins");
-  revalidatePath("/admin", "layout");
+  invalidate([], ["/admin/admins", ["/admin", "layout"]]);
 }
 
 export async function createAdmin(
@@ -70,7 +70,7 @@ export async function createAdmin(
     });
     if (profileError) {
       await service.auth.admin.deleteUser(created.user.id);
-      return fail(profileError.message);
+      return dbFail(profileError);
     }
 
     if (capabilities.length > 0) {
@@ -81,7 +81,7 @@ export async function createAdmin(
           granted_by: actor.id,
         })),
       );
-      if (capError) return fail(capError.message);
+      if (capError) return dbFail(capError);
     }
 
     await writeAudit(actor, {
@@ -115,10 +115,13 @@ export async function updateAdminCapabilities(
 
     const { data: target } = await supabase
       .from("profiles")
-      .select("id, display_name, is_owner, is_super_admin")
+      .select("id, role, display_name, is_owner, is_super_admin")
       .eq("id", profileId)
       .maybeSingle();
-    if (!target) return fail("Account not found.");
+    // A manager's login is not reached from here: no capabilities, no
+    // password reset (audit L5).
+    const targetError = adminTargetError(target);
+    if (targetError || !target) return fail(targetError ?? "Account not found.");
 
     // The owner is fixed: they hold everything and nobody edits them.
     if (target.is_owner) return fail("The owner's access cannot be changed.");
@@ -141,7 +144,7 @@ export async function updateAdminCapabilities(
       .from("profiles")
       .update({ display_name: name })
       .eq("id", profileId);
-    if (nameError) return fail(nameError.message);
+    if (nameError) return dbFail(nameError);
 
     // Replace the set outright — simpler to reason about than diffing, and the
     // audit entry records both sides.
@@ -149,7 +152,7 @@ export async function updateAdminCapabilities(
       .from("admin_capabilities")
       .delete()
       .eq("profile_id", profileId);
-    if (clearError) return fail(clearError.message);
+    if (clearError) return dbFail(clearError);
 
     if (capabilities.length > 0) {
       const { error: insertError } = await service.from("admin_capabilities").insert(
@@ -159,7 +162,7 @@ export async function updateAdminCapabilities(
           granted_by: actor.id,
         })),
       );
-      if (insertError) return fail(insertError.message);
+      if (insertError) return dbFail(insertError);
     }
 
     if (password) {
@@ -167,7 +170,7 @@ export async function updateAdminCapabilities(
         profileId,
         { password },
       );
-      if (passwordError) return fail(passwordError.message);
+      if (passwordError) return dbFail(passwordError);
     }
 
     await writeAudit(actor, {
@@ -204,17 +207,18 @@ export async function setSuperAdmin(
     const service = serviceClient();
     const { data: target } = await service
       .from("profiles")
-      .select("display_name, is_owner")
+      .select("role, display_name, is_owner")
       .eq("id", profileId)
       .maybeSingle();
-    if (!target) return fail("Account not found.");
+    const targetError = adminTargetError(target);
+    if (targetError || !target) return fail(targetError ?? "Account not found.");
     if (target.is_owner) return fail("The owner cannot be demoted.");
 
     const { error } = await service
       .from("profiles")
       .update({ is_super_admin: promote })
       .eq("id", profileId);
-    if (error) return fail(error.message);
+    if (error) return dbFail(error);
 
     await writeAudit(actor, {
       action: promote ? "admin.promote" : "admin.demote",
@@ -242,17 +246,19 @@ export async function deleteAdmin(
     const service = serviceClient();
     const { data: target } = await service
       .from("profiles")
-      .select("display_name, is_owner, is_super_admin")
+      .select("role, display_name, is_owner, is_super_admin")
       .eq("id", profileId)
       .maybeSingle();
-    if (!target) return fail("Account not found.");
+    // Deleting a manager's login is not an admins-page action (audit L5).
+    const targetError = adminTargetError(target);
+    if (targetError || !target) return fail(targetError ?? "Account not found.");
     if (target.is_owner) return fail("The owner cannot be removed.");
     if (target.is_super_admin && !actor.isOwner)
       return fail("Only the owner can remove a super admin.");
 
     // audit_log.actor_id is ON DELETE SET NULL, so what they did stays on record.
     const { error } = await service.auth.admin.deleteUser(profileId);
-    if (error) return fail(error.message);
+    if (error) return dbFail(error);
 
     await writeAudit(actor, {
       action: "admin.delete",

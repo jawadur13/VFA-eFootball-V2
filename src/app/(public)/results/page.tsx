@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Suspense } from "react";
+import { ListSkeleton } from "@/components/public/list-skeleton";
 import { getCurrentSeason, listSwitchableSeasons } from "@/server/public/seasons";
 import { getAllResults, getResults } from "@/server/public/matches";
 import { listSeasons } from "@/server/public/seasons";
@@ -11,25 +13,48 @@ import { FilterBar, FilterSelect, SearchInput } from "@/components/ui/filters";
 import { listCompetitions } from "@/server/public/competitions";
 import { matchesText } from "@/lib/filter";
 
-export const metadata = { title: "Results — VFA" };
+export const metadata = { title: "Results" };
 
 const PER_PAGE = 40;
 
-export default async function ResultsPage({
-  searchParams,
-}: {
-  searchParams: Promise<{
-    page?: string;
-    q?: string;
-    competition?: string;
-    season?: string;
-  }>;
-}) {
+type ResultsSearch = Promise<{
+  page?: string;
+  q?: string;
+  competition?: string;
+  season?: string;
+}>;
+
+/** The header prerenders; the part that reads the search params streams in. */
+export default async function ResultsPage({ searchParams }: { searchParams: ResultsSearch }) {
   const season = await getCurrentSeason();
   if (!season) {
     return <EmptyState>No season is running yet.</EmptyState>;
   }
+  const seasons = await listSwitchableSeasons();
 
+  return (
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="Results"
+        description={<>Completed matches across all competitions.</>}
+        action={
+          <SeasonSwitcher seasons={seasons} current={season.slug} section="results" />
+        }
+      />
+      <Suspense fallback={<ListSkeleton />}>
+        <ResultList season={season} searchParams={searchParams} />
+      </Suspense>
+    </div>
+  );
+}
+
+async function ResultList({
+  season,
+  searchParams,
+}: {
+  season: NonNullable<Awaited<ReturnType<typeof getCurrentSeason>>>;
+  searchParams: ResultsSearch;
+}) {
   const params = await searchParams;
   const page = parsePage(params.page);
 
@@ -54,9 +79,8 @@ export default async function ResultsPage({
     ? (await listSeasons()).find((s) => s.slug === params.season)
     : null;
 
-  const [all, seasons, competitions, seasonList] = await Promise.all([
+  const [all, competitions, seasonList] = await Promise.all([
     everySeason ? getAllResults() : getResults(chosen ? chosen.id : season.id),
-    listSwitchableSeasons(),
     listCompetitions(season.id),
     listSeasons(),
   ]);
@@ -73,24 +97,16 @@ export default async function ResultsPage({
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader
-        title="Results"
-        description={
-          everySeason ? (
-            <>
-              Every match VFA has played — {all.length} of them, across{" "}
-              {seasonList.length} seasons.
-            </>
-          ) : (
-            <>
-              Completed matches across all competitions — {chosen?.name ?? season.name}.
-            </>
-          )
-        }
-        action={
-          <SeasonSwitcher seasons={seasons} current={season.slug} section="results" />
-        }
-      />
+      <p className="text-small text-fg-subtle">
+        {everySeason ? (
+          <>
+            Every match VFA has played — {all.length} of them, across{" "}
+            {seasonList.length} seasons.
+          </>
+        ) : (
+          <>{chosen?.name ?? season.name}</>
+        )}
+      </p>
       <FilterBar params={["q", "competition", "season"]}>
         <SearchInput placeholder="Search by club" />
         <FilterSelect

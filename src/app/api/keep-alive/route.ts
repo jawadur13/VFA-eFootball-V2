@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { redactOldIps } from "@/server/chat/log";
+import { reportError } from "@/server/observability";
 
 /**
  * Keeps the Supabase free tier from pausing.
@@ -10,16 +11,19 @@ import { redactOldIps } from "@/server/chat/log";
  * problem entirely: this route runs one trivial query.
  *
  * Scheduled by `vercel.json`. Vercel Cron sends `Authorization: Bearer
- * $CRON_SECRET`, so the route stays private when the secret is configured.
+ * $CRON_SECRET`. Without CRON_SECRET the route answers 503.
  */
 export async function GET(request: Request) {
   const secret = process.env.CRON_SECRET;
 
-  if (secret) {
-    const authorization = request.headers.get("authorization");
-    if (authorization !== `Bearer ${secret}`) {
-      return Response.json({ error: "Unauthorized" }, { status: 401 });
-    }
+  // Fail closed: with no secret configured the route is not "open", it is off.
+  if (!secret) {
+    return new Response("Not configured", { status: 503 });
+  }
+
+  const authorization = request.headers.get("authorization");
+  if (authorization !== `Bearer ${secret}`) {
+    return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -40,7 +44,9 @@ export async function GET(request: Request) {
     .select("id", { count: "exact", head: true });
 
   if (error) {
-    return Response.json({ ok: false, error: error.message }, { status: 500 });
+    // The detail goes to the error log, not to whoever called the URL.
+    reportError(new Error(error.message), { scope: "cron:keep-alive.query" });
+    return Response.json({ ok: false, error: "Keep-alive failed" }, { status: 500 });
   }
 
   /*
@@ -51,7 +57,7 @@ export async function GET(request: Request) {
     notices has stopped is not a retention rule. This one either runs with the
     keep-alive or the keep-alive is already broken and visible.
 
-    A failure here does not fail the route. The point of this endpoint is to
+    A failure here does not fail the route, but it is reported. The point of this endpoint is to
     keep the database awake; it has already done that by the time this runs, and
     reporting failure would make an alert fire about the wrong thing.
   */
@@ -59,7 +65,9 @@ export async function GET(request: Request) {
   try {
     redacted = await redactOldIps();
   } catch (redactError) {
-    console.error("chat ip redaction:", redactError);
+    // Not silent: ERROR_WEBHOOK_URL fires, so a retention job that has stopped
+    // working is noticed rather than discovered months later.
+    reportError(redactError, { scope: "cron:keep-alive.redact-ip" });
   }
 
   return Response.json({ ok: true, ms: Date.now() - started, redacted });

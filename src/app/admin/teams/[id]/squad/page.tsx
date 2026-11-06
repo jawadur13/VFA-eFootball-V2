@@ -6,7 +6,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { SquadBuilder } from "./squad-builder";
 import { SquadImport } from "./squad-import";
 
-export const metadata = { title: "Squad — VFA Admin" };
+export const metadata = { title: "Squad" };
 
 /**
  * One club's squad, for the start of a season.

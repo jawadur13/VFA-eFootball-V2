@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { PageHeader } from "@/components/ui/page-header";
 
 export const metadata = {
-  title: "Seasons — VFA",
+  title: "Seasons",
   description:
     "Every VFA season, live and archived: what was played, who won it, and where to read the rest.",
 };

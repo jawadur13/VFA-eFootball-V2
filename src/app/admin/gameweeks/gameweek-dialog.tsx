@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useId, useState, useTransition } from "react";
 import { Plus, Pencil } from "lucide-react";
 import { createGameweek, updateGameweek } from "./actions";
+import { toLeagueLocalInput } from "@/lib/league-time";
 import type { ActionResult } from "@/server/admin/shared";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -34,15 +35,9 @@ type Gameweek = {
 
 const initial: ActionResult = { error: null };
 
-/** datetime-local wants "YYYY-MM-DDTHH:mm". */
-function toLocalInput(iso: string): string {
-  const date = new Date(iso);
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
-}
-
 export function GameweekDialog({ gameweek }: { gameweek?: Gameweek }) {
   const editing = Boolean(gameweek);
+  const uid = useId();
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState(
     gameweek?.status === "completed" ? "completed" : "active",
@@ -120,12 +115,12 @@ export function GameweekDialog({ gameweek }: { gameweek?: Gameweek }) {
           </div>
 
           <div className="flex flex-col gap-2">
-            <Label htmlFor="deadline">Deadline</Label>
+            <Label htmlFor="deadline">Deadline (Dhaka time)</Label>
             <Input
               id="deadline"
               name="deadline"
               type="datetime-local"
-              defaultValue={gameweek ? toLocalInput(gameweek.deadline) : ""}
+              defaultValue={gameweek ? toLeagueLocalInput(gameweek.deadline) : ""}
               required
             />
             <p className="text-small text-fg-subtle">
@@ -136,9 +131,9 @@ export function GameweekDialog({ gameweek }: { gameweek?: Gameweek }) {
 
           {editing ? (
             <div className="flex flex-col gap-2">
-              <Label>Status</Label>
+              <Label htmlFor={`${uid}-status`}>Status</Label>
               <Select value={status} onValueChange={setStatus}>
-                <SelectTrigger>
+                <SelectTrigger id={`${uid}-status`}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

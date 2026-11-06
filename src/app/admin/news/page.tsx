@@ -9,6 +9,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { formatLeague } from "@/lib/league-time";
 import { NewsDialog } from "./news-dialog";
 import { DeleteButton } from "@/components/delete-button";
 import { deleteNews } from "./actions";
@@ -22,13 +23,11 @@ import {
 import { EmptyState } from "@/components/public/empty-state";
 import { likePattern, parseListParams } from "@/lib/list-params";
 
-export const metadata = { title: "News — VFA Admin" };
+export const metadata = { title: "News" };
 
-const dateFmt = new Intl.DateTimeFormat("en-GB", {
-  day: "2-digit",
-  month: "short",
-  year: "numeric",
-});
+const dateFmt = {
+  format: (value: string | Date) => formatLeague(value, "date"),
+};
 
 /** Newest first, because the article you want is nearly always the last one. */
 const SORTABLE = ["created_at", "title", "status", "published_at"] as const;
@@ -103,7 +102,7 @@ export default async function AdminNewsPage({
               <TableHead className="w-32">
                 <SortHeader field="created_at">Date</SortHeader>
               </TableHead>
-              <TableHead className="w-24 text-right">Actions</TableHead>
+              <TableHead className="w-24 sticky right-0 bg-bg-elev shadow-[-8px_0_8px_-8px_rgba(0,0,0,.4)] text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -125,7 +124,7 @@ export default async function AdminNewsPage({
                   <TableCell className="text-fg-muted tnum">
                     {dateFmt.format(new Date(a.published_at ?? a.created_at))}
                   </TableCell>
-                  <TableCell>
+                  <TableCell className="sticky right-0 bg-bg-elev shadow-[-8px_0_8px_-8px_rgba(0,0,0,.4)]">
                     <div className="flex justify-end gap-1">
                       <NewsDialog
                         article={{

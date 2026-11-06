@@ -1,11 +1,12 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
-import { expire } from "@/server/admin/expire";
+import { invalidate } from "@/server/admin/invalidate";
 import { requireCapability } from "@/server/auth";
 import { authedClient, serviceClient } from "@/server/db";
 import { writeAudit } from "@/server/audit";
-import { guarded, ok, fail, type ActionResult } from "@/server/admin/shared";
+import { guarded, ok, fail, type ActionResult, dbFail, dbMessage } from "@/server/admin/shared";
+import { managerTargetProfile } from "@/server/admin/targets";
+import { bioOverLimitMessage } from "@/lib/limits";
 
 /** The manager dialog's club Select uses this sentinel for "no club". */
 const NO_TEAM = "__none__";
@@ -16,12 +17,7 @@ function parseTeamId(formData: FormData): string | null {
 }
 
 function revalidateManagers() {
-  expire("managers", "teams");
-  revalidatePath("/admin/managers");
-  expire("managers", "teams");
-  revalidatePath("/admin/teams");
-  expire("managers", "teams");
-  revalidatePath("/teams");
+  invalidate(["managers", "teams"], ["/admin/managers", "/admin/teams", "/teams"]);
 }
 
 /**
@@ -40,7 +36,7 @@ async function linkTeam(
     .from("teams")
     .update({ manager_id: null })
     .eq("manager_id", managerId);
-  if (detachError) return detachError.message;
+  if (detachError) return dbMessage(detachError);
 
   if (!teamId) return null;
 
@@ -48,7 +44,7 @@ async function linkTeam(
     .from("teams")
     .update({ manager_id: managerId })
     .eq("id", teamId);
-  return attachError?.message ?? null;
+  return attachError ? dbMessage(attachError) : null;
 }
 
 export async function createManager(
@@ -90,7 +86,7 @@ export async function createManager(
     });
     if (profileError) {
       await service.auth.admin.deleteUser(userId);
-      return fail(profileError.message);
+      return dbFail(profileError);
     }
 
     const { data: manager, error: managerError } = await service
@@ -105,7 +101,7 @@ export async function createManager(
       .single();
     if (managerError || !manager) {
       await service.auth.admin.deleteUser(userId);
-      return fail(managerError?.message ?? "Could not create the manager.");
+      return fail(managerError ? dbMessage(managerError) : "Could not create the manager.");
     }
 
     if (teamId) {
@@ -132,25 +128,33 @@ export async function updateManager(
     const actor = await requireCapability("managers.manage");
 
     const id = String(formData.get("id") ?? "");
-    const profileId = String(formData.get("profile_id") ?? "");
     const name = String(formData.get("name") ?? "").trim();
     const nickname = String(formData.get("nickname") ?? "").trim();
     const bio = String(formData.get("bio") ?? "").trim();
     const password = String(formData.get("password") ?? "");
     const teamId = parseTeamId(formData);
 
-    if (!id || !profileId) return fail("Missing manager id.");
+    if (!id) return fail("Missing manager id.");
     if (!name) return fail("Manager name is required.");
+    const bioProblem = bioOverLimitMessage(bio);
+    if (bioProblem) return fail(bioProblem);
     if (password && password.length < 8)
       return fail("Password must be at least 8 characters.");
 
     const service = serviceClient();
 
-    const { data: before } = await service
+    // The login this edit (and any password reset) touches is the manager
+    // row's own, read here — never a profile id from the form (audit SEC-2).
+    const { data: target, error: loadError } = await service
       .from("managers")
-      .select("name, nickname")
+      .select("name, nickname, profile_id, profiles!inner(role)")
       .eq("id", id)
       .maybeSingle();
+    if (loadError || !target) return fail("That manager no longer exists.");
+    const resolved = managerTargetProfile(target);
+    if ("error" in resolved) return fail(resolved.error);
+    const profileId = resolved.profileId;
+    const before = { name: target.name, nickname: target.nickname };
 
     const { error: managerError } = await service
       .from("managers")
@@ -161,20 +165,20 @@ export async function updateManager(
         photo_url: String(formData.get("photo_url") ?? "").trim() || null,
       })
       .eq("id", id);
-    if (managerError) return fail(managerError.message);
+    if (managerError) return dbFail(managerError);
 
     const { error: profileError } = await service
       .from("profiles")
       .update({ display_name: nickname || name })
       .eq("id", profileId);
-    if (profileError) return fail(profileError.message);
+    if (profileError) return dbFail(profileError);
 
     if (password) {
       const { error: passwordError } = await service.auth.admin.updateUserById(
         profileId,
         { password },
       );
-      if (passwordError) return fail(passwordError.message);
+      if (passwordError) return dbFail(passwordError);
     }
 
     const linkError = await linkTeam(service, id, teamId);
@@ -211,12 +215,16 @@ export async function setManagerStatus(
     if (!id) return fail("Missing manager id.");
 
     const { error } = await supabase.from("managers").update({ status }).eq("id", id);
-    if (error) return fail(error.message);
+    if (error) return dbFail(error);
 
     // A retired manager releases their club so it can be handed over.
     if (status === "retired") {
       const service = serviceClient();
-      await service.from("teams").update({ manager_id: null }).eq("manager_id", id);
+      const { error: releaseError } = await service
+        .from("teams")
+        .update({ manager_id: null })
+        .eq("manager_id", id);
+      if (releaseError) return dbFail(releaseError);
     }
 
     await writeAudit(actor, {

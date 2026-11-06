@@ -1,5 +1,7 @@
 import "server-only";
 
+import { must } from "@/server/public/must";
+
 import { cacheLife, cacheTag } from "next/cache";
 import { TAG } from "@/server/cache";
 
@@ -88,7 +90,7 @@ function toHonour(row: Row): Honour {
 
 async function allHonours(): Promise<Honour[]> {
   const supabase = publicClient();
-  const { data } = await supabase.from("season_awards").select(SELECT);
+  const data = must(await supabase.from("season_awards").select(SELECT));
   return ((data ?? []) as Row[]).map(toHonour);
 }
 
@@ -209,10 +211,10 @@ export async function getTeamHonours(teamId: string): Promise<Honour[]> {
   cacheLife("days");
   cacheTag(TAG.honours);
   const supabase = publicClient();
-  const { data } = await supabase
+  const data = must(await supabase
     .from("season_awards")
     .select(SELECT)
-    .eq("team_id", teamId);
+    .eq("team_id", teamId));
   return ((data ?? []) as Row[])
     .map(toHonour)
     .sort(
@@ -228,10 +230,10 @@ export async function getPlayerHonours(playerId: string): Promise<Honour[]> {
   cacheLife("days");
   cacheTag(TAG.honours);
   const supabase = publicClient();
-  const { data } = await supabase
+  const data = must(await supabase
     .from("season_awards")
     .select(SELECT)
-    .eq("player_id", playerId);
+    .eq("player_id", playerId));
   return ((data ?? []) as Row[])
     .map(toHonour)
     .sort((a, b) => b.seasonNumber - a.seasonNumber);

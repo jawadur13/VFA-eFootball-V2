@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/filters";
 import { matchesText } from "@/lib/filter";
 
-export const metadata = { title: "Teams — VFA" };
+export const metadata = { title: "Teams" };
 
 export default async function TeamsPage({
   searchParams,

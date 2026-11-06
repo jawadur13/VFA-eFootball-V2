@@ -72,9 +72,11 @@ describe("roundRobin", () => {
     const double = roundRobin(teams(4), true);
 
     expect(double).toHaveLength(single.length * 2);
-    const first = single[0].pairings[0];
+    // The second half is the first half in reverse order, venues swapped, so
+    // no team can run three of the same venue across the half boundary.
+    const last = single[single.length - 1].pairings[0];
     const mirrored = double[single.length].pairings[0];
-    expect(mirrored).toEqual({ home: first.away, away: first.home });
+    expect(mirrored).toEqual({ home: last.away, away: last.home });
   });
 
   it("has every pair meet twice — once each way — over a double season", () => {
@@ -106,6 +108,51 @@ describe("roundRobin", () => {
     }
     for (const team of teams(8)) {
       expect(home.get(team)).toBe(away.get(team));
+    }
+  });
+  /** H/A/- per round for one team. */
+  const venueString = (rounds: ScheduledRound[], id: string) =>
+    rounds
+      .map((r) =>
+        r.pairings.some((p) => p.home === id) ? "H" : r.pairings.some((p) => p.away === id) ? "A" : "-",
+      )
+      .join("");
+
+  it("no team plays more than two consecutive away games in a single round-robin (n=4,6,8,10)", () => {
+    for (const n of [4, 6, 8, 10]) {
+      const ids = teams(n);
+      const rounds = roundRobin(ids, false);
+      for (const id of ids) {
+        const venues = venueString(rounds, id);
+        expect(venues).not.toMatch(/AAA|HHH/);
+        const homes = [...venues].filter((v) => v === "H").length;
+        expect(Math.abs(homes - (n - 1 - homes))).toBeLessThanOrEqual(1);
+      }
+    }
+  });
+
+  it("alternates venues for odd counts too, with the rest round as a gap", () => {
+    for (const n of [3, 5, 7, 9]) {
+      const ids = teams(n);
+      const rounds = roundRobin(ids, false);
+      for (const id of ids) {
+        const venues = venueString(rounds, id);
+        expect(venues.replace(/-/g, "")).not.toMatch(/AAA|HHH/);
+        const homes = [...venues].filter((v) => v === "H").length;
+        const aways = [...venues].filter((v) => v === "A").length;
+        expect(Math.abs(homes - aways)).toBeLessThanOrEqual(1);
+      }
+    }
+  });
+
+  it("over a double season no team has three in a row anywhere, boundary included (n=2..12)", () => {
+    for (let n = 2; n <= 12; n++) {
+      const ids = teams(n);
+      const rounds = roundRobin(ids, true);
+      for (const id of ids) {
+        const venues = venueString(rounds, id).replace(/-/g, "");
+        expect(venues, `n=${n} ${id}`).not.toMatch(/AAA|HHH/);
+      }
     }
   });
 });

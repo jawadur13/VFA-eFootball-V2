@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { securityHeaders } from "./src/lib/security-headers";
 
 const nextConfig: NextConfig = {
   /**
@@ -7,6 +8,16 @@ const nextConfig: NextConfig = {
    * tagged, and admin actions expire exactly the tags they touch.
    */
   cacheComponents: true,
+
+  /** Framing, sniffing and CSP headers. The CSP is report-only: see src/lib/security-headers.ts. */
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: securityHeaders(process.env.NEXT_PUBLIC_SUPABASE_URL),
+      },
+    ];
+  },
 
   images: {
     /**

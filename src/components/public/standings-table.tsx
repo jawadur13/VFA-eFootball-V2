@@ -5,6 +5,7 @@ import type { Adjustment, StandingRow } from "@/server/public/standings";
 import {
   Table,
   TableBody,
+  TableCaption,
   TableCell,
   TableHead,
   TableHeader,
@@ -51,57 +52,32 @@ export function StandingsTable({
     <div className="overflow-x-auto rounded-xl bg-bg-elev shadow-e1">
       {/* Wide by nature: scroll rather than squeeze, and drop the form guide
           on small screens where it is the least useful column. */}
-      <Table className="min-w-[560px]">
+      <Table className="sm:min-w-[560px]">
+        <TableCaption className="sr-only">League standings</TableCaption>
         <TableHeader>
           <TableRow>
-            <TableHead className="w-12 text-small text-fg-subtle">#</TableHead>
-            <TableHead className="text-small text-fg-subtle">Team</TableHead>
+            <TableHead className="sticky left-0 z-10 w-10 bg-bg-elev text-small text-fg-subtle">#</TableHead>
+            <TableHead className="sticky left-10 z-10 bg-bg-elev text-small text-fg-subtle">Team</TableHead>
+            <TableHead className="w-12 text-center font-semibold sm:hidden">Pts</TableHead>
             <TableHead className="w-10 text-center">P</TableHead>
             <TableHead className="w-10 text-center">W</TableHead>
             <TableHead className="w-10 text-center">D</TableHead>
             <TableHead className="w-10 text-center">L</TableHead>
-            <TableHead className="w-12 text-center">GF</TableHead>
-            <TableHead className="w-12 text-center">GA</TableHead>
+            <TableHead className="hidden w-12 text-center sm:table-cell">GF</TableHead>
+            <TableHead className="hidden w-12 text-center sm:table-cell">GA</TableHead>
             <TableHead className="w-12 text-center">GD</TableHead>
-            <TableHead className="w-12 text-center font-semibold">Pts</TableHead>
+            <TableHead className="hidden w-12 text-center font-semibold sm:table-cell">Pts</TableHead>
             {showForm ? (
               <TableHead className="hidden w-32 md:table-cell">Form</TableHead>
             ) : null}
           </TableRow>
         </TableHeader>
         <TableBody>
-          {rows.map((r) => (
-            <TableRow
-              key={r.teamId}
-              className={highlight?.has(r.teamId) ? "bg-bg-hover" : undefined}
-            >
-              <TableCell className="text-rank text-fg-muted">{r.rank ?? "—"}</TableCell>
-              <TableCell>
-                {r.teamSlug ? (
-                  <Link
-                    href={`/teams/${r.teamSlug}`}
-                    className="flex items-center gap-2 font-medium text-fg hover:underline"
-                  >
-                    <TeamCrest name={r.teamName} logoUrl={r.teamLogo} size={22} />
-                    {r.teamName}
-                  </Link>
-                ) : (
-                  <span className="flex items-center gap-2 font-medium text-fg">
-                    <TeamCrest name={r.teamName} logoUrl={r.teamLogo} size={22} />
-                    {r.teamName}
-                  </span>
-                )}
-              </TableCell>
-              <TableCell className="tnum text-center">{r.played}</TableCell>
-              <TableCell className="tnum text-center">{r.won}</TableCell>
-              <TableCell className="tnum text-center">{r.drawn}</TableCell>
-              <TableCell className="tnum text-center">{r.lost}</TableCell>
-              <TableCell className="tnum text-center">{r.goalsFor}</TableCell>
-              <TableCell className="tnum text-center">{r.goalsAgainst}</TableCell>
-              <TableCell className="tnum text-center">
-                {r.goalDiff > 0 ? `+${r.goalDiff}` : r.goalDiff}
-              </TableCell>
-              <TableCell className="text-stat text-center text-fg">
+          {rows.map((r) => {
+            // A sticky cell is opaque, so it has to carry the row highlight itself.
+            const stickyBg = highlight?.has(r.teamId) ? "bg-bg-hover" : "bg-bg-elev";
+            const points = (
+              <>
                 {r.totalPoints}
                 {r.adjustment !== 0 ? (
                   <span
@@ -112,6 +88,43 @@ export function StandingsTable({
                     *
                   </span>
                 ) : null}
+                {r.adjustment !== 0 ? <span className="sr-only">points adjusted</span> : null}
+              </>
+            );
+            return (
+            <TableRow
+              key={r.teamId}
+              className={highlight?.has(r.teamId) ? "bg-bg-hover" : undefined}
+            >
+              <TableCell className={`sticky left-0 z-10 text-rank text-fg-muted ${stickyBg}`}>{r.rank ?? "—"}</TableCell>
+              <TableCell className={`sticky left-10 z-10 ${stickyBg}`}>
+                {r.teamSlug ? (
+                  <Link
+                    href={`/teams/${r.teamSlug}`}
+                    className="flex items-center gap-2 font-medium text-fg hover:underline"
+                  >
+                    <TeamCrest name={r.teamName} logoUrl={r.teamLogo} size={22} />
+                    <span className="max-w-[9rem] truncate sm:max-w-none">{r.teamName}</span>
+                  </Link>
+                ) : (
+                  <span className="flex items-center gap-2 font-medium text-fg">
+                    <TeamCrest name={r.teamName} logoUrl={r.teamLogo} size={22} />
+                    <span className="max-w-[9rem] truncate sm:max-w-none">{r.teamName}</span>
+                  </span>
+                )}
+              </TableCell>
+              <TableCell className="text-stat text-center text-fg sm:hidden">{points}</TableCell>
+              <TableCell className="tnum text-center">{r.played}</TableCell>
+              <TableCell className="tnum text-center">{r.won}</TableCell>
+              <TableCell className="tnum text-center">{r.drawn}</TableCell>
+              <TableCell className="tnum text-center">{r.lost}</TableCell>
+              <TableCell className="tnum hidden text-center sm:table-cell">{r.goalsFor}</TableCell>
+              <TableCell className="tnum hidden text-center sm:table-cell">{r.goalsAgainst}</TableCell>
+              <TableCell className="tnum text-center">
+                {r.goalDiff > 0 ? `+${r.goalDiff}` : r.goalDiff}
+              </TableCell>
+              <TableCell className="text-stat hidden text-center text-fg sm:table-cell">
+                {points}
               </TableCell>
               {showForm ? (
                 <TableCell className="hidden md:table-cell">
@@ -119,7 +132,8 @@ export function StandingsTable({
                 </TableCell>
               ) : null}
             </TableRow>
-          ))}
+            );
+          })}
         </TableBody>
       </Table>
 

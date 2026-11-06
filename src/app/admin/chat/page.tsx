@@ -1,19 +1,19 @@
 import { requireAdmin, can } from "@/server/auth";
 import { NoAccess } from "@/components/admin/no-access";
 import { listChatLog, chatSummary } from "@/server/admin/chat-log";
-import { IP_RETENTION_DAYS } from "@/server/chat/log";
+import { IP_RETENTION_DAYS } from "@/server/limits";
 import { PageHeader } from "@/components/ui/page-header";
 import { FilterBar, FilterSelect, SearchInput } from "@/components/ui/filters";
 import { EmptyState } from "@/components/public/empty-state";
 import { Pagination, parsePage } from "@/components/public/pagination";
 import { Badge } from "@/components/ui/badge";
+import { formatLeague } from "@/lib/league-time";
 
-export const metadata = { title: "Assistant — VFA Admin" };
+export const metadata = { title: "Assistant" };
 
-const when = new Intl.DateTimeFormat("en-GB", {
-  dateStyle: "medium",
-  timeStyle: "short",
-});
+const when = {
+  format: (value: string | Date) => formatLeague(value, "datetime"),
+};
 
 /**
  * What visitors asked the assistant, and what it said back.
@@ -79,6 +79,7 @@ export default async function AdminChatPage({
           allLabel="Any outcome"
           options={[
             { value: "answered", label: "Answered" },
+            { value: "partial", label: "Cut off" },
             { value: "refused", label: "Refused" },
             { value: "rate_limited", label: "Rate limited" },
             { value: "error", label: "Error" },
@@ -111,7 +112,11 @@ export default async function AdminChatPage({
                     · {row.tokensIn.toLocaleString()} in / {row.tokensOut?.toLocaleString() ?? 0} out
                   </span>
                 ) : null}
-                {row.ip ? <span>· {row.ip}</span> : null}
+                {row.ip ? (
+                  <span>· {row.ip}</span>
+                ) : row.ipHash ? (
+                  <span title="Salted hash of the address">· #{row.ipHash.slice(0, 8)}</span>
+                ) : null}
                 {/*
                   The session, shortened. Enough to see that four questions in a
                   row came from one conversation, which is what makes a thread
@@ -172,6 +177,8 @@ function label(outcome: string): string {
   switch (outcome) {
     case "answered":
       return "Answered";
+    case "partial":
+      return "Cut off";
     case "refused":
       return "Refused";
     case "rate_limited":
@@ -183,6 +190,6 @@ function label(outcome: string): string {
 
 function badgeFor(outcome: string) {
   if (outcome === "answered") return "secondary" as const;
-  if (outcome === "refused") return "outline" as const;
+  if (outcome === "refused" || outcome === "partial") return "outline" as const;
   return "destructive" as const;
 }

@@ -1,12 +1,11 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
-import { expire } from "@/server/admin/expire";
+import { invalidate } from "@/server/admin/invalidate";
 import { requireCapability } from "@/server/auth";
 import { authedClient } from "@/server/db";
-import { getCurrentSeason } from "@/server/public/seasons";
 import { writeAudit } from "@/server/audit";
-import { guarded, ok, fail, type ActionResult } from "@/server/admin/shared";
+import { guarded, ok, fail, type ActionResult, dbFail } from "@/server/admin/shared";
+import { transferPlayer } from "@/server/admin/transfer";
 import { applySquadEdit, readSquadEdit } from "@/server/admin/squad-edit";
 import type { Database } from "@/lib/database.types";
 
@@ -21,31 +20,15 @@ const POSITIONS: Position[] = ["GK", "DF", "MF", "FW"];
  * nothing about how history is kept changes here. Only the number of
  * keystrokes does.
  *
- * The Gameweek is recorded alongside the date, because a transfer that happens
- * mid-season has to be readable on a site whose only unit of time is the
- * Gameweek (D1). Before a season starts there is no current Gameweek, and null
- * is the right answer: the squad was built before any of it.
+ * A move goes through `transferPlayer`, one database call.
  */
-async function currentGameweekId(
-  supabase: Awaited<ReturnType<typeof authedClient>>,
-  seasonId: string,
-): Promise<string | null> {
-  const { data } = await supabase
-    .from("gameweeks")
-    .select("id")
-    .eq("season_id", seasonId)
-    .eq("is_current", true)
-    .maybeSingle();
-  return data?.id ?? null;
-}
 
 function revalidateSquad(teamId: string) {
-  expire("players", "roster_memberships");
-  revalidatePath(`/admin/teams/${teamId}/squad`);
-  expire("players", "roster_memberships");
-  revalidatePath("/admin/players");
-  expire("players", "roster_memberships");
-  revalidatePath("/teams");
+  invalidate(["players", "roster_memberships"], [
+    `/admin/teams/${teamId}/squad`,
+    "/admin/players",
+    "/teams",
+  ]);
 }
 
 /** Put a player who already exists into this squad. */
@@ -73,41 +56,8 @@ export async function addToSquad(
       return fail(`${player.name} is retired. Reinstate them first.`);
     }
 
-    const season = await getCurrentSeason();
-    const gameweekId = season ? await currentGameweekId(supabase, season.id) : null;
-
-    // Leaving one club and joining another is two writes, and the leaving one
-    // comes first so the season never shows them at two clubs at once.
-    if (player.team_id && season) {
-      await supabase
-        .from("roster_memberships")
-        .update({
-          left_on: new Date().toISOString().slice(0, 10),
-          left_gameweek_id: gameweekId,
-        })
-        .eq("season_id", season.id)
-        .eq("team_id", player.team_id)
-        .eq("player_id", playerId)
-        .is("left_on", null);
-    }
-
-    const { error } = await supabase
-      .from("players")
-      .update({ team_id: teamId })
-      .eq("id", playerId);
-    if (error) return fail(error.message);
-
-    if (season) {
-      await supabase.from("roster_memberships").insert({
-        season_id: season.id,
-        team_id: teamId,
-        player_id: playerId,
-        name: player.name,
-        position: player.position,
-        jersey_no: player.jersey_no,
-        joined_gameweek_id: gameweekId,
-      });
-    }
+    const problem = await transferPlayer(supabase, playerId, teamId);
+    if (problem) return fail(problem);
 
     await writeAudit(actor, {
       action: "squad.add",
@@ -169,19 +119,13 @@ export async function createIntoSquad(
             : "A player with that name already exists.",
         );
       }
-      return fail(error.message);
+      return dbFail(error);
     }
 
-    const season = await getCurrentSeason();
-    if (season && created) {
-      await supabase.from("roster_memberships").insert({
-        season_id: season.id,
-        team_id: teamId,
-        player_id: created.id,
-        name,
-        position,
-        joined_gameweek_id: await currentGameweekId(supabase, season.id),
-      });
+    if (created) {
+      // Already at the club, so this only opens the spell.
+      const problem = await transferPlayer(supabase, created.id, teamId);
+      if (problem) return fail(`${name} was created, but their squad history was not: ${problem}`);
     }
 
     await writeAudit(actor, {
@@ -209,25 +153,8 @@ export async function removeFromSquad(
     const playerId = String(formData.get("player_id") ?? "");
     if (!teamId || !playerId) return fail("Missing club or player.");
 
-    const { error } = await supabase
-      .from("players")
-      .update({ team_id: null })
-      .eq("id", playerId);
-    if (error) return fail(error.message);
-
-    const season = await getCurrentSeason();
-    if (season) {
-      await supabase
-        .from("roster_memberships")
-        .update({
-          left_on: new Date().toISOString().slice(0, 10),
-          left_gameweek_id: await currentGameweekId(supabase, season.id),
-        })
-        .eq("season_id", season.id)
-        .eq("team_id", teamId)
-        .eq("player_id", playerId)
-        .is("left_on", null);
-    }
+    const problem = await transferPlayer(supabase, playerId, null);
+    if (problem) return fail(problem);
 
     await writeAudit(actor, {
       action: "squad.remove",
@@ -265,7 +192,7 @@ export async function updateSquadPlayer(
       .from("players")
       .update({ position })
       .eq("id", playerId);
-    if (positionError) return fail(positionError.message);
+    if (positionError) return dbFail(positionError);
 
     const problem = await applySquadEdit(supabase, teamId, playerId, edit);
     if (problem) return fail(problem);

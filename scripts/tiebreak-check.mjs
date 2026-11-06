@@ -12,11 +12,13 @@
  * deletes it. Needs ADMIN_EMAIL / ADMIN_PASSWORD.
  */
 import { createClient } from "@supabase/supabase-js";
-import { loadEnv, requireEnv } from "./lib/env.mjs";
+import { loadEnv, requireEnv, assertSafeTarget } from "./lib/env.mjs";
+import { cleanupOnSignal } from "./lib/cleanup.mjs";
 import { BASE, assertOurApp } from "./lib/base-url.mjs";
 import { signInCookie } from "./lib/session.mjs";
 
 loadEnv();
+assertSafeTarget();
 const {
   NEXT_PUBLIC_SUPABASE_URL,
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
@@ -102,6 +104,14 @@ async function main() {
   const [a, b, c, d] = teams;
 
   let stageId = null;
+  // The same cleanup runs on the way out and if the run is interrupted.
+  const tidy = async () => {
+    if (stageId) await service.from("stages").delete().eq("id", stageId);
+    // Only if this run made it — never a league that was already there.
+    if (madeCompetition)
+      await service.from("competitions").delete().eq("id", madeCompetition);
+  };
+  cleanupOnSignal(tidy);
   try {
     console.log("\nBuilding a stage where two clubs cannot be separated");
 
@@ -275,10 +285,7 @@ async function main() {
       );
     }
   } finally {
-    if (stageId) await service.from("stages").delete().eq("id", stageId);
-    // Only if this run made it — never a league that was already there.
-    if (madeCompetition)
-      await service.from("competitions").delete().eq("id", madeCompetition);
+    await tidy();
   }
 
   console.log(`\n${passed} passed, ${failures.length} failed`);

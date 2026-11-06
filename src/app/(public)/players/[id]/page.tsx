@@ -1,3 +1,7 @@
+import { atLeastOne, isNoParam } from "@/lib/static-params";
+import { JsonLd } from "@/components/json-ld";
+import { person } from "@/lib/structured-data";
+import { listPlayers } from "@/server/public/teams";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCurrentSeason } from "@/server/public/seasons";
@@ -25,10 +29,16 @@ import { ProfilePhoto } from "@/components/public/profile-photo";
 import { StatTile } from "@/components/ui/surface";
 import { DEFAULT_OG_IMAGE, OG_BASE } from "@/lib/og";
 
+/** Active players only; a retired profile renders on first request. */
+export async function generateStaticParams() {
+  return atLeastOne((await listPlayers()).map((player) => ({ id: player.id })), "id");
+}
+
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  if (isNoParam(id)) return {};
   const player = await getPlayer(id);
-  const title = `${player?.name ?? "Player"} — VFA`;
+  const title = `${player?.name ?? "Player"}`;
   const description = player
     ? `${player.name} — ${player.position}${player.teams?.name ? ` for ${player.teams.name}` : ""}. Goals, assists and honours.`
     : undefined;
@@ -51,10 +61,10 @@ export default async function PlayerPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const player = await getPlayer(id);
+  if (isNoParam(id)) notFound();
+  const [player, season] = await Promise.all([getPlayer(id), getCurrentSeason()]);
   if (!player) notFound();
 
-  const season = await getCurrentSeason();
   const [stats, honours, motm, awards, career] = await Promise.all([
     season
       ? getPlayerStats(player.id, season.id)
@@ -69,6 +79,14 @@ export default async function PlayerPage({
 
   return (
     <div className="flex flex-col gap-6">
+      <JsonLd
+        data={person({
+          path: `/players/${player.id}`,
+          name: player.name,
+          photoUrl: player.photo_url,
+          teamName: team?.name,
+        })}
+      />
       <EntityHeader
         media={
           <ProfilePhoto
@@ -146,12 +164,12 @@ export default async function PlayerPage({
             </span>
           </div>
           <div className="overflow-x-auto rounded-xl bg-bg-elev shadow-e1">
-            <Table className="min-w-[560px]">
+            <Table className="sm:min-w-[560px]">
               <TableHeader>
                 <TableRow>
-                  <TableHead>Season</TableHead>
+                  <TableHead className="sticky left-0 z-10 bg-bg-elev">Season</TableHead>
                   <TableHead>Club</TableHead>
-                  <TableHead className="w-24 text-center">Gameweeks</TableHead>
+                  <TableHead className="hidden w-24 text-center sm:table-cell">Gameweeks</TableHead>
                   {/*
                     No appearances column: nothing records that a player was in
                     a squad for a match, only that they scored or assisted in
@@ -165,7 +183,7 @@ export default async function PlayerPage({
               <TableBody>
                 {career.seasons.map((spell, index) => (
                   <TableRow key={`${spell.seasonId}-${spell.teamId}-${index}`}>
-                    <TableCell className="text-fg">{spell.seasonName}</TableCell>
+                    <TableCell className="sticky left-0 z-10 bg-bg-elev text-fg">{spell.seasonName}</TableCell>
                     <TableCell>
                       {spell.teamSlug ? (
                         <Link
@@ -178,7 +196,7 @@ export default async function PlayerPage({
                         spell.teamName
                       )}
                     </TableCell>
-                    <TableCell className="text-center text-small text-fg-subtle">
+                    <TableCell className="hidden text-center text-small text-fg-subtle sm:table-cell">
                       {/* Only where a spell did not last the whole season. */}
                       {spell.fromGameweek || spell.toGameweek
                         ? `GW ${spell.fromGameweek ?? 1}–${spell.toGameweek ?? ""}`

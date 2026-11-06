@@ -3,6 +3,7 @@ import {
   parseInline,
   parseMarkdown,
   classifyHref,
+  cleanHref,
   collectLinks,
   invalidLinks,
   markdownToText,
@@ -48,6 +49,31 @@ describe("classifyHref", () => {
 
   it("is not fooled by leading whitespace", () => {
     expect(classifyHref("  javascript:alert(1)")).toBeNull();
+  });
+
+  it("refuses a backslash-escaped protocol-relative path", () => {
+    expect(classifyHref("/\\evil.com")).toBeNull();
+    expect(classifyHref("\\\\evil.com")).toBeNull();
+    expect(classifyHref("/\\/evil.com")).toBeNull();
+  });
+
+  it("is not fooled by control characters browsers strip", () => {
+    expect(classifyHref("/\t/evil.com")).toBeNull();
+    expect(classifyHref("/\n/evil.com")).toBeNull();
+    expect(classifyHref("\t//evil.com")).toBeNull();
+    expect(classifyHref("/\r\\evil.com")).toBeNull();
+    expect(classifyHref("java\tscript:alert(1)")).toBe(null);
+  });
+
+  it("renders the cleaned href, not the raw one", () => {
+    expect(show(parseInline("[x](/te\nams/a)"))).toBe("L[/teams/a](x)");
+    expect(cleanHref(" /a\tb ")).toBe("/ab");
+  });
+
+  it("internalOnly refuses external links", () => {
+    expect(classifyHref("https://example.com", { internalOnly: true })).toBeNull();
+    expect(classifyHref("/teams/x", { internalOnly: true })).toBe("internal");
+    expect(classifyHref("#top", { internalOnly: true })).toBe("internal");
   });
 });
 
@@ -182,5 +208,16 @@ describe("markdownToText", () => {
 
   it("flattens rich blocks", () => {
     expect(markdownToText("## Title\n\n- one\n- two", true)).toBe("Title\n\none two");
+  });
+});
+
+describe("markdownToText for spoken answers", () => {
+  it("keeps link text, drops URLs, emphasis, and list/heading markers", () => {
+    const text = markdownToText(
+      "## Title\n\n**Bold** and [Rafid](/players/1) *won*.\n\n- one\n- two",
+      true,
+    );
+    expect(text).toBe("Title\n\nBold and Rafid won.\n\none two");
+    expect(text).not.toMatch(/[\[\]()*#]|\/players/);
   });
 });

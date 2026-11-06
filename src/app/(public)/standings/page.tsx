@@ -4,7 +4,7 @@ import { SeasonSwitcher } from "@/components/public/season/season-switcher";
 import { EmptyState } from "@/components/public/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
 
-export const metadata = { title: "Standings — VFA" };
+export const metadata = { title: "Standings" };
 
 export default async function StandingsPage({
   searchParams,

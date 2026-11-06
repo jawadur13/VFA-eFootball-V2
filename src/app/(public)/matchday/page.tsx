@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Suspense } from "react";
+import { ListSkeleton } from "@/components/public/list-skeleton";
 import { Star } from "lucide-react";
 import { getCurrentSeason } from "@/server/public/seasons";
 import { getCurrentGameweek } from "@/server/public/gameweeks";
@@ -15,7 +17,7 @@ import { matchesText } from "@/lib/filter";
 import { OG_BASE } from "@/lib/og";
 
 export const metadata = {
-  title: "Matchday — VFA",
+  title: "Matchday",
   description: "The Gameweek being played right now: what is left, and what is done.",
   openGraph: { ...OG_BASE, title: "Matchday — VFA" },
 };
@@ -30,12 +32,9 @@ export const metadata = {
  * current (D26/D32), never a guess from dates, because results arrive whenever
  * managers get round to playing.
  */
-export default async function MatchdayPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ q?: string; competition?: string }>;
-}) {
-  const params = await searchParams;
+type MatchdaySearch = Promise<{ q?: string; competition?: string }>;
+
+export default async function MatchdayPage({ searchParams }: { searchParams: MatchdaySearch }) {
   const season = await getCurrentSeason();
   if (!season) {
     return <EmptyState>No season is running yet.</EmptyState>;
@@ -71,15 +70,6 @@ export default async function MatchdayPage({
     getGameweekAward(gameweek.id),
   ]);
 
-  const q = (params.q ?? "").trim();
-  const matches = all.filter((match) => {
-    if (params.competition && match.competitionCode !== params.competition) return false;
-    return matchesText([match.homeName, match.awayName], q);
-  });
-
-  const toPlay = matches.filter((match) => match.status !== "played");
-  const played = matches.filter((match) => match.status === "played");
-
   // Counted before the filters, because "9 of 20 played" is a fact about the
   // round and must not change when someone searches for a club.
   const total = all.length;
@@ -90,7 +80,6 @@ export default async function MatchdayPage({
   );
 
   const name = gameweek.name ?? `Gameweek ${gameweek.number}`;
-  const filtered = Boolean(q || params.competition);
 
   return (
     <div className="flex flex-col gap-6">
@@ -139,6 +128,43 @@ export default async function MatchdayPage({
         </section>
       ) : null}
 
+      <Suspense fallback={<ListSkeleton />}>
+        <MatchdayLists all={all} competitions={competitions} searchParams={searchParams} />
+      </Suspense>
+
+      <p className="text-small text-fg-subtle">
+        The deadline is informational — nothing is postponed automatically (D6).{" "}
+        <Link href="/schedule" className="hover:text-fg">
+          Every Gameweek is on the calendar →
+        </Link>
+      </p>
+    </div>
+  );
+}
+
+/** The searchable part: reads `?q=` / `?competition=`, so it streams in after the shell. */
+async function MatchdayLists({
+  all,
+  competitions,
+  searchParams,
+}: {
+  all: Awaited<ReturnType<typeof getMatchesInGameweek>>;
+  competitions: Awaited<ReturnType<typeof listCompetitions>>;
+  searchParams: MatchdaySearch;
+}) {
+  const params = await searchParams;
+  const q = (params.q ?? "").trim();
+  const matches = all.filter((match) => {
+    if (params.competition && match.competitionCode !== params.competition) return false;
+    return matchesText([match.homeName, match.awayName], q);
+  });
+
+  const toPlay = matches.filter((match) => match.status !== "played");
+  const played = matches.filter((match) => match.status === "played");
+  const filtered = Boolean(q || params.competition);
+
+  return (
+    <div className="flex flex-col gap-6">
       <FilterBar params={["q", "competition"]}>
         <SearchInput placeholder="Search by club" />
         <FilterSelect
@@ -191,13 +217,6 @@ export default async function MatchdayPage({
           }
         />
       </section>
-
-      <p className="text-small text-fg-subtle">
-        The deadline is informational — nothing is postponed automatically (D6).{" "}
-        <Link href="/schedule" className="hover:text-fg">
-          Every Gameweek is on the calendar →
-        </Link>
-      </p>
     </div>
   );
 }

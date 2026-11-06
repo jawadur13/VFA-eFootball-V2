@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { ImageUpload } from "@/components/admin/image-upload";
+import { bioOverLimitMessage } from "@/lib/limits";
 import { SocialFields } from "@/components/dashboard/social-fields";
 
 type Team = {
@@ -43,9 +44,15 @@ export function BrandingForm({ team }: { team: Team }) {
           id="bio"
           name="bio"
           defaultValue={team.bio ?? ""}
+          aria-describedby="bio-limit"
           rows={4}
           placeholder="Tell fans about your club…"
         />
+        {bioOverLimitMessage(team.bio) && (
+          <p id="bio-limit" className="text-small text-danger">
+            {bioOverLimitMessage(team.bio)}
+          </p>
+        )}
       </div>
 
       <div className="flex flex-col gap-2">

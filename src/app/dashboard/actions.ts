@@ -1,11 +1,16 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
-import { expire } from "@/server/admin/expire";
+import { invalidate } from "@/server/admin/invalidate";
 import { requireManager } from "@/server/auth";
 import { authedClient } from "@/server/db";
-import { guarded, ok, fail, type ActionResult } from "@/server/admin/shared";
+import { writeAudit } from "@/server/audit";
+import { guarded, ok, fail, type ActionResult, dbFail } from "@/server/admin/shared";
 import { SOCIAL_KEYS } from "@/lib/socials";
+import { BIO_MAX } from "@/lib/limits";
+import { isOwnStorageUrl } from "@/lib/storage-url";
+
+const BAD_BIO = `Keep it to ${BIO_MAX} characters or fewer.`;
+const BAD_IMAGE = "Use the upload button to set the image.";
 
 /** Every platform on the form, as it was filled in. Blanks are not stored. */
 function readSocials(formData: FormData): Record<string, string> | null {
@@ -31,7 +36,7 @@ export async function updateTeamBranding(
   formData: FormData,
 ): Promise<ActionResult> {
   return guarded(async () => {
-    await requireManager();
+    const actor = await requireManager();
     const supabase = await authedClient();
 
     const teamId = String(formData.get("team_id") ?? "");
@@ -39,6 +44,9 @@ export async function updateTeamBranding(
 
     const bio = String(formData.get("bio") ?? "").trim();
     const logoUrl = String(formData.get("logo_url") ?? "").trim();
+    if (bio.length > BIO_MAX) return fail(BAD_BIO);
+    if (logoUrl && !isOwnStorageUrl(logoUrl, process.env.NEXT_PUBLIC_SUPABASE_URL))
+      return fail(BAD_IMAGE);
 
     const { error } = await supabase
       .from("teams")
@@ -49,14 +57,16 @@ export async function updateTeamBranding(
       })
       .eq("id", teamId);
 
-    if (error) return fail(error.message);
+    if (error) return dbFail(error);
 
-    expire("teams");
-    revalidatePath("/dashboard");
-    expire("teams");
-    revalidatePath("/dashboard/team");
-    expire("teams");
-    revalidatePath("/teams");
+    await writeAudit(actor, {
+      action: "team.branding.update",
+      entity: "teams",
+      entityId: teamId,
+      after: { bio: bio || null, logo_url: logoUrl || null },
+    });
+
+    invalidate(["teams"], ["/dashboard", "/dashboard/team", "/teams"]);
     return ok;
   });
 }
@@ -86,6 +96,9 @@ export async function updateOwnProfile(
     const nickname = String(formData.get("nickname") ?? "").trim();
     const bio = String(formData.get("bio") ?? "").trim();
     const photoUrl = String(formData.get("photo_url") ?? "").trim();
+    if (bio.length > BIO_MAX) return fail(BAD_BIO);
+    if (photoUrl && !isOwnStorageUrl(photoUrl, process.env.NEXT_PUBLIC_SUPABASE_URL))
+      return fail(BAD_IMAGE);
 
     const { data, error } = await supabase
       .from("managers")
@@ -99,15 +112,18 @@ export async function updateOwnProfile(
       .select("id")
       .maybeSingle();
 
-    if (error) return fail(error.message);
+    if (error) return dbFail(error);
     if (!data) return fail("You do not have a manager profile yet.");
 
-    expire("managers");
-    revalidatePath("/dashboard/profile");
-    expire("managers");
-    revalidatePath(`/managers/${data.id}`);
-    expire("managers", "teams");
-    revalidatePath("/teams");
+    await writeAudit(actor, {
+      action: "manager.profile.update",
+      entity: "managers",
+      entityId: data.id,
+      after: { nickname: nickname || null, bio: bio || null, photo_url: photoUrl || null },
+    });
+
+    invalidate(["managers"], ["/dashboard/profile", `/managers/${data.id}`]);
+    invalidate(["managers", "teams"], ["/teams"]);
     return ok;
   });
 }

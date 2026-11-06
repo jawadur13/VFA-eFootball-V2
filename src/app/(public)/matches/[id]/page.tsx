@@ -1,3 +1,6 @@
+import { atLeastOne, isNoParam } from "@/lib/static-params";
+import { JsonLd } from "@/components/json-ld";
+import { breadcrumbs, sportsEvent } from "@/lib/structured-data";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
@@ -7,6 +10,7 @@ import {
   getMatchAward,
   getMeetings,
   getTieLegs,
+  getResults,
 } from "@/server/public/matches";
 import { getCurrentSeason } from "@/server/public/seasons";
 import { getSeasonForm } from "@/server/public/standings";
@@ -28,13 +32,22 @@ const STATUS_LABEL: Record<PublicMatch["status"], string> = {
   bye: "Bye",
 };
 
+/** The live season's played matches; older ones render on first request. */
+export async function generateStaticParams() {
+  const season = await getCurrentSeason();
+  const rows = season ? (await getResults(season.id)).map((match) => ({ id: match.id })) : [];
+  return atLeastOne(rows, "id");
+}
+
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const match = await getMatch((await params).id);
-  if (!match) return { title: "Match — VFA" };
+  const { id: matchId } = await params;
+  if (isNoParam(matchId)) return { title: "Match" };
+  const match = await getMatch(matchId);
+  if (!match) return { title: "Match" };
 
   const clubs = `${match.homeName ?? "TBD"} v ${match.awayName ?? "TBD"}`;
   const score =
@@ -44,7 +57,7 @@ export async function generateMetadata({
   const title = `${clubs}${score} — ${match.competitionName}`;
 
   return {
-    title: `${title} — VFA`,
+    title: `${title}`,
     description: `${clubs} in the ${match.competitionName}.`,
     openGraph: { ...OG_BASE, title, type: "website" },
   };
@@ -73,7 +86,7 @@ function Side({
 
   const body = (
     <span
-      className={`flex min-w-0 flex-col items-center gap-3 sm:items-${align === "left" ? "start" : "end"}`}
+      className={`flex min-w-0 flex-col items-center gap-3 ${{ start: "sm:items-start", end: "sm:items-end" }[align === "left" ? "start" : "end"]}`}
     >
       {crest}
       <span
@@ -117,6 +130,7 @@ export default async function MatchPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  if (isNoParam(id)) notFound();
   const match = await getMatch(id);
   if (!match) notFound();
 
@@ -130,19 +144,18 @@ export default async function MatchPage({
   */
   const tieId = match.isTwoLegged ? match.id : match.tieId;
 
-  const [scorers, season, meetings, award, legs] = await Promise.all([
+  const [scorers, meetings, award, legs, form] = await Promise.all([
     played ? getMatchScorers(match.id) : Promise.resolve([]),
-    getCurrentSeason(),
     match.homeTeamId && match.awayTeamId
       ? getMeetings(match.homeTeamId, match.awayTeamId)
       : Promise.resolve([]),
     played ? getMatchAward(match.id) : Promise.resolve(null),
     tieId ? getTieLegs(tieId) : Promise.resolve([]),
+    // Form is the season's, not this match's — "how they arrived" rather than
+    // "what happened", which is the score above it.
+    getCurrentSeason().then((season) => (season ? getSeasonForm(season.id) : [])),
   ]);
 
-  // Form is the season's, not this match's — "how they arrived" rather than
-  // "what happened", which is the score above it.
-  const form = season ? await getSeasonForm(season.id) : [];
   const formOf = (teamId: string | null) =>
     teamId ? (form.find((row) => row.teamId === teamId)?.form ?? []) : [];
 
@@ -160,6 +173,25 @@ export default async function MatchPage({
 
   return (
     <div className="flex flex-col gap-6">
+      <JsonLd
+        data={sportsEvent({
+          id: match.id,
+          homeName: match.homeName,
+          awayName: match.awayName,
+          homeSlug: match.homeSlug,
+          awaySlug: match.awaySlug,
+          competitionName: match.competitionName,
+          status: match.status,
+          homeScore: match.homeScore,
+          awayScore: match.awayScore,
+        })}
+      />
+      <JsonLd
+        data={breadcrumbs([
+          { name: "Matches", path: "/results" },
+          { name: match.competitionName, path: `/competitions/${match.competitionSlug}` },
+        ])}
+      />
       <nav aria-label="Breadcrumb" className="text-small text-fg-subtle">
         <Link href="/results" className="transition-colors hover:text-fg">
           Matches
@@ -172,6 +204,10 @@ export default async function MatchPage({
           {match.competitionName}
         </Link>
       </nav>
+
+      <h1 className="sr-only">
+        {match.homeName ?? "TBD"} vs {match.awayName ?? "TBD"}
+      </h1>
 
       {/* The scoreline. */}
       <section

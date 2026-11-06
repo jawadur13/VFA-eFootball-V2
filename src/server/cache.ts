@@ -43,7 +43,7 @@ export type CacheTag = (typeof TAG)[keyof typeof TAG];
  * stale?" — the answer is rarely only the obvious one. A result, for instance,
  * moves the match, the table and the leaderboards at once.
  */
-export const TAGS_FOR_TABLE: Record<string, CacheTag[]> = {
+export const TAGS_FOR_TABLE = {
   seasons: [TAG.seasons, TAG.competitions, TAG.honours],
   competitions: [TAG.competitions, TAG.matches, TAG.standings],
   competition_teams: [TAG.competitions],
@@ -76,4 +76,7 @@ export const TAGS_FOR_TABLE: Record<string, CacheTag[]> = {
     its read on; the page's own `cacheLife` is what keeps it current.
   */
   chat_messages: [TAG.chat],
-};
+} as const satisfies Record<string, readonly CacheTag[]>;
+
+/** A table name `TAGS_FOR_TABLE` knows — so a typo fails typecheck. */
+export type TableName = keyof typeof TAGS_FOR_TABLE;

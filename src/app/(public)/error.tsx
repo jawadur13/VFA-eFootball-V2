@@ -7,10 +7,10 @@ import { Button } from "@/components/ui/button";
 
 export default function Error({
   error,
-  reset,
+  unstable_retry,
 }: {
   error: Error & { digest?: string };
-  reset: () => void;
+  unstable_retry: () => void;
 }) {
   useEffect(() => {
     console.error(error);
@@ -29,8 +29,8 @@ export default function Error({
           We couldn&apos;t load this page. Please try again in a moment.
         </p>
       </div>
-      <div className="flex gap-3">
-        <Button onClick={reset}>Try again</Button>
+      <div className="flex flex-wrap justify-center gap-3">
+        <Button onClick={() => unstable_retry()}>Try again</Button>
         <Button variant="outline" asChild>
           <Link href="/">Back to home</Link>
         </Button>

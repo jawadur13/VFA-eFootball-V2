@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { arrangements, assign } from "../../scripts/lib/goal-assign.mjs";
+import { arrangements, assign } from "@/lib/goal-assign";
 
 type Row = { player: string; goals: number };
 type Placed = { places: number[]; certainty: string[]; ok: boolean };

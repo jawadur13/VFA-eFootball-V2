@@ -1,8 +1,7 @@
 # 08 · Design system
 
 > Part of the VFA documentation. See [00-overview.md](./00-overview.md) for the index.
-> The tokens below are the ones in `src/app/globals.css`, and `/design-preview`
-> renders every one of them in development.
+> The tokens below are the ones in `src/app/globals.css`.
 > Defines the visual language. Page structure lives in [06-ui-ux-structure.md](./06-ui-ux-structure.md).
 > Why the system is shaped this way: [design.md](./design.md).
 
@@ -17,8 +16,6 @@ prose goes stale the moment a token moves:
 
 - **`npm run ui:contrast`** measures 63 colour pairs against WCAG 2.2 and
   exits non-zero if one fails. Every ratio quoted here comes from it.
-- **`/design-preview`** renders the tokens using the same CSS the site uses,
-  so it cannot show something the site no longer does. Development only.
 
 ## 2. Brand direction
 

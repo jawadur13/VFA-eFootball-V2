@@ -1,3 +1,7 @@
+import { atLeastOne, isNoParam } from "@/lib/static-params";
+import { JsonLd } from "@/components/json-ld";
+import { person } from "@/lib/structured-data";
+import { listManagers } from "@/server/public/teams";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -15,14 +19,24 @@ import { ProfilePhoto } from "@/components/public/profile-photo";
 import { SocialRow } from "@/components/public/social-row";
 import { DEFAULT_OG_IMAGE, OG_BASE } from "@/lib/og";
 
+export async function generateStaticParams() {
+  return atLeastOne(
+    (await listManagers())
+      .filter((manager) => !manager.retired)
+      .map((manager) => ({ id: manager.id })),
+    "id",
+  );
+}
+
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  if (isNoParam(id)) return {};
   const manager = await getManager(id);
-  const title = `${manager?.name ?? "Manager"} — VFA`;
+  const title = `${manager?.name ?? "Manager"}`;
   const description = manager
     ? `${manager.name}${manager.nickname ? ` (${manager.nickname})` : ""} — VFA manager profile.`
     : undefined;
@@ -45,7 +59,12 @@ export default async function ManagerPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const manager = await getManager(id);
+  if (isNoParam(id)) notFound();
+  const [manager, season, clubs] = await Promise.all([
+    getManager(id),
+    getCurrentSeason(),
+    getManagedClubs(id),
+  ]);
   if (!manager) notFound();
 
   const team = manager.teams;
@@ -62,11 +81,7 @@ export default async function ManagerPage({
     it, and a "win rate as a manager" built on that would be a guess wearing a
     number. The heading says whose record it is.
   */
-  const [season, club, clubs] = await Promise.all([
-    getCurrentSeason(),
-    team ? getTeamBySlug(team.slug) : Promise.resolve(null),
-    getManagedClubs(id),
-  ]);
+  const club = team ? await getTeamBySlug(team.slug) : null;
   /*
     The section earns its place only when there is history the header does not
     already show — but once it is there it lists every club, current one
@@ -81,6 +96,15 @@ export default async function ManagerPage({
 
   return (
     <div className="flex flex-col gap-6">
+      <JsonLd
+        data={person({
+          path: `/managers/${manager.id}`,
+          name: manager.name,
+          photoUrl: manager.photo_url,
+          description: manager.bio,
+          teamName: team?.name,
+        })}
+      />
       <EntityHeader
         media={
           <ProfilePhoto

@@ -43,3 +43,68 @@ export function requireEnv(...keys) {
   }
   return Object.fromEntries(keys.map((k) => [k, process.env[k]]));
 }
+
+/**
+ * Project refs that are production. A script pointed at one of these must be
+ * told twice (`--apply --production`) before it writes.
+ *
+ * `codumhpwmlmweptbessv` is the live project. The old `fejkpnhyefdexttgeaba`
+ * is inactive, so it is not listed.
+ */
+export const PRODUCTION_REFS = ["codumhpwmlmweptbessv"];
+
+/** The production ref a connection string names, or null. */
+export function productionRefIn(...values) {
+  for (const value of values) {
+    if (!value) continue;
+    const hit = PRODUCTION_REFS.find((ref) => String(value).includes(ref));
+    if (hit) return hit;
+  }
+  return null;
+}
+
+/**
+ * Refuse to write to production by accident.
+ *
+ * Call it right after `loadEnv()`. It looks at `NEXT_PUBLIC_SUPABASE_URL` and
+ * `SUPABASE_DB_URL` (the migrator connects by the latter), and when either
+ * names a production project it exits unless both `--apply` and `--production`
+ * were passed. Anything else — a local stack, a branch database — passes
+ * untouched.
+ *
+ * A run that cannot write does not need the flags, but only the script knows
+ * which of its flags really stop it writing, so each call site names them:
+ * `readOnly` lists the flags that script honours as "look, do not write"
+ * (`["--dry"]`, `["--status"]`); a script that is dry until told otherwise names
+ * the flag that turns writing on in `optIn` (`["--commit"]`) and leaves it off.
+ * A flag the script ignores must not be listed - it would wave a real write
+ * through. Both default to empty, so the default is to guard.
+ *
+ * Returns true when the script may carry on. `env` and `argv` are injectable so
+ * the rule can be tested without touching the process.
+ */
+export function assertSafeTarget({
+  optIn = [],
+  readOnly = [],
+  argv = process.argv.slice(2),
+  env = process.env,
+  exit = (code) => process.exit(code),
+} = {}) {
+  const has = (flag) => argv.includes(flag);
+  if (readOnly.some(has)) return true;
+  if (optIn.length > 0 && !optIn.some(has)) return true;
+
+  const ref = productionRefIn(env.NEXT_PUBLIC_SUPABASE_URL, env.SUPABASE_DB_URL);
+  if (!ref) return true;
+  if (has("--apply") && has("--production")) {
+    console.warn(`WARNING: writing to the PRODUCTION project (${ref}).`);
+    return true;
+  }
+  console.error(
+    `Refusing to write: this points at the production project (${ref}).\n` +
+      "Point .env.local at a local or branch database, or, if you really mean it,\n" +
+      "add both --apply and --production.",
+  );
+  exit(1);
+  return false;
+}

@@ -25,7 +25,7 @@ import { parseListParams } from "@/lib/list-params";
 import { COMPETITION_META } from "@/lib/competitions";
 
 export const metadata = {
-  title: "Records — VFA",
+  title: "Records",
   description:
     "Every VFA season counted at once: the roll of honour, the most dominant clubs, the biggest wins, and an all-time table of every club that has played.",
 };
@@ -426,8 +426,8 @@ export default async function RecordsPage({
             <Table className="min-w-[720px]">
               <TableHeader>
                 <TableRow>
-                  <TableHead className="w-10 text-center">#</TableHead>
-                  <TableHead>
+                  <TableHead className="sticky left-0 z-10 w-10 bg-bg-elev text-center">#</TableHead>
+                  <TableHead className="sticky left-10 z-10 bg-bg-elev">
                     <SortHeader field="name">Club</SortHeader>
                   </TableHead>
                   <TableHead className="w-14 text-center">
@@ -480,10 +480,10 @@ export default async function RecordsPage({
               <TableBody>
                 {table.map((club, index) => (
                   <TableRow key={club.teamId}>
-                    <TableCell className="text-center text-rank tabular-nums text-fg-subtle">
+                    <TableCell className="sticky left-0 z-10 bg-bg-elev text-center text-rank tabular-nums text-fg-subtle">
                       {index + 1}
                     </TableCell>
-                    <TableCell>
+                    <TableCell className="sticky left-10 z-10 bg-bg-elev">
                       <Club club={club} />
                     </TableCell>
                     <TableCell className="text-center tabular-nums">

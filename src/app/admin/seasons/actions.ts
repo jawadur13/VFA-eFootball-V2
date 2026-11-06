@@ -1,17 +1,12 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
-import { expire } from "@/server/admin/expire";
+import { unstable_rethrow } from "next/navigation";
+import { invalidate } from "@/server/admin/invalidate";
 import { requireCapability } from "@/server/auth";
 import { authedClient } from "@/server/db";
 import { writeAudit } from "@/server/audit";
-import {
-  guarded,
-  ok,
-  fail,
-  isUniqueViolation,
-  type ActionResult,
-} from "@/server/admin/shared";
+import { guarded, ok, fail, isUniqueViolation, type ActionResult, dbFail, dbMessage } from "@/server/admin/shared";
+import { leagueToday } from "@/lib/league-time";
 import { seasonStarted } from "@/lib/season-window";
 
 export type SeasonExport = {
@@ -159,8 +154,11 @@ export async function exportSeason(
       },
     };
   } catch (error) {
+    // requireCapability redirects an expired session to /login; that must
+    // travel on rather than come back as text.
+    unstable_rethrow(error);
     return {
-      error: error instanceof Error ? error.message : "Export failed.",
+      error: dbMessage(error),
       data: null,
     };
   }
@@ -190,7 +188,7 @@ export async function createSeason(
 
     if (error) {
       return fail(
-        isUniqueViolation(error) ? `Season ${padded} already exists.` : error.message,
+        isUniqueViolation(error) ? `Season ${padded} already exists.` : dbMessage(error),
       );
     }
 
@@ -229,7 +227,7 @@ export async function createSeason(
         config: { away_goals: false, two_legged_ko: false },
       },
     ]);
-    if (compError) return fail(compError.message);
+    if (compError) return dbFail(compError);
 
     await writeAudit(actor, {
       action: "season.create",
@@ -237,8 +235,7 @@ export async function createSeason(
       entityId: data.id,
       after: { number, name },
     });
-    expire("seasons");
-    revalidatePath("/admin/seasons");
+    invalidate(["seasons"], ["/admin/seasons"]);
     return ok;
   });
 }
@@ -279,23 +276,20 @@ export async function activateSeason(
       .select("start_date, deadline")
       .eq("season_id", id);
     const startedOn =
-      seasonStarted(gameweeks ?? []) ?? new Date().toISOString().slice(0, 10);
+      seasonStarted(gameweeks ?? []) ?? leagueToday();
 
     const { error } = await supabase
       .from("seasons")
       .update({ status: "active", started_on: startedOn })
       .eq("id", id);
-    if (error) return fail(error.message);
+    if (error) return dbFail(error);
 
     await writeAudit(actor, {
       action: "season.activate",
       entity: "seasons",
       entityId: id,
     });
-    expire("seasons");
-    revalidatePath("/admin/seasons");
-    expire("seasons");
-    revalidatePath("/", "layout");
+    invalidate(["seasons"], ["/admin/seasons", ["/", "layout"]]);
     return ok;
   });
 }

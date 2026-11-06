@@ -1,3 +1,4 @@
+import { archiveCanonical } from "@/lib/season-canonical";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Trophy, Medal } from "lucide-react";
@@ -15,13 +16,14 @@ export async function generateMetadata({
 }) {
   const { slug } = await params;
   const season = await getSeasonBySlug(slug);
-  const title = `${season?.name ?? "Season"} — VFA`;
+  const title = `${season?.name ?? "Season"}`;
   const description = season
     ? `Champions, results and statistics from ${season.name}.`
     : undefined;
   return {
     title,
     description,
+    alternates: archiveCanonical(season?.status, ""),
     openGraph: { ...OG_BASE, title, description, type: "website" },
   };
 }

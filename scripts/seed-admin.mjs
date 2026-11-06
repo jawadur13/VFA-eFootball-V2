@@ -11,9 +11,10 @@
  * never hardcoded — see docs/audit/14-build-execution-plan.md.
  */
 import { createClient } from "@supabase/supabase-js";
-import { loadEnv } from "./lib/env.mjs";
+import { loadEnv, assertSafeTarget } from "./lib/env.mjs";
 
 loadEnv();
+assertSafeTarget();
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const SECRET_KEY = process.env.SUPABASE_SECRET_KEY;

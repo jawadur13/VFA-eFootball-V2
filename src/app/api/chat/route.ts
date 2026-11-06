@@ -1,9 +1,21 @@
 import { headers } from "next/headers";
+import {
+  CHAT_DAILY_CAP_DEFAULT,
+  CHAT_DAILY_WINDOW_MS,
+  CHAT_LIMIT,
+  CHAT_MAX_BODY_BYTES,
+  CHAT_WINDOW_MS,
+} from "@/server/limits";
 import { getLeagueDigest } from "@/server/chat/digest";
 import { systemPrompt, gate, refusalText, MAX_QUESTION } from "@/server/chat/prompt";
-import { ask, GeminiError, type Turn } from "@/server/chat/gemini";
-import { logExchange, detectLanguage } from "@/server/chat/log";
-import { rateLimit, clientKey } from "@/server/rate-limit";
+import { ask, GeminiError } from "@/server/chat/gemini";
+import { signTurn, verifyHistory } from "@/server/chat/history";
+import { clean, endFrame } from "@/lib/chat-frame";
+import { settle } from "@/server/chat/outcome";
+import { deferExchange, detectLanguage } from "@/server/chat/log";
+import { rateLimitShared, clientAddress } from "@/server/rate-limit";
+import { siteOrigins, originAllowed } from "@/server/chat/origin";
+import { leagueToday } from "@/lib/league-time";
 
 /**
  * The assistant's endpoint.
@@ -19,9 +31,10 @@ import { rateLimit, clientKey } from "@/server/rate-limit";
  * Nothing else about it is exceptional. It reads, it never writes anything a
  * visitor can see, and it takes no authenticated action at all.
  *
- * Guards run cheapest-first, which is also most-likely-first: the rate limit
- * costs a map lookup, the gate a regular expression, and only what survives
- * both is worth 74,000 tokens of Gemini.
+ * Guards run cheapest-first, which is also most-likely-first: the origin is a
+ * string comparison, the rate limit one database round trip, the gate a regular
+ * expression, the daily cap another round trip, and only what survives all of
+ * them is worth 74,000 tokens of Gemini.
  */
 
 /*
@@ -34,9 +47,21 @@ import { rateLimit, clientKey } from "@/server/rate-limit";
 */
 export const maxDuration = 30;
 
-/** Ten questions per address per five minutes. */
-const LIMIT = 10;
-const WINDOW_MS = 5 * 60 * 1000;
+/**
+ * Questions per league day, from everybody together.
+ *
+ * The per-address limit stops one visitor; this stops a thousand of them, or
+ * one with a thousand addresses. 2000 is several times the busiest real day,
+ * and still a bill nobody would be surprised by. Overridable with
+ * `CHAT_DAILY_CAP` because the day it is too low should cost an environment
+ * variable, not a deploy.
+ */
+function dailyCap(): number {
+  const configured = Number(process.env.CHAT_DAILY_CAP);
+  return Number.isInteger(configured) && configured > 0
+    ? configured
+    : CHAT_DAILY_CAP_DEFAULT;
+}
 
 /**
  * A public endpoint onto a language model is a free language model for whoever
@@ -54,41 +79,55 @@ type Body = {
 export async function POST(request: Request) {
   const started = Date.now();
   const headerList = await headers();
-  const ip =
-    headerList.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-    headerList.get("x-real-ip") ??
-    null;
+
+  // --- 0 · only the site's own pages may ask ---------------------------------
+  if (!originAllowed(headerList.get("origin"), siteOrigins())) {
+    return Response.json(
+      { error: "The assistant only answers questions asked on the VFA site." },
+      { status: 403 },
+    );
+  }
+
+  const ip = clientAddress(headerList);
   const userAgent = headerList.get("user-agent");
+
+  /*
+    A real request is a question and a few turns of history — a few kilobytes.
+    The limit is checked before the body is parsed, so a megabyte of JSON is
+    refused without being read into memory first.
+  */
+  const declared = Number(headerList.get("content-length") ?? "0");
+  if (declared > CHAT_MAX_BODY_BYTES) {
+    return Response.json({ error: "That message is too long." }, { status: 413 });
+  }
 
   let body: Body;
   try {
-    body = (await request.json()) as Body;
+    const raw = await request.text();
+    if (raw.length > CHAT_MAX_BODY_BYTES) {
+      return Response.json({ error: "That message is too long." }, { status: 413 });
+    }
+    body = JSON.parse(raw) as Body;
   } catch {
     return Response.json({ error: "Expected JSON." }, { status: 400 });
   }
 
   const sessionId =
-    typeof body.sessionId === "string" && body.sessionId.length <= 64
-      ? body.sessionId
-      : "unknown";
+    typeof body.sessionId === "string" && body.sessionId.length <= 64 ? body.sessionId : "unknown";
 
-  const history = parseHistory(body.messages);
-  const question = history.at(-1);
-  if (!question || question.role !== "user") {
+  const question = lastQuestion(body.messages);
+  if (!question) {
     return Response.json({ error: "No question." }, { status: 400 });
   }
 
   // --- 1 · rate limit -------------------------------------------------------
-  const limit = rateLimit(await clientKey("chat"), LIMIT, WINDOW_MS);
+  /*
+    Shared across instances (migration 0044), and **not logged**. Writing a row
+    for every refusal meant a script ignoring the 429 filled the database for
+    free, which is the opposite of what a rate limit is for (audit SEC-4a).
+  */
+  const limit = await rateLimitShared(`chat:${ip ?? "unknown"}`, CHAT_LIMIT, CHAT_WINDOW_MS);
   if (!limit.ok) {
-    await logExchange({
-      sessionId,
-      question: question.text,
-      outcome: "rate_limited",
-      ip,
-      userAgent,
-      language: detectLanguage(question.text),
-    });
     return Response.json(
       { error: "Too many questions just now. Give it a minute." },
       { status: 429, headers: { "retry-after": String(limit.retryAfter) } },
@@ -99,7 +138,7 @@ export async function POST(request: Request) {
   const verdict = gate(question.text);
   if (!verdict.ok) {
     const text = refusalText(verdict.reason);
-    await logExchange({
+    deferExchange()({
       sessionId,
       question: question.text.slice(0, MAX_QUESTION * 2),
       answer: text,
@@ -114,10 +153,51 @@ export async function POST(request: Request) {
       a sentence in the panel like any other answer, and the client has one
       code path instead of two.
     */
-    return new Response(text, { headers: STREAM_HEADERS });
+    return new Response(text + endFrame({ outcome: "refused", sig: signTurn(text) }), {
+      headers: STREAM_HEADERS,
+    });
   }
 
-  // --- 3 · the model --------------------------------------------------------
+  // --- 2b · every earlier turn, and the assistant's own words ---------------
+  /*
+    The question passed the gate; now the rest of the thread has to. Every
+    visitor turn is bounded and gated the same way, and every assistant turn
+    must carry the signature this server gave it (audit SEC-4b). A thread that
+    fails is not one this site produced — a forged turn or a hand-built request
+    — so it is refused whole rather than quietly repaired. 409, which the widget
+    answers by asking the question again on its own: a signing key that changed
+    under a long-open tab costs the visitor nothing. Not logged, for the
+    same reason a 429 is not.
+  */
+  const history = verifyHistory(body.messages);
+  if (!history) {
+    return Response.json(
+      { error: "That conversation could not be continued. Start a new one." },
+      { status: 409 },
+    );
+  }
+
+  // --- 3 · the day's allowance, for everybody together -----------------------
+  /*
+    After the gate, so a refused question does not spend the day's allowance:
+    this counts only what is about to reach the model. Not logged either.
+  */
+  const day = await rateLimitShared(`chat:global:${leagueToday()}`, dailyCap(), CHAT_DAILY_WINDOW_MS);
+  if (!day.ok) {
+    return Response.json(
+      { error: "The assistant has answered all it can for today. Try again tomorrow." },
+      { status: 429, headers: { "retry-after": String(day.retryAfter) } },
+    );
+  }
+
+  // --- 4 · the model --------------------------------------------------------
+  /*
+    The row is written by `after()`, registered here while the request is
+    still in scope and fed from the stream when it ends. A stream that is
+    cancelled, times out or drops would otherwise take its own log write down
+    with it (U18 review).
+  */
+  const logLater = deferExchange();
   try {
     const digest = await getLeagueDigest();
     /*
@@ -130,46 +210,112 @@ export async function POST(request: Request) {
       seconds of the thirty are left spare for the last of the stream to reach
       the browser.
     */
-    const { chunks, usage } = await ask(
+    /*
+      One signal for "stop reading the model": the visitor's request going away,
+      or the response stream being cancelled under us (the Stop button, a
+      closed tab). Either way the reader is cancelled at once rather than left
+      to run on against the deadline, and the row still gets written.
+    */
+    const stopReading = new AbortController();
+    const onGone = () => stopReading.abort();
+    request.signal.addEventListener("abort", onGone, { once: true });
+
+    const { chunks, end } = await ask(
       systemPrompt(digest.text),
       history,
-      request.signal,
+      stopReading.signal,
       started + (maxDuration - 4) * 1000,
     );
 
-    let answer = "";
     const encoder = new TextEncoder();
+    /*
+      Guarded, because the stream can be closed from the other side at any
+      moment — and enqueue() or close() on a cancelled stream throws, which in
+      the old code skipped straight past the log write.
+    */
+    let closed = false;
     const stream = new ReadableStream<Uint8Array>({
       async start(controller) {
+        let row: Parameters<typeof logLater>[0] = null;
         try {
-          for await (const chunk of chunks) {
-            answer += chunk;
-            controller.enqueue(encoder.encode(chunk));
+          const send = (text: string) => {
+            if (closed || text.length === 0) return;
+            try {
+              controller.enqueue(encoder.encode(text));
+            } catch {
+              closed = true;
+            }
+          };
+
+          let answer = "";
+          let broke: unknown = null;
+          try {
+            for await (const chunk of chunks) {
+              const text = clean(chunk);
+              answer += text;
+              send(text);
+            }
+          } catch (error) {
+            // The upstream broke mid-answer. What arrived stays; the frame and
+            // the row say it did not finish.
+            console.error("chat stream:", error);
+            broke = error;
           }
-          controller.close();
-        } catch (error) {
+
           /*
-            The stream broke after the visitor had already seen some of the
-            answer. There is nothing useful to send — the connection is the
-            error — so it is closed with what arrived and the row records that
-            it did not finish.
-          */
-          console.error("chat stream:", error);
-          controller.close();
-        } finally {
+          `end` settles in the reader's own `finally`, which has run by now
+          whichever way the loop above ended — finished, timed out, cancelled
+          or thrown.
+        */
+          const ending = await end.catch(() => null);
+          const verdict = settle(answer, ending, {
+            aborted: stopReading.signal.aborted,
+            broke,
+          });
+
+          // The row keeps only the code; the detail for diagnosis stays in the console.
+          if (verdict.reason) {
+            console.warn(
+              "chat end:",
+              verdict.reason,
+              ending?.finishReason ?? "-",
+              ending?.detail ?? "-",
+            );
+          }
+
+          if (verdict.extraText) {
+            answer = verdict.extraText;
+            send(answer);
+          }
+          send(
+            endFrame({
+              outcome: verdict.outcome,
+              sig: answer.trim().length > 0 ? signTurn(answer) : undefined,
+            }),
+          );
+          if (!closed) {
+            closed = true;
+            try {
+              controller.close();
+            } catch {
+              // Already closed from the other side.
+            }
+          }
+          request.signal.removeEventListener("abort", onGone);
+
           /*
-            Logged here rather than after the response is returned, because by
-            then this handler has long since gone. `usage` resolves when the
-            model's last event arrives, which is the same moment the loop above
-            ends.
-          */
-          const reported = await usage;
-          await logExchange({
+          Logged here rather than after the response is returned, because by
+          then this handler has long since gone — and logged on every path,
+          including a stall, a Stop and a dropped connection, which are exactly
+          the rows worth having (audit CHAT-1).
+        */
+          const reported = ending?.usage ?? null;
+          row = {
             sessionId,
             question: question.text,
-            answer,
-            outcome: answer.length > 0 ? "answered" : "error",
-            refusalReason: answer.length > 0 ? null : "empty response",
+            answer: answer.length > 0 ? answer : null,
+            outcome: verdict.outcome,
+            refusalReason: verdict.reason,
             ip,
             userAgent,
             language: detectLanguage(question.text),
@@ -177,8 +323,14 @@ export async function POST(request: Request) {
             tokensOut: reported?.tokensOut ?? null,
             latencyMs: Date.now() - started,
             model: reported?.model ?? null,
-          });
+          };
+        } finally {
+          logLater(row);
         }
+      },
+      cancel() {
+        closed = true;
+        stopReading.abort();
       },
     });
 
@@ -197,13 +349,13 @@ export async function POST(request: Request) {
       without timing the request. The row is the copy anybody will actually
       have later, so the reason goes in it.
     */
-    await logExchange({
+    logLater({
       sessionId,
       question: question.text,
       outcome: "error",
-      refusalReason: failure
-        ? `${failure.reason}: ${tidy(failure.message)}`
-        : String(error).slice(0, 300),
+      // A code, never the message: that goes to the console above, scrubbed of
+      // keys by GeminiError itself (audit SEC-11).
+      refusalReason: failure ? `model:${failure.reason}` : "internal_error",
       ip,
       userAgent,
       language: detectLanguage(question.text),
@@ -213,18 +365,6 @@ export async function POST(request: Request) {
     const { status, text } = visitorFacing(failure);
     return Response.json({ error: text }, { status });
   }
-}
-
-/**
- * Google's error body, as one readable line.
- *
- * It arrives as a pretty-printed JSON envelope, so the log showed four lines of
- * braces before the sentence that mattered. The sentence is the whole of what
- * anybody reads it for.
- */
-function tidy(message: string): string {
-  const sentence = message.match(/"message"\s*:\s*"([^"]+)"/)?.[1];
-  return (sentence ?? message).replace(/\s+/g, " ").trim().slice(0, 300);
 }
 
 /**
@@ -270,29 +410,16 @@ const STREAM_HEADERS = {
 };
 
 /**
- * The conversation so far, trimmed to what is worth sending.
- *
- * Only the last few turns. The panel's thread can grow all afternoon, and every
- * turn of it is paid for on every question — while the answer to "and what
- * about their away record?" needs the question before it and nothing from an
- * hour ago.
+ * The question being asked: the last turn of the thread, which must be the
+ * visitor's. Read on its own, before the rest of the thread is verified, so an
+ * over-long or obviously hostile question still gets its polite one-sentence
+ * refusal rather than a bare 400.
  */
-function parseHistory(input: unknown): Turn[] {
-  if (!Array.isArray(input)) return [];
-  return input
-    .filter(
-      (item): item is { role: string; text: string } =>
-        typeof item === "object" &&
-        item !== null &&
-        (("role" in item && item.role === "user") || item.role === "model") &&
-        "text" in item &&
-        typeof item.text === "string",
-    )
-    .map((item) => ({
-      role: item.role as "user" | "model",
-      // A model turn is our own text coming back; capping it keeps a long
-      // answer from crowding out the turns that matter.
-      text: item.text.slice(0, 4000),
-    }))
-    .slice(-8);
+function lastQuestion(input: unknown): { role: "user"; text: string } | null {
+  if (!Array.isArray(input) || input.length === 0) return null;
+  const last: unknown = input[input.length - 1];
+  if (typeof last !== "object" || last === null) return null;
+  const { role, text } = last as { role?: unknown; text?: unknown };
+  if (role !== "user" || typeof text !== "string") return null;
+  return { role: "user", text };
 }

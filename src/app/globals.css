@@ -1,6 +1,13 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+/* One dark theme: dark: variants apply always, not by the OS preference. */
+@custom-variant dark (&:where(:root, :root *));
+
+:root {
+  color-scheme: dark;
+}
+
 /*
   VFA Platform design tokens — dark-navy single theme.
   Source of truth: docs/08-design-system.md §3.

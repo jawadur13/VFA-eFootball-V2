@@ -25,6 +25,8 @@ export type ChatRow = {
   outcome: string;
   refusalReason: string | null;
   ip: string | null;
+  /** Salted hash; the only address-like value new rows carry. */
+  ipHash: string | null;
   language: string | null;
   tokensIn: number | null;
   tokensOut: number | null;
@@ -50,7 +52,7 @@ export async function listChatLog(query: ChatQuery): Promise<{
   let request = supabase
     .from("chat_messages")
     .select(
-      "id, session_id, question, answer, outcome, refusal_reason, ip, language, tokens_in, tokens_out, latency_ms, model, created_at",
+      "id, session_id, question, answer, outcome, refusal_reason, ip, ip_hash, language, tokens_in, tokens_out, latency_ms, model, created_at",
     )
     .order("created_at", { ascending: false });
 
@@ -77,6 +79,7 @@ export async function listChatLog(query: ChatQuery): Promise<{
       outcome: row.outcome,
       refusalReason: row.refusal_reason,
       ip: row.ip,
+      ipHash: row.ip_hash,
       language: row.language,
       tokensIn: row.tokens_in,
       tokensOut: row.tokens_out,

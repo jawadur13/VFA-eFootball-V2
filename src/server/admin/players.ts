@@ -49,21 +49,7 @@ export async function findPlayers(term: string, limit = 12): Promise<PlayerMatch
     limit_to: limit,
   });
 
-  /*
-    The type generator describes every function's return as `Json`, because it
-    reads the catalogue rather than the function body. The shape is fixed by
-    the migration's `returns table (...)`, so it is written out once here.
-  */
-  type FindRow = {
-    id: string;
-    name: string;
-    disambiguator: string | null;
-    position: Position;
-    team_id: string | null;
-    score: number;
-  };
-
-  const rows = (found ?? []) as unknown as FindRow[];
+  const rows = found ?? [];
   if (rows.length === 0) return [];
 
   const ids = rows.map((row) => row.id);

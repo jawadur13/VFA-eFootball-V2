@@ -60,6 +60,11 @@ writes. Only the owner can reopen one.
 
 ### 1. Install
 
+Node 22.18 or newer in the 22 line (`.nvmrc` pins 22.18; `engines` says `22.x` so
+Vercel stays on 22 rather than jumping to 24): the scripts import TypeScript
+modules from `src/` directly and rely on Node's built-in type stripping, which
+needs 22.18 or later.
+
 ```bash
 npm install
 ```
@@ -70,19 +75,31 @@ npm install
 cp .env.example .env.local
 ```
 
-| Variable                               | Purpose                                                                                                           |
-| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_SUPABASE_URL`             | Supabase project URL                                                                                              |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Browser-safe key — only ever exposes RLS-guarded reads                                                            |
-| `NEXT_PUBLIC_SITE_URL`                 | Canonical origin, used for metadata, sitemap and robots. Falls back to Vercel's production URL, then to localhost |
-| `SUPABASE_SECRET_KEY`                  | **Server only** — bypasses RLS. Never expose to the browser                                                       |
-| `SUPABASE_DB_URL`                      | Direct Postgres connection string, used by the migration runner                                                   |
-| `ADMIN_EMAIL` / `ADMIN_PASSWORD`       | The owner account — seeded once, and used by the verification scripts                                             |
-| `CRON_SECRET`                          | Shared secret for the keep-alive route that stops the free tier pausing                                           |
+| Variable                               | Where       | Purpose                                                                                                                                                                     |
+| -------------------------------------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`             | public      | Supabase project URL                                                                                                                                                        |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | public      | Browser-safe key, only ever exposes RLS-guarded reads                                                                                                                       |
+| `NEXT_PUBLIC_SITE_URL`                 | public      | Canonical origin, used for metadata, sitemap and robots. Falls back to `VERCEL_PROJECT_PRODUCTION_URL`, then to `http://localhost:3000`                                     |
+| `SUPABASE_SECRET_KEY`                  | server only | Bypasses RLS. Never expose to the browser                                                                                                                                   |
+| `SUPABASE_DB_URL`                      | server only | Direct Postgres connection string, used by the migration runner                                                                                                             |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD`       | scripts     | The owner account, seeded once and used by the verification scripts                                                                                                         |
+| `ADMIN_NAME`                           | scripts     | Optional. Display name for the seeded owner. Defaults to `VFA Admin`                                                                                                        |
+| `CRON_SECRET`                          | server only | Shared secret for the keep-alive route that stops the free tier pausing                                                                                                     |
+| `ERROR_WEBHOOK_URL`                    | server only | Optional. Server-side failures are POSTed here as JSON as well as logged                                                                                                    |
+| `GEMINI_API_KEYS`                      | server only | The assistant's model keys, comma-separated. Unset, the assistant says it is unavailable                                                                                    |
+| `GEMINI_MODEL`                         | server only | Optional. Primary model. Defaults to `gemini-3.1-flash-lite`                                                                                                                |
+| `GEMINI_FALLBACK_MODELS`               | server only | Optional. Comma-separated models tried after the primary fails. Defaults to `gemini-3.5-flash-lite,gemini-3.6-flash`                                                        |
+| `CHAT_DAILY_CAP`                       | server only | Optional. Questions the assistant answers per league day, from everybody together. Defaults to `2000`                                                                       |
+| `CHAT_HISTORY_SECRET`                  | server only | Signs the assistant's past answers so a visitor cannot forge them. Any long random string, the same on every instance. Falls back to one derived from `SUPABASE_SECRET_KEY` |
+| `CHAT_IP_SALT`                         | server only | Optional. Salt for the hashed visitor address in `chat_messages.ip_hash`. Falls back to one derived from `SUPABASE_SECRET_KEY`                                              |
+| `CHAT_DIGEST_TOKEN_BUDGET`             | server only | Optional. Token budget for the league digest sent to the model. Defaults to `200000`; over it, the oldest seasons lose their match rows first                               |
 
 Optional, for the verification scripts: `SMOKE_BASE_URL` (defaults to
 `http://localhost:3000`) and `SMOKE_MANAGER_EMAIL` / `SMOKE_MANAGER_PASSWORD` to
 include the manager dashboard in the smoke run.
+
+"Public" variables are inlined into the browser bundle; everything else is read
+on the server only. `.env.example` lists the same variables.
 
 ### 3. Apply database migrations
 
@@ -92,7 +109,7 @@ Each file runs in its own transaction and is recorded in `schema_migrations`, so
 re-running only applies what is new.
 
 ```bash
-npm run db:migrate      # apply pending migrations
+npm run db:migrate      # apply pending migrations (against the live project: add -- --apply --production)
 npm run db:status       # list applied / pending, change nothing
 ```
 
@@ -118,6 +135,11 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ## Scripts
 
+Scripts that write refuse to run against the production project unless you pass
+both `--apply` and `--production` (`assertSafeTarget()` in `scripts/lib/env.mjs`).
+`scripts/clear-demo.mjs` is a dry run unless `--apply` is given. Scripts with a
+`--dry` / `--dry-run` / `--status` mode can read production without the flags.
+
 | Command                            | Description                                                  |
 | ---------------------------------- | ------------------------------------------------------------ |
 | `npm run dev`                      | Start the dev server                                         |
@@ -126,6 +148,7 @@ Open [http://localhost:3000](http://localhost:3000).
 | `npm run lint`                     | ESLint                                                       |
 | `npm run typecheck`                | `tsc --noEmit`                                               |
 | `npm test`                         | Vitest unit tests                                            |
+| `npm run test:coverage`            | Vitest with a v8 coverage summary for `src/lib` and `src/server` |
 | `npm run db:migrate` / `db:status` | Apply / list migrations                                      |
 | `npm run db:types`                 | Regenerate `src/lib/database.types.ts`                       |
 | `npm run db:engine-check`          | Standings, tie-breaks, aggregates, bracket advancement       |
@@ -139,6 +162,15 @@ Open [http://localhost:3000](http://localhost:3000).
 | `npm run ui:responsive`            | Every page scanned for what would push it wider than a phone |
 | `npm run ui:filters`               | Every search and filter, proved against real rows            |
 | `npm run ui:og`                    | What a link to the site looks like pasted into a chat        |
+
+### Security headers
+
+`next.config.ts` sends `X-Frame-Options: DENY`, `nosniff`, a Referrer-Policy and
+a Permissions-Policy on every route. The Content-Security-Policy goes out as
+**`Content-Security-Policy-Report-Only`** until it has been checked in a
+browser: load the public pages, `/admin` and `/dashboard` with the console
+open, fix every violation it logs, then switch `CSP_HEADER` in
+`src/lib/security-headers.ts` to `Content-Security-Policy` to enforce it.
 
 ## Verification
 

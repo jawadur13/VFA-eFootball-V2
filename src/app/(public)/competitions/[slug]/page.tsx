@@ -1,8 +1,19 @@
+import { atLeastOne } from "@/lib/static-params";
+import { listCompetitions } from "@/server/public/competitions";
 import { notFound } from "next/navigation";
 import { getCurrentSeason } from "@/server/public/seasons";
 import { getCompetition } from "@/server/public/competitions";
 import { CompetitionView } from "@/components/public/season/competition-view";
 import { OG_BASE } from "@/lib/og";
+
+/** The live season's competitions; the archive has its own route. */
+export async function generateStaticParams() {
+  const season = await getCurrentSeason();
+  const rows = season
+    ? (await listCompetitions(season.id)).map((c) => ({ slug: c.slug }))
+    : [];
+  return atLeastOne(rows, "slug");
+}
 
 export async function generateMetadata({
   params,
@@ -12,7 +23,7 @@ export async function generateMetadata({
   const { slug } = await params;
   const season = await getCurrentSeason();
   const competition = season ? await getCompetition(season.id, slug) : null;
-  const title = `${competition?.name ?? "Competition"} — VFA`;
+  const title = `${competition?.name ?? "Competition"}`;
   const description = competition
     ? `Fixtures, results and standings for the ${competition.name}${season ? ` in ${season.name}` : ""}.`
     : undefined;
@@ -29,8 +40,7 @@ export default async function CompetitionHubPage({
 }: {
   params: Promise<{ slug: string }>;
 }) {
-  const { slug } = await params;
-  const season = await getCurrentSeason();
+  const [{ slug }, season] = await Promise.all([params, getCurrentSeason()]);
   if (!season) notFound();
 
   const competition = await getCompetition(season.id, slug);

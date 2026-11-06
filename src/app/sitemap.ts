@@ -1,48 +1,22 @@
 import type { MetadataRoute } from "next";
-import { publicClient } from "@/server/db";
 import { getCurrentSeason, listSeasons } from "@/server/public/seasons";
+import { getSitemapData } from "@/server/public/sitemap-data";
 import { SITE_URL } from "@/lib/site-url";
 
 /**
- * Only public, indexable URLs. The live season sits on the short canonical paths
+ * Only public, indexable URLs.
+ *
+ * `lastModified` is only emitted where the database knows a real date (an
+ * article's publication, a season's end). Stamping every URL with "now" tells
+ * a crawler the whole site changed at every fetch, so it learns to ignore the
+ * field; leaving it out is honest.
+ * The live season sits on the short canonical paths
  * and archived seasons live under /seasons/<slug> (D15), so both are listed.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const supabase = publicClient();
-  const now = new Date();
-
-  const [season, seasons, teams, news] = await Promise.all([
-    getCurrentSeason(),
-    listSeasons(),
-    supabase.from("teams").select("slug"),
-    supabase.from("news").select("slug, published_at").eq("status", "published"),
-  ]);
-
-  // Player and manager profiles are real destinations — a search for a player's
-  // name should find one (P6.5). Retired people keep their page (D30/D44), so
-  // they stay listed.
-  const [players, managers] = await Promise.all([
-    supabase.from("players").select("id"),
-    supabase.from("managers").select("id"),
-  ]);
-
-  /*
-    Played matches only. A fixture's page exists and says "scheduled", which
-    is true but not worth a search engine's time — and the page changes the
-    moment the result goes in, so listing it early only invites a crawl of
-    something that is about to be replaced.
-  */
-  const matches = season
-    ? await supabase
-        .from("matches")
-        .select("id, competitions!inner(season_id)")
-        .eq("competitions.season_id", season.id)
-        .eq("status", "played")
-    : { data: [] };
-
-  const competitions = season
-    ? await supabase.from("competitions").select("slug").eq("season_id", season.id)
-    : { data: [] };
+  const [season, seasons] = await Promise.all([getCurrentSeason(), listSeasons()]);
+  const { teams, news, players, managers, playedMatches, liveCompetitionSlugs } =
+    await getSitemapData(season?.id ?? null);
 
   const staticPaths: {
     path: string;
@@ -63,6 +37,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "players", changeFrequency: "weekly", priority: 0.6 },
     { path: "managers", changeFrequency: "weekly", priority: 0.6 },
     { path: "stats", changeFrequency: "daily", priority: 0.7 },
+    { path: "records", changeFrequency: "weekly", priority: 0.6 },
+    { path: "matchday", changeFrequency: "daily", priority: 0.7 },
     { path: "seasons", changeFrequency: "yearly", priority: 0.5 },
     { path: "honours", changeFrequency: "yearly", priority: 0.5 },
     { path: "rules", changeFrequency: "monthly", priority: 0.4 },
@@ -70,73 +46,71 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const entries: MetadataRoute.Sitemap = staticPaths.map((s) => ({
     url: `${SITE_URL}/${s.path}`,
-    lastModified: now,
     changeFrequency: s.changeFrequency,
     priority: s.priority,
   }));
 
-  for (const competition of competitions.data ?? []) {
+  for (const slug of liveCompetitionSlugs) {
     entries.push({
-      url: `${SITE_URL}/competitions/${competition.slug}`,
-      lastModified: now,
+      url: `${SITE_URL}/competitions/${slug}`,
       changeFrequency: "daily",
       priority: 0.8,
     });
   }
 
-  // Archived seasons are self-canonical, so every section of one is indexable.
+  /*
+    Archived seasons are self-canonical, so every section of one is indexable.
+    The live season is not listed here: its pages canonicalise to the short
+    paths above, and listing both only splits the signal.
+  */
   for (const archived of seasons) {
-    if (archived.status === "upcoming") continue;
+    if (archived.status !== "completed") continue;
     for (const section of ["", "/competitions", "/standings", "/results", "/stats"]) {
       entries.push({
         url: `${SITE_URL}/seasons/${archived.slug}${section}`,
-        lastModified: archived.ended_on ? new Date(archived.ended_on) : now,
-        changeFrequency: archived.status === "completed" ? "yearly" : "weekly",
+        ...(archived.ended_on ? { lastModified: new Date(archived.ended_on) } : {}),
+        changeFrequency: "yearly",
         priority: section === "" ? 0.5 : 0.4,
       });
     }
   }
 
-  for (const team of teams.data ?? []) {
+  for (const team of teams) {
     entries.push({
       url: `${SITE_URL}/teams/${team.slug}`,
-      lastModified: now,
       changeFrequency: "weekly",
       priority: 0.6,
     });
   }
 
-  for (const player of players.data ?? []) {
+  for (const player of players) {
     entries.push({
       url: `${SITE_URL}/players/${player.id}`,
-      lastModified: now,
       changeFrequency: "weekly",
       priority: 0.4,
     });
   }
 
-  for (const manager of managers.data ?? []) {
+  for (const manager of managers) {
     entries.push({
       url: `${SITE_URL}/managers/${manager.id}`,
-      lastModified: now,
       changeFrequency: "monthly",
       priority: 0.4,
     });
   }
 
-  for (const match of matches.data ?? []) {
+  for (const match of playedMatches) {
     entries.push({
       url: `${SITE_URL}/matches/${match.id}`,
-      lastModified: now,
       changeFrequency: "monthly",
       priority: 0.5,
     });
   }
 
-  for (const article of news.data ?? []) {
+  for (const article of news) {
     entries.push({
       url: `${SITE_URL}/news/${article.slug}`,
-      lastModified: article.published_at ? new Date(article.published_at) : now,
+      ...(article.published_at ? { lastModified: new Date(article.published_at) } : {}),
       changeFrequency: "monthly",
       priority: 0.6,
     });

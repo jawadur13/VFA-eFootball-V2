@@ -11,6 +11,13 @@ export default defineConfig({
   test: {
     include: ["src/**/*.test.ts"],
     environment: "node",
+    coverage: {
+      provider: "v8",
+      // The logic worth measuring: pure helpers and server modules.
+      include: ["src/lib/**", "src/server/**"],
+      exclude: ["**/*.test.ts", "src/lib/database.types.ts"],
+      reporter: ["text-summary"],
+    },
   },
   resolve: {
     alias: {

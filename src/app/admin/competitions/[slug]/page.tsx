@@ -20,7 +20,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  return { title: `${slug} — VFA Admin` };
+  return { title: `${slug}` };
 }
 
 type Config = { away_goals?: boolean; two_legged_ko?: boolean };

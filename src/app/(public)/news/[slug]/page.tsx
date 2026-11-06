@@ -1,9 +1,18 @@
+import { atLeastOne } from "@/lib/static-params";
+import { JsonLd } from "@/components/json-ld";
+import { newsArticle } from "@/lib/structured-data";
+import { listNews } from "@/server/public/content";
 import Link from "next/link";
 import { RemoteImage } from "@/components/public/remote-image";
 import { Markdown } from "@/components/markdown";
 import { notFound } from "next/navigation";
 import { getArticle } from "@/server/public/content";
 import { DEFAULT_OG_IMAGE, OG_BASE } from "@/lib/og";
+import { formatLeague } from "@/lib/league-time";
+
+export async function generateStaticParams() {
+  return atLeastOne((await listNews()).map((article) => ({ slug: article.slug })), "slug");
+}
 
 export async function generateMetadata({
   params,
@@ -12,9 +21,9 @@ export async function generateMetadata({
 }) {
   const { slug } = await params;
   const article = await getArticle(slug);
-  if (!article) return { title: "Article — VFA" };
+  if (!article) return { title: "Article" };
   return {
-    title: `${article.title} — VFA`,
+    title: `${article.title}`,
     description: article.excerpt ?? undefined,
     openGraph: {
       ...OG_BASE,
@@ -36,21 +45,27 @@ export default async function ArticlePage({
   if (!article) notFound();
 
   const publishedAt = article.published_at
-    ? new Date(article.published_at).toLocaleDateString("en-GB", {
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-      })
+    ? formatLeague(article.published_at, "date")
     : null;
 
   return (
     <article className="mx-auto flex w-full max-w-3xl flex-col gap-6">
+      <JsonLd
+        data={newsArticle({
+          title: article.title,
+          slug,
+          excerpt: article.excerpt,
+          coverUrl: article.cover_url,
+          publishedAt: article.published_at,
+          authorName: article.profiles?.display_name,
+        })}
+      />
       <Link href="/news" className="text-body text-fg-muted hover:text-fg">
         ← All news
       </Link>
 
       <header className="flex flex-col gap-2">
-        <h1 className="text-display font-display text-fg">{article.title}</h1>
+        <h1 className="text-title font-display break-words text-fg sm:text-display">{article.title}</h1>
         <div className="flex flex-wrap items-center gap-2 text-body text-fg-subtle">
           {publishedAt ? <span>{publishedAt}</span> : null}
           {article.profiles?.display_name ? (
@@ -68,7 +83,7 @@ export default async function ArticlePage({
           alt=""
           width={1200}
           height={675}
-          priority
+          preload
           sizes="(max-width: 768px) 100vw, 768px"
           className="aspect-video w-full rounded-xl object-cover"
         />

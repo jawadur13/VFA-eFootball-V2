@@ -109,6 +109,7 @@ export type Database = {
           model: string | null
           cached: boolean
           created_at: string
+          ip_hash: string | null
         }
         Insert: {
           id?: string
@@ -126,6 +127,7 @@ export type Database = {
           model?: string | null
           cached?: boolean
           created_at?: string
+          ip_hash?: string | null
         }
         Update: {
           id?: string
@@ -143,6 +145,7 @@ export type Database = {
           model?: string | null
           cached?: boolean
           created_at?: string
+          ip_hash?: string | null
         }
         Relationships: []
       }
@@ -620,6 +623,7 @@ export type Database = {
           subject_name: string
           note: string | null
           created_at: string
+          club_name: string | null
         }
         Insert: {
           id?: string
@@ -631,6 +635,7 @@ export type Database = {
           subject_name: string
           note?: string | null
           created_at?: string
+          club_name?: string | null
         }
         Update: {
           id?: string
@@ -642,6 +647,7 @@ export type Database = {
           subject_name?: string
           note?: string | null
           created_at?: string
+          club_name?: string | null
         }
         Relationships: [
           {
@@ -819,6 +825,27 @@ export type Database = {
           },
         ]
       }
+      rate_limits: {
+        Row: {
+          key: string
+          window_start: string
+          count: number
+          expires_at: string
+        }
+        Insert: {
+          key: string
+          window_start: string
+          count?: number
+          expires_at: string
+        }
+        Update: {
+          key?: string
+          window_start?: string
+          count?: number
+          expires_at?: string
+        }
+        Relationships: []
+      }
       roster_memberships: {
         Row: {
           id: string
@@ -832,6 +859,7 @@ export type Database = {
           left_on: string | null
           joined_gameweek_id: string | null
           left_gameweek_id: string | null
+          closed_by_season_close: boolean
         }
         Insert: {
           id?: string
@@ -845,6 +873,7 @@ export type Database = {
           left_on?: string | null
           joined_gameweek_id?: string | null
           left_gameweek_id?: string | null
+          closed_by_season_close?: boolean
         }
         Update: {
           id?: string
@@ -858,6 +887,7 @@ export type Database = {
           left_on?: string | null
           joined_gameweek_id?: string | null
           left_gameweek_id?: string | null
+          closed_by_season_close?: boolean
         }
         Relationships: [
           {
@@ -1450,6 +1480,14 @@ export type Database = {
       }
     }
     Views: {
+      news_authors: {
+        Row: {
+          news_id: string | null
+          slug: string | null
+          display_name: string | null
+        }
+        Relationships: []
+      }
       player_competition_stats: {
         Row: {
           player_id: string | null
@@ -1481,43 +1519,71 @@ export type Database = {
       }
       can_write_media: {
         Args: { object_name: string }
+        Returns: boolean
+      }
+      close_season: {
+        Args: { p_season: string; p_payload: Json }
         Returns: Json
+      }
+      club_at_match: {
+        Args: { p_player: string; p_match: string }
+        Returns: string | null
+      }
+      create_knockout_tie: {
+        Args: { p_competition: string; p_stage: string; p_home: string; p_away: string; p_bracket_slot: string; p_two_legged: boolean }
+        Returns: string
       }
       current_manager_id: {
         Args: Record<PropertyKey, never>
-        Returns: string
+        Returns: string | null
       }
       find_players: {
-        Args: { term: string; limit_to: Json }
-        Returns: Json
+        Args: { term: string; limit_to?: number }
+        Returns: { id: string; name: string; disambiguator: string | null; position: Database["public"]["Enums"]["player_position"]; team_id: string | null; score: number }[]
       }
       has_capability: {
         Args: { cap: Database["public"]["Enums"]["admin_capability"] }
-        Returns: Json
+        Returns: boolean
+      }
+      hit_rate_limit: {
+        Args: { p_key: string; p_limit: number; p_window_seconds: number }
+        Returns: boolean
       }
       immutable_unaccent: {
-        Args: { text: Json }
+        Args: { arg1: string }
         Returns: string
       }
       is_admin: {
         Args: Record<PropertyKey, never>
-        Returns: Json
+        Returns: boolean
       }
       is_internal_write: {
         Args: Record<PropertyKey, never>
-        Returns: Json
+        Returns: boolean
       }
       is_owner: {
         Args: Record<PropertyKey, never>
-        Returns: Json
+        Returns: boolean
       }
       is_service_role: {
         Args: Record<PropertyKey, never>
-        Returns: Json
+        Returns: boolean
+      }
+      match_squads: {
+        Args: { p_match: string }
+        Returns: { player_id: string; team_id: string; priority: number }[]
+      }
+      merge_players: {
+        Args: { p_keep: string; p_merge: string }
+        Returns: undefined
       }
       played_for_at: {
         Args: { player: string; club: string; match: string }
-        Returns: Json
+        Returns: boolean
+      }
+      players_at_match: {
+        Args: { p_match: string }
+        Returns: { player_id: string; team_id: string }[]
       }
       rank_stage_standings: {
         Args: { p_stage_id: string }
@@ -1527,9 +1593,21 @@ export type Database = {
         Args: { p_stage_id: string }
         Returns: undefined
       }
+      regenerate_stage_fixtures: {
+        Args: { p_stage_id: string; p_rounds: Json }
+        Returns: undefined
+      }
+      reopen_season: {
+        Args: { p_season: string }
+        Returns: Json
+      }
       stage_level_rows: {
         Args: { p_stage_id: string }
-        Returns: Json
+        Returns: { standing_id: string; team_id: string; group_id: string | null; points: number; adjustment: number; total_points: number; goal_diff: number; goals_for: number; h2h_pts: number }[]
+      }
+      transfer_player: {
+        Args: { p_player: string; p_to_team: string | null }
+        Returns: undefined
       }
     }
     Enums: {

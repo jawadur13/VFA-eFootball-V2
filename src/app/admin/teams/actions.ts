@@ -1,18 +1,15 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
-import { expire } from "@/server/admin/expire";
+import { invalidate } from "@/server/admin/invalidate";
 import { requireCapability } from "@/server/auth";
 import { authedClient } from "@/server/db";
 import { writeAudit } from "@/server/audit";
-import { guarded, ok, fail, isUniqueViolation, type ActionResult } from "@/server/admin/shared";
+import { guarded, ok, fail, isUniqueViolation, type ActionResult, dbFail, dbMessage } from "@/server/admin/shared";
 import { slugify } from "@/lib/utils";
+import { bioOverLimitMessage } from "@/lib/limits";
 
 function revalidateTeams() {
-  expire("teams");
-  revalidatePath("/admin/teams");
-  expire("teams");
-  revalidatePath("/teams");
+  invalidate(["teams"], ["/admin/teams", "/teams"]);
 }
 
 export async function createTeam(
@@ -44,7 +41,7 @@ export async function createTeam(
       return fail(
         isUniqueViolation(error)
           ? "A club with that name already exists."
-          : error.message,
+          : dbMessage(error),
       );
     }
 
@@ -76,6 +73,8 @@ export async function updateTeam(
 
     if (!id) return fail("Missing club id.");
     if (!name || !shortName) return fail("Name and short name are required.");
+    const bioProblem = bioOverLimitMessage(bio);
+    if (bioProblem) return fail(bioProblem);
 
     const { data: before } = await supabase
       .from("teams")
@@ -99,7 +98,7 @@ export async function updateTeam(
       return fail(
         isUniqueViolation(error)
           ? "A club with that name already exists."
-          : error.message,
+          : dbMessage(error),
       );
     }
 
@@ -133,7 +132,7 @@ export async function setTeamStatus(
     if (!id) return fail("Missing club id.");
 
     const { error } = await supabase.from("teams").update({ status }).eq("id", id);
-    if (error) return fail(error.message);
+    if (error) return dbFail(error);
 
     await writeAudit(actor, {
       action: status === "retired" ? "team.retire" : "team.reinstate",

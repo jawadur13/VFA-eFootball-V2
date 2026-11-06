@@ -6,10 +6,10 @@ import { Button } from "@/components/ui/button";
 
 export default function Error({
   error,
-  reset,
+  unstable_retry,
 }: {
   error: Error & { digest?: string };
-  reset: () => void;
+  unstable_retry: () => void;
 }) {
   useEffect(() => {
     console.error(error);
@@ -29,7 +29,7 @@ export default function Error({
           if it persists.
         </p>
       </div>
-      <Button onClick={reset}>Try again</Button>
+      <Button onClick={() => unstable_retry()}>Try again</Button>
     </div>
   );
 }

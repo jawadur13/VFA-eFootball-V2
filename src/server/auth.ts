@@ -156,15 +156,3 @@ export async function requireCapability(capability: AdminCapability): Promise<Ac
   }
   return actor;
 }
-
-/** The manager row owned by this actor, if any. */
-export async function currentManagerId(actor: Actor): Promise<string | null> {
-  if (actor.role !== "manager") return null;
-  const supabase = await authedClient();
-  const { data } = await supabase
-    .from("managers")
-    .select("id")
-    .eq("profile_id", actor.id)
-    .maybeSingle();
-  return data?.id ?? null;
-}

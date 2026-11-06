@@ -9,7 +9,7 @@ import { TieCard } from "./tie-card";
 import { AdjustmentsPanel } from "./adjustments-panel";
 import { PageHeader } from "@/components/ui/page-header";
 
-export const metadata = { title: "Standings — VFA Admin" };
+export const metadata = { title: "Standings" };
 
 /**
  * Two different powers over the same tables, so each section appears only for

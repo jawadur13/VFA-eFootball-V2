@@ -1,78 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useEffect, useRef, useState } from "react";
-import { toast } from "sonner";
-import { Trash2, Plus } from "lucide-react";
-import {
-  createMatch,
-  wireBracket,
-  deleteMatch,
-  createRound,
-  updateRound,
-  deleteRound,
-  assignRound,
-  assignRoundToGameweek,
-} from "./fixtures-actions";
-import type { ActionResult } from "@/server/admin/shared";
+import { useId, useState } from "react";
+import { wireBracket } from "./fixtures-actions";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
-type Team = { id: string; name: string };
-type RoundOption = { id: string; number: number; label: string | null };
-type StageOption = {
-  id: string;
-  name: string;
-  type: string;
-  rounds: RoundOption[];
-};
-type GameweekOption = { id: string; label: string };
-type MatchRow = {
-  id: string;
-  stage_id: string;
-  stage_name: string;
-  round_id: string | null;
-  round_label: string | null;
-  gameweek_id: string | null;
-  home_name: string | null;
-  away_name: string | null;
-  home_score: number | null;
-  away_score: number | null;
-  status: string;
-  bracket_slot: string | null;
-  /** True on a tie — the pairing, whose score is the aggregate of its legs. */
-  is_two_legged: boolean;
-  /** 1 or 2 when this row is a leg of one (0025). */
-  leg: number | null;
-  /** A level tie that a supermatch decided. */
-  decided_by_supermatch: boolean;
-  /** This row is that supermatch — otherwise nothing here would say so. */
-  is_supermatch: boolean;
-};
+import { TBD, useToastAction, type Team, type RoundOption, type StageOption, type GameweekOption, type MatchRow } from "./fixtures-shared";
+import { CreateMatch, DeleteMatch, AssignMatchRound } from "./match-controls";
+import { CreateRound, EditRound, DeleteRound, AssignRoundToGameweek } from "./round-controls";
 
-const initial: ActionResult = { error: null };
-const TBD = "Nihil"; // placeholder shown for undecided knockout slots
-
-function useToastAction(
-  fn: (p: ActionResult, f: FormData) => Promise<ActionResult>,
-) {
-  const [state, action, pending] = useActionState(fn, initial);
-  const wasPending = useRef(false);
-  useEffect(() => {
-    if (wasPending.current && !pending && state.error) toast.error(state.error);
-    wasPending.current = pending;
-  }, [pending, state]);
-  return [action, pending] as const;
-}
 
 export function FixturesManager({
   competitionId,
@@ -257,7 +196,7 @@ function MatchTable({
             <th className="px-3 py-2 font-medium">Score</th>
             <th className="px-3 py-2 font-medium">Status</th>
             <th className="px-3 py-2 font-medium">Round</th>
-            <th className="px-3 py-2 text-right font-medium">Actions</th>
+            <th className="sticky right-0 bg-bg-elev px-3 py-2 text-right font-medium shadow-[-8px_0_8px_-8px_rgba(0,0,0,.4)]">Actions</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-border">
@@ -311,7 +250,7 @@ function MatchTable({
                   roundOptions={roundOptions}
                 />
               </td>
-              <td className="px-3 py-2">
+              <td className="sticky right-0 bg-bg-elev px-3 py-2 shadow-[-8px_0_8px_-8px_rgba(0,0,0,.4)]">
                 <div className="flex items-center justify-end gap-1">
                   <Button asChild variant="ghost" size="sm">
                     <Link href={`/admin/matches/${m.id}`}>Result</Link>
@@ -327,308 +266,6 @@ function MatchTable({
   );
 }
 
-function CreateMatch({
-  competitionId,
-  slug,
-  stages,
-  participants,
-}: {
-  competitionId: string;
-  slug: string;
-  stages: StageOption[];
-  participants: Team[];
-}) {
-  const [stageId, setStageId] = useState(stages[0]?.id ?? "");
-  const [home, setHome] = useState("");
-  const [away, setAway] = useState("");
-  const [action, pending] = useToastAction(createMatch);
-
-  const selectedStage = stages.find((s) => s.id === stageId);
-  const isSwiss = selectedStage?.type === "swiss";
-
-  return (
-    <form
-      action={action}
-      className="flex flex-wrap items-end gap-2 rounded-md bg-bg-raised p-3"
-    >
-      <input type="hidden" name="competition_id" value={competitionId} />
-      <input type="hidden" name="slug" value={slug} />
-      <input type="hidden" name="stage_id" value={stageId} />
-      <input type="hidden" name="home_team_id" value={home} />
-      <input type="hidden" name="away_team_id" value={away} />
-
-      <div className="flex w-full flex-col gap-1 sm:w-auto">
-        <Label className="text-small">Stage</Label>
-        <Select value={stageId} onValueChange={setStageId}>
-          <SelectTrigger className="w-full sm:w-40">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {stages.map((s) => (
-              <SelectItem key={s.id} value={s.id}>
-                {s.name} ({s.type})
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
-
-      <div className="flex w-full flex-col gap-1 sm:w-auto">
-        <Label className="text-small">
-          {isSwiss ? "Home (required)" : "Home (optional / TBD)"}
-        </Label>
-        <Select value={home} onValueChange={setHome}>
-          <SelectTrigger className="w-full sm:w-40">
-            <SelectValue placeholder={isSwiss ? "Select home team" : "TBD"} />
-          </SelectTrigger>
-          <SelectContent>
-            {participants.map((t) => (
-              <SelectItem key={t.id} value={t.id}>
-                {t.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
-
-      <div className="flex w-full flex-col gap-1 sm:w-auto">
-        <Label className="text-small">
-          {isSwiss ? "Away (required)" : "Away (optional / TBD)"}
-        </Label>
-        <Select value={away} onValueChange={setAway}>
-          <SelectTrigger className="w-full sm:w-40">
-            <SelectValue placeholder={isSwiss ? "Select away team" : "TBD"} />
-          </SelectTrigger>
-          <SelectContent>
-            {participants.map((t) => (
-              <SelectItem key={t.id} value={t.id}>
-                {t.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
-
-      <div className="flex flex-col gap-1">
-        <Label htmlFor="bracket_slot" className="text-small">
-          Bracket label
-        </Label>
-        <Input
-          id="bracket_slot"
-          name="bracket_slot"
-          placeholder="SF1"
-          className="w-24"
-        />
-      </div>
-
-      <label className="flex items-center gap-2 pb-2 text-body text-fg-muted">
-        <input
-          type="checkbox"
-          name="is_two_legged"
-          className="size-4 accent-[var(--accent-blue)]"
-        />
-        Two-legged
-      </label>
-
-      <Button
-        type="submit"
-        disabled={pending || !stageId || (isSwiss && (!home || !away))}
-      >
-        <Plus className="size-4" />
-        Add match
-      </Button>
-    </form>
-  );
-}
-
-function DeleteMatch({ id, slug }: { id: string; slug: string }) {
-  const [action, pending] = useToastAction(deleteMatch);
-  return (
-    <form action={action}>
-      <input type="hidden" name="id" value={id} />
-      <input type="hidden" name="slug" value={slug} />
-      <Button
-        type="submit"
-        variant="ghost"
-        size="icon"
-        disabled={pending}
-        aria-label="Delete match"
-        className="text-fg-muted hover:text-danger"
-      >
-        <Trash2 className="size-4" />
-      </Button>
-    </form>
-  );
-}
-
-// Move a single match into another round (or clear it → Unassigned).
-function AssignMatchRound({
-  slug,
-  match,
-  roundOptions,
-}: {
-  slug: string;
-  match: MatchRow;
-  roundOptions: RoundOption[];
-}) {
-  const [roundId, setRoundId] = useState(match.round_id ?? "__none__");
-  const [action, pending] = useToastAction(assignRound);
-  return (
-    <form action={action} className="flex flex-wrap items-center gap-2">
-      <input type="hidden" name="id" value={match.id} />
-      <input type="hidden" name="slug" value={slug} />
-      <input type="hidden" name="round_id" value={roundId} />
-      <Select
-        value={roundId}
-        onValueChange={(v) => setRoundId(v)}
-        disabled={pending}
-      >
-        <SelectTrigger className="w-36">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="__none__">Unassigned</SelectItem>
-          {roundOptions.map((r) => (
-            <SelectItem key={r.id} value={r.id}>
-              {r.label}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-      <Button type="submit" variant="secondary" size="sm" disabled={pending}>
-        Move
-      </Button>
-    </form>
-  );
-}
-
-// Add a new round to a stage.
-function CreateRound({ slug, stageId }: { slug: string; stageId: string }) {
-  const [action, pending] = useToastAction(createRound);
-  return (
-    <form action={action} className="flex flex-wrap items-end gap-2">
-      <input type="hidden" name="stage_id" value={stageId} />
-      <input type="hidden" name="slug" value={slug} />
-      <div className="flex flex-col gap-1">
-        <Label className="text-small">No.</Label>
-        <Input
-          name="number"
-          type="number"
-          min={1}
-          placeholder="1"
-          className="w-16"
-          required
-        />
-      </div>
-      <div className="flex flex-col gap-1">
-        <Label className="text-small">Label (optional)</Label>
-        <Input name="label" placeholder="Round 1" className="w-36" />
-      </div>
-      <Button type="submit" variant="secondary" size="sm" disabled={pending}>
-        <Plus className="size-4" />
-        Round
-      </Button>
-    </form>
-  );
-}
-
-// Rename / renumber an existing round.
-function EditRound({ slug, round }: { slug: string; round: RoundOption }) {
-  const [action, pending] = useToastAction(updateRound);
-  const [open, setOpen] = useState(false);
-  if (!open) {
-    return (
-      <Button
-        type="button"
-        variant="ghost"
-        size="sm"
-        onClick={() => setOpen(true)}
-      >
-        Rename
-      </Button>
-    );
-  }
-  return (
-    <form action={action} className="flex flex-wrap items-end gap-2">
-      <input type="hidden" name="id" value={round.id} />
-      <input type="hidden" name="slug" value={slug} />
-      <Input
-        name="number"
-        type="number"
-        min={1}
-        defaultValue={round.number}
-        className="w-16"
-        required
-      />
-      <Input name="label" defaultValue={round.label ?? ""} className="w-36" />
-      <Button type="submit" variant="secondary" size="sm" disabled={pending}>
-        Save
-      </Button>
-    </form>
-  );
-}
-
-// Delete a round (matches fall back to Unassigned via ON DELETE SET NULL).
-function DeleteRound({ slug, round }: { slug: string; round: RoundOption }) {
-  const [action, pending] = useToastAction(deleteRound);
-  return (
-    <form action={action}>
-      <input type="hidden" name="id" value={round.id} />
-      <input type="hidden" name="slug" value={slug} />
-      <Button
-        type="submit"
-        variant="ghost"
-        size="icon"
-        disabled={pending}
-        aria-label="Delete round"
-        className="text-fg-muted hover:text-danger"
-      >
-        <Trash2 className="size-4" />
-      </Button>
-    </form>
-  );
-}
-
-// Bulk-assign every match in a round to a competition week.
-function AssignRoundToGameweek({
-  slug,
-  round,
-  gameweeks,
-}: {
-  slug: string;
-  round: RoundOption;
-  gameweeks: GameweekOption[];
-}) {
-  const [weekId, setWeekId] = useState("__none__");
-  const [action, pending] = useToastAction(assignRoundToGameweek);
-  return (
-    <form action={action} className="flex flex-wrap items-center gap-2">
-      <input type="hidden" name="round_id" value={round.id} />
-      <input type="hidden" name="slug" value={slug} />
-      <input type="hidden" name="gameweek_id" value={weekId} />
-      <Select
-        value={weekId}
-        onValueChange={(v) => setWeekId(v)}
-        disabled={pending}
-      >
-        <SelectTrigger className="w-full sm:w-48">
-          <SelectValue placeholder="Assign to Gameweek" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="__none__">Unassigned</SelectItem>
-          {gameweeks.map((w) => (
-            <SelectItem key={w.id} value={w.id}>
-              {w.label}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-      <Button type="submit" variant="secondary" size="sm" disabled={pending}>
-        Set week
-      </Button>
-    </form>
-  );
-}
 
 function BracketWiring({
   slug,
@@ -637,6 +274,7 @@ function BracketWiring({
   slug: string;
   matches: MatchRow[];
 }) {
+  const uid = useId();
   const [source, setSource] = useState("");
   const [target, setTarget] = useState("");
   const [slot, setSlot] = useState("home");
@@ -659,9 +297,9 @@ function BracketWiring({
         slot.
       </p>
       <div className="flex flex-col gap-1">
-        <Label className="text-small">Winner of</Label>
+        <Label htmlFor={`${uid}-source`} className="text-small">Winner of</Label>
         <Select value={source} onValueChange={setSource}>
-          <SelectTrigger className="w-full sm:w-56">
+          <SelectTrigger id={`${uid}-source`} className="w-full sm:w-56">
             <SelectValue placeholder="Source match" />
           </SelectTrigger>
           <SelectContent>
@@ -674,9 +312,9 @@ function BracketWiring({
         </Select>
       </div>
       <div className="flex flex-col gap-1">
-        <Label className="text-small">Advances to</Label>
+        <Label htmlFor={`${uid}-target`} className="text-small">Advances to</Label>
         <Select value={target} onValueChange={setTarget}>
-          <SelectTrigger className="w-full sm:w-56">
+          <SelectTrigger id={`${uid}-target`} className="w-full sm:w-56">
             <SelectValue placeholder="Target match" />
           </SelectTrigger>
           <SelectContent>
@@ -691,9 +329,9 @@ function BracketWiring({
         </Select>
       </div>
       <div className="flex flex-col gap-1">
-        <Label className="text-small">Slot</Label>
+        <Label htmlFor={`${uid}-slot`} className="text-small">Slot</Label>
         <Select value={slot} onValueChange={setSlot}>
-          <SelectTrigger className="w-28">
+          <SelectTrigger id={`${uid}-slot`} className="w-28">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -708,3 +346,4 @@ function BracketWiring({
     </form>
   );
 }
+

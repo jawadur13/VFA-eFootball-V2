@@ -17,7 +17,7 @@ import { FilterBar, SearchInput } from "@/components/ui/filters";
 import { matchesText } from "@/lib/filter";
 
 export const metadata = {
-  title: "Honours — VFA",
+  title: "Honours",
   description: "Champions, runners-up and award winners from every VFA season.",
 };
 
@@ -134,8 +134,8 @@ export default async function HonoursPage({
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead className="w-10">#</TableHead>
-                      <TableHead>Club</TableHead>
+                      <TableHead className="sticky left-0 z-10 w-10 bg-bg-elev">#</TableHead>
+                      <TableHead className="sticky left-10 z-10 bg-bg-elev">Club</TableHead>
                       <TableHead className="text-center">Titles</TableHead>
                       <TableHead className="text-center">Runners-up</TableHead>
                       <TableHead>Won</TableHead>
@@ -144,8 +144,8 @@ export default async function HonoursPage({
                   <TableBody>
                     {titles.map((row, index) => (
                       <TableRow key={row.teamSlug ?? row.teamName}>
-                        <TableCell className="tnum text-fg-muted">{index + 1}</TableCell>
-                        <TableCell className="font-medium text-fg">
+                        <TableCell className="tnum sticky left-0 z-10 bg-bg-elev text-fg-muted">{index + 1}</TableCell>
+                        <TableCell className="sticky left-10 z-10 bg-bg-elev font-medium text-fg">
                           {row.teamSlug ? (
                             <Link
                               href={`/teams/${row.teamSlug}`}

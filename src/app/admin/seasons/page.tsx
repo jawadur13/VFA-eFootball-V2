@@ -9,7 +9,7 @@ import { CloseSeasonDialog, ReopenSeasonDialog } from "./close-controls";
 import { buildSeasonCloseReport, closePhrase } from "@/server/admin/season-close";
 import { PageHeader } from "@/components/ui/page-header";
 
-export const metadata = { title: "Seasons — VFA Admin" };
+export const metadata = { title: "Seasons" };
 
 export default async function AdminSeasonsPage() {
   const actor = await requireAdmin();

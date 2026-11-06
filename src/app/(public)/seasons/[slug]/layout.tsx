@@ -1,7 +1,19 @@
+import { atLeastOne } from "@/lib/static-params";
+import { listSeasons } from "@/server/public/seasons";
 import { notFound } from "next/navigation";
 import { getSeasonBySlug, listSwitchableSeasons } from "@/server/public/seasons";
 import { Badge } from "@/components/ui/badge";
 import { ArchiveNav } from "./archive-nav";
+import { SeasonTitle } from "./season-title";
+
+export async function generateStaticParams() {
+  return atLeastOne(
+    (await listSeasons())
+      .filter((season) => season.status !== "upcoming")
+      .map((season) => ({ slug: season.slug })),
+    "slug",
+  );
+}
 
 /**
  * The archive shell (D15).
@@ -24,7 +36,7 @@ export default async function ArchivedSeasonLayout({
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
         <div className="flex flex-wrap items-center gap-2">
-          <h1 className="text-display font-display text-fg">{season.name}</h1>
+          <SeasonTitle name={season.name} />
           <Badge variant={season.status === "active" ? "default" : "outline"}>
             {season.status === "active" ? "live" : "archived"}
           </Badge>

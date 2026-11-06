@@ -1,5 +1,7 @@
 import "server-only";
 
+import { must, mustMaybe } from "@/server/public/must";
+
 import { cacheLife, cacheTag } from "next/cache";
 import { TAG } from "@/server/cache";
 
@@ -18,11 +20,11 @@ export async function getCurrentSeason(): Promise<Season | null> {
   cacheLife("hours");
   cacheTag(TAG.seasons);
   const supabase = publicClient();
-  const { data } = await supabase
+  const data = mustMaybe(await supabase
     .from("seasons")
     .select("*")
     .eq("status", "active")
-    .maybeSingle();
+    .maybeSingle());
   return data ?? null;
 }
 
@@ -31,11 +33,11 @@ export async function getSeasonBySlug(slug: string): Promise<Season | null> {
   cacheLife("hours");
   cacheTag(TAG.seasons);
   const supabase = publicClient();
-  const { data } = await supabase
+  const data = mustMaybe(await supabase
     .from("seasons")
     .select("*")
     .eq("slug", slug)
-    .maybeSingle();
+    .maybeSingle());
   return data ?? null;
 }
 
@@ -45,10 +47,10 @@ export async function listSeasons(): Promise<Season[]> {
   cacheLife("hours");
   cacheTag(TAG.seasons);
   const supabase = publicClient();
-  const { data } = await supabase
+  const data = must(await supabase
     .from("seasons")
     .select("*")
-    .order("number", { ascending: false });
+    .order("number", { ascending: false }));
   return data ?? [];
 }
 
@@ -67,15 +69,4 @@ export async function listSwitchableSeasons(): Promise<
       name: season.name,
       live: season.status === "active",
     }));
-}
-
-/**
- * Resolve the season a page should show: the named one, or the live one.
- * Returns null only when the database has no season at all.
- */
-export async function resolveSeason(slug?: string): Promise<Season | null> {
-  "use cache";
-  cacheLife("hours");
-  cacheTag(TAG.seasons);
-  return slug ? getSeasonBySlug(slug) : getCurrentSeason();
 }

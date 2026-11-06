@@ -15,7 +15,7 @@ import {
 import { PageHeader } from "@/components/ui/page-header";
 import { needsSupermatch } from "@/lib/tie";
 
-export const metadata = { title: "Match — VFA Admin" };
+export const metadata = { title: "Match" };
 
 export default async function MatchDetailPage({
   params,
@@ -29,7 +29,7 @@ export default async function MatchDetailPage({
   const { data: match } = await supabase
     .from("matches")
     .select(
-      "id, competition_id, stage_id, status, home_team_id, away_team_id, home_score, away_score, extra_time, penalties, home_pens, away_pens, winner_team_id, is_two_legged, tie_id, leg, decider_match_id, gameweek_id, bracket_slot, motm_player_id, competitions(name, slug), stages(name), rounds(number, label), groups(name), home:home_team_id(name), away:away_team_id(name), tie:tie_id(id, home_score, away_score, status, home_team_id, away_team_id, decider_match_id, winner:winner_team_id(name)), decides:matches!decider_match_id(id, home_score, away_score, rounds(label), home:home_team_id(name), away:away_team_id(name), winner:winner_team_id(name))",
+      "id, competition_id, stage_id, status, home_team_id, away_team_id, home_score, away_score, extra_time, penalties, home_pens, away_pens, winner_team_id, is_two_legged, tie_id, leg, decider_match_id, gameweek_id, bracket_slot, motm_player_id, competitions(name, slug), stages(name), rounds(number, label), groups(name), home:home_team_id(name), away:away_team_id(name), tie:tie_id(id, home_score, away_score, status, home_team_id, away_team_id, decider_match_id, winner:winner_team_id(name)), decides:matches!decider_match_id(id, home_score, away_score, rounds(label), home:home_team_id(name), away:away_team_id(name), winner:winner_team_id(name)), next:next_match_id(id, status, home_score, away_score, rounds(number, label), home:home_team_id(name), away:away_team_id(name))",
     )
     .eq("id", id)
     .maybeSingle();
@@ -58,13 +58,7 @@ export default async function MatchDetailPage({
     { data: stats },
     { data: gameweeks },
   ] = await Promise.all([
-    teamIds.length > 0
-      ? supabase
-          .from("players")
-          .select("id, name, team_id, teams(name)")
-          .in("team_id", teamIds)
-          .order("name")
-      : Promise.resolve({ data: [] as never[] }),
+    teamIds.length > 0 ? matchPlayers(supabase, id) : Promise.resolve({ data: [] }),
     tieId
       ? supabase
           .from("matches")
@@ -87,11 +81,13 @@ export default async function MatchDetailPage({
       : Promise.resolve({ data: [] as never[] }),
   ]);
 
+  const clubName = (teamId: string) =>
+    teamId === match.home_team_id ? homeName : teamId === match.away_team_id ? awayName : "—";
   const playerOptions = (players ?? []).map((p) => ({
     id: p.id,
     name: p.name,
-    team_id: p.team_id ?? "",
-    team_name: p.teams?.name ?? "—",
+    team_id: p.team_id,
+    team_name: clubName(p.team_id),
   }));
 
   const existing: Record<string, { goals: number; assists: number }> = {};
@@ -223,7 +219,10 @@ export default async function MatchDetailPage({
                   winnerTeamId: match.winner_team_id,
                   deciderMatchId: match.decider_match_id,
                   legsScored: (legs ?? []).filter(
-                    (l) => l.home_score !== null && l.away_score !== null,
+                    (l) =>
+                      l.status === "played" &&
+                      l.home_score !== null &&
+                      l.away_score !== null,
                   ).length,
                 }) ? (
                   <div className="flex flex-col gap-3 rounded-lg border border-warning/40 bg-bg-raised p-3">
@@ -349,6 +348,30 @@ export default async function MatchDetailPage({
                       is_two_legged: match.is_two_legged,
                     }}
                   />
+                  {/*
+                    The next round is played, so changing who won here is
+                    refused by the engine (0035) — said up front rather than
+                    discovered as an error on save.
+                  */}
+                  {match.next &&
+                  (match.next.status === "played" ||
+                    match.next.status === "live") ? (
+                    <p className="mt-4 text-small text-fg-subtle">
+                      Feeds:{" "}
+                      <Link
+                        href={`/admin/matches/${match.next.id}`}
+                        className="underline-offset-2 hover:underline"
+                      >
+                        {match.next.rounds
+                          ? `${match.next.rounds.label ?? `Round ${match.next.rounds.number}`} · `
+                          : ""}
+                        {match.next.home?.name ?? "TBD"} v{" "}
+                        {match.next.away?.name ?? "TBD"}
+                      </Link>{" "}
+                      ({match.next.status}). Revert that result before changing
+                      who won this one.
+                    </p>
+                  ) : null}
                 </CardContent>
               </Card>
 
@@ -483,4 +506,28 @@ export default async function MatchDetailPage({
       ) : null}
     </div>
   );
+}
+
+/**
+ * The players who could have played in this match, each with the club they
+ * played for then (`players_at_match`, migration 0038) — so a goal scored
+ * before a transfer can still be entered for the old club.
+ */
+async function matchPlayers(
+  supabase: Awaited<ReturnType<typeof authedClient>>,
+  matchId: string,
+): Promise<{ data: { id: string; name: string; team_id: string }[] }> {
+  const { data: squad } = await supabase.rpc("players_at_match", { p_match: matchId });
+  const clubs = new Map((squad ?? []).map((row) => [row.player_id, row.team_id]));
+  if (clubs.size === 0) return { data: [] };
+
+  const { data: players } = await supabase
+    .from("players")
+    .select("id, name")
+    .in("id", [...clubs.keys()])
+    .order("name");
+
+  return {
+    data: (players ?? []).map((p) => ({ id: p.id, name: p.name, team_id: clubs.get(p.id) ?? "" })),
+  };
 }

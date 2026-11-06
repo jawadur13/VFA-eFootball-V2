@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useId, useState, useTransition } from "react";
 import { Plus, Pencil } from "lucide-react";
 import { createTeam, updateTeam } from "./actions";
 import type { ActionResult } from "@/server/admin/shared";
@@ -31,6 +31,7 @@ const initial: ActionResult = { error: null };
 
 export function TeamDialog({ team }: { team?: Team }) {
   const editing = Boolean(team);
+  const uid = useId();
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -70,8 +71,14 @@ export function TeamDialog({ team }: { team?: Team }) {
             <input type="hidden" name="id" value={team!.id} />
           ) : null}
 
-          <div className="flex flex-col gap-2">
-            <Label>Crest</Label>
+          <div
+            className="flex flex-col gap-2"
+            role="group"
+            aria-labelledby={`${uid}-image`}
+          >
+            <Label asChild>
+              <span id={`${uid}-image`}>Crest</span>
+            </Label>
             <ImageUpload
               name="logo_url"
               folder="teams"

@@ -1,9 +1,12 @@
 import "server-only";
 
+import { must } from "@/server/public/must";
+
 import { cacheLife, cacheTag } from "next/cache";
 import { TAG } from "@/server/cache";
 import { publicClient } from "@/server/db";
 import { likePattern } from "@/lib/list-params";
+import { formatLeague } from "@/lib/league-time";
 
 /**
  * One search across everything a visitor can reach.
@@ -56,7 +59,7 @@ export async function search(query: string): Promise<SearchResults> {
   // One more than we show, so "is there more" needs no second query.
   const limit = PER_KIND + 1;
 
-  const [teams, players, managers, news] = await Promise.all([
+  const [teamsRes, playersRes, managersRes, newsRes] = await Promise.all([
     supabase
       .from("teams")
       .select("id, name, short_name, slug, logo_url, managers(name)")
@@ -81,6 +84,10 @@ export async function search(query: string): Promise<SearchResults> {
       .order("published_at", { ascending: false })
       .limit(limit),
   ]);
+  const teams = { data: must(teamsRes) };
+  const players = { data: must(playersRes) };
+  const managers = { data: must(managersRes) };
+  const news = { data: must(newsRes) };
 
   const truncated =
     (teams.data?.length ?? 0) > PER_KIND ||
@@ -118,11 +125,7 @@ export async function search(query: string): Promise<SearchResults> {
       id: row.id,
       title: row.title,
       detail: row.published_at
-        ? new Date(row.published_at).toLocaleDateString("en-GB", {
-            day: "numeric",
-            month: "long",
-            year: "numeric",
-          })
+        ? formatLeague(row.published_at, "date")
         : null,
       href: `/news/${row.slug}`,
       image: row.cover_url,

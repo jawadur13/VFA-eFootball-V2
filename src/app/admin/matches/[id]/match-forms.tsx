@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useActionState, useEffect, useId, useRef, useState } from "react";
 import { toast } from "sonner";
 import {
   saveResult,
@@ -65,6 +65,7 @@ export function ResultForm({
     is_two_legged: boolean;
   };
 }) {
+  const uid = useId();
   const [status, setStatus] = useState(match.status);
   const [penalties, setPenalties] = useState(match.penalties);
   const [action, pending] = useToastAction(saveResult, "Result saved.");
@@ -112,9 +113,9 @@ export function ResultForm({
       )}
 
       <div className="flex flex-col gap-2">
-        <Label>Status</Label>
+        <Label htmlFor={`${uid}-status`}>Status</Label>
         <Select value={status} onValueChange={setStatus}>
-          <SelectTrigger>
+          <SelectTrigger id={`${uid}-status`}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -196,6 +197,7 @@ export function PlayerStatForm({
   existing: Record<string, { goals: number; assists: number }>;
 }) {
   const [action, pending] = useToastAction(savePlayerStat, "Stat saved.");
+  const uid = useId();
   const [playerId, setPlayerId] = useState("");
   const selected = players.find((p) => p.id === playerId);
   const current = existing[playerId] ?? { goals: 0, assists: 0 };
@@ -208,9 +210,9 @@ export function PlayerStatForm({
       <input type="hidden" name="team_id" value={selected?.team_id ?? ""} />
 
       <div className="flex flex-col gap-1">
-        <Label className="text-small">Player</Label>
+        <Label htmlFor={`${uid}-player`} className="text-small">Player</Label>
         <Select value={playerId} onValueChange={setPlayerId}>
-          <SelectTrigger className="w-full sm:w-56">
+          <SelectTrigger id={`${uid}-player`} className="w-full sm:w-56">
             <SelectValue placeholder="Select player…" />
           </SelectTrigger>
           <SelectContent>
@@ -223,8 +225,9 @@ export function PlayerStatForm({
         </Select>
       </div>
       <div className="flex flex-col gap-1">
-        <Label className="text-small">Goals</Label>
+        <Label htmlFor={`${uid}-goals`} className="text-small">Goals</Label>
         <Input
+          id={`${uid}-goals`}
           name="goals"
           type="number"
           min={0}
@@ -234,8 +237,9 @@ export function PlayerStatForm({
         />
       </div>
       <div className="flex flex-col gap-1">
-        <Label className="text-small">Assists</Label>
+        <Label htmlFor={`${uid}-assists`} className="text-small">Assists</Label>
         <Input
+          id={`${uid}-assists`}
           name="assists"
           type="number"
           min={0}
@@ -271,6 +275,7 @@ export function MotmForm({
   /** A match that has not been played cannot have one. */
   disabled?: boolean;
 }) {
+  const uid = useId();
   const NONE = "__none__";
   const [playerId, setPlayerId] = useState(current ?? NONE);
   const [action, pending] = useToastAction(saveMotm, "Man of the match saved.");
@@ -285,9 +290,9 @@ export function MotmForm({
       />
 
       <div className="flex flex-col gap-1">
-        <Label className="text-small">Player</Label>
+        <Label htmlFor={`${uid}-player`} className="text-small">Player</Label>
         <Select value={playerId} onValueChange={setPlayerId} disabled={disabled}>
-          <SelectTrigger className="w-full sm:w-64">
+          <SelectTrigger id={`${uid}-player`} className="w-full sm:w-64">
             <SelectValue placeholder="Select player…" />
           </SelectTrigger>
           <SelectContent>
@@ -318,6 +323,7 @@ export function GameweekAssignForm({
   currentGameweekId: string | null;
   gameweeks: { id: string; label: string }[];
 }) {
+  const uid = useId();
   const [weekId, setWeekId] = useState(currentGameweekId ?? "__none__");
   const [action, pending] = useToastAction(assignGameweek, "Gameweek updated.");
   return (
@@ -325,9 +331,9 @@ export function GameweekAssignForm({
       <input type="hidden" name="id" value={matchId} />
       <input type="hidden" name="gameweek_id" value={weekId} />
       <div className="flex flex-col gap-1">
-        <Label className="text-small">Gameweek</Label>
+        <Label htmlFor={`${uid}-week`} className="text-small">Gameweek</Label>
         <Select value={weekId} onValueChange={setWeekId}>
-          <SelectTrigger className="w-full sm:w-56">
+          <SelectTrigger id={`${uid}-week`} className="w-full sm:w-56">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

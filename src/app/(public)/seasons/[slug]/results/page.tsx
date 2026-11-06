@@ -1,4 +1,7 @@
+import { archiveCanonical } from "@/lib/season-canonical";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { ListSkeleton } from "@/components/public/list-skeleton";
 import { getSeasonBySlug } from "@/server/public/seasons";
 import { getResults } from "@/server/public/matches";
 import { listCompetitions } from "@/server/public/competitions";
@@ -16,7 +19,10 @@ export async function generateMetadata({
 }) {
   const { slug } = await params;
   const season = await getSeasonBySlug(slug);
-  return { title: `Results — ${season?.name ?? "Season"} — VFA` };
+  return {
+    title: `Results — ${season?.name ?? "Season"}`,
+    alternates: archiveCanonical(season?.status, "/results"),
+  };
 }
 
 export default async function ArchivedResultsPage({
@@ -26,9 +32,27 @@ export default async function ArchivedResultsPage({
   params: Promise<{ slug: string }>;
   searchParams: Promise<{ page?: string; q?: string; competition?: string }>;
 }) {
-  const [{ slug }, query] = await Promise.all([params, searchParams]);
+  const { slug } = await params;
   const season = await getSeasonBySlug(slug);
   if (!season) notFound();
+
+  return (
+    <Suspense fallback={<ListSkeleton />}>
+      <ArchivedResultList slug={slug} seasonId={season.id} searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function ArchivedResultList({
+  slug,
+  seasonId,
+  searchParams,
+}: {
+  slug: string;
+  seasonId: string;
+  searchParams: Promise<{ page?: string; q?: string; competition?: string }>;
+}) {
+  const query = await searchParams;
 
   /*
     The whole season, then filtered, then paged — the order `/results` uses.
@@ -40,8 +64,8 @@ export default async function ArchivedResultsPage({
     answerable from the archive instead of only from the live season.
   */
   const [all, competitions] = await Promise.all([
-    getResults(season.id),
-    listCompetitions(season.id),
+    getResults(seasonId),
+    listCompetitions(seasonId),
   ]);
 
   const q = (query.q ?? "").trim();

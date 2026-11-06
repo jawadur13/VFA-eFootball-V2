@@ -1,5 +1,7 @@
 import "server-only";
 
+import { must, mustMaybe } from "@/server/public/must";
+
 import { cacheLife, cacheTag } from "next/cache";
 import { TAG } from "@/server/cache";
 
@@ -18,11 +20,11 @@ export async function listGameweeks(seasonId: string): Promise<Gameweek[]> {
   cacheLife("hours");
   cacheTag(TAG.gameweeks);
   const supabase = publicClient();
-  const { data } = await supabase
+  const data = must(await supabase
     .from("gameweeks")
     .select("*")
     .eq("season_id", seasonId)
-    .order("number");
+    .order("number"));
   return data ?? [];
 }
 
@@ -35,11 +37,11 @@ export async function getCurrentGameweek(seasonId: string): Promise<Gameweek | n
   cacheLife("hours");
   cacheTag(TAG.gameweeks);
   const supabase = publicClient();
-  const { data } = await supabase
+  const data = mustMaybe(await supabase
     .from("gameweeks")
     .select("*")
     .eq("season_id", seasonId)
     .eq("is_current", true)
-    .maybeSingle();
+    .maybeSingle());
   return data ?? null;
 }

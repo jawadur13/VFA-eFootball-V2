@@ -11,8 +11,9 @@ import { PageHeader } from "@/components/ui/page-header";
 import { FilterBar, FilterSelect, SearchInput } from "@/components/ui/filters";
 import { listCompetitions } from "@/server/public/competitions";
 import { matchesText } from "@/lib/filter";
+import { formatLeague } from "@/lib/league-time";
 
-export const metadata = { title: "Gameweeks — VFA" };
+export const metadata = { title: "Gameweeks" };
 
 export default async function SchedulePage({
   searchParams,
@@ -48,10 +49,7 @@ export default async function SchedulePage({
   }
 
   const formatDeadline = (iso: string) =>
-    new Date(iso).toLocaleString("en-GB", {
-      dateStyle: "medium",
-      timeStyle: "short",
-    });
+    formatLeague(iso, "datetime");
 
   return (
     <div className="flex flex-col gap-6">

@@ -1,6 +1,7 @@
 import "server-only";
 
 import { authedClient } from "@/server/db";
+import { onlyGames } from "@/server/public/only-games";
 import { loadDraft, loadPublished } from "@/server/admin/rulebook";
 import { countUnpublishedChanges } from "@/lib/rulebook";
 import { findLevelClusters } from "@/server/admin/tie-breaks";
@@ -66,11 +67,13 @@ export async function buildOverview(actor: Actor): Promise<Overview> {
 
   // Unplayed matches in the Gameweek everyone is currently working through.
   if (gameweek && can(actor, "results.enter")) {
-    const { count } = await supabase
-      .from("matches")
-      .select("id", { count: "exact", head: true })
-      .eq("gameweek_id", gameweek.id)
-      .in("status", ["scheduled", "live"]);
+    // Games, not ties: a two-legged tie has no result of its own to enter.
+    const { count } = await onlyGames(
+      supabase
+        .from("matches")
+        .select("id", { count: "exact", head: true })
+        .eq("gameweek_id", gameweek.id),
+    ).in("status", ["scheduled", "live"]);
     items.push({
       label: "Results to enter",
       count: count ?? 0,
@@ -82,12 +85,14 @@ export async function buildOverview(actor: Actor): Promise<Overview> {
 
   // Fixtures nobody has put in a Gameweek — invisible to the public until they are.
   if (can(actor, "gameweeks.manage")) {
-    const { count } = await supabase
-      .from("matches")
-      .select("id", { count: "exact", head: true })
-      .in("competition_id", scoped)
-      .is("gameweek_id", null)
-      .eq("status", "scheduled");
+    // Games, not ties: a tie takes the Gameweek of its second leg.
+    const { count } = await onlyGames(
+      supabase
+        .from("matches")
+        .select("id", { count: "exact", head: true })
+        .in("competition_id", scoped)
+        .is("gameweek_id", null),
+    ).eq("status", "scheduled");
     items.push({
       label: "Fixtures without a Gameweek",
       count: count ?? 0,

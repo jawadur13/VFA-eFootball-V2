@@ -20,6 +20,7 @@ import { Trophy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { DEFAULT_OG_IMAGE, OG_BASE } from "@/lib/og";
+import { formatLeague } from "@/lib/league-time";
 
 /*
   The one page that has to name its own canonical URL.
@@ -45,9 +46,25 @@ export default async function Home() {
     );
   }
 
-  const [competitions, gameweek, fixtures, results, news, scorers, form, seasons] =
-    await Promise.all([
-      listCompetitions(season.id),
+  // The league snapshot needs the competition list first; chain it inside the
+  // batch rather than after it, so it does not wait for everything else.
+  const competitionsPromise = listCompetitions(season.id);
+  const vplTablesPromise = competitionsPromise.then((all) => {
+    const vpl = all.find((c) => c.code === "VPL");
+    return vpl ? getCompetitionTables(vpl.id) : [];
+  });
+  const [
+    competitions,
+    gameweek,
+    fixtures,
+    results,
+    news,
+    scorers,
+    form,
+    seasons,
+    vplTables,
+  ] = await Promise.all([
+      competitionsPromise,
       getCurrentGameweek(season.id),
       getFixtures(season.id, 4),
       getResults(season.id, 4),
@@ -55,6 +72,7 @@ export default async function Home() {
       getLeaderboard({ seasonId: season.id, metric: "goals", limit: 5 }),
       getSeasonForm(season.id),
       listSeasonHonours(),
+      vplTablesPromise,
     ]);
 
   // The lead article carries the hero when it has a cover; the rest are cards.
@@ -84,14 +102,10 @@ export default async function Home() {
 
   // League snapshot: the top of the Premier League table.
   const vpl = competitions.find((c) => c.code === "VPL");
-  const vplTables = vpl ? await getCompetitionTables(vpl.id) : [];
   const vplTop = vplTables[0]?.rows.slice(0, 5) ?? [];
 
   const formatDeadline = (iso: string) =>
-    new Date(iso).toLocaleString("en-GB", {
-      dateStyle: "medium",
-      timeStyle: "short",
-    });
+    formatLeague(iso, "datetime");
 
   return (
     <div className="flex flex-col gap-10">
@@ -111,7 +125,7 @@ export default async function Home() {
           src="/logos/VFA_banner.webp"
           alt=""
           fill
-          priority
+          preload
           sizes="(max-width: 1152px) 100vw, 1152px"
           className="object-cover object-center opacity-30"
         />
@@ -125,7 +139,7 @@ export default async function Home() {
                 alt="VFA"
                 width={64}
                 height={64}
-                priority
+                preload
               />
               <div className="flex flex-col gap-2">
                 <h1 className="text-title font-display text-fg sm:text-display">

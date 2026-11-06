@@ -7,12 +7,13 @@ import {
   RulebookContents,
   RulebookContentsFold,
 } from "@/components/public/rulebook-view";
+import { formatLeague } from "@/lib/league-time";
 import { EmptyState } from "@/components/public/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { FilterBar, SearchInput } from "@/components/ui/filters";
 
 export const metadata = {
-  title: "Rules & Regulations — VFA",
+  title: "Rules & Regulations",
   description: "How VFA competitions are run, scored and decided.",
 };
 
@@ -52,7 +53,7 @@ export default async function RulesPage({
             <>
               How VFA competitions are run, scored and decided.{" "}
               {published.publishedAt
-                ? ` Last updated ${new Date(published.publishedAt).toLocaleDateString()}.`
+                ? ` Last updated ${formatLeague(published.publishedAt, "date")}.`
                 : ""}
             </>
           )

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   aggregateFor,
+  bothLegsPlayed,
   aggregateSummary,
   games,
   isGame,
@@ -231,6 +232,39 @@ describe("when a tie is owed a supermatch", () => {
     expect(
       needsSupermatch({ ...level, homeScore: null, awayScore: null, legsScored: 0 }),
     ).toBe(false);
+  });
+});
+
+describe("when a tie can be settled", () => {
+  const played = { status: "played", home_score: 2, away_score: 1 };
+
+  it("needs both legs played", () => {
+    expect(bothLegsPlayed([played, { ...played, home_score: 0, away_score: 0 }])).toBe(true);
+  });
+
+  it("is not settled by one played leg and one still to come", () => {
+    expect(
+      bothLegsPlayed([played, { status: "scheduled", home_score: null, away_score: null }]),
+    ).toBe(false);
+  });
+
+  it("does not count a live leg as played", () => {
+    expect(bothLegsPlayed([played, { status: "live", home_score: 1, away_score: 0 }])).toBe(
+      false,
+    );
+  });
+
+  it("does not count a leg marked played without both scores, as the engine does not", () => {
+    expect(bothLegsPlayed([played, { status: "played", home_score: 1, away_score: null }])).toBe(
+      false,
+    );
+    expect(
+      bothLegsPlayed([played, { status: "played", home_score: null, away_score: null }]),
+    ).toBe(false);
+  });
+
+  it("is not settled with no legs at all", () => {
+    expect(bothLegsPlayed([])).toBe(false);
   });
 });
 

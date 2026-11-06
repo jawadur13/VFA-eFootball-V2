@@ -212,6 +212,28 @@ export function needsSupermatch(tie: {
   );
 }
 
+/**
+ * Can this tie be settled?
+ *
+ * Only by two played legs (audit DOM-3). One played leg and one still to come
+ * is half a tie, and a live leg's score is still moving — the database ignores
+ * both when it adds up the aggregate (0036), and so does every check here.
+ */
+export function bothLegsPlayed(
+  legs: readonly {
+    status: string;
+    home_score: number | null;
+    away_score: number | null;
+  }[],
+): boolean {
+  // The same test the trigger applies: played, with both scores in.
+  return (
+    legs.filter(
+      (l) => l.status === "played" && l.home_score !== null && l.away_score !== null,
+    ).length === 2
+  );
+}
+
 /** As much of a leg as it takes to say where the supermatch should be played. */
 export type LegVenue = {
   leg: number | null;

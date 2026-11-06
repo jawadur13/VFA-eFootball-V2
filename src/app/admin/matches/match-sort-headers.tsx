@@ -50,6 +50,9 @@ export function MatchSortHeaders() {
       <Sortable field="status" className="w-24">
         Status
       </Sortable>
+      <TableHead className="sticky right-0 w-32 bg-bg-elev text-right shadow-[-8px_0_8px_-8px_rgba(0,0,0,.4)]">
+        <span className="sr-only">Actions</span>
+      </TableHead>
     </TableRow>
   );
 }

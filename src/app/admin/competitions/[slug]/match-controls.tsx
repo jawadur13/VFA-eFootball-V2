@@ -1,0 +1,186 @@
+"use client";
+
+import { useId, useState } from "react";
+import { Trash2, Plus } from "lucide-react";
+import { createMatch, deleteMatch, assignRound } from "./fixtures-actions";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useToastAction, type Team, type RoundOption, type StageOption, type MatchRow } from "./fixtures-shared";
+
+export function CreateMatch({
+  competitionId,
+  slug,
+  stages,
+  participants,
+}: {
+  competitionId: string;
+  slug: string;
+  stages: StageOption[];
+  participants: Team[];
+}) {
+  const uid = useId();
+  const [stageId, setStageId] = useState(stages[0]?.id ?? "");
+  const [home, setHome] = useState("");
+  const [away, setAway] = useState("");
+  const [action, pending] = useToastAction(createMatch);
+
+  const selectedStage = stages.find((s) => s.id === stageId);
+  const isSwiss = selectedStage?.type === "swiss";
+
+  return (
+    <form
+      action={action}
+      className="flex flex-wrap items-end gap-2 rounded-md bg-bg-raised p-3"
+    >
+      <input type="hidden" name="competition_id" value={competitionId} />
+      <input type="hidden" name="slug" value={slug} />
+      <input type="hidden" name="stage_id" value={stageId} />
+      <input type="hidden" name="home_team_id" value={home} />
+      <input type="hidden" name="away_team_id" value={away} />
+
+      <div className="flex w-full flex-col gap-1 sm:w-auto">
+        <Label htmlFor={`${uid}-stage`} className="text-small">Stage</Label>
+        <Select value={stageId} onValueChange={setStageId}>
+          <SelectTrigger id={`${uid}-stage`} className="w-full sm:w-40">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {stages.map((s) => (
+              <SelectItem key={s.id} value={s.id}>
+                {s.name} ({s.type})
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+      <div className="flex w-full flex-col gap-1 sm:w-auto">
+        <Label htmlFor={`${uid}-home`} className="text-small">
+          {isSwiss ? "Home (required)" : "Home (optional / TBD)"}
+        </Label>
+        <Select value={home} onValueChange={setHome}>
+          <SelectTrigger id={`${uid}-home`} className="w-full sm:w-40">
+            <SelectValue placeholder={isSwiss ? "Select home team" : "TBD"} />
+          </SelectTrigger>
+          <SelectContent>
+            {participants.map((t) => (
+              <SelectItem key={t.id} value={t.id}>
+                {t.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+      <div className="flex w-full flex-col gap-1 sm:w-auto">
+        <Label htmlFor={`${uid}-away`} className="text-small">
+          {isSwiss ? "Away (required)" : "Away (optional / TBD)"}
+        </Label>
+        <Select value={away} onValueChange={setAway}>
+          <SelectTrigger id={`${uid}-away`} className="w-full sm:w-40">
+            <SelectValue placeholder={isSwiss ? "Select away team" : "TBD"} />
+          </SelectTrigger>
+          <SelectContent>
+            {participants.map((t) => (
+              <SelectItem key={t.id} value={t.id}>
+                {t.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+      <div className="flex flex-col gap-1">
+        <Label htmlFor="bracket_slot" className="text-small">
+          Bracket label
+        </Label>
+        <Input
+          id="bracket_slot"
+          name="bracket_slot"
+          placeholder="SF1"
+          className="w-24"
+        />
+      </div>
+
+      <label className="flex items-center gap-2 pb-2 text-body text-fg-muted">
+        <input
+          type="checkbox"
+          name="is_two_legged"
+          className="size-4 accent-[var(--accent-blue)]"
+        />
+        Two-legged
+      </label>
+
+      <Button
+        type="submit"
+        disabled={pending || !stageId || (isSwiss && (!home || !away))}
+      >
+        <Plus className="size-4" />
+        Add match
+      </Button>
+    </form>
+  );
+}
+
+export function DeleteMatch({ id, slug }: { id: string; slug: string }) {
+  const [action, pending] = useToastAction(deleteMatch);
+  return (
+    <form action={action}>
+      <input type="hidden" name="id" value={id} />
+      <input type="hidden" name="slug" value={slug} />
+      <Button
+        type="submit"
+        variant="ghost"
+        size="icon"
+        disabled={pending}
+        aria-label="Delete match"
+        className="text-fg-muted hover:text-danger"
+      >
+        <Trash2 className="size-4" />
+      </Button>
+    </form>
+  );
+}
+
+// Move a single match into another round (or clear it → Unassigned).
+export function AssignMatchRound({
+  slug,
+  match,
+  roundOptions,
+}: {
+  slug: string;
+  match: MatchRow;
+  roundOptions: RoundOption[];
+}) {
+  const [roundId, setRoundId] = useState(match.round_id ?? "__none__");
+  const [action, pending] = useToastAction(assignRound);
+  return (
+    <form action={action} className="flex flex-wrap items-center gap-2">
+      <input type="hidden" name="id" value={match.id} />
+      <input type="hidden" name="slug" value={slug} />
+      <input type="hidden" name="round_id" value={roundId} />
+      <Select
+        value={roundId}
+        onValueChange={(v) => setRoundId(v)}
+        disabled={pending}
+      >
+        <SelectTrigger className="w-36">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="__none__">Unassigned</SelectItem>
+          {roundOptions.map((r) => (
+            <SelectItem key={r.id} value={r.id}>
+              {r.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      <Button type="submit" variant="secondary" size="sm" disabled={pending}>
+        Move
+      </Button>
+    </form>
+  );
+}

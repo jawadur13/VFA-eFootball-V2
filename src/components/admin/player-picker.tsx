@@ -26,6 +26,7 @@ export function PlayerPicker({
   placeholder = "Search the pool…",
   autoFocus = false,
   disabledIds,
+  id,
 }: {
   onPick: (player: SearchResult) => void;
   /** Called with a typed name when nothing in the pool is the right person. */
@@ -34,6 +35,8 @@ export function PlayerPicker({
   autoFocus?: boolean;
   /** Already in this squad — shown, but not offered again. */
   disabledIds?: ReadonlySet<string>;
+  /** Put on the input so an outside `<Label htmlFor>` can name it. */
+  id?: string;
 }) {
   const [term, setTerm] = useState("");
   const [answer, setResults] = useState<{ term: string; rows: SearchResult[] }>({
@@ -99,8 +102,9 @@ export function PlayerPicker({
             setConfirming(null);
           }}
           placeholder={placeholder}
+          id={id}
           className="pl-9"
-          aria-label="Search for a player"
+          aria-label={id ? undefined : "Search for a player"}
         />
       </div>
 

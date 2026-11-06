@@ -1,11 +1,10 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
-import { expire } from "@/server/admin/expire";
+import { invalidate } from "@/server/admin/invalidate";
 import { requireCapability } from "@/server/auth";
 import { authedClient } from "@/server/db";
 import { writeAudit } from "@/server/audit";
-import { guarded, ok, fail, type ActionResult } from "@/server/admin/shared";
+import { guarded, ok, fail, type ActionResult, dbFail } from "@/server/admin/shared";
 
 /**
  * Record the admin's order for teams the database cannot separate (D19–D21).
@@ -45,7 +44,7 @@ export async function resolveTie(
       })),
       { onConflict: "stage_id,group_id,team_id" },
     );
-    if (error) return fail(error.message);
+    if (error) return dbFail(error);
 
     await writeAudit(actor, {
       action: "standings.tie.resolve",
@@ -54,10 +53,7 @@ export async function resolveTie(
       after: { group_id: groupId, order },
     });
 
-    expire("standings_overrides");
-    revalidatePath("/admin/standings");
-    expire("standings_overrides");
-    revalidatePath("/standings");
+    invalidate(["standings_overrides"], ["/admin/standings", "/standings"]);
     return ok;
   });
 }
@@ -88,7 +84,7 @@ export async function clearTie(
     query = groupId ? query.eq("group_id", groupId) : query.is("group_id", null);
 
     const { error } = await query;
-    if (error) return fail(error.message);
+    if (error) return dbFail(error);
 
     await writeAudit(actor, {
       action: "standings.tie.clear",
@@ -97,10 +93,7 @@ export async function clearTie(
       before: { group_id: groupId, teams: teamIds },
     });
 
-    expire("standings_overrides");
-    revalidatePath("/admin/standings");
-    expire("standings_overrides");
-    revalidatePath("/standings");
+    invalidate(["standings_overrides"], ["/admin/standings", "/standings"]);
     return ok;
   });
 }

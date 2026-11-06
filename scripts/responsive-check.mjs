@@ -14,10 +14,15 @@
  *   SMOKE_BASE_URL=http://localhost:3001 node scripts/responsive-check.mjs
  */
 
-import { createClient } from "@supabase/supabase-js";
 import { loadEnv, requireEnv } from "./lib/env.mjs";
 import { BASE, assertOurApp } from "./lib/base-url.mjs";
 import { signInCookie } from "./lib/session.mjs";
+import {
+  ADMIN_ROUTES,
+  PUBLIC_ROUTES,
+  discoverAdmin,
+  discoverPublic,
+} from "./lib/routes.mjs";
 
 loadEnv();
 
@@ -26,45 +31,12 @@ const { NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY } = requi
   "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
 );
 
-/** The narrowest phone worth supporting. */
-const VIEWPORT = 360;
-
-const PUBLIC_ROUTES = [
-  "/",
-  "/news",
-  "/competitions",
-  "/matchday",
-  "/fixtures",
-  "/schedule",
-  "/results",
-  "/standings",
-  "/teams",
-  "/players",
-  "/managers",
-  "/stats",
-  "/honours",
-  "/records",
-  "/seasons",
-  "/rules",
-  "/login",
-  "/search?q=man",
-];
-
-const ADMIN_ROUTES = [
-  "/admin",
-  "/admin/teams",
-  "/admin/players",
-  "/admin/managers",
-  "/admin/competitions",
-  "/admin/matches",
-  "/admin/gameweeks",
-  "/admin/stats",
-  "/admin/standings",
-  "/admin/news",
-  "/admin/seasons",
-  "/admin/admins",
-  "/admin/chat",
-];
+/**
+ * Widths the static rules are evaluated at. Only the ones narrower than the
+ * widest hazard matter, but the full list keeps this in step with
+ * mobile-check.mjs.
+ */
+const VIEWPORTS = [320, 375, 414, 768, 1024, 1280, 1440, 1920, 2560];
 
 const BREAKPOINT = /^(sm|md|lg|xl|2xl):/;
 
@@ -85,11 +57,12 @@ const RULES = [
      * shrink below its longest unbreakable word. That is what took the player
      * page sideways, on the word "Involvement".
      */
-    test(token) {
+    test(token, VIEWPORT) {
       const m = /^grid-cols-(\d+)$/.exec(token);
       if (!m || Number(m[1]) < 2) return null;
       const columns = Number(m[1]);
       const each = Math.round((VIEWPORT - 32 - (columns - 1) * 16) / columns);
+      if (each > 160) return null;
       return {
         note: columns === 2,
         text: `${token} at every width — ${columns} columns of about ${each}px on a ${VIEWPORT}px screen`,
@@ -99,7 +72,7 @@ const RULES = [
   {
     name: "width wider than the viewport",
     clippable: true,
-    test(token) {
+    test(token, VIEWPORT) {
       const m = /^(min-w|w)-\[(\d+)px\]$/.exec(token);
       if (!m || Number(m[2]) <= VIEWPORT) return null;
       return `${token} is wider than ${VIEWPORT}px — fine only inside something that scrolls`;
@@ -108,7 +81,7 @@ const RULES = [
   {
     name: "width in rem wider than the viewport",
     clippable: true,
-    test(token) {
+    test(token, VIEWPORT) {
       const m = /^(min-w|w)-\[(\d+(?:\.\d+)?)rem\]$/.exec(token);
       if (!m || Number(m[2]) * 16 <= VIEWPORT) return null;
       return `${token} is ${Number(m[2]) * 16}px — fine only inside something that scrolls`;
@@ -117,7 +90,7 @@ const RULES = [
   {
     name: "fixed flex-basis on a row",
     clippable: true,
-    test(token) {
+    test(token, VIEWPORT) {
       const m = /^basis-\[(\d+)px\]$/.exec(token);
       if (!m || Number(m[1]) <= VIEWPORT) return null;
       return `${token} cannot shrink below ${m[1]}px`;
@@ -199,19 +172,23 @@ async function inspect(path, cookie) {
   const html = await response.text();
   const findings = [];
   const seen = new Set();
+  const lists = classLists(html);
 
-  for (const { value, scrolls } of classLists(html)) {
-    for (const token of value.split(/\s+/)) {
-      if (!token || BREAKPOINT.test(token)) continue;
-      for (const rule of RULES) {
-        if (rule.clippable && scrolls) continue;
-        const result = rule.test(token);
-        if (!result) continue;
-        const why = typeof result === "string" ? result : result.text;
-        const note = typeof result === "string" ? false : result.note;
-        if (!seen.has(why)) {
-          seen.add(why);
-          findings.push({ rule: rule.name, why, note });
+  for (const viewport of VIEWPORTS) {
+    for (const { value, scrolls } of lists) {
+      for (const token of value.split(/\s+/)) {
+        if (!token || BREAKPOINT.test(token)) continue;
+        for (const rule of RULES) {
+          if (rule.clippable && scrolls) continue;
+          const result = rule.test(token, viewport);
+          if (!result) continue;
+          const why = typeof result === "string" ? result : result.text;
+          const note = typeof result === "string" ? false : result.note;
+          const key = `${rule.name}|${token}`;
+          if (!seen.has(key)) {
+            seen.add(key);
+            findings.push({ rule: rule.name, why: `${why} [from ${viewport}px]`, note });
+          }
         }
       }
     }
@@ -238,61 +215,23 @@ async function inspect(path, cookie) {
 
 await assertOurApp();
 
-const pages = [];
-for (const path of PUBLIC_ROUTES) pages.push(await inspect(path));
-
-/**
- * The detail pages, which the list pages do not stand in for: a profile is a
- * flex-wrap banner and the admin match page is two columns of form.
- */
-const db = createClient(
-  NEXT_PUBLIC_SUPABASE_URL,
-  process.env.SUPABASE_SECRET_KEY ?? NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
-  { auth: { persistSession: false } },
-);
-
-const dynamic = [];
-const first = async (table, columns) => {
-  const { data, error } = await db.from(table).select(columns).limit(1).maybeSingle();
-  if (error) {
-    console.log(`  could not look up a ${table} row — ${error.message}`);
-    return null;
-  }
-  return data;
-};
-
-const team = await first("teams", "slug");
-if (team) dynamic.push(`/teams/${team.slug}`);
-const player = await first("players", "id");
-if (player) dynamic.push(`/players/${player.id}`);
-const manager = await first("managers", "id");
-if (manager) dynamic.push(`/managers/${manager.id}`);
-const article = await first("news", "slug");
-if (article) dynamic.push(`/news/${article.slug}`);
-const competition = await first("competitions", "slug");
-if (competition) dynamic.push(`/competitions/${competition.slug}`);
-// The scoreline is two clubs and a score in one row — the layout most likely
-// to run out of width on a phone.
-const playedMatch = await first("matches", "id");
-if (playedMatch) dynamic.push(`/matches/${playedMatch.id}`);
-
-for (const path of dynamic) pages.push(await inspect(path));
-
 const adminCookie = await signInCookie({
   url: NEXT_PUBLIC_SUPABASE_URL,
   key: NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
   email: process.env.ADMIN_EMAIL,
   password: process.env.ADMIN_PASSWORD,
 });
+
+const routes = [...PUBLIC_ROUTES, ...(await discoverPublic(BASE))];
+const pages = [];
+for (const path of routes) pages.push(await inspect(path));
+
 if (adminCookie) {
-  for (const path of ADMIN_ROUTES) pages.push(await inspect(path, adminCookie));
-  if (competition) {
-    pages.push(await inspect(`/admin/competitions/${competition.slug}`, adminCookie));
+  for (const path of [...ADMIN_ROUTES, ...(await discoverAdmin(BASE, adminCookie))]) {
+    pages.push(await inspect(path, adminCookie));
   }
-  const match = await first("matches", "id");
-  if (match) pages.push(await inspect(`/admin/matches/${match.id}`, adminCookie));
 } else {
-  console.log("  admin routes not inspected — set ADMIN_EMAIL and ADMIN_PASSWORD\n");
+  console.log("  admin and dashboard routes skipped — set ADMIN_EMAIL and ADMIN_PASSWORD\n");
 }
 
 let total = 0;
@@ -314,7 +253,7 @@ for (const page of pages) {
 }
 
 console.log(
-  `\n${total} hazard${total === 1 ? "" : "s"} across ${pages.length} pages at ${VIEWPORT}px` +
+  `\n${total} hazard${total === 1 ? "" : "s"} across ${pages.length} pages at ${VIEWPORTS.join("/")}px` +
     ` — · lines are notes, not hazards.` +
     `\nEach hazard needs reading before it is called a defect: this cannot lay a page out.`,
 );

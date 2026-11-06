@@ -9,6 +9,7 @@ import {
   formatValue,
   recordLabel,
 } from "@/lib/audit-language";
+import { formatLeague } from "@/lib/league-time";
 import { PageHeader } from "@/components/ui/page-header";
 import { FilterBar, FilterSelect, SearchInput } from "@/components/ui/filters";
 import { EmptyState } from "@/components/public/empty-state";
@@ -16,12 +17,11 @@ import { Pagination, parsePage } from "@/components/public/pagination";
 import { Badge } from "@/components/ui/badge";
 import { DateRange } from "./date-range";
 
-export const metadata = { title: "Activity log — VFA Admin" };
+export const metadata = { title: "Activity log" };
 
-const when = new Intl.DateTimeFormat("en-GB", {
-  dateStyle: "medium",
-  timeStyle: "short",
-});
+const when = {
+  format: (value: string | Date) => formatLeague(value, "datetime"),
+};
 
 /**
  * Everything every admin has done, in plain words.

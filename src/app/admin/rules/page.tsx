@@ -6,6 +6,7 @@ import {
   countUnpublishedChanges,
   filterRulebook,
 } from "@/lib/rulebook";
+import { formatLeague } from "@/lib/league-time";
 import { NoAccess } from "@/components/admin/no-access";
 import { RulebookView } from "@/components/public/rulebook-view";
 import { EmptyState } from "@/components/public/empty-state";
@@ -15,7 +16,7 @@ import { RuleTree } from "./rule-tree";
 import { PublishButton } from "./publish-controls";
 import { FilterBar, FilterSelect, SearchInput } from "@/components/ui/filters";
 
-export const metadata = { title: "Rulebook — VFA Admin" };
+export const metadata = { title: "Rulebook" };
 
 export default async function AdminRulesPage({
   searchParams,
@@ -76,7 +77,7 @@ export default async function AdminRulesPage({
             — move a section and everything below it renumbers. Nothing here is visible on
             the site until you publish.
             {published.publishedAt
-              ? ` Last published ${new Date(published.publishedAt).toLocaleDateString()}.`
+              ? ` Last published ${formatLeague(published.publishedAt, "date")}.`
               : ""}
           </p>
         </div>

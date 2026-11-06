@@ -1,11 +1,10 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
-import { expire } from "@/server/admin/expire";
+import { invalidate } from "@/server/admin/invalidate";
 import { requireCapability } from "@/server/auth";
 import { authedClient } from "@/server/db";
 import { writeAudit } from "@/server/audit";
-import { guarded, ok, fail, type ActionResult } from "@/server/admin/shared";
+import { guarded, ok, fail, type ActionResult, dbFail } from "@/server/admin/shared";
 
 /**
  * Dock a club points, or award some back (rulebook §15.2).
@@ -48,7 +47,7 @@ export async function addAdjustment(
       reason,
       created_by: actor.id,
     });
-    if (error) return fail(error.message);
+    if (error) return dbFail(error);
 
     await writeAudit(actor, {
       action: "standings.adjustment.add",
@@ -57,9 +56,7 @@ export async function addAdjustment(
       after: { team_id: teamId, group_id: groupId, points, reason },
     });
 
-    expire("standings_adjustments");
-    revalidatePath("/admin/standings");
-    revalidatePath("/standings");
+    invalidate(["standings_adjustments"], ["/admin/standings", "/standings"]);
     return ok;
   });
 }
@@ -83,7 +80,7 @@ export async function removeAdjustment(
       .maybeSingle();
 
     const { error } = await supabase.from("standings_adjustments").delete().eq("id", id);
-    if (error) return fail(error.message);
+    if (error) return dbFail(error);
 
     await writeAudit(actor, {
       action: "standings.adjustment.remove",
@@ -92,9 +89,7 @@ export async function removeAdjustment(
       before,
     });
 
-    expire("standings_adjustments");
-    revalidatePath("/admin/standings");
-    revalidatePath("/standings");
+    invalidate(["standings_adjustments"], ["/admin/standings", "/standings"]);
     return ok;
   });
 }

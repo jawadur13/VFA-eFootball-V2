@@ -15,7 +15,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
 
-export const metadata = { title: "Competitions — VFA Admin" };
+export const metadata = { title: "Competitions" };
 
 const FORMAT_LABEL: Record<string, string> = {
   round_robin: "Double round-robin",
@@ -58,7 +58,7 @@ export default async function AdminCompetitionsPage() {
               <TableHead>Name</TableHead>
               <TableHead>Format</TableHead>
               <TableHead>Status</TableHead>
-              <TableHead className="w-28 text-right">Manage</TableHead>
+              <TableHead className="w-28 sticky right-0 bg-bg-elev shadow-[-8px_0_8px_-8px_rgba(0,0,0,.4)] text-right">Manage</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -76,7 +76,7 @@ export default async function AdminCompetitionsPage() {
                     {c.status}
                   </Badge>
                 </TableCell>
-                <TableCell className="text-right">
+                <TableCell className="sticky right-0 bg-bg-elev shadow-[-8px_0_8px_-8px_rgba(0,0,0,.4)] text-right">
                   <Button asChild variant="ghost" size="sm">
                     <Link href={`/admin/competitions/${c.slug}`}>Manage →</Link>
                   </Button>

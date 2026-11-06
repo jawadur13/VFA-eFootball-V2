@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -6,6 +7,11 @@ import { SidebarNav, type NavGroup, type NavItem } from "@/components/sidebar-na
 import { AdminMobileNav } from "@/components/admin-mobile-nav";
 import { LogoutButton } from "@/components/logout-button";
 import { Skeleton } from "@/components/ui/skeleton";
+
+export const metadata: Metadata = {
+  title: { template: "%s — VFA Admin", default: "VFA Admin" },
+  robots: { index: false, follow: false },
+};
 
 /**
  * The sidebar shows only what this admin can actually open (spec 11 §2.3), so
@@ -200,10 +206,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         The scrolling happens one level in, around the nav — see
         `SidebarSection`. `overflow-hidden` here so nothing escapes the frame.
 
-        Below `md` none of this applies: the sidebar is not rendered at all and
+        Below `lg` none of this applies: the sidebar is not rendered at all and
         the header above the content carries the drawer instead.
       */}
-      <aside className="hidden w-60 shrink-0 flex-col self-start sticky top-0 h-svh overflow-hidden border-r border-sidebar-border bg-sidebar px-3 py-4 pt-safe md:flex">
+      <aside className="hidden w-60 shrink-0 flex-col self-start sticky top-0 h-svh overflow-hidden border-r border-sidebar-border bg-sidebar px-3 py-4 pt-safe lg:flex">
         <Link href="/admin" className="mb-6 flex items-center gap-2 px-2">
           <Image src="/logos/VFA_logo.webp" alt="VFA" width={32} height={32} />
           <span className="text-subtitle font-display text-fg">VFA Admin</span>
@@ -223,7 +229,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         sideways, /admin/matches by 511px.
       */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-14 shrink-0 items-center justify-between border-b border-border px-4 inset-top-safe md:hidden">
+        <header className="flex h-14 shrink-0 items-center justify-between border-b border-border px-4 inset-top-safe lg:hidden">
           <div className="flex items-center gap-2">
             <Suspense fallback={<Skeleton className="size-9" />}>
               <MobileNavSection />
@@ -233,7 +239,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <LogoutButton />
         </header>
         <main id="main" className="flex-1 p-4 sm:p-6">
-          {children}
+          <div className="mx-auto w-full max-w-7xl">{children}</div>
         </main>
       </div>
     </div>

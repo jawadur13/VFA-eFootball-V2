@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useActionState, useEffect, useId, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Trash2, Plus, Wand2 } from "lucide-react";
 import {
@@ -16,6 +16,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import {
   Select,
   SelectContent,
@@ -112,6 +120,7 @@ function CreateStage({
   slug: string;
   competitionFormat: string;
 }) {
+  const uid = useId();
   const stageTypes = STAGE_TYPES_BY_FORMAT[competitionFormat] ?? [];
   const [type, setType] = useState(stageTypes[0]?.value ?? "knockout");
   const [action, pending] = useToastAction(createStage);
@@ -137,9 +146,9 @@ function CreateStage({
       </div>
       {stageTypes.length > 1 ? (
         <div className="flex flex-col gap-1">
-          <Label className="text-small">Type</Label>
+          <Label htmlFor={`${uid}-type`} className="text-small">Type</Label>
           <Select value={type} onValueChange={setType}>
-            <SelectTrigger className="w-full sm:w-44">
+            <SelectTrigger id={`${uid}-type`} className="w-full sm:w-44">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -180,6 +189,88 @@ function canGenerateFixtures(competitionCode: string, stageType: string): boolea
   return false;
 }
 
+/**
+ * Generate (or regenerate) a stage's fixtures.
+ *
+ * This deletes every fixture in the stage, so the confirmation is a word typed
+ * rather than a button pressed. The server refuses if any match is played or
+ * live; the sentence says so before anyone gets that far.
+ */
+function GenerateFixturesDialog({ stage, slug }: { stage: Stage; slug: string }) {
+  const uid = useId();
+  const [open, setOpen] = useState(false);
+  const [confirm, setConfirm] = useState("");
+  const [pending, startTransition] = useTransition();
+
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next);
+        if (!next) setConfirm("");
+      }}
+    >
+      <DialogTrigger asChild>
+        <Button type="button" variant="secondary">
+          <Wand2 className="size-4" />
+          Generate fixtures
+        </Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Generate fixtures for {stage.name}</DialogTitle>
+        </DialogHeader>
+
+        <form
+          action={(formData) => {
+            startTransition(async () => {
+              const result = await generateRounds({ error: null }, formData);
+              if (result.error) toast.error(result.error);
+              else {
+                toast.success("Fixtures generated.");
+                setOpen(false);
+                setConfirm("");
+              }
+            });
+          }}
+          className="flex flex-col gap-4"
+        >
+          <input type="hidden" name="stage_id" value={stage.id} />
+          <input type="hidden" name="slug" value={slug} />
+          <p className="text-body text-fg-body">
+            This deletes the <strong>{stage.matchCount}</strong> fixture
+            {stage.matchCount === 1 ? "" : "s"} currently in this stage and builds the
+            schedule again. Any Gameweek assigned to a fixture is lost.
+          </p>
+          <p className="text-small text-fg-subtle">
+            If any match in this stage has been played, nothing is changed and you will be
+            told so.
+          </p>
+
+          <div className="flex flex-col gap-1">
+            <Label htmlFor={`${uid}-confirm`} className="text-small">Type REGENERATE to confirm</Label>
+            <Input
+              id={`${uid}-confirm`}
+              name="confirm"
+              autoComplete="off"
+              placeholder="REGENERATE"
+              className="text-base md:text-body"
+              value={confirm}
+              onChange={(e) => setConfirm(e.target.value)}
+            />
+          </div>
+
+          <DialogFooter>
+            <Button type="submit" disabled={pending || confirm !== "REGENERATE"}>
+              {pending ? "Generating…" : "Generate fixtures"}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 function StageCard({
   stage,
   slug,
@@ -194,7 +285,6 @@ function StageCard({
   participants: Team[];
 }) {
   const [deleteAction, deletePending] = useToastAction(deleteStage);
-  const [genAction, genPending] = useToastAction(generateRounds);
 
   const generationAllowed = canGenerateFixtures(competitionCode, stage.type);
 
@@ -234,25 +324,17 @@ function StageCard({
       ) : null}
 
       {generationAllowed ? (
-        <form action={genAction} className="mt-4 flex items-center gap-3">
-          <input type="hidden" name="stage_id" value={stage.id} />
-          <input type="hidden" name="slug" value={slug} />
+        <div className="mt-4 flex items-center gap-3">
           {stage.type === "league" ? (
-            <>
-              <input type="hidden" name="double_round" value="on" />
-              <span className="text-body text-fg-muted">
-                Double round-robin (home &amp; away)
-              </span>
-            </>
+            <span className="text-body text-fg-muted">
+              Double round-robin (home &amp; away)
+            </span>
           ) : null}
-          <Button type="submit" variant="secondary" disabled={genPending}>
-            <Wand2 className="size-4" />
-            {genPending ? "Generating…" : "Generate fixtures"}
-          </Button>
+          <GenerateFixturesDialog stage={stage} slug={slug} />
           <span className="text-small text-fg-subtle">
             Regenerating replaces existing fixtures for this stage.
           </span>
-        </form>
+        </div>
       ) : stage.type === "swiss" || stage.type === "knockout" ? (
         <p className="mt-3 text-small text-fg-subtle">
           {stage.type === "swiss"

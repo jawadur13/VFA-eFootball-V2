@@ -12,10 +12,12 @@
  * See docs/audit/14-build-execution-plan.md §0.1 and 11-spec-admin-permissions.md.
  */
 import { createClient } from "@supabase/supabase-js";
-import { loadEnv, requireEnv } from "./lib/env.mjs";
+import { loadEnv, requireEnv, assertSafeTarget } from "./lib/env.mjs";
+import { cleanupOnSignal } from "./lib/cleanup.mjs";
 import { BASE, assertOurApp } from "./lib/base-url.mjs";
 
 loadEnv();
+assertSafeTarget();
 const {
   NEXT_PUBLIC_SUPABASE_URL,
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
@@ -286,6 +288,128 @@ async function main() {
     `match is now ${afterMgr.status} ${afterMgr.home_score}`,
   );
 
+  // SEC-1 (0032): a profile must not be able to raise its own privileges.
+  {
+    const { error } = await mgr
+      .from("profiles")
+      .update({ is_super_admin: true, role: "admin" })
+      .eq("id", mgrAId);
+    const { data: after } = await admin
+      .from("profiles")
+      .select("role, is_super_admin")
+      .eq("id", mgrAId)
+      .single();
+    check(
+      "manager cannot make themselves super admin",
+      Boolean(error) && after.role === "manager" && after.is_super_admin === false,
+      error ? `profile is now ${after.role} / ${after.is_super_admin}` : "update was accepted",
+    );
+  }
+
+  // SEC-7 (0032): a manager cannot rename themselves or change status.
+  {
+    const { error } = await mgr
+      .from("managers")
+      .update({ name: "Impostor" })
+      .eq("profile_id", mgrAId);
+    const { data: after } = await admin
+      .from("managers")
+      .select("name")
+      .eq("profile_id", mgrAId)
+      .single();
+    check(
+      "manager cannot rename themselves",
+      Boolean(error) && after.name === "RLS Manager A",
+      error ? `name is now ${after.name}` : "rename was accepted",
+    );
+  }
+
+  // SEC-3 (0032): managers.manage must not reach is_super_admin either.
+  {
+    const email = `rlscheck-mm-${stamp}@vfa.test`;
+    const id = await makeUser(email, "admin");
+    await admin
+      .from("admin_capabilities")
+      .insert({ profile_id: id, capability: "managers.manage" });
+    const c = await clientFor(email);
+    const { error } = await c.from("profiles").update({ is_super_admin: true }).eq("id", id);
+    const { data: after } = await admin
+      .from("profiles")
+      .select("is_super_admin")
+      .eq("id", id)
+      .single();
+    check(
+      "managers.manage cannot grant super admin",
+      Boolean(error) && after.is_super_admin === false,
+      error ? "" : "update was accepted",
+    );
+  }
+
+  // SEC-4c (0044): the shared rate-limit table is nobody's to read or write,
+  // and only the service role may count against it.
+  {
+    const { data: rlRows, error: rlReadErr } = await anon()
+      .from("rate_limits")
+      .select("key")
+      .limit(1);
+    check(
+      "anon cannot read rate_limits",
+      Boolean(rlReadErr) || (rlRows ?? []).length === 0,
+      "rows were returned",
+    );
+    const { error: rlWriteErr } = await anon().from("rate_limits").insert({
+      key: "rls-check",
+      window_start: new Date().toISOString(),
+      count: 0,
+      expires_at: new Date().toISOString(),
+    });
+    check("anon cannot write rate_limits", Boolean(rlWriteErr), "insert was accepted");
+    const { error: rlRpcErr } = await anon().rpc("hit_rate_limit", {
+      p_key: "rls-check",
+      p_limit: 1,
+      p_window_seconds: 60,
+    });
+    check("anon cannot call hit_rate_limit", Boolean(rlRpcErr), "call succeeded");
+  }
+
+  // SEC-5 (0033): internal engine functions are not callable over REST.
+  {
+    const { error } = await anon().rpc("recompute_stage_standings", {
+      p_stage_id: stage.id,
+    });
+    check("anon cannot call recompute_stage_standings", Boolean(error), "call succeeded");
+    const { error: mgrRpcErr } = await mgr.rpc("recompute_stage_standings", {
+      p_stage_id: stage.id,
+    });
+    check(
+      "a manager cannot call recompute_stage_standings",
+      Boolean(mgrRpcErr),
+      "call succeeded",
+    );
+  }
+
+  // SEC-6 (0033): the migration ledger is not client-writable. The probe only
+  // ever targets a throwaway row it inserted itself, so a database that still
+  // has the hole loses nothing real to this check.
+  {
+    const probe = `zz-rls-probe-${stamp}.sql`;
+    await admin.from("schema_migrations").insert({ name: probe, checksum: "probe" });
+    const { error, count } = await mgr
+      .from("schema_migrations")
+      .delete({ count: "exact" })
+      .eq("name", probe);
+    const { data: still } = await admin
+      .from("schema_migrations")
+      .select("name")
+      .eq("name", probe);
+    await admin.from("schema_migrations").delete().eq("name", probe);
+    check(
+      "a manager cannot delete from schema_migrations",
+      (Boolean(error) || count === 0) && (still ?? []).length === 1,
+      error ? "" : `deleted ${count} rows`,
+    );
+  }
+
   // --- limited admin: results.enter only -----------------------------------
   console.log("\nAdmin with results.enter only");
   const scorer = await clientFor(`rlscheck-scorer-${stamp}@vfa.test`);
@@ -527,6 +651,8 @@ async function cleanup() {
   for (const id of created.managers) await admin.from("managers").delete().eq("id", id);
   for (const id of created.users) await admin.auth.admin.deleteUser(id);
 }
+
+cleanupOnSignal(cleanup);
 
 main()
   .catch((error) => {

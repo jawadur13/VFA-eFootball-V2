@@ -1,3 +1,4 @@
+import { leagueDate } from "./league-time";
 /**
  * When a season actually ran, as opposed to when somebody clicked the button.
  *
@@ -28,7 +29,7 @@ export type Dated = {
   deadline: string;
 };
 
-const asDate = (timestamp: string) => new Date(timestamp).toISOString().slice(0, 10);
+const asDate = (timestamp: string) => leagueDate(timestamp);
 
 /**
  * The day the season's football began, or null if it has no Gameweeks yet.

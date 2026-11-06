@@ -9,7 +9,7 @@ import { StatTile } from "@/components/ui/surface";
 import { Badge } from "@/components/ui/badge";
 import { HonoursStrip } from "@/components/public/honours-strip";
 
-export const metadata = { title: "Dashboard — VFA Manager" };
+export const metadata = { title: { absolute: "Dashboard — VFA Manager" } };
 
 export default async function DashboardPage() {
   const { managerName, team } = await getManagerContext();

@@ -42,10 +42,10 @@ export const metadata: Metadata = {
   // Declared here rather than as an app/icon file so a route can replace it —
   // a club page shows that club's crest in the tab.
   icons: {
-    icon: "/icon.png",
+    icon: [{ url: "/favicon.ico", sizes: "32x32" }, { url: "/icon.png" }],
     apple: "/apple-icon.png",
   },
-  title: "VFA — Virtual Football Alliance",
+  title: { template: "%s — VFA", default: "VFA — Virtual Football Alliance" },
   description,
   applicationName: siteName,
   /*

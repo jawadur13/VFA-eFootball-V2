@@ -3,7 +3,10 @@
  *
  * No Docker and no Supabase CLI login required — connects directly with `pg`
  * over SUPABASE_DB_URL. Each file runs inside its own transaction and is
- * recorded in `public.schema_migrations`, so re-running only applies new files.
+ * recorded in a `schema_migrations` ledger, so re-running only applies new
+ * files. A database set up before 0033 keeps its ledger in `public` (0033 locks
+ * it down); a new database keeps it in the private `vfa_private` schema, which
+ * PostgREST does not expose (audit SEC-6).
  *
  *   node scripts/db-migrate.mjs            apply pending migrations
  *   node scripts/db-migrate.mjs --status   list applied / pending, change nothing
@@ -14,9 +17,10 @@ import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
-import { loadEnv, requireEnv } from "./lib/env.mjs";
+import { loadEnv, requireEnv, assertSafeTarget } from "./lib/env.mjs";
 
 loadEnv();
+assertSafeTarget({ readOnly: ["--status"] });
 const { SUPABASE_DB_URL } = requireEnv("SUPABASE_DB_URL");
 
 const statusOnly = process.argv.includes("--status");
@@ -28,6 +32,19 @@ const files = readdirSync(dir)
 
 const sha = (text) => createHash("sha256").update(text).digest("hex").slice(0, 12);
 
+/**
+ * A file's checksum, independent of line endings. Git on Windows checks files
+ * out with CRLF and elsewhere with LF, so the same unchanged file would
+ * otherwise hash differently per machine. New rows record the LF form; older
+ * rows recorded whatever the applying machine had, so a match on either form
+ * counts as unchanged.
+ */
+const lf = (text) => text.replace(/\r\n/g, "\n");
+const checksums = (text) => {
+  const unix = lf(text);
+  return { record: sha(unix), accepted: new Set([sha(unix), sha(unix.replace(/\n/g, "\r\n"))]) };
+};
+
 const client = new pg.Client({
   connectionString: SUPABASE_DB_URL,
   // Supabase requires TLS; its pooler presents a certificate Node does not
@@ -35,31 +52,47 @@ const client = new pg.Client({
   ssl: { rejectUnauthorized: false },
 });
 
-async function main() {
-  await client.connect();
+/**
+ * Where the ledger lives. An existing `public.schema_migrations` is kept where
+ * it is, so a database that already has history is never re-migrated from
+ * scratch. Otherwise the ledger is created outside the API schema, where no
+ * signed-in user can reach it.
+ */
+async function ledgerTable() {
+  const { rows } = await client.query(
+    "select to_regclass('public.schema_migrations') is not null as legacy",
+  );
+  if (rows[0].legacy) return "public.schema_migrations";
 
   await client.query(`
-    create table if not exists public.schema_migrations (
+    create schema if not exists vfa_private;
+    revoke all on schema vfa_private from public;
+    create table if not exists vfa_private.schema_migrations (
       name       text primary key,
       checksum   text not null,
       applied_at timestamptz not null default now()
     );
   `);
+  return "vfa_private.schema_migrations";
+}
 
-  const { rows } = await client.query(
-    "select name, checksum from public.schema_migrations",
-  );
+async function main() {
+  await client.connect();
+
+  const ledger = await ledgerTable();
+
+  const { rows } = await client.query(`select name, checksum from ${ledger}`);
   const applied = new Map(rows.map((r) => [r.name, r.checksum]));
 
   const pending = [];
   for (const name of files) {
     const sql = readFileSync(`${dir}/${name}`, "utf8");
-    const checksum = sha(sql);
+    const { record: checksum, accepted } = checksums(sql);
     const previous = applied.get(name);
 
     if (previous === undefined) {
       pending.push({ name, sql, checksum });
-    } else if (previous !== checksum) {
+    } else if (!accepted.has(previous)) {
       console.warn(
         `!  ${name} changed since it was applied (${previous} → ${checksum}). ` +
           `Migrations are immutable once applied — add a new file instead.`,
@@ -86,7 +119,7 @@ async function main() {
       await client.query("begin");
       await client.query(sql);
       await client.query(
-        "insert into public.schema_migrations (name, checksum) values ($1, $2)",
+        `insert into ${ledger} (name, checksum) values ($1, $2)`,
         [name, checksum],
       );
       await client.query("commit");

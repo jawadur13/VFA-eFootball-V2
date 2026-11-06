@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useId, useState, useTransition } from "react";
 import { Plus, Pencil } from "lucide-react";
 import { toast } from "sonner";
 import { createAdmin, updateAdminCapabilities } from "./actions";
@@ -62,6 +62,7 @@ export function AdminDialog({
   labels: Record<string, string>;
 }) {
   const editing = Boolean(admin);
+  const uid = useId();
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState<AdminCapability[]>(admin?.capabilities ?? []);
   const [error, setError] = useState<string | null>(null);
@@ -147,9 +148,15 @@ export function AdminDialog({
             </div>
           ) : null}
 
-          <div className="flex flex-col gap-3">
+          <div
+            className="flex flex-col gap-3"
+            role="group"
+            aria-labelledby={`${uid}-permissions`}
+          >
             <div className="flex flex-wrap items-center gap-2">
-              <Label>Permissions</Label>
+              <Label asChild>
+                <span id={`${uid}-permissions`}>Permissions</span>
+              </Label>
               <span className="text-small text-fg-subtle">
                 {selected.length} of {grantable.length}
               </span>

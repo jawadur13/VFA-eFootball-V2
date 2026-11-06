@@ -1,5 +1,9 @@
 import "server-only";
 
+import { must } from "@/server/public/must";
+import { fetchAll } from "@/server/public/paged";
+import { aggregateLeaderboard, type StatRow } from "@/server/public/leaderboard-agg";
+
 import { cacheLife, cacheTag } from "next/cache";
 import { TAG } from "@/server/cache";
 
@@ -49,49 +53,32 @@ export async function getLeaderboard(options: {
 }): Promise<LeaderboardRow[]> {
   "use cache";
   cacheLife("minutes");
-  cacheTag(TAG.stats);
+  cacheTag(TAG.stats, TAG.matches);
   const supabase = publicClient();
   const { seasonId, competitionId, teamId, metric, limit = 50 } = options;
 
-  // Aggregate from the raw stat rows so a team filter can apply to the club the
-  // player actually played for, not the club they are at now.
-  let query = supabase
-    .from("player_match_stats")
-    .select(
-      "player_id, team_id, goals, assists, competitions!inner(season_id), players(name), teams(name, slug, logo_url)",
-    )
-    .eq("competitions.season_id", seasonId);
+  /*
+    Aggregated from the raw stat rows, paged, rather than read from the
+    player_season_stats / player_competition_stats views. The views do not fit:
+    the season view has no club columns and cannot take a team filter, and the
+    competition view is grouped per club, so one player can be several rows and
+    still needs summing here. Paging the raw rows keeps the exact semantics
+    (the club filter applies to the club the player played for) and is not
+    capped at 1000 rows.
+  */
+  const rows = await fetchAll<StatRow>((from, to) => {
+    let query = supabase
+      .from("player_match_stats")
+      .select(
+        "player_id, team_id, goals, assists, competitions!inner(season_id), players(name), teams(name, slug, logo_url), matches(created_at, gameweeks(number))",
+      )
+      .eq("competitions.season_id", seasonId);
+    if (competitionId) query = query.eq("competition_id", competitionId);
+    if (teamId) query = query.eq("team_id", teamId);
+    return query.order("id", { ascending: true }).range(from, to);
+  });
 
-  if (competitionId) query = query.eq("competition_id", competitionId);
-  if (teamId) query = query.eq("team_id", teamId);
-
-  const { data } = await query;
-
-  const totals = new Map<string, LeaderboardRow>();
-  for (const row of data ?? []) {
-    const existing = totals.get(row.player_id);
-    if (existing) {
-      existing.goals += row.goals;
-      existing.assists += row.assists;
-      existing.involvement += row.goals + row.assists;
-      continue;
-    }
-    totals.set(row.player_id, {
-      playerId: row.player_id,
-      playerName: row.players?.name ?? "—",
-      teamName: row.teams?.name ?? "—",
-      teamSlug: row.teams?.slug ?? null,
-      teamLogo: row.teams?.logo_url ?? null,
-      goals: row.goals,
-      assists: row.assists,
-      involvement: row.goals + row.assists,
-    });
-  }
-
-  return [...totals.values()]
-    .filter((r) => r[metric] > 0)
-    .sort((a, b) => b[metric] - a[metric] || a.playerName.localeCompare(b.playerName))
-    .slice(0, limit);
+  return aggregateLeaderboard(rows, metric, limit);
 }
 
 /** A player's season totals, broken down per competition. */
@@ -106,25 +93,28 @@ export async function getPlayerMotmCount(playerId: string): Promise<number> {
   "use cache";
   cacheLife("minutes");
   cacheTag(TAG.matches, TAG.players);
-  const { count } = await publicClient()
+  const { count, error: countError } = await publicClient()
     .from("matches")
     .select("id", { count: "exact", head: true })
     .eq("motm_player_id", playerId);
+  if (countError) throw new Error(`Supabase read failed: ${countError.message}`);
   return count ?? 0;
 }
 
 export async function getPlayerStats(playerId: string, seasonId: string) {
   "use cache";
   cacheLife("minutes");
-  cacheTag(TAG.stats);
+  cacheTag(TAG.stats, TAG.matches);
   const supabase = publicClient();
-  const { data } = await supabase
+  const data = must(await supabase
     .from("player_match_stats")
     .select(
-      "goals, assists, competition_id, competitions!inner(name, code, slug, season_id)",
+      "goals, assists, competition_id, matches!inner(status), competitions!inner(name, code, slug, season_id)",
     )
     .eq("player_id", playerId)
-    .eq("competitions.season_id", seasonId);
+    // Same rule as getPlayerCareer: only a match that was played counts.
+    .eq("matches.status", "played")
+    .eq("competitions.season_id", seasonId));
 
   const perCompetition = new Map<
     string,
@@ -173,11 +163,12 @@ export async function seasonHasPlayerStats(seasonId: string): Promise<boolean> {
   cacheTag(TAG.stats);
 
   const supabase = publicClient();
-  const { count } = await supabase
+  const { count, error: countError } = await supabase
     .from("player_match_stats")
     .select("id, competitions!inner(season_id)", { count: "exact", head: true })
     .eq("competitions.season_id", seasonId);
 
+  if (countError) throw new Error(`Supabase read failed: ${countError.message}`);
   return (count ?? 0) > 0;
 }
 
@@ -222,11 +213,11 @@ export type PlayerCareer = {
 export async function getPlayerCareer(playerId: string): Promise<PlayerCareer> {
   "use cache";
   cacheLife("minutes");
-  cacheTag(TAG.stats, TAG.players, TAG.teams);
+  cacheTag(TAG.stats, TAG.players, TAG.teams, TAG.matches);
 
   const supabase = publicClient();
 
-  const [{ data: spells }, { data: stats }] = await Promise.all([
+  const [spellsRes, statsRes] = await Promise.all([
     supabase
       .from("roster_memberships")
       .select(
@@ -240,6 +231,8 @@ export async function getPlayerCareer(playerId: string): Promise<PlayerCareer> {
       )
       .eq("player_id", playerId),
   ]);
+  const spells = must(spellsRes);
+  const stats = must(statsRes);
 
   /** Goals and assists per season and club. */
   const performance = new Map<string, { goals: number; assists: number }>();

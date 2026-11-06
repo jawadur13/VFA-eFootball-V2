@@ -40,11 +40,26 @@ export type LinkKind = "internal" | "external";
  * rules out `javascript:`, `data:` and every other scheme without needing a
  * blocklist to stay current.
  */
-export function classifyHref(href: string): LinkKind | null {
-  const trimmed = href.trim();
+/**
+ * The href as a browser will read it: browsers drop tab, newline and other
+ * control characters from a URL before parsing, so a slash, tab, slash prefix
+ * navigates as `//evil.com`. What is checked and what is rendered must be this string.
+ */
+export function cleanHref(href: string): string {
+  return href.replace(/[\x00-\x1f\x7f]/g, "").trim();
+}
+
+export function classifyHref(
+  href: string,
+  options: { internalOnly?: boolean } = {},
+): LinkKind | null {
+  const trimmed = cleanHref(href);
   if (trimmed.length === 0) return null;
-  if (trimmed.startsWith("//")) return null; // protocol-relative, ambiguous
+  // Protocol-relative, and its backslash spellings: browsers read `/\evil.com`
+  // and `\\evil.com` as `//evil.com`. Any leading backslash is refused.
+  if (/^\/[/\\]/.test(trimmed) || trimmed.startsWith("\\")) return null;
   if (trimmed.startsWith("/") || trimmed.startsWith("#")) return "internal";
+  if (options.internalOnly) return null;
   if (/^https?:\/\/\S+$/i.test(trimmed)) return "external";
   return null;
 }
@@ -115,7 +130,7 @@ export function parseInline(source: string): Inline[] {
             flush();
             out.push({
               type: "link",
-              href: href.trim(),
+              href: cleanHref(href),
               children: parseInline(text.length > 0 ? text : href),
             });
             i = closeHref + 1;
@@ -171,7 +186,7 @@ export function parseMarkdown(source: string, rich = false): Block[] {
       const image = IMAGE.exec(trimmed);
       if (image && classifyHref(image[2])) {
         flushParagraph();
-        blocks.push({ type: "image", alt: image[1], src: image[2].trim() });
+        blocks.push({ type: "image", alt: image[1], src: cleanHref(image[2]) });
         i += 1;
         continue;
       }

@@ -4,6 +4,7 @@ import { authedClient } from "@/server/db";
 import { getCurrentSeason } from "@/server/public/seasons";
 import { MatchFilters } from "./match-filters";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   Table,
   TableBody,
@@ -19,7 +20,11 @@ import { legLabel } from "@/lib/tie";
 import { Pagination, parsePage } from "@/components/public/pagination";
 import { MatchSortHeaders } from "./match-sort-headers";
 
-export const metadata = { title: "Matches — VFA Admin" };
+export const metadata = { title: "Matches" };
+
+/** The actions column stays in view while a wide table scrolls sideways. */
+const ACTION_CELL =
+  "sticky right-0 bg-bg-elev text-right shadow-[-8px_0_8px_-8px_rgba(0,0,0,.4)]";
 
 const STATUS_LABEL: Record<string, string> = {
   scheduled: "Scheduled",
@@ -235,7 +240,69 @@ export default async function AdminMatchesPage({
         }))}
       />
 
-      <div className="overflow-x-auto rounded-xl bg-bg-elev shadow-e1">
+      {/* Phones get a card per match with one big button; the table starts at sm. */}
+      <ul className="flex flex-col gap-3 sm:hidden">
+        {pageRows.length > 0 ? (
+          pageRows.map((match) => {
+            const cardContext = [
+              match.competitions?.code,
+              match.gameweeks ? `GW${match.gameweeks.number}` : null,
+              match.stages?.name,
+              legLabel(match),
+            ]
+              .filter(Boolean)
+              .join(" · ");
+            const canScore = canEnterResults && !match.is_two_legged;
+            return (
+              <li
+                key={match.id}
+                className="flex flex-col gap-3 rounded-xl bg-bg-elev p-4 shadow-e1"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <p className="min-w-0 break-words font-medium text-fg">
+                    {match.home?.name ?? "TBD"} vs {match.away?.name ?? "TBD"}
+                  </p>
+                  <Badge
+                    variant={
+                      match.status === "played" ? "default" : "secondary"
+                    }
+                  >
+                    {STATUS_LABEL[match.status] ?? match.status}
+                  </Badge>
+                </div>
+                <p className="text-small text-fg-muted">
+                  {cardContext || "—"}
+                  {match.status === "played"
+                    ? ` · ${match.home_score ?? "–"}–${match.away_score ?? "–"}`
+                    : ""}
+                  {match.is_two_legged ? " · tie, scored on its legs" : ""}
+                </p>
+                <Button asChild className="w-full" variant={canScore ? "default" : "outline"}>
+                  <Link href={`/admin/matches/${match.id}`}>
+                    {canScore
+                      ? match.status === "played"
+                        ? "Edit result"
+                        : "Enter result"
+                      : "Open"}
+                  </Link>
+                </Button>
+              </li>
+            );
+          })
+        ) : (
+          <li className="rounded-xl bg-bg-elev shadow-e1">
+            <EmptyState>
+              {page > 1
+                ? "Nothing on this page. Go back to the first one."
+                : filtered
+                  ? "No match for those filters. Clear them to see the whole season."
+                  : "No matches in this season yet."}
+            </EmptyState>
+          </li>
+        )}
+      </ul>
+
+      <div className="hidden overflow-x-auto rounded-xl bg-bg-elev shadow-e1 sm:block">
         <Table>
           <TableHeader>
             <MatchSortHeaders />
@@ -311,12 +378,21 @@ export default async function AdminMatchesPage({
                         {STATUS_LABEL[match.status] ?? match.status}
                       </Badge>
                     </TableCell>
+                    <TableCell className={ACTION_CELL}>
+                      <Button asChild variant="ghost" size="sm">
+                        <Link href={`/admin/matches/${match.id}`}>
+                          {canEnterResults && !match.is_two_legged
+                            ? "Enter result"
+                            : "Open"}
+                        </Link>
+                      </Button>
+                    </TableCell>
                   </TableRow>
                 );
               })
             ) : (
               <TableRow>
-                <TableCell colSpan={6} className="p-0">
+                <TableCell colSpan={7} className="p-0">
                   <EmptyState>
                     {page > 1
                       ? "Nothing on this page. Go back to the first one."

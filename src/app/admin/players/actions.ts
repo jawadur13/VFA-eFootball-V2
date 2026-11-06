@@ -1,69 +1,56 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
-import { expire } from "@/server/admin/expire";
+import { invalidate } from "@/server/admin/invalidate";
 import { requireCapability } from "@/server/auth";
 import { authedClient } from "@/server/db";
 import { writeAudit } from "@/server/audit";
-import { guarded, ok, fail, type ActionResult } from "@/server/admin/shared";
+import { guarded, ok, fail, type ActionResult, dbFail, dbMessage } from "@/server/admin/shared";
+import { transferPlayer } from "@/server/admin/transfer";
 import { getCurrentSeason } from "@/server/public/seasons";
 import type { Database } from "@/lib/database.types";
+import { leagueToday } from "@/lib/league-time";
+import { parseOptionalInt } from "@/lib/form-parse";
 
 type Position = Database["public"]["Enums"]["player_position"];
 const POSITIONS: Position[] = ["GK", "DF", "MF", "FW"];
 
 function revalidatePlayers() {
-  expire("players", "roster_memberships");
-  revalidatePath("/admin/players");
-  expire("players", "roster_memberships");
-  revalidatePath("/teams");
+  invalidate(["players", "roster_memberships"], ["/admin/players", "/teams"]);
 }
 
-function parseOptionalInt(value: FormDataEntryValue | null): number | null {
-  const trimmed = String(value ?? "").trim();
-  if (!trimmed) return null;
-  const parsed = Number(trimmed);
-  return Number.isInteger(parsed) ? parsed : null;
-}
+type Client = Awaited<ReturnType<typeof authedClient>>;
 
 /**
  * Squad membership is logged as it happens (D43), so an archived season shows
  * who was actually in the squad — including someone who joined in Gameweek 3
  * and left in Gameweek 9.
+ *
+ * A move goes through `transferPlayer` (one database call, migration 0038).
+ * The bulk releases close every open spell in the current season here instead,
+ * optionally for one club, the same way `transfer_player` closes one: one call
+ * per player would be hundreds of them.
  */
-async function openMembership(
-  supabase: Awaited<ReturnType<typeof authedClient>>,
-  player: { id: string; name: string; position: Position; jersey_no: number | null },
-  teamId: string,
-) {
+async function closeMemberships(supabase: Client, teamId: string | null): Promise<string | null> {
   const season = await getCurrentSeason();
-  if (!season) return;
+  if (!season) return null;
 
-  await supabase.from("roster_memberships").insert({
-    season_id: season.id,
-    team_id: teamId,
-    player_id: player.id,
-    name: player.name,
-    position: player.position,
-    jersey_no: player.jersey_no,
-  });
-}
-
-async function closeMembership(
-  supabase: Awaited<ReturnType<typeof authedClient>>,
-  playerId: string,
-  teamId: string,
-) {
-  const season = await getCurrentSeason();
-  if (!season) return;
-
-  await supabase
-    .from("roster_memberships")
-    .update({ left_on: new Date().toISOString().slice(0, 10) })
+  const { data: gameweek, error: gwError } = await supabase
+    .from("gameweeks")
+    .select("id")
     .eq("season_id", season.id)
-    .eq("team_id", teamId)
-    .eq("player_id", playerId)
+    .eq("is_current", true)
+    .maybeSingle();
+  if (gwError) return dbMessage(gwError);
+
+  let query = supabase
+    .from("roster_memberships")
+    .update({ left_on: leagueToday(), left_gameweek_id: gameweek?.id ?? null })
+    .eq("season_id", season.id)
     .is("left_on", null);
+  if (teamId) query = query.eq("team_id", teamId);
+
+  const { error } = await query;
+  return error ? dbMessage(error) : null;
 }
 
 export async function createPlayer(
@@ -94,9 +81,11 @@ export async function createPlayer(
       .select("id, name, position, jersey_no")
       .single();
 
-    if (error) return fail(error.message);
+    if (error) return dbFail(error);
 
-    await openMembership(supabase, data, teamId);
+    // Already at the club, so this only opens the spell.
+    const problem = await transferPlayer(supabase, data.id, teamId);
+    if (problem) return fail(`${name} was created, but their squad history was not: ${problem}`);
     await writeAudit(actor, {
       action: "player.create",
       entity: "players",
@@ -131,11 +120,12 @@ export async function updatePlayer(
       .eq("id", id)
       .maybeSingle();
 
+    if (!before) return fail("Player not found.");
+
     const jerseyNo = parseOptionalInt(formData.get("jersey_no"));
     const { error } = await supabase
       .from("players")
       .update({
-        team_id: teamId || null,
         name,
         position,
         jersey_no: jerseyNo,
@@ -143,18 +133,12 @@ export async function updatePlayer(
       })
       .eq("id", id);
 
-    if (error) return fail(error.message);
+    if (error) return dbFail(error);
 
-    // A transfer closes the old membership and opens a new one.
-    if (before && before.team_id !== (teamId || null)) {
-      if (before.team_id) await closeMembership(supabase, id, before.team_id);
-      if (teamId) {
-        await openMembership(
-          supabase,
-          { id, name, position, jersey_no: jerseyNo },
-          teamId,
-        );
-      }
+    // A transfer closes the old membership and opens a new one, in one write.
+    if (before.team_id !== (teamId || null)) {
+      const problem = await transferPlayer(supabase, id, teamId || null);
+      if (problem) return fail(problem);
     }
 
     await writeAudit(actor, {
@@ -203,13 +187,8 @@ export async function removePlayerFromSquad(
       .eq("id", id)
       .maybeSingle();
 
-    const { error } = await supabase
-      .from("players")
-      .update({ team_id: null })
-      .eq("id", id);
-    if (error) return fail(error.message);
-
-    if (before?.team_id) await closeMembership(supabase, id, before.team_id);
+    const problem = await transferPlayer(supabase, id, null);
+    if (problem) return fail(problem);
 
     await writeAudit(actor, {
       action: "player.release",
@@ -250,17 +229,17 @@ export async function setPlayerStatus(
       .maybeSingle();
     if (!before) return fail("Player not found.");
 
+    // Retiring also ends any current club: they are out of the league.
+    if (retire && before.team_id) {
+      const problem = await transferPlayer(supabase, id, null);
+      if (problem) return fail(problem);
+    }
+
     const { error } = await supabase
       .from("players")
-      .update({
-        status: retire ? "retired" : "active",
-        // Retiring also ends any current club: they are out of the league.
-        ...(retire ? { team_id: null } : {}),
-      })
+      .update({ status: retire ? "retired" : "active" })
       .eq("id", id);
-    if (error) return fail(error.message);
-
-    if (retire && before.team_id) await closeMembership(supabase, id, before.team_id);
+    if (error) return dbFail(error);
 
     await writeAudit(actor, {
       action: retire ? "player.retire" : "player.reinstate",
@@ -291,22 +270,16 @@ export async function clearRoster(
       .select("id")
       .eq("team_id", teamId);
 
-    // Free agents, not retirees — see `removePlayerFromSquad`.
+    // Free agents, not retirees — see `removePlayerFromSquad`. The armband
+    // goes with the club.
     const { error } = await supabase
       .from("players")
-      .update({ team_id: null })
+      .update({ team_id: null, captain_rank: null })
       .eq("team_id", teamId);
-    if (error) return fail(error.message);
+    if (error) return dbFail(error);
 
-    const season = await getCurrentSeason();
-    if (season) {
-      await supabase
-        .from("roster_memberships")
-        .update({ left_on: new Date().toISOString().slice(0, 10) })
-        .eq("season_id", season.id)
-        .eq("team_id", teamId)
-        .is("left_on", null);
-    }
+    const problem = await closeMemberships(supabase, teamId);
+    if (problem) return fail(problem);
 
     await writeAudit(actor, {
       action: "team.roster.clear",
@@ -352,18 +325,14 @@ export async function releaseAllSquads(
 
     const { error } = await supabase
       .from("players")
-      .update({ team_id: null })
+      .update({ team_id: null, captain_rank: null })
       .not("team_id", "is", null);
-    if (error) return fail(error.message);
+    if (error) return dbFail(error);
+
+    const problem = await closeMemberships(supabase, null);
+    if (problem) return fail(problem);
 
     const season = await getCurrentSeason();
-    if (season) {
-      await supabase
-        .from("roster_memberships")
-        .update({ left_on: new Date().toISOString().slice(0, 10) })
-        .eq("season_id", season.id)
-        .is("left_on", null);
-    }
 
     await writeAudit(actor, {
       action: "squads.release_all",
@@ -404,8 +373,27 @@ export async function deletePlayer(
       );
     }
 
+    const { count: awards } = await supabase
+      .from("player_awards")
+      .select("id", { count: "exact", head: true })
+      .eq("player_id", id);
+
+    if ((awards ?? 0) > 0) {
+      return fail(
+        "This player has won an award, so deleting them would erase it. " +
+          "Remove them from the squad instead.",
+      );
+    }
+
     const { error } = await supabase.from("players").delete().eq("id", id);
-    if (error) return fail(error.message);
+    // 23503: something else still records him (a squad spell, an award).
+    if (error?.code === "23503") {
+      return fail(
+        "This player is part of a season's record, so they cannot be deleted. " +
+          "Remove them from the squad instead.",
+      );
+    }
+    if (error) return dbFail(error);
 
     await writeAudit(actor, { action: "player.delete", entity: "players", entityId: id });
     revalidatePlayers();

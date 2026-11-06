@@ -1,9 +1,10 @@
 import { describe, it, expect } from "vitest";
 import { seasonStarted, seasonEnded, type Dated } from "./season-window";
 
+// Real deadlines are stored as 23:59 Dhaka time = 17:59Z.
 const gw = (start: string, deadline: string): Dated => ({
   start_date: start,
-  deadline: `${deadline}T23:59:00.000Z`,
+  deadline: `${deadline}T17:59:00.000Z`,
 });
 
 /** Season 8's real shape, trimmed to the ends and one in the middle. */

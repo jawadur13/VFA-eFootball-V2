@@ -2,6 +2,8 @@ import "server-only";
 
 import { authedClient } from "@/server/db";
 import type { Database } from "@/lib/database.types";
+import { isGame } from "@/lib/tie";
+import { knockoutChampion, type BracketRow } from "@/lib/season-champion";
 
 /**
  * Everything the close dialog needs to show, computed in one pass.
@@ -87,7 +89,7 @@ export async function buildSeasonCloseReport(
     supabase
       .from("matches")
       .select(
-        "id, competition_id, stage_id, round_id, status, home_team_id, away_team_id, winner_team_id, next_match_id",
+        "id, competition_id, stage_id, round_id, status, home_team_id, away_team_id, winner_team_id, next_match_id, bracket_slot, is_two_legged, tie_id, leg, decider_match_id",
       )
       .in("competition_id", scoped(competitionIds)),
     supabase
@@ -109,7 +111,7 @@ export async function buildSeasonCloseReport(
   const [{ data: roundRows }, { data: standingRows }] = await Promise.all([
     supabase
       .from("rounds")
-      .select("id, stage_id, number")
+      .select("id, stage_id, number, label")
       .in("stage_id", scoped(stageIds)),
     supabase
       .from("standings")
@@ -119,7 +121,7 @@ export async function buildSeasonCloseReport(
       .in("rank", [1, 2]),
   ]);
 
-  const roundNumber = new Map((roundRows ?? []).map((r) => [r.id, r.number]));
+  const roundById = new Map((roundRows ?? []).map((r) => [r.id, r]));
 
   // The views are per (player × competition × team), so a player who changed
   // clubs mid-season is summed rather than counted twice.
@@ -180,30 +182,36 @@ export async function buildSeasonCloseReport(
     let runnerUp: TeamOption | null = null;
 
     if (knockoutStages.size > 0) {
-      // The final is the last match of the bracket: nothing follows it, and it
-      // sits in the highest-numbered round.
-      const bracket = own.filter((m) => knockoutStages.has(m.stage_id));
-      const depth = (m: (typeof bracket)[number]) =>
-        (m.round_id ? (roundNumber.get(m.round_id) ?? 0) : 0) +
-        (m.next_match_id === null ? 1000 : 0);
-      const deepest = bracket.reduce<(typeof bracket)[number] | null>(
-        (best, m) => (best === null || depth(m) > depth(best) ? m : best),
-        null,
-      );
-      // Two matches at the same depth means no single final — a third-place
-      // play-off, or a bracket that was never wired up. The admin decides.
-      const ambiguous = deepest
-        ? bracket.filter((m) => depth(m) === depth(deepest)).length > 1
-        : true;
-
-      if (deepest && !ambiguous && deepest.status === "played" && deepest.winner_team_id) {
+      // See src/lib/season-champion.ts: legs and deciders are not the final,
+      // a tie node is, and a 3rd-place game in the last round is left out.
+      const order = new Map(ownStages.map((s) => [s.id, s.order]));
+      const bracket: BracketRow[] = own
+        .filter((m) => knockoutStages.has(m.stage_id))
+        .map((m) => {
+          const round = m.round_id ? roundById.get(m.round_id) : undefined;
+          return {
+            id: m.id,
+            stageId: m.stage_id,
+            stageOrder: order.get(m.stage_id) ?? 0,
+            roundNumber: round?.number ?? null,
+            roundLabel: round?.label ?? null,
+            bracketSlot: m.bracket_slot,
+            nextMatchId: m.next_match_id,
+            isTwoLegged: m.is_two_legged,
+            tieId: m.tie_id,
+            leg: m.leg,
+            deciderMatchId: m.decider_match_id,
+            status: m.status,
+            homeTeamId: m.home_team_id,
+            awayTeamId: m.away_team_id,
+            winnerTeamId: m.winner_team_id,
+          };
+        });
+      const verdict = knockoutChampion(bracket);
+      if (verdict.kind === "decided") {
         source = "final";
-        champion = option(deepest.winner_team_id);
-        runnerUp = option(
-          deepest.winner_team_id === deepest.home_team_id
-            ? deepest.away_team_id
-            : deepest.home_team_id,
-        );
+        champion = option(verdict.champion);
+        runnerUp = option(verdict.runnerUp);
       }
     }
 
@@ -232,13 +240,16 @@ export async function buildSeasonCloseReport(
       assists.set(row.player_id, (assists.get(row.player_id) ?? 0) + (row.assists ?? 0));
     }
 
+    // A tie node is a bracket entry, not a game: its legs are counted instead.
+    const gamesOnly = own.filter((m) => isGame({ isTwoLegged: m.is_two_legged, tieId: m.tie_id, leg: m.leg }));
+
     return {
       id: competition.id,
       code: competition.code,
       name: competition.name,
       format: competition.format,
-      totalMatches: own.length,
-      unplayedMatches: own.filter((m) => m.status !== "played" && m.status !== "bye")
+      totalMatches: gamesOnly.length,
+      unplayedMatches: gamesOnly.filter((m) => m.status !== "played" && m.status !== "bye")
         .length,
       source,
       champion,

@@ -17,6 +17,7 @@ import {
   DialogTrigger,
   DialogFooter,
 } from "@/components/ui/dialog";
+import { leagueToday } from "@/lib/league-time";
 
 const initial: ActionResult = { error: null };
 
@@ -42,7 +43,7 @@ export function ExportButton({
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement("a");
       anchor.href = url;
-      anchor.download = `vfa-${seasonSlug}-${new Date().toISOString().slice(0, 10)}.json`;
+      anchor.download = `vfa-${seasonSlug}-${leagueToday()}.json`;
       document.body.appendChild(anchor);
       anchor.click();
       anchor.remove();

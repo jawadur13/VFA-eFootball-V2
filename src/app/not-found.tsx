@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 
-export const metadata = { title: "Not found — VFA" };
+export const metadata = { title: { absolute: "Not found — VFA" } };
 
 export default function NotFound() {
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center gap-6 bg-bg px-4 text-center">
+    <div className="flex min-h-svh flex-col items-center justify-center gap-6 bg-bg px-4 text-center">
       <Link
         href="/"
         className="text-subtitle font-display tracking-tight text-fg"
@@ -21,7 +21,7 @@ export default function NotFound() {
           The page you&apos;re looking for doesn&apos;t exist or may have moved.
         </p>
       </div>
-      <div className="flex gap-3">
+      <div className="flex flex-wrap justify-center gap-3">
         <Button asChild>
           <Link href="/">Back to home</Link>
         </Button>

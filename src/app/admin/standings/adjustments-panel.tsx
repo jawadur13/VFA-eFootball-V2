@@ -17,6 +17,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { formatLeague } from "@/lib/league-time";
 
 const initial: ActionResult = { error: null };
 
@@ -202,7 +203,7 @@ export function AdjustmentsPanel({
                 </span>
                 <span className="text-body text-fg-muted">{adjustment.reason}</span>
                 <span className="text-small text-fg-subtle">
-                  {new Date(adjustment.createdAt).toLocaleDateString()}
+                  {formatLeague(adjustment.createdAt, "date")}
                   {adjustment.by ? ` · ${adjustment.by}` : ""}
                 </span>
               </div>

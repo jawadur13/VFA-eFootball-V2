@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useId, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Users, TriangleAlert } from "lucide-react";
 import { releaseAllSquads } from "./actions";
@@ -30,6 +30,7 @@ const initial: ActionResult = { error: null };
  * fear this dialog has to answer is "am I about to lose everything".
  */
 export function ReleaseAllDialog({ signed }: { signed: number }) {
+  const uid = useId();
   const [open, setOpen] = useState(false);
   const [pending, startTransition] = useTransition();
 
@@ -69,8 +70,8 @@ export function ReleaseAllDialog({ signed }: { signed: number }) {
           </p>
 
           <div className="flex flex-col gap-1">
-            <Label className="text-small">Type RELEASE to confirm</Label>
-            <Input name="confirm" autoComplete="off" placeholder="RELEASE" />
+            <Label htmlFor={`${uid}-confirm`} className="text-small">Type RELEASE to confirm</Label>
+            <Input id={`${uid}-confirm`} name="confirm" autoComplete="off" placeholder="RELEASE" />
           </div>
 
           <DialogFooter>
@@ -95,6 +96,7 @@ export function MergeDialog({
 }: {
   preset?: { keep: { id: string; name: string }; merge: { id: string; name: string } };
 }) {
+  const uid = useId();
   const [open, setOpen] = useState(false);
   const [keep, setKeep] = useState<{ id: string; name: string } | null>(
     preset?.keep ?? null,
@@ -145,7 +147,7 @@ export function MergeDialog({
           </p>
 
           <div className="flex flex-col gap-1">
-            <Label className="text-small">Keep this player</Label>
+            <Label htmlFor={`${uid}-keep`} className="text-small">Keep this player</Label>
             {keep ? (
               <span className="flex items-center gap-2 text-body text-fg">
                 {keep.name}
@@ -159,12 +161,12 @@ export function MergeDialog({
                 </Button>
               </span>
             ) : (
-              <PlayerPicker onPick={pick(setKeep)} placeholder="Search…" />
+              <PlayerPicker id={`${uid}-keep`} onPick={pick(setKeep)} placeholder="Search…" />
             )}
           </div>
 
           <div className="flex flex-col gap-1">
-            <Label className="text-small">Merge this one into it</Label>
+            <Label htmlFor={`${uid}-merge`} className="text-small">Merge this one into it</Label>
             {merge ? (
               <span className="flex items-center gap-2 text-body text-fg">
                 {merge.name}
@@ -178,7 +180,7 @@ export function MergeDialog({
                 </Button>
               </span>
             ) : (
-              <PlayerPicker onPick={pick(setMerge)} placeholder="Search…" />
+              <PlayerPicker id={`${uid}-merge`} onPick={pick(setMerge)} placeholder="Search…" />
             )}
           </div>
 

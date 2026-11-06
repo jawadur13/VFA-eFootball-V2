@@ -1,3 +1,4 @@
+import { formatCalendarDate, formatLeague } from "./league-time";
 /**
  * Turning the audit log into sentences.
  *
@@ -38,6 +39,7 @@ const ACTIONS: Record<string, string> = {
   "match.supermatch.add": "added the supermatch for a level tie",
   "match.leg.save": "entered the score for one leg of a tie",
   "match.player_stat.save": "recorded goals and assists",
+  "match.player_stat.delete": "removed a player's goals and assists",
   "match.motm.save": "chose the man of the match",
   "award.player.save": "chose a player of the week or of the tournament",
   "award.player.clear": "took back a player award",
@@ -66,6 +68,9 @@ const ACTIONS: Record<string, string> = {
   "rules.add": "added a rule",
   "rules.update": "edited a rule",
   "rules.move": "moved a rule",
+  "rules.indent": "nested a rule under the one above",
+  "rules.outdent": "moved a rule up a level",
+  "rules.drag": "dragged a rule to a new place",
   "rules.delete": "deleted a rule",
   "rules.publish": "published the rulebook",
 
@@ -92,6 +97,19 @@ const ACTIONS: Record<string, string> = {
   "competition.group.create": "created a group",
   "competition.group.assign": "put a club in a group",
   "competition.group.remove": "took a club out of a group",
+
+  "fixtures.regenerate": "regenerated a stage's fixtures",
+  "fixtures.match.create": "added a match or a knockout tie",
+  "fixtures.match.delete": "deleted a match",
+  "fixtures.bracket.wire": "changed where a bracket winner goes next",
+  "fixtures.round.create": "added a round",
+  "fixtures.round.update": "edited a round",
+  "fixtures.round.delete": "deleted a round",
+  "fixtures.round.assign": "moved a match to another round",
+  "fixtures.round.gameweek": "gave a whole round a Gameweek",
+
+  "team.branding.update": "updated their club's bio, links or crest",
+  "manager.profile.update": "updated their own profile",
 };
 
 /**
@@ -112,6 +130,7 @@ const ENTITIES: Record<string, string> = {
   players: "Player",
   managers: "Manager",
   matches: "Match",
+  rounds: "Competition",
   player_match_stats: "Match",
   // Kept after 0025 retired the table: the audit log is history, and the rows
   // written while legs lived in their own table still name it.
@@ -248,9 +267,11 @@ export function formatValue(value: unknown, names?: ReadonlyMap<string, string>)
     if (UUID.test(value)) return names?.get(value) ?? "a linked record";
     if (CODES[value]) return CODES[value];
     if (ISO_DATE.test(value)) {
+      // A date-only value is a calendar day, not an instant: no time, no shift.
+      if (!value.includes("T")) return formatCalendarDate(value);
       const date = new Date(value);
       if (!Number.isNaN(date.getTime())) {
-        return date.toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
+        return formatLeague(date, "datetime");
       }
     }
     return value;

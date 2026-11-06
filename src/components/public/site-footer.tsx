@@ -74,7 +74,7 @@ export async function SiteFooter() {
   const competitions = season ? await listCompetitions(season.id) : [];
 
   return (
-    <footer className="mt-8 border-t border-border bg-bg-elev">
+    <footer className="mt-8 border-t border-border bg-bg-elev pb-24 sm:pb-0">
       <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-10">
         <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
           <div className="flex flex-col gap-3">

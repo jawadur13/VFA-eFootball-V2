@@ -1,24 +1,58 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
-import { expire } from "@/server/admin/expire";
+import { invalidate } from "@/server/admin/invalidate";
 import { requireCapability } from "@/server/auth";
 import { authedClient } from "@/server/db";
 import { writeAudit } from "@/server/audit";
 import { guarded, ok, fail, type ActionResult } from "@/server/admin/shared";
 import { buildSeasonCloseReport, closePhrase } from "@/server/admin/season-close";
 import { seasonStarted, seasonEnded } from "@/lib/season-window";
-import type { Database } from "@/lib/database.types";
+import type { Json } from "@/lib/database.types";
 
-type AwardInsert = Database["public"]["Tables"]["season_awards"]["Insert"];
+/**
+ * The shape `close_season` takes (migration 0042). The database names the
+ * clubs and players itself; the caller sends ids and totals only.
+ */
+type ClosePayload = {
+  started_on: string | null;
+  ended_on: string | null;
+  competitions: {
+    id: string;
+    champion_team_id: string | null;
+    runner_up_team_id: string | null;
+  }[];
+  player_awards: {
+    competition_id: string | null;
+    kind: "top_scorer" | "top_assister";
+    player_id: string;
+    value: number;
+  }[];
+};
+
+/**
+ * A message the function raised on purpose is a plain sentence and is shown
+ * as it is; anything else is Postgres talking and is not.
+ */
+function rpcMessage(error: { code?: string; message: string }, fallback: string): string {
+  return error.code === "P0001" ? error.message : fallback;
+}
+
+/** The RPC's summary, folded into the audit row when it is an object. */
+function summaryOf(data: unknown): Record<string, unknown> {
+  return data && typeof data === "object" && !Array.isArray(data)
+    ? (data as Record<string, unknown>)
+    : {};
+}
 
 /**
  * Close a season (D18) — the one irreversible act in the admin panel.
  *
- * Order matters. Everything that belongs to the season is written while the
- * season is still `active`, because the moment its status becomes `completed`
- * the database lock trigger rejects writes to competitions, matches, legs,
- * stats, gameweeks and overrides. The season row itself goes last.
+ * One call to `close_season`, which writes the awards, the club snapshots, the
+ * squad closes, the competitions and the season row in a single transaction
+ * (audit DATA-7): it all happens, or none of it does. The function checks the
+ * capability again, and refuses a champion or runner-up who did not take part.
+ * The season row goes last inside it, so the closed-season lock never has to
+ * be bypassed.
  *
  * Re-closing after a reopen is deliberately idempotent: awards and snapshots
  * are rebuilt from scratch so the archive reflects the corrections.
@@ -52,184 +86,96 @@ export async function closeSeason(
     // was pressed — see `season-window.ts`. Closing is when the archive record
     // is finalised, so `started_on` is recomputed here too: a season activated
     // late (Season 8 was, by eleven weeks) gets the right date in the end.
-    // Today is the fallback for a season closed with nothing played.
-    const today = new Date().toISOString().slice(0, 10);
-    const { data: gameweeks } = await supabase
+    // With nothing played, the database dates the end today (Dhaka).
+    const { data: gameweeks, error: gameweekError } = await supabase
       .from("gameweeks")
       .select("start_date, deadline")
       .eq("season_id", season.id);
-    const startedOn = seasonStarted(gameweeks ?? []);
-    const endedOn = seasonEnded(gameweeks ?? []) ?? today;
-
-    // --- awards -------------------------------------------------------------
-    // Champions and runners-up come from the form: the report proposes, the
-    // admin confirms, and a competition may legitimately have neither.
-    const awards: AwardInsert[] = [];
-    const championByCompetition = new Map<string, string | null>();
+    if (gameweekError)
+      return fail("The season's Gameweeks could not be read. Nothing was changed.");
 
     // The picker has no empty value, so "nobody" arrives as this sentinel.
-    const team = (field: string) => {
+    const team = (field: string): string | null => {
       const value = String(formData.get(field) ?? "").trim();
-      return value === "none" ? "" : value;
+      return value === "none" || value === "" ? null : value;
+    };
+
+    const payload: ClosePayload = {
+      started_on: seasonStarted(gameweeks ?? []),
+      ended_on: seasonEnded(gameweeks ?? []),
+      competitions: [],
+      player_awards: [],
     };
 
     for (const competition of report.competitions) {
-      const teamName = (teamId: string) =>
-        competition.teams.find((t) => t.id === teamId)?.name ?? "—";
-
+      // Champions and runners-up come from the form: the report proposes, the
+      // admin confirms, and a competition may legitimately have neither.
       const championId = team(`champion:${competition.id}`);
       const runnerUpId = team(`runner_up:${competition.id}`);
-
-      if (championId && runnerUpId && championId === runnerUpId)
+      if (championId && championId === runnerUpId)
         return fail(`${competition.name}: the champion cannot also be the runner-up.`);
 
-      championByCompetition.set(competition.id, championId || null);
-
-      if (championId)
-        awards.push({
-          season_id: season.id,
-          competition_id: competition.id,
-          kind: "champion",
-          team_id: championId,
-          subject_name: teamName(championId),
-        });
-      if (runnerUpId)
-        awards.push({
-          season_id: season.id,
-          competition_id: competition.id,
-          kind: "runner_up",
-          team_id: runnerUpId,
-          subject_name: teamName(runnerUpId),
-        });
+      payload.competitions.push({
+        id: competition.id,
+        champion_team_id: championId,
+        runner_up_team_id: runnerUpId,
+      });
 
       // Player awards are computed, not typed — ties become joint winners.
       for (const scorer of competition.topScorers)
-        awards.push({
-          season_id: season.id,
+        payload.player_awards.push({
           competition_id: competition.id,
           kind: "top_scorer",
           player_id: scorer.playerId,
-          subject_name: scorer.name,
           value: scorer.value,
         });
       for (const assister of competition.topAssisters)
-        awards.push({
-          season_id: season.id,
+        payload.player_awards.push({
           competition_id: competition.id,
           kind: "top_assister",
           player_id: assister.playerId,
-          subject_name: assister.name,
           value: assister.value,
         });
     }
 
     // competition_id null = the combined, season-wide award (D49).
     for (const scorer of report.combinedTopScorers)
-      awards.push({
-        season_id: season.id,
+      payload.player_awards.push({
         competition_id: null,
         kind: "top_scorer",
         player_id: scorer.playerId,
-        subject_name: scorer.name,
         value: scorer.value,
       });
     for (const assister of report.combinedTopAssisters)
-      awards.push({
-        season_id: season.id,
+      payload.player_awards.push({
         competition_id: null,
         kind: "top_assister",
         player_id: assister.playerId,
-        subject_name: assister.name,
         value: assister.value,
       });
 
-    await supabase.from("season_awards").delete().eq("season_id", season.id);
-    if (awards.length > 0) {
-      const { error } = await supabase.from("season_awards").insert(awards);
-      if (error) return fail(`Awards: ${error.message}`);
-    }
-
-    // --- club identity, as it was this season -------------------------------
-    const teamIds = [...new Set(report.competitions.flatMap((c) => c.teams.map((t) => t.id)))];
-    if (teamIds.length > 0) {
-      const { data: teams } = await supabase
-        .from("teams")
-        .select("id, name, short_name, logo_url, manager_id, managers(name)")
-        .in("id", teamIds);
-
-      await supabase.from("season_team_snapshots").delete().eq("season_id", season.id);
-      const { error } = await supabase.from("season_team_snapshots").insert(
-        (teams ?? []).map((team) => ({
-          season_id: season.id,
-          team_id: team.id,
-          name: team.name,
-          short_name: team.short_name,
-          logo_url: team.logo_url,
-          manager_id: team.manager_id,
-          manager_name: team.managers?.name ?? null,
-        })),
-      );
-      if (error) return fail(`Snapshots: ${error.message}`);
-    }
-
-    // Squad membership is a live log; closing the season closes whatever is
-    // still open, so the archived squad has an end date.
-    await supabase
-      .from("roster_memberships")
-      .update({ left_on: endedOn })
-      .eq("season_id", season.id)
-      .is("left_on", null);
-
-    // --- the rulebook as it stood -------------------------------------------
-    const { data: publication } = await supabase
-      .from("rule_publications")
-      .select("content")
-      .order("published_at", { ascending: false })
-      .limit(1)
-      .maybeSingle();
-
-    // --- competitions, then the season itself -------------------------------
-    for (const competition of report.competitions) {
-      const { error } = await supabase
-        .from("competitions")
-        .update({
-          status: "completed",
-          champion_team_id: championByCompetition.get(competition.id) ?? null,
-        })
-        .eq("id", competition.id);
-      if (error) return fail(`${competition.name}: ${error.message}`);
-    }
-
-    const { error: seasonError } = await supabase
-      .from("seasons")
-      .update({
-        status: "completed",
-        closed_at: new Date().toISOString(),
-        ended_on: endedOn,
-        // Only when the Gameweeks can say; never overwrite a real date with a
-        // guess for a season that has none.
-        ...(startedOn ? { started_on: startedOn } : {}),
-        rulebook_snapshot: publication?.content ?? null,
-      })
-      .eq("id", season.id);
-    if (seasonError) return fail(seasonError.message);
+    const { data: summary, error } = await supabase.rpc("close_season", {
+      p_season: season.id,
+      p_payload: payload as unknown as Json,
+    });
+    if (error)
+      return fail(rpcMessage(error, "The season could not be closed. Nothing was changed."));
 
     await writeAudit(actor, {
       action: "season.close",
       entity: "seasons",
       entityId: season.id,
       after: {
-        ended_on: endedOn,
-        awards: awards.length,
+        ...summaryOf(summary),
         unplayed_matches: report.unplayedTotal,
-        champions: [...championByCompetition].filter(([, team]) => team !== null).length,
+        champions: payload.competitions.filter((c) => c.champion_team_id !== null).length,
       },
     });
 
-    expire("seasons", "competitions", "season_awards", "season_team_snapshots", "roster_memberships");
-    revalidatePath("/admin/seasons");
-    expire("seasons", "competitions", "season_awards", "season_team_snapshots", "roster_memberships");
-    revalidatePath("/", "layout");
+    invalidate(["seasons", "competitions", "season_awards", "season_team_snapshots", "roster_memberships"], [
+      "/admin/seasons",
+      ["/", "layout"],
+    ]);
     return ok;
   });
 }
@@ -237,10 +183,10 @@ export async function closeSeason(
 /**
  * Reopen a closed season (D37) — owner only, and never offered to anyone else.
  *
- * The inverse of the close: the archive it wrote is removed, because closing
- * again rebuilds it from the corrected data. Memberships closed *by* the close
- * are reopened by matching the season's end date; a player genuinely released
- * on that same day would be reopened too, which the dialog says out loud.
+ * One call to `reopen_season`, the inverse of the close in one transaction:
+ * the archive it wrote is removed, because closing again rebuilds it from the
+ * corrected data, and only the squad memberships the close itself ended are
+ * reopened — a player genuinely released on the last day stays released.
  */
 export async function reopenSeason(
   _prev: ActionResult,
@@ -265,51 +211,24 @@ export async function reopenSeason(
     if (typed.toLowerCase() !== season.name.toLowerCase())
       return fail(`Type ${season.name} to confirm.`);
 
-    const { data: active } = await supabase
-      .from("seasons")
-      .select("name")
-      .eq("status", "active")
-      .maybeSingle();
-    if (active)
-      return fail(`${active.name} is running. Only one season can be active at a time.`);
-
-    // The season row first: until its status changes, the lock rejects every
-    // write to the competitions below it.
-    const { error } = await supabase
-      .from("seasons")
-      .update({ status: "active", closed_at: null, ended_on: null, rulebook_snapshot: null })
-      .eq("id", season.id);
-    if (error) return fail(error.message);
-
-    await supabase
-      .from("competitions")
-      .update({ status: "active" })
-      .eq("season_id", season.id)
-      .eq("status", "completed");
-
-    await supabase.from("season_awards").delete().eq("season_id", season.id);
-    await supabase.from("season_team_snapshots").delete().eq("season_id", season.id);
-
-    if (season.ended_on) {
-      await supabase
-        .from("roster_memberships")
-        .update({ left_on: null })
-        .eq("season_id", season.id)
-        .eq("left_on", season.ended_on);
-    }
+    const { data: summary, error } = await supabase.rpc("reopen_season", {
+      p_season: season.id,
+    });
+    if (error)
+      return fail(rpcMessage(error, "The season could not be reopened. Nothing was changed."));
 
     await writeAudit(actor, {
       action: "season.reopen",
       entity: "seasons",
       entityId: season.id,
       before: { status: "completed", ended_on: season.ended_on },
-      after: { status: "active" },
+      after: { status: "active", ...summaryOf(summary) },
     });
 
-    expire("seasons", "competitions", "season_awards", "season_team_snapshots", "roster_memberships");
-    revalidatePath("/admin/seasons");
-    expire("seasons", "competitions", "season_awards", "season_team_snapshots", "roster_memberships");
-    revalidatePath("/", "layout");
+    invalidate(["seasons", "competitions", "season_awards", "season_team_snapshots", "roster_memberships"], [
+      "/admin/seasons",
+      ["/", "layout"],
+    ]);
     return ok;
   });
 }

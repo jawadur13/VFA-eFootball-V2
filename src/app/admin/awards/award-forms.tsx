@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useActionState, useId, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { savePlayerAward } from "./actions";
 import type { ActionResult } from "@/server/admin/shared";
@@ -53,6 +53,7 @@ export function AwardForm({
   currentName: string | null;
   note: string | null;
 }) {
+  const uid = useId();
   const NONE = "__none__";
   const [playerId, setPlayerId] = useState(current ?? NONE);
   const [action, pending] = useToastAction(savePlayerAward, "Award saved.");
@@ -94,9 +95,9 @@ export function AwardForm({
 
       <div className="flex flex-wrap items-end gap-3">
         <div className="flex flex-col gap-1">
-          <Label className="text-small">Winner</Label>
+          <Label htmlFor={`${uid}-winner`} className="text-small">Winner</Label>
           <Select value={playerId} onValueChange={setPlayerId}>
-            <SelectTrigger className="w-full sm:w-64">
+            <SelectTrigger id={`${uid}-winner`} className="w-full sm:w-64">
               <SelectValue placeholder="Select player…" />
             </SelectTrigger>
             <SelectContent>
@@ -111,8 +112,9 @@ export function AwardForm({
         </div>
 
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <Label className="text-small">Note (optional)</Label>
+          <Label htmlFor={`${uid}-note`} className="text-small">Note (optional)</Label>
           <Input
+            id={`${uid}-note`}
             name="note"
             defaultValue={note ?? ""}
             placeholder="Three goals and an assist"

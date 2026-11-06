@@ -1,12 +1,16 @@
+import { JsonLd } from "@/components/json-ld";
+import { organization, website } from "@/lib/structured-data";
 import { Suspense } from "react";
 import { PublicNav } from "@/components/public/public-nav";
 import { SiteFooter } from "@/components/public/site-footer";
 import { InstallPrompt } from "@/components/public/install-prompt";
-import { ChatWidget } from "@/components/public/chat/chat-widget";
+import { ChatWidgetLoader } from "@/components/public/chat/chat-widget-loader";
 
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-full flex-col">
+      <JsonLd data={organization()} />
+      <JsonLd data={website()} />
       {/* The whole navigation stands between the top of the page and its
           content; this is the way past it for anyone using a keyboard. */}
       <a
@@ -36,7 +40,9 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
         league has nothing to say to somebody halfway through entering a result,
         and a floating button over the admin panel would only be in the way.
       */}
-      <ChatWidget />
+      <Suspense fallback={null}>
+        <ChatWidgetLoader />
+      </Suspense>
     </div>
   );
 }

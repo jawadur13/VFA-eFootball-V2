@@ -19,11 +19,12 @@
  *   node scripts/seed-archive-news.mjs --update --only=destroyers,ginger-fc
  */
 import { createClient } from "@supabase/supabase-js";
-import { loadEnv, requireEnv } from "./lib/env.mjs";
+import { loadEnv, requireEnv, assertSafeTarget } from "./lib/env.mjs";
 import { drawCover } from "./lib/news-cover.mjs";
 import { ARTICLES, window, slugOf, publishedAtOf, kickerOf } from "./lib/archive-news.mjs";
 
 loadEnv();
+assertSafeTarget({ readOnly: ["--dry"] });
 const { NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SECRET_KEY } = requireEnv(
   "NEXT_PUBLIC_SUPABASE_URL",
   "SUPABASE_SECRET_KEY",

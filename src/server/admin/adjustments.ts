@@ -1,6 +1,12 @@
 import "server-only";
 
 import { authedClient } from "@/server/db";
+import {
+  buildAdjustableTables,
+  toExistingAdjustment,
+  type AdjustableTable,
+  type ExistingAdjustment,
+} from "@/lib/adjustments-view";
 
 /**
  * Points an admin has docked or awarded (rulebook §15.2).
@@ -10,25 +16,7 @@ import { authedClient } from "@/server/db";
  * pickers never offer it.
  */
 
-export type AdjustableTable = {
-  /** Stable across a stage and one of its groups. */
-  key: string;
-  stageId: string;
-  groupId: string | null;
-  competitionName: string;
-  label: string;
-  teams: { id: string; name: string; points: number; totalPoints: number }[];
-};
-
-export type ExistingAdjustment = {
-  id: string;
-  key: string;
-  teamName: string;
-  points: number;
-  reason: string;
-  createdAt: string;
-  by: string | null;
-};
+export type { AdjustableTable, ExistingAdjustment } from "@/lib/adjustments-view";
 
 export async function listAdjustableTables(
   seasonId: string,
@@ -62,49 +50,7 @@ export async function listAdjustableTables(
     )
     .order("rank");
 
-  const byTable = new Map<string, AdjustableTable["teams"]>();
-  for (const row of rows ?? []) {
-    const key = `${row.stage_id}|${row.group_id ?? ""}`;
-    const list = byTable.get(key) ?? [];
-    list.push({
-      id: row.team_id,
-      name: row.teams?.name ?? "—",
-      points: row.points,
-      totalPoints: row.total_points ?? row.points,
-    });
-    byTable.set(key, list);
-  }
-
-  const competitionName = new Map(competitions.map((c) => [c.id, c.name]));
-  const tables: AdjustableTable[] = [];
-
-  for (const stage of stages) {
-    const groups = [...(stage.groups ?? [])].sort((a, b) => a.order - b.order);
-    const entries: { groupId: string | null; label: string }[] =
-      groups.length > 0
-        ? groups.map((group) => ({
-            groupId: group.id,
-            label: `${stage.name} — ${group.name}`,
-          }))
-        : [{ groupId: null, label: stage.name }];
-
-    for (const entry of entries) {
-      const key = `${stage.id}|${entry.groupId ?? ""}`;
-      const teams = byTable.get(key) ?? [];
-      // A table nobody has played in yet has nothing to dock.
-      if (teams.length === 0) continue;
-      tables.push({
-        key,
-        stageId: stage.id,
-        groupId: entry.groupId,
-        competitionName: competitionName.get(stage.competition_id) ?? "—",
-        label: entry.label,
-        teams,
-      });
-    }
-  }
-
-  return tables;
+  return buildAdjustableTables(competitions, stages, rows ?? []);
 }
 
 export async function listAdjustments(
@@ -136,13 +82,5 @@ export async function listAdjustments(
     )
     .order("created_at", { ascending: false });
 
-  return (data ?? []).map((row) => ({
-    id: row.id,
-    key: `${row.stage_id}|${row.group_id ?? ""}`,
-    teamName: row.teams?.name ?? "—",
-    points: row.points,
-    reason: row.reason,
-    createdAt: row.created_at,
-    by: row.profiles?.display_name ?? null,
-  }));
+  return (data ?? []).map(toExistingAdjustment);
 }
