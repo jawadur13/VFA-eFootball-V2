@@ -29,7 +29,7 @@ export default async function MatchDetailPage({
   const { data: match } = await supabase
     .from("matches")
     .select(
-      "id, competition_id, stage_id, status, home_team_id, away_team_id, home_score, away_score, extra_time, penalties, home_pens, away_pens, winner_team_id, is_two_legged, tie_id, leg, decider_match_id, gameweek_id, bracket_slot, motm_player_id, competitions(name, slug), stages(name), rounds(number, label), groups(name), home:home_team_id(name), away:away_team_id(name), tie:tie_id(id, home_score, away_score, status, home_team_id, away_team_id, decider_match_id, winner:winner_team_id(name)), decides:matches!decider_match_id(id, home_score, away_score, rounds(label), home:home_team_id(name), away:away_team_id(name), winner:winner_team_id(name))",
+      "id, competition_id, stage_id, status, home_team_id, away_team_id, home_score, away_score, extra_time, penalties, home_pens, away_pens, winner_team_id, is_two_legged, tie_id, leg, decider_match_id, gameweek_id, bracket_slot, motm_player_id, competitions(name, slug), stages(name), rounds(number, label), groups(name), home:home_team_id(name), away:away_team_id(name), tie:tie_id(id, home_score, away_score, status, home_team_id, away_team_id, decider_match_id, winner:winner_team_id(name)), decides:matches!decider_match_id(id, home_score, away_score, rounds(label), home:home_team_id(name), away:away_team_id(name), winner:winner_team_id(name)), next:next_match_id(id, status, home_score, away_score, rounds(number, label), home:home_team_id(name), away:away_team_id(name))",
     )
     .eq("id", id)
     .maybeSingle();
@@ -349,6 +349,30 @@ export default async function MatchDetailPage({
                       is_two_legged: match.is_two_legged,
                     }}
                   />
+                  {/*
+                    The next round is played, so changing who won here is
+                    refused by the engine (0035) — said up front rather than
+                    discovered as an error on save.
+                  */}
+                  {match.next &&
+                  (match.next.status === "played" ||
+                    match.next.status === "live") ? (
+                    <p className="mt-4 text-small text-fg-subtle">
+                      Feeds:{" "}
+                      <Link
+                        href={`/admin/matches/${match.next.id}`}
+                        className="underline-offset-2 hover:underline"
+                      >
+                        {match.next.rounds
+                          ? `${match.next.rounds.label ?? `Round ${match.next.rounds.number}`} · `
+                          : ""}
+                        {match.next.home?.name ?? "TBD"} v{" "}
+                        {match.next.away?.name ?? "TBD"}
+                      </Link>{" "}
+                      ({match.next.status}). Revert that result before changing
+                      who won this one.
+                    </p>
+                  ) : null}
                 </CardContent>
               </Card>
 
