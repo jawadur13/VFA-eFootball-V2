@@ -146,7 +146,7 @@ export function Markdown({
   if (blocks.length === 0) return null;
 
   return (
-    <div className={cn("flex flex-col gap-3", className)}>
+    <div className={cn("flex flex-col gap-3 [overflow-wrap:anywhere]", className)}>
       <Blocks blocks={blocks} />
     </div>
   );

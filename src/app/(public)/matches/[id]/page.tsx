@@ -73,7 +73,7 @@ function Side({
 
   const body = (
     <span
-      className={`flex min-w-0 flex-col items-center gap-3 sm:items-${align === "left" ? "start" : "end"}`}
+      className={`flex min-w-0 flex-col items-center gap-3 ${{ start: "sm:items-start", end: "sm:items-end" }[align === "left" ? "start" : "end"]}`}
     >
       {crest}
       <span
@@ -172,6 +172,10 @@ export default async function MatchPage({
           {match.competitionName}
         </Link>
       </nav>
+
+      <h1 className="sr-only">
+        {match.homeName ?? "TBD"} vs {match.awayName ?? "TBD"}
+      </h1>
 
       {/* The scoreline. */}
       <section

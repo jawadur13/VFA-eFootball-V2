@@ -47,7 +47,7 @@ export default async function ArticlePage({
       </Link>
 
       <header className="flex flex-col gap-2">
-        <h1 className="text-display font-display text-fg">{article.title}</h1>
+        <h1 className="text-title font-display break-words text-fg sm:text-display">{article.title}</h1>
         <div className="flex flex-wrap items-center gap-2 text-body text-fg-subtle">
           {publishedAt ? <span>{publishedAt}</span> : null}
           {article.profiles?.display_name ? (

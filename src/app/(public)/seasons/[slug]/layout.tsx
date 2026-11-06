@@ -24,7 +24,7 @@ export default async function ArchivedSeasonLayout({
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
         <div className="flex flex-wrap items-center gap-2">
-          <h1 className="text-display font-display text-fg">{season.name}</h1>
+          <h1 className="text-title font-display break-words text-fg sm:text-display">{season.name}</h1>
           <Badge variant={season.status === "active" ? "default" : "outline"}>
             {season.status === "active" ? "live" : "archived"}
           </Badge>
