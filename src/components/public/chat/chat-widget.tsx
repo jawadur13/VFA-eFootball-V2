@@ -397,7 +397,7 @@ export function ChatWidget() {
                       and player pages, and a link that arrives as raw brackets
                       is a link nobody clicks.
                     */}
-                        <Markdown source={message.text} className="gap-2" />
+                        <Markdown source={message.text} internalOnly className="gap-2" />
                         {index === messages.length - 1 &&
                           !busy &&
                           (message.failed || message.outcome === "partial") && (

@@ -529,9 +529,9 @@ function requestBody(system: string, history: Turn[]): string {
       parts: [{ text: turn.text }],
     })),
     generationConfig: {
-      // Warmth needs a little room; facts come from the prompt, not from
-      // sampling, so this does not trade accuracy for it.
-      temperature: 0.7,
+      // Low, because this bot must never change a number: facts come from the
+      // prompt and sampling noise is the only way they get altered (CHAT-3).
+      temperature: 0.3,
       /*
         3000, and it is not a limit on the answer's length.
 

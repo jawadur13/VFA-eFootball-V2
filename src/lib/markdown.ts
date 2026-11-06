@@ -40,11 +40,17 @@ export type LinkKind = "internal" | "external";
  * rules out `javascript:`, `data:` and every other scheme without needing a
  * blocklist to stay current.
  */
-export function classifyHref(href: string): LinkKind | null {
+export function classifyHref(
+  href: string,
+  options: { internalOnly?: boolean } = {},
+): LinkKind | null {
   const trimmed = href.trim();
   if (trimmed.length === 0) return null;
-  if (trimmed.startsWith("//")) return null; // protocol-relative, ambiguous
+  // Protocol-relative, and its backslash spellings: browsers read `/\evil.com`
+  // and `\\evil.com` as `//evil.com`. Any leading backslash is refused.
+  if (/^\/[/\\]/.test(trimmed) || trimmed.startsWith("\\")) return null;
   if (trimmed.startsWith("/") || trimmed.startsWith("#")) return "internal";
+  if (options.internalOnly) return null;
   if (/^https?:\/\/\S+$/i.test(trimmed)) return "external";
   return null;
 }

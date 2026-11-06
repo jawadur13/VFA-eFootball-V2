@@ -15,6 +15,7 @@ import { getPublishedRulebook, listNews } from "@/server/public/content";
 import { buildRulebook, flattenRulebook, isPublication } from "@/lib/rulebook";
 import { markdownToText } from "@/lib/markdown";
 import { leagueDate, leagueToday } from "@/lib/league-time";
+import { digestTokenBudget, estimateTokens, fitResultsToBudget, type SeasonRows } from "./digest-budget";
 
 /**
  * The whole league, as text a model can read.
@@ -284,9 +285,18 @@ export async function getLeagueDigest(): Promise<Digest> {
     club pages are the better landing anyway.
   */
   const liveNumber = live?.number ?? null;
-  section("RESULTS — every match ever played", [
-    row("season", "comp", "gameweek", "round", "home", "score", "away", "page"),
-    ...results.map((m) =>
+  /*
+    Held back and placed last, because the token budget (audit CHAT-3) decides
+    how much of it fits only once everything else has been written. Oldest
+    seasons lose their match rows first; their summaries stay in the sections
+    above and below.
+  */
+  const resultsHeader = row("season", "comp", "gameweek", "round", "home", "score", "away", "page");
+  const rowsBySeason = new Map<number, string[]>();
+  for (const m of results) {
+    const seasonOf = m.seasonNumber ?? 0;
+    const list = rowsBySeason.get(seasonOf) ?? [];
+    list.push(
       row(
         `S${m.seasonNumber}`,
         m.competitionCode,
@@ -297,8 +307,11 @@ export async function getLeagueDigest(): Promise<Digest> {
         m.awayName,
         m.seasonNumber === liveNumber ? `/matches/${m.id}` : null,
       ),
-    ),
-  ]);
+    );
+    rowsBySeason.set(seasonOf, list);
+  }
+  const RESULTS_AT = "<<results>>";
+  out.push(RESULTS_AT);
 
   if (records.biggestWin || records.highestScoring) {
     section("RECORD MATCHES", [
@@ -441,6 +454,18 @@ export async function getLeagueDigest(): Promise<Digest> {
     ),
   ]);
 
-  const text = out.join("\n");
-  return { text, version: hash(text), approxTokens: Math.round(text.length / 4) };
+  const seasonRows: SeasonRows[] = [...rowsBySeason].map(([season, rows]) => ({ season, rows }));
+  const others = out.filter((chunk) => chunk !== RESULTS_AT).join("\n");
+  const fitted = fitResultsToBudget(seasonRows, others.length, digestTokenBudget());
+  const resultsBody =
+    fitted.lines.length === 0 && fitted.notice === null
+      ? []
+      : [
+          "\n## RESULTS — every match ever played\n",
+          ...(fitted.notice ? [fitted.notice] : []),
+          resultsHeader,
+          ...fitted.lines,
+        ];
+  const text = out.flatMap((chunk) => (chunk === RESULTS_AT ? resultsBody : [chunk])).join("\n");
+  return { text, version: hash(text), approxTokens: estimateTokens(text) };
 }

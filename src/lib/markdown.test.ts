@@ -49,6 +49,18 @@ describe("classifyHref", () => {
   it("is not fooled by leading whitespace", () => {
     expect(classifyHref("  javascript:alert(1)")).toBeNull();
   });
+
+  it("refuses a backslash-escaped protocol-relative path", () => {
+    expect(classifyHref("/\\evil.com")).toBeNull();
+    expect(classifyHref("\\\\evil.com")).toBeNull();
+    expect(classifyHref("/\\/evil.com")).toBeNull();
+  });
+
+  it("internalOnly refuses external links", () => {
+    expect(classifyHref("https://example.com", { internalOnly: true })).toBeNull();
+    expect(classifyHref("/teams/x", { internalOnly: true })).toBe("internal");
+    expect(classifyHref("#top", { internalOnly: true })).toBe("internal");
+  });
 });
 
 describe("parseInline", () => {

@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
  * in a new tab, marked so, and carry `rel="noopener noreferrer"`.
  */
 
-function Inlines({ nodes }: { nodes: Inline[] }) {
+function Inlines({ nodes, internalOnly = false }: { nodes: Inline[]; internalOnly?: boolean }) {
   return (
     <>
       {nodes.map((node, index) => {
@@ -25,17 +25,26 @@ function Inlines({ nodes }: { nodes: Inline[] }) {
           case "bold":
             return (
               <strong key={index} className="font-semibold text-fg">
-                <Inlines nodes={node.children} />
+                <Inlines nodes={node.children} internalOnly={internalOnly} />
               </strong>
             );
           case "italic":
             return (
               <em key={index}>
-                <Inlines nodes={node.children} />
+                <Inlines nodes={node.children} internalOnly={internalOnly} />
               </em>
             );
           case "link": {
-            const kind = classifyHref(node.href);
+            const kind = classifyHref(node.href, { internalOnly });
+            // Chat answers are model output: an external link is shown as its
+            // words, never as a link (audit CHAT-4).
+            if (kind === null) {
+              return (
+                <span key={index}>
+                  <Inlines nodes={node.children} internalOnly={internalOnly} />
+                </span>
+              );
+            }
             if (kind === "internal") {
               return (
                 <Link
@@ -43,7 +52,7 @@ function Inlines({ nodes }: { nodes: Inline[] }) {
                   href={node.href}
                   className="text-accent-blue hover:underline"
                 >
-                  <Inlines nodes={node.children} />
+                  <Inlines nodes={node.children} internalOnly={internalOnly} />
                 </Link>
               );
             }
@@ -55,7 +64,7 @@ function Inlines({ nodes }: { nodes: Inline[] }) {
                 rel="noopener noreferrer"
                 className="inline-flex items-baseline gap-0.5 text-accent-blue hover:underline"
               >
-                <Inlines nodes={node.children} />
+                <Inlines nodes={node.children} internalOnly={internalOnly} />
                 <ExternalLink className="size-3 self-center" aria-hidden />
               </a>
             );
@@ -66,7 +75,7 @@ function Inlines({ nodes }: { nodes: Inline[] }) {
   );
 }
 
-function Blocks({ blocks }: { blocks: Block[] }) {
+function Blocks({ blocks, internalOnly }: { blocks: Block[]; internalOnly: boolean }) {
   return (
     <>
       {blocks.map((block, index) => {
@@ -74,17 +83,17 @@ function Blocks({ blocks }: { blocks: Block[] }) {
           case "paragraph":
             return (
               <p key={index} className="text-fg-body">
-                <Inlines nodes={block.children} />
+                <Inlines nodes={block.children} internalOnly={internalOnly} />
               </p>
             );
           case "heading":
             return block.level === 2 ? (
               <h2 key={index} className="text-title font-display text-fg">
-                <Inlines nodes={block.children} />
+                <Inlines nodes={block.children} internalOnly={internalOnly} />
               </h2>
             ) : (
               <h3 key={index} className="text-subtitle font-display text-fg">
-                <Inlines nodes={block.children} />
+                <Inlines nodes={block.children} internalOnly={internalOnly} />
               </h3>
             );
           case "list":
@@ -92,7 +101,7 @@ function Blocks({ blocks }: { blocks: Block[] }) {
               <ol key={index} className="list-inside list-decimal space-y-1 text-fg-body">
                 {block.items.map((item, itemIndex) => (
                   <li key={itemIndex}>
-                    <Inlines nodes={item} />
+                    <Inlines nodes={item} internalOnly={internalOnly} />
                   </li>
                 ))}
               </ol>
@@ -100,7 +109,7 @@ function Blocks({ blocks }: { blocks: Block[] }) {
               <ul key={index} className="list-inside list-disc space-y-1 text-fg-body">
                 {block.items.map((item, itemIndex) => (
                   <li key={itemIndex}>
-                    <Inlines nodes={item} />
+                    <Inlines nodes={item} internalOnly={internalOnly} />
                   </li>
                 ))}
               </ul>
@@ -111,7 +120,7 @@ function Blocks({ blocks }: { blocks: Block[] }) {
                 key={index}
                 className="border-l-2 border-border pl-4 text-fg-muted italic"
               >
-                <Inlines nodes={block.children} />
+                <Inlines nodes={block.children} internalOnly={internalOnly} />
               </blockquote>
             );
           case "image":
@@ -135,11 +144,14 @@ function Blocks({ blocks }: { blocks: Block[] }) {
 export function Markdown({
   source,
   rich = false,
+  internalOnly = false,
   className,
 }: {
   source: string;
   /** On for news articles, off for rulebook points (the tree provides structure). */
   rich?: boolean;
+  /** Chat answers: links to other sites are rendered as plain text. */
+  internalOnly?: boolean;
   className?: string;
 }) {
   const blocks = parseMarkdown(source, rich);
@@ -147,7 +159,7 @@ export function Markdown({
 
   return (
     <div className={cn("flex flex-col gap-3 [overflow-wrap:anywhere]", className)}>
-      <Blocks blocks={blocks} />
+      <Blocks blocks={blocks} internalOnly={internalOnly} />
     </div>
   );
 }
