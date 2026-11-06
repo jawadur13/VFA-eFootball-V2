@@ -21,6 +21,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { DEFAULT_OG_IMAGE, OG_BASE } from "@/lib/og";
 import { formatLeague } from "@/lib/league-time";
+import { AuctionHomeBanner } from "@/features/auction/promo-links"; // Season 09 auction — temporary
 
 /*
   The one page that has to name its own canonical URL.
@@ -183,6 +184,8 @@ export default async function Home() {
           </div>
         </div>
       </section>
+
+      <AuctionHomeBanner />
 
       {/* What is happening now — the reason most people open the site. */}
       {fixtures.length > 0 || results.length > 0 ? (
