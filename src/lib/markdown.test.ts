@@ -3,6 +3,7 @@ import {
   parseInline,
   parseMarkdown,
   classifyHref,
+  cleanHref,
   collectLinks,
   invalidLinks,
   markdownToText,
@@ -54,6 +55,19 @@ describe("classifyHref", () => {
     expect(classifyHref("/\\evil.com")).toBeNull();
     expect(classifyHref("\\\\evil.com")).toBeNull();
     expect(classifyHref("/\\/evil.com")).toBeNull();
+  });
+
+  it("is not fooled by control characters browsers strip", () => {
+    expect(classifyHref("/\t/evil.com")).toBeNull();
+    expect(classifyHref("/\n/evil.com")).toBeNull();
+    expect(classifyHref("\t//evil.com")).toBeNull();
+    expect(classifyHref("/\r\\evil.com")).toBeNull();
+    expect(classifyHref("java\tscript:alert(1)")).toBe(null);
+  });
+
+  it("renders the cleaned href, not the raw one", () => {
+    expect(show(parseInline("[x](/te\nams/a)"))).toBe("L[/teams/a](x)");
+    expect(cleanHref(" /a\tb ")).toBe("/ab");
   });
 
   it("internalOnly refuses external links", () => {
