@@ -871,6 +871,289 @@ Blaze Dominion FC beat Mystic Spyder 2–1 for third place, with **Jan Koller** 
 
 These are the figures as recorded. Scorers were not entered for eight of the season's last nine matches, so the totals may still change.`,
   },
+  // --- Season 8 club reviews: one per club, all dated the season's last day.
+  // Player figures count only what a player did for that club; several moved
+  // mid-season. Each piece says how much of its own scoring went unrecorded.
+  {
+    season: 8,
+    on: "2026-09-04",
+    kicker: "Season 08 · Club review",
+    badge: "VFA",
+    crests: ["Blaze Dominion FC"],
+    title: "Blaze Dominion FC: a title, a third place and 99 goals",
+    excerpt: "Fourteen league matches unbeaten, and Eto'o in both columns.",
+    body: `| | P | W | D | L | GF | GA | Pts | Pos |
+|---|---|---|---|---|---|---|---|---|
+| Premier League | 22 | 15 | 4 | 3 | 66 | 32 | 49 | **1st** |
+| Champions League, league phase | 6 | 3 | 1 | 2 | 18 | 13 | 10 | 4th |
+| All competitions | 34 | 22 | 5 | 7 | 99 | 55 | | |
+
+**Champions.** Blaze Dominion FC won the Premier League by one point, their second title after Season 6. They went fourteen league matches without defeat, and lost one of eleven at home, where they scored 41.
+
+No club scored more in a match all season than their **11–1** against The Destroyers FC in Gameweek 9.
+
+**In the Champions League** they beat The Hate Central FC 7–1 on aggregate in the quarter-final, drew 2–2 with NR Elite over the semi-final's two legs and lost the decider 6–4. They beat Mystic Spyder 2–1 for third place.
+
+**Samuel Eto'o** scored 22 and made 16, and was man of the match nine times. Jan Koller scored 16, Roy Makaay 11 and Francesco Totti 10. Koller and Makaay were each a Player of the Week.
+
+Scorers were not recorded in 7 of their 34 matches, so the player figures are as recorded.`,
+  },
+  {
+    season: 8,
+    on: "2026-09-04",
+    kicker: "Season 08 · Club review",
+    badge: "VFA",
+    crests: ["NR Elite"],
+    title: "NR Elite: a trophy, and a point short of a double",
+    excerpt: "113 goals, the most of any club, and six Players of the Week.",
+    body: `| | P | W | D | L | GF | GA | Pts | Pos |
+|---|---|---|---|---|---|---|---|---|
+| Premier League | 22 | 15 | 3 | 4 | 80 | 42 | 48 | **2nd** |
+| Champions League, league phase | 6 | 5 | 1 | 0 | 20 | 9 | 16 | **1st** |
+| All competitions | 32 | 23 | 4 | 5 | 113 | 57 | | |
+
+**Champions League winners**, beating Dream Fail Team 5–0 in the final after topping the league phase unbeaten. Their semi-final with Blaze Dominion FC finished 2–2 over two legs, and they won the decider 6–4.
+
+**Second in the league**, one point behind Blaze Dominion, with the most goals, 80, and the best goal difference, +38. They had a run of seven straight league wins and eleven without defeat. The heaviest defeat came early: 6–0 at Mystic Spyder in Gameweek 3.
+
+Their **113 goals** in all competitions are the most of any club.
+
+**Victor Osimhen** scored 39 and made 20. **Eden Hazard** scored 28 and made 31, more assists than anyone, and was man of the match nine times. Ousmane Dembélé scored 12. NR Elite had six Players of the Week, more than any other club: Hazard three times, Osimhen twice and Dembélé once.
+
+Scorers were not recorded in 4 of their 32 matches.`,
+  },
+  {
+    season: 8,
+    on: "2026-09-04",
+    kicker: "Season 08 · Club review",
+    badge: "VFA",
+    crests: ["Astral Warriors"],
+    title: "Astral Warriors: third, and unbeaten at home",
+    excerpt: "Nine wins and two draws at home, and Rosický's 25 assists.",
+    body: `| | P | W | D | L | GF | GA | Pts | Pos |
+|---|---|---|---|---|---|---|---|---|
+| Premier League | 22 | 14 | 4 | 4 | 53 | 34 | 46 | **3rd** |
+| Champions League, league phase | 6 | 3 | 1 | 2 | 12 | 9 | 10 | 6th |
+| All competitions | 30 | 18 | 5 | 7 | 68 | 48 | | |
+
+**Unbeaten at home.** Astral Warriors won nine and drew two of their eleven league matches at home, scoring 29 and conceding 12. Away they won five and lost four.
+
+They were level on points at the top going into the final Gameweek, and a 2–1 defeat at Invincible Gunners left them third. Their best result was **7–3** against Scarlet Shield XI; the heaviest defeat was 6–2 at Blaze Dominion FC.
+
+**In the Champions League** they went out in the quarter-final playoff to The Hate Central FC, 5–3 on aggregate: a 3–2 win away, then a 3–0 defeat at home.
+
+**Adriano** scored 19 and **Diego Forlán** 18, and they were man of the match five times each. **Tomáš Rosický** made 25 assists, the second-most of any player.
+
+Scorers were not recorded in 3 of their 30 matches.`,
+  },
+  {
+    season: 8,
+    on: "2026-09-04",
+    kicker: "Season 08 · Club review",
+    badge: "VFA",
+    crests: ["Dream Fail Team"],
+    title: "Dream Fail Team: fourth, finalists, and 101 goals",
+    excerpt: "Thirty-six matches, more than anyone, and 36 goals for Gullit.",
+    body: `| | P | W | D | L | GF | GA | Pts | Pos |
+|---|---|---|---|---|---|---|---|---|
+| Premier League | 22 | 13 | 3 | 6 | 61 | 44 | 42 | **4th** |
+| Champions League, league phase | 6 | 3 | 1 | 2 | 18 | 14 | 10 | 5th |
+| All competitions | 36 | 21 | 4 | 11 | 101 | 75 | | |
+
+**Champions League finalists.** Dream Fail Team played thirty-six matches, more than any other club, and the Champions League is why. They beat Wretchedly Terrible FC 10–3 on aggregate in the playoff and Star Vipers CF 3–2 over the quarter-final, drew 6–6 with Mystic Spyder over the semi-final's two legs and won the decider 3–1. The final was lost 5–0 to NR Elite.
+
+**Fourth in the league**, and strong at the end: four wins from their last five, the last of them 2–1 against the champions, Blaze Dominion FC. Their biggest win was **10–1** against The Destroyers FC; the heaviest defeat was 6–0 at home to NR Elite.
+
+**Ruud Gullit** scored 36 and made 16. Lautaro Martínez scored 22 and was man of the match seven times. **Diego Maradona** scored 18 and made 23. Maradona and Gullit were each a Player of the Week.
+
+Scorers were not recorded in 5 of their 36 matches.`,
+  },
+  {
+    season: 8,
+    on: "2026-09-04",
+    kicker: "Season 08 · Club review",
+    badge: "VFA",
+    crests: ["Invincible Gunners"],
+    title: "Invincible Gunners: fifth, and better away than at home",
+    excerpt: "Two defeats in eleven away from home, and seventeen for Pelé.",
+    body: `| | P | W | D | L | GF | GA | Pts | Pos |
+|---|---|---|---|---|---|---|---|---|
+| Premier League | 22 | 12 | 4 | 6 | 42 | 34 | 40 | **5th** |
+| Champions League, league phase | 6 | 2 | 0 | 4 | 10 | 13 | 6 | 9th |
+| All competitions | 28 | 14 | 4 | 10 | 52 | 47 | | |
+
+**Better on the road.** Invincible Gunners took 21 points away from home, winning six, drawing three and losing two, and 19 at home, where they lost four. They kept five league clean sheets.
+
+They had a run of five straight league wins, and beat Astral Warriors 2–1 on the final day. The biggest win was **4–0** against The Destroyers FC; the heaviest defeat was 4–0 at home to Scarlet Shield XI.
+
+**In the Champions League** six points left them ninth in the league phase, out before the knockout rounds.
+
+**Pelé** scored 17 and made 9. Eric Cantona and Cristiano Ronaldo scored eight each, and Cantona was man of the match five times.
+
+Scorers were not recorded in 3 of their 28 matches.`,
+  },
+  {
+    season: 8,
+    on: "2026-09-04",
+    kicker: "Season 08 · Club review",
+    badge: "VFA",
+    crests: ["Star Vipers CF"],
+    title: "Star Vipers CF: Torres, and not a single draw",
+    excerpt: "Thirty matches, nineteen wins, eleven defeats, and 45 for Torres.",
+    body: `| | P | W | D | L | GF | GA | Pts | Pos |
+|---|---|---|---|---|---|---|---|---|
+| Premier League | 22 | 13 | 0 | 9 | 72 | 38 | 39 | **6th** |
+| Champions League, league phase | 6 | 5 | 0 | 1 | 16 | 6 | 15 | 3rd |
+| All competitions | 30 | 19 | 0 | 11 | 90 | 47 | | |
+
+**No draws.** Star Vipers CF played thirty matches and drew none of them, in any competition. They won eight of eleven league matches away and five of eleven at home, and scored in every league match they played.
+
+Their goal difference of +34 is the joint second-best in the league, but nine defeats left them sixth. The biggest win was **10–0** against The Destroyers FC; the heaviest defeat, 5–3 at Wretchedly Terrible FC.
+
+**In the Champions League** they were third in the league phase and went out in the quarter-final to Dream Fail Team, 3–2 on aggregate.
+
+**Fernando Torres** scored 45, more than anyone in the association, won the Premier League's Golden Boot with 36, made 23 more and was man of the match twelve times, also the most of anyone. He was Player of the Week twice, and Lionel Messi once after arriving mid-season.
+
+Scorers were not recorded in 1 of their 30 matches.`,
+  },
+  {
+    season: 8,
+    on: "2026-09-04",
+    kicker: "Season 08 · Club review",
+    badge: "VFA",
+    crests: ["Mystic Spyder"],
+    title: "Mystic Spyder: the best defence, seventh in the table",
+    excerpt: "Thirty conceded, the fewest in the league, and 43 for Ibrahimović.",
+    body: `| | P | W | D | L | GF | GA | Pts | Pos |
+|---|---|---|---|---|---|---|---|---|
+| Premier League | 22 | 11 | 4 | 7 | 62 | 30 | 36 | **7th** |
+| Champions League, league phase | 6 | 5 | 0 | 1 | 30 | 7 | 15 | 2nd |
+| All competitions | 32 | 17 | 4 | 11 | 100 | 48 | | |
+
+**The meanest defence.** Mystic Spyder conceded 30 league goals, fewer than anyone, and had the league's fourth-best goal difference, +32. They were never beaten by more than two goals in any competition. Seven defeats and a one-point deduction — a player named in the lineup who was not in the squad — left them seventh on 36.
+
+Their biggest wins were **9–0** against The Hate Central FC in the Champions League and **9–1** against Wretchedly Terrible FC in the league.
+
+**In the Champions League** they were second in the league phase, drew 6–6 with Dream Fail Team over the semi-final's two legs, lost the decider 3–1 and lost the third-place match 2–1 to Blaze Dominion FC.
+
+**Zlatan Ibrahimović** scored 43, second only to Torres, and 20 in the Champions League, more than anyone there; he was man of the match ten times and Player of the Week twice. **Lamine Yamal** scored 20 and made 19; Serhou Guirassy scored 19.
+
+Scorers were not recorded in 3 of their 32 matches.`,
+  },
+  {
+    season: 8,
+    on: "2026-09-04",
+    kicker: "Season 08 · Club review",
+    badge: "VFA",
+    crests: ["Scarlet Shield XI"],
+    title: "Scarlet Shield XI: 63 scored, 58 conceded",
+    excerpt: "Eighth, the most open games in the league, and 21 for David Villa.",
+    body: `| | P | W | D | L | GF | GA | Pts | Pos |
+|---|---|---|---|---|---|---|---|---|
+| Premier League | 22 | 8 | 5 | 9 | 63 | 58 | 28 | **8th** |
+| Champions League, league phase | 6 | 1 | 1 | 4 | 14 | 24 | 4 | 11th |
+| All competitions | 28 | 9 | 6 | 13 | 77 | 82 | | |
+
+**Goals at both ends.** Scarlet Shield XI scored 63 league goals and conceded 58, the fourth-most of each in the league. They were the other half of the season's twelve-goal match, a 7–5 defeat at Blaze Dominion FC.
+
+They were better away from home, with five wins in eleven, than at home, with three. The biggest win was **8–1** at Wretchedly Terrible FC; the heaviest defeat, 8–2 at Star Vipers CF. A one-point deduction, for a Smart Assist video that was not in order, left them on 28.
+
+**In the Champions League** four points left them eleventh in the league phase.
+
+**David Villa** scored 21, and Luis Suárez 9.
+
+Scorers were not recorded in 9 of their 28 matches, more than for any other club, so their player figures are the least complete.`,
+  },
+  {
+    season: 8,
+    on: "2026-09-04",
+    kicker: "Season 08 · Club review",
+    badge: "VFA",
+    crests: ["Wretchedly Terrible FC"],
+    title: "Wretchedly Terrible FC: ninth, and a playoff",
+    excerpt: "Sixteen points, a Champions League playoff, and Del Piero's 14.",
+    body: `| | P | W | D | L | GF | GA | Pts | Pos |
+|---|---|---|---|---|---|---|---|---|
+| Premier League | 22 | 4 | 4 | 14 | 42 | 80 | 16 | **9th** |
+| Champions League, league phase | 6 | 2 | 0 | 4 | 14 | 15 | 6 | 8th |
+| All competitions | 30 | 6 | 4 | 20 | 59 | 105 | | |
+
+**Ninth.** Wretchedly Terrible FC, the Season 2 champions, won four league matches, the same number home and away, and conceded 80, the second-most in the league. Their best run was five league matches without defeat; their heaviest defeat, 9–1 at Mystic Spyder.
+
+They finished with a 3–0 win at Beast Era FC on the final day.
+
+**In the Champions League** eighth place in the league phase took them into the quarter-final playoff, where Dream Fail Team beat them 10–3 on aggregate. Their biggest win of the season came in that competition, **5–0** against The Destroyers FC.
+
+**Alessandro Del Piero** scored 14 and made 11. Pierre-Emerick Aubameyang scored 9 and George Best 8; Best was Player of the Week once.
+
+Scorers were not recorded in 3 of their 30 matches.`,
+  },
+  {
+    season: 8,
+    on: "2026-09-04",
+    kicker: "Season 08 · Club review",
+    badge: "VFA",
+    crests: ["Beast Era FC"],
+    title: "Beast Era FC: every win came away from home",
+    excerpt: "No home win in eleven, four away, and eleven for El-Hadji Diouf.",
+    body: `| | P | W | D | L | GF | GA | Pts | Pos |
+|---|---|---|---|---|---|---|---|---|
+| Premier League | 22 | 4 | 3 | 15 | 24 | 51 | 15 | **10th** |
+| Champions League, league phase | 6 | 1 | 1 | 4 | 12 | 20 | 4 | 10th |
+| All competitions | 28 | 5 | 4 | 19 | 36 | 71 | | |
+
+**Nothing at home.** Beast Era FC did not win a league match at home: two draws and nine defeats in eleven. All four of their league wins came away, and thirteen of their fifteen points.
+
+They failed to score in seven league matches and went eleven without a win. The biggest win was **3–0** at The Hate Central FC; the heaviest defeat, 6–2 at home to NR Elite. Their most open match was a 4–4 draw with Scarlet Shield XI in the Champions League, where they finished tenth in the league phase.
+
+**El-Hadji Diouf** scored 11 and Dimitar Berbatov 5. Berbatov and Omar Marmoush made five assists each.
+
+Scorers were not recorded in 3 of their 28 matches.`,
+  },
+  {
+    season: 8,
+    on: "2026-09-04",
+    kicker: "Season 08 · Club review",
+    badge: "VFA",
+    crests: ["The Hate Central FC"],
+    title: "The Hate Central FC: eleventh, and Champions League quarter-finalists",
+    excerpt: "The fewest goals in the league, and Astral Warriors knocked out.",
+    body: `| | P | W | D | L | GF | GA | Pts | Pos |
+|---|---|---|---|---|---|---|---|---|
+| Premier League | 22 | 2 | 4 | 16 | 21 | 65 | 10 | **11th** |
+| Champions League, league phase | 6 | 3 | 0 | 3 | 6 | 17 | 9 | 7th |
+| All competitions | 32 | 6 | 4 | 22 | 33 | 92 | | |
+
+**Two seasons in one.** In the league The Hate Central FC won two matches, scored 21 goals, the fewest of any club, and failed to score in eleven of their twenty-two. They lost their last five.
+
+In the Champions League they won three of six in the league phase and finished seventh, then knocked out **Astral Warriors**, who finished third in the league: 5–3 on aggregate, after winning the second leg 3–0 away. Blaze Dominion FC ended it in the quarter-final, 7–1 over two legs. The heaviest defeat was 9–0 at Mystic Spyder.
+
+**Erling Haaland** and **Kylian Mbappé** scored six each, and Haaland was man of the match three times.
+
+Scorers were not recorded in 3 of their 32 matches.`,
+  },
+  {
+    season: 8,
+    on: "2026-09-04",
+    kicker: "Season 08 · Club review",
+    badge: "VFA",
+    crests: ["The Destroyers FC"],
+    title: "The Destroyers FC: one win in twenty-eight",
+    excerpt: "Fourteen league defeats in a row, and 126 conceded in all.",
+    body: `| | P | W | D | L | GF | GA | Pts | Pos |
+|---|---|---|---|---|---|---|---|---|
+| Premier League | 22 | 1 | 2 | 19 | 22 | 100 | 5 | **12th** |
+| Champions League, league phase | 6 | 0 | 0 | 6 | 3 | 26 | 0 | 12th |
+| All competitions | 28 | 1 | 2 | 25 | 25 | 126 | | |
+
+**One win.** The Destroyers FC won one match all season, **3–0** against The Hate Central FC in Gameweek 15, their only clean sheet. They lost fourteen league matches in a row and went seventeen without a win.
+
+They did not win away from home, where they conceded 61 in eleven league matches. The heaviest defeat was 11–1 at Blaze Dominion FC. In the Champions League they lost all six, scoring three.
+
+**Julián Álvarez** scored 4. Lionel Messi scored 3 before moving to Star Vipers CF.
+
+Scorers were not recorded in 5 of their 28 matches.`,
+  },
 ];
 
 /**
