@@ -1,3 +1,4 @@
+import { listManagers } from "@/server/public/teams";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -14,6 +15,12 @@ import { EntityHeader } from "@/components/ui/page-header";
 import { ProfilePhoto } from "@/components/public/profile-photo";
 import { SocialRow } from "@/components/public/social-row";
 import { DEFAULT_OG_IMAGE, OG_BASE } from "@/lib/og";
+
+export async function generateStaticParams() {
+  return (await listManagers())
+    .filter((manager) => !manager.retired)
+    .map((manager) => ({ id: manager.id }));
+}
 
 export async function generateMetadata({
   params,
@@ -45,7 +52,11 @@ export default async function ManagerPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const manager = await getManager(id);
+  const [manager, season, clubs] = await Promise.all([
+    getManager(id),
+    getCurrentSeason(),
+    getManagedClubs(id),
+  ]);
   if (!manager) notFound();
 
   const team = manager.teams;
@@ -62,11 +73,7 @@ export default async function ManagerPage({
     it, and a "win rate as a manager" built on that would be a guess wearing a
     number. The heading says whose record it is.
   */
-  const [season, club, clubs] = await Promise.all([
-    getCurrentSeason(),
-    team ? getTeamBySlug(team.slug) : Promise.resolve(null),
-    getManagedClubs(id),
-  ]);
+  const club = team ? await getTeamBySlug(team.slug) : null;
   /*
     The section earns its place only when there is history the header does not
     already show — but once it is there it lists every club, current one

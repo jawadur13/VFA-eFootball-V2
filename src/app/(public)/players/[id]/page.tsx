@@ -1,3 +1,4 @@
+import { listPlayers } from "@/server/public/teams";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCurrentSeason } from "@/server/public/seasons";
@@ -25,6 +26,11 @@ import { ProfilePhoto } from "@/components/public/profile-photo";
 import { StatTile } from "@/components/ui/surface";
 import { DEFAULT_OG_IMAGE, OG_BASE } from "@/lib/og";
 
+/** Active players only; a retired profile renders on first request. */
+export async function generateStaticParams() {
+  return (await listPlayers()).map((player) => ({ id: player.id }));
+}
+
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const player = await getPlayer(id);
@@ -51,10 +57,9 @@ export default async function PlayerPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const player = await getPlayer(id);
+  const [player, season] = await Promise.all([getPlayer(id), getCurrentSeason()]);
   if (!player) notFound();
 
-  const season = await getCurrentSeason();
   const [stats, honours, motm, awards, career] = await Promise.all([
     season
       ? getPlayerStats(player.id, season.id)

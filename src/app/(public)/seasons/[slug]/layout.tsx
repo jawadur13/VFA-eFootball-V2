@@ -1,8 +1,15 @@
+import { listSeasons } from "@/server/public/seasons";
 import { notFound } from "next/navigation";
 import { getSeasonBySlug, listSwitchableSeasons } from "@/server/public/seasons";
 import { Badge } from "@/components/ui/badge";
 import { ArchiveNav } from "./archive-nav";
 import { SeasonTitle } from "./season-title";
+
+export async function generateStaticParams() {
+  return (await listSeasons())
+    .filter((season) => season.status !== "upcoming")
+    .map((season) => ({ slug: season.slug }));
+}
 
 /**
  * The archive shell (D15).

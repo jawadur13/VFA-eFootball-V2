@@ -7,6 +7,7 @@ import {
   getMatchAward,
   getMeetings,
   getTieLegs,
+  getResults,
 } from "@/server/public/matches";
 import { getCurrentSeason } from "@/server/public/seasons";
 import { getSeasonForm } from "@/server/public/standings";
@@ -27,6 +28,13 @@ const STATUS_LABEL: Record<PublicMatch["status"], string> = {
   postponed: "Postponed",
   bye: "Bye",
 };
+
+/** The live season's played matches; older ones render on first request. */
+export async function generateStaticParams() {
+  const season = await getCurrentSeason();
+  if (!season) return [];
+  return (await getResults(season.id)).map((match) => ({ id: match.id }));
+}
 
 export async function generateMetadata({
   params,
@@ -130,19 +138,18 @@ export default async function MatchPage({
   */
   const tieId = match.isTwoLegged ? match.id : match.tieId;
 
-  const [scorers, season, meetings, award, legs] = await Promise.all([
+  const [scorers, meetings, award, legs, form] = await Promise.all([
     played ? getMatchScorers(match.id) : Promise.resolve([]),
-    getCurrentSeason(),
     match.homeTeamId && match.awayTeamId
       ? getMeetings(match.homeTeamId, match.awayTeamId)
       : Promise.resolve([]),
     played ? getMatchAward(match.id) : Promise.resolve(null),
     tieId ? getTieLegs(tieId) : Promise.resolve([]),
+    // Form is the season's, not this match's — "how they arrived" rather than
+    // "what happened", which is the score above it.
+    getCurrentSeason().then((season) => (season ? getSeasonForm(season.id) : [])),
   ]);
 
-  // Form is the season's, not this match's — "how they arrived" rather than
-  // "what happened", which is the score above it.
-  const form = season ? await getSeasonForm(season.id) : [];
   const formOf = (teamId: string | null) =>
     teamId ? (form.find((row) => row.teamId === teamId)?.form ?? []) : [];
 

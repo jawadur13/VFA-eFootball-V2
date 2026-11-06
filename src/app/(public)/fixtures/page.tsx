@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Suspense } from "react";
+import { ListSkeleton } from "@/components/public/list-skeleton";
 import { getCurrentSeason } from "@/server/public/seasons";
 import { getFixtures } from "@/server/public/matches";
 import { MatchList } from "@/components/public/match-list";
@@ -14,6 +16,11 @@ export const metadata = { title: "Fixtures — VFA" };
 /** A season can run to hundreds of matches; a page is 40 of them. */
 const PER_PAGE = 40;
 
+/**
+ * The header prerenders; only the part that reads `?q=` / `?page=` waits for
+ * the request (Cache Components: awaiting searchParams makes everything below
+ * it request-time, so it lives in its own Suspense boundary).
+ */
 export default async function FixturesPage({
   searchParams,
 }: {
@@ -24,13 +31,33 @@ export default async function FixturesPage({
     return <EmptyState>No season is running yet.</EmptyState>;
   }
 
+  return (
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="Fixtures"
+        description={<>Upcoming matches across all competitions — {season.name}.</>}
+      />
+      <Suspense fallback={<ListSkeleton />}>
+        <FixtureList seasonId={season.id} searchParams={searchParams} />
+      </Suspense>
+    </div>
+  );
+}
+
+async function FixtureList({
+  seasonId,
+  searchParams,
+}: {
+  seasonId: string;
+  searchParams: Promise<{ page?: string; q?: string; competition?: string }>;
+}) {
   const params = await searchParams;
   const page = parsePage(params.page);
 
   // Fetched whole, filtered, then paged — see the note on the results page.
   const [all, competitions] = await Promise.all([
-    getFixtures(season.id),
-    listCompetitions(season.id),
+    getFixtures(seasonId),
+    listCompetitions(seasonId),
   ]);
 
   const q = (params.q ?? "").trim();
@@ -45,10 +72,6 @@ export default async function FixturesPage({
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader
-        title="Fixtures"
-        description={<>Upcoming matches across all competitions — {season.name}.</>}
-      />
       <FilterBar params={["q", "competition"]}>
         <SearchInput placeholder="Search by club" />
         <FilterSelect

@@ -46,9 +46,25 @@ export default async function Home() {
     );
   }
 
-  const [competitions, gameweek, fixtures, results, news, scorers, form, seasons] =
-    await Promise.all([
-      listCompetitions(season.id),
+  // The league snapshot needs the competition list first; chain it inside the
+  // batch rather than after it, so it does not wait for everything else.
+  const competitionsPromise = listCompetitions(season.id);
+  const vplTablesPromise = competitionsPromise.then((all) => {
+    const vpl = all.find((c) => c.code === "VPL");
+    return vpl ? getCompetitionTables(vpl.id) : [];
+  });
+  const [
+    competitions,
+    gameweek,
+    fixtures,
+    results,
+    news,
+    scorers,
+    form,
+    seasons,
+    vplTables,
+  ] = await Promise.all([
+      competitionsPromise,
       getCurrentGameweek(season.id),
       getFixtures(season.id, 4),
       getResults(season.id, 4),
@@ -56,6 +72,7 @@ export default async function Home() {
       getLeaderboard({ seasonId: season.id, metric: "goals", limit: 5 }),
       getSeasonForm(season.id),
       listSeasonHonours(),
+      vplTablesPromise,
     ]);
 
   // The lead article carries the hero when it has a cover; the rest are cards.
@@ -85,7 +102,6 @@ export default async function Home() {
 
   // League snapshot: the top of the Premier League table.
   const vpl = competitions.find((c) => c.code === "VPL");
-  const vplTables = vpl ? await getCompetitionTables(vpl.id) : [];
   const vplTop = vplTables[0]?.rows.slice(0, 5) ?? [];
 
   const formatDeadline = (iso: string) =>

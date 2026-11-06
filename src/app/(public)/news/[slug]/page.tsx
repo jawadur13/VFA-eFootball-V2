@@ -1,3 +1,4 @@
+import { listNews } from "@/server/public/content";
 import Link from "next/link";
 import { RemoteImage } from "@/components/public/remote-image";
 import { Markdown } from "@/components/markdown";
@@ -5,6 +6,10 @@ import { notFound } from "next/navigation";
 import { getArticle } from "@/server/public/content";
 import { DEFAULT_OG_IMAGE, OG_BASE } from "@/lib/og";
 import { formatLeague } from "@/lib/league-time";
+
+export async function generateStaticParams() {
+  return (await listNews()).map((article) => ({ slug: article.slug }));
+}
 
 export async function generateMetadata({
   params,

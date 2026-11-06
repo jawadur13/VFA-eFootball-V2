@@ -1,4 +1,7 @@
+import { listTeams } from "@/server/public/teams";
 import Link from "next/link";
+import { Suspense } from "react";
+import { ListSkeleton } from "@/components/public/list-skeleton";
 import { notFound } from "next/navigation";
 import { getCurrentSeason } from "@/server/public/seasons";
 import {
@@ -60,6 +63,11 @@ import {
 import { EntityHeader } from "@/components/ui/page-header";
 import { OG_BASE } from "@/lib/og";
 
+/** Every club is known at build time, so each profile prerenders. */
+export async function generateStaticParams() {
+  return (await listTeams()).map((team) => ({ slug: team.slug }));
+}
+
 export async function generateMetadata({
   params,
 }: {
@@ -87,12 +95,7 @@ export async function generateMetadata({
   };
 }
 
-export default async function TeamProfilePage({
-  params,
-  searchParams,
-}: {
-  params: Promise<{ slug: string }>;
-  searchParams: Promise<{
+type TeamSearch = Promise<{
     q?: string;
     sort?: string;
     dir?: string;
@@ -106,13 +109,117 @@ export default async function TeamProfilePage({
     psort?: string;
     pdir?: string;
   }>;
+
+export default async function TeamProfilePage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ slug: string }>;
+  searchParams: TeamSearch;
 }) {
-  const [{ slug }, query] = await Promise.all([params, searchParams]);
-  const team = await getTeamBySlug(slug);
+  const { slug } = await params;
+  const [team, season] = await Promise.all([getTeamBySlug(slug), getCurrentSeason()]);
   if (!team) notFound();
 
-  const season = await getCurrentSeason();
-  const [squad, matches, honours, history, allMatches, seasonSquads, pastManagers] =
+  // The header and the all-time record prerender; the tabs read `?q=`, `?sq=` ... so they stream.
+  const [history, pastManagers] = await Promise.all([
+    getClubHistory(team.id),
+    getClubManagers(team.id),
+  ]);
+  const manager = team.managers;
+
+  /*
+    A club with nobody on `teams.manager_id` may still have been run by someone.
+    Chatgaiya FC is the case: Tashil Tazim had it in Seasons 1, 3 and 4 and runs
+    The Hate Central FC now, and that column is unique because four RLS rules
+    read it to decide who may edit a club — so he cannot be on both. The
+    snapshots know, and the header asks them when the column is empty.
+  */
+  const formerManagers = manager ? [] : pastManagers;
+
+  return (
+    <div className="flex flex-col gap-6">
+      <EntityHeader
+        media={<TeamCrest name={team.name} logoUrl={team.logo_url} size={72} />}
+        title={team.name}
+        meta={
+          <>
+            <span>{team.short_name}</span>
+            {manager ? (
+              <Link
+                href={`/managers/${manager.id}`}
+                className="text-accent-blue hover:underline"
+              >
+                {manager.name}
+                {manager.nickname ? ` (${manager.nickname})` : ""}
+              </Link>
+            ) : null}
+            {formerManagers.map((past) =>
+              past.managerId ? (
+                <Link
+                  key={past.managerId}
+                  href={`/managers/${past.managerId}`}
+                  className="text-accent-blue hover:underline"
+                >
+                  {past.name}
+                </Link>
+              ) : (
+                <span key={past.name}>{past.name}</span>
+              ),
+            )}
+            {team.founded ? <span>Est. {team.founded}</span> : null}
+            {team.status === "retired" ? <Badge variant="outline">Inactive</Badge> : null}
+          </>
+        }
+      />
+
+      {/*
+        Counted from matches, not summed from tables — a knockout stage has no
+        table, so a sum of tables would lose every cup run the club ever had.
+      */}
+      {history.allTime.played > 0 ? (
+        <section className="flex flex-col gap-2">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="text-subtitle font-display text-fg">All-time record</h2>
+            <span className="text-small text-fg-subtle">
+              {`All competitions, ${history.seasons.length} campaign${
+                history.seasons.length === 1 ? "" : "s"
+              }`}
+            </span>
+          </div>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
+            <StatTile label="Played" value={history.allTime.played} />
+            <StatTile label="Won" value={history.allTime.won} />
+            <StatTile label="Drawn" value={history.allTime.drawn} />
+            <StatTile label="Lost" value={history.allTime.lost} />
+            <StatTile label="Scored" value={history.allTime.goalsFor} />
+            <StatTile label="Conceded" value={history.allTime.goalsAgainst} />
+            <StatTile label="Win rate" value={`${history.allTime.winRate.toFixed(0)}%`} />
+          </div>
+        </section>
+      ) : null}
+
+      <Suspense fallback={<ListSkeleton rows={6} />}>
+        <TeamTabs team={team} season={season} searchParams={searchParams} />
+      </Suspense>
+    </div>
+  );
+}
+
+type Team = NonNullable<Awaited<ReturnType<typeof getTeamBySlug>>>;
+
+/** Everything under the header: squad, fixtures, history, opponents. Reads the search params. */
+async function TeamTabs({
+  team,
+  season,
+  searchParams,
+}: {
+  team: Team;
+  season: Awaited<ReturnType<typeof getCurrentSeason>>;
+  searchParams: TeamSearch;
+}) {
+  const query = await searchParams;
+  const [squad, matches, honours, history, allMatches, seasonSquads] =
     await Promise.all([
       getSquad(team.id),
       season ? getTeamMatches(team.id, season.id) : Promise.resolve([]),
@@ -120,7 +227,6 @@ export default async function TeamProfilePage({
       getClubHistory(team.id),
       getTeamMatchesAllTime(team.id),
       getClubSeasonSquads(team.id),
-      getClubManagers(team.id),
     ]);
 
   const fixtures = matches.filter((m) => m.status !== "played");
@@ -199,80 +305,8 @@ export default async function TeamProfilePage({
       return ascending ? by : -by;
     });
 
-  const manager = team.managers;
-
-  /*
-    A club with nobody on `teams.manager_id` may still have been run by someone.
-    Chatgaiya FC is the case: Tashil Tazim had it in Seasons 1, 3 and 4 and runs
-    The Hate Central FC now, and that column is unique because four RLS rules
-    read it to decide who may edit a club — so he cannot be on both. The
-    snapshots know, and the header asks them when the column is empty.
-  */
-  const formerManagers = manager ? [] : pastManagers;
-
   return (
-    <div className="flex flex-col gap-6">
-      <EntityHeader
-        media={<TeamCrest name={team.name} logoUrl={team.logo_url} size={72} />}
-        title={team.name}
-        meta={
-          <>
-            <span>{team.short_name}</span>
-            {manager ? (
-              <Link
-                href={`/managers/${manager.id}`}
-                className="text-accent-blue hover:underline"
-              >
-                {manager.name}
-                {manager.nickname ? ` (${manager.nickname})` : ""}
-              </Link>
-            ) : null}
-            {formerManagers.map((past) =>
-              past.managerId ? (
-                <Link
-                  key={past.managerId}
-                  href={`/managers/${past.managerId}`}
-                  className="text-accent-blue hover:underline"
-                >
-                  {past.name}
-                </Link>
-              ) : (
-                <span key={past.name}>{past.name}</span>
-              ),
-            )}
-            {team.founded ? <span>Est. {team.founded}</span> : null}
-            {team.status === "retired" ? <Badge variant="outline">Inactive</Badge> : null}
-          </>
-        }
-      />
-
-      {/*
-        Counted from matches, not summed from tables — a knockout stage has no
-        table, so a sum of tables would lose every cup run the club ever had.
-      */}
-      {history.allTime.played > 0 ? (
-        <section className="flex flex-col gap-2">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="text-subtitle font-display text-fg">All-time record</h2>
-            <span className="text-small text-fg-subtle">
-              {`All competitions, ${history.seasons.length} campaign${
-                history.seasons.length === 1 ? "" : "s"
-              }`}
-            </span>
-          </div>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
-            <StatTile label="Played" value={history.allTime.played} />
-            <StatTile label="Won" value={history.allTime.won} />
-            <StatTile label="Drawn" value={history.allTime.drawn} />
-            <StatTile label="Lost" value={history.allTime.lost} />
-            <StatTile label="Scored" value={history.allTime.goalsFor} />
-            <StatTile label="Conceded" value={history.allTime.goalsAgainst} />
-            <StatTile label="Win rate" value={`${history.allTime.winRate.toFixed(0)}%`} />
-          </div>
-        </section>
-      ) : null}
-
-      <UrlTabs defaultValue="overview">
+    <UrlTabs defaultValue="overview">
         <TabsList>
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="squad">Squad ({squad.length})</TabsTrigger>
@@ -698,6 +732,5 @@ export default async function TeamProfilePage({
           </TabsContent>
         ) : null}
       </UrlTabs>
-    </div>
   );
 }
