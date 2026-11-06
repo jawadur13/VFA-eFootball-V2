@@ -19,6 +19,12 @@ async function ManagerName() {
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-svh flex-col">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-bg-elev focus:px-3 focus:py-2 focus:text-body focus:text-fg"
+      >
+        Skip to content
+      </a>
       <header className="flex h-14 items-center justify-between border-b border-border bg-brand px-4 sm:px-6">
         <Link href="/dashboard" className="flex items-center gap-2">
           <Image src="/logos/VFA_logo.webp" alt="VFA" width={28} height={28} />
@@ -33,7 +39,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       </header>
       <div className="mx-auto w-full max-w-4xl flex-1 p-4 sm:p-6">
         <DashboardNav />
-        <main className="mt-6">{children}</main>
+        <main id="main" className="mt-6">{children}</main>
       </div>
     </div>
   );

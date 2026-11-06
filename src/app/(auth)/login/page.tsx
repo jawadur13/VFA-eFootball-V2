@@ -34,7 +34,7 @@ export default function LoginPage() {
             className="mb-2"
           />
           <CardTitle className="font-display text-2xl">
-            Virtual Football Alliance
+            <h1>Virtual Football Alliance</h1>
           </CardTitle>
           <CardDescription>Sign in to manage the platform</CardDescription>
         </CardHeader>
