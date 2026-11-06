@@ -17,10 +17,11 @@
  * rather than making a second set.
  */
 import { createClient } from "@supabase/supabase-js";
-import { loadEnv, requireEnv } from "./lib/env.mjs";
+import { loadEnv, requireEnv, assertSafeTarget } from "./lib/env.mjs";
 import { readWorkbook, readFixtures, parseScore } from "./lib/s08.mjs";
 
 loadEnv();
+assertSafeTarget();
 const { NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SECRET_KEY } = requireEnv(
   "NEXT_PUBLIC_SUPABASE_URL",
   "SUPABASE_SECRET_KEY",

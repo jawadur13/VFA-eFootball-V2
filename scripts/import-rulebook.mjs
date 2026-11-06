@@ -16,7 +16,7 @@
  */
 import { readFileSync } from "node:fs";
 import { createClient } from "@supabase/supabase-js";
-import { loadEnv, requireEnv } from "./lib/env.mjs";
+import { loadEnv, requireEnv, assertSafeTarget } from "./lib/env.mjs";
 import { buildRulebook, flattenRulebook, MAX_DEPTH } from "../src/lib/rulebook.ts";
 
 const file = process.argv[2];
@@ -315,6 +315,7 @@ if (!write) {
 
 // --- write -------------------------------------------------------------------
 loadEnv();
+assertSafeTarget({ optIn: ["--replace"] });
 const { NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SECRET_KEY } = requireEnv(
   "NEXT_PUBLIC_SUPABASE_URL",
   "SUPABASE_SECRET_KEY",

@@ -17,9 +17,10 @@ import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
-import { loadEnv, requireEnv } from "./lib/env.mjs";
+import { loadEnv, requireEnv, assertSafeTarget } from "./lib/env.mjs";
 
 loadEnv();
+assertSafeTarget();
 const { SUPABASE_DB_URL } = requireEnv("SUPABASE_DB_URL");
 
 const statusOnly = process.argv.includes("--status");

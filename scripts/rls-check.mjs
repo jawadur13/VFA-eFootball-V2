@@ -12,10 +12,12 @@
  * See docs/audit/14-build-execution-plan.md §0.1 and 11-spec-admin-permissions.md.
  */
 import { createClient } from "@supabase/supabase-js";
-import { loadEnv, requireEnv } from "./lib/env.mjs";
+import { loadEnv, requireEnv, assertSafeTarget } from "./lib/env.mjs";
+import { cleanupOnSignal } from "./lib/cleanup.mjs";
 import { BASE, assertOurApp } from "./lib/base-url.mjs";
 
 loadEnv();
+assertSafeTarget();
 const {
   NEXT_PUBLIC_SUPABASE_URL,
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
@@ -649,6 +651,8 @@ async function cleanup() {
   for (const id of created.managers) await admin.from("managers").delete().eq("id", id);
   for (const id of created.users) await admin.auth.admin.deleteUser(id);
 }
+
+cleanupOnSignal(cleanup);
 
 main()
   .catch((error) => {

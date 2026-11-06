@@ -17,9 +17,10 @@
  * this is only here so the pages are not empty.
  */
 import { createClient } from "@supabase/supabase-js";
-import { loadEnv, requireEnv } from "./lib/env.mjs";
+import { loadEnv, requireEnv, assertSafeTarget } from "./lib/env.mjs";
 
 loadEnv();
+assertSafeTarget();
 
 const { NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SECRET_KEY } = requireEnv(
   "NEXT_PUBLIC_SUPABASE_URL",

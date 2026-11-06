@@ -133,6 +133,11 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ## Scripts
 
+Scripts that write refuse to run against the production project unless you pass
+both `--apply` and `--production` (`assertSafeTarget()` in `scripts/lib/env.mjs`).
+`scripts/clear-demo.mjs` is a dry run unless `--apply` is given. Scripts with a
+`--dry` / `--dry-run` / `--status` mode can read production without the flags.
+
 | Command                            | Description                                                  |
 | ---------------------------------- | ------------------------------------------------------------ |
 | `npm run dev`                      | Start the dev server                                         |

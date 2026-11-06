@@ -12,11 +12,13 @@
  * made. Needs ADMIN_EMAIL / ADMIN_PASSWORD and a running dev server.
  */
 import { createClient } from "@supabase/supabase-js";
-import { loadEnv, requireEnv } from "./lib/env.mjs";
+import { loadEnv, requireEnv, assertSafeTarget } from "./lib/env.mjs";
+import { cleanupOnSignal } from "./lib/cleanup.mjs";
 import { BASE, assertOurApp } from "./lib/base-url.mjs";
 import { signInCookie } from "./lib/session.mjs";
 
 loadEnv();
+assertSafeTarget();
 const {
   NEXT_PUBLIC_SUPABASE_URL,
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
@@ -93,6 +95,16 @@ async function main() {
   const marker = `Rulebook check ${Date.now().toString(36)}`;
   const created = { nodeId: null, publicationIds: [], moveIds: [] };
 
+  // The same cleanup runs on the way out and if the run is interrupted.
+  const tidy = async () => {
+    if (created.nodeId) await service.from("rule_nodes").delete().eq("id", created.nodeId);
+    // Children first would be tidier, but the cascade handles the subtree.
+    for (const id of created.moveIds) await service.from("rule_nodes").delete().eq("id", id);
+    for (const id of created.publicationIds) {
+      await service.from("rule_publications").delete().eq("id", id);
+    }
+  };
+  cleanupOnSignal(tidy);
   try {
     console.log("\nThe published rulebook is what readers get");
 
@@ -309,12 +321,7 @@ async function main() {
       "still reporting changes after a publish",
     );
   } finally {
-    if (created.nodeId) await service.from("rule_nodes").delete().eq("id", created.nodeId);
-    // Children first would be tidier, but the cascade handles the subtree.
-    for (const id of created.moveIds) await service.from("rule_nodes").delete().eq("id", id);
-    for (const id of created.publicationIds) {
-      await service.from("rule_publications").delete().eq("id", id);
-    }
+    await tidy();
   }
 
   console.log(`\n${passed} passed, ${failures.length} failed`);

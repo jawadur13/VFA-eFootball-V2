@@ -13,9 +13,11 @@
  * See docs/audit/11-spec-admin-permissions.md.
  */
 import { createClient } from "@supabase/supabase-js";
-import { loadEnv, requireEnv } from "./lib/env.mjs";
+import { loadEnv, requireEnv, assertSafeTarget } from "./lib/env.mjs";
+import { cleanupOnSignal } from "./lib/cleanup.mjs";
 
 loadEnv();
+assertSafeTarget();
 const {
   NEXT_PUBLIC_SUPABASE_URL,
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
@@ -175,6 +177,21 @@ async function main() {
     .limit(1)
     .maybeSingle();
 
+  // The same cleanup runs on the way out and if the run is interrupted.
+  const tidy = async () => {
+    for (const id of created.rules)
+      await service.from("rule_nodes").delete().eq("id", id);
+    for (const id of created.news) await service.from("news").delete().eq("id", id);
+    for (const id of created.gameweeks)
+      await service.from("gameweeks").delete().eq("id", id);
+    for (const id of created.competitions)
+      await service.from("competitions").delete().eq("id", id);
+    for (const id of created.seasons) await service.from("seasons").delete().eq("id", id);
+    await service.from("players").delete().like("name", `Matrix Player ${stamp}%`);
+    for (const id of created.teams) await service.from("teams").delete().eq("id", id);
+    for (const id of created.users) await service.auth.admin.deleteUser(id);
+  };
+  cleanupOnSignal(tidy);
   try {
     // --- one admin per capability ------------------------------------------
     console.log("\nEach capability, alone");
@@ -767,17 +784,7 @@ async function main() {
       );
     }
   } finally {
-    for (const id of created.rules)
-      await service.from("rule_nodes").delete().eq("id", id);
-    for (const id of created.news) await service.from("news").delete().eq("id", id);
-    for (const id of created.gameweeks)
-      await service.from("gameweeks").delete().eq("id", id);
-    for (const id of created.competitions)
-      await service.from("competitions").delete().eq("id", id);
-    for (const id of created.seasons) await service.from("seasons").delete().eq("id", id);
-    await service.from("players").delete().like("name", `Matrix Player ${stamp}%`);
-    for (const id of created.teams) await service.from("teams").delete().eq("id", id);
-    for (const id of created.users) await service.auth.admin.deleteUser(id);
+    await tidy();
   }
 
   console.log(`\n${passed} passed, ${failures.length} failed`);

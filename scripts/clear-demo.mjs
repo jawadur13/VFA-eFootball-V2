@@ -24,14 +24,15 @@
  * It writes a full export beside itself before touching anything, because this
  * is the one operation here that removes rather than adds.
  *
- *   node scripts/clear-demo.mjs --dry     # says exactly what would go
- *   node scripts/clear-demo.mjs           # does it
+ *   node scripts/clear-demo.mjs           # dry run: says exactly what would go
+ *   node scripts/clear-demo.mjs --apply   # does it (add --production against the live project)
  */
 import { writeFileSync } from "node:fs";
 import { createClient } from "@supabase/supabase-js";
-import { loadEnv, requireEnv } from "./lib/env.mjs";
+import { assertSafeTarget, loadEnv, requireEnv } from "./lib/env.mjs";
 
 loadEnv();
+assertSafeTarget({ optIn: ["--apply"] });
 const { NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SECRET_KEY } = requireEnv(
   "NEXT_PUBLIC_SUPABASE_URL",
   "SUPABASE_SECRET_KEY",
@@ -40,7 +41,8 @@ const db = createClient(NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SECRET_KEY, {
   auth: { autoRefreshToken: false, persistSession: false },
 });
 
-const dry = process.argv.includes("--dry");
+// Dry by default: nothing is deleted unless --apply is on the line.
+const dry = !process.argv.includes("--apply");
 
 /** The eight placeholders, by slug. Written out so this can only mean these. */
 const DEMO_CLUBS = [
@@ -236,7 +238,7 @@ if (!dry) {
 }
 
 if (dry) {
-  console.log("\nNothing was deleted. Re-run without --dry.");
+  console.log("\nNothing was deleted. Re-run with --apply to do it.");
   process.exit(0);
 }
 

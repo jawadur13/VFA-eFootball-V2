@@ -15,10 +15,12 @@
  * See docs/audit/14-build-execution-plan.md §0.1 and 07-spec-multi-season-archive.md §3.
  */
 import { createClient } from "@supabase/supabase-js";
-import { loadEnv, requireEnv } from "./lib/env.mjs";
+import { loadEnv, requireEnv, assertSafeTarget } from "./lib/env.mjs";
+import { cleanupOnSignal } from "./lib/cleanup.mjs";
 import { BASE, assertOurApp } from "./lib/base-url.mjs";
 
 loadEnv();
+assertSafeTarget();
 const {
   NEXT_PUBLIC_SUPABASE_URL,
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
@@ -80,6 +82,16 @@ async function main() {
   if (!teams || teams.length < 2)
     throw new Error("need at least two clubs in the database");
 
+  // The same cleanup runs on the way out and if the run is interrupted.
+  const tidy = async () => {
+    if (cleanup.seasonId) {
+      // Reopen before deleting: cascading deletes run the lock trigger too.
+      await service.from("seasons").update({ status: "upcoming" }).eq("id", cleanup.seasonId);
+      await service.from("seasons").delete().eq("id", cleanup.seasonId);
+    }
+    if (cleanup.userId) await service.auth.admin.deleteUser(cleanup.userId);
+  };
+  cleanupOnSignal(tidy);
   try {
     console.log("\nSetting up a throwaway season");
 
@@ -315,12 +327,7 @@ async function main() {
       .eq("id", season.id);
     check("the season can be closed a second time", !recloseErr, recloseErr?.message);
   } finally {
-    if (cleanup.seasonId) {
-      // Reopen before deleting: cascading deletes run the lock trigger too.
-      await service.from("seasons").update({ status: "upcoming" }).eq("id", cleanup.seasonId);
-      await service.from("seasons").delete().eq("id", cleanup.seasonId);
-    }
-    if (cleanup.userId) await service.auth.admin.deleteUser(cleanup.userId);
+    await tidy();
   }
 
   console.log(`\n${passed} passed, ${failures.length} failed`);
