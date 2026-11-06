@@ -7,37 +7,22 @@ import { TAG } from "@/server/cache";
 
 import { publicClient } from "@/server/db";
 import { type Outcome } from "@/lib/competitions";
-import { formRuns, type FormMatch } from "@/lib/form-guide";
+import { type FormMatch } from "@/lib/form-guide";
+import {
+  groupAdjustments,
+  lastFiveForm,
+  layoutTables,
+  rankSeasonForm,
+  tableKey,
+  toStandingRow,
+  type Adjustment,
+  type FormClub,
+  type SeasonForm,
+  type StandingRow,
+  type StandingTable,
+} from "@/lib/standings-view";
 
-/** Points an admin docked or awarded, and why. */
-export type Adjustment = {
-  teamId: string;
-  teamName: string;
-  points: number;
-  reason: string;
-};
-
-export type StandingRow = {
-  rank: number | null;
-  teamId: string;
-  teamName: string;
-  teamSlug: string | null;
-  teamLogo: string | null;
-  played: number;
-  won: number;
-  drawn: number;
-  lost: number;
-  goalsFor: number;
-  goalsAgainst: number;
-  goalDiff: number;
-  /** Earned on the pitch. */
-  points: number;
-  /** Docked or awarded by an admin — zero for almost every club. */
-  adjustment: number;
-  /** What the table is ranked on, and what the Pts column shows. */
-  totalPoints: number;
-  form: Outcome[];
-};
+export type { Adjustment, StandingRow, SeasonForm } from "@/lib/standings-view";
 
 /**
  * Last-five form for every team in a competition, in one query.
@@ -83,50 +68,11 @@ export async function getFormGuides(
       homeName: m.home?.name ?? null,
     });
   }
-  const form = formRuns(played);
-  for (const [team, list] of form) form.set(team, list.slice(-5));
-  return form;
+  return lastFiveForm(played);
 }
 
 const STANDING_COLUMNS =
   "stage_id, group_id, team_id, rank, played, won, drawn, lost, goals_for, goals_against, goal_diff, points, adjustment, total_points, teams(name, slug, logo_url)";
-
-type StandingQueryRow = {
-  team_id: string;
-  rank: number | null;
-  played: number;
-  won: number;
-  drawn: number;
-  lost: number;
-  goals_for: number;
-  goals_against: number;
-  goal_diff: number | null;
-  points: number;
-  adjustment: number;
-  total_points: number | null;
-  teams: { name: string; slug: string | null; logo_url: string | null } | null;
-};
-
-function toStandingRow(row: StandingQueryRow, form: Map<string, Outcome[]>): StandingRow {
-  return {
-    rank: row.rank,
-    teamId: row.team_id,
-    teamName: row.teams?.name ?? "—",
-    teamSlug: row.teams?.slug ?? null,
-    teamLogo: row.teams?.logo_url ?? null,
-    played: row.played,
-    won: row.won,
-    drawn: row.drawn,
-    lost: row.lost,
-    goalsFor: row.goals_for,
-    goalsAgainst: row.goals_against,
-    goalDiff: row.goal_diff ?? 0,
-    points: row.points,
-    adjustment: row.adjustment,
-    totalPoints: row.total_points ?? row.points,
-    form: form.get(row.team_id) ?? [],
-  };
-}
 
 /**
  * One table: a whole league stage, or a single group inside a group stage.
@@ -168,19 +114,7 @@ async function adjustmentsFor(stageIds: string[]): Promise<Map<string, Adjustmen
     .in("stage_id", stageIds)
     .order("created_at"));
 
-  const byTable = new Map<string, Adjustment[]>();
-  for (const row of data ?? []) {
-    const key = `${row.stage_id}|${row.group_id ?? ""}`;
-    const list = byTable.get(key) ?? [];
-    list.push({
-      teamId: row.team_id,
-      teamName: row.teams?.name ?? "—",
-      points: row.points,
-      reason: row.reason,
-    });
-    byTable.set(key, list);
-  }
-  return byTable;
+  return groupAdjustments(data ?? []);
 }
 
 /**
@@ -192,7 +126,7 @@ async function adjustmentsFor(stageIds: string[]): Promise<Map<string, Adjustmen
  */
 export async function getCompetitionTables(
   competitionId: string,
-): Promise<{ label: string; rows: StandingRow[]; adjustments: Adjustment[] }[]> {
+): Promise<StandingTable[]> {
   "use cache";
   cacheLife("minutes");
   cacheTag(TAG.standings);
@@ -221,45 +155,14 @@ export async function getCompetitionTables(
   // Keyed by stage and group so a table is a lookup, not another round trip.
   const byTable = new Map<string, StandingRow[]>();
   for (const row of rows ?? []) {
-    const key = `${row.stage_id}|${row.group_id ?? ""}`;
+    const key = tableKey(row.stage_id, row.group_id);
     const list = byTable.get(key) ?? [];
     list.push(toStandingRow(row, form));
     byTable.set(key, list);
   }
 
-  const tables: { label: string; rows: StandingRow[]; adjustments: Adjustment[] }[] = [];
-  for (const stage of stages) {
-    const groups = [...(stage.groups ?? [])].sort((a, b) => a.order - b.order);
-    if (groups.length > 0) {
-      for (const group of groups) {
-        tables.push({
-          label: `${stage.name} — ${group.name}`,
-          rows: byTable.get(`${stage.id}|${group.id}`) ?? [],
-          adjustments: adjustments.get(`${stage.id}|${group.id}`) ?? [],
-        });
-      }
-    } else {
-      tables.push({
-        label: stages.length > 1 ? stage.name : "Standings",
-        rows: byTable.get(`${stage.id}|`) ?? [],
-        adjustments: adjustments.get(`${stage.id}|`) ?? [],
-      });
-    }
-  }
-
-  return tables;
+  return layoutTables(stages, byTable, adjustments);
 }
-
-export type SeasonForm = {
-  teamId: string;
-  teamName: string;
-  teamSlug: string | null;
-  teamLogo: string | null;
-  /** Most recent last, at most five. */
-  form: Outcome[];
-  /** Wins minus losses over that run — what "hot" and "cold" are ranked on. */
-  momentum: number;
-};
 
 /**
  * Last-five form across every competition in a season, per club.
@@ -293,8 +196,8 @@ export async function getSeasonForm(seasonId: string): Promise<SeasonForm[]> {
     .not("away_score", "is", null)
     .order("created_at", { ascending: true }));
 
-  type Club = { name: string; slug: string; logo_url: string | null } | null;
-  const clubs = new Map<string, Club>();
+  type Club = FormClub | null;
+  const clubs = new Map<string, FormClub>();
   const played: FormMatch[] = [];
 
   for (const match of data ?? []) {
@@ -317,27 +220,5 @@ export async function getSeasonForm(seasonId: string): Promise<SeasonForm[]> {
   }
 
   // Across competitions, in the site's match order (DOM-10).
-  const runs = formRuns(played);
-
-  const rows: SeasonForm[] = [];
-  for (const [teamId, run] of runs) {
-    const form = run.slice(-5);
-    const club = clubs.get(teamId);
-    rows.push({
-      teamId,
-      teamName: club?.name ?? "Unknown club",
-      teamSlug: club?.slug ?? null,
-      teamLogo: club?.logo_url ?? null,
-      form,
-      momentum:
-        form.filter((o) => o === "W").length - form.filter((o) => o === "L").length,
-    });
-  }
-
-  return rows.sort((a, b) => {
-    if (b.momentum !== a.momentum) return b.momentum - a.momentum;
-    // Same momentum: the club that won most recently is the hotter of the two.
-    const lastWin = (row: SeasonForm) => row.form.lastIndexOf("W");
-    return lastWin(b) - lastWin(a);
-  });
+  return rankSeasonForm(played, clubs);
 }
