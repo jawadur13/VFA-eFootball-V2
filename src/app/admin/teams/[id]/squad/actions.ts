@@ -4,7 +4,7 @@ import { invalidate } from "@/server/admin/invalidate";
 import { requireCapability } from "@/server/auth";
 import { authedClient } from "@/server/db";
 import { writeAudit } from "@/server/audit";
-import { guarded, ok, fail, type ActionResult } from "@/server/admin/shared";
+import { guarded, ok, fail, type ActionResult, dbFail } from "@/server/admin/shared";
 import { transferPlayer } from "@/server/admin/transfer";
 import { applySquadEdit, readSquadEdit } from "@/server/admin/squad-edit";
 import type { Database } from "@/lib/database.types";
@@ -119,7 +119,7 @@ export async function createIntoSquad(
             : "A player with that name already exists.",
         );
       }
-      return fail(error.message);
+      return dbFail(error);
     }
 
     if (created) {
@@ -192,7 +192,7 @@ export async function updateSquadPlayer(
       .from("players")
       .update({ position })
       .eq("id", playerId);
-    if (positionError) return fail(positionError.message);
+    if (positionError) return dbFail(positionError);
 
     const problem = await applySquadEdit(supabase, teamId, playerId, edit);
     if (problem) return fail(problem);

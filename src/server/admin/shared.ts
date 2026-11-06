@@ -18,18 +18,24 @@ export function fail(message: string): ActionResult {
 export const GENERIC_ERROR =
   "Something went wrong on our side. Try again, and tell an admin if it keeps happening.";
 
-/** The capability and RLS refusals, which are worded for people already. */
-const PLAIN_REFUSAL =
-  /permission|not authorized|row-level security|Only the owner|read-only/i;
+/** Refusals our own code throws, already worded for the person. */
+const PLAIN_REFUSAL = /^(You do not have permission|Only the owner|Not authorized)|read-only/i;
+/** Postgres's own wording for a refusal, which names tables and policies. */
+const DB_REFUSAL = /permission denied|row-level security/i;
+
+/** Shown when the database refuses on permissions, whatever it called the table. */
+export const PERMISSION_ERROR = "You do not have permission to do that.";
+/** Shown for a unique violation nobody wrote a more specific sentence for. */
+export const DUPLICATE_ERROR = "That already exists.";
 
 /**
- * The sentence for a thrown error.
+ * The sentence for an error, thrown or returned.
  *
- * Three kinds reach here. A refusal (`requireCapability`, RLS) is already a
- * sentence. A `raise exception` in our own SQL (code P0001) is written for the
- * person who sees it, so it is kept, minus Postgres's `ERROR:` prefix. Anything
- * else — a constraint name, a missing env var, a failed read — is for the log,
- * not the form.
+ * A `raise exception` in our own SQL (code P0001) is written for the person
+ * who sees it, so it is kept, minus Postgres's `ERROR:` prefix. A refusal
+ * from RLS or a privilege check becomes one permission sentence rather than
+ * Postgres's text with a table name in it. Anything else — a constraint name,
+ * a missing env var, a failed read — is for the log, not the form.
  */
 function describe(error: unknown): { message: string; expected: boolean } {
   const raw =
@@ -44,14 +50,30 @@ function describe(error: unknown): { message: string; expected: boolean } {
       : "";
 
   const text = raw.replace(/^.*\bERROR:\s*/, "");
-  if (code === "42501" || PLAIN_REFUSAL.test(raw)) {
-    return {
-      message: code === "42501" ? "You do not have permission to do that." : text,
-      expected: true,
-    };
-  }
   if (code === "P0001" && text) return { message: text, expected: true };
+  if (code === "42501" || DB_REFUSAL.test(raw))
+    return { message: PERMISSION_ERROR, expected: true };
+  if (code === "23505") return { message: DUPLICATE_ERROR, expected: true };
+  if (PLAIN_REFUSAL.test(raw)) return { message: text, expected: true };
   return { message: GENERIC_ERROR, expected: false };
+}
+
+/**
+ * The sentence for a database error an action got back as `{ error }`.
+ *
+ * `guarded` only sees what is thrown; PostgREST returns its errors, so every
+ * `if (error) return fail(error.message)` used to put Postgres text on the
+ * form. Unexpected ones are reported, as `guarded` does.
+ */
+export function dbMessage(error: unknown): string {
+  const { message, expected } = describe(error);
+  if (!expected) reportError(error, { scope: "admin-action" });
+  return message;
+}
+
+/** `fail(...)` for a database error: see `dbMessage`. */
+export function dbFail(error: unknown): ActionResult {
+  return fail(dbMessage(error));
 }
 
 /**
@@ -84,11 +106,9 @@ export async function guarded(
   } catch (error) {
     unstable_rethrow(error);
 
-    const { message, expected } = describe(error);
     // A refusal is an expected outcome, not a fault: RLS and the capability
     // guards raise on purpose, and logging those would bury the real ones.
-    if (!expected) reportError(error, { scope: "admin-action" });
-    return fail(message);
+    return dbFail(error);
   }
 }
 

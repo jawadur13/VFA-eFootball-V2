@@ -4,7 +4,7 @@ import { invalidate } from "@/server/admin/invalidate";
 import { requireCapability } from "@/server/auth";
 import { authedClient } from "@/server/db";
 import { writeAudit } from "@/server/audit";
-import { guarded, ok, fail, type ActionResult } from "@/server/admin/shared";
+import { guarded, ok, fail, type ActionResult, dbMessage } from "@/server/admin/shared";
 import { transferPlayer } from "@/server/admin/transfer";
 import { findPlayers, describePlayer, NEAR_MATCH } from "@/server/admin/players";
 import { parseSquadList, type Position } from "@/lib/squad-list";
@@ -150,7 +150,7 @@ export async function applySquadList(
           problems.push(
             error.code === "23505"
               ? `${decision.name}: a player with that name already exists`
-              : `${decision.name}: ${error.message}`,
+              : `${decision.name}: ${dbMessage(error)}`,
           );
           continue;
         }
@@ -181,7 +181,7 @@ export async function applySquadList(
           .eq("id", player.id);
 
         if (error) {
-          problems.push(`${player.name}: ${error.message}`);
+          problems.push(`${player.name}: ${dbMessage(error)}`);
           continue;
         }
         playerId = player.id;

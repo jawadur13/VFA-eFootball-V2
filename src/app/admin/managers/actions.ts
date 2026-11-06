@@ -4,7 +4,7 @@ import { invalidate } from "@/server/admin/invalidate";
 import { requireCapability } from "@/server/auth";
 import { authedClient, serviceClient } from "@/server/db";
 import { writeAudit } from "@/server/audit";
-import { guarded, ok, fail, type ActionResult } from "@/server/admin/shared";
+import { guarded, ok, fail, type ActionResult, dbFail, dbMessage } from "@/server/admin/shared";
 import { managerTargetProfile } from "@/server/admin/targets";
 
 /** The manager dialog's club Select uses this sentinel for "no club". */
@@ -35,7 +35,7 @@ async function linkTeam(
     .from("teams")
     .update({ manager_id: null })
     .eq("manager_id", managerId);
-  if (detachError) return detachError.message;
+  if (detachError) return dbMessage(detachError);
 
   if (!teamId) return null;
 
@@ -43,7 +43,7 @@ async function linkTeam(
     .from("teams")
     .update({ manager_id: managerId })
     .eq("id", teamId);
-  return attachError?.message ?? null;
+  return attachError ? dbMessage(attachError) : null;
 }
 
 export async function createManager(
@@ -85,7 +85,7 @@ export async function createManager(
     });
     if (profileError) {
       await service.auth.admin.deleteUser(userId);
-      return fail(profileError.message);
+      return dbFail(profileError);
     }
 
     const { data: manager, error: managerError } = await service
@@ -100,7 +100,7 @@ export async function createManager(
       .single();
     if (managerError || !manager) {
       await service.auth.admin.deleteUser(userId);
-      return fail(managerError?.message ?? "Could not create the manager.");
+      return fail(managerError ? dbMessage(managerError) : "Could not create the manager.");
     }
 
     if (teamId) {
@@ -162,20 +162,20 @@ export async function updateManager(
         photo_url: String(formData.get("photo_url") ?? "").trim() || null,
       })
       .eq("id", id);
-    if (managerError) return fail(managerError.message);
+    if (managerError) return dbFail(managerError);
 
     const { error: profileError } = await service
       .from("profiles")
       .update({ display_name: nickname || name })
       .eq("id", profileId);
-    if (profileError) return fail(profileError.message);
+    if (profileError) return dbFail(profileError);
 
     if (password) {
       const { error: passwordError } = await service.auth.admin.updateUserById(
         profileId,
         { password },
       );
-      if (passwordError) return fail(passwordError.message);
+      if (passwordError) return dbFail(passwordError);
     }
 
     const linkError = await linkTeam(service, id, teamId);
@@ -212,7 +212,7 @@ export async function setManagerStatus(
     if (!id) return fail("Missing manager id.");
 
     const { error } = await supabase.from("managers").update({ status }).eq("id", id);
-    if (error) return fail(error.message);
+    if (error) return dbFail(error);
 
     // A retired manager releases their club so it can be handed over.
     if (status === "retired") {
@@ -221,7 +221,7 @@ export async function setManagerStatus(
         .from("teams")
         .update({ manager_id: null })
         .eq("manager_id", id);
-      if (releaseError) return fail(releaseError.message);
+      if (releaseError) return dbFail(releaseError);
     }
 
     await writeAudit(actor, {

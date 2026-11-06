@@ -4,7 +4,7 @@ import { invalidate } from "@/server/admin/invalidate";
 import { requireCapability } from "@/server/auth";
 import { authedClient } from "@/server/db";
 import { writeAudit } from "@/server/audit";
-import { guarded, ok, fail, type ActionResult } from "@/server/admin/shared";
+import { guarded, ok, fail, type ActionResult, dbFail, dbMessage } from "@/server/admin/shared";
 import { transferPlayer } from "@/server/admin/transfer";
 import { getCurrentSeason } from "@/server/public/seasons";
 import type { Database } from "@/lib/database.types";
@@ -40,7 +40,7 @@ async function closeMemberships(supabase: Client, teamId: string | null): Promis
     .eq("season_id", season.id)
     .eq("is_current", true)
     .maybeSingle();
-  if (gwError) return gwError.message;
+  if (gwError) return dbMessage(gwError);
 
   let query = supabase
     .from("roster_memberships")
@@ -50,7 +50,7 @@ async function closeMemberships(supabase: Client, teamId: string | null): Promis
   if (teamId) query = query.eq("team_id", teamId);
 
   const { error } = await query;
-  return error ? error.message : null;
+  return error ? dbMessage(error) : null;
 }
 
 export async function createPlayer(
@@ -81,7 +81,7 @@ export async function createPlayer(
       .select("id, name, position, jersey_no")
       .single();
 
-    if (error) return fail(error.message);
+    if (error) return dbFail(error);
 
     // Already at the club, so this only opens the spell.
     const problem = await transferPlayer(supabase, data.id, teamId);
@@ -133,7 +133,7 @@ export async function updatePlayer(
       })
       .eq("id", id);
 
-    if (error) return fail(error.message);
+    if (error) return dbFail(error);
 
     // A transfer closes the old membership and opens a new one, in one write.
     if (before.team_id !== (teamId || null)) {
@@ -239,7 +239,7 @@ export async function setPlayerStatus(
       .from("players")
       .update({ status: retire ? "retired" : "active" })
       .eq("id", id);
-    if (error) return fail(error.message);
+    if (error) return dbFail(error);
 
     await writeAudit(actor, {
       action: retire ? "player.retire" : "player.reinstate",
@@ -276,7 +276,7 @@ export async function clearRoster(
       .from("players")
       .update({ team_id: null, captain_rank: null })
       .eq("team_id", teamId);
-    if (error) return fail(error.message);
+    if (error) return dbFail(error);
 
     const problem = await closeMemberships(supabase, teamId);
     if (problem) return fail(problem);
@@ -327,7 +327,7 @@ export async function releaseAllSquads(
       .from("players")
       .update({ team_id: null, captain_rank: null })
       .not("team_id", "is", null);
-    if (error) return fail(error.message);
+    if (error) return dbFail(error);
 
     const problem = await closeMemberships(supabase, null);
     if (problem) return fail(problem);
@@ -393,7 +393,7 @@ export async function deletePlayer(
           "Remove them from the squad instead.",
       );
     }
-    if (error) return fail(error.message);
+    if (error) return dbFail(error);
 
     await writeAudit(actor, { action: "player.delete", entity: "players", entityId: id });
     revalidatePlayers();

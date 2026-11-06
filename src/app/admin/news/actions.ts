@@ -4,7 +4,7 @@ import { invalidate } from "@/server/admin/invalidate";
 import { requireCapability } from "@/server/auth";
 import { authedClient } from "@/server/db";
 import { writeAudit } from "@/server/audit";
-import { guarded, ok, fail, type ActionResult } from "@/server/admin/shared";
+import { guarded, ok, fail, type ActionResult, dbFail } from "@/server/admin/shared";
 import { slugify } from "@/lib/utils";
 
 type NewsStatus = "draft" | "published";
@@ -70,7 +70,7 @@ export async function createNews(
       })
       .select("id")
       .single();
-    if (error) return fail(error.message);
+    if (error) return dbFail(error);
 
     await writeAudit(actor, {
       action: status === "published" ? "news.publish" : "news.draft",
@@ -131,7 +131,7 @@ export async function updateNews(
         published_at: publishedAt,
       })
       .eq("id", id);
-    if (error) return fail(error.message);
+    if (error) return dbFail(error);
 
     await writeAudit(actor, {
       action: "news.update",
@@ -163,7 +163,7 @@ export async function deleteNews(
       .maybeSingle();
 
     const { error } = await supabase.from("news").delete().eq("id", id);
-    if (error) return fail(error.message);
+    if (error) return dbFail(error);
 
     await writeAudit(actor, {
       action: "news.delete",

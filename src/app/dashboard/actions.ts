@@ -4,7 +4,7 @@ import { invalidate } from "@/server/admin/invalidate";
 import { requireManager } from "@/server/auth";
 import { authedClient } from "@/server/db";
 import { writeAudit } from "@/server/audit";
-import { guarded, ok, fail, type ActionResult } from "@/server/admin/shared";
+import { guarded, ok, fail, type ActionResult, dbFail } from "@/server/admin/shared";
 import { SOCIAL_KEYS } from "@/lib/socials";
 import { BIO_MAX } from "@/lib/limits";
 import { isOwnStorageUrl } from "@/lib/storage-url";
@@ -57,7 +57,7 @@ export async function updateTeamBranding(
       })
       .eq("id", teamId);
 
-    if (error) return fail(error.message);
+    if (error) return dbFail(error);
 
     await writeAudit(actor, {
       action: "team.branding.update",
@@ -112,7 +112,7 @@ export async function updateOwnProfile(
       .select("id")
       .maybeSingle();
 
-    if (error) return fail(error.message);
+    if (error) return dbFail(error);
     if (!data) return fail("You do not have a manager profile yet.");
 
     await writeAudit(actor, {

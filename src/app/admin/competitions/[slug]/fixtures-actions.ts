@@ -8,7 +8,7 @@ import { authedClient } from "@/server/db";
 import { writeAudit } from "@/server/audit";
 import { onlyGames } from "@/server/public/only-games";
 
-import { ok, fail, guarded, type ActionResult } from "@/server/admin/shared";
+import { ok, fail, guarded, type ActionResult, dbFail } from "@/server/admin/shared";
 
 function revalidateCompetition(slug: string) {
   invalidate(["matches", "rounds", "stages"], [
@@ -132,7 +132,7 @@ export async function generateRounds(
       p_stage_id: stageId,
       p_rounds: rounds,
     });
-    if (error) return fail(error.message);
+    if (error) return dbFail(error);
 
     await writeAudit(actor, {
       action: "fixtures.regenerate",
@@ -218,7 +218,7 @@ export async function createMatch(
       p_bracket_slot: bracketSlot as string,
       p_two_legged: isTwoLegged,
     });
-    if (error) return fail(error.message);
+    if (error) return dbFail(error);
 
     await writeAudit(actor, {
       action: "fixtures.match.create",
@@ -301,7 +301,7 @@ export async function wireBracket(
       .from("matches")
       .update({ next_match_id: nextMatchId, next_slot: nextSlot })
       .eq("id", id);
-    if (error) return fail(error.message);
+    if (error) return dbFail(error);
 
     await writeAudit(actor, {
       action: "fixtures.bracket.wire",
@@ -335,7 +335,7 @@ export async function deleteMatch(
       .maybeSingle();
 
     const { error } = await supabase.from("matches").delete().eq("id", id);
-    if (error) return fail(error.message);
+    if (error) return dbFail(error);
 
     await writeAudit(actor, {
       action: "fixtures.match.delete",
@@ -378,7 +378,7 @@ export async function createRound(
       })
       .select("id")
       .maybeSingle();
-    if (error) return fail(error.message);
+    if (error) return dbFail(error);
 
     await writeAudit(actor, {
       action: "fixtures.round.create",
@@ -418,7 +418,7 @@ export async function updateRound(
       .from("rounds")
       .update({ number, label: label || `Round ${number}` })
       .eq("id", id);
-    if (error) return fail(error.message);
+    if (error) return dbFail(error);
 
     await writeAudit(actor, {
       action: "fixtures.round.update",
@@ -453,7 +453,7 @@ export async function deleteRound(
       .maybeSingle();
 
     const { error } = await supabase.from("rounds").delete().eq("id", id);
-    if (error) return fail(error.message);
+    if (error) return dbFail(error);
 
     await writeAudit(actor, {
       action: "fixtures.round.delete",
@@ -527,7 +527,7 @@ export async function assignRound(
       .from("matches")
       .update({ round_id: roundId })
       .eq("id", id);
-    if (error) return fail(error.message);
+    if (error) return dbFail(error);
 
     await writeAudit(actor, {
       action: "fixtures.round.assign",
@@ -576,7 +576,7 @@ export async function assignRoundToGameweek(
         .eq("round_id", roundId)
         .is("tie_id", null),
     );
-    if (error) return fail(error.message);
+    if (error) return dbFail(error);
 
     await writeAudit(actor, {
       action: "fixtures.round.gameweek",

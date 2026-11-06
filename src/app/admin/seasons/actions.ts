@@ -5,13 +5,7 @@ import { invalidate } from "@/server/admin/invalidate";
 import { requireCapability } from "@/server/auth";
 import { authedClient } from "@/server/db";
 import { writeAudit } from "@/server/audit";
-import {
-  guarded,
-  ok,
-  fail,
-  isUniqueViolation,
-  type ActionResult,
-} from "@/server/admin/shared";
+import { guarded, ok, fail, isUniqueViolation, type ActionResult, dbFail, dbMessage } from "@/server/admin/shared";
 import { leagueToday } from "@/lib/league-time";
 import { seasonStarted } from "@/lib/season-window";
 
@@ -197,7 +191,7 @@ export async function createSeason(
 
     if (error) {
       return fail(
-        isUniqueViolation(error) ? `Season ${padded} already exists.` : error.message,
+        isUniqueViolation(error) ? `Season ${padded} already exists.` : dbMessage(error),
       );
     }
 
@@ -236,7 +230,7 @@ export async function createSeason(
         config: { away_goals: false, two_legged_ko: false },
       },
     ]);
-    if (compError) return fail(compError.message);
+    if (compError) return dbFail(compError);
 
     await writeAudit(actor, {
       action: "season.create",
@@ -291,7 +285,7 @@ export async function activateSeason(
       .from("seasons")
       .update({ status: "active", started_on: startedOn })
       .eq("id", id);
-    if (error) return fail(error.message);
+    if (error) return dbFail(error);
 
     await writeAudit(actor, {
       action: "season.activate",

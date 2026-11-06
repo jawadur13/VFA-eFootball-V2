@@ -4,7 +4,7 @@ import { invalidate } from "@/server/admin/invalidate";
 import { requireCapability } from "@/server/auth";
 import { authedClient } from "@/server/db";
 import { writeAudit } from "@/server/audit";
-import { guarded, ok, fail, isUniqueViolation, type ActionResult } from "@/server/admin/shared";
+import { guarded, ok, fail, isUniqueViolation, type ActionResult, dbFail, dbMessage } from "@/server/admin/shared";
 import { getCurrentSeason } from "@/server/public/seasons";
 import { parseLeagueLocal } from "@/lib/league-time";
 
@@ -69,7 +69,7 @@ export async function createGameweek(
       return fail(
         isUniqueViolation(error)
           ? `Gameweek ${parsed.number} already exists in ${season.name}.`
-          : error.message,
+          : dbMessage(error),
       );
     }
 
@@ -122,7 +122,7 @@ export async function updateGameweek(
       return fail(
         isUniqueViolation(error)
           ? `Gameweek ${parsed.number} already exists this season.`
-          : error.message,
+          : dbMessage(error),
       );
     }
 
@@ -165,13 +165,13 @@ export async function setCurrentGameweek(
       .update({ is_current: false })
       .eq("season_id", season.id)
       .eq("is_current", true);
-    if (clearError) return fail(clearError.message);
+    if (clearError) return dbFail(clearError);
 
     const { error } = await supabase
       .from("gameweeks")
       .update({ is_current: true })
       .eq("id", id);
-    if (error) return fail(error.message);
+    if (error) return dbFail(error);
 
     await writeAudit(actor, {
       action: "gameweek.set_current",
@@ -203,7 +203,7 @@ export async function deleteGameweek(
     // matches.gameweek_id is ON DELETE SET NULL: the matches survive, they just
     // become unscheduled again (and so drop off the public fixture list, D36).
     const { error } = await supabase.from("gameweeks").delete().eq("id", id);
-    if (error) return fail(error.message);
+    if (error) return dbFail(error);
 
     await writeAudit(actor, {
       action: "gameweek.delete",

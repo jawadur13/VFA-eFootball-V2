@@ -14,7 +14,7 @@ vi.mock("next/navigation", () => ({
   },
 }));
 
-const { guarded, ok, GENERIC_ERROR } = await import("@/server/admin/shared");
+const { guarded, ok, dbFail, dbMessage, GENERIC_ERROR, PERMISSION_ERROR, DUPLICATE_ERROR } = await import("@/server/admin/shared");
 
 beforeEach(() => reportError.mockClear());
 
@@ -84,5 +84,38 @@ describe("guarded", () => {
       throw "boom";
     });
     expect(result.error).toBe(GENERIC_ERROR);
+  });
+});
+
+describe("dbFail", () => {
+  it("keeps a raised sentence, minus the ERROR: prefix, and does not report it", () => {
+    expect(dbFail({ code: "P0001", message: "ERROR: Club not found." })).toEqual({
+      error: "Club not found.",
+    });
+    expect(reportError).not.toHaveBeenCalled();
+  });
+
+  it("turns an RLS or privilege refusal into one permission sentence", () => {
+    for (const error of [
+      { code: "42501", message: 'permission denied for table matches' },
+      { code: "42501", message: 'new row violates row-level security policy for table "teams"' },
+      { message: 'permission denied for table players' },
+      { message: 'new row violates row-level security policy for table "players"' },
+    ]) {
+      expect(dbFail(error).error).toBe(PERMISSION_ERROR);
+    }
+    expect(reportError).not.toHaveBeenCalled();
+  });
+
+  it("gives a unique violation a friendly sentence", () => {
+    expect(
+      dbMessage({ code: "23505", message: 'duplicate key value violates unique constraint "teams_slug_key"' }),
+    ).toBe(DUPLICATE_ERROR);
+  });
+
+  it("hides everything else behind the generic sentence and reports it", () => {
+    const error = { code: "23503", message: 'violates foreign key constraint "x"' };
+    expect(dbFail(error).error).toBe(GENERIC_ERROR);
+    expect(reportError).toHaveBeenCalledWith(error, { scope: "admin-action" });
   });
 });

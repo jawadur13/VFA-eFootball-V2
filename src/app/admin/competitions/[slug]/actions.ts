@@ -6,7 +6,7 @@ import { writeAudit } from "@/server/audit";
 import { authedClient } from "@/server/db";
 import type { Database } from "@/lib/database.types";
 
-import { ok, fail, guarded, type ActionResult } from "@/server/admin/shared";
+import { ok, fail, guarded, type ActionResult, dbFail } from "@/server/admin/shared";
 import { planParticipants } from "@/lib/participants";
 
 type Format = Database["public"]["Enums"]["competition_format"];
@@ -90,7 +90,7 @@ export async function updateCompetitionConfig(
       })
       .eq("id", id);
 
-    if (error) return fail(error.message);
+    if (error) return dbFail(error);
 
     await writeAudit(actor, {
       action: "competition.update",
@@ -141,7 +141,7 @@ export async function setParticipants(
       .from("competition_teams")
       .select("id, team_id, teams(name)")
       .eq("competition_id", competitionId);
-    if (readError) return fail(readError.message);
+    if (readError) return dbFail(readError);
 
     const enrolled = current ?? [];
     const nameOf = new Map(
@@ -164,7 +164,7 @@ export async function setParticipants(
       if (error) {
         // 23505 means someone enrolled a club in another tab between the read
         // and the write. Nothing is wrong with the result, so say nothing.
-        if (error.code !== "23505") return fail(error.message);
+        if (error.code !== "23505") return dbFail(error);
       }
     }
 
@@ -205,7 +205,7 @@ export async function setParticipants(
             "group_id",
             groups.map((group) => group.id),
           );
-        if (groupError) return fail(groupError.message);
+        if (groupError) return dbFail(groupError);
       }
 
       const { error } = await supabase
@@ -215,7 +215,7 @@ export async function setParticipants(
           "id",
           removable.map((row) => row.id),
         );
-      if (error) return fail(error.message);
+      if (error) return dbFail(error);
     }
 
     // Only when something actually moved: saving an unchanged list is not an
@@ -280,7 +280,7 @@ export async function createStage(
       order: Number.isInteger(order) ? order : 0,
     });
 
-    if (error) return fail(error.message);
+    if (error) return dbFail(error);
 
     await writeAudit(actor, {
       action: "competition.stage.create",
@@ -314,7 +314,7 @@ export async function deleteStage(
       .maybeSingle();
 
     const { error } = await supabase.from("stages").delete().eq("id", id);
-    if (error) return fail(error.message);
+    if (error) return dbFail(error);
 
     await writeAudit(actor, {
       action: "competition.stage.delete",
@@ -348,7 +348,7 @@ export async function createGroup(
       name,
       order: Number.isInteger(order) ? order : 0,
     });
-    if (error) return fail(error.message);
+    if (error) return dbFail(error);
 
     await writeAudit(actor, {
       action: "competition.group.create",
@@ -380,7 +380,7 @@ export async function assignTeamToGroup(
       .insert({ group_id: groupId, team_id: teamId });
     if (error) {
       if (error.code === "23505") return fail("Team already in this group.");
-      return fail(error.message);
+      return dbFail(error);
     }
 
     await writeAudit(actor, {
@@ -413,7 +413,7 @@ export async function removeTeamFromGroup(
       .delete()
       .eq("group_id", groupId)
       .eq("team_id", teamId);
-    if (error) return fail(error.message);
+    if (error) return dbFail(error);
 
     await writeAudit(actor, {
       action: "competition.group.remove",

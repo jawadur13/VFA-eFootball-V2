@@ -4,7 +4,7 @@ import { invalidate } from "@/server/admin/invalidate";
 import { requireCapability } from "@/server/auth";
 import { authedClient } from "@/server/db";
 import { writeAudit } from "@/server/audit";
-import { guarded, ok, fail, type ActionResult } from "@/server/admin/shared";
+import { guarded, ok, fail, type ActionResult, dbFail } from "@/server/admin/shared";
 import type { Database } from "@/lib/database.types";
 
 type AwardKind = Database["public"]["Enums"]["player_award_kind"];
@@ -55,7 +55,7 @@ export async function savePlayerAward(
         .from("player_awards")
         .delete()
         .eq("id", existing.id);
-      if (error) return fail(error.message);
+      if (error) return dbFail(error);
 
       await writeAudit(actor, {
         action: "award.player.clear",
@@ -102,7 +102,7 @@ export async function savePlayerAward(
           .maybeSingle()
       : await supabase.from("player_awards").insert(row).select("id").maybeSingle();
 
-    if (error) return fail(error.message);
+    if (error) return dbFail(error);
 
     await writeAudit(actor, {
       action: "award.player.save",

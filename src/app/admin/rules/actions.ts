@@ -4,7 +4,7 @@ import { invalidate } from "@/server/admin/invalidate";
 import { requireCapability } from "@/server/auth";
 import { authedClient } from "@/server/db";
 import { writeAudit } from "@/server/audit";
-import { guarded, ok, fail, type ActionResult } from "@/server/admin/shared";
+import { guarded, ok, fail, type ActionResult, dbFail, dbMessage } from "@/server/admin/shared";
 import { loadDraft } from "@/server/admin/rulebook";
 import {
   MAX_DEPTH,
@@ -48,7 +48,7 @@ async function renumber(
       .from("rule_nodes")
       .update({ position: index })
       .eq("id", node.id);
-    if (error) return error.message;
+    if (error) return dbMessage(error);
   }
   return null;
 }
@@ -82,7 +82,7 @@ export async function addRule(
       .insert({ parent_id: parentId, position: index, depth, style: "numbered", body: "" })
       .select("id")
       .single();
-    if (error) return fail(error.message);
+    if (error) return dbFail(error);
 
     // Everything after the insertion point shifts down by one.
     const reordered = [...siblings];
@@ -138,7 +138,7 @@ export async function updateRule(
       .from("rule_nodes")
       .update({ heading: heading || null, body, style })
       .eq("id", id);
-    if (error) return fail(error.message);
+    if (error) return dbFail(error);
 
     await writeAudit(actor, {
       action: "rules.update",
@@ -174,7 +174,7 @@ async function applyPlan(
     if (Object.keys(patch).length === 0) continue;
 
     const { error } = await supabase.from("rule_nodes").update(patch).eq("id", update.id);
-    if (error) return error.message;
+    if (error) return dbMessage(error);
   }
   return null;
 }
@@ -351,7 +351,7 @@ export async function deleteRule(
 
     // The foreign key cascades, so the subtree goes with it in one statement.
     const { error } = await supabase.from("rule_nodes").delete().eq("id", id);
-    if (error) return fail(error.message);
+    if (error) return dbFail(error);
 
     const remaining = childrenOf(nodes, node.parentId).filter((c) => c.id !== id);
     const renumberError = await renumber(supabase, remaining);
@@ -388,7 +388,7 @@ export async function publishRulebook(): Promise<ActionResult> {
       content: { version: 1, nodes } as never,
       published_by: actor.id,
     });
-    if (error) return fail(error.message);
+    if (error) return dbFail(error);
 
     await writeAudit(actor, {
       action: "rules.publish",

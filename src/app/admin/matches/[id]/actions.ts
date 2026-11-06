@@ -4,7 +4,7 @@ import { invalidate } from "@/server/admin/invalidate";
 import { requireCapability } from "@/server/auth";
 import { authedClient } from "@/server/db";
 import { writeAudit } from "@/server/audit";
-import { guarded, ok, fail, type ActionResult } from "@/server/admin/shared";
+import { guarded, ok, fail, type ActionResult, dbFail, dbMessage } from "@/server/admin/shared";
 import { bothLegsPlayed, needsSupermatch, supermatchDefaults } from "@/lib/tie";
 import { validateKnockoutResult } from "@/lib/knockout-result";
 import { checkPlayerStat } from "@/lib/player-stat";
@@ -109,7 +109,7 @@ export async function saveResult(
     if (invalid) return fail(invalid);
 
     const { error } = await supabase.from("matches").update(update).eq("id", id);
-    if (error) return fail(error.message);
+    if (error) return dbFail(error);
 
     await writeAudit(actor, {
       action: "match.result.save",
@@ -203,7 +203,7 @@ export async function saveMotm(
       .from("matches")
       .update({ motm_player_id: playerId || null })
       .eq("id", matchId);
-    if (error) return fail(error.message);
+    if (error) return dbFail(error);
 
     await writeAudit(actor, {
       action: "match.motm.save",
@@ -269,7 +269,7 @@ export async function savePlayerStat(
         .delete()
         .eq("match_id", matchId)
         .eq("player_id", playerId);
-      if (error) return fail(error.message);
+      if (error) return dbFail(error);
       if (existing) {
         await writeAudit(actor, {
           action: "match.player_stat.delete",
@@ -313,7 +313,7 @@ export async function savePlayerStat(
       },
       { onConflict: "match_id,player_id" },
     );
-    if (error) return fail(error.message);
+    if (error) return dbFail(error);
 
     await writeAudit(actor, {
       action: "match.player_stat.save",
@@ -345,7 +345,7 @@ export async function assignGameweek(
       .from("matches")
       .update({ gameweek_id: gameweekId })
       .eq("id", id);
-    if (error) return fail(error.message);
+    if (error) return dbFail(error);
 
     await writeAudit(actor, {
       action: "match.gameweek.assign",
@@ -457,7 +457,7 @@ export async function addSupermatch(
       })
       .select("id")
       .single();
-    if (error) return fail(error.message);
+    if (error) return dbFail(error);
 
     /*
       And the link, which is the whole point of doing this in one action.
@@ -472,7 +472,7 @@ export async function addSupermatch(
       .eq("id", tieId);
     if (linkError) {
       return fail(
-        `The match was created, but it is not linked to the tie: ${linkError.message}`,
+        `The match was created, but it is not linked to the tie: ${dbMessage(linkError)}`,
       );
     }
 
