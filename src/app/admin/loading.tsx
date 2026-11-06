@@ -1,27 +1,17 @@
-import { Skeleton } from "@/components/ui/skeleton";
+import {
+  FilterBarSkeleton,
+  LoadingShell,
+  PageHeaderSkeleton,
+  TableSkeleton,
+} from "@/components/skeletons";
 
+/** The neutral admin fallback: a header, a filter row and a table. */
 export default function Loading() {
   return (
-    <div className="flex flex-col gap-6" aria-busy="true" aria-live="polite">
-      <span className="sr-only">Loading…</span>
-      <div className="flex items-center justify-between">
-        <div className="flex flex-col gap-2">
-          <Skeleton className="h-7 w-40" />
-          <Skeleton className="h-4 w-24" />
-        </div>
-        <Skeleton className="h-9 w-32" />
-      </div>
-      <div className="rounded-xl bg-bg-elev shadow-e1">
-        <div className="flex flex-col divide-y divide-border">
-          {Array.from({ length: 8 }).map((_, i) => (
-            <div key={i} className="flex items-center gap-4 p-4">
-              <Skeleton className="h-5 flex-1" />
-              <Skeleton className="h-5 w-24" />
-              <Skeleton className="h-8 w-16" />
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
+    <LoadingShell label="Loading…">
+      <PageHeaderSkeleton titleWidth="w-40" descriptionWidth="w-72" action="sm:w-36" />
+      <FilterBarSkeleton controls={["sm:w-72"]} />
+      <TableSkeleton columns={["w-32", "w-48", "w-24", "w-20"]} rows={8} />
+    </LoadingShell>
   );
 }

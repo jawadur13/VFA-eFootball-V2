@@ -346,3 +346,38 @@ export function MatchesBodySkeleton({
     </>
   );
 }
+
+/**
+ * An admin list page: header with its action, a filter bar, and a table (a
+ * stack of cards on a phone, where the real pages switch to cards at `sm`).
+ */
+export function AdminListSkeleton({
+  label,
+  action = "sm:w-36",
+  controls = ["sm:w-72", "sm:w-52"],
+  columns,
+  rows = 8,
+}: {
+  label: string;
+  action?: string | null;
+  controls?: string[] | null;
+  columns: string[];
+  rows?: number;
+}) {
+  return (
+    <LoadingShell label={label}>
+      <PageHeaderSkeleton
+        titleWidth="w-40"
+        descriptionWidth="w-80"
+        action={action ?? undefined}
+      />
+      {controls ? <FilterBarSkeleton controls={controls} /> : null}
+      <div className="flex flex-col gap-3 sm:hidden">
+        {Array.from({ length: 5 }).map((_, index) => (
+          <TextCardSkeleton key={index} lines={2} />
+        ))}
+      </div>
+      <TableSkeleton columns={columns} rows={rows} className="hidden sm:block" />
+    </LoadingShell>
+  );
+}
