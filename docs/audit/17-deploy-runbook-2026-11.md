@@ -64,8 +64,18 @@ All 17 files are forward-only and add structure. **None of them rewrites, backfi
 
 - [ ] Dry run: `npm run db:status`. It should list **0032–0048 as pending** and 0001–0031 as applied.
   - If `db:status` shows anything other than exactly 0032–0048 pending (e.g. 0001 pending — the ledger wasn't found), **STOP and do not run `--apply`.**
+- [ ] **Fingerprint BEFORE.**
+  1. Open [18-data-fingerprint.sql](./18-data-fingerprint.sql). Set the cutoff on line 17 to the current time, for example `'2026-11-07 14:30:00+06'`.
+  2. Run it in the Supabase SQL editor. It is read-only: it only runs SELECTs.
+  3. Export the result (27 rows: table, row count, fingerprint) and save it as `before.csv`.
+  4. From now until the "after" run, don't edit league data such as results, squads or news.
 - [ ] Apply: `npm run db:migrate -- --apply --production`. The script now refuses production without both flags.
 - [ ] Run `npm run db:status` again. It should show everything applied.
+- [ ] **Fingerprint AFTER.**
+  1. Run the same file with the **same cutoff** and save the result as `after.csv`.
+  2. Every row must match `before.csv` exactly.
+  3. If any table differs, **stop, don't deploy the code, and restore the backup from step 0.**
+  - A test on this branch (`test/db/existing-data-unchanged.db.test.ts`) already runs this exact query around all 17 migrations: every table matches. A separate check showed that changing a single letter in one row flips that table's fingerprint.
 - [ ] Regenerate the types from the live schema: `npm run db:types`. Commit the result if it differs.
 
 > After 0032, if you ever change `role`, `is_owner` or `is_super_admin` by hand in the SQL editor, start with `set local role service_role;` inside a transaction. The new guard blocks everyone else.
