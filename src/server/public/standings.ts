@@ -96,7 +96,7 @@ async function adjustmentsFor(stageIds: string[]): Promise<Map<string, Adjustmen
 /**
  * Every table in a competition, labelled — one per league stage or group.
  *
- * One query for all of them. The old version called getStandings() per group,
+ * One query for all of them. The old version queried one group at a time,
  * so a competition with four groups scanned the standings four times and a
  * page with several competitions multiplied that again (audit defect P2).
  */

@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { MessageCircle } from "lucide-react";
 
 /**
@@ -13,19 +13,61 @@ import { MessageCircle } from "lucide-react";
  * it stays mounted, closed or open, so the thread and any answer still being
  * written survive closing the panel.
  */
-const ChatPanel = dynamic(() => import("./chat-panel").then((m) => m.ChatPanel), {
-  ssr: false,
-});
+const ChatPanel = dynamic(
+  () =>
+    import("./chat-panel")
+      .then((m) => m.ChatPanel)
+      // A chunk that fails to load (offline, a deploy in between) must not reach
+      // the route's error boundary and take the page with it.
+      .catch(() => Unavailable),
+  { ssr: false },
+);
+
+/** Stands in for the panel when its chunk could not be fetched. */
+function Unavailable({
+  open,
+  onOpenChange,
+  onMounted,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onMounted: () => void;
+}) {
+  useEffect(() => {
+    onMounted();
+  }, [onMounted]);
+  if (!open) return null;
+  return (
+    <div
+      role="alert"
+      className="fixed right-4 bottom-4 z-40 mb-safe flex max-w-72 flex-col gap-2 rounded-2xl border border-border bg-bg-elev p-4 text-body text-fg shadow-e3"
+      style={{ ["--mb-safe-min" as string]: "0px" }}
+    >
+      <p>The assistant could not be loaded. Check your connection and reload the page.</p>
+      <button
+        type="button"
+        onClick={() => onOpenChange(false)}
+        className="self-end rounded-md border border-input px-3 py-1.5 text-body hover:bg-bg-hover"
+      >
+        Close
+      </button>
+    </div>
+  );
+}
 
 export function ChatWidget({ seasonCount = null }: { seasonCount?: number | null }) {
   const [open, setOpen] = useState(false);
   // Set on the first press and never cleared: the panel keeps its state after that.
   const [loaded, setLoaded] = useState(false);
+  // True once the panel (or its fallback) has mounted. Until then the launcher
+  // stays on screen, so pressing it never makes the button vanish into a gap.
+  const [ready, setReady] = useState(false);
+  const onMounted = useCallback(() => setReady(true), []);
   const launcher = useRef<HTMLButtonElement>(null);
 
   return (
     <>
-      {!open && (
+      {!(open && ready) && (
         <button
           ref={launcher}
           type="button"
@@ -46,6 +88,7 @@ export function ChatWidget({ seasonCount = null }: { seasonCount?: number | null
           open={open}
           onOpenChange={setOpen}
           launcher={launcher}
+          onMounted={onMounted}
         />
       ) : null}
     </>

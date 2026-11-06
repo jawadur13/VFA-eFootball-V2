@@ -87,7 +87,7 @@ answer rather than a timeout.
 ## 3 · Migrations
 
 ```bash
-npm run db:migrate     # apply what is pending
+npm run db:migrate     # apply what is pending (against the live project: npm run db:migrate -- --apply --production)
 npm run db:status      # list applied / pending, change nothing
 npm run db:types       # regenerate src/lib/database.types.ts
 ```

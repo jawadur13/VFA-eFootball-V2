@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 
-export const metadata = { title: "Not found" };
+export const metadata = { title: { absolute: "Not found — VFA Admin" } };
 
 export default function NotFound() {
   return (

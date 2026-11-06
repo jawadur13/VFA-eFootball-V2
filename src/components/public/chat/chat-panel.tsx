@@ -85,13 +85,20 @@ export function ChatPanel({
   open,
   onOpenChange,
   launcher,
+  onMounted,
 }: {
   seasonCount?: number | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /** The launcher button, to hand focus back to when the panel closes. */
   launcher: React.RefObject<HTMLButtonElement | null>;
+  /** Tells the launcher the panel is on screen, so it can step aside. */
+  onMounted: () => void;
 }) {
+  useEffect(() => {
+    onMounted();
+  }, [onMounted]);
+
   /*
     The thread comes back after a reload. This component only ever mounts in the
     browser (it is loaded on the first press of the launcher, never rendered on

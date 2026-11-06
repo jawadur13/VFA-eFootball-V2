@@ -60,8 +60,10 @@ writes. Only the owner can reopen one.
 
 ### 1. Install
 
-Node 22.18 or newer (`.nvmrc` pins 22.18): the scripts import TypeScript modules
-from `src/` directly and rely on Node's built-in type stripping.
+Node 22.18 or newer in the 22 line (`.nvmrc` pins 22.18; `engines` says `22.x` so
+Vercel stays on 22 rather than jumping to 24): the scripts import TypeScript
+modules from `src/` directly and rely on Node's built-in type stripping, which
+needs 22.18 or later.
 
 ```bash
 npm install
@@ -107,7 +109,7 @@ Each file runs in its own transaction and is recorded in `schema_migrations`, so
 re-running only applies what is new.
 
 ```bash
-npm run db:migrate      # apply pending migrations
+npm run db:migrate      # apply pending migrations (against the live project: add -- --apply --production)
 npm run db:status       # list applied / pending, change nothing
 ```
 
