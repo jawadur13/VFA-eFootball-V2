@@ -34,9 +34,9 @@ export function AdminMobileNav({ groups }: { groups: NavGroup[] }) {
         aria-label="Open menu"
         aria-expanded={open}
         onClick={() => setOpen(true)}
-        className="rounded-md p-2 text-fg-muted hover:bg-bg-elev md:hidden"
+        className="grid size-11 place-items-center rounded-md text-fg-muted hover:bg-bg-elev md:hidden"
       >
-        <Menu className="size-5" />
+        <Menu className="size-5" aria-hidden="true" />
       </button>
 
       {open ? (

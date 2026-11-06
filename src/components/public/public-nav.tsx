@@ -185,6 +185,7 @@ export function PublicNav() {
         <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
           <Link
             href={MATCHDAY.href}
+            aria-current={isActive(MATCHDAY.href) ? "page" : undefined}
             className={cn(
               "rounded-md px-3 py-2 text-body transition-colors",
               isActive(MATCHDAY.href)
@@ -197,6 +198,7 @@ export function PublicNav() {
 
           <Link
             href={NEWS.href}
+            aria-current={isActive(NEWS.href) ? "page" : undefined}
             className={cn(
               "rounded-md px-3 py-2 text-body transition-colors",
               isActive(NEWS.href)
@@ -218,6 +220,7 @@ export function PublicNav() {
                 <Link
                   key={group.label}
                   href={group.links[0].href}
+                  aria-current={groupActive(group) ? "page" : undefined}
                   className={cn(
                     "rounded-md px-3 py-2 text-body transition-colors",
                     groupActive(group)
@@ -257,6 +260,7 @@ export function PublicNav() {
                       <Link
                         key={link.href}
                         href={link.href}
+                        aria-current={isActive(link.href) ? "page" : undefined}
                         className={cn(
                           "flex flex-col gap-0.5 rounded-lg px-3 py-2 transition-colors",
                           isActive(link.href)
@@ -288,7 +292,7 @@ export function PublicNav() {
               name="q"
               placeholder="Search"
               aria-label="Search the site"
-              className="h-9 w-40 rounded-md border border-input bg-transparent pl-8 text-body text-fg placeholder:text-fg-subtle focus-visible:w-56 focus-visible:border-ring focus-visible:outline-none lg:w-44"
+              className="h-9 w-40 rounded-md border border-input bg-transparent pl-8 text-base text-fg placeholder:text-fg-subtle focus-visible:w-56 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring md:text-body lg:w-44"
             />
           </form>
 
@@ -302,10 +306,15 @@ export function PublicNav() {
             type="button"
             aria-label="Toggle menu"
             aria-expanded={open}
+            aria-controls="mobile-menu"
             onClick={() => setOpen(!open)}
-            className="rounded-md p-2 text-fg-muted hover:bg-bg-elev lg:hidden"
+            className="grid size-11 place-items-center rounded-md text-fg-muted hover:bg-bg-elev lg:hidden"
           >
-            {open ? <X className="size-5" /> : <Menu className="size-5" />}
+            {open ? (
+              <X className="size-5" aria-hidden="true" />
+            ) : (
+              <Menu className="size-5" aria-hidden="true" />
+            )}
           </button>
         </div>
       </div>
@@ -320,6 +329,7 @@ export function PublicNav() {
       */}
       {open ? (
         <nav
+          id="mobile-menu"
           aria-label="Main"
           /*
             All the room under the header, not 70% of the screen. The page
@@ -340,7 +350,7 @@ export function PublicNav() {
               name="q"
               placeholder="Search clubs, players, news"
               aria-label="Search the site"
-              className="h-10 w-full rounded-md border border-input bg-transparent pl-9 text-body text-fg placeholder:text-fg-subtle focus-visible:border-ring focus-visible:outline-none"
+              className="h-10 w-full rounded-md border border-input bg-transparent pl-9 text-base text-fg placeholder:text-fg-subtle focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring md:text-body"
             />
           </form>
 
@@ -349,6 +359,7 @@ export function PublicNav() {
               <Link
                 key={link.href}
                 href={link.href}
+                aria-current={isActive(link.href) ? "page" : undefined}
                 className={cn(
                   // An odd count leaves one over, and half a row with a gap
                   // beside it reads as something missing rather than as a

@@ -204,7 +204,7 @@ export function MarkdownEditor({
           value={value}
           onChange={(event) => setValue(event.target.value)}
           onKeyDown={onKeyDown}
-          className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-body text-fg-body shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-base text-fg-body shadow-xs outline-none md:text-body focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
         />
       </div>
 
@@ -252,9 +252,10 @@ function ToolbarButton({
       type="button"
       title={label}
       aria-label={label}
+      aria-pressed={active}
       onClick={onClick}
       className={cn(
-        "rounded p-1.5 text-fg-muted transition-colors hover:bg-bg-hover hover:text-fg",
+        "rounded p-1.5 pointer-coarse:grid pointer-coarse:size-11 pointer-coarse:place-items-center text-fg-muted transition-colors hover:bg-bg-hover hover:text-fg",
         active && "bg-bg-hover text-fg",
       )}
     >

@@ -295,7 +295,7 @@ export function ChatWidget() {
           maxLength={500}
           placeholder="Ask about the VFA…"
           aria-label="Your question"
-          className="max-h-28 min-w-0 flex-1 resize-none rounded-xl border border-border bg-bg px-3 py-2 text-small text-fg placeholder:text-fg-subtle focus-visible:border-accent-blue focus-visible:outline-none"
+          className="max-h-28 min-w-0 flex-1 resize-none rounded-xl border border-border bg-bg px-3 py-2 text-base text-fg placeholder:text-fg-subtle md:text-small focus-visible:border-accent-blue focus-visible:outline-none"
         />
         <button
           type="submit"
