@@ -7,6 +7,7 @@ import { authedClient } from "@/server/db";
 import { writeAudit } from "@/server/audit";
 import { guarded, ok, fail, type ActionResult } from "@/server/admin/shared";
 import { bothLegsPlayed, needsSupermatch, supermatchDefaults } from "@/lib/tie";
+import { validateKnockoutResult } from "@/lib/knockout-result";
 import type { Database } from "@/lib/database.types";
 
 type MatchStatus = Database["public"]["Enums"]["match_status"];
@@ -57,7 +58,9 @@ export async function saveResult(
 
     const { data: match } = await supabase
       .from("matches")
-      .select("id, is_two_legged, status, home_score, away_score")
+      .select(
+        "id, is_two_legged, status, home_score, away_score, tie_id, leg, decider_match_id, stages(type)",
+      )
       .eq("id", id)
       .maybeSingle();
     if (!match) return fail("Match not found.");
@@ -94,6 +97,23 @@ export async function saveResult(
         return fail("Both legs must be played before the tie is settled.");
       }
     }
+
+    // Penalties that make sense, and no knockout left level with nobody
+    // through (DOM-7). A tie's score is its aggregate, read from the row.
+    const invalid = validateKnockoutResult({
+      stageType: match.stages?.type ?? null,
+      isTwoLegged: match.is_two_legged,
+      tieId: match.tie_id,
+      leg: match.leg,
+      deciderMatchId: match.decider_match_id,
+      status,
+      homeScore: match.is_two_legged ? match.home_score : (update.home_score ?? null),
+      awayScore: match.is_two_legged ? match.away_score : (update.away_score ?? null),
+      penalties,
+      homePens: update.home_pens ?? null,
+      awayPens: update.away_pens ?? null,
+    });
+    if (invalid) return fail(invalid);
 
     const { error } = await supabase.from("matches").update(update).eq("id", id);
     if (error) return fail(error.message);

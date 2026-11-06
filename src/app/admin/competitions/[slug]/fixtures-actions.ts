@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { expire } from "@/server/admin/expire";
 import { roundRobin, BYE } from "@/lib/fixtures";
+import { validateWiring } from "@/lib/bracket-wiring";
 import { requireCapability } from "@/server/auth";
 import { authedClient } from "@/server/db";
 import { writeAudit } from "@/server/audit";
@@ -270,6 +271,50 @@ export async function wireBracket(
   const nextSlotRaw = String(formData.get("next_slot") ?? "");
   const nextSlot = nextSlotRaw === "home" || nextSlotRaw === "away" ? nextSlotRaw : null;
   if (!id) return fail("Missing match id.");
+  if (nextMatchId && !nextSlot) return fail("Choose home or away for the slot.");
+
+  // The source's competition, plus the target wherever it lives, so a
+  // cross-competition target is seen and refused rather than not found.
+  const cols = "id, competition_id, next_match_id, next_slot, is_two_legged, tie_id, leg";
+  const { data: source, error: sourceError } = await supabase
+    .from("matches")
+    .select(cols)
+    .eq("id", id)
+    .maybeSingle();
+  if (sourceError) return fail("Could not read the bracket. Try again.");
+  if (!source) return fail("That match was not found.");
+
+  const { data: rows, error: rowsError } = await supabase
+    .from("matches")
+    .select(cols)
+    .eq("competition_id", source.competition_id);
+  if (rowsError) return fail("Could not read the bracket. Try again.");
+  const list = [...(rows ?? [])];
+  if (nextMatchId && !list.some((m) => m.id === nextMatchId)) {
+    const { data: target, error: targetError } = await supabase
+      .from("matches")
+      .select(cols)
+      .eq("id", nextMatchId)
+      .maybeSingle();
+    if (targetError) return fail("Could not read the bracket. Try again.");
+    if (target) list.push(target);
+  }
+
+  const invalid = validateWiring(
+    list.map((m) => ({
+      id: m.id,
+      competitionId: m.competition_id,
+      nextMatchId: m.next_match_id,
+      nextSlot: m.next_slot,
+      isTwoLegged: m.is_two_legged,
+      tieId: m.tie_id,
+      leg: m.leg,
+    })),
+    id,
+    nextMatchId,
+    nextSlot,
+  );
+  if (invalid) return fail(invalid);
 
   const { error } = await supabase
     .from("matches")
