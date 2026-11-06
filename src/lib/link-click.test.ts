@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { startsNavigation, type ClickInfo } from "./link-click";
 
 const base: ClickInfo = {
+  defaultPrevented: true,
+  rel: null,
   button: 0,
   metaKey: false,
   ctrlKey: false,
@@ -36,5 +38,24 @@ describe("startsNavigation", () => {
     expect(startsNavigation({ ...base, href: base.current })).toBe(false);
     expect(startsNavigation({ ...base, href: `${base.current}#top` })).toBe(false);
     expect(startsNavigation({ ...base, href: `${base.current}?a=1` })).toBe(true);
+  });
+  it("ignores clicks nothing cancelled: the browser does a full load", () => {
+    expect(startsNavigation({ ...base, defaultPrevented: false })).toBe(false);
+  });
+  it("ignores rel=external", () => {
+    expect(startsNavigation({ ...base, rel: "noopener external" })).toBe(false);
+    expect(startsNavigation({ ...base, rel: "noopener" })).toBe(true);
+  });
+  it("ignores /api paths and file extensions", () => {
+    expect(startsNavigation({ ...base, href: "https://vfa.test/api/export" })).toBe(false);
+    for (const ext of ["csv", "xml", "json", "pdf", "png"]) {
+      expect(startsNavigation({ ...base, href: `https://vfa.test/x/file.${ext}` })).toBe(false);
+    }
+    expect(startsNavigation({ ...base, href: "https://vfa.test/apiary" })).toBe(true);
+  });
+  it("treats a trailing slash as the same page", () => {
+    expect(
+      startsNavigation({ ...base, href: "https://vfa.test/standings/", current: "https://vfa.test/standings" }),
+    ).toBe(false);
   });
 });

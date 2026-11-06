@@ -22,7 +22,7 @@ import {
 } from "@/lib/progress-machine";
 
 /** No navigation is allowed to leave the bar up longer than this. */
-const MAX_MS = 15_000;
+const MAX_MS = 8_000;
 /** How long a navigation runs before a screen reader is told about it. */
 const ANNOUNCE_AFTER_MS = 1_000;
 
@@ -45,7 +45,7 @@ function reduce(state: ProgressState, action: Action): ProgressState {
  * The thin bar at the very top of the window that says "something is
  * happening" between a click and the new page.
  *
- * Links: a capture-phase click listener on the document sees every same-origin
+ * Links: a bubble-phase click listener (after Link has handled it) on the document sees every same-origin
  * `<a>` (Next's `<Link>` renders one), which is more reliable than wrapping
  * `Link`, and covers markdown content and plain anchors too. It ends when the
  * pathname or search params change.
@@ -74,6 +74,8 @@ export function NavigationProgress() {
       const anchor = target?.closest("a");
       if (!anchor) return;
       const go = startsNavigation({
+        defaultPrevented: event.defaultPrevented,
+        rel: anchor.getAttribute("rel"),
         button: event.button,
         metaKey: event.metaKey,
         ctrlKey: event.ctrlKey,
@@ -86,8 +88,8 @@ export function NavigationProgress() {
       });
       if (go) beginLink();
     }
-    document.addEventListener("click", onClick, true);
-    return () => document.removeEventListener("click", onClick, true);
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
   }, []);
 
   React.useEffect(() => {

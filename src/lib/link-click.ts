@@ -5,12 +5,15 @@
  * new tabs, downloads, hash-only moves, other origins) can be tested without a
  * DOM. The component builds the description from the real event.
  *
- * `defaultPrevented` is deliberately not consulted: Next's <Link> cancels the
- * browser's own navigation and does it on the client, so a prevented click is
- * exactly the one to follow. A click some other handler cancelled would start a
- * bar nobody ends, which the component's timeout does.
+ * The listener runs in the bubble phase, after Next's <Link> handler. Link
+ * cancels the browser's navigation and does it on the client, so a click that
+ * is NOT default-prevented by then is a full page load (the page unloads, no
+ * bar needed) and one that is prevented is the client navigation to follow.
  */
 export type ClickInfo = {
+  defaultPrevented: boolean;
+  /** The anchor's rel attribute, if any. */
+  rel?: string | null;
   button: number;
   metaKey: boolean;
   ctrlKey: boolean;
@@ -25,10 +28,12 @@ export type ClickInfo = {
 };
 
 export function startsNavigation(click: ClickInfo): boolean {
+  if (!click.defaultPrevented) return false;
   if (click.button !== 0) return false;
   if (click.metaKey || click.ctrlKey || click.shiftKey || click.altKey) return false;
   if (!click.href || click.download) return false;
   if (click.target && click.target !== "_self") return false;
+  if (click.rel && /(^|\s)external(\s|$)/i.test(click.rel)) return false;
 
   let to: URL;
   let from: URL;
@@ -40,7 +45,14 @@ export function startsNavigation(click: ClickInfo): boolean {
   }
   if (to.protocol !== "http:" && to.protocol !== "https:") return false;
   if (to.origin !== from.origin) return false;
-  // Same page, perhaps a different #fragment: nothing is fetched.
-  if (to.pathname === from.pathname && to.search === from.search) return false;
+  // Route handlers and files are fetched, not rendered by the router.
+  if (to.pathname === "/api" || to.pathname.startsWith("/api/")) return false;
+  if (/\.[a-z0-9]{2,5}$/i.test(to.pathname)) return false;
+  // Same page, perhaps a different #fragment or a trailing slash: nothing is fetched.
+  if (trim(to.pathname) === trim(from.pathname) && to.search === from.search) return false;
   return true;
+}
+
+function trim(path: string): string {
+  return path.length > 1 ? path.replace(/\/+$/, "") : path;
 }
