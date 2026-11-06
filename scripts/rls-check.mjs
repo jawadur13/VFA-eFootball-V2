@@ -286,6 +286,63 @@ async function main() {
     `match is now ${afterMgr.status} ${afterMgr.home_score}`,
   );
 
+  // SEC-1 (0032): a profile must not be able to raise its own privileges.
+  {
+    const { error } = await mgr
+      .from("profiles")
+      .update({ is_super_admin: true, role: "admin" })
+      .eq("id", mgrAId);
+    const { data: after } = await admin
+      .from("profiles")
+      .select("role, is_super_admin")
+      .eq("id", mgrAId)
+      .single();
+    check(
+      "manager cannot make themselves super admin",
+      Boolean(error) && after.role === "manager" && after.is_super_admin === false,
+      error ? `profile is now ${after.role} / ${after.is_super_admin}` : "update was accepted",
+    );
+  }
+
+  // SEC-7 (0032): a manager cannot rename themselves or change status.
+  {
+    const { error } = await mgr
+      .from("managers")
+      .update({ name: "Impostor" })
+      .eq("profile_id", mgrAId);
+    const { data: after } = await admin
+      .from("managers")
+      .select("name")
+      .eq("profile_id", mgrAId)
+      .single();
+    check(
+      "manager cannot rename themselves",
+      Boolean(error) && after.name === "RLS Manager A",
+      error ? `name is now ${after.name}` : "rename was accepted",
+    );
+  }
+
+  // SEC-3 (0032): managers.manage must not reach is_super_admin either.
+  {
+    const email = `rlscheck-mm-${stamp}@vfa.test`;
+    const id = await makeUser(email, "admin");
+    await admin
+      .from("admin_capabilities")
+      .insert({ profile_id: id, capability: "managers.manage" });
+    const c = await clientFor(email);
+    const { error } = await c.from("profiles").update({ is_super_admin: true }).eq("id", id);
+    const { data: after } = await admin
+      .from("profiles")
+      .select("is_super_admin")
+      .eq("id", id)
+      .single();
+    check(
+      "managers.manage cannot grant super admin",
+      Boolean(error) && after.is_super_admin === false,
+      error ? "" : "update was accepted",
+    );
+  }
+
   // --- limited admin: results.enter only -----------------------------------
   console.log("\nAdmin with results.enter only");
   const scorer = await clientFor(`rlscheck-scorer-${stamp}@vfa.test`);
