@@ -2,6 +2,7 @@ import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/database.types";
+import { dbMessage } from "@/server/admin/shared";
 
 type Client = SupabaseClient<Database>;
 
@@ -18,7 +19,7 @@ type Client = SupabaseClient<Database>;
  * For a player who is already at the club it only opens the spell, which is
  * how a newly created player gets theirs.
  *
- * Returns the database's sentence on failure, null on success.
+ * Returns a plain sentence on failure (`dbMessage`), null on success.
  */
 export async function transferPlayer(
   supabase: Client,
@@ -29,5 +30,5 @@ export async function transferPlayer(
     p_player: playerId,
     p_to_team: teamId,
   });
-  return error ? error.message : null;
+  return error ? dbMessage(error) : null;
 }

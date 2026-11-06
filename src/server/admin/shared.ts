@@ -19,7 +19,9 @@ export const GENERIC_ERROR =
   "Something went wrong on our side. Try again, and tell an admin if it keeps happening.";
 
 /** Refusals our own code throws, already worded for the person. */
-const PLAIN_REFUSAL = /^(You do not have permission|Only the owner|Not authorized)|read-only/i;
+const PLAIN_REFUSAL = /^(You do not have permission|Only the owner|Not authorized)/i;
+/** The closed-season lock (0003_rls.sql) raises this with errcode check_violation. */
+const SEASON_LOCK = /^Season is closed/;
 /** Postgres's own wording for a refusal, which names tables and policies. */
 const DB_REFUSAL = /permission denied|row-level security/i;
 
@@ -51,6 +53,7 @@ function describe(error: unknown): { message: string; expected: boolean } {
 
   const text = raw.replace(/^.*\bERROR:\s*/, "");
   if (code === "P0001" && text) return { message: text, expected: true };
+  if (code === "23514" && SEASON_LOCK.test(text)) return { message: text, expected: true };
   if (code === "42501" || DB_REFUSAL.test(raw))
     return { message: PERMISSION_ERROR, expected: true };
   if (code === "23505") return { message: DUPLICATE_ERROR, expected: true };

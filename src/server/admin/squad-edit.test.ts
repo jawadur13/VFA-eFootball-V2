@@ -1,3 +1,4 @@
+import { GENERIC_ERROR } from "@/server/admin/shared";
 import { describe, expect, it } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { applySquadEdit, readSquadEdit } from "@/server/admin/squad-edit";
@@ -93,13 +94,14 @@ describe("applySquadEdit", () => {
     expect(calls).toHaveLength(1);
   });
 
-  it("stops and returns the message if freeing the armband fails", async () => {
+  it("stops and returns a plain sentence if freeing the armband fails", async () => {
     const { client, calls } = fakeClient(["boom"]);
     const result = await applySquadEdit(client, "team", "p1", {
       jerseyNo: 9,
       captainRank: 2,
     });
-    expect(result).toBe("boom");
+    // Postgres text is never shown; the caller gets the plain sentence.
+    expect(result).toBe(GENERIC_ERROR);
     expect(calls).toHaveLength(1);
   });
 });

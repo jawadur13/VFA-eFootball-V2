@@ -107,6 +107,16 @@ describe("dbFail", () => {
     expect(reportError).not.toHaveBeenCalled();
   });
 
+  it("keeps the closed-season lock sentence (check_violation) and nothing else from 23514", () => {
+    const lock = "Season is closed and read-only. The owner must reopen it before making changes.";
+    expect(dbFail({ code: "23514", message: lock })).toEqual({ error: lock });
+    expect(reportError).not.toHaveBeenCalled();
+    expect(
+      dbFail({ code: "23514", message: 'new row violates check constraint "matches_score_check"' })
+        .error,
+    ).toBe(GENERIC_ERROR);
+  });
+
   it("gives a unique violation a friendly sentence", () => {
     expect(
       dbMessage({ code: "23505", message: 'duplicate key value violates unique constraint "teams_slug_key"' }),

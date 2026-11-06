@@ -158,10 +158,7 @@ export async function exportSeason(
     // travel on rather than come back as text.
     unstable_rethrow(error);
     return {
-      error:
-        error instanceof Error && /permission/i.test(error.message)
-          ? error.message
-          : "The export failed. Try again.",
+      error: dbMessage(error),
       data: null,
     };
   }

@@ -2,6 +2,7 @@ import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/database.types";
+import { dbMessage } from "@/server/admin/shared";
 import { isCaptainRank, parseJersey } from "@/lib/squad-warnings";
 
 /**
@@ -58,7 +59,7 @@ export async function applySquadEdit(
       .eq("team_id", teamId)
       .eq("captain_rank", edit.captainRank)
       .neq("id", playerId);
-    if (error) return error.message;
+    if (error) return dbMessage(error);
   }
 
   const { error } = await supabase
@@ -66,5 +67,5 @@ export async function applySquadEdit(
     .update({ jersey_no: edit.jerseyNo, captain_rank: edit.captainRank })
     .eq("id", playerId);
 
-  return error?.message ?? null;
+  return error ? dbMessage(error) : null;
 }
