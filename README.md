@@ -143,6 +143,15 @@ Open [http://localhost:3000](http://localhost:3000).
 | `npm run ui:filters`               | Every search and filter, proved against real rows            |
 | `npm run ui:og`                    | What a link to the site looks like pasted into a chat        |
 
+### Security headers
+
+`next.config.ts` sends `X-Frame-Options: DENY`, `nosniff`, a Referrer-Policy and
+a Permissions-Policy on every route. The Content-Security-Policy goes out as
+**`Content-Security-Policy-Report-Only`** until it has been checked in a
+browser: load the public pages, `/admin` and `/dashboard` with the console
+open, fix every violation it logs, then switch `CSP_HEADER` in
+`src/lib/security-headers.ts` to `Content-Security-Policy` to enforce it.
+
 ## Verification
 
 Most of what can go wrong here is invisible to a type-checker: a trigger that
