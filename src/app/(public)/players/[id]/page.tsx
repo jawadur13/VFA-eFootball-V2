@@ -1,3 +1,5 @@
+import { JsonLd } from "@/components/json-ld";
+import { person } from "@/lib/structured-data";
 import { listPlayers } from "@/server/public/teams";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -74,6 +76,14 @@ export default async function PlayerPage({
 
   return (
     <div className="flex flex-col gap-6">
+      <JsonLd
+        data={person({
+          path: `/players/${player.id}`,
+          name: player.name,
+          photoUrl: player.photo_url,
+          teamName: team?.name,
+        })}
+      />
       <EntityHeader
         media={
           <ProfilePhoto

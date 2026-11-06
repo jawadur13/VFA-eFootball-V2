@@ -1,3 +1,5 @@
+import { JsonLd } from "@/components/json-ld";
+import { organization, website } from "@/lib/structured-data";
 import { Suspense } from "react";
 import { PublicNav } from "@/components/public/public-nav";
 import { SiteFooter } from "@/components/public/site-footer";
@@ -7,6 +9,8 @@ import { ChatWidgetLoader } from "@/components/public/chat/chat-widget-loader";
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-full flex-col">
+      <JsonLd data={organization()} />
+      <JsonLd data={website()} />
       {/* The whole navigation stands between the top of the page and its
           content; this is the way past it for anyone using a keyboard. */}
       <a

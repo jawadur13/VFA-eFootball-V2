@@ -1,3 +1,5 @@
+import { JsonLd } from "@/components/json-ld";
+import { sportsTeam } from "@/lib/structured-data";
 import { listTeams } from "@/server/public/teams";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -139,6 +141,15 @@ export default async function TeamProfilePage({
 
   return (
     <div className="flex flex-col gap-6">
+      <JsonLd
+        data={sportsTeam({
+          name: team.name,
+          slug: team.slug,
+          logoUrl: team.logo_url,
+          description: team.bio,
+          founded: team.founded,
+        })}
+      />
       <EntityHeader
         media={<TeamCrest name={team.name} logoUrl={team.logo_url} size={72} />}
         title={team.name}

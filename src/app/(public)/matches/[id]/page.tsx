@@ -1,3 +1,5 @@
+import { JsonLd } from "@/components/json-ld";
+import { breadcrumbs, sportsEvent } from "@/lib/structured-data";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
@@ -167,6 +169,25 @@ export default async function MatchPage({
 
   return (
     <div className="flex flex-col gap-6">
+      <JsonLd
+        data={sportsEvent({
+          id: match.id,
+          homeName: match.homeName,
+          awayName: match.awayName,
+          homeSlug: match.homeSlug,
+          awaySlug: match.awaySlug,
+          competitionName: match.competitionName,
+          status: match.status,
+          homeScore: match.homeScore,
+          awayScore: match.awayScore,
+        })}
+      />
+      <JsonLd
+        data={breadcrumbs([
+          { name: "Matches", path: "/results" },
+          { name: match.competitionName, path: `/competitions/${match.competitionSlug}` },
+        ])}
+      />
       <nav aria-label="Breadcrumb" className="text-small text-fg-subtle">
         <Link href="/results" className="transition-colors hover:text-fg">
           Matches

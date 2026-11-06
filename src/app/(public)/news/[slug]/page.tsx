@@ -1,3 +1,5 @@
+import { JsonLd } from "@/components/json-ld";
+import { newsArticle } from "@/lib/structured-data";
 import { listNews } from "@/server/public/content";
 import Link from "next/link";
 import { RemoteImage } from "@/components/public/remote-image";
@@ -47,6 +49,16 @@ export default async function ArticlePage({
 
   return (
     <article className="mx-auto flex w-full max-w-3xl flex-col gap-6">
+      <JsonLd
+        data={newsArticle({
+          title: article.title,
+          slug,
+          excerpt: article.excerpt,
+          coverUrl: article.cover_url,
+          publishedAt: article.published_at,
+          authorName: article.profiles?.display_name,
+        })}
+      />
       <Link href="/news" className="text-body text-fg-muted hover:text-fg">
         ← All news
       </Link>
