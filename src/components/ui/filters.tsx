@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { ArrowDown, ArrowUp, ChevronsUpDown, Search, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import {
@@ -12,6 +12,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
+import { useNavigate } from "@/lib/use-navigate";
 import { cn } from "@/lib/utils";
 
 /**
@@ -26,11 +28,11 @@ import { cn } from "@/lib/utils";
 
 /** Everything writes params the same way, so they compose without clashing. */
 function useSetParams() {
-  const router = useRouter();
+  const { navigate, pending } = useNavigate();
   const pathname = usePathname();
   const params = useSearchParams();
 
-  return React.useCallback(
+  const setParams = React.useCallback(
     (changes: Record<string, string | null>) => {
       const next = new URLSearchParams(params.toString());
       for (const [key, value] of Object.entries(changes)) {
@@ -41,10 +43,13 @@ function useSetParams() {
       // end of the new one, which reads as "no results".
       next.delete("page");
       const query = next.toString();
-      router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+      // In a transition: the old list stays on screen, dimmed, until the new
+      // one is ready, and `pending` lets the control that changed show it.
+      navigate(query ? `${pathname}?${query}` : pathname, { replace: true, scroll: false });
     },
-    [params, pathname, router],
+    [params, pathname, navigate],
   );
+  return { setParams, pending };
 }
 
 /**
@@ -64,7 +69,7 @@ export function SearchInput({
   className?: string;
 }) {
   const params = useSearchParams();
-  const setParams = useSetParams();
+  const { setParams, pending } = useSetParams();
   const [value, setValue] = React.useState(params.get(param) ?? "");
   const timer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -85,10 +90,14 @@ export function SearchInput({
 
   return (
     <div className={cn("relative w-full sm:w-72", className)}>
-      <Search
-        className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-fg-subtle"
-        aria-hidden="true"
-      />
+      {pending ? (
+        <Spinner className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2" />
+      ) : (
+        <Search
+          className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-fg-subtle"
+          aria-hidden="true"
+        />
+      )}
       <Input
         type="search"
         aria-label={placeholder}
@@ -143,7 +152,7 @@ export function FilterSelect({
   className?: string;
 }) {
   const params = useSearchParams();
-  const setParams = useSetParams();
+  const { setParams, pending } = useSetParams();
   const current = params.get(param) ?? "all";
 
   return (
@@ -153,6 +162,7 @@ export function FilterSelect({
         className={cn("w-full min-w-0 sm:w-52", className)}
       >
         <SelectValue placeholder={allLabel} />
+        {pending ? <Spinner className="ml-auto" /> : null}
       </SelectTrigger>
       <SelectContent>
         <SelectItem value="all">{allLabel}</SelectItem>
@@ -182,13 +192,14 @@ export function SortSelect({
   className?: string;
 }) {
   const params = useSearchParams();
-  const setParams = useSetParams();
+  const { setParams, pending } = useSetParams();
   const current = params.get(param) ?? options[0]?.value ?? "";
 
   return (
     <Select value={current} onValueChange={(value) => setParams({ [param]: value })}>
       <SelectTrigger aria-label="Sort by" className={cn("w-full min-w-0 sm:w-52", className)}>
         <SelectValue />
+        {pending ? <Spinner className="ml-auto" /> : null}
       </SelectTrigger>
       <SelectContent>
         {options.map((option) => (
@@ -231,11 +242,11 @@ export function SortHeader({
   dirParam?: string;
 }) {
   const params = useSearchParams();
-  const setParams = useSetParams();
+  const { setParams, pending } = useSetParams();
   const active = params.get(sortParam) === field;
   const descending = active && params.get(dirParam) === "desc";
 
-  const Icon = !active ? ChevronsUpDown : descending ? ArrowDown : ArrowUp;
+  const Icon = pending ? Spinner : !active ? ChevronsUpDown : descending ? ArrowDown : ArrowUp;
 
   return (
     <button
@@ -246,6 +257,7 @@ export function SortHeader({
           [dirParam]: active && !descending ? "desc" : "asc",
         })
       }
+      aria-busy={pending || undefined}
       className={cn(
         "-mx-1 inline-flex items-center gap-1 rounded px-1 py-0.5 transition-colors hover:text-fg",
         active ? "text-fg" : "text-fg-subtle",
@@ -291,11 +303,14 @@ export function FilterBar({
   className?: string;
 }) {
   const params = useSearchParams();
-  const setParams = useSetParams();
+  const { setParams } = useSetParams();
   const active = owned.filter((key) => params.get(key));
 
   return (
-    <div className={cn("flex flex-wrap items-center gap-3", className)}>
+    <div
+      data-slot="filter-bar"
+      className={cn("flex flex-wrap items-center gap-3", className)}
+    >
       {children}
       {active.length > 0 ? (
         <Button
