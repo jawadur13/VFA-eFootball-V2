@@ -385,3 +385,24 @@
     scroll-behavior: auto !important;
   }
 }
+
+/*
+  In-page navigation in flight (a filter, a sort, a tab, a season).
+
+  `NavigationProgress` sets `data-nav-pending` on <html> while a control's
+  transition runs. Everything that follows a filter bar, and the content of a
+  tab, dims and ignores the pointer: the old results stay readable but are
+  plainly on their way out. Done in CSS so no page has to be told about it.
+  Wrap anything else that should dim in `data-pending-region`.
+*/
+[data-slot="filter-bar"] ~ *,
+[data-slot="tabs-content"],
+[data-pending-region] {
+  transition: opacity 150ms ease-out;
+}
+html[data-nav-pending] [data-slot="filter-bar"] ~ *,
+html[data-nav-pending] [data-slot="tabs-content"],
+html[data-nav-pending] [data-pending-region] {
+  opacity: 0.55;
+  pointer-events: none;
+}

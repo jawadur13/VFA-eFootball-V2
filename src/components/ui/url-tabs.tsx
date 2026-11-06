@@ -1,7 +1,8 @@
 "use client";
 
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { Tabs } from "@/components/ui/tabs";
+import { useNavigate } from "@/lib/use-navigate";
 
 /**
  * Tabs whose selection lives in the URL.
@@ -25,7 +26,7 @@ export function UrlTabs({
   className?: string;
   children: React.ReactNode;
 }) {
-  const router = useRouter();
+  const { navigate, pending } = useNavigate();
   const pathname = usePathname();
   const params = useSearchParams();
 
@@ -41,8 +42,9 @@ export function UrlTabs({
         if (next === defaultValue) query.delete(param);
         else query.set(param, next);
         const search = query.toString();
-        router.replace(search ? `${pathname}?${search}` : pathname, { scroll: false });
+        navigate(search ? `${pathname}?${search}` : pathname, { replace: true, scroll: false });
       }}
+      aria-busy={pending || undefined}
       className={className}
     >
       {children}

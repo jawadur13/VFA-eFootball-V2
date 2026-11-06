@@ -1,8 +1,9 @@
 "use client";
 
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useNavigate } from "@/lib/use-navigate";
 
 /**
  * "Between these two dates", as two plain date fields.
@@ -15,7 +16,7 @@ import { Label } from "@/components/ui/label";
  * that day, so "to 3 March" includes 3 March.
  */
 export function DateRange() {
-  const router = useRouter();
+  const { navigate } = useNavigate();
   const pathname = usePathname();
   const params = useSearchParams();
 
@@ -26,7 +27,7 @@ export function DateRange() {
     // Narrowing while on page 3 of the old list lands past the end of the new.
     next.delete("page");
     const query = next.toString();
-    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+    navigate(query ? `${pathname}?${query}` : pathname, { replace: true, scroll: false });
   }
 
   return (

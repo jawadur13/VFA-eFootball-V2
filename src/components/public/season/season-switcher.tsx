@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import {
   Select,
   SelectContent,
@@ -8,6 +7,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Spinner } from "@/components/ui/spinner";
+import { useNavigate } from "@/lib/use-navigate";
 
 export type SeasonOption = {
   slug: string;
@@ -36,13 +37,13 @@ export function SeasonSwitcher({
    */
   section: string;
 }) {
-  const router = useRouter();
+  const { navigate, pending } = useNavigate();
   if (seasons.length < 2) return null;
 
   function go(slug: string) {
     const season = seasons.find((s) => s.slug === slug);
     if (!season) return;
-    router.push(
+    navigate(
       season.live
         ? `/${section}`
         : `/seasons/${slug}${section ? `/${section}` : ""}`,
@@ -54,6 +55,7 @@ export function SeasonSwitcher({
       <Select value={current} onValueChange={go}>
         <SelectTrigger aria-label="Season">
           <SelectValue />
+          {pending ? <Spinner className="ml-auto" /> : null}
         </SelectTrigger>
         <SelectContent>
           {seasons.map((season) => (
