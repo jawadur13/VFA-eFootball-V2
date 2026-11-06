@@ -1,6 +1,8 @@
 import "server-only";
 
 import { authedClient } from "@/server/db";
+import { must } from "@/server/public/must";
+import { fetchAll } from "@/server/public/paged";
 import { levelBuckets, levelKey, type LevelRow } from "@/lib/level-clusters";
 
 /**
@@ -47,40 +49,62 @@ export type LevelCluster = {
 export async function findLevelClusters(seasonId: string): Promise<LevelCluster[]> {
   const supabase = await authedClient();
 
-  const { data: competitions } = await supabase
-    .from("competitions")
-    .select("id, name, slug")
-    .eq("season_id", seasonId);
-  if (!competitions || competitions.length === 0) return [];
+  /*
+    Every read throws on failure (must / fetchAll). An empty answer here means
+    "no ties to decide", which the overview shows as all clear — so a failed
+    read must never look like one.
+  */
+  const competitions = must(
+    await supabase.from("competitions").select("id, name, slug").eq("season_id", seasonId),
+  );
+  if (competitions.length === 0) return [];
 
-  const { data: stages } = await supabase
-    .from("stages")
-    .select("id, competition_id, name, order")
-    .in(
-      "competition_id",
-      competitions.map((c) => c.id),
-    )
-    .neq("type", "knockout")
-    .order("order");
-  if (!stages || stages.length === 0) return [];
+  const stages = must(
+    await supabase
+      .from("stages")
+      .select("id, competition_id, name, order")
+      .in(
+        "competition_id",
+        competitions.map((c) => c.id),
+      )
+      .neq("type", "knockout")
+      .order("order"),
+  );
+  if (stages.length === 0) return [];
 
   const stageIds = stages.map((s) => s.id);
 
-  const [{ data: groups }, { data: overrides }, { data: standings }] = await Promise.all([
+  const [groupsRes, overridesRes, standings] = await Promise.all([
     supabase.from("groups").select("id, stage_id, name").in("stage_id", stageIds),
     supabase
       .from("standings_overrides")
       .select("stage_id, group_id, team_id, position")
       .in("stage_id", stageIds),
     // stage_level_rows has no `played`; levelBuckets needs it to leave out
-    // clubs that have not started (0039 seeds them as all-zero rows).
-    supabase.from("standings").select("id, played").in("stage_id", stageIds),
+    // clubs that have not started (0039 seeds them as all-zero rows). Paged:
+    // a season's standings can pass PostgREST's 1000-row cap.
+    fetchAll((from, to) =>
+      supabase
+        .from("standings")
+        .select("stage_id, group_id, team_id, played")
+        .in("stage_id", stageIds)
+        .order("id")
+        .range(from, to),
+    ),
   ]);
-  const playedByStanding = new Map((standings ?? []).map((s) => [s.id, s.played]));
+  const groups = must(groupsRes);
+  const overrides = must(overridesRes);
+  // Keyed by club, not by standings id: a rebuild between this read and the
+  // rpc below replaces every id but not who is in the table.
+  const clubKey = (stageId: string, groupId: string | null, teamId: string) =>
+    `${stageId}|${groupId ?? ""}|${teamId}`;
+  const playedByClub = new Map(
+    standings.map((s) => [clubKey(s.stage_id, s.group_id, s.team_id), s.played]),
+  );
 
-  const groupName = new Map((groups ?? []).map((g) => [g.id, g.name]));
+  const groupName = new Map(groups.map((g) => [g.id, g.name]));
   const overridePosition = new Map(
-    (overrides ?? []).map((o) => [`${o.stage_id}|${o.group_id ?? ""}|${o.team_id}`, o.position]),
+    overrides.map((o) => [`${o.stage_id}|${o.group_id ?? ""}|${o.team_id}`, o.position]),
   );
   const competitionById = new Map(competitions.map((c) => [c.id, c]));
 
@@ -88,9 +112,14 @@ export async function findLevelClusters(seasonId: string): Promise<LevelCluster[
   const teamIds = new Set<string>();
 
   for (const stage of stages) {
-    const { data } = await supabase.rpc("stage_level_rows", { p_stage_id: stage.id });
-    const rows = ((data ?? []) as unknown as Omit<LevelRow, "played">[]).map(
-      (row): LevelRow => ({ ...row, played: playedByStanding.get(row.standing_id) ?? 0 }),
+    const data = must(await supabase.rpc("stage_level_rows", { p_stage_id: stage.id }));
+    const rows = (data as unknown as Omit<LevelRow, "played">[]).map(
+      (row): LevelRow => ({
+        ...row,
+        // Unknown (a club that joined the table after the read) counts as
+        // played: showing a tie that is not one is better than hiding one.
+        played: playedByClub.get(clubKey(stage.id, row.group_id, row.team_id)) ?? 1,
+      }),
     );
     if (rows.length === 0) continue;
 
@@ -135,11 +164,10 @@ export async function findLevelClusters(seasonId: string): Promise<LevelCluster[
 
   if (clusters.length === 0) return [];
 
-  const { data: teams } = await supabase
-    .from("teams")
-    .select("id, name, logo_url")
-    .in("id", [...teamIds]);
-  const teamById = new Map((teams ?? []).map((t) => [t.id, t]));
+  const teams = must(
+    await supabase.from("teams").select("id, name, logo_url").in("id", [...teamIds]),
+  );
+  const teamById = new Map(teams.map((t) => [t.id, t]));
 
   for (const cluster of clusters) {
     for (const team of cluster.teams) {
