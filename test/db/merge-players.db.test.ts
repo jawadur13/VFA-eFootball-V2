@@ -124,4 +124,54 @@ describe("merge_players", () => {
     await expect(merge(sub, w.keep, "00000000-0000-0000-0000-000000000000")).rejects.toThrow(/not found/i);
     expect(await one("select 1 from players where id = $1", [w.keep])).toHaveLength(1);
   });
+
+  /** Players at clubs A (the loser) and B (the keeper), plus a played old match for A. */
+  async function elsewhere(keeperClub: "other" | "none") {
+    const w = await world();
+    const [third] = await one<{ id: string }>(
+      `select id from teams where id not in (select home_team_id from matches where id = $1
+         union select away_team_id from matches where id = $1) limit 1`, [w.matches[0]]);
+    await asService((d) => d.query("update players set team_id = $2 where id = $1", [w.keep, keeperClub === "none" ? null : third.id]));
+    return w;
+  }
+
+  for (const club of ["other", "none"] as const) {
+    it(`keeps award history when the keeper is ${club === "none" ? "club-less" : "at a different club"}`, async () => {
+      const w = await elsewhere(club);
+      const [gw] = await one<{ id: string }>(
+        `insert into gameweeks (season_id, number, start_date, deadline)
+         values ($1, 99, '2026-01-01', '2026-01-08') returning id`, [w.active]);
+      // The guard only lets a valid award in, so insert as the internal writer.
+      await db.exec("begin");
+      await db.query("select set_config('vfa.internal_write','on',true)");
+      await db.query(
+        `insert into player_awards (kind, gameweek_id, player_id, team_id, subject_name)
+         values ('player_of_the_week', $1, $2, $3, 'Lose') `, [gw.id, w.lose, w.team]);
+      await db.query(
+        `insert into player_awards (kind, competition_id, player_id, team_id, subject_name)
+         values ('player_of_the_tournament', $1, $2, $3, 'Lose')`, [w.comp, w.lose, w.team]);
+      await db.exec("commit");
+
+      await merge(await admin(), w.keep, w.lose);
+
+      const rows = await one<{ player_id: string; team_id: string }>("select player_id, team_id from player_awards");
+      expect(rows).toHaveLength(2);
+      for (const r of rows) {
+        expect(r.player_id).toBe(w.keep);
+        expect(r.team_id).toBe(w.team);
+      }
+    });
+  }
+
+  it("moves a loser-only man of the match when the keeper is at another club", async () => {
+    const w = await elsewhere("other");
+    await asService((d) => d.query(
+      "update matches set status = 'played', home_score = 1, away_score = 0, motm_player_id = $1 where id = $2",
+      [w.lose, w.matches[0]]));
+    await closeSeason(w.old);
+    await merge(await admin(), w.keep, w.lose);
+    const [m] = await one<{ motm_player_id: string }>("select motm_player_id from matches where id = $1", [w.matches[0]]);
+    expect(m.motm_player_id).toBe(w.keep);
+    expect(await one("select 1 from players where id = $1", [w.lose])).toHaveLength(0);
+  });
 });
