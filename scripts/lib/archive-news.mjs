@@ -800,6 +800,77 @@ Behind Maradona come Fernando Torres on 22 and Victor Osimhen on 20, who are fir
 
 None of it was counted a year ago.`,
   },
+  {
+    season: 8,
+    on: "2026-08-30",
+    kicker: "Season 08 · Gameweek 18",
+    badge: "VPL",
+    crests: ["Blaze Dominion FC", "NR Elite"],
+    title: "Blaze Dominion are champions by a point",
+    excerpt: "49 to NR Elite's 48, and a second Premier League title.",
+    body: `Blaze Dominion FC have won the Premier League, finishing on **49** points, one ahead of NR Elite.
+
+| | Club | P | GD | Pts |
+|---|---|---|---|---|
+| 1 | Blaze Dominion FC | 22 | +34 | 49 |
+| 2 | NR Elite | 22 | +38 | 48 |
+| 3 | Astral Warriors | 22 | +19 | 46 |
+| 4 | Dream Fail Team | 22 | +17 | 42 |
+
+Blaze went into the final Gameweek level on points with Astral Warriors and one ahead of NR Elite, with a match in hand. They won **5–1** away at The Destroyers FC, with **Roy Makaay** man of the match, and lost **2–1** at Dream Fail Team. The first result was enough.
+
+NR Elite won **3–1** at Star Vipers CF, with two from **Andy Cole** and two assists for **Eden Hazard**. They finish with the most goals in the league, 80, and the best goal difference, and are second by one point. Astral Warriors lost **2–1** to Invincible Gunners and finish third.
+
+It is Blaze Dominion's second league title, after Season 6, and comes a season after they finished runners-up.`,
+  },
+  {
+    season: 8,
+    on: "2026-08-31",
+    kicker: "Season 08 · Gameweek 18",
+    badge: "VPL",
+    crests: ["The Destroyers FC"],
+    title: "The Destroyers FC finish on five points",
+    excerpt: "One win, two draws, and a hundred goals conceded.",
+    body: `The Destroyers FC end the season bottom of the Premier League with **5** points from 22 matches: one win, two draws and nineteen defeats.
+
+They conceded **100** goals, an average of more than four a match, and scored 22. Their only win, 3–0 with a clean sheet, came at the twenty-fifth attempt.
+
+Above them, The Hate Central FC finish on 10, Beast Era FC on 15 and Wretchedly Terrible FC on 16. Wretchedly Terrible won 3–0 at Beast Era FC on the final day.`,
+  },
+  {
+    season: 8,
+    on: "2026-09-04",
+    kicker: "Season 08 · Champions League final",
+    badge: "VCL",
+    crests: ["NR Elite", "Dream Fail Team"],
+    title: "NR Elite win the Champions League",
+    excerpt: "5–0 against Dream Fail Team, and their first trophy.",
+    body: `NR Elite beat Dream Fail Team **5–0** in the final. **Eden Hazard** is man of the match. The scorers were not recorded.
+
+They got there the long way. NR Elite were unbeaten in the league phase and topped it on 16 points. Their semi-final with Blaze Dominion FC finished 2–2 over two legs and went to a decider, which NR Elite won **6–4**: Hazard scored three and set up three more. Dream Fail Team reached the final through a 3–1 decider against Mystic Spyder, with two from **Ruud Gullit**.
+
+It is NR Elite's first honour in the VFA record. It is the sixth Champions League, and they are its fifth different winner.
+
+Blaze Dominion FC beat Mystic Spyder 2–1 for third place, with **Jan Koller** man of the match. NR Elite also finish second in the league, by one point.`,
+  },
+  {
+    season: 8,
+    on: "2026-09-04",
+    kicker: "Season 08 · Review",
+    badge: "VFA",
+    crests: ["Star Vipers CF", "NR Elite"],
+    title: "Season 8 in numbers",
+    excerpt: "Torres wins the Golden Boot; Hazard tops the assists.",
+    body: `**184** matches, **853** goals, **4.64** a match.
+
+- **Golden Boot, Premier League:** Fernando Torres (Star Vipers CF), **36**, ahead of Victor Osimhen on 30.
+- **Top scorer, Champions League:** Zlatan Ibrahimović (Mystic Spyder), **20**.
+- **All competitions:** Torres **45**, Ibrahimović 43, Osimhen 39.
+- **Assists:** Eden Hazard (NR Elite), **31**, ahead of Tomáš Rosický on 25.
+- **Most man-of-the-match awards:** Torres, **12**.
+
+These are the figures as recorded. Scorers were not entered for eight of the season's last nine matches, so the totals may still change.`,
+  },
 ];
 
 /**
