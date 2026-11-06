@@ -257,7 +257,7 @@ function MatchTable({
             <th className="px-3 py-2 font-medium">Score</th>
             <th className="px-3 py-2 font-medium">Status</th>
             <th className="px-3 py-2 font-medium">Round</th>
-            <th className="px-3 py-2 text-right font-medium">Actions</th>
+            <th className="sticky right-0 bg-bg-elev px-3 py-2 text-right font-medium shadow-[-8px_0_8px_-8px_rgba(0,0,0,.4)]">Actions</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-border">
@@ -311,7 +311,7 @@ function MatchTable({
                   roundOptions={roundOptions}
                 />
               </td>
-              <td className="px-3 py-2">
+              <td className="sticky right-0 bg-bg-elev px-3 py-2 shadow-[-8px_0_8px_-8px_rgba(0,0,0,.4)]">
                 <div className="flex items-center justify-end gap-1">
                   <Button asChild variant="ghost" size="sm">
                     <Link href={`/admin/matches/${m.id}`}>Result</Link>

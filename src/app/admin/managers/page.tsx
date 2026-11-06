@@ -97,7 +97,7 @@ export default async function AdminManagersPage({
                 <SortHeader field="nickname">Nickname</SortHeader>
               </TableHead>
               <TableHead>Team</TableHead>
-              <TableHead className="w-24 text-right">Actions</TableHead>
+              <TableHead className="w-24 sticky right-0 bg-bg-elev shadow-[-8px_0_8px_-8px_rgba(0,0,0,.4)] text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -120,7 +120,7 @@ export default async function AdminManagersPage({
                       {manager.nickname ?? "—"}
                     </TableCell>
                     <TableCell className="text-fg-muted">{team?.name ?? "—"}</TableCell>
-                    <TableCell>
+                    <TableCell className="sticky right-0 bg-bg-elev shadow-[-8px_0_8px_-8px_rgba(0,0,0,.4)]">
                       <div className="flex justify-end gap-1">
                         <ManagerDialog
                           teams={teamOptions}

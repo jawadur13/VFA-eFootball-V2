@@ -209,7 +209,7 @@ export default async function AdminPlayersPage({
                   <SortHeader field="position">Pos</SortHeader>
                 </TableHead>
                 <TableHead>Team</TableHead>
-                <TableHead className="w-24 text-right">Actions</TableHead>
+                <TableHead className="w-24 sticky right-0 bg-bg-elev shadow-[-8px_0_8px_-8px_rgba(0,0,0,.4)] text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -239,7 +239,7 @@ export default async function AdminPlayersPage({
                           <span className="text-fg-subtle">Free agent</span>
                         ))}
                     </TableCell>
-                    <TableCell>
+                    <TableCell className="sticky right-0 bg-bg-elev shadow-[-8px_0_8px_-8px_rgba(0,0,0,.4)]">
                       <div className="flex justify-end gap-1">
                         <PlayerDialog
                           teams={teamOptions}

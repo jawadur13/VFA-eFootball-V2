@@ -96,7 +96,7 @@ export default async function AdminTeamsPage({
                 <SortHeader field="short_name">Short</SortHeader>
               </TableHead>
               <TableHead>Manager</TableHead>
-              <TableHead className="w-24 text-right">Actions</TableHead>
+              <TableHead className="w-24 sticky right-0 bg-bg-elev shadow-[-8px_0_8px_-8px_rgba(0,0,0,.4)] text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -115,7 +115,7 @@ export default async function AdminTeamsPage({
                   <TableCell className="text-fg-muted">
                     {team.manager_id ? "Assigned" : "—"}
                   </TableCell>
-                  <TableCell>
+                  <TableCell className="sticky right-0 bg-bg-elev shadow-[-8px_0_8px_-8px_rgba(0,0,0,.4)]">
                     <div className="flex justify-end gap-1">
                       {/* Where a season actually starts. */}
                       <Button asChild variant="ghost" size="sm">
