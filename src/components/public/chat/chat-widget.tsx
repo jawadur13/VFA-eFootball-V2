@@ -301,7 +301,7 @@ export function ChatWidget() {
           type="submit"
           disabled={busy || draft.trim().length === 0}
           aria-label="Send"
-          className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-accent-blue text-white transition hover:brightness-110 disabled:opacity-40"
+          className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-accent-blue pointer-coarse:size-11 text-white transition hover:brightness-110 disabled:opacity-40"
         >
           {busy ? (
             <Loader2 className="size-4 animate-spin" aria-hidden />
