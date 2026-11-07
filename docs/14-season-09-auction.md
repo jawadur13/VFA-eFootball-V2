@@ -378,19 +378,24 @@ There's no server process running the clock:
 
 ## 10 · Build plan and estimate
 
-| Phase | Work | Estimate |
+| Phase | Work | Build time (Claude) |
 |---|---|---|
-| 1 | Schema, RLS, the `auction_club_state` view, the SQL engine and §2 rules, all RPCs; PGlite tests including concurrency | 1.5 days |
-| 2 | Admin setup: clubs, pool import through the identity matcher with preview, order, kept players, settings, pre-flight | 1 day |
-| 3 | Live desk: controls, pick, re-queue, undo, bid on behalf, event log | 1 day |
-| 4 | Manager bid panel and public live page, Realtime, clock correction, EN/বাংলা | 1.5 days |
-| 5 | Finish, review and confirm into Season 09 squads | 0.5 day |
-| 6 | Full review, a test auction on a test season, fixes | 1 day |
-| | **Total** | **about 6–7 working days** |
+| 1 | Schema, RLS, the `auction_club_state` view, the SQL engine and §2 rules, all RPCs; PGlite tests including concurrency | 2–3 h |
+| 2 | Admin setup: clubs, pool import through the identity matcher with preview, order, kept players, settings, pre-flight | ~2 h |
+| 3 | Live desk: controls, pick, re-queue, undo, bid on behalf, event log | 1.5–2 h |
+| 4 | Manager bid panel and public live page, Realtime, clock correction, EN/বাংলা | 2–3 h |
+| 5 | Finish, review and confirm into Season 09 squads | ~1 h |
+| 6 | Full review, plus fixes from it and from the test auction | 2–3 h |
+| | **Total** | **about 11–14 hours of build time** |
 
-The estimate assumes questions get quick answers and PRs get merged within a day. Each phase
-is a PR from `dev` to `main` behind the promo switch, so nothing is visible to the public until
-it's switched on.
+**In calendar time, that's about 2–3 days.** What sets the pace isn't the coding:
+- **Merges:** Claude can't merge to `main`, so each PR waits for the owner.
+- **The live database:** the new tables are applied to the single production database. It's
+  additive only, with the existing data fingerprinted before and after.
+- **The test auction:** it needs the managers on real phones, at a time the owner arranges.
+
+Each phase is a PR from `dev` to `main` behind the promo switch, so nothing is visible to the
+public until it's switched on.
 
 **Not part of the build,** needed before the auction:
 - the pool list;
