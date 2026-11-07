@@ -7,7 +7,7 @@ import { getCurrentGameweek } from "@/server/public/gameweeks";
 import { getFixtures, getResults } from "@/server/public/matches";
 import { getCompetitionTables, getSeasonForm } from "@/server/public/standings";
 import { getLeaderboard } from "@/server/public/stats";
-import { listSeasonHonours } from "@/server/public/honours";
+import { listSeasonHonours, type SeasonHonours } from "@/server/public/honours";
 import { DeadlineCountdown } from "@/components/public/deadline-countdown";
 import { FormGuide } from "@/components/public/form-guide";
 import { TeamCrest } from "@/components/public/team-crest";
@@ -39,13 +39,9 @@ export const metadata = {
 export default async function Home() {
   const season = await getCurrentSeason();
 
-  if (!season) {
-    return (
-      <EmptyState>
-        The season is being set up. Competition data will appear here shortly.
-      </EmptyState>
-    );
-  }
+  // Between seasons there is still plenty to show: the archive, the news and
+  // whatever is coming next. A one-line "being set up" page hid all of it.
+  if (!season) return <OffSeasonHome />;
 
   // The league snapshot needs the competition list first; chain it inside the
   // batch rather than after it, so it does not wait for everything else.
@@ -92,14 +88,6 @@ export default async function Home() {
     the card appears without another change.
   */
   const lastSeason = seasons.find((entry) => entry.seasonSlug !== season.slug) ?? null;
-  const lastSeasonChampions = (lastSeason?.competitions ?? [])
-    .map((competition) => ({
-      competition: competition.competitionName,
-      code: competition.competitionCode,
-      champion: competition.champion?.subjectName ?? null,
-      slug: competition.champion?.teamSlug ?? null,
-    }))
-    .filter((row) => row.champion);
 
   // League snapshot: the top of the Premier League table.
   const vpl = competitions.find((c) => c.code === "VPL");
@@ -110,80 +98,41 @@ export default async function Home() {
 
   return (
     <div className="flex flex-col gap-10">
-      {/*
-        A band rather than a splash screen. The old hero spent the whole first
-        screen on a logo and a sentence describing what the nav above it
-        already says, and pushed the actual football below the fold.
-      */}
-      <section className="relative overflow-hidden rounded-2xl shadow-e3">
-        {/*
-          The banner is the only artwork the project has, and nothing was using
-          it. It sits behind the hero at low opacity under a gradient that runs
-          dark on the left, so the text has a solid ground to sit on however
-          the image crops at a given width.
-        */}
-        <Image
-          src="/logos/VFA_banner.webp"
-          alt=""
-          fill
-          preload
-          sizes="(max-width: 1152px) 100vw, 1152px"
-          className="object-cover object-center opacity-30"
-        />
-        <div className="absolute inset-0 bg-gradient-to-r from-[var(--brand-primary)] via-[var(--brand-primary)]/85 to-[var(--brand-primary-2)]/60" />
-
-        <div className="relative flex flex-col gap-6 px-5 py-8 sm:px-8 sm:py-10">
-          <div className="flex flex-wrap items-center justify-between gap-5">
-            <div className="flex items-center gap-4">
-              <Image
-                src="/logos/VFA_logo.webp"
-                alt="VFA"
-                width={64}
-                height={64}
-                preload
-              />
-              <div className="flex flex-col gap-2">
-                <h1 className="text-title font-display text-fg sm:text-display">
-                  Virtual Football Alliance
-                </h1>
-                <div className="flex flex-wrap items-center gap-2">
-                  <Badge variant="secondary">{season.name}</Badge>
-                  {gameweek ? (
-                    <Badge>{gameweek.name ?? `Gameweek ${gameweek.number}`}</Badge>
-                  ) : null}
-                </div>
-              </div>
-            </div>
-
+      <HomeHero
+        badges={
+          <>
+            <Badge variant="secondary">{season.name}</Badge>
             {gameweek ? (
-              <div className="flex flex-col gap-2">
-                <span className="text-small tracking-wide text-fg-muted uppercase">
-                  Deadline closes in
-                </span>
-                <DeadlineCountdown deadline={gameweek.deadline} />
-                {/* The date itself, for anyone who wants to plan around it. */}
-                <span className="text-small text-fg-subtle">
-                  {formatDeadline(gameweek.deadline)}
-                </span>
-              </div>
+              <Badge>{gameweek.name ?? `Gameweek ${gameweek.number}`}</Badge>
             ) : null}
-          </div>
-
-          <div className="flex flex-wrap gap-2">
+          </>
+        }
+        aside={
+          gameweek ? (
+            <div className="flex flex-col gap-2">
+              <span className="text-small tracking-wide text-fg-muted uppercase">
+                Deadline closes in
+              </span>
+              <DeadlineCountdown deadline={gameweek.deadline} />
+              {/* The date itself, for anyone who wants to plan around it. */}
+              <span className="text-small text-fg-subtle">
+                {formatDeadline(gameweek.deadline)}
+              </span>
+            </div>
+          ) : null
+        }
+        actions={
+          <>
             <Button asChild>
               <Link href="/standings">Standings</Link>
             </Button>
             <Button asChild variant="secondary">
               <Link href="/fixtures">Fixtures</Link>
             </Button>
-            {lead ? (
-              <Button asChild variant="ghost">
-                <Link href={`/news/${lead.slug}`}>Latest: {lead.title}</Link>
-              </Button>
-            ) : null}
-          </div>
-        </div>
-      </section>
+          </>
+        }
+        lead={lead}
+      />
 
       <AuctionHomeBanner />
 
@@ -352,43 +301,7 @@ export default async function Home() {
         </section>
       ) : null}
 
-      {/* Latest news */}
-      {moreNews.length > 0 ? (
-        <section className="flex flex-col gap-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-title font-display text-fg">Latest news</h2>
-            <Link href="/news" className="text-body text-accent-blue hover:underline">
-              All news →
-            </Link>
-          </div>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            {moreNews.map((article) => (
-              <Link
-                key={article.id}
-                href={`/news/${article.slug}`}
-                className="flex flex-col gap-2 rounded-xl bg-bg-elev shadow-e1 p-4 transition-colors hover:bg-bg-hover"
-              >
-                {article.coverUrl ? (
-                  <RemoteImage
-                    src={article.coverUrl}
-                    alt=""
-                    width={600}
-                    height={338}
-                    sizes="(max-width: 640px) 100vw, 320px"
-                    className="aspect-video w-full rounded-md object-cover"
-                  />
-                ) : null}
-                <h3 className="text-subtitle font-display text-fg">{article.title}</h3>
-                {article.excerpt ? (
-                  <p className="line-clamp-2 text-body text-fg-muted">
-                    {article.excerpt}
-                  </p>
-                ) : null}
-              </Link>
-            ))}
-          </div>
-        </section>
-      ) : null}
+      <NewsGrid articles={moreNews} />
 
       {/* League snapshot */}
       {vplTop.length > 0 && vpl ? (
@@ -406,58 +319,232 @@ export default async function Home() {
         </section>
       ) : null}
 
-      {/*
-        The shelf. There is no closed season yet, so this renders nothing
-        today — it is built now so that the day Season 9 closes and its
-        honours are recorded, the card appears without another change.
-      */}
-      {lastSeason && lastSeasonChampions.length > 0 ? (
-        <section className="flex flex-col gap-4">
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <h2 className="text-title font-display text-fg">{lastSeason.seasonName}</h2>
-              <p className="text-small text-fg-muted">How the last season finished.</p>
-            </div>
-            <Link href="/honours" className="text-body text-accent-blue hover:underline">
-              All honours →
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {lastSeasonChampions.map((row) => {
-              const meta = row.code ? COMPETITION_META[row.code] : null;
-              return (
-                <div
-                  key={row.competition}
-                  style={meta ? { ["--comp" as string]: meta.accentVar } : undefined}
-                  className={`flex flex-col gap-2 rounded-xl bg-bg-elev p-4 shadow-e1 ${
-                    meta ? "comp-wash comp-edge overflow-hidden" : ""
-                  }`}
-                >
-                  <span className="flex items-center gap-2">
-                    <Trophy className="size-4 shrink-0 text-gold" aria-hidden="true" />
-                    <span className="truncate text-small text-fg-subtle">
-                      {row.competition}
-                    </span>
-                  </span>
-                  {row.slug ? (
-                    <Link
-                      href={`/teams/${row.slug}`}
-                      className="text-subtitle font-display text-fg hover:underline"
-                    >
-                      {row.champion}
-                    </Link>
-                  ) : (
-                    <span className="text-subtitle font-display text-fg">
-                      {row.champion}
-                    </span>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </section>
-      ) : null}
+      {lastSeason ? <LastSeasonShelf season={lastSeason} /> : null}
     </div>
+  );
+}
+
+type NewsItem = Awaited<ReturnType<typeof listNews>>[number];
+
+/**
+ * The page between seasons: the last season closed, the next not yet active.
+ * Everything here is archive or news, so it needs no season id.
+ */
+async function OffSeasonHome() {
+  const [news, seasons] = await Promise.all([listNews(4), listSeasonHonours()]);
+  const [lead, ...moreNews] = news;
+  const lastSeason = seasons[0] ?? null;
+
+  return (
+    <div className="flex flex-col gap-10">
+      <HomeHero
+        badges={
+          <>
+            <Badge variant="secondary">Off-season</Badge>
+            {lastSeason ? <Badge>{lastSeason.seasonName} complete</Badge> : null}
+          </>
+        }
+        aside={
+          <p className="max-w-xs text-body text-fg-muted">
+            The next season is being set up. Fixtures and tables appear here as
+            soon as it starts.
+          </p>
+        }
+        actions={
+          <>
+            <Button asChild>
+              <Link href="/honours">Honours</Link>
+            </Button>
+            <Button asChild variant="secondary">
+              <Link href="/seasons">Season archive</Link>
+            </Button>
+          </>
+        }
+        lead={lead}
+      />
+
+      <AuctionHomeBanner />
+
+      {lastSeason ? <LastSeasonShelf season={lastSeason} /> : null}
+
+      <NewsGrid articles={moreNews} />
+    </div>
+  );
+}
+
+/** The band at the top of the page, in season and out of it. */
+function HomeHero({
+  badges,
+  aside,
+  actions,
+  lead,
+}: {
+  badges: React.ReactNode;
+  aside: React.ReactNode;
+  actions: React.ReactNode;
+  lead: NewsItem | undefined;
+}) {
+  return (
+    /*
+      A band rather than a splash screen. The old hero spent the whole first
+      screen on a logo and a sentence describing what the nav above it
+      already says, and pushed the actual football below the fold.
+    */
+    <section className="relative overflow-hidden rounded-2xl shadow-e3">
+      {/*
+        The banner is the only artwork the project has. It sits behind the hero
+        at low opacity under a gradient that runs dark on the left, so the text
+        has a solid ground to sit on however the image crops at a given width.
+      */}
+      <Image
+        src="/logos/VFA_banner.webp"
+        alt=""
+        fill
+        preload
+        sizes="(max-width: 1152px) 100vw, 1152px"
+        className="object-cover object-center opacity-30"
+      />
+      <div className="absolute inset-0 bg-gradient-to-r from-[var(--brand-primary)] via-[var(--brand-primary)]/85 to-[var(--brand-primary-2)]/60" />
+
+      <div className="relative flex flex-col gap-6 px-5 py-8 sm:px-8 sm:py-10">
+        <div className="flex flex-wrap items-center justify-between gap-5">
+          <div className="flex items-center gap-4">
+            <Image src="/logos/VFA_logo.webp" alt="VFA" width={64} height={64} preload />
+            <div className="flex flex-col gap-2">
+              <h1 className="text-title font-display text-fg sm:text-display">
+                Virtual Football Alliance
+              </h1>
+              <div className="flex flex-wrap items-center gap-2">{badges}</div>
+            </div>
+          </div>
+          {aside}
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          {actions}
+          {lead ? (
+            // A long headline wraps on a phone instead of running off the band.
+            <Button asChild variant="ghost" className="h-auto min-h-9 max-w-full shrink whitespace-normal py-2 text-left">
+              <Link href={`/news/${lead.slug}`}>Latest: {lead.title}</Link>
+            </Button>
+          ) : null}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function NewsGrid({ articles }: { articles: NewsItem[] }) {
+  if (articles.length === 0) return null;
+  return (
+    <section className="flex flex-col gap-4">
+      <div className="flex items-center justify-between">
+        <h2 className="text-title font-display text-fg">Latest news</h2>
+        <Link href="/news" className="text-body text-accent-blue hover:underline">
+          All news →
+        </Link>
+      </div>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        {articles.map((article) => (
+          <Link
+            key={article.id}
+            href={`/news/${article.slug}`}
+            className="flex flex-col gap-2 rounded-xl bg-bg-elev shadow-e1 p-4 transition-colors hover:bg-bg-hover"
+          >
+            {article.coverUrl ? (
+              <RemoteImage
+                src={article.coverUrl}
+                alt=""
+                width={600}
+                height={338}
+                sizes="(max-width: 640px) 100vw, 320px"
+                className="aspect-video w-full rounded-md object-cover"
+              />
+            ) : null}
+            <h3 className="text-subtitle font-display text-fg">{article.title}</h3>
+            {article.excerpt ? (
+              <p className="line-clamp-2 text-body text-fg-muted">{article.excerpt}</p>
+            ) : null}
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/**
+ * How the last closed season finished: a card per champion, and the season's
+ * Golden Boot (the combined award, which has no competition) beside them.
+ */
+function LastSeasonShelf({ season }: { season: SeasonHonours }) {
+  const champions = season.competitions
+    .map((competition) => ({
+      competition: competition.competitionName,
+      code: competition.competitionCode,
+      champion: competition.champion?.subjectName ?? null,
+      slug: competition.champion?.teamSlug ?? null,
+    }))
+    .filter((row) => row.champion);
+  const goldenBoot =
+    season.competitions.find((competition) => competition.competitionId === null)
+      ?.topScorers ?? [];
+  if (champions.length === 0 && goldenBoot.length === 0) return null;
+
+  return (
+    <section className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 className="text-title font-display text-fg">{season.seasonName}</h2>
+          <p className="text-small text-fg-muted">How the last season finished.</p>
+        </div>
+        <Link href="/honours" className="text-body text-accent-blue hover:underline">
+          All honours →
+        </Link>
+      </div>
+
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {champions.map((row) => {
+          const meta = row.code ? COMPETITION_META[row.code] : null;
+          return (
+            <div
+              key={row.competition}
+              style={meta ? { ["--comp" as string]: meta.accentVar } : undefined}
+              className={`flex flex-col gap-2 rounded-xl bg-bg-elev p-4 shadow-e1 ${
+                meta ? "comp-wash comp-edge overflow-hidden" : ""
+              }`}
+            >
+              <span className="flex items-center gap-2">
+                <Trophy className="size-4 shrink-0 text-gold" aria-hidden="true" />
+                <span className="truncate text-small text-fg-subtle">{row.competition}</span>
+              </span>
+              {row.slug ? (
+                <Link
+                  href={`/teams/${row.slug}`}
+                  className="text-subtitle font-display text-fg hover:underline"
+                >
+                  {row.champion}
+                </Link>
+              ) : (
+                <span className="text-subtitle font-display text-fg">{row.champion}</span>
+              )}
+            </div>
+          );
+        })}
+        {goldenBoot.length > 0 ? (
+          <div className="flex flex-col gap-2 rounded-xl bg-bg-elev p-4 shadow-e1">
+            <span className="flex items-center gap-2">
+              <Trophy className="size-4 shrink-0 text-gold" aria-hidden="true" />
+              <span className="truncate text-small text-fg-subtle">Golden Boot</span>
+            </span>
+            <span className="text-subtitle font-display text-fg">
+              {goldenBoot.map((award) => award.subjectName).join(" · ")}
+            </span>
+            {goldenBoot[0].value !== null ? (
+              <span className="text-small text-fg-muted">{goldenBoot[0].value} goals</span>
+            ) : null}
+          </div>
+        ) : null}
+      </div>
+    </section>
   );
 }
