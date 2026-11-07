@@ -1,6 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "ignoreCommand": "[ \"$VERCEL_ENV\" != \"production\" ]",
+  "git": {
+    "deploymentEnabled": {
+      "dev": false
+    }
+  },
   "crons": [
     {
       "path": "/api/keep-alive",
