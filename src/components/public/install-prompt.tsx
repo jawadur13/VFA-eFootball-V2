@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 import { X, Share, Plus, Download, MoreVertical } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { shouldAsk, afterRefusal, DWELL_MS } from "@/lib/install-prompt";
+import { shouldAsk, DWELL_MS } from "@/lib/install-prompt";
 
 /**
  * "Install the app" — the nudge, and the rules about when not to give it.
@@ -14,16 +14,13 @@ import { shouldAsk, afterRefusal, DWELL_MS } from "@/lib/install-prompt";
  *
  * **It says "app", not "PWA".** Nobody outside these files needs the word.
  *
- * The hard part is knowing when to stay quiet — already installed, not a phone,
- * not before five seconds on the page, and for half an hour to three after a
- * no. Those rules live in `lib/install-prompt.ts`, pure and tested; this file
- * reads the browser and hands them the answers.
+ * It stays quiet when the app is already installed, on anything that is not a
+ * phone, and for the first five seconds on a page. Those rules live in
+ * `lib/install-prompt.ts`, pure and tested; this file reads the browser and
+ * hands them the answers.
  *
- * **Only the ✕ counts as a no**, and it is the only way to give one — which is
- * why there is no "Not now" button beside Install. Scrolling past, navigating
- * away, cancelling the browser's own install dialog: none of those record a
- * refusal, so the next page asks again. One way to say yes, one to say no, and
- * everything else means "not answered".
+ * **The ✕ hides it for this page only.** Nothing is remembered, so a refresh
+ * or the next page asks again, until the app is installed.
  *
  * Three ways in, because the platforms do not agree:
  *
@@ -45,8 +42,12 @@ type InstallEvent = Event & {
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 };
 
-const SNOOZE_KEY = "vfa.install.snoozed";
-const REFUSED_KEY = "vfa.install.refused";
+/*
+  Snooze keys from the old 30-minute / 1-hour / 3-hour ladder. Nothing reads
+  them now; they are cleared so a phone that dismissed it under the old rules
+  is not left holding stale state.
+*/
+const LEGACY_KEYS = ["vfa.install.snoozed", "vfa.install.refused"];
 /*
   Installing is not the same as declining, and used to be stored as though it
   were — a refusal count pushed to its maximum. Its own flag, because "done" and
@@ -76,14 +77,17 @@ export function InstallPrompt() {
   const [installEvent, setInstallEvent] = useState<InstallEvent | null>(null);
   const [isIOS, setIsIOS] = useState(false);
 
-  const dismiss = useCallback(() => {
-    setVisible(false);
-    const next = afterRefusal(Number(read(REFUSED_KEY) ?? "0"), Date.now());
-    write(REFUSED_KEY, String(next.refusals));
-    write(SNOOZE_KEY, String(next.snoozedAt));
-  }, []);
+  // The ✕ hides it for this page only. It comes back on the next load.
+  const dismiss = useCallback(() => setVisible(false), []);
 
   useEffect(() => {
+    for (const key of LEGACY_KEYS) {
+      try {
+        window.localStorage.removeItem(key);
+      } catch {
+        /* storage off: nothing to clear */
+      }
+    }
     /*
       Chrome fires this early — usually before the five seconds are up — and it
       is the only way to open the real install dialog later, so it is captured
@@ -129,9 +133,6 @@ export function InstallPrompt() {
           standalone,
           phone,
           settled: true,
-          snoozedAt: Number(read(SNOOZE_KEY) ?? "0"),
-          refusals: Number(read(REFUSED_KEY) ?? "0"),
-          now: Date.now(),
         })
       )
         return;
