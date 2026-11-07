@@ -8,6 +8,7 @@ import { Simulator } from "./components/Simulator";
 import { Scenarios } from "./components/Scenarios";
 import { Retention } from "./components/Retention";
 import { Completion } from "./components/Completion";
+import { LiveAuction } from "./components/LiveAuction";
 import { Faq } from "./components/Faq";
 import { Closing } from "./components/Closing";
 import { useSimulator } from "./hooks/useSimulator";
@@ -90,6 +91,7 @@ function Explainer({ fontClassName }: { fontClassName?: string }) {
       <Simulator sim={sim} />
       <Scenarios onTry={tryScenario} disabled={sim.playing} />
       <Completion />
+      <LiveAuction />
       <Faq />
       <Closing />
     </div>

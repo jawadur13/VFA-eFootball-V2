@@ -3,8 +3,9 @@
 import { useEffect, useState } from "react";
 import { useI18n } from "../i18n/context";
 import { cx } from "./ui";
+import { liveBn, liveEn } from "../i18n/live";
 
-const LINKS = ["overview", "rules", "retention", "simulator", "scenarios", "faq"] as const;
+const LINKS = ["overview", "rules", "retention", "simulator", "scenarios", "live", "faq"] as const;
 
 /**
  * The explainer's own top bar, reduced to what the site header does not do:
@@ -13,7 +14,10 @@ const LINKS = ["overview", "rules", "retention", "simulator", "scenarios", "faq"
  * phone (a 44px menu button) and in an installed app (the safe-area inset).
  */
 export function SubNav() {
-  const { t, toggle } = useI18n();
+  const { t, lang, toggle } = useI18n();
+  // "live" has its own copy file, so en.ts / bn.ts stay identical to the source.
+  const label = (id: (typeof LINKS)[number]) =>
+    id === "live" ? (lang === "bn" ? liveBn : liveEn).nav : t.nav[id];
   const [active, setActive] = useState<string>("overview");
   const [top, setTop] = useState<number | null>(null);
 
@@ -77,7 +81,7 @@ export function SubNav() {
                     active === id ? "bg-auc-brand-2 text-auc-fg" : "text-auc-muted hover:bg-auc-elev hover:text-auc-fg",
                   )}
                 >
-                  {t.nav[id]}
+                  {label(id)}
                 </a>
               </li>
             ))}
