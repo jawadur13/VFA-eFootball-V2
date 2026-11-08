@@ -7,9 +7,12 @@ import {
   ariaSort,
   cardToggleClasses,
   cellClasses,
+  isSticky,
   lastStickyKey,
   linkCellClass,
+  rowClasses,
   stickyOffsets,
+  stickyOrderViolation,
   type Align,
   type CardBreakpoint,
   type Priority,
@@ -23,7 +26,11 @@ export type Column<R> = {
   /** 1: always · 2: from a 28rem container · 3: from a 36rem container. */
   priority: Priority;
   align?: Align;
-  /** Pin to the left while the rest scrolls. Sticky columns must come first. */
+  /**
+   * Pin to the left while the rest scrolls. Sticky columns must come first
+   * (a dev-only warning says so otherwise), and sticky implies priority 1:
+   * `sticky` on a priority 2 or 3 column is ignored.
+   */
   sticky?: boolean;
   /**
    * The column's width, as a CSS length. Required on every sticky column
@@ -85,8 +92,18 @@ export function ResponsiveTable<R>({
   const toggle = renderCard ? cardToggleClasses(cardBreakpoint) : null;
   const classFor = (col: Column<R>) =>
     cellClasses(col, { isLastSticky: col.key === lastSticky });
+  if (process.env.NODE_ENV !== "production") {
+    const misplaced = stickyOrderViolation(columns);
+    if (misplaced) {
+      console.warn(
+        `ResponsiveTable "${caption}": sticky column "${misplaced}" follows a non-sticky column. ` +
+          "Sticky columns must come first, or the pinned column will cover the ones before it.",
+      );
+    }
+  }
+
   const styleFor = (col: Column<R>) =>
-    col.sticky || col.width
+    isSticky(col) || col.width
       ? { left: offsets.get(col.key), width: col.width, minWidth: col.width }
       : undefined;
 
@@ -158,17 +175,7 @@ export function ResponsiveTable<R>({
               {rows.map((row) => {
                 const href = rowHref?.(row);
                 return (
-                  <tr
-                    key={rowKey(row)}
-                    className={cn(
-                      "relative h-11 border-b border-border/60 last:border-0",
-                      "[--rt-sticky-bg:var(--bg-elev)]",
-                      // Zebra: the sticky cells need the same colour, opaque.
-                      "even:bg-bg-raised/40 even:[--rt-sticky-bg:color-mix(in_srgb,var(--bg-raised)_40%,var(--bg-elev))]",
-                      // `hover:` is already gated on (hover: hover) in Tailwind v4.
-                      "transition-colors duration-(--duration-state) hover:bg-bg-hover hover:[--rt-sticky-bg:var(--bg-hover)]",
-                    )}
-                  >
+                  <tr key={rowKey(row)} className={rowClasses(Boolean(href))}>
                     {columns.map((col, i) => (
                       <td
                         key={col.key}
@@ -176,7 +183,7 @@ export function ResponsiveTable<R>({
                         className={cn(
                           "px-2 py-1.5 whitespace-nowrap text-fg-body first:pl-3 last:pr-3",
                           classFor(col),
-                          href && i === 0 && linkCellClass(Boolean(col.sticky)),
+                          href && i === 0 && linkCellClass(isSticky(col)),
                         )}
                       >
                         {href && i === 0 ? (

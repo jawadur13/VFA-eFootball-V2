@@ -52,14 +52,42 @@ export function alignClass(align: Align | undefined): string {
 }
 
 /**
+ * Whether a column is actually pinned. **Sticky implies priority 1**: a column
+ * that can be hidden (priority 2 or 3) would leave a gap in the stacked
+ * offsets of the sticky columns after it whenever it is hidden, so `sticky`
+ * on such a column is ignored and it scrolls like any other.
+ */
+export function isSticky(col: ColumnShape): boolean {
+  return Boolean(col.sticky) && (col.priority ?? 1) === 1;
+}
+
+/**
+ * Sticky columns must come first: a sticky column after a scrolling one would
+ * pin at an offset that ignores the scrolling column's width and cover it.
+ * Returns the key of the first sticky column that breaks the rule, or null.
+ */
+export function stickyOrderViolation(columns: readonly ColumnShape[]): string | null {
+  let seenScrolling = false;
+  for (const col of columns) {
+    if (isSticky(col)) {
+      if (seenScrolling) return col.key;
+    } else {
+      seenScrolling = true;
+    }
+  }
+  return null;
+}
+
+/**
  * `left` for each sticky column: the sum of the widths of the sticky columns
- * before it. Non-sticky columns are absent from the map.
+ * before it. Non-sticky columns, including any marked sticky that are not
+ * priority 1 (see `isSticky`), are absent from the map.
  */
 export function stickyOffsets(columns: readonly ColumnShape[]): Map<string, string> {
   const out = new Map<string, string>();
   const before: string[] = [];
   for (const col of columns) {
-    if (!col.sticky) continue;
+    if (!isSticky(col)) continue;
     out.set(col.key, before.length === 0 ? "0px" : `calc(0px + ${before.join(" + ")})`);
     before.push(col.width ?? "0px");
   }
@@ -69,7 +97,7 @@ export function stickyOffsets(columns: readonly ColumnShape[]): Map<string, stri
 /** The right-most sticky column — the one that casts the shadow when scrolled. */
 export function lastStickyKey(columns: readonly ColumnShape[]): string | null {
   let last: string | null = null;
-  for (const col of columns) if (col.sticky) last = col.key;
+  for (const col of columns) if (isSticky(col)) last = col.key;
   return last;
 }
 
@@ -82,8 +110,11 @@ export function lastStickyKey(columns: readonly ColumnShape[]): string | null {
  */
 export function cellClasses(col: ColumnShape, opts: { isLastSticky: boolean }): string {
   const parts = [priorityClass(col.priority ?? 1), alignClass(col.align)];
-  if (col.sticky) {
-    parts.push("sticky z-10 bg-(--rt-sticky-bg)");
+  if (isSticky(col)) {
+    // Same transition as the row, so a hovered row and its pinned cells fade together.
+    parts.push(
+      "sticky z-10 bg-(--rt-sticky-bg) transition-colors duration-(--duration-state)",
+    );
     if (opts.isLastSticky) {
       // A strip of shadow just past the cell's right edge. A pseudo-element,
       // not `box-shadow`: Chrome does not paint a cell's box-shadow in a
@@ -109,6 +140,21 @@ export function linkCellClass(sticky: boolean): string {
   return sticky
     ? "z-20 [&_[data-row-link]]:after:absolute [&_[data-row-link]]:after:inset-y-0 [&_[data-row-link]]:after:left-0 [&_[data-row-link]]:after:w-[100cqw] [&_[data-row-link]]:after:content-['']"
     : "[&_[data-row-link]]:after:absolute [&_[data-row-link]]:after:inset-0 [&_[data-row-link]]:after:z-20 [&_[data-row-link]]:after:content-['']";
+}
+
+/**
+ * A body row's classes. Every row is 44px and zebra-striped; only a linked row
+ * changes colour under the pointer, so a row that goes nowhere does not look
+ * clickable. Sticky cells take their opaque colour from `--rt-sticky-bg`.
+ *
+ * `hover:` is already gated on `(hover: hover)` in Tailwind v4.
+ */
+export function rowClasses(linked: boolean): string {
+  const base =
+    "relative h-11 border-b border-border/60 last:border-0 [--rt-sticky-bg:var(--bg-elev)] even:bg-bg-raised/40 even:[--rt-sticky-bg:color-mix(in_srgb,var(--bg-raised)_40%,var(--bg-elev))] transition-colors duration-(--duration-state)";
+  return linked
+    ? `${base} hover:bg-bg-hover hover:[--rt-sticky-bg:var(--bg-hover)]`
+    : base;
 }
 
 export function ariaSort(

@@ -5,10 +5,13 @@ import {
   cardToggleClasses,
   cellClasses,
   edgeState,
+  isSticky,
   lastStickyKey,
   linkCellClass,
   priorityClass,
+  rowClasses,
   stickyOffsets,
+  stickyOrderViolation,
 } from "./responsive-table.logic";
 
 describe("priorityClass", () => {
@@ -52,6 +55,65 @@ describe("stickyOffsets", () => {
       { key: "b", sticky: true, width: "3rem" },
     ]);
     expect(offsets.get("b")).toBe("0px");
+  });
+});
+
+describe("sticky implies priority 1", () => {
+  it("a sticky column of priority 2 or 3 is not counted in offsets", () => {
+    const offsets = stickyOffsets([
+      { key: "rank", sticky: true, width: "2.5rem", priority: 1 },
+      { key: "badge", sticky: true, width: "4rem", priority: 2 },
+      { key: "team", sticky: true, priority: 1 },
+    ]);
+    expect(offsets.get("team")).toBe("calc(0px + 2.5rem)");
+    expect(offsets.has("badge")).toBe(false);
+  });
+  it("is not pinned or treated as the last sticky column", () => {
+    const cols = [
+      { key: "rank", sticky: true, priority: 1 as const },
+      { key: "x", sticky: true, priority: 3 as const },
+    ];
+    expect(lastStickyKey(cols)).toBe("rank");
+    expect(cellClasses(cols[1], { isLastSticky: false })).not.toContain("sticky");
+    expect(isSticky(cols[1])).toBe(false);
+    expect(isSticky({ key: "y", sticky: true })).toBe(true);
+  });
+});
+
+describe("stickyOrderViolation", () => {
+  it("is null when sticky columns come first", () => {
+    expect(
+      stickyOrderViolation([{ key: "a", sticky: true }, { key: "b", sticky: true }, { key: "c" }]),
+    ).toBeNull();
+  });
+  it("names the first sticky column that follows a non-sticky one", () => {
+    expect(
+      stickyOrderViolation([{ key: "a", sticky: true }, { key: "b" }, { key: "c", sticky: true }]),
+    ).toBe("c");
+  });
+  it("is null with no sticky columns", () => {
+    expect(stickyOrderViolation([{ key: "a" }, { key: "b" }])).toBeNull();
+  });
+});
+
+describe("sticky cell colour transition", () => {
+  it("sticky cells fade their background with the row", () => {
+    const cls = cellClasses({ key: "t", sticky: true }, { isLastSticky: false });
+    expect(cls).toContain("transition-colors");
+    expect(cls).toContain("duration-(--duration-state)");
+  });
+});
+
+describe("rowClasses", () => {
+  it("linked rows get the hover background", () => {
+    const cls = rowClasses(true);
+    expect(cls).toContain("hover:bg-bg-hover");
+    expect(cls).toContain("hover:[--rt-sticky-bg:var(--bg-hover)]");
+  });
+  it("unlinked rows do not look clickable", () => {
+    const cls = rowClasses(false);
+    expect(cls).not.toContain("hover:");
+    expect(cls).toContain("even:bg-bg-raised/40");
   });
 });
 
