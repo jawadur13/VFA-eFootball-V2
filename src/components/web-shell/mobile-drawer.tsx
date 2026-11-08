@@ -1,16 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { Search } from "lucide-react";
+import { Archive, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { AuctionNavLink } from "@/features/auction/promo-links";
+import { AuctionLink } from "./auction-link";
 import { SITE_GROUPS, type auctionEntry } from "./nav-model";
 
-const ALL_LINKS = SITE_GROUPS.flatMap((group) => group.links);
-
-/** The phone menu: every link, flat, in two columns. */
+/**
+ * The phone menu, grouped as the footer is: Matches / Tables / The league,
+ * two columns per group. One auction entry with its status; off-season the
+ * season that just closed is pinned at the top.
+ */
 export function MobileDrawer({
   isActive,
+  archive,
+  auction,
 }: {
   isActive: (href: string) => boolean;
   archive: { href: string; label: string } | null;
@@ -20,9 +24,9 @@ export function MobileDrawer({
     <nav
       id="mobile-menu"
       aria-label="Main"
-      className="max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-t border-border bg-bg px-4 py-3 md:hidden"
+      className="max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-t border-border bg-bg px-4 pt-3 pb-6 md:hidden"
     >
-      <form action="/search" role="search" className="relative mb-4">
+      <form action="/search" role="search" className="relative mb-3">
         <Search
           className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-fg-subtle"
           aria-hidden="true"
@@ -35,27 +39,61 @@ export function MobileDrawer({
           className="h-11 w-full rounded-md border border-input bg-transparent pl-9 text-base text-fg placeholder:text-fg-subtle focus-visible:border-ring"
         />
       </form>
-      <AuctionNavLink variant="drawer" />
-      <div className="grid grid-cols-2 gap-1">
-        {ALL_LINKS.map((link) => (
+
+      <div className="mb-3 flex flex-col gap-1">
+        {archive ? (
           <Link
-            key={link.href}
-            href={link.href}
-            aria-current={isActive(link.href) ? "page" : undefined}
+            href={archive.href}
+            aria-current={isActive(archive.href) ? "page" : undefined}
             className={cn(
-              "truncate rounded-md px-3 py-2.5 text-body",
-              isActive(link.href)
-                ? "bg-bg-hover font-medium text-fg"
-                : "text-fg-muted hover:bg-bg-elev hover:text-fg",
+              "flex min-h-11 items-center gap-2.5 rounded-md bg-bg-elev px-3 text-body font-medium text-fg",
+              "focus-visible:outline-2 focus-visible:outline-ring",
             )}
           >
-            {link.label}
+            <Archive className="size-4 shrink-0 text-accent-blue" aria-hidden="true" />
+            {archive.label}
           </Link>
+        ) : null}
+        {auction ? (
+          <AuctionLink entry={auction} active={isActive(auction.href)} className="bg-bg-elev" />
+        ) : null}
+      </div>
+
+      <div className="flex flex-col gap-3">
+        {SITE_GROUPS.map((group) => (
+          <section key={group.heading} aria-labelledby={`drawer-${group.heading}`}>
+            <h2
+              id={`drawer-${group.heading}`}
+              className="px-3 pb-1 text-small font-medium tracking-wide text-fg-subtle uppercase"
+            >
+              {group.heading}
+            </h2>
+            <ul className="grid grid-cols-2 gap-x-1">
+              {group.links.map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    aria-current={isActive(link.href) ? "page" : undefined}
+                    className={cn(
+                      "flex min-h-11 items-center truncate rounded-md px-3 text-body",
+                      "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
+                      isActive(link.href)
+                        ? "bg-bg-hover font-medium text-fg"
+                        : "text-fg-muted hover:bg-bg-elev hover:text-fg",
+                    )}
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
         ))}
       </div>
+
       <Link
         href="/login"
-        className="mt-3 block rounded-md border border-input px-3 py-2.5 text-center text-body text-fg-body"
+        className="mt-4 flex min-h-11 items-center justify-center rounded-md border border-input px-3 text-body text-fg-body"
       >
         Login
       </Link>
