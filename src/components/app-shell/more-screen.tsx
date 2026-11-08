@@ -31,6 +31,7 @@ import { getActor, isAdmin } from "@/server/auth";
 import { logout } from "@/app/(auth)/actions";
 import { getCurrentSeason } from "@/server/public/seasons";
 import { listCompetitions } from "@/server/public/competitions";
+import { AuctionBidRow } from "./auction-bid-row";
 
 /*
   The More screen (spec §4.3): in the app there is no footer, so everything the
@@ -169,29 +170,46 @@ async function AccountRows() {
           </span>
           <span className="min-w-0 flex-1 truncate">Signed in as {actor.displayName}</span>
         </li>
-        <li>
-          <form action={logout}>
-            <button
-              type="submit"
-              className="flex min-h-14 w-full items-center gap-3 px-4 py-2 text-left text-body text-fg transition-colors hover:bg-bg-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset"
-            >
-              <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-bg-raised text-fg-muted">
-                <LogOut className="size-[18px]" aria-hidden="true" />
-              </span>
-              <span className="min-w-0 flex-1 truncate">Sign out</span>
-            </button>
-          </form>
-        </li>
+        <SignOutRow />
       </>
     );
   }
+  /*
+    A manager's club, and while an auction is open their bidding screen
+    (AuctionBidRow shows itself only then): More → Auction is the second
+    two-tap route to bidding, beside the Auction tab. Sign out is here for
+    everyone signed in, because in the app the dashboard's own header — and
+    its Sign out — is replaced by the app bar.
+  */
   return (
     <>
       {manager ? (
-        <RowLink href="/dashboard" label="My club" icon={LayoutDashboard} />
+        <>
+          <RowLink href="/dashboard" label="My club" icon={LayoutDashboard} />
+          <AuctionBidRow />
+        </>
       ) : null}
       {admin ? <RowLink href="/admin" label="Admin" icon={ShieldCheck} /> : null}
+      <SignOutRow />
     </>
+  );
+}
+
+function SignOutRow() {
+  return (
+    <li>
+      <form action={logout}>
+        <button
+          type="submit"
+          className="flex min-h-14 w-full items-center gap-3 px-4 py-2 text-left text-body text-fg transition-colors hover:bg-bg-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset"
+        >
+          <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-bg-raised text-fg-muted">
+            <LogOut className="size-[18px]" aria-hidden="true" />
+          </span>
+          <span className="min-w-0 flex-1 truncate">Sign out</span>
+        </button>
+      </form>
+    </li>
   );
 }
 
