@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 
 import { useToastAction } from "@/components/admin/use-toast-action";
 import { roundWeek } from "@/lib/fixture-feedback";
+import { statusLabel } from "@/lib/labels";
 import { TBD, type Team, type RoundOption, type StageOption, type GameweekOption, type MatchRow } from "./fixtures-shared";
 import { CreateMatch, DeleteMatch, AssignMatchRound } from "./match-controls";
 import { CreateRound, EditRound, DeleteRound, AssignRoundToGameweek } from "./round-controls";
@@ -247,7 +248,7 @@ function MatchTable({
                 <Badge
                   variant={m.status === "played" ? "default" : "secondary"}
                 >
-                  {m.status}
+                  {statusLabel(m.status)}
                 </Badge>
               </td>
               <td className="px-3 py-2">

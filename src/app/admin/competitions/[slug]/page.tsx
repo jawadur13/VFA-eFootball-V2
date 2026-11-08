@@ -4,6 +4,7 @@ import { authedClient } from "@/server/db";
 import { NoAccess } from "@/components/admin/no-access";
 import { getCurrentSeason } from "@/server/public/seasons";
 import { getCompetition } from "@/server/public/competitions";
+import { statusLabel } from "@/lib/labels";
 import { TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { UrlTabs } from "@/components/ui/url-tabs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -193,7 +194,7 @@ export default async function CompetitionDetailPage({
         title={competition.name}
         meta={
           <Badge variant={competition.status === "active" ? "default" : "outline"}>
-            {competition.status}
+            {statusLabel(competition.status)}
           </Badge>
         }
       />
