@@ -28,6 +28,47 @@ export function canGoBack(stack: readonly string[], historyLength: number): bool
   return historyLength > 1 && stack.length > 1;
 }
 
+/** The stack with its top entry swapped for `pathname` (a `router.replace`). */
+export function replaceTop(stack: readonly string[], pathname: string): string[] {
+  return [...stack.slice(0, -1), pathname];
+}
+
+/**
+ * The stack to start a document with. A fresh navigation that arrived from
+ * another site (or from nowhere: typed, a shortcut, a notification) starts a
+ * new stack, so Back can never step out of the app. A reload or a
+ * back/forward into the document keeps the stored one.
+ */
+export function initialStack(
+  stored: readonly string[],
+  load: { navigationType: string | undefined; referrerSameOrigin: boolean },
+): string[] {
+  if (load.navigationType === "navigate" && !load.referrerSameOrigin) return [];
+  return [...stored];
+}
+
+export type BackStep =
+  | { type: "back" }
+  | { type: "replace"; href: string; stack: string[] }
+  | null;
+
+/**
+ * What the Back button does on `pathname`: step back through history when
+ * the previous entry is a VFA page, otherwise *replace* this screen with its
+ * parent. Replacing (not pushing) means a second Back can't bounce back to the
+ * deep-linked page; it keeps climbing until a tab's root, where it is null.
+ */
+export function backStep(
+  stack: readonly string[],
+  pathname: string,
+  historyLength: number,
+  parent: string | null,
+): BackStep {
+  if (canGoBack(stack, historyLength)) return { type: "back" };
+  if (parent === null) return null;
+  return { type: "replace", href: parent, stack: replaceTop(stack.length ? stack : [pathname], parent) };
+}
+
 /** Reads the stack; an unreadable or blocked store is an empty one. */
 export function readStack(storage: Pick<Storage, "getItem"> | null): string[] {
   try {
