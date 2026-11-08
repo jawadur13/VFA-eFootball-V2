@@ -1,0 +1,31 @@
+/**
+ * Whether the browser thinks it is online — the store behind `OfflineNotice`.
+ *
+ * Shaped for `useSyncExternalStore`: a subscribe and a snapshot. Both take the
+ * thing they read as an argument (defaulting to the real one) so the rules can
+ * be tested in Node without a browser.
+ *
+ * `navigator.onLine === false` is reliable; `true` only means "has a network",
+ * not "the server answers". That asymmetry is fine here: the notice only claims
+ * offline when the browser is sure, and a server that is down is the error
+ * page's job.
+ */
+
+export const OFFLINE_MESSAGE = "You're offline — showing the last loaded page.";
+
+/** Online unless the browser says otherwise. */
+export function onlineSnapshot(nav: { onLine?: boolean } | undefined): boolean {
+  return nav?.onLine !== false;
+}
+
+export function subscribeOnline(
+  notify: () => void,
+  target: EventTarget = window,
+): () => void {
+  target.addEventListener("online", notify);
+  target.addEventListener("offline", notify);
+  return () => {
+    target.removeEventListener("online", notify);
+    target.removeEventListener("offline", notify);
+  };
+}
