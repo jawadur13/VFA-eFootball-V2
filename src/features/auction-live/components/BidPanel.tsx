@@ -150,7 +150,8 @@ export function BidPanel({ snap, teamId, lang, serverNow, onBid }: {
         <p className="rounded-lg bg-warning/10 p-2 text-small text-warning">{t.gkOnlySlots}</p>) : null}
       </div>
       {/* In the app shell the bar sits on top of the tab bar (--app-tabbar-offset, set in globals.css while a tab bar is on the page; 0 otherwise), which already clears the home indicator. */}
-      <div className={phoneBar
+      {/* data-no-ptr: a drag on the bid bar (the slider, the buttons) is never a pull to refresh. */}
+      <div data-no-ptr="" className={phoneBar
         ? "flex flex-col gap-2 phone:sticky phone:bottom-[var(--app-tabbar-offset,0px)] phone:z-30 phone:-mx-4 sm:phone:-mx-6 phone:border-t phone:border-border phone:bg-bg/95 phone:px-4 sm:phone:px-6 phone:pt-3 phone:pb-[max(12px,calc(env(safe-area-inset-bottom)_-_var(--app-tabbar-offset,0px)))] phone:backdrop-blur phone:short:col-span-2 phone:short:gap-1.5 phone:short:pt-2 phone:short:pb-[max(8px,calc(env(safe-area-inset-bottom)_-_var(--app-tabbar-offset,0px)))]"
         : "flex flex-col gap-2"}>
         {phoneBar ? <div className="flex items-center justify-between gap-2 wide:hidden">

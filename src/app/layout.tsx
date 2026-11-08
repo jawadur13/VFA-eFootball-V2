@@ -3,6 +3,7 @@ import { Hind_Siliguri, Inter, Sora } from "next/font/google";
 import { Suspense } from "react";
 import { OfflineNotice } from "@/components/app-shell/offline-notice";
 import { PressFeedback } from "@/components/app-shell/press-feedback";
+import { PullToRefresh } from "@/components/app-shell/pull-to-refresh";
 import { ScreenTransition } from "@/components/app-shell/screen-transition";
 import { NavigationProgress } from "@/components/navigation-progress";
 import { ShellScript } from "@/components/shell-script";
@@ -185,11 +186,15 @@ export default function RootLayout({
         {children}
         {/* Every shell — website, app, dashboard, admin. No service worker. */}
         <OfflineNotice />
-        {/* App shell only (each checks data-shell itself): touch feedback, screen transitions. */}
+        {/* App shell only (each checks data-shell itself): touch feedback, screen transitions, pull to refresh. */}
         <PressFeedback />
         {/* Reads the pathname, so it suspends like the progress bar. */}
         <Suspense fallback={null}>
           <ScreenTransition />
+        </Suspense>
+        {/* Matchday, Tables, a match and the auction, in the app shell. */}
+        <Suspense fallback={null}>
+          <PullToRefresh />
         </Suspense>
         <Toaster />
       </body>
