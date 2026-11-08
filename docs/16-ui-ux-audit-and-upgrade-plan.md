@@ -7,6 +7,8 @@
 - managers, on the dashboard and in the live auction;
 - league staff, on the admin panel.
 
+**Two products from one codebase.** In a browser, VFA must look like a proper, polished **website**. Installed as a PWA, it must look and feel like a proper **native app**. Both have to be right on **every device and screen size**, from a 320 px phone to a 2560 px monitor, in portrait and landscape. See §4 and §5.
+
 **Hard constraint.** No database schema and no server-function changes. Every fix below works through layout, components, copy, navigation, client behaviour, or new ways of reading data the app already reads. Where a fix needs a new read query (for example, showing Season 08 goals beside each auction pool player), it uses existing tables and views only.
 
 ---
@@ -31,7 +33,8 @@ I re-checked the P0 findings myself before including them. The competition 404 a
 | Managers | 0 | 6 | 9 |
 | Admins | 2 | 11 | 17 |
 | Design system | 1 | 9 | 13 |
-| **Total** | **4** | **39** | **56** |
+| Responsiveness and installed app (§3.6) | 0 | 4 | 3 |
+| **Total** | **4** | **43** | **59** |
 
 **What is already good, and must be kept:**
 - No horizontal page overflow at any width, no console errors, and no failed requests on any public route.
@@ -142,9 +145,159 @@ Failures:
 | D9 | P1 | FormGuide pills are 20 px with 11 px text and fail AA in rows. | Solid fills with dark text (`bg-success text-bg` 8.54, `bg-warning text-bg` 11.66), `size-6` with `text-small`, and a marker on the latest result. |
 | D10–D22 | P2 | `rounded-xl` and `rounded-2xl` both compile to 16 px, and seven radii are in use. Off-scale text sizes. Body text is 15 px. Dialog surface is darker than its trigger. shadcn `shadow-*` bypasses e1–e3. ★✓◆ glyphs used as icons. `transition-all` on Button. SectionHeader is used 3 times against 44 hand-rolled h2s. Match scores do not use the display font. Nav search duplicates Input. Disabled opacity varies. `--info` fails as text. | A role per radius. A lint rule for arbitrary text sizes. 16 px prose on phones. Dialog on `bg-bg-raised shadow-e3`. Map shadows to e1–e3. lucide Star/Check/Diamond. Colour-only transitions. SectionHeader v2. Sora tabular scores. One Input. Opacity 0.5 everywhere. Lighten `--info` to about #7ab4ff. |
 
+### 3.6 Responsiveness and the installed app (current state)
+
+| ID | Sev | Finding | Evidence |
+|---|---|---|---|
+| R1 | P1 | **One shell for everything.** The installed PWA renders exactly the browser site: desktop-style header, hamburger menu, a 1,300 px footer on phones, and no bottom tab bar. Nothing reacts to `display-mode: standalone`. In standalone mode there is no browser back button (iOS) and no URL bar, so the app has no back affordance on detail pages. | `src/app/manifest.ts` (`display: "standalone"`); no `display-mode` rules in `globals.css`; header and footer in `(public)/layout.tsx` |
+| R2 | P1 | **Orientation is locked to portrait** (`orientation: "portrait-primary"`), so the installed app can't rotate on tablets or landscape phones. | `manifest.ts` |
+| R3 | P1 | **One fixed column on every screen.** All public pages sit in `max-w-6xl` (1152 px), so at 1920 px about 40% of the width is empty and at 2560 px about 55%. No layout uses the extra space (multi-column home, side-by-side table and results, sticky side panels). | `(public)/layout.tsx:28`, `public-nav.tsx:179`, `site-footer.tsx:78` |
+| R4 | P1 | **Phone layouts are desktop layouts squeezed down** (standings, match hero, team tabs, honours, records, news; see §3.2). Tablets at 768–1024 px get either the phone squeeze or the desktop layout, never one designed for them. | Public audit screenshots at 390 and 768 px |
+| R5 | P2 | **Responsive by viewport only.** Cards and tables can't adapt to the space they actually have, for example a standings card in a narrow side column at 1440 px. No container queries are used. | Tailwind v4 supports `@container`; zero uses in `src/` |
+| R6 | P2 | **Short and landscape screens aren't considered.** Sticky elements and the floating chat button take a large share of a 375 px-tall landscape phone. There are no `dvh`/`svh` units and no height-based rules. | — |
+| R7 | P2 | **App-level polish is missing.** Tap highlight flashes, no press states, text selectable on controls, the page bounces on overscroll, no page transitions, no offline notice (there is no service worker, by decision), no maskable icon check, no iOS startup images. | `manifest.ts`, `layout.tsx` |
+
 ---
 
-## 4. Upgrade plan
+## 4. Target experience: one codebase, two presentations
+
+The same routes, data and components, presented in two ways:
+- **The website:** opened in a browser tab, on any device.
+- **The app:** VFA installed to the home screen and opened standalone.
+
+URLs stay identical, so links, sharing and SEO don't change.
+
+### 4.1 How it works (presentation only)
+
+- **Detecting the app.** Detect the app before the first paint with a tiny inline script in `layout.tsx` that checks `matchMedia('(display-mode: standalone)')` or iOS `navigator.standalone`. It sets `data-shell="app"` on `<html>`, and its absence means the website. Doing this before paint means the shell never flashes the wrong layout.
+- **A Tailwind variant** `@custom-variant app (&:where([data-shell=app], [data-shell=app] *))`. Components style both modes from one file: `hidden app:flex`, `app:pb-safe`, and so on. Plus a matching `web:` variant.
+- **A `?shell=app` preview override** (stored for the session) lets us test the app shell in an ordinary browser and in automated screenshots.
+- **One `useShell()` hook** for the few components that need it in JavaScript (navigation, sheets).
+- **Manifest:**
+  - `orientation: "any"`;
+  - maskable and monochrome icons;
+  - `display_override: ["standalone"]`;
+  - `shortcuts`: Matchday, Tables, Auction, Dashboard;
+  - iOS `apple-mobile-web-app-status-bar-style: black-translucent` and startup images.
+- **Still no service worker** (the decision in `manifest.ts` stands).
+
+### 4.2 The website (browser)
+
+Goal: a premium sports-league website. Rich, editorial, wide-screen aware.
+
+- **Header:**
+  - full desktop navigation with grouped dropdowns, or mega-menus for Matches, Tables and Clubs that show crests and competition logos;
+  - a prominent search;
+  - "Login" or the user menu;
+  - a live strip for "Auction live" or "Matchday" when something is happening.
+- **Hover and pointer states** everywhere: row highlight, card lift (e1→e2), underline on links, tooltips on stat abbreviations. Only under `@media (hover:hover)`.
+- **Breadcrumbs** on detail pages, and a full, grouped **footer** with competition logos.
+- **Wide layouts** that use the screen (see §5.3):
+  - home as a 3-column dashboard at xl and up (matchday, table, leaders/news);
+  - standings next to form and results;
+  - match pages with a side panel (head-to-head, form);
+  - team and player profiles with a sticky side card.
+- **Editorial touches:** hero imagery for competitions and news, large display numerals, generous whitespace at desktop sizes.
+- **Phones in a browser** still get the compact, phone-first layouts (§5). Only the chrome differs from the app: a header with menu and the footer, instead of app bars.
+
+### 4.3 The app (installed PWA)
+
+Goal: it should feel like a native sports app (think a league or club app). No "website in a frame".
+
+| Area | App behaviour |
+|---|---|
+| **Top app bar** | Compact (56 px plus the safe area). Shows the **current screen title**, a **back button** on any page below the top level (`router.back()` with a fallback to the parent), and one or two contextual actions (search, filter, share). It collapses to the title only on scroll. |
+| **Bottom tab bar** | 5 tabs plus the safe area: **Home · Matches · Tables · Clubs · More**. While an auction is open, an **Auction** tab with a live dot replaces Clubs. A logged-in manager gets **My club** inside More, plus a badge when bidding is live. Icon and label, 44 px or more, active state in brand blue and gold. It stays in place across navigation. |
+| **No website chrome** | No site header or footer. Footer content (rules, records, archive, login, about) moves into the **More** screen as a grouped settings-style list. |
+| **Screens** | Each route is a screen with a large title, then **segmented controls** for sub-views (for example Table / Results / Stats) instead of wrapping tab rows. |
+| **Sheets, not dropdowns** | Filters, the season switcher, sort, share and the language choice open as **bottom sheets**: drag handle, swipe-down to close, focus trapped. |
+| **Lists** | Full-width rows with chevrons, 56–72 px tall, crests on the left. Swipe isn't required; everything stays reachable by tap. |
+| **Touch feedback** | Pressed state on every tappable element (scale 0.98 plus a tint, 100 ms). `-webkit-tap-highlight-color: transparent`. No text selection on controls. `overscroll-behavior: contain` on scroll areas. |
+| **Motion** | Screen transitions (slide on push, fade on tab switch) via the View Transitions API where the browser supports it; check the Next.js 16 docs in `node_modules/next/dist/docs` for its supported pattern before building. Skeletons on every navigation. All of it respects reduced motion. |
+| **Status and system** | Theme colour per screen (matches the app bar), black-translucent status bar on iOS, safe areas on all four sides (notch, home indicator, landscape side insets). |
+| **Connectivity** | An "You're offline — showing the last loaded page" banner via `navigator.onLine`, and a retry. No service worker needed. |
+| **Pull to refresh** | On Matchday, Tables, live match and Auction: a custom pull-to-refresh that calls `router.refresh()`. |
+| **Haptics** | A short vibration on a successful bid and on "Outbid" where supported (Android). Never essential. |
+| **Install** | The existing install prompt is polished as an app-store-style card (icon, name, 3 screenshots, Install), and is shown only to browser users who haven't installed. |
+| **Managers and admins** | The manager dashboard becomes a **My club** stack (Overview, Squad, Branding, Auction) with the same app bars. Admin in the app keeps its sidebar as a drawer opened from the app bar. It's a staff tool, so app polish comes second to density, but it gets the safe areas and back button. |
+
+**Acceptance for the app:** a first-time user who installs VFA can't tell it's a website.
+- No browser-style header or footer.
+- Every screen has a title and a working back button.
+- Tabs are always reachable with the thumb.
+- Nothing hides under the notch or the home indicator.
+- Rotating a tablet reflows correctly.
+
+---
+
+## 5. Responsive standard: every device, every screen size
+
+### 5.1 Device matrix (designed for and tested on every release)
+
+| Class | Widths (CSS px) | Examples | Notes |
+|---|---|---|---|
+| Small phone | 320–359 | iPhone SE (1st gen), small Android, foldable outer screen (about 280–320) | Nothing may overflow at 320. 280 must stay usable (folded). |
+| Phone | 360–430 | Most Android (360/384/393/412), iPhone 12–16 (390/393/430) | **Primary target.** Thumb zone, bottom bars. |
+| Phone landscape | 640–932 × 320–430 tall | Any phone rotated | Height is the constraint. Bars shrink, the chat button hides, the hero compresses. |
+| Foldable / large phone open | 600–720 | Galaxy Fold inner, Pixel Fold | Two-column where it helps. |
+| Tablet portrait | 744–834 | iPad mini, iPad, Android tablets | A designed tablet layout, not a stretched phone. |
+| Tablet landscape / small laptop | 1024–1194 | iPad landscape, Surface, Chromebook | Side panels start. Admin sidebar becomes a rail. |
+| Laptop | 1280–1440 | Most laptops | Full desktop layouts. |
+| Desktop | 1536–1920 | Full HD monitors | Wide layouts (3 columns, side panels). |
+| Ultrawide / large | 2048–2560+ | QHD, 4K at scaling | Content capped at a comfortable maximum, centred, with richer side panels; never stretched text lines. |
+
+Also on every release:
+- **Browser zoom** to 200% and **OS text size** to 130%: nothing clips.
+- **Touch and mouse** both work at every width.
+- **Reduced motion** is respected.
+
+### 5.2 Breakpoints and units (Tailwind v4 theme)
+
+- **Breakpoints:** `xs 360 · sm 640 · md 768 · lg 1024 · xl 1280 · 2xl 1536 · 3xl 1920`. Add `xs` and `3xl` to the theme; the others are the defaults.
+- **Height queries** for short screens: `@media (max-height: 500px)` as a `short:` variant for landscape phones.
+- **Input-type variants:**
+  - `pointer-coarse:` for touch sizing;
+  - `hover:` behaviour only under `(hover:hover)`;
+  - `app:` and `web:` for the shell (§4.1).
+- **Fluid type:** display, title and score sizes use `clamp()` between their phone and desktop values, so sizes don't jump at breakpoints. Body text is 16 px on phones and 15–16 px on desktop.
+- **Viewport units:** `dvh`/`svh` instead of `vh` for full-height areas (the mobile URL bar problem), and `env(safe-area-inset-*)` on all edges.
+- **Container queries** (`@container`) for components that live in different column widths: StandingsTable, MatchCard, StatTile, ClubBadge rows, LeaderRow and ResponsiveTable. They adapt to their slot, not the window.
+
+### 5.3 Layout widths by page type
+
+| Page type | Max content width | Layout by size |
+|---|---|---|
+| Reading (news article, rules) | 720 px text column | Wide screens add a sticky contents or "related" side panel. |
+| Data (standings, stats, results, records) | 1280 px | `lg` and up: table plus side panel (form, leaders). `3xl`: two tables side by side where natural (for example league plus VCL groups). |
+| Dashboards (home, matchday, team, player, match) | 1440 px; 1600 px at `3xl` | Phone: one column. Tablet: two. `xl`: three-column dashboard grid. |
+| Admin | Fluid up to 1600 px | Phone: drawer and cards. Tablet: rail plus a one-column form. Desktop: sidebar, list and detail side by side where useful (matches list next to the result form). |
+| Auction live | 1440 px | Phone: lot, then a sticky bid bar. Tablet: lot and bid on the left, clubs on the right. Desktop: lot, then clubs and history; projector-friendly at `3xl` (large numerals, live clubs table). |
+
+Page gutters: 16 px on phones, 24 px on tablets, 32 px on desktop, centred.
+
+### 5.4 Component behaviour across sizes
+
+- **Tables:** `ResponsiveTable`.
+  - Phone: priority columns with a sticky first column, or a card list for non-numeric data.
+  - Tablet: more columns.
+  - Desktop: everything, with hover rows.
+- **Tabs:** phone and app use a scrollable segmented control with an edge fade; desktop uses an underline tab row.
+- **Filters:** phone and app use a "Filters (n)" button that opens a bottom sheet; desktop uses an inline filter bar.
+- **Navigation:**
+
+  | Shell | Navigation |
+  |---|---|
+  | Website, phone | Header, hamburger with a grouped drawer |
+  | Website, tablet | Condensed header |
+  | Website, desktop | Full header with mega-menus |
+  | App | App bar and bottom tabs at every size |
+  | App on a tablet in landscape | The bottom tabs become a side rail |
+
+- **Images:** crest and news images have fixed aspect ratios, `sizes` set per breakpoint, and AVIF/WebP via `next/image`. No layout shift.
+
+---
+
+## 6. Upgrade plan
 
 The phases are ordered by risk and by the calendar. **The real Season 09 auction is close, so auction-day work comes straight after the hotfixes.** Each phase ships as its own PR from `dev` to `main`, as usual. Every phase ends with the verification gate in §5.
 
@@ -181,7 +334,16 @@ Small, isolated, high-impact.
 
 **Fonts (D3):** global Bengali face and `:lang(bn)` rhythm, needed by every auction screen.
 
-**Acceptance:** on a 390×667 phone with the Bangla toggle on, a manager sees the timer, current bid, lead status and Bid button without scrolling, and everything on screen is in one language. Rehearse in the demo auction.
+**Auction layouts per device (§5.3):**
+- Phone: lot card, then the sticky bid bar. In the app, the bar sits above the bottom tabs, inside the safe area.
+- Phone landscape: lot and bid side by side, with the clubs table behind a sheet.
+- Tablet: lot and bid on the left, clubs on the right.
+- Desktop and `3xl`: a projector-friendly view, with large numerals and the clubs table plus history always visible, for a host screen-sharing the auction.
+
+**Acceptance:**
+- On a 390×667 phone with the Bangla toggle on, a manager sees the timer, current bid, lead status and Bid button without scrolling, and everything on screen is in one language.
+- Same check at 360×640, landscape 740×360, iPad portrait and landscape, and 1920 px.
+- Rehearse in the demo auction on a real Android phone and a real iPhone, both in the browser and installed.
 
 ### Phase 2: Design-system foundation (about 2–3 days)
 
@@ -212,13 +374,65 @@ The shared pieces that make Phases 3–5 fast and consistent:
 
 4. **`lib/labels.ts`:** status/enum labels, one date formatter ("4 Sep 2026"), one season label ("Season 08"), "TBD" everywhere (X5, G6).
 5. **Layout:** sticky footer (G4); 16 px prose on phones (D11); a radius role scale (D10); a lint rule for arbitrary text sizes.
+6. **Responsive system (§5.2–5.4):**
+   - `xs` and `3xl` breakpoints;
+   - a `short:` height variant;
+   - `pointer-coarse:` and hover-only rules;
+   - fluid `clamp()` sizes for display, title and score;
+   - `dvh`/`svh` units;
+   - safe areas on all edges;
+   - page-type width containers (`Reading`, `Data`, `Dashboard`) replacing the single `max-w-6xl`;
+   - container queries in StandingsTable, MatchCard, StatTile, LeaderRow and ResponsiveTable.
+7. **Shell detection (§4.1):**
+   - the pre-paint `data-shell` script;
+   - `app:` and `web:` variants;
+   - the `?shell=app` preview override;
+   - `useShell()`.
 
 **Acceptance:**
 - No hand-rolled card or empty-state blocks remain in touched areas.
+- Every touched component screenshot passes the full device matrix (§5.1).
 - `scripts/contrast-check.mjs` is extended to the new pairs, and all pass.
 - Every interactive kit control is at least 44 px on a coarse pointer.
 
-### Phase 3: Admin and manager workflows (about 3 days)
+### Phase 3: Two shells, a proper website and a proper app (about 4–5 days)
+
+**3a · App shell (installed PWA), per §4.3:**
+- **App bar:** title, back button, contextual actions, collapse on scroll.
+- **Bottom tab bar:** Home · Matches · Tables · Clubs · More, with a live Auction tab and a manager badge. It becomes a side rail on a tablet in landscape.
+- **More screen:** replaces the footer; rules, records, archive, login and about as a grouped list.
+- **Interaction:**
+  - segmented controls instead of wrapping tab rows;
+  - bottom sheets for filters, sort, the season switcher, share and language;
+  - full-width list rows.
+- **Native feel:**
+  - press states, no tap highlight, no text selection on controls, `overscroll-behavior: contain`;
+  - screen transitions with reduced-motion fallbacks;
+  - pull to refresh on Matchday, Tables, match and Auction;
+  - an offline banner;
+  - optional haptics.
+- **Manifest and install:**
+  - `orientation: "any"` (R2);
+  - maskable and monochrome icons, shortcuts;
+  - iOS status-bar style and startup images;
+  - polished app-store-style install card.
+- **My club** stack for managers. Admin keeps its drawer, with app bar and safe areas.
+
+**3b · Website shell, per §4.2:**
+- **Header:** mega-menus with crests and logos for Matches, Tables and Clubs; a prominent search; a live strip (auction or matchday).
+- **Hover system:** row highlight, card lift, link underline, stat-abbreviation tooltips; only on hover-capable devices.
+- **Breadcrumbs** on every detail page, and a grouped footer with competition logos (collapsed into accordions on phones).
+- **Wide layouts (§5.3):**
+  - home as a three-column dashboard at `xl` and up;
+  - data pages with side panels;
+  - match, team and player pages with sticky side cards;
+  - a `3xl` treatment that adds panels rather than stretching lines.
+
+**Acceptance:**
+- **App:** installed on Android Chrome and iOS Safari (Add to Home Screen), with every tab, back, sheet and transition working. Nothing under the notch or home indicator in portrait or landscape. A tablet rotates and reflows.
+- **Website:** at 1280, 1536, 1920 and 2560 px no page looks like a narrow strip, and hover and focus states are present on every interactive element.
+
+### Phase 4: Admin and manager workflows (about 3 days)
 
 | Task | Now | Target | Items |
 |---|---|---|---|
@@ -250,7 +464,7 @@ Also in this phase:
 - No destructive action runs on one tap.
 - Every admin list works at 390 px without sideways scrolling.
 
-### Phase 4: Public site, phones first (about 3–4 days)
+### Phase 5: Public site on every screen (about 4–5 days)
 
 1. **Off-season and navigation:**
    - **E1:** per-page off-season states with archive links.
@@ -281,13 +495,15 @@ Also in this phase:
    - **G3:** CLS on remaining routes.
    - **G6:** copy and date consistency.
 
+Every page in this phase is rebuilt against the device matrix (§5.1). Each one gets its phone layout, a designed tablet layout, desktop wide layouts, and its app-shell form: title in the app bar, segmented controls, sheets.
+
 **Acceptance:**
 - At 390 px, standings show position, club, P, GD, Pts and form without scrolling.
 - Every off-season page has an `h1` and a way forward.
 - CLS under 0.1 on every route.
 - Every primary link is at least 44 px.
 
-### Phase 5: "More detail" (about 2–3 days)
+### Phase 6: "More detail" (about 2–3 days)
 
 Adds information using data the app already stores and shows somewhere:
 
@@ -307,7 +523,7 @@ Adds information using data the app already stores and shows somewhere:
 | News article | Linked player and club names, an S08 stats card | Profiles, stats |
 | Auction pool | S08 goals and assists per player (done in Phase 1) | `player_season_stats` |
 
-### Phase 6: Visual identity pass (about 1–2 days)
+### Phase 7: Visual identity pass (about 1–2 days)
 
 - **Matchday, not SaaS.** Use the unused `CompetitionSurface` and the competition logos already shipped in `public/logos/VFA_*_logo.webp` (only the footer uses them today) on competition pages, match cards, fixture headers and `CompetitionBadge`.
 - **Gold** means honours and money only. Scores, points and stats use Sora with tabular figures.
@@ -315,14 +531,14 @@ Adds information using data the app already stores and shows somewhere:
 - **Auction.** One auction look (finish D5). `board-grid` and `hatch` become global textures. One gated "SOLD" celebration using the existing `auc-pulse-ring`, respecting reduced motion.
 - **Bangla.** A shared language toggle for key labels and empty states beyond the auction (the strings are client-side, with no database change).
 
-**Total estimate:** about 13–18 working days of implementation, done phase by phase with review. Phases 0 and 1 (about 2–2½ days) are the part to finish before the real auction.
+**Total estimate:** about 19–26 working days of implementation, done phase by phase with review. Phases 0 and 1 (about 2–2½ days) are the part to finish before the real auction. Phase 2 has to land before Phases 3–7, because they all build on its components, responsive system and shell variants.
 
 ---
 
-## 5. Verification gate (every phase)
+## 7. Verification gate (every phase)
 
 1. `npm run typecheck`, `npm run lint`, unit tests and DB tests all green, and a production build.
-2. **Browser sweep** of every touched route at 390, 768 and 1280 px:
+2. **Device-matrix sweep** of every touched route at 320, 360, 390, 430, landscape 740×360, 600 (foldable), 768, 834, 1024, 1280, 1440, 1920 and 2560 px. Run it **twice: as the website, and as the app** (`?shell=app`). Check:
    - no horizontal overflow and no console errors;
    - CLS below 0.1;
    - tap targets at least 44 px;
@@ -330,17 +546,23 @@ Adds information using data the app already stores and shows somewhere:
    - screenshots reviewed by eye.
 3. `scripts/contrast-check.mjs` extended to the new token pairs; all pass.
 4. Keyboard pass on touched flows: visible focus, logical order, dialogs trap and return focus.
-5. Phase 1 only: a full demo-auction rehearsal on a real phone, in Bangla and in English.
+5. Text zoom to 200% and OS text size to 130%: nothing clips or overlaps.
+6. Real devices before each phase merges: an Android phone (Chrome, browser and installed), an iPhone (Safari, browser and Add to Home Screen), an iPad (portrait and landscape), and a desktop at 1920 px or more.
+7. Phase 1 only: a full demo-auction rehearsal on those devices, in Bangla and in English.
 
-## 6. Out of scope
+## 8. Out of scope
 
 - Database schema, RLS, triggers, RPCs and server actions' behaviour. A few fixes call existing actions differently, for example once per changed row; none changes what an action does.
 - New features with new data (for example appearances or clean sheets, which the database does not record).
+- A separate native app or app-store listing; the PWA is the app.
+- A service worker or offline caching (see decision 6).
 - Content corrections the owner must decide: the Season 08 totals mismatch (G6) and the Season 02/09 wording on Records.
 
-## 7. Decisions for the owner before implementation
+## 9. Decisions for the owner before implementation
 
-1. **Order.** Phases 0 and 1 before the real auction, then 2 → 6? (Recommended.)
+1. **Order.** Phases 0 and 1 before the real auction, then 2 → 7? (Recommended.)
 2. **Floating assistant button (G1).** Hide it on data-dense pages, or only shrink it and auto-hide it while scrolling?
 3. **Off-season pages (E1).** Embed the Season 08 archive in place (the table and results shown read-only), or only link to it?
-4. **Bangla beyond the auction (Phase 6).** Key labels only, or a full site toggle later?
+4. **Bangla beyond the auction (Phase 7).** Key labels only, or a full site toggle later?
+5. **App bottom tabs.** Home · Matches · Tables · Clubs · More, with Auction replacing Clubs while an auction is open? (Recommended.)
+6. **Offline.** Keep "no service worker" (an offline banner only), or plan a cached read-only mode later as its own project?
