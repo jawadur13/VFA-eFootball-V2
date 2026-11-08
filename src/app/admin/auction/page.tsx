@@ -3,7 +3,7 @@ import { authedClient } from "@/server/db";
 import { NoAccess } from "@/components/admin/no-access";
 import { PageHeader } from "@/components/ui/page-header";
 import { AdminDesk } from "@/features/auction-live/components/AdminDesk";
-import { AuctionReview, type ReviewLot } from "./review";
+import { AuctionReview, type ReviewLot, type ReviewRelease } from "./review";
 import { AuctionSetup, CreateAuction, type SetupLot } from "./setup";
 
 export const metadata = { title: "Auction" };
@@ -63,7 +63,7 @@ export default async function AdminAuctionPage() {
         supabase.rpc("auction_club_state", { p_auction: auction.id }),
         supabase
           .from("auction_lots")
-          .select("id, status, position, kept_team_id, sold_team_id, sold_price_tenths, keep_rank, order_no, players(name)")
+          .select("id, player_id, status, position, kept_team_id, sold_team_id, sold_price_tenths, keep_rank, order_no, players(name)")
           .eq("auction_id", auction.id)
           .order("order_no"),
         supabase.from("teams").select("id, name"),
@@ -92,7 +92,21 @@ export default async function AdminAuctionPage() {
           keepRank: l.keep_rank,
         }));
       const clubIds = new Set(state.map((c) => c.team_id));
+      const rosterRes =
+        state.length > 0
+          ? await supabase.from("players").select("id, name, team_id, status").in("team_id", [...clubIds])
+          : null;
+      const squadKey = new Set(
+        allLots
+          .filter((l) => l.status === "sold" || l.status === "kept")
+          .map((l) => `${l.player_id}:${(l.status === "kept" ? l.kept_team_id : l.sold_team_id) ?? ""}`),
+      );
+      const releases: ReviewRelease[] = (rosterRes?.data ?? [])
+        .filter((p) => p.team_id && !squadKey.has(`${p.id}:${p.team_id}`))
+        .map((p) => ({ teamId: p.team_id as string, name: p.name, retired: p.status === "retired" }))
+        .sort((a, b) => a.name.localeCompare(b.name));
       const broken =
+        rosterRes?.error ||
         stateRes.error || lotsRes.error || teamsRes.error || eventRes.error ||
         !seasonName ||
         state.length === 0 ||
@@ -127,6 +141,7 @@ export default async function AdminAuctionPage() {
               }))
               .sort((a, b) => a.name.localeCompare(b.name))}
             lots={squadLots}
+            releases={releases}
             notSoldCount={allLots.filter((l) => l.status === "unsold" || l.status === "queued").length}
             neverCameUp={allLots.filter((l) => l.status === "queued").length}
             confirmedCounts={

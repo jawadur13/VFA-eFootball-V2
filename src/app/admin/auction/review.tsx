@@ -26,6 +26,8 @@ export type ReviewLot = {
   keepRank: number | null;
 };
 
+export type ReviewRelease = { teamId: string; name: string; retired: boolean };
+
 const POS = ["GK", "DF", "MF", "FW"];
 
 export function AuctionReview({
@@ -34,6 +36,7 @@ export function AuctionReview({
   status,
   clubs,
   lots,
+  releases,
   notSoldCount,
   neverCameUp,
   confirmedCounts,
@@ -43,6 +46,7 @@ export function AuctionReview({
   status: "finished" | "confirmed";
   clubs: ReviewClub[];
   lots: ReviewLot[];
+  releases: ReviewRelease[];
   notSoldCount: number;
   neverCameUp: number;
   confirmedCounts: { players: number; spells: number; released: number | null } | null;
@@ -69,7 +73,7 @@ export function AuctionReview({
     notSoldCount > 0
       ? {
           key: "unsold",
-          text: `${notSoldCount} player${notSoldCount === 1 ? " was" : "s were"} not sold${neverCameUp > 0 ? ` (${neverCameUp} never came up)` : ""}. They are not added to a squad.`,
+          text: `${notSoldCount} player${notSoldCount === 1 ? " was" : "s were"} not sold${neverCameUp > 0 ? ` (${neverCameUp} never came up)` : ""}. They are not added to a squad (and are released if at a participating club).`,
         }
       : null,
   ].filter((w): w is { key: string; text: string } => w !== null);
@@ -162,6 +166,30 @@ export function AuctionReview({
             </fieldset>
           ) : (
             <p className="text-body text-fg-muted">Every club has 24 players and at least 2 goalkeepers.</p>
+          )}
+
+          {releases.length > 0 ? (
+            <div className="flex flex-col gap-2">
+              <p className="text-body font-medium text-fg">
+                Confirm will release {releases.length} player{releases.length === 1 ? "" : "s"} from participating clubs:
+              </p>
+              {clubs
+                .filter((c) => releases.some((r) => r.teamId === c.teamId))
+                .map((c) => (
+                  <p key={c.teamId} className="text-small text-fg-muted">
+                    <span className="font-medium text-fg">{c.name}:</span>{" "}
+                    {releases
+                      .filter((r) => r.teamId === c.teamId)
+                      .map((r) => (r.retired ? `${r.name} (retired)` : r.name))
+                      .join(", ")}
+                  </p>
+                ))}
+              {releases.some((r) => r.retired) ? (
+                <p className="text-small text-fg-subtle">Retired players are listed too; they are released like the rest.</p>
+              ) : null}
+            </div>
+          ) : (
+            <p className="text-body text-fg-muted">Confirm will not release anyone.</p>
           )}
 
           <p className="text-body text-fg-muted">

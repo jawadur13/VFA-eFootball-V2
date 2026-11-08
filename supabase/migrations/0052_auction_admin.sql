@@ -315,6 +315,7 @@ declare
   v_count int;
   v_written int;
   v_released int;
+  v_released_ids uuid[];
 begin
   perform auction__require_admin();
   a := auction__lock(p_auction, array['finished']::auction_status[]);
@@ -343,14 +344,23 @@ begin
   -- Owner decision: a player at a participating club who was not bought or kept
   -- by that club is released (free agent). Other clubs' players are untouched,
   -- and roster_memberships of earlier seasons stay as history.
-  update players p
-     set team_id = null, captain_rank = null
-   where p.team_id in (select ac.team_id from auction_clubs ac where ac.auction_id = p_auction)
-     and not exists (
-       select 1 from auction_lots l
-        where l.auction_id = p_auction and l.status in ('sold', 'kept')
-          and l.player_id = p.id and coalesce(l.sold_team_id, l.kept_team_id) = p.team_id);
-  get diagnostics v_released = row_count;
+  with released as (
+    update players p
+       set team_id = null, captain_rank = null
+     where p.team_id in (select ac.team_id from auction_clubs ac where ac.auction_id = p_auction)
+       and not exists (
+         select 1 from auction_lots l
+          where l.auction_id = p_auction and l.status in ('sold', 'kept')
+            and l.player_id = p.id and coalesce(l.sold_team_id, l.kept_team_id) = p.team_id)
+    returning p.id
+  )
+  select coalesce(array_agg(id), '{}'::uuid[]) into v_released_ids from released;
+  v_released := coalesce(array_length(v_released_ids, 1), 0);
+
+  -- Their open spells in this season end today (as transfer_player does).
+  update roster_memberships r
+     set left_on = greatest(v_today, r.joined_on)
+   where r.season_id = a.season_id and r.left_on is null and r.player_id = any(v_released_ids);
 
   -- Close an open spell on a different club, as transfer_player does (0038).
   update roster_memberships r

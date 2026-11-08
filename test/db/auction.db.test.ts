@@ -448,6 +448,13 @@ describe("admin functions (§4)", () => {
       await d.query("update players set team_id = $1 where id = $2", [other, outsider]);
       await d.query("update players set team_id = $1 where id = $2", [x.clubs.b, soldP]); // sold to A: moves, not released
     });
+    const other2 = (await one<{ id: string }>(
+      "insert into seasons (number, name, slug, status) values (91, 'Season 91', 'season-91', 'completed') returning id")).id;
+    const spell = async (sid: string, pl: string) => (await one<{ id: string }>(
+      "insert into roster_memberships (season_id, team_id, player_id, name, position, joined_on) values ($1, $2, $3, 'X', 'MF', current_date - 3) returning id",
+      [sid, x.clubs.a, pl])).id;
+    const sIn = await spell(x.season, atA);
+    const sOut = await spell(other2, atA);
     await run(x.adm, "select auction_start($1)", [x.auction]);
     await bid(x.mgr.a, x.lots[0], 30); await expire(x.lots[0]); await tick(x.auction); await tick(x.auction);
     await expire(x.lots[1]); await tick(x.auction);
@@ -461,6 +468,23 @@ describe("admin functions (§4)", () => {
     expect((await row(soldP)).team_id).toBe(x.clubs.a);
     const ev = await one<{ payload: { players_released: number } }>("select payload from auction_events where auction_id = $1 and kind = 'confirm'", [x.auction]);
     expect(ev.payload.players_released).toBe(2);
+    const left = async (id: string) => (await one<{ left_on: unknown }>("select left_on from roster_memberships where id = $1", [id])).left_on;
+    expect(await left(sIn)).not.toBeNull();
+    expect(await left(sOut)).toBeNull();
+  });
+
+  it("confirm keeps a player already at the club that keeps them, with their captain rank", async () => {
+    const x = await viaAdmin(["MF", "MF"]);
+    const p = (await one<{ player_id: string }>("select player_id from auction_lots where id = $1", [x.lots[0]])).player_id;
+    await as(db, { role: "service_role" }, (d) => d.query("update players set team_id = $1, captain_rank = 1 where id = $2", [x.clubs.b, p]));
+    await run(x.adm, "select auction_keep($1, $2)", [x.lots[0], x.clubs.b]);
+    await run(x.adm, "select auction_start($1)", [x.auction]);
+    await expire(x.lots[1]); await tick(x.auction);
+    await run(x.adm, "select auction_finish($1)", [x.auction]);
+    const res = (await run<{ r: { players_released: number } }>(x.adm, "select auction_confirm($1, 'CONFIRM SEASON 92') as r", [x.auction])).rows[0].r;
+    expect(res.players_released).toBe(0);
+    const row = await one<{ team_id: string; captain_rank: number }>("select team_id, captain_rank from players where id = $1", [p]);
+    expect(row).toEqual({ team_id: x.clubs.b, captain_rank: 1 });
   });
 
   it("add_lots keeps input order and refuses a retired player", async () => {

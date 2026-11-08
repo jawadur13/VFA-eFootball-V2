@@ -12,7 +12,7 @@ auction, served at **/auction-rule**. Ported from the standalone
 | `components/` | Page sections. `SubNav` replaces the original top bar (section links + language switch) |
 | `AuctionExplainer.tsx` | The page body, wrapped in `.auction-scope` |
 | `promo.ts` | `AUCTION_PROMO` — the one switch for the nav entry, home banner and sitemap entry |
-| `promo-links.tsx` | The nav entry (desktop "More" dropdown, phone menu) and the home banner |
+| `promo-links.tsx` | The nav entries (desktop "More" dropdown, phone menu): "Auction" and "Live auction" (/auction), and the home banner |
 
 Language: the switch in the section bar, remembered per browser (`localStorage`
 key `vfa-s9-lang`); `?lang=bn` / `?lang=en` forces one.
@@ -52,11 +52,12 @@ sitemap entry disappear; /auction-rule keeps working for anyone with the link.
    - Delete `src/features/auction-live/`, `src/app/(public)/auction/`,
      `src/app/dashboard/auction/` and `src/app/admin/auction/`.
    - `src/app/dashboard/dashboard-nav.tsx:13` — the `/dashboard/auction` item (and the
-     `AUCTION_PROMO` import at line 6 if nothing else uses it).
+     `AUCTION_PROMO` import at line 6 (delete it too, or the build breaks).
    - `src/app/admin/layout.tsx:97` — the `/admin/auction` NAV entry.
    - Public nav: the "Live auction" links are in `src/features/auction/promo-links.tsx`
      (`AuctionNavLink`, both variants) and `AUCTION_LIVE_HREF` in `promo.ts`; both go with
      step 1.
    - **Keep migrations 0049–0052.** The tables hold the auction's record (lots, bids,
      squads, events); dropping them loses it.
-7. `npm run typecheck && npm run lint && npm test` — the test count drops by 22.
+7. `npm run typecheck && npm run lint && npm test` — the test count drops by the explainer's tests and by the `src/features/auction-live` test files too; just run `npm test` and expect it to pass.
+8. Harmless leftovers: the `auction.run` capability (migrations/permissions) and the auction comment in `supabase-browser.ts`.
