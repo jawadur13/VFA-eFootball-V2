@@ -67,12 +67,14 @@ export default function manifest(): MetadataRoute.Manifest {
     ],
     /*
       Chrome's richer install sheet shows these, and without any it warns
-      "Richer PWA Install UI won't be available". Narrow for phones, wide for
-      desktop; captured from the live site.
+      "Richer PWA Install UI won't be available". The narrow ones are real
+      captures of a 390×844 phone at 2x — the same three the install card shows
+      (`public/install`) — and the wide one is desktop.
     */
     screenshots: [
-      { src: "/screenshots/home-narrow.png", sizes: "540x1170", type: "image/png", form_factor: "narrow", label: "Home: the gameweek and latest results" },
-      { src: "/screenshots/standings-narrow.png", sizes: "540x1170", type: "image/png", form_factor: "narrow", label: "Standings" },
+      { src: "/install/home.webp", sizes: "780x1688", type: "image/webp", form_factor: "narrow", label: "Home: the season at a glance" },
+      { src: "/install/standings.webp", sizes: "780x1688", type: "image/webp", form_factor: "narrow", label: "League standings" },
+      { src: "/install/auction.webp", sizes: "780x1688", type: "image/webp", form_factor: "narrow", label: "The player auction" },
       { src: "/screenshots/home-wide.png", sizes: "1280x800", type: "image/png", form_factor: "wide", label: "Home on desktop" },
     ],
     /*

@@ -55,6 +55,13 @@ const LEGACY_KEYS = ["vfa.install.snoozed", "vfa.install.refused"];
 */
 const DONE_KEY = "vfa.install.done";
 
+/** The same three captures the manifest offers Chrome's install sheet. */
+const SCREENSHOTS = [
+  { src: "/install/home.webp", alt: "Home: the season at a glance" },
+  { src: "/install/standings.webp", alt: "League standings" },
+  { src: "/install/auction.webp", alt: "The player auction" },
+] as const;
+
 const read = (key: string) => {
   try {
     return window.localStorage.getItem(key);
@@ -115,7 +122,9 @@ export function InstallPrompt() {
     window.addEventListener("appinstalled", onInstalled);
 
     const timer = setTimeout(() => {
+      // The app shell (installed, or `?shell=app` while testing) never asks.
       const standalone =
+        document.documentElement.dataset.shell === "app" ||
         window.matchMedia("(display-mode: standalone)").matches ||
         ("standalone" in window.navigator &&
           (window.navigator as Navigator & { standalone?: boolean }).standalone === true);
@@ -169,84 +178,105 @@ export function InstallPrompt() {
 
   return (
     /*
-      A card near the top, floating over the content.
+      An app-store card, floating at the bottom where the thumb is.
 
-      `pt-safe` on the band rather than a margin on the card: installed, the page
-      reaches under the status bar, and the gap has to be whatever that phone's
-      notch needs rather than a number guessed here. `--pt-safe-min` keeps a
-      sensible gap on a phone with no notch at all.
+      Website only: `app:hidden` is the belt to the shell check's braces above,
+      so the installed app can never show it even if the timer races the shell.
+
+      `pb-safe` on the band rather than a margin on the card, so the gap is
+      whatever the home indicator needs; `--pb-safe-min` keeps a sensible gap on
+      a phone without one.
 
       `pointer-events-none` on the band and `auto` on the card, so the empty
       strip either side does not swallow taps meant for the page underneath.
     */
     <div
-      className="pointer-events-none fixed inset-x-0 top-0 z-50 px-3 pt-safe md:hidden"
-      style={{ ["--pt-safe-min" as string]: "0.75rem" }}
+      className="pointer-events-none fixed inset-x-0 bottom-0 z-50 px-3 pb-safe md:hidden app:hidden"
+      style={{ ["--pb-safe-min" as string]: "0.75rem" }}
     >
-      <div
+      <section
         role="dialog"
-        aria-label="Install the VFA app"
-        className="pointer-events-auto mx-auto flex max-w-md items-start gap-3 rounded-2xl border border-border bg-bg-elev/95 p-3 shadow-e3 backdrop-blur"
+        aria-labelledby="install-card-title"
+        aria-describedby="install-card-desc"
+        className="pointer-events-auto mx-auto flex max-w-md flex-col gap-3 rounded-2xl border border-border bg-bg-elev/95 p-4 shadow-e3 backdrop-blur"
       >
-        <Image
-          src="/icon-192.png"
-          alt=""
-          width={40}
-          height={40}
-          className="mt-0.5 shrink-0 rounded-xl"
-        />
-        <div className="flex min-w-0 flex-1 flex-col gap-2">
-          <div>
-            <p className="text-body font-medium text-fg">Install the VFA app</p>
-            <p className="text-small text-fg-muted">
-              {installEvent
-                ? "Full screen, off your home screen, no browser bar."
-                : "Add it to your home screen — it opens without the browser bar."}
+        <div className="flex items-start gap-3">
+          <Image
+            src="/icon-192.png"
+            alt=""
+            width={64}
+            height={64}
+            className="size-16 shrink-0 rounded-[22%] border border-border"
+          />
+          <div className="min-w-0 flex-1 pt-1">
+            <p id="install-card-title" className="font-display text-subtitle font-semibold text-fg">
+              VFA
+            </p>
+            <p id="install-card-desc" className="truncate text-small text-fg-muted">
+              Matches, tables and the auction.
             </p>
           </div>
-
-          {installEvent ? (
-            /*
-              Install and nothing beside it. A "Not now" would be a second way
-              to refuse, and the ✕ above is already that one — two of them only
-              makes it unclear which is remembered.
-            */
-            <Button size="sm" className="self-start" onClick={install}>
-              <Download className="size-4" aria-hidden />
-              Install
-            </Button>
-          ) : (
-            /*
-              No button can do this without the event. Safari's Share sheet and
-              Chrome's menu are the only routes, so the prompt names the taps
-              rather than pretending it can do it for them.
-            */
-            <p className="flex flex-wrap items-center gap-1 text-small text-fg-body">
-              Tap
-              {isIOS ? (
-                <Share className="size-4 text-accent-blue" aria-hidden />
-              ) : (
-                <MoreVertical className="size-4 text-accent-blue" aria-hidden />
-              )}
-              <span className="font-medium">{isIOS ? "Share" : "Menu"}</span>
-              then
-              <Plus className="size-4 text-accent-blue" aria-hidden />
-              <span className="font-medium">
-                {isIOS ? "Add to Home Screen" : "Install app"}
-              </span>
-            </p>
-          )}
+          <button
+            type="button"
+            aria-label="Dismiss"
+            onClick={dismiss}
+            className="-mt-2 -mr-2 inline-flex size-11 shrink-0 items-center justify-center rounded-md text-fg-subtle hover:bg-bg-hover hover:text-fg focus-visible:outline-2 focus-visible:outline-ring"
+          >
+            <X className="size-4" aria-hidden />
+          </button>
         </div>
 
-        <button
-          type="button"
-          aria-label="Dismiss"
-          onClick={dismiss}
-          className="-mt-1 -mr-1 shrink-0 rounded-md p-2 text-fg-subtle hover:bg-bg-hover hover:text-fg"
-        >
-          <X className="size-4" aria-hidden />
-        </button>
-      </div>
+        {/*
+          Real captures of the site at 390×844 (public/install). Decorative in
+          the sense that the description already says what the app is, but
+          labelled anyway — they are the thing being sold. Dropped on a short
+          (landscape) screen, where they would push the card off the top.
+        */}
+        <ul className="flex gap-2 short:hidden" aria-label="Screenshots">
+          {SCREENSHOTS.map((shot) => (
+            <li key={shot.src} className="min-w-0 flex-1">
+              <Image
+                src={shot.src}
+                alt={shot.alt}
+                width={390}
+                height={844}
+                sizes="120px"
+                className="h-auto max-h-48 w-full rounded-lg border border-border object-cover object-top"
+              />
+            </li>
+          ))}
+        </ul>
+
+        {installEvent ? (
+          /*
+            Install and nothing beside it. A "Not now" would be a second way to
+            refuse, and the ✕ above is already that one — two of them only makes
+            it unclear which is remembered.
+          */
+          <Button size="lg" className="w-full pointer-coarse:min-h-11" onClick={install}>
+            <Download className="size-4" aria-hidden />
+            Install
+          </Button>
+        ) : (
+          /*
+            No button can do this without the event. Safari's Share sheet and
+            Chrome's menu are the only routes, so the card names the taps rather
+            than pretending it can do it for them.
+          */
+          <p className="flex flex-wrap items-center justify-center gap-1 rounded-lg bg-bg-raised/60 px-3 py-2.5 text-small text-fg-body">
+            Tap
+            {isIOS ? (
+              <Share className="size-4 text-accent-blue" aria-hidden />
+            ) : (
+              <MoreVertical className="size-4 text-accent-blue" aria-hidden />
+            )}
+            <span className="font-medium">{isIOS ? "Share" : "Menu"}</span>
+            then
+            <Plus className="size-4 text-accent-blue" aria-hidden />
+            <span className="font-medium">{isIOS ? "Add to Home Screen" : "Install app"}</span>
+          </p>
+        )}
+      </section>
     </div>
   );
 }
