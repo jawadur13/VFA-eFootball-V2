@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { DESIGN_SHADOWS, DESIGN_TEXT_SIZES, cn, slugify } from "@/lib/utils";
+import { DESIGN_RADII, DESIGN_SHADOWS, DESIGN_TEXT_SIZES, cn, slugify } from "@/lib/utils";
 import { teamInitials, outcome } from "@/lib/competitions";
 
 describe("cn — design-system class names", () => {
@@ -51,6 +51,24 @@ describe("cn — design-system class names", () => {
   it("dedupes radii", () => {
     expect(cn("rounded-xl", "rounded-2xl")).toBe("rounded-2xl");
     expect(cn("rounded-lg", "rounded-md")).toBe("rounded-md");
+  });
+
+  it("knows every non-t-shirt --radius-* role defined in globals.css", () => {
+    const css = readFileSync(join(process.cwd(), "src/app/globals.css"), "utf8");
+    const roles = [
+      ...new Set([...css.matchAll(/^\s*--radius-([a-z0-9]+):/gm)].map((m) => m[1])),
+    ].filter((n) => !/^(\d?x?s|sm|md|lg|\d?xl)$/.test(n));
+    expect([...DESIGN_RADII].sort()).toEqual(roles.sort());
+  });
+
+  it("treats the radius roles as radii", () => {
+    expect(cn("rounded-xl", "rounded-card")).toBe("rounded-card");
+    expect(cn("rounded-card", "rounded-xl")).toBe("rounded-xl");
+    expect(cn("rounded-md", "rounded-control")).toBe("rounded-control");
+    expect(cn("rounded-2xl", "rounded-sheet")).toBe("rounded-sheet");
+    expect(cn("rounded-control", "rounded-sheet")).toBe("rounded-sheet");
+    // A side or corner role still layers over the whole-box one.
+    expect(cn("rounded-card", "rounded-t-sheet")).toBe("rounded-card rounded-t-sheet");
   });
 
   it("dedupes font families including font-display", () => {

@@ -37,7 +37,8 @@ export function PageContainer({
   ...props
 }: React.ComponentProps<"div"> & {
   kind: PageKind;
-  as?: "div" | "section" | "article" | "main";
+  /** Not "main": the layout already renders the page's one <main>. */
+  as?: "div" | "section" | "article";
 }) {
   const Comp = Tag as "div";
   return (

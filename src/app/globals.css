@@ -251,17 +251,18 @@
   */
   /*
     Display, title and score are fluid (spec §5.2): each grows linearly from
-    its phone size at 360 px to today's desktop size at 1280 px and stops
-    there, so nothing jumps at a breakpoint and desktop is unchanged.
+    its phone size at 360 px to today's desktop size at 1024 px (lg) and
+    stops there, so nothing jumps at a breakpoint and laptops, large
+    tablets and desktops keep today's sizes.
     The rem part of each middle term keeps them following the user's font
     size setting, not only the window.
       display 32 → 40 px · title 20 → 24 px · score 28 → 32 px
   */
-  --text-display: clamp(2rem, 1.8043rem + 0.8696vw, 2.5rem);
+  --text-display: clamp(2rem, 1.7289rem + 1.2048vw, 2.5rem);
   --text-display--line-height: 1.1;
   --text-display--font-weight: 700;
 
-  --text-title: clamp(1.25rem, 1.1522rem + 0.4348vw, 1.5rem);
+  --text-title: clamp(1.25rem, 1.1145rem + 0.6024vw, 1.5rem);
   --text-title--line-height: 1.33;
   --text-title--font-weight: 700;
 
@@ -275,7 +276,7 @@
   --text-small: 0.8125rem;
   --text-small--line-height: 1.54;
 
-  --text-score: clamp(1.75rem, 1.6522rem + 0.4348vw, 2rem);
+  --text-score: clamp(1.75rem, 1.6145rem + 0.6024vw, 2rem);
   --text-score--line-height: 1;
   --text-score--font-weight: 700;
 

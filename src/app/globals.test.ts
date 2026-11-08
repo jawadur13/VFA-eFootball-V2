@@ -19,13 +19,16 @@ describe("fluid type (spec §5.2)", () => {
     ["display", 32, 40],
     ["title", 20, 24],
     ["score", 28, 32],
-  ])("%s runs from its phone size at 360px to today's desktop size", (token, phone, desktop) => {
+  ])("%s runs from its phone size at 360px to today's desktop size at 1024px",(token, phone, desktop) => {
     expect(fluidPx(token, 320)).toBeCloseTo(phone, 1);
     expect(fluidPx(token, 360)).toBeCloseTo(phone, 1);
     const mid = fluidPx(token, 600);
     expect(mid).toBeGreaterThan(phone);
     expect(mid).toBeLessThan(desktop);
-    expect(fluidPx(token, 1280)).toBeCloseTo(desktop, 1);
+    // Desktop size from lg (1024) up: laptops and large tablets are unchanged.
+    expect(fluidPx(token, 1023)).toBeLessThan(desktop);
+    expect(fluidPx(token, 1024)).toBeCloseTo(desktop, 1);
+    expect(fluidPx(token, 1280)).toBe(desktop);
     expect(fluidPx(token, 1440)).toBe(desktop);
   });
 });

@@ -20,14 +20,18 @@ export const DESIGN_TEXT_SIZES = [
   "rank",
 ] as const;
 export const DESIGN_SHADOWS = ["e1", "e2", "e3"] as const;
+/** Radius roles (`--radius-control|card|sheet`): `rounded-card` replaces `rounded-xl`. */
+export const DESIGN_RADII = ["control", "card", "sheet"] as const;
 
 const twMerge = extendTailwindMerge({
   extend: {
     theme: {
       text: [...DESIGN_TEXT_SIZES],
       shadow: [...DESIGN_SHADOWS],
-      // Radii (`--radius-sm|md|lg|xl`) are Tailwind's own t-shirt names and
-      // `font-display` is a plain family name: tailwind-merge handles both.
+      // The t-shirt radii (`--radius-sm…2xl`) are Tailwind's own names and
+      // tailwind-merge knows them; the role names are ours.
+      radius: [...DESIGN_RADII],
+      // `font-display` is a plain family name: tailwind-merge handles it.
     },
   },
   override: {

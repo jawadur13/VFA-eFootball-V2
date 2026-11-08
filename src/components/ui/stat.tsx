@@ -28,7 +28,7 @@ export function StatTile({ label, value, hint, tone = "default", className }: St
     <Surface padded={false} className={cn("flex min-w-0 flex-col gap-1 p-4", className)}>
       <span className="text-small break-words text-fg-subtle">{label}</span>
       <span className={statValueClass(tone)}>{value}</span>
-      {hint ? <span className="text-small break-words text-fg-muted">{hint}</span> : null}
+      {hint ? <span className="text-small break-words text-fg-subtle">{hint}</span> : null}
     </Surface>
   );
 }
