@@ -1,31 +1,62 @@
 import { describe, expect, it } from "vitest";
-import { activeFilterCount, applyDraft, sheetParams, syncSearch, withChanges } from "./filters.logic";
+import {
+  activeFilterCount,
+  applyDraft,
+  sentSearch,
+  sheetParams,
+  syncSearch,
+  withChanges,
+} from "./filters.logic";
 
 describe("syncSearch", () => {
   it("does nothing while the URL has not moved", () => {
-    expect(syncSearch({ url: "ab", sent: null }, "ab", "abc")).toBeNull();
+    expect(syncSearch({ url: "ab", pending: [] }, "ab", "abc")).toBeNull();
   });
 
   it("keeps the typed text when the URL catches up with its own debounce", () => {
-    expect(syncSearch({ url: "", sent: "sal" }, "sal", "sala")).toEqual({
-      seen: { url: "sal", sent: null },
+    expect(syncSearch({ url: "", pending: ["sal"] }, "sal", "sala")).toEqual({
+      seen: { url: "sal", pending: [] },
       value: "sala",
     });
   });
 
-  it("adopts a value the box did not send (Back, an outside clear)", () => {
-    expect(syncSearch({ url: "sal", sent: null }, "", "sal")).toEqual({
-      seen: { url: "", sent: null },
-      value: "",
-    });
-    expect(syncSearch({ url: "", sent: null }, "sal", "")).toEqual({
-      seen: { url: "sal", sent: null },
-      value: "sal",
+  it("ignores its own in-flight searches landing one by one", () => {
+    let seen = sentSearch(sentSearch({ url: "", pending: [] }, "a"), "ab");
+    expect(seen.pending).toEqual(["a", "ab"]);
+
+    // The older search lands first: still ours, the typing is kept.
+    const first = syncSearch(seen, "a", "abc");
+    expect(first).toEqual({ seen: { url: "a", pending: ["ab"] }, value: "abc" });
+    seen = first!.seen;
+
+    // Then the newer one: ours too, and nothing is waiting any more.
+    const second = syncSearch(seen, "ab", "abc");
+    expect(second).toEqual({ seen: { url: "ab", pending: [] }, value: "abc" });
+  });
+
+  it("adopts an outside change while its own searches are in flight", () => {
+    const seen = sentSearch(sentSearch({ url: "", pending: [] }, "a"), "ab");
+    expect(syncSearch(seen, "luis", "abc")).toEqual({
+      seen: { url: "luis", pending: [] },
+      value: "luis",
     });
   });
 
-  it("adopts the URL when it moves somewhere other than what was sent", () => {
-    expect(syncSearch({ url: "a", sent: "ab" }, "", "ab")?.value).toBe("");
+  it("does not wait for a value the URL already shows", () => {
+    const seen = { url: "a", pending: [] };
+    expect(sentSearch(seen, "a")).toBe(seen);
+    expect(sentSearch({ url: "a", pending: ["ab"] }, "a").pending).toEqual(["ab", "a"]);
+  });
+
+  it("adopts a value the box did not send (Back, an outside clear)", () => {
+    expect(syncSearch({ url: "sal", pending: [] }, "", "sal")).toEqual({
+      seen: { url: "", pending: [] },
+      value: "",
+    });
+    expect(syncSearch({ url: "", pending: [] }, "sal", "")).toEqual({
+      seen: { url: "sal", pending: [] },
+      value: "sal",
+    });
   });
 });
 

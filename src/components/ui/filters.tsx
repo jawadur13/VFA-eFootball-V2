@@ -19,6 +19,7 @@ import { cn } from "@/lib/utils";
 import {
   activeFilterCount,
   applyDraft,
+  sentSearch,
   sheetParams,
   syncSearch,
   withChanges,
@@ -100,13 +101,14 @@ export function SearchInput({
   const { params, setParams, pending } = useParamSource();
   const urlValue = params.get(param) ?? "";
   const [value, setValue] = React.useState(urlValue);
-  const [seen, setSeen] = React.useState<SearchSync>({ url: urlValue, sent: null });
+  const [seen, setSeen] = React.useState<SearchSync>({ url: urlValue, pending: [] });
   const timer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
 
   /*
     Follow the URL when something else moves it — Back, a "Clear search"
-    elsewhere on the page — but not when it is only this box's own debounce
-    landing (`syncSearch`). Adjusted during render, React's pattern for state
+    elsewhere on the page — but not when it is one of this box's own
+    searches landing, however many are in flight (`syncSearch`). Adjusted
+    during render, React's pattern for state
     that follows a prop, so there is no effect and the input never remounts:
     focus stays where it is.
   */
@@ -120,9 +122,10 @@ export function SearchInput({
     (next: string) => {
       if (timer.current) clearTimeout(timer.current);
       const sent = next.trim();
-      setSeen((cur) => ({ ...cur, sent }));
       timer.current = setTimeout(() => {
         timer.current = null;
+        // Recorded as it is sent, so every search still in flight is known.
+        setSeen((cur) => sentSearch(cur, sent));
         setParams({ [param]: sent || null });
       }, 300);
     },
@@ -165,7 +168,7 @@ export function SearchInput({
             setValue("");
             if (timer.current) clearTimeout(timer.current);
             timer.current = null;
-            setSeen((cur) => ({ ...cur, sent: "" }));
+            setSeen((cur) => sentSearch(cur, ""));
             setParams({ [param]: null });
           }}
           className="absolute inset-y-0 right-0 flex w-9 items-center justify-center text-fg-subtle transition-colors hover:text-fg"
