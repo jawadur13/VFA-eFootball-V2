@@ -14,6 +14,7 @@ import {
   LayoutDashboard,
   ListOrdered,
   LogIn,
+  LogOut,
   Medal,
   Newspaper,
   Radio,
@@ -27,6 +28,7 @@ import {
 } from "lucide-react";
 import { COMPETITION_META } from "@/lib/competitions";
 import { getActor, isAdmin } from "@/server/auth";
+import { logout } from "@/app/(auth)/actions";
 import { getCurrentSeason } from "@/server/public/seasons";
 import { listCompetitions } from "@/server/public/competitions";
 
@@ -153,10 +155,35 @@ async function AccountRows() {
   if (!actor) return <RowLink {...LOGIN} />;
   const manager = actor.role === "manager";
   const admin = isAdmin(actor);
-  // Signed in with nowhere to work (no club, no admin capability): the group
-  // still says who is signed in, and the login page lets them switch account.
+  /*
+    Signed in with nowhere to work (no club, no admin capability): the group
+    still says who is signed in, as plain text, and offers Sign out. Not a link
+    to /login: the proxy sends a signed-in visitor on from there, back to /.
+  */
   if (!manager && !admin) {
-    return <RowLink href="/login" label={`Signed in as ${actor.displayName}`} icon={UserRound} />;
+    return (
+      <>
+        <li className="flex min-h-14 items-center gap-3 px-4 py-2 text-body text-fg">
+          <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-bg-raised text-fg-muted">
+            <UserRound className="size-[18px]" aria-hidden="true" />
+          </span>
+          <span className="min-w-0 flex-1 truncate">Signed in as {actor.displayName}</span>
+        </li>
+        <li>
+          <form action={logout}>
+            <button
+              type="submit"
+              className="flex min-h-14 w-full items-center gap-3 px-4 py-2 text-left text-body text-fg transition-colors hover:bg-bg-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset"
+            >
+              <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-bg-raised text-fg-muted">
+                <LogOut className="size-[18px]" aria-hidden="true" />
+              </span>
+              <span className="min-w-0 flex-1 truncate">Sign out</span>
+            </button>
+          </form>
+        </li>
+      </>
+    );
   }
   return (
     <>
