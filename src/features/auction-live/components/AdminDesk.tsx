@@ -1,5 +1,6 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { auctionAction, type AuctionRpc } from "@/app/admin/auction/actions";
 import { useAuction } from "../client/use-auction";
 import { LotCard } from "./LotCard";
@@ -15,6 +16,13 @@ export function AdminDesk({ auctionId }: { auctionId: string }) {
   const [onBehalf, setOnBehalf] = useState("");
   const [fields, setFields] = useState<{ timer: string; step: string; gap: string } | null>(null);
   const [saved, setSaved] = useState(false);
+  const router = useRouter();
+  const status = snap?.auction.status;
+
+  // The server page switches screens on status; refresh when it leaves live/paused (Finish, another tab).
+  useEffect(() => {
+    if (status && status !== "live" && status !== "paused") router.refresh();
+  }, [status, router]);
 
   if (!snap) {
     return loadError ? (
@@ -26,13 +34,18 @@ export function AdminDesk({ auctionId }: { auctionId: string }) {
   }
 
   const a = snap.auction;
+  if (a.status !== "live" && a.status !== "paused") {
+    return <p role="status" className="text-body text-fg-muted">The auction is {a.status} — refreshing…</p>;
+  }
   const paused = a.status === "paused";
   const run = async (name: AuctionRpc, args: Record<string, unknown>) => {
     setBusy(true);
     setError(null);
+    setSaved(false);
     try {
       const r = await auctionAction(name, args);
       if (r.error) setError(r.error);
+      else router.refresh();
       return !r.error;
     } catch {
       setError("Could not reach the server. Check your connection and try again.");
@@ -41,6 +54,7 @@ export function AdminDesk({ auctionId }: { auctionId: string }) {
       setBusy(false);
     }
   };
+  const nothingSold = !snap.lots.some((l) => l.status === "sold");
   const queued = snap.lots.filter((l) => l.status === "queued").sort((x, y) => x.order_no - y.order_no);
   const unsold = snap.lots.filter((l) => l.status === "unsold").sort((x, y) => x.order_no - y.order_no);
 
@@ -52,6 +66,7 @@ export function AdminDesk({ auctionId }: { auctionId: string }) {
     const step = Math.round(stepCR * 10);
     if (!Number.isInteger(timer) || timer < 1) return setError("The timer must be a whole number of seconds, at least 1.");
     if (!Number.isInteger(gap) || gap < 0) return setError("The gap must be a whole number of seconds, 0 or more.");
+    if (!/^d+(.d)?$/.test(f.step.trim())) return setError("Use one decimal, e.g. 0.2");
     if (!Number.isFinite(stepCR) || step < 1) return setError("The bid step must be at least 0.1 CR.");
     if (await run("auction_settings", { p_auction: a.id, p_timer: timer, p_step: step, p_gap: gap })) {
       setFields(null);
@@ -69,10 +84,10 @@ export function AdminDesk({ auctionId }: { auctionId: string }) {
       <span className="flex gap-1">
         <button type="button" disabled={!paused || busy} onClick={() => run("auction_pick", { p_lot: l.id })}
           title={paused ? undefined : "Pause first to pick the next player"}
-          className="min-h-9 rounded bg-bg-hover px-3 disabled:opacity-40">Pick</button>
+          className="min-h-11 rounded bg-bg-hover px-3 disabled:opacity-40">Pick</button>
         {l.status === "unsold" ? (
           <button type="button" disabled={busy} onClick={() => run("auction_requeue", { p_lot: l.id })}
-            className="min-h-9 rounded bg-bg-hover px-3 disabled:opacity-40">Re-queue</button>
+            className="min-h-11 rounded bg-bg-hover px-3 disabled:opacity-40">Re-queue</button>
         ) : null}
       </span>
     </li>
@@ -88,7 +103,7 @@ export function AdminDesk({ auctionId }: { auctionId: string }) {
           <button type="button" disabled={busy} onClick={() => run("auction_resume", { p_auction: a.id })}
             className="min-h-11 rounded-xl bg-accent-blue px-8 font-display text-lg text-bg disabled:opacity-50">Resume</button>
         )}
-        <button type="button" disabled={busy} onClick={() => run("auction_undo_last", { p_auction: a.id })}
+        <button type="button" disabled={busy || nothingSold} onClick={() => run("auction_undo_last", { p_auction: a.id })}
           className="min-h-11 rounded-xl bg-bg-hover px-4 disabled:opacity-50">Undo last sale</button>
         <button type="button" disabled={busy}
           onClick={() => { if (window.confirm("Finish the auction? Bidding stops for everyone.")) void run("auction_finish", { p_auction: a.id }); }}
@@ -113,7 +128,7 @@ export function AdminDesk({ auctionId }: { auctionId: string }) {
             <h3 className="text-subtitle font-display">Bid on behalf</h3>
             <label htmlFor="desk-onbehalf" className="sr-only">Club to bid for</label>
             <select id="desk-onbehalf" value={onBehalf} onChange={(e) => setOnBehalf(e.target.value)}
-              className="mt-2 w-full rounded-md bg-bg-hover p-2">
+              className="mt-2 min-h-11 w-full rounded-md bg-bg-hover p-2">
               <option value="">Choose a club…</option>
               {snap.clubs.map((c) => <option key={c.team_id} value={c.team_id}>{c.name}</option>)}
             </select>
