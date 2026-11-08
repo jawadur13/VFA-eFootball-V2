@@ -4,7 +4,9 @@ import { createBrowserClient } from "@supabase/ssr";
 import type { Database } from "@/lib/database.types";
 
 /**
- * The browser-side client, used only for Storage uploads.
+ * The browser-side client, used for Storage uploads and for the live auction
+ * (`src/features/auction-live`), whose bids, ticks and Realtime go straight to
+ * Supabase so the auction costs no Vercel server time.
  *
  * Everything else goes through a server action, but a file has to travel from
  * the browser to Storage directly — routing megabytes through a server action
