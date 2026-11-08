@@ -68,8 +68,9 @@ export function PlayerDialog({
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         {editing ? (
-          <Button variant="ghost" size="icon" aria-label="Edit player">
+          <Button variant="ghost" size="sm" aria-label={`Edit ${player!.name}`}>
             <Pencil className="size-4" />
+            Edit
           </Button>
         ) : (
           <Button disabled={teams.length === 0}>

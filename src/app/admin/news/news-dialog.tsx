@@ -60,8 +60,9 @@ export function NewsDialog({ article }: { article?: Article }) {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         {editing ? (
-          <Button variant="ghost" size="icon" aria-label="Edit article">
+          <Button variant="ghost" size="sm" aria-label={`Edit ${article!.title}`}>
             <Pencil className="size-4" />
+            Edit
           </Button>
         ) : (
           <Button>

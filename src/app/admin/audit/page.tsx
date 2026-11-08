@@ -16,6 +16,7 @@ import { EmptyState } from "@/components/public/empty-state";
 import { Pagination, parsePage } from "@/components/public/pagination";
 import { Badge } from "@/components/ui/badge";
 import { DateRange } from "./date-range";
+import { ChangesTable } from "./changes-table";
 
 export const metadata = { title: "Activity log" };
 
@@ -186,32 +187,13 @@ export default async function AdminAuditPage({
                 </div>
 
                 {changes.length > 0 ? (
-                  <div className="overflow-x-auto rounded-lg bg-bg-raised">
-                    <table className="w-full text-small">
-                      <thead>
-                        <tr className="text-left text-fg-subtle">
-                          <th className="px-3 py-2 font-medium">What</th>
-                          <th className="px-3 py-2 font-medium">Was</th>
-                          <th className="px-3 py-2 font-medium">Is now</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {changes.map((change) => (
-                          <tr key={change.field} className="align-top">
-                            <td className="px-3 py-2 font-medium text-fg-body">
-                              {fieldLabel(change.field)}
-                            </td>
-                            <td className="max-w-64 px-3 py-2 break-words text-fg-muted">
-                              {change.before}
-                            </td>
-                            <td className="max-w-64 px-3 py-2 break-words text-fg">
-                              {change.after}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
+                  <ChangesTable
+                    caption={`What changed: ${sentence}`}
+                    changes={changes.map((change) => ({
+                      ...change,
+                      label: fieldLabel(change.field),
+                    }))}
+                  />
                 ) : (
                   <p className="text-small text-fg-subtle">
                     {row.before || row.after

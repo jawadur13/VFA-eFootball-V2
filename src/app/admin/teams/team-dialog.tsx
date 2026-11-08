@@ -52,8 +52,9 @@ export function TeamDialog({ team }: { team?: Team }) {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         {editing ? (
-          <Button variant="ghost" size="icon" aria-label="Edit team">
+          <Button variant="ghost" size="sm" aria-label={`Edit ${team!.name}`}>
             <Pencil className="size-4" />
+            Edit
           </Button>
         ) : (
           <Button>

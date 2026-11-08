@@ -67,8 +67,9 @@ export function ManagerDialog({
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         {editing ? (
-          <Button variant="ghost" size="icon" aria-label="Edit manager">
+          <Button variant="ghost" size="sm" aria-label={`Edit ${manager!.name}`}>
             <Pencil className="size-4" />
+            Edit
           </Button>
         ) : (
           <Button>

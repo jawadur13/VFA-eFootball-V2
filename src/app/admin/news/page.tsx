@@ -1,33 +1,13 @@
 import { requireAdmin, can } from "@/server/auth";
 import { authedClient } from "@/server/db";
 import { NoAccess } from "@/components/admin/no-access";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { formatLeague } from "@/lib/league-time";
 import { NewsDialog } from "./news-dialog";
-import { DeleteButton } from "@/components/delete-button";
-import { deleteNews } from "./actions";
+import { NewsTable } from "./news-table";
 import { PageHeader } from "@/components/ui/page-header";
-import {
-  FilterBar,
-  FilterSelect,
-  SearchInput,
-  SortHeader,
-} from "@/components/ui/filters";
-import { EmptyState } from "@/components/public/empty-state";
+import { FilterBar, FilterSelect, SearchInput } from "@/components/ui/filters";
 import { likePattern, parseListParams } from "@/lib/list-params";
 
 export const metadata = { title: "News" };
-
-const dateFmt = {
-  format: (value: string | Date) => formatLeague(value, "date"),
-};
 
 /** Newest first, because the article you want is nearly always the last one. */
 const SORTABLE = ["created_at", "title", "status", "published_at"] as const;
@@ -88,77 +68,11 @@ export default async function AdminNewsPage({
         />
       </FilterBar>
 
-      <div className="overflow-x-auto rounded-xl bg-bg-elev shadow-e1">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>
-                <SortHeader field="title">Title</SortHeader>
-              </TableHead>
-              <TableHead className="w-28">
-                <SortHeader field="status">Status</SortHeader>
-              </TableHead>
-              <TableHead className="w-32">
-                <SortHeader field="created_at">Date</SortHeader>
-              </TableHead>
-              <TableHead className="w-24 sticky right-0 bg-bg-elev shadow-[-8px_0_8px_-8px_rgba(0,0,0,.4)] text-right">Actions</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {articles && articles.length > 0 ? (
-              articles.map((a) => (
-                <TableRow key={a.id}>
-                  <TableCell className="font-medium text-fg">{a.title}</TableCell>
-                  <TableCell>
-                    {a.status === "published" ? (
-                      <span className="rounded-full bg-success/15 px-2 py-0.5 text-small font-medium text-success">
-                        Published
-                      </span>
-                    ) : (
-                      <span className="rounded-full bg-bg-hover px-2 py-0.5 text-small font-medium text-fg-muted">
-                        Draft
-                      </span>
-                    )}
-                  </TableCell>
-                  <TableCell className="text-fg-muted tnum">
-                    {dateFmt.format(new Date(a.published_at ?? a.created_at))}
-                  </TableCell>
-                  <TableCell className="sticky right-0 bg-bg-elev shadow-[-8px_0_8px_-8px_rgba(0,0,0,.4)]">
-                    <div className="flex justify-end gap-1">
-                      <NewsDialog
-                        article={{
-                          id: a.id,
-                          title: a.title,
-                          body: a.body,
-                          excerpt: a.excerpt,
-                          cover_url: a.cover_url,
-                          status: a.status,
-                        }}
-                      />
-                      <DeleteButton
-                        action={deleteNews}
-                        id={a.id}
-                        label={a.title}
-                        description="This permanently removes the article."
-                      />
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))
-            ) : (
-              <TableRow>
-                <TableCell colSpan={4} className="p-0">
-                  <EmptyState>
-                    {filtered
-                      ? "No article matches that. Try a shorter search, or clear the filters."
-                      : "No articles yet. Publish one to feature it on the site."}
-                  </EmptyState>
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
-      </div>
+      <NewsTable
+        articles={articles ?? []}
+        filtered={filtered}
+        sort={{ key: sort, dir: ascending ? "asc" : "desc" }}
+      />
     </div>
   );
 }

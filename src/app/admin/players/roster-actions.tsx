@@ -54,11 +54,12 @@ export function RosterActions({
       <DialogTrigger asChild>
         <Button
           variant="ghost"
-          size="icon"
+          size="sm"
           aria-label={`Remove ${playerName}`}
           className="text-fg-muted hover:text-danger"
         >
           <UserMinus className="size-4" />
+          Remove
         </Button>
       </DialogTrigger>
       <DialogContent>

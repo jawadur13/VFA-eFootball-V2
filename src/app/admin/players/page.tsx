@@ -1,27 +1,12 @@
 import { requireAdmin, can } from "@/server/auth";
 import { authedClient } from "@/server/db";
 import { NoAccess } from "@/components/admin/no-access";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
 import { PlayerDialog } from "./player-dialog";
+import { PlayersTable } from "./players-table";
 import { TeamFilter } from "./team-filter";
-import { RosterActions } from "./roster-actions";
 import { Pagination, parsePage } from "@/components/public/pagination";
 import { PageHeader } from "@/components/ui/page-header";
-import {
-  FilterBar,
-  FilterSelect,
-  SearchInput,
-  SortHeader,
-} from "@/components/ui/filters";
-import { EmptyState } from "@/components/public/empty-state";
+import { FilterBar, FilterSelect, SearchInput } from "@/components/ui/filters";
 import { likePattern, parseListParams } from "@/lib/list-params";
 import { suggestDuplicates } from "@/server/admin/players";
 import { ReleaseAllDialog, MergeDialog } from "./draft-controls";
@@ -194,82 +179,12 @@ export default async function AdminPlayersPage({
           Create a team first — players must belong to a team.
         </p>
       ) : (
-        <div className="overflow-x-auto rounded-xl bg-bg-elev shadow-e1">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead className="w-12">
-                  <SortHeader field="jersey_no">#</SortHeader>
-                </TableHead>
-                <TableHead>
-                  <SortHeader field="name">Name</SortHeader>
-                </TableHead>
-                <TableHead>
-                  <SortHeader field="position">Pos</SortHeader>
-                </TableHead>
-                <TableHead>Team</TableHead>
-                <TableHead className="w-24 sticky right-0 bg-bg-elev shadow-[-8px_0_8px_-8px_rgba(0,0,0,.4)] text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {players && players.length > 0 ? (
-                players.map((p) => (
-                  <TableRow key={p.id}>
-                    <TableCell className="text-fg-muted tnum">
-                      {p.jersey_no ?? "—"}
-                    </TableCell>
-                    <TableCell className="font-medium text-fg">
-                      {p.name}
-                      {/* Admin-only, and only where two players share a name. */}
-                      {p.disambiguator ? (
-                        <span className="ml-2 text-small font-normal text-fg-subtle">
-                          {p.disambiguator}
-                        </span>
-                      ) : null}
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant="secondary">{p.position}</Badge>
-                    </TableCell>
-                    <TableCell className="text-fg-muted">
-                      {p.teams?.name ??
-                        (p.status === "retired" ? (
-                          <Badge variant="outline">Retired</Badge>
-                        ) : (
-                          <span className="text-fg-subtle">Free agent</span>
-                        ))}
-                    </TableCell>
-                    <TableCell className="sticky right-0 bg-bg-elev shadow-[-8px_0_8px_-8px_rgba(0,0,0,.4)]">
-                      <div className="flex justify-end gap-1">
-                        <PlayerDialog
-                          teams={teamOptions}
-                          player={{
-                            id: p.id,
-                            team_id: p.team_id ?? "",
-                            name: p.name,
-                            position: p.position,
-                            jersey_no: p.jersey_no,
-                            photo_url: p.photo_url,
-                          }}
-                        />
-                        <RosterActions playerId={p.id} playerName={p.name} />
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ))
-              ) : (
-                <TableRow>
-                  <TableCell colSpan={6} className="p-0">
-                    <EmptyState>
-                      {filtered
-                        ? "No player matches those filters. Try a shorter search, or clear them."
-                        : "No players yet."}
-                    </EmptyState>
-                  </TableCell>
-                </TableRow>
-              )}
-            </TableBody>
-          </Table>
-        </div>
+        <PlayersTable
+          players={players}
+          teams={teamOptions}
+          filtered={filtered}
+          sort={{ key: sort, dir: ascending ? "asc" : "desc" }}
+        />
       )}
 
       <Pagination
