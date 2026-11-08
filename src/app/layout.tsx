@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Hind_Siliguri, Inter, Sora } from "next/font/google";
 import { Suspense } from "react";
 import { OfflineNotice } from "@/components/app-shell/offline-notice";
+import { PressFeedback } from "@/components/app-shell/press-feedback";
 import { NavigationProgress } from "@/components/navigation-progress";
 import { ShellScript } from "@/components/shell-script";
 import { Toaster } from "@/components/ui/sonner";
@@ -183,6 +184,8 @@ export default function RootLayout({
         {children}
         {/* Every shell — website, app, dashboard, admin. No service worker. */}
         <OfflineNotice />
+        {/* App shell only (each checks data-shell itself): touch feedback. */}
+        <PressFeedback />
         <Toaster />
       </body>
     </html>
