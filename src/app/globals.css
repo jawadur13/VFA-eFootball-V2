@@ -505,6 +505,16 @@
 }
 
 /*
+  A screen sliding in (ScreenTransition) is 24px past the edge for a moment;
+  clipping keeps that from showing a sideways scrollbar or letting the page
+  pan. `clip`, not `hidden`, so it makes no scroll container and the sticky
+  app bar still sticks.
+*/
+[data-shell="app"] body {
+  overflow-x: clip;
+}
+
+/*
   Scroll chaining. A sheet or a sideways row that reaches its end stops
   there instead of dragging the page (or, sideways, the browser's back
   gesture) along with it.
