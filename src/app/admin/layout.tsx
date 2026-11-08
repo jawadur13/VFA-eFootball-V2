@@ -94,6 +94,7 @@ const NAV: { title: string; items: NavEntry[] }[] = [
         icon: "season",
         needs: ["season.manage"],
       },
+      { href: "/admin/auction", label: "Auction", icon: "season", needs: ["auction.run"] },
       {
         href: "/admin/admins",
         label: "Admins",

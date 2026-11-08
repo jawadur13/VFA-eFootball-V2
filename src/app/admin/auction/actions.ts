@@ -1,0 +1,40 @@
+"use server";
+
+import { requireCapability } from "@/server/auth";
+import { authedClient } from "@/server/db";
+import { writeAudit } from "@/server/audit";
+import { guarded, ok, fail, type ActionResult } from "@/server/admin/shared";
+
+export type AuctionRpc =
+  | "auction_create" | "auction_set_clubs" | "auction_set_order" | "auction_keep" | "auction_unkeep"
+  | "auction_withdraw" | "auction_settings" | "auction_start" | "auction_pause" | "auction_resume"
+  | "auction_pick" | "auction_requeue" | "auction_undo_last" | "auction_finish" | "auction_reopen"
+  | "auction_confirm" | "auction_place_bid";
+
+/** P0001 is a sentence the function wrote on purpose; anything else is Postgres talking. */
+const message = (e: { code?: string; message: string }) =>
+  e.code === "P0001" ? e.message : "That did not work. Nothing was changed.";
+
+/** One gate for every admin auction RPC: capability, call, audit row. */
+export async function auctionAction(
+  name: AuctionRpc,
+  args: Record<string, unknown>,
+): Promise<ActionResult> {
+  return guarded(async () => {
+    const actor = await requireCapability("auction.run");
+    const supabase = await authedClient();
+    const { data, error } = await supabase.rpc(name as never, args as never);
+    if (error) return fail(message(error));
+    const entityId =
+      name === "auction_create" && typeof data === "string"
+        ? data
+        : String(args.p_auction ?? args.p_lot ?? args.p_season ?? "");
+    await writeAudit(actor, {
+      action: name.replace("auction_", "auction."),
+      entity: "auctions",
+      entityId,
+      after: args,
+    });
+    return ok;
+  });
+}
