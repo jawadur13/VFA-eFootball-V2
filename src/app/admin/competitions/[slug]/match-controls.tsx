@@ -1,13 +1,14 @@
 "use client";
 
 import { useId, useState } from "react";
-import { Trash2, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import { createMatch, deleteMatch, assignRound } from "./fixtures-actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { useToastAction, type Team, type RoundOption, type StageOption, type MatchRow } from "./fixtures-shared";
+import { DeleteButton } from "@/components/delete-button";
+import { TBD, useToastAction, type Team, type RoundOption, type StageOption, type MatchRow } from "./fixtures-shared";
 
 export function CreateMatch({
   competitionId,
@@ -124,23 +125,27 @@ export function CreateMatch({
   );
 }
 
-export function DeleteMatch({ id, slug }: { id: string; slug: string }) {
-  const [action, pending] = useToastAction(deleteMatch);
+export function DeleteMatch({ match, slug }: { match: MatchRow; slug: string }) {
+  const name = `${match.home_name ?? TBD} vs ${match.away_name ?? TBD}`;
+  const played = match.status === "played";
+  const score =
+    match.home_score !== null && match.away_score !== null
+      ? ` (${match.home_score}–${match.away_score})`
+      : "";
   return (
-    <form action={action}>
-      <input type="hidden" name="id" value={id} />
-      <input type="hidden" name="slug" value={slug} />
-      <Button
-        type="submit"
-        variant="ghost"
-        size="icon"
-        disabled={pending}
-        aria-label="Delete match"
-        className="text-fg-muted hover:text-danger"
-      >
-        <Trash2 className="size-4" />
-      </Button>
-    </form>
+    <DeleteButton
+      action={deleteMatch}
+      id={match.id}
+      fields={{ slug }}
+      label={`match ${name}`}
+      description={
+        played
+          ? `This match has a result${score}. Deleting it removes the result, its goals and assists, and changes the standings.`
+          : "The fixture is removed from its round and Gameweek."
+      }
+      confirmPhrase={played ? "DELETE" : undefined}
+      successMessage="Match deleted."
+    />
   );
 }
 

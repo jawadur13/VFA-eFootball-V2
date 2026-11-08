@@ -255,7 +255,7 @@ function MatchTable({
                   <Button asChild variant="ghost" size="sm">
                     <Link href={`/admin/matches/${m.id}`}>Result</Link>
                   </Button>
-                  <DeleteMatch id={m.id} slug={slug} />
+                  <DeleteMatch match={m} slug={slug} />
                 </div>
               </td>
             </tr>

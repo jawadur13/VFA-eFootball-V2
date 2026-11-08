@@ -1,8 +1,9 @@
 "use client";
 
 import { useId, useState } from "react";
-import { Trash2, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import { createRound, updateRound, deleteRound, assignRoundToGameweek } from "./fixtures-actions";
+import { DeleteButton } from "@/components/delete-button";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -79,22 +80,15 @@ export function EditRound({ slug, round }: { slug: string; round: RoundOption })
 
 // Delete a round (matches fall back to Unassigned via ON DELETE SET NULL).
 export function DeleteRound({ slug, round }: { slug: string; round: RoundOption }) {
-  const [action, pending] = useToastAction(deleteRound);
   return (
-    <form action={action}>
-      <input type="hidden" name="id" value={round.id} />
-      <input type="hidden" name="slug" value={slug} />
-      <Button
-        type="submit"
-        variant="ghost"
-        size="icon"
-        disabled={pending}
-        aria-label="Delete round"
-        className="text-fg-muted hover:text-danger"
-      >
-        <Trash2 className="size-4" />
-      </Button>
-    </form>
+    <DeleteButton
+      action={deleteRound}
+      id={round.id}
+      fields={{ slug }}
+      label={`round ${round.label ?? `Round ${round.number}`}`}
+      description="Its matches stay, and move to Unassigned."
+      successMessage="Round deleted."
+    />
   );
 }
 

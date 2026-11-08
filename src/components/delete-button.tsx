@@ -2,7 +2,9 @@
 
 import { useState, useTransition } from "react";
 import { Trash2 } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   Dialog,
   DialogContent,
@@ -31,15 +33,25 @@ export function DeleteButton({
   id,
   label,
   description,
+  fields,
+  confirmPhrase,
+  successMessage,
 }: {
   action: DeleteAction;
   id: string;
   label: string;
   description?: string;
+  /** Extra hidden inputs the action needs (e.g. `slug`). */
+  fields?: Record<string, string>;
+  /** When set, Delete stays disabled until this is typed (case-insensitive). */
+  confirmPhrase?: string;
+  successMessage?: string;
 }) {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [typed, setTyped] = useState("");
   const [pending, startTransition] = useTransition();
+  const phraseOk = !confirmPhrase || typed.trim().toUpperCase() === confirmPhrase.toUpperCase();
 
   function formAction(formData: FormData) {
     startTransition(async () => {
@@ -48,12 +60,23 @@ export function DeleteButton({
       else {
         setError(null);
         setOpen(false);
+        setTyped("");
+        if (successMessage) toast.success(successMessage);
       }
     });
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog
+      open={open}
+      onOpenChange={(o) => {
+        setOpen(o);
+        if (!o) {
+          setTyped("");
+          setError(null);
+        }
+      }}
+    >
       <DialogTrigger asChild>
         <Button
           variant="ghost"
@@ -72,10 +95,21 @@ export function DeleteButton({
               "This action cannot be undone."}
           </DialogDescription>
         </DialogHeader>
-        <form action={formAction}>
+        <form action={formAction} className="flex flex-col gap-3">
           <input type="hidden" name="id" value={id} />
+          {Object.entries(fields ?? {}).map(([k, v]) => (
+            <input key={k} type="hidden" name={k} value={v} />
+          ))}
+          {confirmPhrase ? (
+            <label className="flex flex-col gap-1.5 text-body text-fg-body">
+              <span>
+                Type <strong className="text-fg">{confirmPhrase}</strong> to confirm
+              </span>
+              <Input value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" />
+            </label>
+          ) : null}
           {error ? (
-            <p className="mb-3 text-body text-danger" role="alert">
+            <p className="text-body text-danger" role="alert">
               {error}
             </p>
           ) : null}
@@ -85,7 +119,7 @@ export function DeleteButton({
                 Cancel
               </Button>
             </DialogClose>
-            <Button type="submit" variant="destructive" disabled={pending}>
+            <Button type="submit" variant="destructive" disabled={pending || !phraseOk}>
               {pending ? "Deleting…" : "Delete"}
             </Button>
           </DialogFooter>

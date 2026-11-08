@@ -12,6 +12,7 @@ import {
 } from "./actions";
 import type { ActionResult } from "@/server/admin/shared";
 import { generateRounds } from "./fixtures-actions";
+import { DeleteButton } from "@/components/delete-button";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -284,8 +285,6 @@ function StageCard({
   competitionCode: string;
   participants: Team[];
 }) {
-  const [deleteAction, deletePending] = useToastAction(deleteStage);
-
   const generationAllowed = canGenerateFixtures(competitionCode, stage.type);
 
   return (
@@ -298,20 +297,19 @@ function StageCard({
             {stage.matchCount} match{stage.matchCount === 1 ? "" : "es"}
           </span>
         </div>
-        <form action={deleteAction}>
-          <input type="hidden" name="id" value={stage.id} />
-          <input type="hidden" name="slug" value={slug} />
-          <Button
-            type="submit"
-            variant="ghost"
-            size="icon"
-            disabled={deletePending}
-            aria-label="Delete stage"
-            className="text-fg-muted hover:text-danger"
-          >
-            <Trash2 className="size-4" />
-          </Button>
-        </form>
+        <DeleteButton
+          action={deleteStage}
+          id={stage.id}
+          fields={{ slug }}
+          label={`stage ${stage.name}`}
+          description={
+            stage.matchCount > 0
+              ? `${stage.matchCount} match${stage.matchCount === 1 ? "" : "es"} in this stage will be deleted with it.`
+              : "The stage has no matches."
+          }
+          confirmPhrase={stage.matchCount > 0 ? "DELETE" : undefined}
+          successMessage="Stage deleted."
+        />
       </div>
 
       {stage.type === "group" ? (
