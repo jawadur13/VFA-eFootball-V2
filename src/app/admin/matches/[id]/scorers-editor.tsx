@@ -208,7 +208,10 @@ function SquadColumn({
                   dirty && "border-l-[var(--accent-blue)] bg-bg-hover",
                 )}
               >
-                <span className="min-w-0 flex-1 basis-32 truncate text-body text-fg">
+                <span
+                  title={player.name}
+                  className="min-w-0 flex-1 basis-32 truncate text-body text-fg"
+                >
                   {player.name}
                   {dirty ? <span className="sr-only"> (unsaved)</span> : null}
                 </span>

@@ -148,7 +148,7 @@ export default async function MatchDetailPage({
         }
         action={
           nextMatch ? (
-            <Button asChild variant="outline" className="h-auto min-h-9 whitespace-normal py-2 text-left">
+            <Button asChild variant="outline" className="h-auto min-h-9 max-w-full shrink whitespace-normal py-2 text-left">
               <Link href={withFrom(`/admin/matches/${nextMatch.id}`, from)}>
                 Next match without a result in this Gameweek →
               </Link>
