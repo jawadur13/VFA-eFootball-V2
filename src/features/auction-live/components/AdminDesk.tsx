@@ -64,10 +64,10 @@ export function AdminDesk({ auctionId }: { auctionId: string }) {
     club: snap.clubs.find((c) => c.team_id === lastSale?.sold_team_id)?.name ?? "the club",
     amount: formatCR(lastSale?.sold_price_tenths ?? 0),
   });
-  // Through ConfirmAction rather than window.confirm (spec X2): the error shows
-  // in the dialog that asked, and the desk refreshes only when it worked.
-  const undoLast = async () => {
-    const r = await auctionAction("auction_undo_last", { p_auction: a.id });
+  // Undo and Finish go through ConfirmAction (spec X2): the error shows in the
+  // dialog that asked, and the desk refreshes only when it worked.
+  const confirmed = async (name: AuctionRpc) => {
+    const r = await auctionAction(name, { p_auction: a.id });
     if (!r.error) {
       setError(null);
       router.refresh();
@@ -132,16 +132,24 @@ export function AdminDesk({ auctionId }: { auctionId: string }) {
             <button type="button" disabled={busy || nothingSold}
               className="min-h-11 rounded-xl bg-bg-hover px-4 disabled:opacity-50">Undo last sale</button>
           }
-          title="Undo last sale?"
+          title={L.en.undoTitle}
           body={undoMessage}
-          confirmLabel="Undo sale"
-          pendingLabel="Undoing…"
-          onConfirm={undoLast}
-          successMessage="Sale undone. The player comes up again."
+          confirmLabel={L.en.undoAction}
+          pendingLabel={L.en.undoing}
+          onConfirm={() => confirmed("auction_undo_last")}
+          successMessage={L.en.undoDone}
         />
-        <button type="button" disabled={busy}
-          onClick={() => { if (window.confirm("Finish the auction? Bidding stops for everyone.")) void run("auction_finish", { p_auction: a.id }); }}
-          className="min-h-11 rounded-xl bg-bg-hover px-4 disabled:opacity-50">Finish auction</button>
+        <ConfirmAction
+          trigger={
+            <button type="button" disabled={busy}
+              className="min-h-11 rounded-xl bg-bg-hover px-4 disabled:opacity-50">{L.en.finishAction}</button>
+          }
+          title={L.en.finishTitle}
+          body={L.en.finishBody}
+          confirmLabel={L.en.finishAction}
+          pendingLabel={L.en.finishing}
+          onConfirm={() => confirmed("auction_finish")}
+        />
         {error ? <p aria-hidden="true" className="flex min-h-11 items-center text-small text-danger">{error}</p> : null}
       </div>
       <p className="text-small text-fg-muted">{paused ? "Paused. Pick the next player, then resume." : "Live. Pause to pick the next player."}</p>

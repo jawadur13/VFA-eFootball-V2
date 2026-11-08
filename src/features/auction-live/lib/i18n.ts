@@ -24,7 +24,10 @@ export const L = {
     connection: "Could not place the bid. Check your connection and try again.", notInAuction: "Your club is not in this auction.",
     alreadyLeading: "You are already the highest bidder.", secShort: "s", loading: "Loading the auction…",
     legend: "Money left · Max bid you can place now · Squad /24 · Goalkeepers /2", was: "was",
-    undoConfirm: "Undo the sale of {player} to {club} for {amount} CR? The player comes up again." },
+    undoConfirm: "Undo the sale of {player} to {club} for {amount} CR? The player comes up again.",
+    undoTitle: "Undo last sale?", undoAction: "Undo sale", undoing: "Undoing…", undoDone: "Sale undone. The player comes up again.",
+    finishTitle: "Finish the auction?", finishBody: "Bidding stops for everyone. Until the squads are confirmed, you can reopen it from the review.",
+    finishAction: "Finish auction", finishing: "Finishing…" },
   bn: { live: "লাইভ", paused: "বিরতি", sold: "বিক্রি", unsold: "আনসোল্ড", noAuction: "এখন কোনো অকশন চলছে না।",
     current: "বর্তমান বিড", leading: "এগিয়ে", noBids: "এখনো কোনো বিড নেই", prev: "গত সিজন", didntPlay: "গত সিজনে খেলেননি",
     clubs: "ক্লাব", money: "বাকি টাকা", maxBid: "সর্বোচ্চ বিড", squad: "স্কোয়াড", gk: "GK", bids: "সাম্প্রতিক বিড",
@@ -42,7 +45,10 @@ export const L = {
     connection: "বিড করা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।", notInAuction: "আপনার ক্লাব এই অকশনে নেই।",
     alreadyLeading: "আপনিই এখন সর্বোচ্চ বিডার।", secShort: "সে", loading: "অকশন লোড হচ্ছে…",
     legend: "বাকি টাকা · এখন সর্বোচ্চ বিড · স্কোয়াড /২৪ · গোলকিপার /২", was: "আগে",
-    undoConfirm: "{player}-এর বিক্রি ({club}, {amount} CR) বাতিল করবেন? প্লেয়ার আবার আসবে।" },
+    undoConfirm: "{player}-এর বিক্রি ({club}, {amount} CR) বাতিল করবেন? প্লেয়ার আবার আসবে।",
+    undoTitle: "শেষ বিক্রি বাতিল করবেন?", undoAction: "বিক্রি বাতিল করুন", undoing: "বাতিল হচ্ছে…", undoDone: "বিক্রি বাতিল হয়েছে। প্লেয়ার আবার আসবে।",
+    finishTitle: "অকশন শেষ করবেন?", finishBody: "সবার জন্য বিডিং বন্ধ হবে। স্কোয়াড নিশ্চিত করার আগে পর্যন্ত রিভিউ থেকে আবার খোলা যাবে।",
+    finishAction: "অকশন শেষ করুন", finishing: "শেষ হচ্ছে…" },
 } as const;
 
 export function useLiveLang(): [Lang, () => void] {

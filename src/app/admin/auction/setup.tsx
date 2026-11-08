@@ -11,6 +11,7 @@ import { CategoriesTab } from "./categories";
 import type { ActionResult } from "@/server/admin/shared";
 import type { Position } from "@/lib/squad-list";
 import { Button } from "@/components/ui/button";
+import { ConfirmAction } from "@/components/ui/confirm-action";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -69,7 +70,16 @@ function useRunner() {
       router.refresh();
     });
   }
-  return { run, pending, error, setError };
+  /** For ConfirmAction: the dialog shows the error; success refreshes the page. */
+  async function call(task: () => Promise<ActionResult>): Promise<ActionResult> {
+    const result = await task();
+    if (!result.error) {
+      setError(null);
+      router.refresh();
+    }
+    return result;
+  }
+  return { run, call, pending, error, setError };
 }
 
 function ErrorLine({ error }: { error: string | null }) {
@@ -433,7 +443,7 @@ function OrderTab({
   auctionId: string;
   categories: SetupCategory[];
 }) {
-  const { run, pending, error } = useRunner();
+  const { run, call, pending, error } = useRunner();
   const categoryName = new Map(categories.map((c) => [c.id, c.name]));
 
   function move(index: number, by: -1 | 1) {
@@ -487,16 +497,24 @@ function OrderTab({
               >
                 <ArrowDown className="size-4" />
               </Button>
-              <Button
-                size="sm"
-                variant="ghost"
-                disabled={pending || lot.status !== "queued"}
-                onClick={() =>
-                  run(() => auctionAction("auction_withdraw", { p_lot: lot.id }), `${lot.name} removed.`)
+              <ConfirmAction
+                trigger={
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    disabled={pending || lot.status !== "queued"}
+                    aria-label={`Remove ${lot.name} from the pool`}
+                  >
+                    Remove
+                  </Button>
                 }
-              >
-                Remove
-              </Button>
+                title={`Remove ${lot.name} from the pool?`}
+                body="They are withdrawn from this auction and will not come up for sale. This cannot be undone from setup."
+                confirmLabel="Remove"
+                pendingLabel="Removing…"
+                onConfirm={() => call(() => auctionAction("auction_withdraw", { p_lot: lot.id }))}
+                successMessage={`${lot.name} removed.`}
+              />
             </li>
           );
         })}
@@ -517,7 +535,7 @@ function KeptTab({
   clubIds: string[];
   lots: SetupLot[];
 }) {
-  const { run, pending, error } = useRunner();
+  const { run, call, pending, error } = useRunner();
   const clubs = teams.filter((t) => clubIds.includes(t.id));
   const queued = lots.filter((l) => l.status === "queued");
 
@@ -546,14 +564,24 @@ function KeptTab({
                   <span className="flex-1 text-body text-fg-body">
                     {lot.name} <span className="text-small text-fg-subtle">{lot.position}</span>
                   </span>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    disabled={pending}
-                    onClick={() => run(() => auctionAction("auction_unkeep", { p_lot: lot.id }))}
-                  >
-                    Remove
-                  </Button>
+                  <ConfirmAction
+                    trigger={
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        disabled={pending}
+                        aria-label={`Remove ${lot.name} from ${club.name}'s kept players`}
+                      >
+                        Remove
+                      </Button>
+                    }
+                    title={`Stop ${club.name} keeping ${lot.name}?`}
+                    body={`${lot.name} goes back into the pool for sale, and ${club.name}'s start budget becomes ${START_BUDGET[kept.length - 1] ?? 100}.`}
+                    confirmLabel="Remove"
+                    pendingLabel="Removing…"
+                    onConfirm={() => call(() => auctionAction("auction_unkeep", { p_lot: lot.id }))}
+                    successMessage={`${lot.name} is back in the pool.`}
+                  />
                 </div>
               ))}
               {kept.length < 2 ? (
@@ -598,7 +626,7 @@ function SettingsTab({
   clubIds: string[];
   lots: SetupLot[];
 }) {
-  const { run, pending, error } = useRunner();
+  const { run, call, pending, error } = useRunner();
   const [timer, setTimer] = useState(String(auction.timerSeconds));
   const [step, setStep] = useState((auction.stepTenths / 10).toFixed(1));
   const [gap, setGap] = useState(String(auction.gapSeconds));
@@ -686,16 +714,25 @@ function SettingsTab({
           ))}
         </ul>
         <div className="pt-2">
-          <Button
-            disabled={pending || !ready}
-            onClick={() => {
-              if (dirty && !window.confirm("Your timer/step/gap changes are not saved. Start with the saved settings?")) return;
-              run(() => auctionAction("auction_start", { p_auction: auction.id }), "The auction has started.");
-            }}
-          >
-            <Play className="size-4" />
-            Start the auction
-          </Button>
+          <ConfirmAction
+            trigger={
+              <Button disabled={pending || !ready}>
+                <Play className="size-4" aria-hidden="true" />
+                Start the auction
+              </Button>
+            }
+            title="Start the auction?"
+            body={
+              dirty
+                ? "Your timer, step and gap changes are not saved. The auction starts with the saved settings, and bidding opens for every club."
+                : `Bidding opens for all ${clubs.length} clubs as soon as it starts.`
+            }
+            confirmLabel={dirty ? "Start with saved settings" : "Start the auction"}
+            pendingLabel="Starting…"
+            destructive={false}
+            onConfirm={() => call(() => auctionAction("auction_start", { p_auction: auction.id }))}
+            successMessage="The auction has started."
+          />
         </div>
       </div>
       <ErrorLine error={error} />
