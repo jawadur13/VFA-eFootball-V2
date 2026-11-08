@@ -13,4 +13,8 @@ describe("friendlyBidError", () => {
     expect(friendlyBidError("Above your max bid (61.0 CR).", "en")).toBe("Above your max (61.0 CR)"));
   it("maps goalkeeper slots", () =>
     expect(friendlyBidError("Your last slots are for goalkeepers.", "en")).toBe(L.en.gkOnlySlots));
+  it("maps already-leading to a whole sentence", () => {
+    expect(friendlyBidError("You are already the highest bidder.", "en")).toBe("You are already the highest bidder.");
+    expect(friendlyBidError("You are already the highest bidder.", "bn")).toBe(L.bn.alreadyLeading);
+  });
 });

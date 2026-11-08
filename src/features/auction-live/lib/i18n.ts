@@ -22,6 +22,7 @@ export const L = {
     aboveMax: "Above your max ({amount} CR)", belowNext: "{label} is below the next valid bid ({amount} CR)",
     aboveMaxFor: "{label} is above your max ({amount} CR)", bidFailed: "That bid did not go through. Try again.",
     connection: "Could not place the bid. Check your connection and try again.", notInAuction: "Your club is not in this auction.",
+    alreadyLeading: "You are already the highest bidder.", secShort: "s",
     legend: "Money left · Max bid you can place now · Squad /24 · Goalkeepers /2", was: "was",
     undoConfirm: "Undo the sale of {player} to {club} for {amount} CR? The player comes up again." },
   bn: { live: "লাইভ", paused: "বিরতি", sold: "বিক্রি", unsold: "আনসোল্ড", noAuction: "এখন কোনো অকশন চলছে না।",
@@ -39,6 +40,7 @@ export const L = {
     aboveMax: "আপনার সর্বোচ্চের বেশি ({amount} CR)", belowNext: "{label} পরের বৈধ বিডের কম ({amount} CR)",
     aboveMaxFor: "{label} আপনার সর্বোচ্চের বেশি ({amount} CR)", bidFailed: "বিডটি হয়নি। আবার চেষ্টা করুন।",
     connection: "বিড করা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।", notInAuction: "আপনার ক্লাব এই অকশনে নেই।",
+    alreadyLeading: "আপনিই এখন সর্বোচ্চ বিডার।", secShort: "সে",
     legend: "বাকি টাকা · এখন সর্বোচ্চ বিড · স্কোয়াড /২৪ · গোলকিপার /২", was: "আগে",
     undoConfirm: "{player}-এর বিক্রি ({club}, {amount} CR) বাতিল করবেন? প্লেয়ার আবার আসবে।" },
 } as const;

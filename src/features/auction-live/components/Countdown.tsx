@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { remainingMs, type Snapshot } from "../lib/snapshot";
-import { digits, type Lang } from "../lib/i18n";
+import { digits, L, type Lang } from "../lib/i18n";
 
 /** The lot clock. `compact` is the inline "12s" used in the phone bid bar (no progress bar). */
 export function Countdown({ snap, serverNow, lang, compact = false }: {
@@ -15,7 +15,7 @@ export function Countdown({ snap, serverNow, lang, compact = false }: {
   if (compact) {
     return (
       <span role="timer" aria-live="off" className={`font-display text-title tabular-nums ${secs <= 5 ? "text-danger" : "text-fg"}`}>
-        {digits(String(secs), lang)}s
+        {digits(String(secs), lang)}{L[lang].secShort}
       </span>
     );
   }

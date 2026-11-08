@@ -70,7 +70,8 @@ export function BidPanel({ snap, teamId, lang, serverNow, onBid }: {
       const error = onBid
         ? await onBid(lot.id, amount)
         : (await browserClient().rpc("auction_place_bid", { p_lot: lot.id, p_amount: amount })).error?.message ?? null;
-      if (error) setMessage(friendlyBidError(error, lang));
+      // Admins (onBid) see the raw server reason; managers get the friendly, translated line.
+      if (error) setMessage(onBid ? error : friendlyBidError(error, lang));
       else { setHeld(true); setTimeout(() => setHeld(false), 600); }
     } catch {
       setMessage(t.connection);
@@ -102,6 +103,10 @@ export function BidPanel({ snap, teamId, lang, serverNow, onBid }: {
     return { key: raw, label, amount, r, text: !mainRefusal && r ? reason(r, label) : null };
   });
   const quickTexts = quick.flatMap((q) => (q.text ? [q.text] : []));
+  const statusId = `${uid}-status`;
+  // Point aria-describedby only at a reason that is actually on the page.
+  const mainDescribedBy = mainText ? mainId : mainRefusal?.code === "paused" && status ? statusId : undefined;
+  const quickDescribedBy = (q: (typeof quick)[number]) => (q.text ? quickId : q.r ? mainDescribedBy : undefined);
   const button = (amount: number, text: string, refusal: Refusal | null, describedBy?: string, primary = false) => (
     <button type="button" disabled={busy || holding || refusal !== null} onClick={() => place(amount)}
       aria-describedby={refusal ? describedBy : undefined}
@@ -145,9 +150,8 @@ export function BidPanel({ snap, teamId, lang, serverNow, onBid }: {
         <p className="rounded-lg bg-warning/10 p-2 text-small text-warning">{t.gkOnlySlots}</p>) : null}
       </div>
       <div className={phoneBar
-        ? "flex flex-col gap-2 max-md:sticky max-md:bottom-0 max-md:z-30 max-md:-mx-4 max-md:border-t max-md:border-border max-md:bg-bg/95 max-md:px-4 max-md:pt-3 max-md:pb-safe max-md:backdrop-blur"
-        : "flex flex-col gap-2"}
-        style={phoneBar ? { ["--pb-safe-min" as string]: "12px" } : undefined}>
+        ? "flex flex-col gap-2 max-md:sticky max-md:bottom-0 max-md:z-30 max-md:-mx-4 sm:max-md:-mx-6 max-md:border-t max-md:border-border max-md:bg-bg/95 max-md:px-4 sm:max-md:px-6 max-md:pt-3 max-md:pb-[max(12px,env(safe-area-inset-bottom))] max-md:backdrop-blur"
+        : "flex flex-col gap-2"}>
         {phoneBar ? <div className="flex items-center justify-between gap-2 md:hidden">
           <span className="min-w-0 truncate text-small text-fg-muted">
             {lot ? `${lot.player_name} · ${lot.position}` : ""}
@@ -155,7 +159,8 @@ export function BidPanel({ snap, teamId, lang, serverNow, onBid }: {
           </span>
           <Countdown snap={snap} serverNow={serverNow} lang={lang} compact />
         </div> : null}
-        {status ? <p className="text-center text-small font-medium text-warning">{status}</p> : null}
+        {status ? <p id={statusId} className="text-center text-small font-medium text-warning">{status}</p> : null}
+        <div role="status" aria-live="polite">
         {ls.kind === "leading" ? (
           <p className="flex items-center justify-center gap-2 rounded-xl bg-success/15 px-3 py-2 text-body font-medium text-success">
             <Check className="size-4" aria-hidden /> {t.youLead} {n(ls.amount)} CR
@@ -165,11 +170,12 @@ export function BidPanel({ snap, teamId, lang, serverNow, onBid }: {
             {fill(t.outbidBy, { amount: n(ls.amount), club: leaderName })}
           </p>
         ) : null}
-        {button(opts.main, `${t.bid} ${n(opts.main)} CR`, mainRefusal, mainId, true)}
+        </div>
+        {button(opts.main, `${t.bid} ${n(opts.main)} CR`, mainRefusal, mainDescribedBy, true)}
         {/* When leading, the pill already says it; keep the reason for screen readers only. */}
         {mainText ? <p id={mainId} className={mainRefusal?.code === "leading" ? "sr-only" : "text-small text-fg-muted"}>{mainText}</p> : null}
         <div className="grid grid-cols-3 gap-2">
-          {quick.map((q) => <span key={q.key} className="contents">{button(q.amount, `${q.label} → ${n(q.amount)}`, q.r, quickId)}</span>)}
+          {quick.map((q) => <span key={q.key} className="contents">{button(q.amount, `${q.label} → ${n(q.amount)}`, q.r, quickDescribedBy(q))}</span>)}
         </div>
         {quickTexts.length ? <p id={quickId} className="text-small text-fg-muted">{quickTexts.join("; ")}</p> : null}
         <div role="alert">{message ? <p className="text-small text-danger">{message}</p> : null}</div>
