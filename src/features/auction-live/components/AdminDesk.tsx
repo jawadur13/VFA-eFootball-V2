@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { auctionAction, type AuctionRpc } from "@/app/admin/auction/actions";
+import { parseStepCR } from "../lib/step";
 import { useAuction } from "../client/use-auction";
 import { LotCard } from "./LotCard";
 import { ClubTable } from "./ClubTable";
@@ -62,12 +63,13 @@ export function AdminDesk({ auctionId }: { auctionId: string }) {
   const setF = (patch: Partial<typeof f>) => { setSaved(false); setFields({ ...f, ...patch }); };
   const saveSettings = async (e: React.FormEvent) => {
     e.preventDefault();
-    const timer = Number(f.timer), gap = Number(f.gap), stepCR = Number(f.step);
-    const step = Math.round(stepCR * 10);
+    const timer = Number(f.timer), gap = Number(f.gap);
+    const parsedStep = parseStepCR(f.step);
+    const step = parsedStep ?? 0;
     if (!Number.isInteger(timer) || timer < 1) return setError("The timer must be a whole number of seconds, at least 1.");
     if (!Number.isInteger(gap) || gap < 0) return setError("The gap must be a whole number of seconds, 0 or more.");
-    if (!/^d+(.d)?$/.test(f.step.trim())) return setError("Use one decimal, e.g. 0.2");
-    if (!Number.isFinite(stepCR) || step < 1) return setError("The bid step must be at least 0.1 CR.");
+    if (parsedStep === null) return setError("Use one decimal, e.g. 0.2");
+    if (step < 1) return setError("The bid step must be at least 0.1 CR.");
     if (await run("auction_settings", { p_auction: a.id, p_timer: timer, p_step: step, p_gap: gap })) {
       setFields(null);
       setSaved(true);
