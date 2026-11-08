@@ -1,7 +1,8 @@
 import { atLeastOne } from "@/lib/static-params";
 import { listCompetitions } from "@/server/public/competitions";
-import { notFound } from "next/navigation";
-import { getCurrentSeason } from "@/server/public/seasons";
+import { notFound, redirect } from "next/navigation";
+import { getCurrentSeason, listSeasons } from "@/server/public/seasons";
+import { fallbackSeasonSlug } from "@/lib/competition-route";
 import { getCompetition } from "@/server/public/competitions";
 import { CompetitionView } from "@/components/public/season/competition-view";
 import { OG_BASE } from "@/lib/og";
@@ -41,10 +42,14 @@ export default async function CompetitionHubPage({
   params: Promise<{ slug: string }>;
 }) {
   const [{ slug }, season] = await Promise.all([params, getCurrentSeason()]);
-  if (!season) notFound();
-
-  const competition = await getCompetition(season.id, slug);
-  if (!competition) notFound();
+  const competition = season ? await getCompetition(season.id, slug) : null;
+  if (!competition || !season) {
+    // Off-season (or a slug the live season lacks): send the visitor to the
+    // latest played season, whose route 404s for slugs that truly don't exist.
+    const target = fallbackSeasonSlug(await listSeasons());
+    if (target) redirect(`/seasons/${target}/competitions/${slug}`);
+    notFound();
+  }
 
   return (
     <CompetitionView
