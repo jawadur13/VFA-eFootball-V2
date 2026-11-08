@@ -307,7 +307,7 @@ export function WebHeader({
             >
               <div
                 id="more-panel"
-                className="absolute top-full right-0 z-50 mt-2 w-72 rounded-xl bg-bg-raised p-1.5 shadow-e3"
+                className="absolute top-full right-0 z-50 mt-2 w-80 rounded-xl bg-bg-raised p-1.5 shadow-e3"
               >
                 <LinkList links={MORE_LINKS} isActive={isActive} />
                 {showAuction ? (

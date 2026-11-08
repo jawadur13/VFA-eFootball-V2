@@ -34,7 +34,7 @@ export function AuctionLink({
         )}
       >
         <Gavel className="size-4 shrink-0 text-gold" aria-hidden="true" />
-        <span className="text-body font-medium">{AUCTION_SEASON} Auction</span>
+        <span className="text-body font-medium whitespace-nowrap">{AUCTION_SEASON} Auction</span>
         {entry.status ? <AuctionStatus entry={entry} /> : null}
       </Link>
       {entry.rules ? (
@@ -63,7 +63,7 @@ function AuctionStatus({ entry }: { entry: Entry }) {
   return (
     <span
       className={cn(
-        "ml-auto flex items-center gap-1.5 rounded-full px-2 py-px text-small leading-5 font-semibold",
+        "ml-auto flex shrink-0 items-center gap-1.5 rounded-full px-2 py-px text-small leading-5 font-semibold whitespace-nowrap",
         entry.live ? "bg-danger text-bg" : "bg-gold/15 text-gold",
       )}
     >
