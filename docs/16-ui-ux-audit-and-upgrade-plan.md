@@ -564,5 +564,5 @@ Adds information using data the app already stores and shows somewhere:
 2. **Floating assistant button (G1).** Hide it on data-dense pages, or only shrink it and auto-hide it while scrolling?
 3. **Off-season pages (E1).** Embed the Season 08 archive in place (the table and results shown read-only), or only link to it?
 4. **Bangla beyond the auction (Phase 7).** Key labels only, or a full site toggle later?
-5. **App bottom tabs.** Home · Matches · Tables · Clubs · More, with Auction replacing Clubs while an auction is open? (Recommended.)
-6. **Offline.** Keep "no service worker" (an offline banner only), or plan a cached read-only mode later as its own project?
+5. **App bottom tabs.** DECIDED (2026-11-08): Home · Matches · Tables · Clubs · More; Auction replaces Clubs while an auction is open.
+6. **Offline.** DECIDED (2026-11-08): show an offline notice only; no service worker.
