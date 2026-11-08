@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowRight, Gavel } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { AUCTION_HREF, AUCTION_PROMO } from "./promo";
+import { AUCTION_HREF, AUCTION_LIVE_HREF, AUCTION_PROMO } from "./promo";
 
 /*
   The ways into /auction-rule from the rest of the site. Each renders nothing
@@ -33,36 +33,70 @@ export function AuctionNavLink({ variant }: { variant: "menu" | "drawer" }) {
   const pathname = usePathname();
   if (!AUCTION_PROMO) return null;
   const active = pathname === AUCTION_HREF;
+  const liveActive = pathname === AUCTION_LIVE_HREF;
   if (variant === "menu") {
     return (
+      <>
+        <Link
+          href={AUCTION_HREF}
+          aria-current={active ? "page" : undefined}
+          className={cn(
+            "flex flex-col gap-0.5 rounded-lg px-3 py-2 transition-colors",
+            active ? "bg-bg-hover text-fg" : "text-fg-body hover:bg-bg-hover",
+          )}
+        >
+          <span className="flex items-center gap-1.5 text-body font-medium">
+            Auction
+            <SeasonPill />
+          </span>
+          <span className="text-small text-fg-subtle">
+            Season 09 auction rules
+          </span>
+        </Link>
+        <Link
+          href={AUCTION_LIVE_HREF}
+          aria-current={liveActive ? "page" : undefined}
+          className={cn(
+            "flex flex-col gap-0.5 rounded-lg px-3 py-2 transition-colors",
+            liveActive
+              ? "bg-bg-hover text-fg"
+              : "text-fg-body hover:bg-bg-hover",
+          )}
+        >
+          <span className="text-body font-medium">Live auction</span>
+          <span className="text-small text-fg-subtle">Watch the bidding</span>
+        </Link>
+      </>
+    );
+  }
+  return (
+    <>
       <Link
         href={AUCTION_HREF}
         aria-current={active ? "page" : undefined}
         className={cn(
-          "flex flex-col gap-0.5 rounded-lg px-3 py-2 transition-colors",
-          active ? "bg-bg-hover text-fg" : "text-fg-body hover:bg-bg-hover",
+          "mb-1 flex items-center gap-1.5 rounded-md px-3 py-2.5 text-body transition-colors",
+          active
+            ? "bg-bg-hover font-medium text-fg"
+            : "text-fg-muted hover:bg-bg-elev hover:text-fg",
         )}
       >
-        <span className="flex items-center gap-1.5 text-body font-medium">
-          Auction
-          <SeasonPill />
-        </span>
-        <span className="text-small text-fg-subtle">Season 09 auction rules</span>
+        Auction
+        <SeasonPill />
       </Link>
-    );
-  }
-  return (
-    <Link
-      href={AUCTION_HREF}
-      aria-current={active ? "page" : undefined}
-      className={cn(
-        "mb-1 flex items-center gap-1.5 rounded-md px-3 py-2.5 text-body transition-colors",
-        active ? "bg-bg-hover font-medium text-fg" : "text-fg-muted hover:bg-bg-elev hover:text-fg",
-      )}
-    >
-      Auction
-      <SeasonPill />
-    </Link>
+      <Link
+        href={AUCTION_LIVE_HREF}
+        aria-current={liveActive ? "page" : undefined}
+        className={cn(
+          "mb-1 flex items-center gap-1.5 rounded-md px-3 py-2.5 text-body transition-colors",
+          liveActive
+            ? "bg-bg-hover font-medium text-fg"
+            : "text-fg-muted hover:bg-bg-elev hover:text-fg",
+        )}
+      >
+        Live auction
+      </Link>
+    </>
   );
 }
 
@@ -80,17 +114,23 @@ export function AuctionHomeBanner() {
         </span>
         <div className="flex flex-col gap-1">
           <span className="flex flex-wrap items-center gap-2">
-            <span className="text-subtitle font-display text-fg">Season 09 auction: how the 100 CR budget works</span>
+            <span className="text-subtitle font-display text-fg">
+              Season 09 auction: how the 100 CR budget works
+            </span>
             <SeasonPill />
           </span>
           <span className="text-small text-fg-muted">
-            The rules, retention and direct signing, and a simulator to try bids — in English and বাংলা.
+            The rules, retention and direct signing, and a simulator to try bids
+            — in English and বাংলা.
           </span>
         </div>
       </div>
       <span className="flex shrink-0 items-center gap-1 text-body font-medium text-accent-blue">
         Read the rules
-        <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+        <ArrowRight
+          className="size-4 transition-transform group-hover:translate-x-0.5"
+          aria-hidden="true"
+        />
       </span>
     </Link>
   );

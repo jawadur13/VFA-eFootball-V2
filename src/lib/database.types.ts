@@ -48,6 +48,351 @@ export type Database = {
           },
         ]
       }
+      auction_bids: {
+        Row: {
+          id: string
+          auction_id: string
+          lot_id: string
+          team_id: string
+          amount_tenths: number
+          placed_by: string | null
+          on_behalf: boolean
+          placed_at: string
+          void: boolean
+        }
+        Insert: {
+          id?: string
+          auction_id: string
+          lot_id: string
+          team_id: string
+          amount_tenths: number
+          placed_by?: string | null
+          on_behalf?: boolean
+          placed_at?: string
+          void?: boolean
+        }
+        Update: {
+          id?: string
+          auction_id?: string
+          lot_id?: string
+          team_id?: string
+          amount_tenths?: number
+          placed_by?: string | null
+          on_behalf?: boolean
+          placed_at?: string
+          void?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "auction_bids_auction_id_fkey"
+            columns: ["auction_id"]
+            isOneToOne: false
+            referencedRelation: "auctions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "auction_bids_lot_id_fkey"
+            columns: ["lot_id"]
+            isOneToOne: false
+            referencedRelation: "auction_lots"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "auction_bids_placed_by_fkey"
+            columns: ["placed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "auction_bids_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      auction_clubs: {
+        Row: {
+          auction_id: string
+          team_id: string
+        }
+        Insert: {
+          auction_id: string
+          team_id: string
+        }
+        Update: {
+          auction_id?: string
+          team_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "auction_clubs_auction_id_fkey"
+            columns: ["auction_id"]
+            isOneToOne: false
+            referencedRelation: "auctions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "auction_clubs_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      auction_events: {
+        Row: {
+          id: string
+          auction_id: string
+          kind: Database["public"]["Enums"]["auction_event_kind"]
+          lot_id: string | null
+          team_id: string | null
+          payload: Json
+          actor: string | null
+          at: string
+        }
+        Insert: {
+          id?: string
+          auction_id: string
+          kind: Database["public"]["Enums"]["auction_event_kind"]
+          lot_id?: string | null
+          team_id?: string | null
+          payload?: Json
+          actor?: string | null
+          at?: string
+        }
+        Update: {
+          id?: string
+          auction_id?: string
+          kind?: Database["public"]["Enums"]["auction_event_kind"]
+          lot_id?: string | null
+          team_id?: string | null
+          payload?: Json
+          actor?: string | null
+          at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "auction_events_actor_fkey"
+            columns: ["actor"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "auction_events_auction_id_fkey"
+            columns: ["auction_id"]
+            isOneToOne: false
+            referencedRelation: "auctions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "auction_events_lot_id_fkey"
+            columns: ["lot_id"]
+            isOneToOne: false
+            referencedRelation: "auction_lots"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "auction_events_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      auction_lots: {
+        Row: {
+          id: string
+          auction_id: string
+          player_id: string
+          position: Database["public"]["Enums"]["player_position"]
+          prev_club_name: string | null
+          order_no: number
+          status: Database["public"]["Enums"]["auction_lot_status"]
+          kept_team_id: string | null
+          keep_rank: number | null
+          timer_seconds: number | null
+          live_started_at: string | null
+          ends_at: string | null
+          top_bid_tenths: number | null
+          top_team_id: string | null
+          sold_team_id: string | null
+          sold_price_tenths: number | null
+          sold_at: string | null
+          sale_seq: number | null
+        }
+        Insert: {
+          id?: string
+          auction_id: string
+          player_id: string
+          position: Database["public"]["Enums"]["player_position"]
+          prev_club_name?: string | null
+          order_no: number
+          status?: Database["public"]["Enums"]["auction_lot_status"]
+          kept_team_id?: string | null
+          keep_rank?: number | null
+          timer_seconds?: number | null
+          live_started_at?: string | null
+          ends_at?: string | null
+          top_bid_tenths?: number | null
+          top_team_id?: string | null
+          sold_team_id?: string | null
+          sold_price_tenths?: number | null
+          sold_at?: string | null
+          sale_seq?: number | null
+        }
+        Update: {
+          id?: string
+          auction_id?: string
+          player_id?: string
+          position?: Database["public"]["Enums"]["player_position"]
+          prev_club_name?: string | null
+          order_no?: number
+          status?: Database["public"]["Enums"]["auction_lot_status"]
+          kept_team_id?: string | null
+          keep_rank?: number | null
+          timer_seconds?: number | null
+          live_started_at?: string | null
+          ends_at?: string | null
+          top_bid_tenths?: number | null
+          top_team_id?: string | null
+          sold_team_id?: string | null
+          sold_price_tenths?: number | null
+          sold_at?: string | null
+          sale_seq?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "auction_lots_auction_id_fkey"
+            columns: ["auction_id"]
+            isOneToOne: false
+            referencedRelation: "auctions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "auction_lots_kept_team_id_fkey"
+            columns: ["kept_team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "auction_lots_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "auction_lots_sold_team_id_fkey"
+            columns: ["sold_team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "auction_lots_top_team_id_fkey"
+            columns: ["top_team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      auctions: {
+        Row: {
+          id: string
+          season_id: string
+          status: Database["public"]["Enums"]["auction_status"]
+          timer_seconds: number
+          step_tenths: number
+          gap_seconds: number
+          current_lot_id: string | null
+          next_lot_id: string | null
+          serial_cursor: number
+          next_lot_at: string | null
+          paused_remaining_ms: number | null
+          undo_floor: number
+          started_at: string | null
+          finished_at: string | null
+          confirmed_at: string | null
+          created_by: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          season_id: string
+          status?: Database["public"]["Enums"]["auction_status"]
+          timer_seconds?: number
+          step_tenths?: number
+          gap_seconds?: number
+          current_lot_id?: string | null
+          next_lot_id?: string | null
+          serial_cursor?: number
+          next_lot_at?: string | null
+          paused_remaining_ms?: number | null
+          undo_floor?: number
+          started_at?: string | null
+          finished_at?: string | null
+          confirmed_at?: string | null
+          created_by?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          season_id?: string
+          status?: Database["public"]["Enums"]["auction_status"]
+          timer_seconds?: number
+          step_tenths?: number
+          gap_seconds?: number
+          current_lot_id?: string | null
+          next_lot_id?: string | null
+          serial_cursor?: number
+          next_lot_at?: string | null
+          paused_remaining_ms?: number | null
+          undo_floor?: number
+          started_at?: string | null
+          finished_at?: string | null
+          confirmed_at?: string | null
+          created_by?: string | null
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "auctions_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "auctions_current_lot_fk"
+            columns: ["current_lot_id"]
+            isOneToOne: false
+            referencedRelation: "auction_lots"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "auctions_next_lot_fk"
+            columns: ["next_lot_id"]
+            isOneToOne: false
+            referencedRelation: "auction_lots"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "auctions_season_id_fkey"
+            columns: ["season_id"]
+            isOneToOne: true
+            referencedRelation: "seasons"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       audit_log: {
         Row: {
           id: number
@@ -1517,6 +1862,110 @@ export type Database = {
         Args: { p_stage_id: string }
         Returns: undefined
       }
+      auction__advance: {
+        Args: { p_auction: string; p_now: string }
+        Returns: undefined
+      }
+      auction__event: {
+        Args: { p_auction: string; p_kind: Database["public"]["Enums"]["auction_event_kind"]; p_lot?: string; p_team?: string; p_payload?: Json }
+        Returns: undefined
+      }
+      auction__lock: {
+        Args: { p_auction: string; p_allowed: Database["public"]["Enums"]["auction_status"][] }
+        Returns: Database["public"]["Tables"]["auctions"]["Row"]
+      }
+      auction__require_admin: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      auction_add_lots: {
+        Args: { p_auction: string; p_rows: Json }
+        Returns: number
+      }
+      auction_club_state: {
+        Args: { p_auction: string }
+        Returns: { team_id: string; kept: number; start_tenths: number; spent_tenths: number; signed: number; gk: number; open_slots: number; gk_needed: number; additional_tenths: number; max_bid_tenths: number }[]
+      }
+      auction_confirm: {
+        Args: { p_auction: string; p_phrase: string }
+        Returns: Json
+      }
+      auction_create: {
+        Args: { p_season: string }
+        Returns: string
+      }
+      auction_finish: {
+        Args: { p_auction: string }
+        Returns: undefined
+      }
+      auction_keep: {
+        Args: { p_lot: string; p_team: string }
+        Returns: undefined
+      }
+      auction_keep_cut: {
+        Args: { n: number }
+        Returns: number
+      }
+      auction_now: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      auction_pause: {
+        Args: { p_auction: string }
+        Returns: undefined
+      }
+      auction_pick: {
+        Args: { p_lot: string }
+        Returns: undefined
+      }
+      auction_place_bid: {
+        Args: { p_lot: string; p_amount: number; p_team?: string }
+        Returns: Json
+      }
+      auction_reopen: {
+        Args: { p_auction: string }
+        Returns: undefined
+      }
+      auction_requeue: {
+        Args: { p_lot: string }
+        Returns: undefined
+      }
+      auction_resume: {
+        Args: { p_auction: string }
+        Returns: undefined
+      }
+      auction_set_clubs: {
+        Args: { p_auction: string; p_teams: string[] }
+        Returns: undefined
+      }
+      auction_set_order: {
+        Args: { p_auction: string; p_lots: string[] }
+        Returns: undefined
+      }
+      auction_settings: {
+        Args: { p_auction: string; p_timer: number; p_step: number; p_gap: number }
+        Returns: undefined
+      }
+      auction_start: {
+        Args: { p_auction: string }
+        Returns: undefined
+      }
+      auction_tick: {
+        Args: { p_auction: string }
+        Returns: undefined
+      }
+      auction_undo_last: {
+        Args: { p_auction: string }
+        Returns: undefined
+      }
+      auction_unkeep: {
+        Args: { p_lot: string }
+        Returns: undefined
+      }
+      auction_withdraw: {
+        Args: { p_lot: string }
+        Returns: undefined
+      }
       can_write_media: {
         Args: { object_name: string }
         Returns: boolean
@@ -1611,7 +2060,10 @@ export type Database = {
       }
     }
     Enums: {
-      admin_capability: "teams.manage" | "players.manage" | "managers.manage" | "competitions.manage" | "fixtures.manage" | "results.enter" | "gameweeks.manage" | "standings.resolve" | "news.manage" | "rules.manage" | "season.manage" | "season.close" | "season.reopen" | "admins.manage" | "standings.adjust" | "chat.read"
+      admin_capability: "teams.manage" | "players.manage" | "managers.manage" | "competitions.manage" | "fixtures.manage" | "results.enter" | "gameweeks.manage" | "standings.resolve" | "news.manage" | "rules.manage" | "season.manage" | "season.close" | "season.reopen" | "admins.manage" | "standings.adjust" | "chat.read" | "auction.run"
+      auction_event_kind: "start" | "pause" | "resume" | "pick" | "requeue" | "sold" | "unsold" | "undo" | "settings" | "finish" | "reopen" | "confirm" | "end_of_queue" | "withdraw"
+      auction_lot_status: "queued" | "live" | "sold" | "unsold" | "kept" | "withdrawn"
+      auction_status: "setup" | "live" | "paused" | "finished" | "confirmed"
       award_kind: "champion" | "runner_up" | "top_scorer" | "top_assister"
       competition_code: "VPL" | "VCL" | "VCC" | "VSS"
       competition_format: "round_robin" | "swiss_ko" | "groups_ko" | "knockout"
@@ -1712,7 +2164,10 @@ export type Enums<
 export const Constants = {
   public: {
     Enums: {
-      admin_capability: ["teams.manage", "players.manage", "managers.manage", "competitions.manage", "fixtures.manage", "results.enter", "gameweeks.manage", "standings.resolve", "news.manage", "rules.manage", "season.manage", "season.close", "season.reopen", "admins.manage", "standings.adjust", "chat.read"],
+      admin_capability: ["teams.manage", "players.manage", "managers.manage", "competitions.manage", "fixtures.manage", "results.enter", "gameweeks.manage", "standings.resolve", "news.manage", "rules.manage", "season.manage", "season.close", "season.reopen", "admins.manage", "standings.adjust", "chat.read", "auction.run"],
+      auction_event_kind: ["start", "pause", "resume", "pick", "requeue", "sold", "unsold", "undo", "settings", "finish", "reopen", "confirm", "end_of_queue", "withdraw"],
+      auction_lot_status: ["queued", "live", "sold", "unsold", "kept", "withdrawn"],
+      auction_status: ["setup", "live", "paused", "finished", "confirmed"],
       award_kind: ["champion", "runner_up", "top_scorer", "top_assister"],
       competition_code: ["VPL", "VCL", "VCC", "VSS"],
       competition_format: ["round_robin", "swiss_ko", "groups_ko", "knockout"],
