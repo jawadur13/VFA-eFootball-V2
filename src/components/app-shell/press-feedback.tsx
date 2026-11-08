@@ -13,9 +13,9 @@ const MIN_MS = 120;
 
   Why not plain `:active`: the rule must not scale a whole card, and CSS
   can't ask an element how wide it is. So a pointerdown marks the nearest
-  button / link with `data-pressed` when it is a button-sized thing (≤480px,
-  not disabled, not `data-no-press`), and globals.css draws the scale and the
-  tint. It is cleared on release, on cancel (the browser took the touch for a
+  button / link with `data-pressed` when it is a button-sized thing (≤480px
+  wide, ≤120px tall, not disabled, not `data-no-press`), and globals.css
+  draws the scale and the tint. It is cleared on release, on cancel (the browser took the touch for a
   scroll) and once the finger has moved off as a scroll would.
 
   One set of listeners on the document, so it covers every page and portal.
@@ -48,8 +48,10 @@ export function PressFeedback() {
       if (document.documentElement.dataset.shell !== "app") return;
       const el = (e.target as Element | null)?.closest?.(TARGETS) ?? null;
       if (!el) return;
+      const rect = el.getBoundingClientRect();
       const ok = pressable({
-        width: el.getBoundingClientRect().width,
+        width: rect.width,
+        height: rect.height,
         disabled:
           el.matches(":disabled") || el.getAttribute("aria-disabled") === "true",
         noPress: el.closest("[data-no-press]") !== null,
@@ -59,6 +61,9 @@ export function PressFeedback() {
       startX = e.clientX;
       startY = e.clientY;
       pressedAt = performance.now();
+      // Kept after release, so the scale eases back out as well as in
+      // (globals.css gives only these elements the press transition).
+      el.setAttribute("data-press-target", "");
       el.setAttribute("data-pressed", "");
     };
 

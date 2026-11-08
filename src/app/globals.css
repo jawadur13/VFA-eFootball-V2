@@ -482,21 +482,32 @@
 /*
   The pressed state. `data-pressed` is set by PressFeedback
   (src/components/app-shell/press-feedback.tsx) on a button-sized control
-  only, never a whole card, so a press reads as a press and not a lurch.
-  The tint is an inset shadow so it follows the radius and leaves the
-  element's own background alone. The 100ms ease is a base default: a
-  control with its own `transition-*` utility keeps that instead.
+  only (at most 480px wide and 120px tall), never a whole card, so a press
+  reads as a press and not a lurch.
+
+  The tint is a translucent `currentColor` layer painted as a background
+  image: it sits over the element's own background colour, follows its
+  radius, and leaves its box-shadow (Tailwind's `ring-*`) and its outline
+  (the focus ring) alone. An element with a background image of its own
+  shows the tint instead of it for the length of the press.
+
+  The ease applies only to elements PressFeedback has pressed at least once
+  (`data-press-target`), not to every link and button in the app, and is a
+  base default: a control with its own `transition-*` utility keeps that.
 */
 @layer base {
-  [data-shell="app"] :is(button, a[href], [role="button"], [role="tab"]) {
-    transition-property: transform, box-shadow;
+  [data-shell="app"] [data-press-target] {
+    transition-property: transform;
     transition-duration: 100ms;
     transition-timing-function: ease-out;
   }
 }
 [data-shell="app"] [data-pressed] {
   transform: scale(0.98);
-  box-shadow: inset 0 0 0 100vmax rgb(255 255 255 / 0.06);
+  background-image: linear-gradient(
+    color-mix(in srgb, currentColor 10%, transparent),
+    color-mix(in srgb, currentColor 10%, transparent)
+  );
 }
 @media (prefers-reduced-motion: reduce) {
   [data-shell="app"] [data-pressed] {
