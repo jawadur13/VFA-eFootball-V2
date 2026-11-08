@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { activeTab, appTabs, parentPath, titleForPath } from "./titles";
+import { DASHBOARD_AUCTION, DASHBOARD_SECTIONS, dashboardTitle } from "@/app/dashboard/sections";
+
+describe("titleForPath and the dashboard's own list", () => {
+  it.each([...DASHBOARD_SECTIONS, DASHBOARD_AUCTION].map((s) => [s.href, s.title]))(
+    "%s → %s",
+    (href, title) => {
+      expect(titleForPath(href)).toBe(title);
+    },
+  );
+});
 
 describe("titleForPath", () => {
   it.each([
@@ -33,6 +43,20 @@ describe("titleForPath", () => {
 
   it("falls back to VFA for an unknown path", () => {
     expect(titleForPath("/nowhere/at/all")).toBe("VFA");
+  });
+
+  it.each([
+    ["/dashboard", "Overview"],
+    ["/dashboard/", "Overview"],
+    ["/dashboard/team", "Branding"],
+    ["/dashboard/squad", "Squad"],
+    ["/dashboard/profile", "Profile"],
+    ["/dashboard/auction", "Auction"],
+    ["/dashboard/auction/x", "Auction"],
+    ["/dashboard/unknown", "My club"],
+  ])("dashboard %s → %s, as the dashboard names it", (path, title) => {
+    expect(titleForPath(path)).toBe(title);
+    expect(titleForPath(path)).toBe(dashboardTitle(path));
   });
 });
 

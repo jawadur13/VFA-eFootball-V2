@@ -109,6 +109,21 @@ const SECTION_TITLE: Record<string, string> = {
   news: "News",
   rules: "Rules",
   search: "Search",
+  dashboard: "My club",
+};
+
+/**
+ * The manager dashboard's pages (/dashboard/<page>), named as the dashboard
+ * names them (src/app/dashboard/sections.ts; a test keeps the two in step).
+ * The page also sets its title with <ScreenTitle>, but only after hydration —
+ * this is what the bar says until then, so it never flashes "VFA".
+ */
+const DASHBOARD_PAGE_TITLE: Record<string, string> = {
+  "": "Overview",
+  team: "Branding",
+  squad: "Squad",
+  profile: "Profile",
+  auction: "Auction",
 };
 
 /** What one item of a section is called, for its detail page. */
@@ -137,8 +152,11 @@ const SEASON_VIEW_TITLE: Record<string, string> = {
 export function titleForPath(pathname: string): string {
   const parts = segments(pathname);
   if (parts.length === 0) return "VFA";
-  const [first, , third, fourth] = parts;
+  const [first, second, third, fourth] = parts;
 
+  if (first === "dashboard") {
+    return DASHBOARD_PAGE_TITLE[second ?? ""] ?? SECTION_TITLE.dashboard;
+  }
   if (parts.length === 1) return SECTION_TITLE[first] ?? "VFA";
   if (parts.length === 2) return DETAIL_TITLE[first] ?? "VFA";
 

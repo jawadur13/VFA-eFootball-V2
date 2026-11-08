@@ -34,7 +34,8 @@ export function DashboardNav() {
         aria-label="Dashboard"
         className={cn(
           "no-scrollbar flex gap-1 overflow-x-auto border-b border-border pb-3 short:pb-1",
-          "app:gap-0.5 app:rounded-xl app:border-b-0 app:bg-bg-elev app:p-0.5",
+          // `app:short:pb-0.5` restates the track's padding so the website's `short:pb-1` can't win in the app.
+          "app:gap-0.5 app:rounded-xl app:border-b-0 app:bg-bg-elev app:p-0.5 app:short:pb-0.5",
         )}
       >
         {links.map((link) => {
