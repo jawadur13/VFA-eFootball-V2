@@ -97,32 +97,6 @@ export function CompetitionSurface({
 }
 
 /**
- * A single number with its label — points, goals, matches played.
- *
- * The number uses the `stat` type role, so it reads as a figure rather than as
- * more prose at the same size as everything else.
- */
-export function StatTile({
-  label,
-  value,
-  hint,
-  className,
-}: {
-  label: React.ReactNode;
-  value: React.ReactNode;
-  hint?: React.ReactNode;
-  className?: string;
-}) {
-  return (
-    <div className={cn("flex flex-col gap-1 rounded-xl bg-bg-elev p-4", className)}>
-      <span className="text-small text-fg-subtle">{label}</span>
-      <span className="text-stat font-display text-fg">{value}</span>
-      {hint ? <span className="text-small text-fg-subtle">{hint}</span> : null}
-    </div>
-  );
-}
-
-/**
  * The row of controls above a list: filters on the left, actions on the right,
  * wrapping sensibly on a phone rather than squeezing.
  */

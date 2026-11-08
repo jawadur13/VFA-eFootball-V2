@@ -8,7 +8,7 @@ import {
 } from "@/server/public/records";
 import type { PublicMatch } from "@/server/public/matches";
 import { PageHeader } from "@/components/ui/page-header";
-import { StatTile } from "@/components/ui/surface";
+import { StatTile } from "@/components/ui/stat";
 import { TeamCrest } from "@/components/public/team-crest";
 import { EmptyState } from "@/components/public/empty-state";
 import {

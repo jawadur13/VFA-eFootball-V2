@@ -26,7 +26,7 @@ import {
 } from "@/components/ui/table";
 import { EntityHeader } from "@/components/ui/page-header";
 import { ProfilePhoto } from "@/components/public/profile-photo";
-import { StatTile } from "@/components/ui/surface";
+import { StatTile } from "@/components/ui/stat";
 import { DEFAULT_OG_IMAGE, OG_BASE } from "@/lib/og";
 
 /** Active players only; a retired profile renders on first request. */

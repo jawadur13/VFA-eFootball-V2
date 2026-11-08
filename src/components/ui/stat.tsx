@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ClubBadge } from "@/components/public/team-crest";
+import { cn } from "@/lib/utils";
 import { Surface } from "./surface";
 import { leaderValueClass, statValueClass, type StatTone } from "./stat.logic";
 
@@ -9,16 +10,25 @@ export type StatTileProps = {
   value: ReactNode;
   hint?: ReactNode;
   tone?: StatTone;
+  /** Layout from the caller's grid, e.g. `col-span-2 sm:col-span-1`. */
+  className?: string;
 };
 
-/** One headline number with its label (and an optional line of context). */
-export function StatTile({ label, value, hint, tone = "default" }: StatTileProps) {
+/**
+ * One headline number with its label (and an optional line of context). The
+ * site's only stat tile — the old copy in surface.tsx now lives here.
+ *
+ * Label and hint wrap rather than truncate: "Player of the tournament" in a
+ * two-up phone grid, or a dashboard hint naming the competition, is the
+ * information, and an ellipsis would cut it off.
+ */
+export function StatTile({ label, value, hint, tone = "default", className }: StatTileProps) {
   return (
     // Depth from the surface step and shadow only — Surface's rule: never a border as well.
-    <Surface padded={false} className="flex min-w-0 flex-col gap-0.5 p-3">
-      <span className="truncate text-small text-fg-subtle">{label}</span>
+    <Surface padded={false} className={cn("flex min-w-0 flex-col gap-1 p-4", className)}>
+      <span className="text-small break-words text-fg-subtle">{label}</span>
       <span className={statValueClass(tone)}>{value}</span>
-      {hint ? <span className="truncate text-small text-fg-muted">{hint}</span> : null}
+      {hint ? <span className="text-small break-words text-fg-muted">{hint}</span> : null}
     </Surface>
   );
 }

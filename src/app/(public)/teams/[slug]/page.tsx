@@ -10,7 +10,7 @@ import { notFound } from "next/navigation";
 import { getCurrentSeason } from "@/server/public/seasons";
 import { getTeamBySlug, getSquad, getClubHistory, getClubSeasonSquads, getClubManagers } from "@/server/public/teams";
 import { getTeamMatches, getTeamMatchesAllTime } from "@/server/public/matches";
-import { StatTile } from "@/components/ui/surface";
+import { StatTile } from "@/components/ui/stat";
 import { UrlTabs } from "@/components/ui/url-tabs";
 import { byOpponent, type SidedMatch } from "@/lib/head-to-head";
 import { matchesText } from "@/lib/filter";

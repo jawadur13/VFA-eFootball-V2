@@ -5,7 +5,7 @@ import { TeamCrest } from "@/components/public/team-crest";
 import { EmptyState } from "@/components/public/empty-state";
 import { Button } from "@/components/ui/button";
 import { EntityHeader, PageHeader, SectionHeader } from "@/components/ui/page-header";
-import { StatTile } from "@/components/ui/surface";
+import { StatTile } from "@/components/ui/stat";
 import { Badge } from "@/components/ui/badge";
 import { AuctionBanner } from "./auction-banner";
 import { HonoursStrip } from "@/components/public/honours-strip";

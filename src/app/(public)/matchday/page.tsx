@@ -11,7 +11,7 @@ import { MatchList } from "@/components/public/match-list";
 import { DeadlineCountdown } from "@/components/public/deadline-countdown";
 import { EmptyState } from "@/components/public/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
-import { StatTile } from "@/components/ui/surface";
+import { StatTile } from "@/components/ui/stat";
 import { FilterBar, FilterSelect, SearchInput } from "@/components/ui/filters";
 import { matchesText } from "@/lib/filter";
 import { OG_BASE } from "@/lib/og";

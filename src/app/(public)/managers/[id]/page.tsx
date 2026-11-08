@@ -11,7 +11,7 @@ import {
   getManagedClubs,
 } from "@/server/public/teams";
 import { getCurrentSeason } from "@/server/public/seasons";
-import { StatTile } from "@/components/ui/surface";
+import { StatTile } from "@/components/ui/stat";
 import { TeamCrest } from "@/components/public/team-crest";
 import { Badge } from "@/components/ui/badge";
 import { EntityHeader } from "@/components/ui/page-header";
