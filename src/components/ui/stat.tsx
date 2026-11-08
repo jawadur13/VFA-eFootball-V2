@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ClubBadge } from "@/components/public/team-crest";
+import { Surface } from "./surface";
 import { leaderValueClass, statValueClass, type StatTone } from "./stat.logic";
 
 export type StatTileProps = {
@@ -13,11 +14,12 @@ export type StatTileProps = {
 /** One headline number with its label (and an optional line of context). */
 export function StatTile({ label, value, hint, tone = "default" }: StatTileProps) {
   return (
-    <div className="flex min-w-0 flex-col gap-0.5 rounded-xl border border-border bg-bg-elev p-3 shadow-e1">
+    // Depth from the surface step and shadow only — Surface's rule: never a border as well.
+    <Surface padded={false} className="flex min-w-0 flex-col gap-0.5 p-3">
       <span className="truncate text-small text-fg-subtle">{label}</span>
       <span className={statValueClass(tone)}>{value}</span>
       {hint ? <span className="truncate text-small text-fg-muted">{hint}</span> : null}
-    </div>
+    </Surface>
   );
 }
 

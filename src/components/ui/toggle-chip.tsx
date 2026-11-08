@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { needsFade, revealScrollLeft } from "./toggle-chip.logic";
 
 export type ChipOption<T extends string> = { value: T; label: ReactNode; count?: number };
@@ -52,7 +52,9 @@ export function ChipGroup<T extends string>({
     if (el) setFade(needsFade(el));
   }, []);
 
-  useEffect(() => {
+  // Layout effect: the first measurement lands before paint, so an overflowing
+  // row never shows a frame without its fade.
+  useLayoutEffect(() => {
     const el = ref.current;
     if (!scroll || !el) return;
     // Mount only: reveal the chip that starts active, without moving the page.
@@ -65,10 +67,12 @@ export function ChipGroup<T extends string>({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- mount only, by design
   }, [scroll]);
 
-  // Chip labels (counts) can change width without resizing the row.
-  useEffect(() => {
+  // Chip labels (counts) can change width without resizing the row. Keyed on
+  // the content, not the array identity, which is new on every parent render.
+  const contentKey = `${options.length}|${options.map((o) => `${o.value}:${typeof o.label === "string" ? o.label : ""}:${o.count ?? ""}`).join(",")}|${allCount ?? ""}`;
+  useLayoutEffect(() => {
     if (scroll) measure();
-  }, [scroll, options, measure]);
+  }, [scroll, contentKey, measure]);
 
   const chip = (v: T | null, text: ReactNode, count: number | undefined) => (
     <button key={v ?? "__all__"} type="button" aria-pressed={value === v} onClick={() => onChange(v)} className={value === v ? ON : OFF}>

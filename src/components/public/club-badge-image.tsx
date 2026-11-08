@@ -26,7 +26,7 @@ export function ClubBadgeImage({
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const check = useCallback(
     (img: HTMLImageElement | null) => {
-      if (img && imageFailed(img)) setFailedSrc(src);
+      if (img && imageFailed(img, src)) setFailedSrc(src);
     },
     [src],
   );
@@ -41,7 +41,8 @@ export function ClubBadgeImage({
       height={size}
       onError={() => setFailedSrc(src)}
       style={{ width: size, height: size }}
-      className={`shrink-0 object-contain ${className ?? ""}`}
+      // A soft radius so opaque square crests read as tiles, not hard squares.
+      className={`shrink-0 rounded-[22%] object-contain ${className ?? ""}`}
     />
   );
 }

@@ -23,6 +23,12 @@ describe("imageFailed", () => {
   it("is true for an image that finished with no pixels", () => {
     expect(imageFailed({ complete: true, naturalWidth: 0 })).toBe(true);
   });
+  it("ignores the no-pixels check for SVG sources (onError still applies)", () => {
+    expect(imageFailed({ complete: true, naturalWidth: 0 }, "https://x.supabase.co/crest.svg")).toBe(false);
+    expect(imageFailed({ complete: true, naturalWidth: 0 }, "/crests/a.SVG?v=2")).toBe(false);
+    expect(imageFailed({ complete: true, naturalWidth: 0 }, "/crest.svg#x")).toBe(false);
+    expect(imageFailed({ complete: true, naturalWidth: 0 }, "/crest.png?f=a.svg")).toBe(true);
+  });
   it("is false while loading or after a good load", () => {
     expect(imageFailed({ complete: false, naturalWidth: 0 })).toBe(false);
     expect(imageFailed({ complete: true, naturalWidth: 512 })).toBe(false);

@@ -12,8 +12,16 @@ export function badgeFontSize(size: number): number {
  * hydration as well as in onError, because a crest can fail before React
  * attaches its listener.
  */
-export function imageFailed(img: { complete: boolean; naturalWidth: number }): boolean {
+export function imageFailed(img: { complete: boolean; naturalWidth: number }, src = ""): boolean {
+  // An SVG without width/height attributes can report naturalWidth 0 after a
+  // good load, so for SVGs only onError counts as a failure.
+  if (isSvgSrc(src)) return false;
   return img.complete && img.naturalWidth === 0;
+}
+
+/** True for an .svg address, ignoring any query string or fragment. */
+export function isSvgSrc(src: string): boolean {
+  return /\.svg$/i.test(src.split(/[?#]/)[0]);
 }
 
 /**
