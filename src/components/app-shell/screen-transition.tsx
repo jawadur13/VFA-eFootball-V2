@@ -1,8 +1,8 @@
 "use client";
 
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect } from "react";
 import { usePathname } from "next/navigation";
-import { MOTION, screenMotion } from "./screen-motion";
+import { MOTION, screenMotion, type Traversal } from "./screen-motion";
 
 /*
   Screen transitions for the app shell (spec §4.3 Motion): the new screen
@@ -22,16 +22,55 @@ import { MOTION, screenMotion } from "./screen-motion";
     can't flash in at full opacity first;
   - nothing at all with reduced motion, on the first screen, or on the website.
 */
+/*
+  The screen shown before this one. Module state, not a ref: this sits under
+  a Suspense boundary that can remount during a navigation (the app bar hit
+  the same thing), and a remounted ref would forget where it came from.
+*/
+let shownPath: string | null = null;
+
+/*
+  A back / forward traversal in flight: where it lands and which way it went.
+  The Navigation API says so before the router re-renders. Without it, a
+  popstate is taken as a back step (by far the common one).
+*/
+let traversed: { to: string; dir: Exclude<Traversal, null> } | null = null;
+let listening = false;
+
+function listenForTraversals() {
+  if (listening) return;
+  listening = true;
+  type Entry = { index: number };
+  const nav = (window as Window & { navigation?: EventTarget & { currentEntry?: Entry | null } }).navigation;
+  if (nav) {
+    nav.addEventListener("navigate", (event) => {
+      const e = event as Event & { navigationType?: string; destination?: { url: string; index: number } };
+      if (e.navigationType !== "traverse" || !e.destination) return;
+      const here = nav.currentEntry?.index ?? -1;
+      traversed = {
+        to: new URL(e.destination.url).pathname,
+        dir: e.destination.index < here ? "back" : "forward",
+      };
+    });
+    return;
+  }
+  window.addEventListener("popstate", () => {
+    traversed = { to: location.pathname, dir: "back" };
+  });
+}
+
 export function ScreenTransition() {
   const pathname = usePathname();
-  const previous = useRef<string | null>(null);
 
   useLayoutEffect(() => {
-    const from = previous.current;
-    previous.current = pathname;
+    listenForTraversals();
+    const from = shownPath;
+    shownPath = pathname;
+    const traversal = traversed?.to === pathname ? traversed.dir : null;
+    traversed = null;
     if (document.documentElement.dataset.shell !== "app") return;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const motion = screenMotion(from, pathname);
+    const motion = screenMotion(from, pathname, traversal);
     if (motion === "none") return;
     const main = document.getElementById("main");
     if (!main || typeof main.animate !== "function") return;

@@ -25,9 +25,15 @@ function isAncestor(ancestor: string, path: string): boolean {
   return false;
 }
 
+/** How the change happened: a link or a push, or the browser's back / forward. */
+export type Traversal = "back" | "forward" | null;
+
 /**
  * The motion for a change from `from` to `to`.
  *
+ * - The browser's back / forward: pop / push, whatever the paths, since
+ *   history is the direction the person actually went. Between two tabs'
+ *   own screens it is still a fade.
  * - Back up the Back button's chain (a detail → its list): pop.
  * - To a tab's own screen from anywhere else: tab (a fade). That is what a
  *   tab press is, and also where Back lands from a page outside the chain.
@@ -36,11 +42,13 @@ function isAncestor(ancestor: string, path: string): boolean {
  * - The same screen (only the query or hash changed), or no previous screen
  *   (the first load): none.
  */
-export function screenMotion(from: string | null, to: string): ScreenMotion {
+export function screenMotion(from: string | null, to: string, traversal: Traversal = null): ScreenMotion {
   if (from === null) return "none";
   const a = normalize(from);
   const b = normalize(to);
   if (a === b) return "none";
+  const bothTabs = parentPath(a) === null && parentPath(b) === null;
+  if (traversal !== null) return bothTabs ? "tab" : traversal === "back" ? "pop" : "push";
   if (isAncestor(b, a)) return "pop";
   if (parentPath(b) === null) return "tab";
   return "push";

@@ -38,9 +38,22 @@ describe("screenMotion", () => {
     expect(screenMotion(from, to)).toBe("tab");
   });
 
+  it("follows the browser's back and forward, whatever the paths", () => {
+    expect(screenMotion("/standings", "/teams/blaze-fc", "back")).toBe("pop");
+    expect(screenMotion("/teams", "/teams/blaze-fc", "forward")).toBe("push");
+    expect(screenMotion("/teams/blaze-fc", "/teams", "back")).toBe("pop");
+    expect(screenMotion("/teams/blaze-fc", "/standings", "forward")).toBe("push");
+  });
+
+  it("still fades between two tabs in history", () => {
+    expect(screenMotion("/standings", "/results", "back")).toBe("tab");
+    expect(screenMotion("/results", "/standings", "forward")).toBe("tab");
+  });
+
   it("doesn't move on the first screen or the same screen", () => {
     expect(screenMotion(null, "/teams")).toBe("none");
     expect(screenMotion("/teams", "/teams")).toBe("none");
     expect(screenMotion("/teams/", "/teams")).toBe("none");
+    expect(screenMotion("/teams", "/teams", "back")).toBe("none");
   });
 });
