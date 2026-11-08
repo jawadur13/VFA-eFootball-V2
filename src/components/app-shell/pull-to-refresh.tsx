@@ -164,10 +164,11 @@ function PullGesture() {
         {refreshing ? "Refreshing" : stillOffline ? STILL_OFFLINE_MESSAGE : ""}
       </span>
       {stillOffline ? (
+        // Below the offline notice's bar (about 3.5rem under the app bar), not over it.
         <div
           aria-hidden="true"
           data-ptr-offline=""
-          className="pointer-events-none fixed top-[calc(env(safe-area-inset-top)_+_var(--app-bar-h,0px)_+_1rem)] left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 rounded-full border border-border bg-bg-elev px-3 py-2 text-small text-fg shadow-e2"
+          className="pointer-events-none fixed top-[calc(env(safe-area-inset-top)_+_var(--app-bar-h,0px)_+_4.5rem)] left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 rounded-full border border-border bg-bg-elev px-3 py-2 text-small text-fg shadow-e2"
         >
           <WifiOff className="size-4 text-warning" />
           {STILL_OFFLINE_MESSAGE}
