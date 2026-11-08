@@ -1,0 +1,25 @@
+/**
+ * Initials size inside the shield: about a third of the badge, so two letters
+ * fit between the shield's shoulders, with an 8px floor for the tiny inline
+ * badges (18–22px) used in tables and brackets.
+ */
+export function badgeFontSize(size: number): number {
+  return Math.max(8, Math.round(size * 0.34));
+}
+
+/**
+ * True for an <img> that has finished and has no pixels — a broken URL. Used on
+ * hydration as well as in onError, because a crest can fail before React
+ * attaches its listener.
+ */
+export function imageFailed(img: { complete: boolean; naturalWidth: number }): boolean {
+  return img.complete && img.naturalWidth === 0;
+}
+
+/**
+ * The shield outline in a 24×28 box: flat top with rounded shoulders, sides
+ * running straight to two-thirds, then curving to a point. Drawn inset by the
+ * stroke so the border is never clipped.
+ */
+export const SHIELD_PATH =
+  "M3 1.5h18a1.5 1.5 0 0 1 1.5 1.5v10.5c0 6.2-4.6 10.9-10.5 13-5.9-2.1-10.5-6.8-10.5-13V3A1.5 1.5 0 0 1 3 1.5Z";
