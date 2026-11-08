@@ -15,7 +15,7 @@ export function Completion() {
   const high = PLAYERS.filter((p) => p.highlighted).slice(0, 3);
 
   return (
-    <section aria-labelledby="completion-title" className="border-t border-auc-line/60 bg-[#071226]">
+    <section aria-labelledby="completion-title" className="border-t border-auc-line/60 bg-bg">
       <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:py-28">
         <div id="completion-title">
           <SectionHead kicker={t.out.kicker} title={t.out.title} lead={t.out.lead} />
@@ -45,7 +45,7 @@ export function Completion() {
                     <li
                       key={i}
                       className={cx(
-                        "relative flex aspect-[4/3.4] items-center justify-center rounded-md text-[11px] font-bold",
+                        "relative flex aspect-[4/3.4] items-center justify-center rounded-md text-[13px] font-bold",
                         isFilled ? "bg-auc-raised/70 text-auc-subtle" : "border border-dashed border-auc-protect/60 bg-auc-protect/[0.06]",
                       )}
                     >
@@ -54,7 +54,7 @@ export function Completion() {
                       ) : (
                         <span
                           className={cx(
-                            "tnum flex h-6 w-6 items-center justify-center rounded-full bg-auc-protect text-[11px] text-auc-bg transition-all duration-500",
+                            "tnum flex h-6 w-6 items-center justify-center rounded-full bg-auc-protect text-[13px] text-auc-bg transition-all duration-500",
                             inView ? "scale-100 opacity-100" : "scale-50 opacity-0",
                           )}
                           style={{ transitionDelay: `${(i - FILLED) * 70}ms` }}
@@ -66,27 +66,27 @@ export function Completion() {
                   );
                 })}
               </ol>
-              <p className="mt-3 text-xs text-auc-subtle">{t.out.exampleNote}</p>
+              <p className="mt-3 text-small text-auc-subtle">{t.out.exampleNote}</p>
 
               <div className="mt-6 grid gap-3 sm:grid-cols-2">
                 <div className="rounded-lg bg-auc-raised/50 p-3">
-                  <p className="text-xs font-semibold text-auc-protect">{t.out.poolLow}</p>
+                  <p className="text-[13px] font-semibold text-auc-protect">{t.out.poolLow}</p>
                   <ul className="mt-2 space-y-1 text-sm text-auc-body">
                     {low.map((p) => (
                       <li key={p.name} className="flex justify-between gap-2">
                         <span className="truncate">{p.name}</span>
-                        <span className="text-xs text-auc-subtle">{p.pos}</span>
+                        <span className="text-[13px] text-auc-subtle">{p.pos}</span>
                       </li>
                     ))}
                   </ul>
                 </div>
                 <div className="rounded-lg bg-auc-raised/50 p-3">
-                  <p className="text-xs font-semibold text-auc-gold">★ {t.out.poolHigh}</p>
+                  <p className="text-[13px] font-semibold text-auc-gold">★ {t.out.poolHigh}</p>
                   <ul className="mt-2 space-y-1 text-sm text-auc-body">
                     {high.map((p) => (
                       <li key={p.name} className="flex justify-between gap-2">
                         <span className="truncate">{p.name}</span>
-                        <span className="text-xs text-auc-subtle">{p.pos}</span>
+                        <span className="text-[13px] text-auc-subtle">{p.pos}</span>
                       </li>
                     ))}
                   </ul>

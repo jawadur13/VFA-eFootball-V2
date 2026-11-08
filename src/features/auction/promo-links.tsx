@@ -16,7 +16,7 @@ import { AUCTION_HREF, AUCTION_LIVE_HREF, AUCTION_PROMO } from "./promo";
 
 function SeasonPill() {
   return (
-    <span className="rounded-full bg-gold/15 px-1.5 py-px text-[11px] leading-4 font-semibold text-gold">
+    <span className="rounded-full bg-gold/15 px-1.5 py-px text-[13px] leading-4 font-semibold text-gold">
       S09
     </span>
   );

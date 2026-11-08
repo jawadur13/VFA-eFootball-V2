@@ -30,12 +30,12 @@ function Deadline() {
     d === null ? null : d > 1 ? t.keep.daysLeft(n(d)) : d === 1 ? t.keep.oneDay : d === 0 ? t.keep.today : t.keep.closed;
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-xl bg-auc-brand px-5 py-4 ring-1 ring-auc-gold/40">
-      <span className="text-xs font-semibold uppercase tracking-wider text-auc-subtle">{t.keep.deadlineLabel}</span>
+      <span className="text-[13px] font-semibold uppercase tracking-wider text-auc-subtle">{t.keep.deadlineLabel}</span>
       <span className="display text-xl font-bold text-auc-gold">{t.keep.deadline}</span>
       {status && (
         <span
           className={cx(
-            "rounded-full px-2.5 py-0.5 text-xs font-semibold",
+            "rounded-full px-2.5 py-0.5 text-[13px] font-semibold",
             d !== null && d < 0 ? "bg-auc-raised text-auc-subtle" : "bg-auc-gold text-auc-bg",
           )}
         >
@@ -51,13 +51,13 @@ function RuleCard({ kind }: { kind: "retain" | "direct" }) {
   const c = t.keep[kind];
   return (
     <article className="flex h-full flex-col rounded-xl border-t-[3px] border-auc-keep bg-auc-elev p-5 sm:p-6">
-      <p className="text-xs font-semibold uppercase tracking-wider text-auc-keep">{c.tag}</p>
+      <p className="text-[13px] font-semibold uppercase tracking-wider text-auc-keep">{c.tag}</p>
       <h3 className="display mt-1 text-2xl font-bold">{c.title}</h3>
       <p className="mt-0.5 text-sm text-auc-muted">{c.who}</p>
       <ul className="mt-4 space-y-2.5">
         {c.points.map((p, i) => (
           <li key={i} className="flex gap-3 text-sm text-auc-body">
-            <span className="display tnum mt-px w-4 shrink-0 text-xs font-bold text-auc-keep">{n(i + 1)}</span>
+            <span className="display tnum mt-px w-4 shrink-0 text-[13px] font-bold text-auc-keep">{n(i + 1)}</span>
             <span>{p}</span>
           </li>
         ))}
@@ -101,7 +101,7 @@ function BudgetTable() {
 
       <div className="mt-5 overflow-x-auto">
         <table className="w-full min-w-[30rem] text-left text-sm">
-          <thead className="text-[11px] uppercase tracking-wider text-auc-subtle">
+          <thead className="text-[13px] uppercase tracking-wider text-auc-subtle">
             <tr>
               {t.keep.cols.map((c, i) => (
                 <th key={c} scope="col" className={cx("py-2 pr-3 font-semibold", i > 0 && "text-right")}>

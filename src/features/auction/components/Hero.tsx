@@ -19,10 +19,10 @@ function SquadSheet() {
     <figure className="relative rounded-xl bg-auc-brand/80 p-4 shadow-[0_12px_32px_rgb(0_0_0/0.4)] ring-1 ring-auc-line backdrop-blur-sm sm:p-5">
       <figcaption className="mb-3 flex items-baseline justify-between gap-3">
         <span className="display text-sm font-semibold">{t.hero.boardTitle}</span>
-        <span className="text-xs text-auc-protect">{t.hero.boardNote}</span>
+        <span className="text-small text-auc-protect">{t.hero.boardNote}</span>
       </figcaption>
 
-      <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-auc-subtle">{t.hero.boardXI}</p>
+      <p className="mb-1.5 text-[13px] font-semibold uppercase tracking-wider text-auc-subtle">{t.hero.boardXI}</p>
       <svg viewBox="0 0 260 200" className="w-full" role="img" aria-label={t.hero.boardNote}>
         <g fill="none" stroke="rgb(90 165 255 / 0.28)" strokeWidth="1.2">
           <rect x="2" y="2" width="256" height="196" rx="4" />
@@ -37,20 +37,20 @@ function SquadSheet() {
         </g>
         {XI.map(([x, y], i) => (
           <g key={i} className="coin-drop" style={{ animationDelay: `${300 + i * 60}ms` }}>
-            <circle cx={x} cy={y} r="11" fill="rgb(52 199 123 / 0.16)" stroke="var(--auc-protect)" strokeWidth="1.4" />
-            <text x={x} y={y + 3.6} textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--auc-protect)" style={{ fontFamily: "var(--auc-font-display)" }}>
+            <circle cx={x} cy={y} r="11" fill="rgb(34 197 94 / 0.16)" stroke="var(--auc-protect)" strokeWidth="1.4" />
+            <text x={x} y={y + 3.6} textAnchor="middle" fontSize="12" fontWeight="700" fill="var(--auc-protect)" style={{ fontFamily: "var(--auc-font-display)" }}>
               {n(1)}
             </text>
           </g>
         ))}
       </svg>
 
-      <p className="mt-3 mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-auc-subtle">{t.hero.boardBench}</p>
+      <p className="mt-3 mb-1.5 text-[13px] font-semibold uppercase tracking-wider text-auc-subtle">{t.hero.boardBench}</p>
       <ul className="grid grid-cols-13 gap-1" style={{ gridTemplateColumns: "repeat(13, minmax(0, 1fr))" }}>
         {Array.from({ length: 13 }, (_, i) => (
           <li
             key={i}
-            className="coin-drop flex aspect-square items-center justify-center rounded-[4px] border border-auc-protect/60 bg-auc-protect/10 text-[10px] font-bold text-auc-protect"
+            className="coin-drop flex aspect-square items-center justify-center rounded-[4px] border border-auc-protect/60 bg-auc-protect/10 text-[13px] font-bold text-auc-protect"
             style={{ animationDelay: `${960 + i * 45}ms` }}
           >
             {n(1)}
@@ -94,7 +94,7 @@ export function Hero() {
           <dl className="mt-8 grid max-w-xl grid-cols-3 divide-x divide-auc-line overflow-hidden rounded-xl bg-auc-elev/80 ring-1 ring-auc-line">
             {stats.map((s) => (
               <div key={s.label} className="px-3 py-4 sm:px-5">
-                <dt className="text-[11px] leading-snug text-auc-subtle sm:text-xs">{s.label}</dt>
+                <dt className="text-[13px] leading-snug text-auc-subtle">{s.label}</dt>
                 <dd className={cx("display tnum mt-1.5 text-3xl font-bold sm:text-4xl", s.color)}>
                   {n(s.v)}
                   <CR />

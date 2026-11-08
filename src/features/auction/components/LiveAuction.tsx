@@ -44,7 +44,7 @@ export function LiveAuction() {
               <ol className="mt-4 space-y-2.5">
                 {t.timerExample.steps.map((step, i) => (
                   <li key={step} className="flex gap-2.5 text-sm text-auc-body sm:text-[0.95rem]">
-                    <span className="tnum mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-auc-gold text-[11px] font-bold text-auc-bg">
+                    <span className="tnum mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-auc-gold text-[13px] font-bold text-auc-bg">
                       {n(i + 1)}
                     </span>
                     <span>{step}</span>

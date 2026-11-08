@@ -434,45 +434,48 @@ html[data-nav-pending] [data-pending-region] {
   Colour jobs: blue (auction) = spendable budget, green (protect) = the
   protected 1 CR-per-slot reserve, gold = your bidding power, purple (keep) =
   the retention / direct-signing cut.
+  Every `auc` colour points at its core token so the page and the site share
+  one palette. Only protect (core success green) and keep (purple) are the
+  explainer's own.
 */
 @theme inline {
-  --color-auc-bg: #050d1a;
-  --color-auc-brand: #0d1b3d;
-  --color-auc-brand-2: #152a5a;
-  --color-auc-elev: #132443;
-  --color-auc-raised: #20365c;
-  --color-auc-hover: #233961;
-  --color-auc-line: #2a4570;
-  --color-auc-input: #5389dc;
-  --color-auc-fg: #ffffff;
-  --color-auc-body: #d7e3ff;
-  --color-auc-muted: #b3c2de;
-  --color-auc-subtle: #98add4;
-  --color-auc-auction: #5aa5ff;
-  --color-auc-protect: #34c77b;
+  --color-auc-bg: var(--bg);
+  --color-auc-brand: var(--brand-primary);
+  --color-auc-brand-2: var(--brand-primary-2);
+  --color-auc-elev: var(--bg-elev);
+  --color-auc-raised: var(--bg-raised);
+  --color-auc-hover: var(--bg-hover);
+  --color-auc-line: var(--border);
+  --color-auc-input: var(--input);
+  --color-auc-fg: var(--fg);
+  --color-auc-body: var(--fg-body);
+  --color-auc-muted: var(--fg-muted);
+  --color-auc-subtle: var(--fg-subtle);
+  --color-auc-auction: var(--brand-accent-blue);
+  --color-auc-protect: #22c55e;
   --color-auc-keep: #b79dfb;
-  --color-auc-gold: #f4c542;
-  --color-auc-danger: #ff8a8a;
+  --color-auc-gold: var(--brand-gold);
+  --color-auc-danger: var(--danger);
 }
 
 .auction-scope {
-  --auc-bg: #050d1a;
-  --auc-brand: #0d1b3d;
-  --auc-brand-2: #152a5a;
-  --auc-bg-elev: #132443;
-  --auc-bg-raised: #20365c;
-  --auc-bg-hover: #233961;
-  --auc-line: #2a4570;
-  --auc-input: #5389dc;
-  --auc-fg: #ffffff;
-  --auc-fg-body: #d7e3ff;
-  --auc-fg-muted: #b3c2de;
-  --auc-fg-subtle: #98add4;
-  --auc-auction: #5aa5ff;
-  --auc-protect: #34c77b;
+  --auc-bg: var(--bg);
+  --auc-brand: var(--brand-primary);
+  --auc-brand-2: var(--brand-primary-2);
+  --auc-bg-elev: var(--bg-elev);
+  --auc-bg-raised: var(--bg-raised);
+  --auc-bg-hover: var(--bg-hover);
+  --auc-line: var(--border);
+  --auc-input: var(--input);
+  --auc-fg: var(--fg);
+  --auc-fg-body: var(--fg-body);
+  --auc-fg-muted: var(--fg-muted);
+  --auc-fg-subtle: var(--fg-subtle);
+  --auc-auction: var(--brand-accent-blue);
+  --auc-protect: #22c55e;
   --auc-keep: #b79dfb;
-  --auc-gold: #f4c542;
-  --auc-danger: #ff8a8a;
+  --auc-gold: var(--brand-gold);
+  --auc-danger: var(--danger);
   --auc-ease: cubic-bezier(0.2, 0, 0, 1);
   /* Latin first (the site's Inter / Sora), Hind Siliguri for Bangla. */
   --auc-font-sans: var(--font-inter), var(--font-hind-siliguri), system-ui, sans-serif;
@@ -515,9 +518,18 @@ html[data-nav-pending] [data-pending-region] {
 
 .auction-scope .display {
   font-family: var(--auc-font-display);
-  color: var(--auc-fg);
   letter-spacing: -0.02em;
   line-height: 1.08;
+}
+/*
+  White is only the default for display type. Layered, so a `text-auc-*`
+  utility on the same element wins: unlayered, this beat every one of them and
+  turned the dark bar labels and the coloured figures white.
+*/
+@layer base {
+  .auction-scope .display {
+    color: var(--auc-fg);
+  }
 }
 .auction-scope .tnum {
   font-variant-numeric: tabular-nums;
@@ -525,7 +537,7 @@ html[data-nav-pending] [data-pending-region] {
 }
 .auction-scope .kicker {
   font-family: var(--auc-font-display);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;

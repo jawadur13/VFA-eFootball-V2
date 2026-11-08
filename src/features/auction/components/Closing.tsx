@@ -38,7 +38,7 @@ export function Closing() {
         simulator still matters, so it stays, under the closing call to action.
       */}
       <div className="border-t border-auc-line/60">
-        <p className="mx-auto max-w-6xl px-4 py-6 text-xs text-auc-subtle sm:px-6">{t.footer.note}</p>
+        <p className="mx-auto max-w-6xl px-4 py-6 text-small text-auc-subtle sm:px-6">{t.footer.note}</p>
       </div>
     </>
   );

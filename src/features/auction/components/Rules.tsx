@@ -19,7 +19,7 @@ function BudgetSplit() {
   return (
     <div className="mt-10" ref={ref}>
       <div className="rounded-xl bg-auc-elev p-4 sm:p-6" onMouseLeave={() => setActive(null)}>
-        <div className="mb-3 flex items-baseline justify-between text-xs text-auc-subtle">
+        <div className="mb-3 flex items-baseline justify-between text-[13px] text-auc-subtle">
           <span className="tnum">{n(0)}</span>
           <span className="display tnum text-sm font-semibold text-auc-fg">{n(100)} CR</span>
         </div>
@@ -31,7 +31,7 @@ function BudgetSplit() {
           active={active}
           onHover={setActive}
         />
-        <p className="mt-3 text-xs text-auc-subtle">{t.budget.hint}</p>
+        <p className="mt-3 text-small text-auc-subtle">{t.budget.hint}</p>
 
         <div className="mt-5 grid gap-3 md:grid-cols-[1.35fr_1fr]">
           {panels.map((p) => (
@@ -48,7 +48,7 @@ function BudgetSplit() {
               )}
               style={{ borderColor: p.color }}
             >
-              <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: p.color }}>
+              <span className="text-[13px] font-semibold uppercase tracking-wider" style={{ color: p.color }}>
                 {p.c.label}
               </span>
               <span className="display tnum mt-1 block text-3xl font-bold">
@@ -112,7 +112,7 @@ function SigningDemo() {
             setStage(0);
             setRun((r) => r + 1);
           }}
-          className="rounded-md px-2.5 py-1 text-xs font-semibold text-auc-auction ring-1 ring-auc-input transition hover:bg-auc-raised"
+          className="rounded-md px-2.5 py-1 text-[13px] font-semibold text-auc-auction ring-1 ring-auc-input transition hover:bg-auc-raised"
         >
           ↻ {t.how.replay}
         </button>
@@ -158,7 +158,7 @@ function SigningDemo() {
           { l: t.how.maxBid, v: auction + 1, c: "text-auc-gold" },
         ].map((s) => (
           <div key={s.l} className="rounded-lg bg-auc-raised/60 px-2 py-3">
-            <dt className="text-[11px] text-auc-subtle sm:text-xs">{s.l}</dt>
+            <dt className="text-[13px] text-auc-subtle">{s.l}</dt>
             <dd className={cx("display mt-1 text-2xl font-bold", s.c)}>
               <Num value={s.v} />
             </dd>
@@ -184,7 +184,7 @@ function Formula() {
         <li><b className="text-auc-gold">P</b> <span className="text-auc-muted">{t.how.legendP.slice(1)}</span></li>
       </ul>
       <div className="mt-auto pt-5">
-        <p className="text-xs font-semibold uppercase tracking-wider text-auc-subtle">{t.how.after}</p>
+        <p className="text-[13px] font-semibold uppercase tracking-wider text-auc-subtle">{t.how.after}</p>
         <ul className="mt-2 space-y-1 font-mono text-[13px] text-auc-body">
           <li>{t.how.afterB}</li>
           <li>{t.how.afterS}</li>

@@ -41,12 +41,12 @@ export function Scenarios({ onTry, disabled }: { onTry: (s: Scenario) => void; d
 
                   {sc.keep && (
                     <div className="mt-5">
-                      <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-auc-subtle">
+                      <p className="mb-1.5 text-[13px] font-semibold uppercase tracking-wider text-auc-subtle">
                         {t.scen.keptBefore} · {sc.keep.mode === "retain" ? t.keep.keptTag : t.keep.directTag}
                       </p>
                       <ul className="flex flex-wrap gap-1.5">
                         {keptNames(sc.keep.mode, sc.keep.count).map((p, k) => (
-                          <li key={p} className="tnum rounded-md bg-auc-keep/15 px-2 py-1 text-xs text-auc-body ring-1 ring-auc-keep/40">
+                          <li key={p} className="tnum rounded-md bg-auc-keep/15 px-2 py-1 text-[13px] text-auc-body ring-1 ring-auc-keep/40">
                             {p.startsWith("#draft") ? t.keep.draftPick(n(k + 1)) : p} ·{" "}
                             <b className="text-auc-keep">−{n(KEEP_CUTS[k])} CR</b>
                           </li>
@@ -57,10 +57,10 @@ export function Scenarios({ onTry, disabled }: { onTry: (s: Scenario) => void; d
 
                   {sc.buys.length > 0 && (
                     <div className="mt-5">
-                      <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-auc-subtle">{t.scen.purchases}</p>
+                      <p className="mb-1.5 text-[13px] font-semibold uppercase tracking-wider text-auc-subtle">{t.scen.purchases}</p>
                       <ul className="flex flex-wrap gap-1.5">
                         {sc.buys.map((b) => (
-                          <li key={b.player} className="tnum rounded-md bg-auc-raised/70 px-2 py-1 text-xs text-auc-body">
+                          <li key={b.player} className="tnum rounded-md bg-auc-raised/70 px-2 py-1 text-[13px] text-auc-body">
                             {b.player} · <b className="text-auc-gold">{n(b.price)} CR</b>
                           </li>
                         ))}
@@ -76,7 +76,7 @@ export function Scenarios({ onTry, disabled }: { onTry: (s: Scenario) => void; d
                       auction={e.additional}
                       protectedCr={e.reserved}
                     />
-                    <p className="tnum mt-1 text-right text-[11px] text-auc-subtle">
+                    <p className="tnum mt-1 text-right text-[13px] text-auc-subtle">
                       {e.budget < TOTAL_BUDGET && (
                         <span className="mr-2 text-auc-keep">
                           {t.scen.startBudget} {n(e.budget)} CR ·
@@ -89,10 +89,10 @@ export function Scenarios({ onTry, disabled }: { onTry: (s: Scenario) => void; d
                   <dl className="mt-3 grid grid-cols-3 gap-x-3 gap-y-3">
                     {rows.map((r) => (
                       <div key={r.l}>
-                        <dt className="text-[11px] leading-tight text-auc-subtle">{r.l}</dt>
+                        <dt className="text-[13px] leading-tight text-auc-subtle">{r.l}</dt>
                         <dd className={cx("display tnum mt-0.5 text-lg font-bold", r.cls)}>
                           {n(r.v)}
-                          {!r.unitless && <span className="ml-1 text-[0.6em] opacity-80">CR</span>}
+                          {!r.unitless && <span className="ml-1 text-[length:max(0.6em,13px)]">CR</span>}
                         </dd>
                       </div>
                     ))}

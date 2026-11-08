@@ -37,7 +37,7 @@ export function Num({ value, className }: { value: number; className?: string })
 }
 
 export function CR({ className }: { className?: string }) {
-  return <span className={cx("ml-1 text-[0.55em] font-semibold tracking-wide opacity-80", className)}>CR</span>;
+  return <span className={cx("ml-1 text-[length:max(0.55em,13px)] font-semibold tracking-wide", className)}>CR</span>;
 }
 
 export function SectionHead({
@@ -108,7 +108,7 @@ export function BudgetBar({
         style={{ flexGrow: cut, flexBasis: 0, minWidth: cut ? 3 : 0 }}
       >
         {labels && size !== "sm" && cut >= 6 && (
-          <span className="display truncate px-2 text-xs font-bold text-auc-bg">−{n(cut)}</span>
+          <span className="display truncate px-2 text-[13px] font-bold text-auc-bg">−{n(cut)}</span>
         )}
       </div>
       <div className="seg hatch rounded-sm" style={{ flexGrow: spent, flexBasis: 0, minWidth: spent ? 3 : 0 }} />
@@ -159,7 +159,7 @@ export function BudgetBar({
 
 export function Legend({ items }: { items: { color: string; label: string; hatch?: boolean }[] }) {
   return (
-    <ul className="flex flex-wrap gap-x-5 gap-y-1 text-xs text-auc-subtle">
+    <ul className="flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-auc-subtle">
       {items.map((i) => (
         <li key={i.label} className="flex items-center gap-2">
           <span className={cx("h-2.5 w-2.5 rounded-sm", i.hatch && "hatch")} style={i.hatch ? undefined : { background: i.color }} />
