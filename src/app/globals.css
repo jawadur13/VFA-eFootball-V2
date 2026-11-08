@@ -423,6 +423,15 @@
   padding-top: env(safe-area-inset-top);
 }
 
+/*
+  The offline notice sits just under the top bar. In the app shell that is the
+  app bar (src/components/app-shell/app-bar.tsx): 56px plus the status-bar
+  inset plus its 1px border.
+*/
+[data-shell="app"] {
+  --offline-top: calc(3.5rem + env(safe-area-inset-top) + 1px);
+}
+
 @layer utilities {
   /*
     The numeric roles always want tabular figures — a column of scores that
