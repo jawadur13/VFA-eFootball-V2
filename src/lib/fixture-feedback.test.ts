@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { roundWeek, weekSetMessage, successText } from "./fixture-feedback";
+import { roundWeek, weekSetMessage } from "./fixture-feedback";
 
 const m = (gameweek_id: string | null, leg: number | null = null, is_two_legged = false) => ({
   gameweek_id,
@@ -52,19 +52,5 @@ describe("weekSetMessage", () => {
   it("falls back when there is nothing to count", () => {
     expect(weekSetMessage(0, false)).toBe("Week set.");
     expect(weekSetMessage(0, true)).toBe("Week cleared.");
-  });
-});
-
-describe("successText", () => {
-  it("passes a string through", () => {
-    expect(successText("Saved.", new FormData())).toBe("Saved.");
-  });
-  it("calls a function with the submitted form", () => {
-    const fd = new FormData();
-    fd.set("label", "Final");
-    expect(successText((f) => `Round ${f.get("label")} saved.`, fd)).toBe("Round Final saved.");
-  });
-  it("is null when there is no message", () => {
-    expect(successText(undefined, new FormData())).toBeNull();
   });
 });

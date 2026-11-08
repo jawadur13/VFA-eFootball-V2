@@ -35,10 +35,3 @@ export function weekSetMessage(count: number, cleared: boolean): string {
   if (count <= 0) return `Week ${verb}.`;
   return `Week ${verb} for ${count} ${count === 1 ? "match" : "matches"}.`;
 }
-
-export type SuccessMessage = string | ((formData: FormData) => string);
-
-export function successText(message: SuccessMessage | undefined, formData: FormData): string | null {
-  if (message === undefined) return null;
-  return typeof message === "function" ? message(formData) : message;
-}

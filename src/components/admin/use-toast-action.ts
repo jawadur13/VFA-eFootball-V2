@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import { toast } from "sonner";
 import type { ActionResult } from "@/server/admin/shared";
-import { successText, type SuccessMessage } from "@/lib/fixture-feedback";
+import { successText, type SuccessMessage } from "@/lib/success-text";
 
 const initial: ActionResult = { error: null };
 

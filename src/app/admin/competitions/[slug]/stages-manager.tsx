@@ -116,7 +116,7 @@ function CreateStage({
   const uid = useId();
   const stageTypes = STAGE_TYPES_BY_FORMAT[competitionFormat] ?? [];
   const [type, setType] = useState(stageTypes[0]?.value ?? "knockout");
-  const [action, pending] = useToastAction(createStage, (f) => `Stage ${String(f.get("name") ?? "").trim()} added.`);
+  const [action, pending] = useToastAction(createStage, (f) => `${String(f.get("name") ?? "").trim()} added.`);
   return (
     <form
       action={action}
