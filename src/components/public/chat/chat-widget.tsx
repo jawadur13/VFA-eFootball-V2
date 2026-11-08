@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
-import { chatLauncherHidden } from "@/lib/chat-visibility";
+import { chatLauncherHidden, scrollAway } from "@/lib/chat-visibility";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { MessageCircle } from "lucide-react";
 
@@ -42,7 +42,7 @@ function Unavailable({
   return (
     <div
       role="alert"
-      className="fixed right-4 bottom-4 z-40 mb-safe flex max-w-72 flex-col gap-2 rounded-2xl border border-border bg-bg-elev p-4 text-body text-fg shadow-e3"
+      className="fixed right-4 bottom-[calc(var(--app-tabbar-h,0px)+1rem)] z-40 mb-safe flex max-w-72 flex-col gap-2 rounded-2xl border border-border bg-bg-elev p-4 text-body text-fg shadow-e3"
       style={{ ["--mb-safe-min" as string]: "0px" }}
     >
       <p>The assistant could not be loaded. Check your connection and reload the page.</p>
@@ -70,11 +70,10 @@ export function ChatWidget({ seasonCount = null }: { seasonCount?: number | null
   // Slid out of the way while the visitor scrolls down; back on scroll-up.
   const [away, setAway] = useState(false);
   useEffect(() => {
-    let last = window.scrollY;
+    let state = { last: window.scrollY, away: false };
     const onScroll = () => {
-      const y = window.scrollY;
-      setAway(y > last && y > 120);
-      last = y;
+      state = scrollAway(state, window.scrollY);
+      setAway(state.away);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -92,9 +91,14 @@ export function ChatWidget({ seasonCount = null }: { seasonCount?: number | null
             setOpen(true);
           }}
           aria-label="Ask the VFA Assistant"
-          aria-hidden={away || undefined}
-          tabIndex={away ? -1 : undefined}
-          className={`fixed right-4 bottom-4 z-40 mb-safe flex size-12 items-center justify-center rounded-full bg-accent-blue text-primary-foreground shadow-e3 transition duration-200 hover:brightness-110 focus-visible:ring-2 focus-visible:ring-accent-blue focus-visible:ring-offset-2 focus-visible:ring-offset-bg focus-visible:outline-none motion-reduce:transition-none sm:size-14 ${away ? "translate-y-24" : ""}`}
+          // Slid away, it is out of reach entirely: not focusable, not read out.
+          inert={away || undefined}
+          /*
+            --app-tabbar-h (set by the public layout in the app shell, else 0)
+            lifts the launcher over the tab bar, and slides it that much further
+            when away so it clears the bar rather than resting on it.
+          */
+          className={`fixed right-4 bottom-[calc(var(--app-tabbar-h,0px)+1rem)] z-40 mb-safe flex size-12 items-center justify-center rounded-full bg-accent-blue text-primary-foreground shadow-e3 transition duration-200 hover:brightness-110 focus-visible:ring-2 focus-visible:ring-accent-blue focus-visible:ring-offset-2 focus-visible:ring-offset-bg focus-visible:outline-none motion-reduce:transition-none sm:size-14 ${away ? "translate-y-[calc(6rem+var(--app-tabbar-h,0px)+env(safe-area-inset-bottom))]" : ""}`}
           style={{ ["--mb-safe-min" as string]: "0px" }}
         >
           <MessageCircle className="size-6" aria-hidden />

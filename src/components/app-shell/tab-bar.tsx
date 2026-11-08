@@ -33,7 +33,7 @@ function TabList({ pathname, auctionOpen }: { pathname: string | null; auctionOp
     <nav
       aria-label="App"
       className={cn(
-        "fixed inset-x-0 bottom-0 z-40 hidden border-t border-border bg-bg/95 pb-safe backdrop-blur app:block",
+        "fixed inset-x-0 bottom-0 z-30 hidden border-t border-border bg-bg/95 pb-safe backdrop-blur app:block",
         "app:lg:landscape:top-0 app:lg:landscape:right-auto app:lg:landscape:w-20 app:lg:landscape:border-t-0 app:lg:landscape:border-r app:lg:landscape:pt-safe app:lg:landscape:pb-0",
       )}
     >

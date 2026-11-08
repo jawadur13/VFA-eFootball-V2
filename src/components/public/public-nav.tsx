@@ -174,7 +174,7 @@ export function PublicNav() {
       there is a seam where the site's colour stops. In a browser tab the inset
       is 0 and nothing moves.
     */
-    <header className="sticky top-0 z-40 inset-top-safe border-b border-border bg-bg/90 backdrop-blur">
+    <header className="sticky top-0 z-40 inset-top-safe border-b app:hidden border-border bg-bg/90 backdrop-blur">
       <div
         ref={bar}
         className={cn(PAGE_FRAME, "flex items-center justify-between gap-4 py-3")}

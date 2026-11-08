@@ -34,7 +34,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
         {/* The nav highlights the current section, which means reading the URL —
             request data. Suspending it lets the rest of the page prerender
             instead of the whole route going dynamic for a bold link. */}
-        <Suspense fallback={<div className="h-14 border-b border-border bg-bg" />}>
+        <Suspense fallback={<div className="h-14 border-b border-border bg-bg app:hidden" />}>
           <PublicNav />
         </Suspense>
         {/* The installed app's bar instead (app: only). Same reason to suspend. */}
