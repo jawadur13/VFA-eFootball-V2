@@ -41,11 +41,24 @@ export function useScrollRow<T extends HTMLElement>(activeSelector: string) {
     // layout and before paint, so that first report is the first measurement:
     // an overflowing row never shows a frame without its fade. The items are
     // observed too, because a label (a count) can grow without the row
-    // resizing once the row is full width.
+    // resizing once the row is full width; items added later are picked up
+    // by the MutationObserver.
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     for (const child of Array.from(el.children)) ro.observe(child);
-    return () => ro.disconnect();
+    const mo = new MutationObserver((records) => {
+      for (const record of records) {
+        for (const node of Array.from(record.addedNodes)) {
+          if (node instanceof Element) ro.observe(node);
+        }
+      }
+      measure();
+    });
+    mo.observe(el, { childList: true });
+    return () => {
+      ro.disconnect();
+      mo.disconnect();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- mount only, by design
   }, []);
 

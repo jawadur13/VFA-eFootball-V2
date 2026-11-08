@@ -1,6 +1,6 @@
 "use client";
-import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { needsFade, revealScrollLeft } from "./toggle-chip.logic";
+import type { ReactNode } from "react";
+import { fadeStyle, useScrollRow } from "./use-scroll-row";
 
 export type ChipOption<T extends string> = { value: T; label: ReactNode; count?: number };
 
@@ -11,7 +11,6 @@ export type ChipOption<T extends string> = { value: T; label: ReactNode; count?:
 const CHIP = "min-h-11 shrink-0 whitespace-nowrap rounded-md border px-3 text-small";
 const ON = `${CHIP} border-gold bg-bg-hover text-fg`;
 const OFF = `${CHIP} border-border text-fg-muted`;
-const FADE = "linear-gradient(to right, black calc(100% - 2.5rem), transparent)";
 
 /**
  * A single-choice filter row of toggle chips (aria-pressed buttons in a
@@ -44,35 +43,9 @@ export function ChipGroup<T extends string>({
   formatCount?: (n: number) => string;
   className?: string;
 }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [fade, setFade] = useState(false);
-
-  const measure = useCallback(() => {
-    const el = ref.current;
-    if (el) setFade(needsFade(el));
-  }, []);
-
-  // Layout effect: the first measurement lands before paint, so an overflowing
-  // row never shows a frame without its fade.
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!scroll || !el) return;
-    // Mount only: reveal the chip that starts active, without moving the page.
-    const active = el.querySelector<HTMLElement>('[aria-pressed="true"]');
-    if (active) el.scrollLeft = revealScrollLeft({ left: active.offsetLeft, width: active.offsetWidth }, el, 40);
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    return () => ro.disconnect();
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- mount only, by design
-  }, [scroll]);
-
-  // Chip labels (counts) can change width without resizing the row. Keyed on
-  // the content, not the array identity, which is new on every parent render.
-  const contentKey = `${options.length}|${options.map((o) => `${o.value}:${typeof o.label === "string" ? o.label : ""}:${o.count ?? ""}`).join(",")}|${allCount ?? ""}`;
-  useLayoutEffect(() => {
-    if (scroll) measure();
-  }, [scroll, contentKey, measure]);
+  // Fade and reveal-on-mount, shared with tab rows. A wrapping row never
+  // overflows, so outside scroll mode the fade is simply never applied.
+  const { ref, fade, measure } = useScrollRow<HTMLDivElement>('[aria-pressed="true"]');
 
   const chip = (v: T | null, text: ReactNode, count: number | undefined) => (
     <button key={v ?? "__all__"} type="button" aria-pressed={value === v} onClick={() => onChange(v)} className={value === v ? ON : OFF}>
@@ -87,7 +60,7 @@ export function ChipGroup<T extends string>({
       role="group"
       aria-label={label}
       onScroll={scroll ? measure : undefined}
-      style={scroll && fade ? { maskImage: FADE, WebkitMaskImage: FADE } : undefined}
+      style={scroll ? fadeStyle(fade) : undefined}
       // In scroll mode the row clips, so it pads itself (and pulls back with a
       // negative margin) to leave room for the 2px+2px focus outline.
       className={`${
