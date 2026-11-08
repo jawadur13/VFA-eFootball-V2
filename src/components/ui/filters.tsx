@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import { ArrowDown, ArrowUp, ChevronsUpDown, Search, X } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronsUpDown, Search, SlidersHorizontal, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -12,9 +12,11 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Spinner } from "@/components/ui/spinner";
 import { useNavigate } from "@/lib/use-navigate";
 import { cn } from "@/lib/utils";
+import { activeFilterCount, sheetParams, withChanges, type ParamChanges } from "./filters.logic";
 
 /**
  * Filters, search and sorting — all of it in the URL.
@@ -33,16 +35,8 @@ function useSetParams() {
   const params = useSearchParams();
 
   const setParams = React.useCallback(
-    (changes: Record<string, string | null>) => {
-      const next = new URLSearchParams(params.toString());
-      for (const [key, value] of Object.entries(changes)) {
-        if (value === null || value === "" || value === "all") next.delete(key);
-        else next.set(key, value);
-      }
-      // Narrowing a list while on page 3 of the old one lands you past the
-      // end of the new one, which reads as "no results".
-      next.delete("page");
-      const query = next.toString();
+    (changes: ParamChanges) => {
+      const query = withChanges(params, changes).toString();
       // In a transition: the old list stays on screen, dimmed, until the new
       // one is ready, and `pending` lets the control that changed show it.
       navigate(query ? `${pathname}?${query}` : pathname, { replace: true, scroll: false });
@@ -50,6 +44,28 @@ function useSetParams() {
     [params, pathname, navigate],
   );
   return { setParams, pending };
+}
+
+/**
+ * Where a filter control reads and writes its params.
+ *
+ * Normally the URL. Inside the filter sheet it is a draft instead: the
+ * controls change the draft, and only "Apply" turns it into a navigation, so
+ * picking a club and then a position is one round trip rather than two.
+ */
+type ParamSource = {
+  params: { get(key: string): string | null };
+  setParams: (changes: ParamChanges) => void;
+  pending: boolean;
+};
+
+const DraftParams = React.createContext<ParamSource | null>(null);
+
+function useParamSource(): ParamSource {
+  const draft = React.useContext(DraftParams);
+  const params = useSearchParams();
+  const { setParams, pending } = useSetParams();
+  return draft ?? { params, setParams, pending };
 }
 
 /**
@@ -68,8 +84,7 @@ export function SearchInput({
   param?: string;
   className?: string;
 }) {
-  const params = useSearchParams();
-  const { setParams, pending } = useSetParams();
+  const { params, setParams, pending } = useParamSource();
   const [value, setValue] = React.useState(params.get(param) ?? "");
   const timer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -151,8 +166,7 @@ export function FilterSelect({
   label?: string;
   className?: string;
 }) {
-  const params = useSearchParams();
-  const { setParams, pending } = useSetParams();
+  const { params, setParams, pending } = useParamSource();
   const current = params.get(param) ?? "all";
 
   return (
@@ -191,8 +205,7 @@ export function SortSelect({
   param?: string;
   className?: string;
 }) {
-  const params = useSearchParams();
-  const { setParams, pending } = useSetParams();
+  const { params, setParams, pending } = useParamSource();
   const current = params.get(param) ?? options[0]?.value ?? "";
 
   return (
@@ -294,6 +307,14 @@ export function useSortState(field: string, sortParam = "sort", dirParam = "dir"
  * The reset only appears once something is filtered. A permanently visible
  * "Clear filters" on an unfiltered list is a button that does nothing, and
  * teaches you to ignore the row it sits in.
+ *
+ * On a phone, and in the app at every size, the row would wrap into a stack
+ * of dropdowns above the list. There it collapses (spec §5.4): the search box
+ * stays inline, and everything else moves behind one "Filters (n)" button
+ * that opens a bottom sheet with Apply and Clear. The switch is CSS — the
+ * inline copies of the controls are `display: none` there, so only one copy
+ * is ever in the accessibility tree, and the sheet's copy only exists while
+ * the sheet is open. On the wide website nothing changes.
  */
 export function FilterBar({
   children,
@@ -306,25 +327,124 @@ export function FilterBar({
   className?: string;
 }) {
   const params = useSearchParams();
+  const pathname = usePathname();
   const { setParams } = useSetParams();
+  const { navigate, pending } = useNavigate();
   const active = owned.filter((key) => params.get(key));
+
+  // The search box stays inline; every other control can go into the sheet.
+  const items = React.Children.toArray(children);
+  const search = items.find(isSearchInput);
+  const rest = items.filter((item) => !isSearchInput(item));
+  const searchParam = search ? (search.props.param ?? "q") : null;
+  const keys = sheetParams(owned, searchParam);
+  const count = activeFilterCount(keys, params);
+
+  const [open, setOpen] = React.useState(false);
+  const [draft, setDraft] = React.useState<URLSearchParams>(() => new URLSearchParams());
+  // Memoised by the React Compiler.
+  const source: ParamSource = {
+    params: draft,
+    setParams: (changes) => setDraft((current) => withChanges(current, changes)),
+    pending: false,
+  };
+
+  const go = (next: URLSearchParams) => {
+    const query = next.toString();
+    navigate(query ? `${pathname}?${query}` : pathname, { replace: true, scroll: false });
+    setOpen(false);
+  };
+
+  const clearInline =
+    active.length > 0 ? (
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={() => setParams(Object.fromEntries(owned.map((key) => [key, null])))}
+        // Where the sheet takes over, it has its own Clear.
+        className={rest.length > 0 ? "hidden web:wide:inline-flex" : undefined}
+      >
+        <X className="size-4" aria-hidden="true" />
+        Clear {active.length === 1 ? "filter" : `${active.length} filters`}
+      </Button>
+    ) : null;
+
+  // Nothing to collapse: a search on its own stays the row it always was.
+  if (rest.length === 0) {
+    return (
+      <div data-slot="filter-bar" className={cn("flex flex-wrap items-center gap-3", className)}>
+        {children}
+        {clearInline}
+      </div>
+    );
+  }
 
   return (
     <div
       data-slot="filter-bar"
-      className={cn("flex flex-wrap items-center gap-3", className)}
+      className={cn("flex flex-wrap items-center gap-3 phone:flex-nowrap app:flex-nowrap", className)}
     >
-      {children}
-      {active.length > 0 ? (
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => setParams(Object.fromEntries(owned.map((key) => [key, null])))}
+      {items.map((item, index) => (
+        <div
+          key={(React.isValidElement(item) ? item.key : null) ?? index}
+          className={isSearchInput(item) ? "min-w-0 flex-1 web:wide:contents" : "hidden web:wide:contents"}
         >
-          <X className="size-4" aria-hidden="true" />
-          Clear {active.length === 1 ? "filter" : `${active.length} filters`}
-        </Button>
-      ) : null}
+          {item}
+        </div>
+      ))}
+      {clearInline}
+
+      <Sheet
+        open={open}
+        onOpenChange={(next) => {
+          // A fresh draft from the URL each time it opens: closing without
+          // Apply throws the draft away.
+          if (next) setDraft(new URLSearchParams(params.toString()));
+          setOpen(next);
+        }}
+      >
+        <SheetTrigger asChild>
+          <Button
+            variant="outline"
+            aria-busy={pending || undefined}
+            className="h-11 shrink-0 web:wide:hidden"
+          >
+            {pending ? <Spinner /> : <SlidersHorizontal aria-hidden="true" />}
+            Filters{count > 0 ? ` (${count})` : ""}
+          </Button>
+        </SheetTrigger>
+        <SheetContent aria-describedby={undefined}>
+          <SheetHeader>
+            <SheetTitle>Filters</SheetTitle>
+          </SheetHeader>
+          <DraftParams.Provider value={source}>
+            <div className="flex flex-col gap-3 [&>*]:w-full!">{rest}</div>
+          </DraftParams.Provider>
+          <div className="mt-6 flex gap-3">
+            <Button
+              variant="outline"
+              className="h-11 flex-1"
+              onClick={() => go(withChanges(params, Object.fromEntries(keys.map((key) => [key, null]))))}
+            >
+              Clear
+            </Button>
+            <Button className="h-11 flex-1" onClick={() => go(draft)}>
+              Apply
+            </Button>
+          </div>
+        </SheetContent>
+      </Sheet>
     </div>
   );
+}
+
+/**
+ * Is this child the search box? Children often come from a server component,
+ * but SearchInput is defined in this module, so by the time the bar renders,
+ * a search box's element type is this very function.
+ */
+function isSearchInput(
+  node: React.ReactNode,
+): node is React.ReactElement<React.ComponentProps<typeof SearchInput>> {
+  return React.isValidElement(node) && node.type === SearchInput;
 }

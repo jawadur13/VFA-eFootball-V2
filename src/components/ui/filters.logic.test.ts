@@ -1,0 +1,45 @@
+import { describe, expect, it } from "vitest";
+import { activeFilterCount, sheetParams, withChanges } from "./filters.logic";
+
+const p = (s: string) => new URLSearchParams(s);
+
+describe("withChanges", () => {
+  it("sets, overwrites and deletes keys, treating empty and 'all' as no filter", () => {
+    const next = withChanges(p("club=a&position=gk&q=x"), { club: "b", position: "all", q: "", sort: "name" });
+    expect(next.toString()).toBe("club=b&sort=name");
+  });
+  it("drops the page, since a new filter starts the list over", () => {
+    expect(withChanges(p("page=3&club=a"), { club: "b" }).toString()).toBe("club=b");
+  });
+  it("leaves params it was not given alone and does not mutate its input", () => {
+    const input = p("tab=squad&club=a");
+    expect(withChanges(input, { club: null }).toString()).toBe("tab=squad");
+    expect(input.toString()).toBe("tab=squad&club=a");
+  });
+});
+
+describe("sheetParams", () => {
+  it("is the owned params minus the inline search", () => {
+    expect(sheetParams(["q", "club", "position", "sort", "dir"], "q")).toEqual(["club", "position", "sort", "dir"]);
+  });
+  it("keeps everything when there is no inline search", () => {
+    expect(sheetParams(["club", "sort"], null)).toEqual(["club", "sort"]);
+  });
+});
+
+describe("activeFilterCount", () => {
+  it("counts the sheet's params that are set", () => {
+    expect(activeFilterCount(["club", "position"], p("club=a&q=x"))).toBe(1);
+    expect(activeFilterCount(["club", "position"], p(""))).toBe(0);
+  });
+  it("counts a sort and its direction as one choice", () => {
+    expect(activeFilterCount(["club", "sort", "dir"], p("sort=name&dir=desc&club=a"))).toBe(2);
+    expect(activeFilterCount(["sort", "dir"], p("sort=name"))).toBe(1);
+  });
+  it("still counts a direction on its own", () => {
+    expect(activeFilterCount(["sort", "dir"], p("dir=desc"))).toBe(1);
+  });
+  it("ignores empty values", () => {
+    expect(activeFilterCount(["club"], p("club="))).toBe(0);
+  });
+});
