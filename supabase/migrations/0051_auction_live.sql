@@ -18,7 +18,7 @@ begin
   select * into a from auctions where id = p_auction;
 
   if a.next_lot_id is not null
-     and exists (select 1 from auction_lots where id = a.next_lot_id and status in ('queued', 'unsold')) then
+     and exists (select 1 from auction_lots where id = a.next_lot_id and auction_id = a.id and status in ('queued', 'unsold')) then
     v_lot := a.next_lot_id;
     v_picked := true;
   else
@@ -73,7 +73,7 @@ begin
   if a.status <> 'live' or a.current_lot_id is distinct from l.id or l.status <> 'live' then
     raise exception 'That player is not up for sale.';
   end if;
-  if v_now >= l.ends_at then raise exception 'Time is up for this player.'; end if;
+  if l.ends_at is null or v_now >= l.ends_at then raise exception 'Time is up for this player.'; end if;
 
   if p_team is not null then
     if not public.has_capability('auction.run') then
@@ -92,14 +92,15 @@ begin
     raise exception 'Your club is not in this auction.';
   end if;
 
+  if l.top_team_id = v_team then
+    raise exception 'You are already the highest bidder.';
+  end if;
+
   if p_amount is null or p_amount < 10 then
     raise exception 'The opening bid is 1.0 CR.';
   end if;
   if l.top_bid_tenths is not null and p_amount < l.top_bid_tenths + a.step_tenths then
     raise exception 'Bid at least % CR.', to_char((l.top_bid_tenths + a.step_tenths) / 10.0, 'FM9990.0');
-  end if;
-  if l.top_team_id = v_team then
-    raise exception 'You are already the highest bidder.';
   end if;
 
   select * into st from public.auction_club_state(a.id) s where s.team_id = v_team;
@@ -134,7 +135,9 @@ declare
   v_now timestamptz;
   v_seq int;
 begin
-  select * into a from auctions where id = p_auction for update;
+  -- House lock order: auction row FOR NO KEY UPDATE; lot row FOR UPDATE.
+  -- (A bid holds the lot and takes FOR KEY SHARE on the auction via its FK; FOR UPDATE here would deadlock.)
+  select * into a from auctions where id = p_auction for no key update;
   if a.id is null or a.status <> 'live' then return; end if;
 
   if a.current_lot_id is not null then

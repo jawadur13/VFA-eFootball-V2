@@ -167,6 +167,12 @@ describe("auction_place_bid (§2.3)", () => {
     await expect(bid(x.mgr.b, x.lots[0], 771)).rejects.toThrow(/max bid \(77\.0/);
   });
 
+  it("tells the leader they are the highest bidder even when the re-bid is too low", async () => {
+    const x = await live();
+    await bid(x.mgr.a, x.lots[0], 10);
+    await expect(bid(x.mgr.a, x.lots[0], 5)).rejects.toThrow(/already the highest bidder/);
+  });
+
   it("refuses a club that is not in the auction, and an admin-only on-behalf bid from a manager", async () => {
     const x = await live();
     const outsider = await makeProfile(db, { role: "manager" });
