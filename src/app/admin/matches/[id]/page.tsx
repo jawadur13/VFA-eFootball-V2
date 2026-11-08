@@ -14,15 +14,22 @@ import {
 import { ResultChecklist, ScorersEditor } from "./scorers-editor";
 import { PageHeader } from "@/components/ui/page-header";
 import { needsSupermatch } from "@/lib/tie";
+import { getMatchesInGameweek } from "@/server/public/matches";
+import { Button } from "@/components/ui/button";
+import { MATCHES_LIST, nextWithoutResult, safeFrom, withFrom } from "../match-nav";
 
 export const metadata = { title: "Match" };
 
 export default async function MatchDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ from?: string | string[] }>;
 }) {
   const { id } = await params;
+  // The filtered list this page was opened from, if it was (A6).
+  const from = safeFrom((await searchParams).from);
   const actor = await requireAdmin();
   const supabase = await authedClient();
 
@@ -57,6 +64,7 @@ export default async function MatchDetailPage({
     { data: legs },
     { data: stats },
     { data: gameweeks },
+    gameweekMatches,
   ] = await Promise.all([
     teamIds.length > 0 ? matchPlayers(supabase, id) : Promise.resolve({ data: [] }),
     tieId
@@ -79,7 +87,14 @@ export default async function MatchDetailPage({
           .eq("season_id", season.id)
           .order("number")
       : Promise.resolve({ data: [] as never[] }),
+    // The rest of this Gameweek, for "next match without a result". The
+    // public reader of one round, cached; ties are not in it.
+    match.gameweek_id && !match.is_two_legged
+      ? getMatchesInGameweek(match.gameweek_id)
+      : Promise.resolve([]),
   ]);
+
+  const nextMatch = nextWithoutResult(gameweekMatches, match.id);
 
   const clubName = (teamId: string) =>
     teamId === match.home_team_id ? homeName : teamId === match.away_team_id ? awayName : "—";
@@ -126,10 +141,20 @@ export default async function MatchDetailPage({
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        back={{
-          href: `/admin/competitions/${match.competitions?.slug ?? ""}`,
-          label: match.competitions?.name ?? "Competition",
-        }}
+        back={
+          from
+            ? { href: from, label: "Back to results list" }
+            : { href: MATCHES_LIST, label: "Matches" }
+        }
+        action={
+          nextMatch ? (
+            <Button asChild variant="outline" className="h-auto min-h-9 whitespace-normal py-2 text-left">
+              <Link href={withFrom(`/admin/matches/${nextMatch.id}`, from)}>
+                Next match without a result in this Gameweek →
+              </Link>
+            </Button>
+          ) : null
+        }
         title={
           <>
             {homeName} <span className="text-fg-subtle">vs</span> {awayName}
@@ -185,7 +210,7 @@ export default async function MatchDetailPage({
                   <p key={tie.id} className="text-body text-fg-muted">
                     {tie.rounds?.label ?? "The tie"} finished level —{" "}
                     <Link
-                      href={`/admin/matches/${tie.id}`}
+                      href={withFrom(`/admin/matches/${tie.id}`, from)}
                       className="underline-offset-2 hover:underline"
                     >
                       {tie.home?.name ?? "TBD"} {tie.home_score}–
@@ -260,7 +285,7 @@ export default async function MatchDetailPage({
                   <p className="text-small text-fg-muted">
                     Level after both legs.{" "}
                     <Link
-                      href={`/admin/matches/${match.decider_match_id}`}
+                      href={withFrom(`/admin/matches/${match.decider_match_id}`, from)}
                       className="underline-offset-2 hover:underline"
                     >
                       A supermatch settled it
@@ -272,7 +297,7 @@ export default async function MatchDetailPage({
                 {match.tie ? (
                   <p className="text-small text-fg-muted">
                     <Link
-                      href={`/admin/matches/${match.tie.id}`}
+                      href={withFrom(`/admin/matches/${match.tie.id}`, from)}
                       className="underline-offset-2 hover:underline"
                     >
                       The tie
@@ -291,7 +316,7 @@ export default async function MatchDetailPage({
                   {legs.map((leg) => (
                     <li key={leg.id}>
                       <Link
-                        href={`/admin/matches/${leg.id}`}
+                        href={withFrom(`/admin/matches/${leg.id}`, from)}
                         aria-current={leg.id === match.id ? "page" : undefined}
                         className={
                           "flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border p-3 transition-colors hover:bg-bg-hover " +
@@ -368,7 +393,7 @@ export default async function MatchDetailPage({
                     <p className="mt-4 text-small text-fg-subtle">
                       Feeds:{" "}
                       <Link
-                        href={`/admin/matches/${match.next.id}`}
+                        href={withFrom(`/admin/matches/${match.next.id}`, from)}
                         className="underline-offset-2 hover:underline"
                       >
                         {match.next.rounds

@@ -21,6 +21,7 @@ import { ADMIN_MATCH_SORT, compareAdminMatches } from "@/lib/match-order";
 import { legLabel } from "@/lib/tie";
 import { Pagination, parsePage } from "@/components/public/pagination";
 import { MatchSortHeaders } from "./match-sort-headers";
+import { listHref, withFrom } from "./match-nav";
 
 export const metadata = { title: "Matches" };
 
@@ -207,6 +208,18 @@ export default async function AdminMatchesPage({
   const pageRows = rows.slice(from, from + PER_PAGE);
   const hasMore = rows.length > from + PER_PAGE;
 
+  // This list, as it stands, so a match page can send you back to it (A6).
+  const here = listHref({
+    q: search || undefined,
+    competition: params.competition,
+    status: params.status,
+    gameweek: params.gameweek,
+    sort: params.sort,
+    dir: params.dir,
+    page: params.page,
+  });
+  const matchHref = (id: string) => withFrom(`/admin/matches/${id}`, here);
+
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
@@ -278,7 +291,7 @@ export default async function AdminMatchesPage({
                   {match.is_two_legged ? " · tie, scored on its legs" : ""}
                 </p>
                 <Button asChild className="w-full" variant={canScore ? "default" : "outline"}>
-                  <Link href={`/admin/matches/${match.id}`}>
+                  <Link href={matchHref(match.id)}>
                     {canScore
                       ? match.status === "played"
                         ? "Edit result"
@@ -330,7 +343,7 @@ export default async function AdminMatchesPage({
                     </TableCell>
                     <TableCell>
                       <Link
-                        href={`/admin/matches/${match.id}`}
+                        href={matchHref(match.id)}
                         className="font-medium text-fg hover:underline"
                       >
                         {match.home?.name ?? "TBD"} vs{" "}
@@ -380,9 +393,11 @@ export default async function AdminMatchesPage({
                     </TableCell>
                     <TableCell className={ACTION_CELL}>
                       <Button asChild variant="ghost" size="sm">
-                        <Link href={`/admin/matches/${match.id}`}>
+                        <Link href={matchHref(match.id)}>
                           {canEnterResults && !match.is_two_legged
-                            ? "Enter result"
+                            ? match.status === "played"
+                              ? "Edit result"
+                              : "Enter result"
                             : "Open"}
                         </Link>
                       </Button>
