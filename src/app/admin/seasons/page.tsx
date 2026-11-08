@@ -74,7 +74,7 @@ export default async function AdminSeasonsPage() {
                 </CardTitle>
                 <div className="flex flex-wrap items-center gap-2">
                   {season.status === "upcoming" ? (
-                    <ActivateButton seasonId={season.id} />
+                    <ActivateButton seasonId={season.id} seasonName={season.name} />
                   ) : null}
                   {closable?.id === season.id && closeReport ? (
                     <CloseSeasonDialog

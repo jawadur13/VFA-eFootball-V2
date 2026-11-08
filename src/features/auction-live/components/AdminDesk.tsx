@@ -10,6 +10,7 @@ import { LotCard } from "./LotCard";
 import { ClubTable } from "./ClubTable";
 import { BidHistory } from "./BidHistory";
 import { BidPanel } from "./BidPanel";
+import { ConfirmAction } from "@/components/ui/confirm-action";
 
 /** The admin's live desk: pause/resume, pick, re-queue, undo, finish, settings, bid on behalf. */
 export function AdminDesk({ auctionId }: { auctionId: string }) {
@@ -58,14 +59,20 @@ export function AdminDesk({ auctionId }: { auctionId: string }) {
     }
   };
   const lastSale = snap.lots.filter((l) => l.status === "sold").sort((x, y) => (y.sale_seq ?? 0) - (x.sale_seq ?? 0))[0];
-  const undoLast = () => {
-    const club = snap.clubs.find((c) => c.team_id === lastSale?.sold_team_id)?.name ?? "the club";
-    const msg = fill(L.en.undoConfirm, {
-      player: lastSale?.player_name ?? "the player",
-      club,
-      amount: formatCR(lastSale?.sold_price_tenths ?? 0),
-    });
-    if (window.confirm(msg)) void run("auction_undo_last", { p_auction: a.id });
+  const undoMessage = fill(L.en.undoConfirm, {
+    player: lastSale?.player_name ?? "the player",
+    club: snap.clubs.find((c) => c.team_id === lastSale?.sold_team_id)?.name ?? "the club",
+    amount: formatCR(lastSale?.sold_price_tenths ?? 0),
+  });
+  // Through ConfirmAction rather than window.confirm (spec X2): the error shows
+  // in the dialog that asked, and the desk refreshes only when it worked.
+  const undoLast = async () => {
+    const r = await auctionAction("auction_undo_last", { p_auction: a.id });
+    if (!r.error) {
+      setError(null);
+      router.refresh();
+    }
+    return { error: r.error };
   };
   const nothingSold = !snap.lots.some((l) => l.status === "sold");
   const queued = snap.lots.filter((l) => l.status === "queued").sort((x, y) => x.order_no - y.order_no);
@@ -120,8 +127,18 @@ export function AdminDesk({ auctionId }: { auctionId: string }) {
           <button type="button" disabled={busy} onClick={() => run("auction_resume", { p_auction: a.id })}
             className="min-h-11 rounded-xl bg-accent-blue px-8 font-display text-lg text-bg disabled:opacity-50">Resume</button>
         )}
-        <button type="button" disabled={busy || nothingSold} onClick={undoLast}
-          className="min-h-11 rounded-xl bg-bg-hover px-4 disabled:opacity-50">Undo last sale</button>
+        <ConfirmAction
+          trigger={
+            <button type="button" disabled={busy || nothingSold}
+              className="min-h-11 rounded-xl bg-bg-hover px-4 disabled:opacity-50">Undo last sale</button>
+          }
+          title="Undo last sale?"
+          body={undoMessage}
+          confirmLabel="Undo sale"
+          pendingLabel="Undoing…"
+          onConfirm={undoLast}
+          successMessage="Sale undone. The player comes up again."
+        />
         <button type="button" disabled={busy}
           onClick={() => { if (window.confirm("Finish the auction? Bidding stops for everyone.")) void run("auction_finish", { p_auction: a.id }); }}
           className="min-h-11 rounded-xl bg-bg-hover px-4 disabled:opacity-50">Finish auction</button>

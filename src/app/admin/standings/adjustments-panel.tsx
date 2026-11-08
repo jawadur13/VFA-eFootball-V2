@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
+import { ConfirmAction } from "@/components/ui/confirm-action";
 import {
   Select,
   SelectContent,
@@ -36,6 +37,7 @@ export function AdjustmentsPanel({
 }) {
   const [tableKey, setTableKey] = useState(tables[0]?.key ?? "");
   const [teamId, setTeamId] = useState("");
+  const [direction, setDirection] = useState<"deduct" | "award">("deduct");
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -62,13 +64,9 @@ export function AdjustmentsPanel({
   }
 
   function lift(id: string) {
-    startTransition(async () => {
-      const formData = new FormData();
-      formData.set("id", id);
-      const result = await removeAdjustment(initial, formData);
-      if (result.error) toast.error(result.error);
-      else toast.success("Ruling lifted.");
-    });
+    const formData = new FormData();
+    formData.set("id", id);
+    return removeAdjustment(initial, formData);
   }
 
   if (tables.length === 0) {
@@ -126,7 +124,11 @@ export function AdjustmentsPanel({
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-[auto_auto_1fr]">
           <div className="flex flex-col gap-2">
             <Label htmlFor="adjust-direction">Action</Label>
-            <Select name="direction" defaultValue="deduct">
+            <Select
+              name="direction"
+              value={direction}
+              onValueChange={(next) => setDirection(next === "award" ? "award" : "deduct")}
+            >
               <SelectTrigger id="adjust-direction" className="w-full sm:w-36">
                 <SelectValue />
               </SelectTrigger>
@@ -175,7 +177,11 @@ export function AdjustmentsPanel({
 
         <div>
           <Button type="submit" disabled={pending || !teamId}>
-            <MinusCircle className="size-4" />
+            {direction === "award" ? (
+              <PlusCircle className="size-4" aria-hidden="true" />
+            ) : (
+              <MinusCircle className="size-4" aria-hidden="true" />
+            )}
             {pending ? "Applying…" : "Apply"}
           </Button>
         </div>
@@ -207,16 +213,26 @@ export function AdjustmentsPanel({
                   {adjustment.by ? ` · ${adjustment.by}` : ""}
                 </span>
               </div>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                disabled={pending}
-                onClick={() => lift(adjustment.id)}
-              >
-                <Trash2 className="size-4" />
-                Lift
-              </Button>
+              <ConfirmAction
+                trigger={
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    disabled={pending}
+                    aria-label={`Lift the ruling on ${adjustment.teamName}`}
+                  >
+                    <Trash2 className="size-4" aria-hidden="true" />
+                    Lift
+                  </Button>
+                }
+                title={`Lift the ${Math.abs(adjustment.points)}-point ${adjustment.points < 0 ? "deduction from" : "award to"} ${adjustment.teamName}?`}
+                body={`${labelFor(adjustment.key)}: “${adjustment.reason}”. The table re-ranks without it, and the note under the public table goes.`}
+                confirmLabel="Lift ruling"
+                pendingLabel="Lifting…"
+                onConfirm={() => lift(adjustment.id)}
+                successMessage="Ruling lifted."
+              />
             </li>
           ))}
         </ul>

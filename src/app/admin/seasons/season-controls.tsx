@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { exportSeason, createSeason, activateSeason } from "./actions";
 import type { ActionResult } from "@/server/admin/shared";
 import { Button } from "@/components/ui/button";
+import { ConfirmAction } from "@/components/ui/confirm-action";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -60,24 +61,34 @@ export function ExportButton({
   );
 }
 
-export function ActivateButton({ seasonId }: { seasonId: string }) {
-  const [pending, startTransition] = useTransition();
-
-  function handleActivate() {
-    startTransition(async () => {
-      const formData = new FormData();
-      formData.set("id", seasonId);
-      const result = await activateSeason(initial, formData);
-      if (result.error) toast.error(result.error);
-      else toast.success("Season activated.");
-    });
+/**
+ * Make a season the live one (spec A25). It changes what every public page
+ * calls "this season", so it asks first and names the season. There is no
+ * undo: going back is Close, which has its own typed phrase.
+ */
+export function ActivateButton({ seasonId, seasonName }: { seasonId: string; seasonName: string }) {
+  function activate() {
+    const formData = new FormData();
+    formData.set("id", seasonId);
+    return activateSeason(initial, formData);
   }
 
   return (
-    <Button onClick={handleActivate} size="sm" disabled={pending}>
-      <Play className="size-4" />
-      {pending ? "Activating…" : "Activate"}
-    </Button>
+    <ConfirmAction
+      trigger={
+        <Button size="sm" aria-label={`Activate ${seasonName}`}>
+          <Play className="size-4" aria-hidden="true" />
+          Activate
+        </Button>
+      }
+      title={`Activate ${seasonName}?`}
+      body={`${seasonName} becomes the current season: the home page, standings and fixtures switch to it for everyone. Only one season can be active at a time.`}
+      confirmLabel={`Activate ${seasonName}`}
+      pendingLabel="Activating…"
+      destructive={false}
+      onConfirm={activate}
+      successMessage={`${seasonName} is now the active season.`}
+    />
   );
 }
 

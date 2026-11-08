@@ -1,20 +1,9 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import { Archive, RotateCcw } from "lucide-react";
-import { toast } from "sonner";
+import { CircleOff, RotateCcw } from "lucide-react";
 import type { ActionResult } from "@/server/admin/shared";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
+import { ConfirmAction } from "@/components/ui/confirm-action";
 
 type StatusAction = (prev: ActionResult, formData: FormData) => Promise<ActionResult>;
 
@@ -43,6 +32,7 @@ const WORDS = {
     returned: (label: string) => `${label} reinstated.`,
     question: (label: string) => `Retire ${label}?`,
     confirm: (noun: string) => `Retire ${noun}`,
+    backQuestion: (label: string) => `Reinstate ${label}?`,
   },
   deactivate: {
     end: "Make inactive",
@@ -52,11 +42,18 @@ const WORDS = {
     returned: (label: string) => `${label} is active again.`,
     question: (label: string) => `Make ${label} inactive?`,
     confirm: () => "Make inactive",
+    backQuestion: (label: string) => `Make ${label} active again?`,
   },
 } as const;
 
 export type StatusVocabulary = keyof typeof WORDS;
 
+/**
+ * Both directions ask first and say what they do in words (spec A27): the
+ * old Reinstate was a bare icon that ran on one tap, and "Make inactive" was
+ * an Archive icon nobody read as "stop offering this club". Each toast offers
+ * Undo, which is simply the other direction.
+ */
 export function StatusToggle({
   action,
   id,
@@ -74,75 +71,55 @@ export function StatusToggle({
   words?: StatusVocabulary;
 }) {
   const say = WORDS[words];
-  const [open, setOpen] = useState(false);
-  const [pending, startTransition] = useTransition();
 
-  function submit(status: "active" | "retired") {
-    startTransition(async () => {
-      const formData = new FormData();
-      formData.set("id", id);
-      formData.set("status", status);
-      const result = await action({ error: null }, formData);
-      if (result.error) {
-        toast.error(result.error);
-      } else {
-        toast.success(status === "retired" ? say.ended(label) : say.returned(label));
-        setOpen(false);
-      }
-    });
+  function send(status: "active" | "retired") {
+    const formData = new FormData();
+    formData.set("id", id);
+    formData.set("status", status);
+    return action({ error: null }, formData);
   }
 
   if (retired) {
     return (
-      <Button
-        variant="ghost"
-        size="icon"
-        aria-label={`${say.back} ${label}`}
-        disabled={pending}
-        onClick={() => submit("active")}
-      >
-        <RotateCcw className="size-4" />
-      </Button>
+      <ConfirmAction
+        trigger={
+          <Button variant="ghost" size="sm" aria-label={`${say.back} ${label}`}>
+            <RotateCcw className="size-4" aria-hidden="true" />
+            {say.back}
+          </Button>
+        }
+        title={say.backQuestion(label)}
+        body={`${label} is offered again when you build a new season. Nothing in the record changes.`}
+        confirmLabel={say.back}
+        pendingLabel="Saving…"
+        destructive={false}
+        onConfirm={() => send("active")}
+        successMessage={say.returned(label)}
+        undo={{ run: () => send("retired") }}
+      />
     );
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
+    <ConfirmAction
+      trigger={
         <Button
           variant="ghost"
-          size="icon"
+          size="sm"
           aria-label={`${say.end} ${label}`}
           className="text-fg-muted hover:text-danger"
         >
-          <Archive className="size-4" />
+          <CircleOff className="size-4" aria-hidden="true" />
+          {say.end}
         </Button>
-      </DialogTrigger>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{say.question(label)}</DialogTitle>
-          <DialogDescription>
-            {label} stops being offered when you build a new season, but every result,
-            statistic and archived season keeps them exactly as they were. Reversible at
-            any time.
-          </DialogDescription>
-        </DialogHeader>
-        <DialogFooter>
-          <DialogClose asChild>
-            <Button type="button" variant="ghost">
-              Cancel
-            </Button>
-          </DialogClose>
-          <Button
-            type="button"
-            variant="destructive"
-            disabled={pending}
-            onClick={() => submit("retired")}
-          >
-            {pending ? say.ending : say.confirm(noun)}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+      }
+      title={say.question(label)}
+      body={`${label} stops being offered when you build a new season, but every result, statistic and archived season keeps them exactly as they were. Reversible at any time.`}
+      confirmLabel={say.confirm(noun)}
+      pendingLabel={say.ending}
+      onConfirm={() => send("retired")}
+      successMessage={say.ended(label)}
+      undo={{ run: () => send("active") }}
+    />
   );
 }
