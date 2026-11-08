@@ -16,6 +16,7 @@ type SheetContext = {
     onPointerMove: (e: React.PointerEvent<HTMLElement>) => void;
     onPointerUp: (e: React.PointerEvent<HTMLElement>) => void;
     onPointerCancel: (e: React.PointerEvent<HTMLElement>) => void;
+    onLostPointerCapture: (e: React.PointerEvent<HTMLElement>) => void;
   };
   contentRef: React.RefObject<HTMLDivElement | null>;
 };
@@ -57,6 +58,17 @@ function Sheet({
   const contentRef = React.useRef<HTMLDivElement | null>(null);
   const start = React.useRef<{ y: number; id: number } | null>(null);
   const offset = React.useRef(0);
+  // Bumped by each swipe-close, so the effect below runs even when `open` does not change.
+  const [swipeCloses, setSwipeCloses] = React.useState(0);
+
+  /*
+    A swipe-close leaves the sheet where it was dropped for the exit animation.
+    If it is still open afterwards (a controlled parent refused to close it),
+    put it back.
+  */
+  React.useEffect(() => {
+    if (open && contentRef.current) contentRef.current.style.transform = "";
+  }, [open, swipeCloses]);
 
   const drag = React.useMemo<SheetContext["drag"]>(() => {
     const el = () => contentRef.current;
@@ -69,6 +81,7 @@ function Sheet({
       if (!node) return;
       node.style.transition = "";
       if (!cancelled && moved > CLOSE_DISTANCE) {
+        setSwipeCloses((n) => n + 1);
         setOpen(false);
         // Keep it where it was dropped; the close animation takes over.
         return;
@@ -94,6 +107,9 @@ function Sheet({
       },
       onPointerUp: (e) => end(e, false),
       onPointerCancel: (e) => end(e, true),
+      // Capture lost without a pointerup (e.g. the element went away): treat as cancelled.
+      // After a normal pointerup the drag has already ended, so this is a no-op.
+      onLostPointerCapture: (e) => end(e, true),
     };
   }, [setOpen]);
 
@@ -104,7 +120,7 @@ function Sheet({
 
   return (
     <Ctx.Provider value={ctx}>
-      <DialogPrimitive.Root data-slot="sheet" open={open} onOpenChange={setOpen} {...props}>
+      <DialogPrimitive.Root open={open} onOpenChange={setOpen} {...props}>
         {children}
       </DialogPrimitive.Root>
     </Ctx.Provider>
@@ -170,13 +186,40 @@ function SheetContent({
 }
 
 /** Header area; dragging it down closes the sheet, like the handle. */
-function SheetHeader({ className, ...props }: React.ComponentProps<"div">) {
+function SheetHeader({
+  className,
+  onPointerDown,
+  onPointerMove,
+  onPointerUp,
+  onPointerCancel,
+  onLostPointerCapture,
+  ...props
+}: React.ComponentProps<"div">) {
   const { drag } = useSheet();
+  /*
+    The caller's handler runs first, then the drag's. A caller can stop a drag
+    from starting with preventDefault on pointerdown; the move/end handlers
+    always run, so a started drag can never get stuck.
+  */
+  const compose =
+    (
+      mine: (e: React.PointerEvent<HTMLElement>) => void,
+      theirs: React.PointerEventHandler<HTMLDivElement> | undefined,
+      respectPrevented = false,
+    ) =>
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      theirs?.(e);
+      if (!(respectPrevented && e.defaultPrevented)) mine(e);
+    };
   return (
     <div
       data-slot="sheet-header"
       className={cn("sticky top-0 -mx-4 flex touch-none flex-col gap-1 bg-bg-elev px-4 pt-1 pb-3 pr-12", className)}
-      {...drag}
+      onPointerDown={compose(drag.onPointerDown, onPointerDown, true)}
+      onPointerMove={compose(drag.onPointerMove, onPointerMove)}
+      onPointerUp={compose(drag.onPointerUp, onPointerUp)}
+      onPointerCancel={compose(drag.onPointerCancel, onPointerCancel)}
+      onLostPointerCapture={compose(drag.onLostPointerCapture, onLostPointerCapture)}
       {...props}
     />
   );

@@ -2,7 +2,7 @@
  * Shared display words for enum values, dates and seasons, so every page says
  * the same thing (spec X4, X5, G6). Safe in server and client components.
  */
-import { LEAGUE_TZ } from "./league-time";
+import { LEAGUE_TZ, shortMonth } from "./league-time";
 
 /** Placeholder for a club slot that is not decided yet (knockout ties). */
 export const TBD = "TBD";
@@ -78,8 +78,7 @@ export function formatDate(iso: string, style: "short" | "long" = "short"): stri
   }
   if (Number.isNaN(date.getTime())) return iso;
   const text = new Intl.DateTimeFormat("en-GB", { timeZone, ...DATE_STYLES[style] }).format(date);
-  // Newer ICU writes "Sept" for en-GB; every other short month is three letters.
-  return style === "short" ? text.replace(/\bSept\b/, "Sep") : text;
+  return style === "short" ? shortMonth(text) : text;
 }
 
 /** "Season 08". */

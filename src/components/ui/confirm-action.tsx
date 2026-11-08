@@ -60,7 +60,7 @@ export function ConfirmAction({
   const errorId = useId();
   const ok = phraseMatches(phrase, typed);
 
-  function onOpenChange(next: boolean) {
+  function reset(next: boolean) {
     setOpen(next);
     if (!next) {
       setTyped("");
@@ -68,24 +68,46 @@ export function ConfirmAction({
     }
   }
 
+  /*
+    While the action runs the dialog cannot be closed (Escape, overlay, X and
+    Cancel are all ignored), so a result can never land on a dialog the user
+    already dismissed: the error shows in the dialog that asked, and the
+    success toast follows the dialog that confirmed.
+  */
+  function onOpenChange(next: boolean) {
+    if (!next && pending) return;
+    reset(next);
+  }
+
   function confirm() {
     if (!ok || pending) return;
+    setError(null);
     startTransition(async () => {
-      const result = await onConfirm();
+      let result: Result;
+      try {
+        result = await onConfirm();
+      } catch {
+        // A network failure or a thrown action: the server never answered.
+        setError("Something went wrong. Nothing was changed.");
+        return;
+      }
       if (result.error) {
         setError(result.error);
         return;
       }
-      onOpenChange(false);
+      reset(false);
       if (successMessage || undo) {
         toast.success(successMessage ?? "Done", {
           action: undo
             ? {
                 label: undo.label ?? "Undo",
                 onClick: () => {
-                  void undo.run().then((r) => {
-                    if (r.error) toast.error(r.error);
-                  });
+                  void undo.run().then(
+                    (r) => {
+                      if (r.error) toast.error(r.error);
+                    },
+                    () => toast.error("Couldn't undo. Something went wrong."),
+                  );
                 },
               }
             : undefined,
@@ -135,7 +157,7 @@ export function ConfirmAction({
           ) : null}
           <DialogFooter>
             <DialogClose asChild>
-              <Button type="button" variant="ghost">
+              <Button type="button" variant="ghost" disabled={pending}>
                 Cancel
               </Button>
             </DialogClose>

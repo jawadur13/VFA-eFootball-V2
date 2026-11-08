@@ -34,4 +34,9 @@ describe("league time (Asia/Dhaka, UTC+6)", () => {
     expect(formatCalendarDate("2026-08-30")).toBe("30 Aug 2026");
     expect(formatCalendarDate("2026-01-01")).toBe("1 Jan 2026");
   });
+  it("spells September as Sep everywhere (ICU's en-GB says 'Sept')", () => {
+    expect(formatCalendarDate("2026-09-04")).toBe("4 Sep 2026");
+    expect(formatLeague("2026-09-04T10:00:00Z", "date")).toBe("4 Sep 2026");
+    expect(formatLeague("2026-09-04T10:00:00Z", "datetime")).toBe("4 Sep 2026, 16:00");
+  });
 });
