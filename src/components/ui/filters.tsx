@@ -16,7 +16,15 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/co
 import { Spinner } from "@/components/ui/spinner";
 import { useNavigate } from "@/lib/use-navigate";
 import { cn } from "@/lib/utils";
-import { activeFilterCount, applyDraft, sheetParams, withChanges, type ParamChanges } from "./filters.logic";
+import {
+  activeFilterCount,
+  applyDraft,
+  sheetParams,
+  syncSearch,
+  withChanges,
+  type ParamChanges,
+  type SearchSync,
+} from "./filters.logic";
 
 /**
  * Filters, search and sorting — all of it in the URL.
@@ -90,13 +98,33 @@ export function SearchInput({
   className?: string;
 }) {
   const { params, setParams, pending } = useParamSource();
-  const [value, setValue] = React.useState(params.get(param) ?? "");
+  const urlValue = params.get(param) ?? "";
+  const [value, setValue] = React.useState(urlValue);
+  const [seen, setSeen] = React.useState<SearchSync>({ url: urlValue, sent: null });
   const timer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  /*
+    Follow the URL when something else moves it — Back, a "Clear search"
+    elsewhere on the page — but not when it is only this box's own debounce
+    landing (`syncSearch`). Adjusted during render, React's pattern for state
+    that follows a prop, so there is no effect and the input never remounts:
+    focus stays where it is.
+  */
+  const sync = syncSearch(seen, urlValue, value);
+  if (sync) {
+    setSeen(sync.seen);
+    if (sync.value !== value) setValue(sync.value);
+  }
 
   const push = React.useCallback(
     (next: string) => {
       if (timer.current) clearTimeout(timer.current);
-      timer.current = setTimeout(() => setParams({ [param]: next.trim() || null }), 300);
+      const sent = next.trim();
+      setSeen((cur) => ({ ...cur, sent }));
+      timer.current = setTimeout(() => {
+        timer.current = null;
+        setParams({ [param]: sent || null });
+      }, 300);
     },
     [param, setParams],
   );
@@ -136,6 +164,8 @@ export function SearchInput({
           onClick={() => {
             setValue("");
             if (timer.current) clearTimeout(timer.current);
+            timer.current = null;
+            setSeen((cur) => ({ ...cur, sent: "" }));
             setParams({ [param]: null });
           }}
           className="absolute inset-y-0 right-0 flex w-9 items-center justify-center text-fg-subtle transition-colors hover:text-fg"

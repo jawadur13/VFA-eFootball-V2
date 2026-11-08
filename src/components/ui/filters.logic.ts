@@ -48,3 +48,29 @@ export function activeFilterCount(keys: string[], params: URLSearchParams): numb
   const sorted = set.includes("sort");
   return set.filter((key) => !(key === "dir" && sorted)).length;
 }
+
+/**
+ * What the search box remembers about the URL: the last value it saw there,
+ * and the value its own debounce is about to write (null when none is due).
+ */
+export type SearchSync = { url: string; sent: string | null };
+
+/**
+ * Keep the search box in step with the URL without fighting the person typing.
+ *
+ * When the URL's value changes and it is the one this box itself sent, the
+ * box keeps its text — they may have typed on since the debounce fired.
+ * Anything else (Back, a "Clear search" elsewhere, a link) is adopted, so the
+ * box always shows the search the list is actually filtered by.
+ *
+ * `null` when the URL has not moved, so the caller sets no state.
+ */
+export function syncSearch(
+  seen: SearchSync,
+  urlValue: string,
+  local: string,
+): { seen: SearchSync; value: string } | null {
+  if (seen.url === urlValue) return null;
+  const ours = seen.sent !== null && seen.sent === urlValue;
+  return { seen: { url: urlValue, sent: null }, value: ours ? local : urlValue };
+}

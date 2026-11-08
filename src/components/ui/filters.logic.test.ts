@@ -1,5 +1,33 @@
 import { describe, expect, it } from "vitest";
-import { activeFilterCount, applyDraft, sheetParams, withChanges } from "./filters.logic";
+import { activeFilterCount, applyDraft, sheetParams, syncSearch, withChanges } from "./filters.logic";
+
+describe("syncSearch", () => {
+  it("does nothing while the URL has not moved", () => {
+    expect(syncSearch({ url: "ab", sent: null }, "ab", "abc")).toBeNull();
+  });
+
+  it("keeps the typed text when the URL catches up with its own debounce", () => {
+    expect(syncSearch({ url: "", sent: "sal" }, "sal", "sala")).toEqual({
+      seen: { url: "sal", sent: null },
+      value: "sala",
+    });
+  });
+
+  it("adopts a value the box did not send (Back, an outside clear)", () => {
+    expect(syncSearch({ url: "sal", sent: null }, "", "sal")).toEqual({
+      seen: { url: "", sent: null },
+      value: "",
+    });
+    expect(syncSearch({ url: "", sent: null }, "sal", "")).toEqual({
+      seen: { url: "sal", sent: null },
+      value: "sal",
+    });
+  });
+
+  it("adopts the URL when it moves somewhere other than what was sent", () => {
+    expect(syncSearch({ url: "a", sent: "ab" }, "", "ab")?.value).toBe("");
+  });
+});
 
 const p = (s: string) => new URLSearchParams(s);
 

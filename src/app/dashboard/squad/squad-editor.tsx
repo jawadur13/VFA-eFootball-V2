@@ -1,6 +1,5 @@
 "use client";
 
-import { usePathname, useRouter } from "next/navigation";
 import { Diamond, Star } from "lucide-react";
 import { updateOwnSquadPlayer } from "./actions";
 import type { ActionResult } from "@/server/admin/shared";
@@ -16,6 +15,7 @@ import { useSquadBatch } from "@/lib/use-squad-batch";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { useFilterParams } from "@/components/ui/filters";
 import { Input } from "@/components/ui/input";
 import { SaveBar } from "@/components/ui/save-bar";
 import {
@@ -88,19 +88,9 @@ export function SquadEditor({
   const hiddenFailed = hidden.filter((id) => batch.errorOf(id)).length;
   const hiddenNote = hiddenRowsMessage(hidden.length, hiddenFailed);
 
-  const router = useRouter();
-  const pathname = usePathname();
-  function clearSearch() {
-    /*
-      Through the search box's own clear button when it is there, so the box
-      empties along with the URL; otherwise the box would keep its text.
-    */
-    const clear = document.querySelector<HTMLButtonElement>(
-      'button[aria-label="Clear search"]',
-    );
-    if (clear) clear.click();
-    else router.replace(pathname, { scroll: false });
-  }
+  // The search box follows the URL, so clearing the param empties it too.
+  const { setParams } = useFilterParams();
+  const clearSearch = () => setParams({ q: null });
 
   return (
     <div className="flex flex-col">
