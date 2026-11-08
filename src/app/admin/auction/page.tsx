@@ -92,19 +92,35 @@ export default async function AdminAuctionPage() {
           keepRank: l.keep_rank,
         }));
       const clubIds = new Set(state.map((c) => c.team_id));
-      const rosterRes =
-        state.length > 0
-          ? await supabase.from("players").select("id, name, team_id, status").in("team_id", [...clubIds]).range(0, 4999)
-          : null;
+      // Paged: PostgREST caps a response at max_rows (1000), and a silent cut would hide players.
+      const rosterRows: { id: string; name: string; team_id: string | null; status: string }[] = [];
+      let rosterError: unknown = null;
+      if (state.length > 0) {
+        for (let from = 0; ; from += 1000) {
+          const { data, error } = await supabase
+            .from("players")
+            .select("id, name, team_id, status")
+            .in("team_id", [...clubIds])
+            .order("id")
+            .range(from, from + 999);
+          if (error) {
+            rosterError = error;
+            break;
+          }
+          rosterRows.push(...data);
+          if (data.length < 1000) break;
+        }
+      }
+      const rosterRes = { data: rosterRows, error: rosterError };
       const squadIds = new Set(
         allLots.filter((l) => l.status === "sold" || l.status === "kept").map((l) => l.player_id),
       );
-      const releases: ReviewRelease[] = (rosterRes?.data ?? [])
+      const releases: ReviewRelease[] = (rosterRes.data)
         .filter((p) => p.team_id && !squadIds.has(p.id))
         .map((p) => ({ teamId: p.team_id as string, name: p.name, retired: p.status === "retired" }))
         .sort((a, b) => a.name.localeCompare(b.name));
       const broken =
-        rosterRes?.error ||
+        rosterRes.error ||
         stateRes.error || lotsRes.error || teamsRes.error || eventRes.error ||
         !seasonName ||
         state.length === 0 ||
