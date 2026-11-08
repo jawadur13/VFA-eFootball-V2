@@ -5,7 +5,7 @@ import { useAuction } from "../client/use-auction";
 import { formatCR } from "../lib/engine";
 import { lastClosedLot } from "../lib/closed";
 import { currentLot, type Snapshot } from "../lib/snapshot";
-import { digits, L, useLiveLang, type Lang } from "../lib/i18n";
+import { digits, L, soldLine, useLiveLang, type Lang } from "../lib/i18n";
 import { LotCard } from "./LotCard";
 import { ClubTable } from "./ClubTable";
 import { BidHistory } from "./BidHistory";
@@ -24,7 +24,7 @@ function announcement(snap: Snapshot | null, lang: Lang): string {
   const last = lastClosedLot(snap);
   if (!last) return "";
   if (last.status === "unsold") return `${last.player_name} ${t.unsold}`;
-  return `${last.player_name} ${t.soldTo} ${club(last.sold_team_id)} ${t.forWord} ${cr(last.sold_price_tenths ?? 0)}`;
+  return `${last.player_name} — ${soldLine(lang, club(last.sold_team_id), digits(formatCR(last.sold_price_tenths ?? 0), lang))}`;
 }
 
 export function LiveView() {
@@ -51,13 +51,13 @@ export function LiveView() {
   } else if (id === null) {
     body = <p className="text-body text-fg-muted">{t.noAuction}</p>;
   } else if (!snap && error) {
-    body = <div className="flex flex-col items-start gap-3"><p role="alert" className="text-body text-danger">{t.loadError} {error}</p>{retryBtn(reload)}</div>;
+    body = <div className="flex flex-col items-start gap-3"><p role="alert" className="text-body text-danger">{t.loadError}</p>{retryBtn(reload)}</div>;
   } else if (!snap) {
     body = <div className="h-64 animate-pulse rounded-2xl bg-bg-elev" />;
   } else {
     body = (
       <>
-        {error ? <p role="alert" className="rounded-md bg-bg-elev px-4 py-2 text-small text-warning">{t.liveDown}</p> : null}
+        {error ? <p role="alert" className="rounded-md bg-bg-elev px-4 py-2 text-small text-warning">{t.refreshFailed}</p> : null}
         <LotCard snap={snap} serverNow={serverNow} lang={lang} />
         <div className="grid gap-4 lg:grid-cols-[2fr_1fr]">
           <ClubTable clubs={snap.clubs} highlight={lot?.top_team_id ?? undefined} lang={lang} />

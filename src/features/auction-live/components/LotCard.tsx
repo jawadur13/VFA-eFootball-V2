@@ -2,7 +2,7 @@
 import { RemoteImage } from "@/components/public/remote-image";
 import { currentLot, type Snapshot } from "../lib/snapshot";
 import { formatCR } from "../lib/engine";
-import { digits, L, type Lang } from "../lib/i18n";
+import { digits, L, soldLine, type Lang } from "../lib/i18n";
 import { Countdown } from "./Countdown";
 import { lastClosedLot } from "../lib/closed";
 
@@ -17,7 +17,7 @@ export function LotCard({ snap, serverNow, lang }: { snap: Snapshot; serverNow: 
         {last ? (
           <p className="min-w-0 break-words text-title font-display text-fg">
             {last.player_name} — {last.status === "sold"
-              ? `${t.sold}${buyer ? ` ${lang === "en" ? "to" : "·"} ${buyer}` : ""}${last.sold_price_tenths !== null ? ` ${t.forWord} ${digits(formatCR(last.sold_price_tenths), lang)} CR` : ""}`
+              ? (buyer && last.sold_price_tenths !== null ? soldLine(lang, buyer, digits(formatCR(last.sold_price_tenths), lang)) : t.sold)
               : t.unsold}
           </p>
         ) : null}

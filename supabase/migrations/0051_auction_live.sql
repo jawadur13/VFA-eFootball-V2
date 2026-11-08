@@ -154,7 +154,7 @@ begin
       insert into auction_events (auction_id, kind, lot_id, team_id, payload)
       values (a.id, 'sold', l.id, l.top_team_id, jsonb_build_object('price_tenths', l.top_bid_tenths));
     elsif l.status = 'live' then
-      update auction_lots set status = 'unsold', ends_at = null where id = l.id;
+      update auction_lots set status = 'unsold' where id = l.id;
       insert into auction_events (auction_id, kind, lot_id) values (a.id, 'unsold', l.id);
     end if;
 
