@@ -94,15 +94,13 @@ export default async function AdminAuctionPage() {
       const clubIds = new Set(state.map((c) => c.team_id));
       const rosterRes =
         state.length > 0
-          ? await supabase.from("players").select("id, name, team_id, status").in("team_id", [...clubIds])
+          ? await supabase.from("players").select("id, name, team_id, status").in("team_id", [...clubIds]).range(0, 4999)
           : null;
-      const squadKey = new Set(
-        allLots
-          .filter((l) => l.status === "sold" || l.status === "kept")
-          .map((l) => `${l.player_id}:${(l.status === "kept" ? l.kept_team_id : l.sold_team_id) ?? ""}`),
+      const squadIds = new Set(
+        allLots.filter((l) => l.status === "sold" || l.status === "kept").map((l) => l.player_id),
       );
       const releases: ReviewRelease[] = (rosterRes?.data ?? [])
-        .filter((p) => p.team_id && !squadKey.has(`${p.id}:${p.team_id}`))
+        .filter((p) => p.team_id && !squadIds.has(p.id))
         .map((p) => ({ teamId: p.team_id as string, name: p.name, retired: p.status === "retired" }))
         .sort((a, b) => a.name.localeCompare(b.name));
       const broken =
