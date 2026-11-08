@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { RefreshCw } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useShell } from "@/lib/use-shell";
 import {
+  PULL_MIN_SPIN_MS,
   canStartPull,
   decideAxis,
   hasPullToRefresh,
@@ -48,6 +49,14 @@ function overlayOpen(): boolean {
 function PullGesture() {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
+  /*
+    A refresh served from the cache can settle within a frame or two, which
+    would make the spinner a flicker. It holds for PULL_MIN_SPIN_MS (set and
+    cleared in the release handler and its timer, never in render or an
+    effect body), and for as long as the refresh is pending after that.
+  */
+  const [holding, setHolding] = useState(false);
+  const refreshing = isPending || holding;
   const indicator = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -58,6 +67,7 @@ function PullGesture() {
     let startX = 0;
     let startY = 0;
     let distance = 0;
+    let holdTimer: ReturnType<typeof setTimeout> | undefined;
 
     const show = (d: number) => {
       const el = indicator.current;
@@ -111,7 +121,11 @@ function PullGesture() {
       if (!active) return;
       const refresh = axis === "pull" && releaseRefreshes(distance);
       reset();
-      if (refresh) startTransition(() => router.refresh());
+      if (!refresh) return;
+      setHolding(true);
+      clearTimeout(holdTimer);
+      holdTimer = setTimeout(() => setHolding(false), PULL_MIN_SPIN_MS);
+      startTransition(() => router.refresh());
     };
 
     document.addEventListener("touchstart", onStart, { passive: true });
@@ -119,6 +133,7 @@ function PullGesture() {
     document.addEventListener("touchend", onEnd, { passive: true });
     document.addEventListener("touchcancel", reset, { passive: true });
     return () => {
+      clearTimeout(holdTimer);
       document.documentElement.removeAttribute("data-ptr");
       document.removeEventListener("touchstart", onStart);
       document.removeEventListener("touchmove", onMove);
@@ -131,11 +146,11 @@ function PullGesture() {
     <>
       {/* The spinner is decorative; this says the same to a screen reader. */}
       <span role="status" className="sr-only">
-        {isPending ? "Refreshing" : ""}
+        {refreshing ? "Refreshing" : ""}
       </span>
       <div
         ref={indicator}
-        data-refreshing={isPending ? "" : undefined}
+        data-refreshing={refreshing ? "" : undefined}
         aria-hidden="true"
         className={cn(
           // Starts tucked under the app bar (z-40) and comes down with the finger.
@@ -148,7 +163,7 @@ function PullGesture() {
         <RefreshCw
           className={cn(
             "size-5 rotate-[calc(var(--ptr-p)*270deg)]",
-            isPending && "animate-spin",
+            refreshing && "animate-spin",
           )}
         />
       </div>

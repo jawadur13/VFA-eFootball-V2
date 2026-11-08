@@ -10,6 +10,9 @@ export const PULL_THRESHOLD = 70;
 /** The indicator never travels further than this, however far the finger goes. */
 export const PULL_MAX = 120;
 
+/** The spinner shows at least this long, so a refresh from the cache is still seen. */
+export const PULL_MIN_SPIN_MS = 600;
+
 /** Movement before the gesture decides whether it is a pull at all. */
 export const PULL_SLOP = 8;
 
