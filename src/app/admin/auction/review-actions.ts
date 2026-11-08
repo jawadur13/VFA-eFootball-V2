@@ -10,7 +10,7 @@ import { guarded, ok, fail, type ActionResult } from "@/server/admin/shared";
 const message = (e: { code?: string; message: string }) =>
   e.code === "P0001" ? e.message : "That did not work. Nothing was changed.";
 
-export type ConfirmResult = ActionResult & { playersWritten?: number; spellsOpened?: number };
+export type ConfirmResult = ActionResult & { playersWritten?: number; spellsOpened?: number; playersReleased?: number };
 
 /** Finished → paused: back to the live desk. */
 export async function reopenAuction(auctionId: string): Promise<ActionResult> {
@@ -56,6 +56,7 @@ export async function confirmAuction(auctionId: string, phrase: string): Promise
       error: null,
       playersWritten: Number(counts.players_written ?? 0),
       spellsOpened: Number(counts.spells_opened ?? 0),
+      playersReleased: Number(counts.players_released ?? 0),
     };
     await writeAudit(actor, {
       action: "auction.confirm",

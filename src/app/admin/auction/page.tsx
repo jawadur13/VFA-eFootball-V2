@@ -108,7 +108,7 @@ export default async function AdminAuctionPage() {
           </div>
         );
       }
-      const payload = eventRes.data?.payload as { players_written?: number; spells_opened?: number } | null | undefined;
+      const payload = eventRes.data?.payload as { players_written?: number; spells_opened?: number; players_released?: number } | null | undefined;
       return (
         <div className="flex flex-col gap-6">
           {header}
@@ -131,7 +131,9 @@ export default async function AdminAuctionPage() {
             neverCameUp={allLots.filter((l) => l.status === "queued").length}
             confirmedCounts={
               payload && typeof payload.players_written === "number"
-                ? { players: payload.players_written, spells: payload.spells_opened ?? 0 }
+                ? { players: payload.players_written, spells: payload.spells_opened ?? 0,
+                    released: typeof payload.players_released === "number" ? payload.players_released : null,
+                  }
                 : null
             }
           />

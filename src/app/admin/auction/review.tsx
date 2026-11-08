@@ -45,12 +45,12 @@ export function AuctionReview({
   lots: ReviewLot[];
   notSoldCount: number;
   neverCameUp: number;
-  confirmedCounts: { players: number; spells: number } | null;
+  confirmedCounts: { players: number; spells: number; released: number | null } | null;
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
-  const [done, setDone] = useState<{ players: number; spells: number } | null>(confirmedCounts);
+  const [done, setDone] = useState<{ players: number; spells: number; released: number | null } | null>(confirmedCounts);
   const [ticked, setTicked] = useState<Record<string, boolean>>({});
   const [typed, setTyped] = useState("");
 
@@ -69,7 +69,7 @@ export function AuctionReview({
     notSoldCount > 0
       ? {
           key: "unsold",
-          text: `${notSoldCount} player${notSoldCount === 1 ? " was" : "s were"} not sold${neverCameUp > 0 ? ` (${neverCameUp} never came up)` : ""}. They will stay as they are.`,
+          text: `${notSoldCount} player${notSoldCount === 1 ? " was" : "s were"} not sold${neverCameUp > 0 ? ` (${neverCameUp} never came up)` : ""}. They are not added to a squad.`,
         }
       : null,
   ].filter((w): w is { key: string; text: string } => w !== null);
@@ -93,7 +93,7 @@ export function AuctionReview({
       const r = await confirmAuction(auctionId, typed);
       if (r.error) setError(r.error);
       else {
-        setDone({ players: r.playersWritten ?? 0, spells: r.spellsOpened ?? 0 });
+        setDone({ players: r.playersWritten ?? 0, spells: r.spellsOpened ?? 0, released: r.playersReleased ?? 0 });
         router.refresh();
       }
     });
@@ -104,7 +104,7 @@ export function AuctionReview({
       {confirmed || done ? (
         <p role="status" className="rounded-lg bg-bg-elev p-4 text-body text-fg shadow-e1">
           Confirmed — these are the {seasonName} squads.
-          {done ? ` ${done.players} players updated, ${done.spells} squad spells opened.` : ""}
+          {done ? ` ${done.players} players updated, ${done.spells} squad spells opened${done.released !== null ? `, ${done.released} released` : ""}.` : ""}
         </p>
       ) : null}
 
@@ -163,6 +163,12 @@ export function AuctionReview({
           ) : (
             <p className="text-body text-fg-muted">Every club has 24 players and at least 2 goalkeepers.</p>
           )}
+
+          <p className="text-body text-fg-muted">
+            Confirming puts each bought or kept player on their {seasonName} squad. Players at the
+            participating clubs who were not bought or kept are released and become free agents.
+            Clubs not in the auction are not touched.
+          </p>
 
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="confirm-phrase">

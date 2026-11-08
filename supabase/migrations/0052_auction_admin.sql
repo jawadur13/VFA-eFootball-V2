@@ -314,6 +314,7 @@ declare
   v_today date := (now() at time zone 'Asia/Dhaka')::date;
   v_count int;
   v_written int;
+  v_released int;
 begin
   perform auction__require_admin();
   a := auction__lock(p_auction, array['finished']::auction_status[]);
@@ -339,6 +340,18 @@ begin
     from squad s where p.id = s.player_id;
   get diagnostics v_written = row_count;
 
+  -- Owner decision: a player at a participating club who was not bought or kept
+  -- by that club is released (free agent). Other clubs' players are untouched,
+  -- and roster_memberships of earlier seasons stay as history.
+  update players p
+     set team_id = null, captain_rank = null
+   where p.team_id in (select ac.team_id from auction_clubs ac where ac.auction_id = p_auction)
+     and not exists (
+       select 1 from auction_lots l
+        where l.auction_id = p_auction and l.status in ('sold', 'kept')
+          and l.player_id = p.id and coalesce(l.sold_team_id, l.kept_team_id) = p.team_id);
+  get diagnostics v_released = row_count;
+
   -- Close an open spell on a different club, as transfer_player does (0038).
   update roster_memberships r
      set left_on = greatest(v_today, r.joined_on)
@@ -360,8 +373,8 @@ begin
   perform set_config('vfa.internal_write', 'off', true);
 
   update auctions set status = 'confirmed', confirmed_at = clock_timestamp() where id = p_auction;
-  perform auction__event(p_auction, 'confirm', null, null, jsonb_build_object('players_written', v_written, 'spells_opened', v_count));
-  return jsonb_build_object('players_written', v_written, 'spells_opened', v_count);
+  perform auction__event(p_auction, 'confirm', null, null, jsonb_build_object('players_written', v_written, 'spells_opened', v_count, 'players_released', v_released));
+  return jsonb_build_object('players_written', v_written, 'spells_opened', v_count, 'players_released', v_released);
 end $$;
 
 do $$
