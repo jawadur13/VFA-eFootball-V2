@@ -149,8 +149,9 @@ export function BidPanel({ snap, teamId, lang, serverNow, onBid }: {
       {s.gkNeeded > 0 && s.openSlots <= s.gkNeeded ? (
         <p className="rounded-lg bg-warning/10 p-2 text-small text-warning">{t.gkOnlySlots}</p>) : null}
       </div>
+      {/* In the app shell the bar sits on top of the tab bar (--app-tabbar-offset, set by the public layout), which already clears the home indicator. */}
       <div className={phoneBar
-        ? "flex flex-col gap-2 phone:sticky phone:bottom-0 phone:z-30 phone:-mx-4 sm:phone:-mx-6 phone:border-t phone:border-border phone:bg-bg/95 phone:px-4 sm:phone:px-6 phone:pt-3 phone:pb-[max(12px,env(safe-area-inset-bottom))] phone:backdrop-blur phone:short:col-span-2 phone:short:gap-1.5 phone:short:pt-2 phone:short:pb-[max(8px,env(safe-area-inset-bottom))]"
+        ? "flex flex-col gap-2 phone:sticky phone:bottom-[var(--app-tabbar-offset,0px)] phone:z-30 phone:-mx-4 sm:phone:-mx-6 phone:border-t phone:border-border phone:bg-bg/95 phone:px-4 sm:phone:px-6 phone:pt-3 phone:pb-[max(12px,calc(env(safe-area-inset-bottom)_-_var(--app-tabbar-offset,0px)))] phone:backdrop-blur phone:short:col-span-2 phone:short:gap-1.5 phone:short:pt-2 phone:short:pb-[max(8px,calc(env(safe-area-inset-bottom)_-_var(--app-tabbar-offset,0px)))]"
         : "flex flex-col gap-2"}>
         {phoneBar ? <div className="flex items-center justify-between gap-2 wide:hidden">
           <span className="min-w-0 truncate text-small text-fg-muted">

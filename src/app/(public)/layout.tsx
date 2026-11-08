@@ -8,11 +8,19 @@ import { ChatWidgetLoader } from "@/components/public/chat/chat-widget-loader";
 import { PageContainer } from "@/components/ui/page-container";
 import { ScreenTitleProvider } from "@/components/app-shell/screen-title";
 import { AppBar, AppBarFallback } from "@/components/app-shell/app-bar";
+import { TabBar, TabBarFallback } from "@/components/app-shell/tab-bar";
 
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
   return (
     <ScreenTitleProvider>
-      <div className="flex min-h-dvh flex-col">
+      {/*
+        In the app shell the tab bar takes the bottom 64px plus the home
+        indicator, or an 80px left rail on a landscape tablet. These two
+        variables say how much, for anything that must clear it: the page
+        padding below, the chat launcher, the auction bid bar. Unset (so 0)
+        on the website and at the rail.
+      */}
+      <div className="flex min-h-dvh flex-col app:max-lg:[--app-tabbar-h:4rem] app:max-lg:[--app-tabbar-offset:calc(4rem_+_env(safe-area-inset-bottom))] app:portrait:[--app-tabbar-h:4rem] app:portrait:[--app-tabbar-offset:calc(4rem_+_env(safe-area-inset-bottom))] app:lg:landscape:pl-20">
         <JsonLd data={organization()} />
         <JsonLd data={website()} />
         {/* The whole navigation stands between the top of the page and its
@@ -38,7 +46,10 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
           a page does, it gets the `data` width — 80rem, a little wider than the
           old 72rem column. `flex-1` holds the footer at the bottom of a short page.
         */}
-        <main id="main" className="w-full flex-1 pt-6 pb-24 sm:pt-8 sm:pb-8">
+        <main
+          id="main"
+          className="w-full flex-1 pt-6 pb-24 sm:pt-8 sm:pb-8 app:pb-[calc(var(--app-tabbar-offset,0px)_+_1.5rem)]"
+        >
           <PageContainer kind="data">{children}</PageContainer>
         </main>
         <SiteFooter />
@@ -55,6 +66,9 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
         */}
         <Suspense fallback={null}>
           <ChatWidgetLoader />
+        </Suspense>
+        <Suspense fallback={<TabBarFallback />}>
+          <TabBar />
         </Suspense>
       </div>
     </ScreenTitleProvider>
