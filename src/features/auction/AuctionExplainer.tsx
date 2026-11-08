@@ -17,24 +17,22 @@ import { I18nProvider, LangFromQuery, useI18n } from "./i18n/context";
 import type { Scenario } from "./data/scenarios";
 
 /**
- * The Season 09 auction explainer, as one client island.
- *
- * `fontClassName` carries the Hind Siliguri variable from the route, which is
- * the only place that font is loaded.
+ * The Season 09 auction explainer, as one client island. Its Bangla face,
+ * Hind Siliguri, comes from the root layout like the rest of the site's fonts.
  */
-export function AuctionExplainer({ fontClassName }: { fontClassName?: string }) {
+export function AuctionExplainer() {
   return (
     <I18nProvider>
       {/* `?lang=` reads the URL, so it suspends; the page around it still prerenders. */}
       <Suspense fallback={null}>
         <LangFromQuery />
       </Suspense>
-      <Explainer fontClassName={fontClassName} />
+      <Explainer />
     </I18nProvider>
   );
 }
 
-function Explainer({ fontClassName }: { fontClassName?: string }) {
+function Explainer() {
   const { lang } = useI18n();
   const sim = useSimulator();
   const reduce = usePrefersReducedMotion();
@@ -82,7 +80,7 @@ function Explainer({ fontClassName }: { fontClassName?: string }) {
     <div
       onClick={onAnchorClick}
       lang={lang}
-      className={`auction-scope ${fontClassName ?? ""} -mx-4 -my-6 overflow-x-clip sm:-my-8`}
+      className="auction-scope -mx-4 -my-6 overflow-x-clip sm:-my-8"
     >
       <SubNav />
       <Hero />

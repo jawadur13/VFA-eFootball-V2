@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Sora } from "next/font/google";
+import { Hind_Siliguri, Inter, Sora } from "next/font/google";
 import { Suspense } from "react";
 import { NavigationProgress } from "@/components/navigation-progress";
 import { Toaster } from "@/components/ui/sonner";
@@ -15,6 +15,17 @@ const inter = Inter({
 const sora = Sora({
   variable: "--font-sora",
   subsets: ["latin"],
+});
+
+/*
+  Bangla, site-wide. Not a variable font, so the weights are named. It sits
+  behind Inter and Sora in `--font-sans` / `--font-display` (globals.css):
+  Latin text keeps the site's faces and Bangla glyphs fall through to this one.
+*/
+const hindSiliguri = Hind_Siliguri({
+  variable: "--font-hind-siliguri",
+  subsets: ["bengali"],
+  weight: ["400", "500", "600", "700"],
 });
 
 const siteName = "Virtual Football Alliance";
@@ -94,7 +105,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${sora.variable} h-full antialiased`}>
+    <html lang="en" className={`${inter.variable} ${sora.variable} ${hindSiliguri.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col bg-bg text-fg-body">
         {/*
           Chrome fires `beforeinstallprompt` once, often before React has

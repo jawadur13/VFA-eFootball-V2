@@ -177,8 +177,9 @@
   --color-comp-vcc: var(--comp-vcc);
   --color-comp-vss: var(--comp-vss);
 
-  --font-sans: var(--font-inter);
-  --font-display: var(--font-sora);
+  /* Latin from Inter / Sora; Bangla glyphs fall through to Hind Siliguri. */
+  --font-sans: var(--font-inter), var(--font-hind-siliguri);
+  --font-display: var(--font-sora), var(--font-hind-siliguri);
 
   /*
     Type — an explicit scale. The three numeric roles are the new part, and
@@ -273,6 +274,24 @@
   body {
     @apply bg-background text-foreground;
     font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+  }
+}
+
+/*
+  Bangla rhythm, site-wide: the script's stacked vowel signs need more line
+  height, and 13 px small text is too small in it, so 14 px is its floor.
+  Layered so they sit where they belong: the line height is a base default an
+  explicit `leading-*` still overrides, and the size beats `.text-small` by
+  specificity inside the utilities layer.
+*/
+@layer base {
+  :lang(bn) {
+    line-height: 1.75;
+  }
+}
+@layer utilities {
+  :lang(bn) .text-small {
+    font-size: 0.875rem;
   }
 }
 
