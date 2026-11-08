@@ -2,6 +2,7 @@ import { requireAdmin, can } from "@/server/auth";
 import { authedClient } from "@/server/db";
 import { NoAccess } from "@/components/admin/no-access";
 import { PageHeader } from "@/components/ui/page-header";
+import { AdminDesk } from "@/features/auction-live/components/AdminDesk";
 import { AuctionSetup, CreateAuction, type SetupLot } from "./setup";
 
 export const metadata = { title: "Auction" };
@@ -52,9 +53,7 @@ export default async function AdminAuctionPage() {
       return (
         <div className="flex flex-col gap-6">
           {header}
-          <p className="text-body text-fg-muted">
-            The auction is running — the live desk arrives in the next update.
-          </p>
+          <AdminDesk auctionId={auction.id} />
         </div>
       );
     case "finished":
