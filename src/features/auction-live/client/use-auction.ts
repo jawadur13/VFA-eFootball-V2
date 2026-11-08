@@ -74,7 +74,9 @@ export function useAuction(id: string | null, opts: { tickJitterMs?: number } = 
       pending = true;
       loadSnapshot(id).then(
         (loaded) => {
-          if (dead || mine !== ticket) return;
+          // A superseded result is still fine for the first paint (nothing shown yet).
+          const superseded = mine !== ticket;
+          if (dead || (superseded && snapRef.current)) return;
           let next = loaded;
           let refresh = false;
           for (const c of buffer) {
@@ -82,8 +84,7 @@ export function useAuction(id: string | null, opts: { tickJitterMs?: number } = 
             next = r.next;
             refresh = refresh || r.refreshClubs;
           }
-          buffer = [];
-          pending = false;
+          if (!superseded) { buffer = []; pending = false; }
           commit(next);
           setError(null);
           if (refresh) scheduleClubs();
@@ -145,8 +146,7 @@ export function useAuction(id: string | null, opts: { tickJitterMs?: number } = 
       if (!s || s.auction.status !== "live") return;
       const now = serverNow();
       const left = remainingMs(s, now);
-      const hasQueued = s.lots.some((l) => l.status === "queued");
-      const gapOver = !currentLot(s) && hasQueued && (!s.auction.next_lot_at || Date.parse(s.auction.next_lot_at) <= now);
+      const gapOver = !currentLot(s) && (!s.auction.next_lot_at || Date.parse(s.auction.next_lot_at) <= now);
       if ((left === 0 || gapOver) && Date.now() - last > 1000) {
         last = Date.now();
         const h = setTimeout(() => {
