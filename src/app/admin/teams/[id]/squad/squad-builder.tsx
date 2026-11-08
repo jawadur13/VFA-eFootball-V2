@@ -373,34 +373,34 @@ export function SquadBuilder({
                   </div>
 
                   <ConfirmAction
-                      trigger={
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="ghost"
-                          disabled={pending || batch.pending}
-                          aria-label={`Release ${player.name}`}
-                          className="text-fg-muted hover:text-danger"
-                        >
-                          <X className="size-4" aria-hidden />
-                        </Button>
-                      }
-                      title={`Release ${player.name}?`}
-                      body={
-                        <>
-                          {player.name} leaves this squad and becomes a free agent. Their
-                          record stays.
-                          {player.captain_rank
-                            ? ` They lose the ${captainTitle(player.captain_rank)?.toLowerCase()}'s armband.`
-                            : ""}
-                          {changed ? " Their unsaved edits here are dropped." : ""}
-                        </>
-                      }
-                      confirmLabel="Release"
-                      pendingLabel="Releasing…"
-                      onConfirm={() => release(player)}
-                      successMessage={`${player.name} released.`}
-                    />
+                    trigger={
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        disabled={pending || batch.pending}
+                        aria-label={`Release ${player.name}`}
+                        className="text-fg-muted hover:text-danger"
+                      >
+                        <X className="size-4" aria-hidden />
+                      </Button>
+                    }
+                    title={`Release ${player.name}?`}
+                    body={
+                      <>
+                        {player.name} leaves this squad and becomes a free agent. Their
+                        record stays.
+                        {player.captain_rank
+                          ? ` They lose the ${captainTitle(player.captain_rank)?.toLowerCase()}'s armband.`
+                          : ""}
+                        {changed ? " Their unsaved edits here are dropped." : ""}
+                      </>
+                    }
+                    confirmLabel="Release"
+                    pendingLabel="Releasing…"
+                    onConfirm={() => release(player)}
+                    successMessage={`${player.name} released.`}
+                  />
 
                   {error ? (
                     <p id={errorId} role="alert" className="order-last basis-full text-small text-danger">

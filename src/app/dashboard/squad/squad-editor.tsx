@@ -1,13 +1,21 @@
 "use client";
 
+import { usePathname, useRouter } from "next/navigation";
 import { Diamond, Star } from "lucide-react";
 import { updateOwnSquadPlayer } from "./actions";
 import type { ActionResult } from "@/server/admin/shared";
 import { CAPTAIN_RANKS, captainBadge, captainTitle } from "@/lib/squad-warnings";
-import { NO_ARMBAND, cleanJersey, rowFrom, type SquadRowValue } from "@/lib/squad-batch";
+import {
+  NO_ARMBAND,
+  cleanJersey,
+  hiddenRowsMessage,
+  rowFrom,
+  type SquadRowValue,
+} from "@/lib/squad-batch";
 import { useSquadBatch } from "@/lib/use-squad-batch";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SaveBar } from "@/components/ui/save-bar";
 import {
@@ -75,8 +83,41 @@ export function SquadEditor({
   const visible = visibleIds ? new Set(visibleIds) : null;
   const shown = visible ? players.filter((player) => visible.has(player.id)) : players;
 
+  // Unsaved (and failed) rows that the search has taken out of sight.
+  const hidden = visible ? batch.changed.filter((id) => !visible.has(id)) : [];
+  const hiddenFailed = hidden.filter((id) => batch.errorOf(id)).length;
+  const hiddenNote = hiddenRowsMessage(hidden.length, hiddenFailed);
+
+  const router = useRouter();
+  const pathname = usePathname();
+  function clearSearch() {
+    /*
+      Through the search box's own clear button when it is there, so the box
+      empties along with the URL; otherwise the box would keep its text.
+    */
+    const clear = document.querySelector<HTMLButtonElement>(
+      'button[aria-label="Clear search"]',
+    );
+    if (clear) clear.click();
+    else router.replace(pathname, { scroll: false });
+  }
+
   return (
     <div className="flex flex-col">
+      {hiddenNote ? (
+        <div
+          role="status"
+          className={cn(
+            "mb-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-lg border px-4 py-2 text-body text-fg",
+            hiddenFailed > 0 ? "border-danger/40 bg-danger/10" : "border-warning/40 bg-warning/10",
+          )}
+        >
+          <span className="min-w-0">{hiddenNote}</span>
+          <Button type="button" variant="outline" size="sm" onClick={clearSearch}>
+            Clear search
+          </Button>
+        </div>
+      ) : null}
       <ul className="flex flex-col gap-1">
         {shown.map((player) => {
           const value = batch.valueOf(player.id);

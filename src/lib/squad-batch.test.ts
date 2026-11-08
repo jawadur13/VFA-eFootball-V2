@@ -2,7 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
   NO_ARMBAND,
   cleanJersey,
+  fixBeforeSavingMessage,
   handOverArmband,
+  hiddenRowsMessage,
+  invalidRows,
   orderSaves,
   rowFrom,
   rowProblem,
@@ -147,5 +150,54 @@ describe("saveSummary", () => {
     ]);
     expect(s.kind).toBe("error");
     expect(s.message).toBe("Nothing was saved — the 2 marked rows show why.");
+  });
+});
+
+describe("invalidRows (all or nothing)", () => {
+  const values = {
+    a: { jersey: "10", captain: "1" },
+    b: { jersey: "0", captain: NO_ARMBAND },
+    c: { jersey: "", captain: NO_ARMBAND },
+    d: { jersey: "123", captain: NO_ARMBAND },
+  };
+
+  it("names every row that would be refused, in order", () => {
+    const invalid = invalidRows(["a", "b", "c", "d"], values);
+    expect(invalid.map((r) => r.id)).toEqual(["b", "d"]);
+    expect(invalid[0].error).toMatch(/1 and 99/);
+  });
+
+  it("is empty when every row is fine, so the batch may be sent", () => {
+    expect(invalidRows(["a", "c"], values)).toEqual([]);
+  });
+
+  it("holds back a hand-over whose other half is invalid", () => {
+    // New captain is fine, but the row losing the armband has a bad number:
+    // nothing may be sent, or the club ends with no captain.
+    const handOver = {
+      newCap: { jersey: "7", captain: "1" },
+      oldCap: { jersey: "100", captain: NO_ARMBAND },
+    };
+    expect(invalidRows(["oldCap", "newCap"], handOver)).toHaveLength(1);
+  });
+
+  it("says how many to fix", () => {
+    expect(fixBeforeSavingMessage(1)).toBe("Fix 1 row before saving — nothing was saved.");
+    expect(fixBeforeSavingMessage(3)).toBe("Fix 3 rows before saving — nothing was saved.");
+  });
+});
+
+describe("hiddenRowsMessage", () => {
+  it("is null when nothing is hidden", () => {
+    expect(hiddenRowsMessage(0, 0)).toBeNull();
+  });
+  it("counts unsaved hidden rows", () => {
+    expect(hiddenRowsMessage(1, 0)).toBe("1 unsaved row is hidden by the search.");
+    expect(hiddenRowsMessage(3, 0)).toBe("3 unsaved rows are hidden by the search.");
+  });
+  it("mentions failures", () => {
+    expect(hiddenRowsMessage(1, 1)).toBe("1 unsaved row is hidden by the search, and it failed to save.");
+    expect(hiddenRowsMessage(2, 2)).toBe("2 unsaved rows are hidden by the search, and they failed to save.");
+    expect(hiddenRowsMessage(3, 1)).toBe("3 unsaved rows are hidden by the search, 1 of them failed to save.");
   });
 });

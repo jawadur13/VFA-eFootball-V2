@@ -4,13 +4,13 @@ import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { useChangedRows } from "./use-changed-rows";
 import {
+  fixBeforeSavingMessage,
   handOverArmband,
+  invalidRows,
   orderSaves,
-  rowProblem,
   sameRow,
   saveInSequence,
   saveSummary,
-  type RowResult,
   type SquadRowValue,
 } from "./squad-batch";
 
@@ -88,18 +88,22 @@ export function useSquadBatch({
     for (const id of changed) snapshot[id] = valueOf(id);
     const ordered = orderSaves(changed, snapshot);
 
-    startTransition(async () => {
-      // Caught here, so a bad number never costs a round trip.
-      const invalid: RowResult[] = [];
-      const valid: string[] = [];
-      for (const id of ordered) {
-        const problem = rowProblem(snapshot[id]);
-        if (problem) invalid.push({ id, error: problem });
-        else valid.push(id);
-      }
+    /*
+      All or nothing: a bad number anywhere holds the whole batch back, so an
+      armband hand-over can never be sent half-done. Caught here, so it costs
+      no round trip either.
+    */
+    const invalid = invalidRows(ordered, snapshot);
+    if (invalid.length > 0) {
+      const nextErrors: Record<string, string> = {};
+      for (const result of invalid) nextErrors[result.id] = result.error ?? "";
+      setErrors(nextErrors);
+      toast.error(fixBeforeSavingMessage(invalid.length));
+      return;
+    }
 
-      const sent = await saveInSequence(valid, (id) => save(id, snapshot[id]));
-      const results = [...sent, ...invalid];
+    startTransition(async () => {
+      const results = await saveInSequence(ordered, (id) => save(id, snapshot[id]));
 
       const nextErrors: Record<string, string> = {};
       for (const result of results) {

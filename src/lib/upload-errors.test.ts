@@ -20,4 +20,18 @@ describe("friendlyUploadError", () => {
     expect(out).toBe("The upload didn't go through. Try again.");
     expect(friendlyUploadError(undefined)).toBe("The upload didn't go through. Try again.");
   });
+
+  it("matches status codes only as whole numbers", () => {
+    expect(friendlyUploadError("Request failed with status 403")).toMatch(/permission/);
+    expect(friendlyUploadError("status: 413")).toMatch(/2 MB/);
+    // A number that merely contains 403 or 413 is not a status code.
+    expect(friendlyUploadError("object 14030 missing")).toBe("The upload didn't go through. Try again.");
+    expect(friendlyUploadError("id 24137 unknown")).toBe("The upload didn't go through. Try again.");
+  });
+  it("does not read any mention of a payload as a size problem", () => {
+    expect(friendlyUploadError("invalid payload signature")).toBe(
+      "The upload didn't go through. Try again.",
+    );
+    expect(friendlyUploadError("Payload too large")).toMatch(/2 MB/);
+  });
 });

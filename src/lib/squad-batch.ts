@@ -77,6 +77,39 @@ export function rowProblem(row: SquadRowValue): string | null {
 }
 
 /**
+ * Every row that would be refused, checked before anything is sent.
+ *
+ * All or nothing on purpose: an armband hand-over spans two rows, and sending
+ * the half that passes would leave the club with a captain taken away and
+ * never given to anybody.
+ */
+export function invalidRows(ids: string[], values: Record<string, SquadRowValue>): RowResult[] {
+  const invalid: RowResult[] = [];
+  for (const id of ids) {
+    const row = values[id];
+    const problem = row ? rowProblem(row) : null;
+    if (problem) invalid.push({ id, error: problem });
+  }
+  return invalid;
+}
+
+/** The toast when the batch was held back for bad rows. */
+export function fixBeforeSavingMessage(count: number): string {
+  return `Fix ${count} ${count === 1 ? "row" : "rows"} before saving — nothing was saved.`;
+}
+
+/**
+ * The note above a searched list when unsaved or failed rows are out of
+ * sight, or null when nothing is hidden.
+ */
+export function hiddenRowsMessage(hidden: number, failed: number): string | null {
+  if (hidden <= 0) return null;
+  const rows = `${hidden} unsaved ${hidden === 1 ? "row is" : "rows are"} hidden by the search`;
+  if (failed <= 0) return `${rows}.`;
+  return `${rows}, ${failed === hidden ? (hidden === 1 ? "and it" : "and they") : `${failed} of them`} failed to save.`;
+}
+
+/**
  * The order to save changed rows in: rows giving an armband up (or never
  * wearing one) first, then armbands in rank order, captain first.
  *
