@@ -129,7 +129,7 @@ export function AdminDesk({ auctionId }: { auctionId: string }) {
       </div>
       <p className="text-small text-fg-muted">{paused ? "Paused. Pick the next player, then resume." : "Live. Pause to pick the next player."}</p>
       <div role="alert">{error ? <p className="text-small text-danger">{error}</p> : null}</div>
-      <LotCard snap={snap} serverNow={serverNow} lang="en" />
+      <LotCard snap={snap} serverNow={serverNow} lang="en" showCountdownOnPhone />
       <div className="grid gap-4 lg:grid-cols-3">
         <section className="rounded-xl bg-bg-elev p-4 shadow-e1 lg:col-span-2">
           <h3 className="text-subtitle font-display">Queue ({queued.length}) · Unsold ({unsold.length})</h3>

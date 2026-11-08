@@ -2,31 +2,13 @@
 import { useCallback, useEffect, useState } from "react";
 import { findOpenAuction } from "../client/load";
 import { useAuction } from "../client/use-auction";
-import { formatCR } from "../lib/engine";
-import { lastClosedLot } from "../lib/closed";
-import { currentLot, type Snapshot } from "../lib/snapshot";
-import { digits, L, soldLine, useLiveLang, type Lang } from "../lib/i18n";
+import { announcement } from "../lib/announce";
+import { currentLot } from "../lib/snapshot";
+import { L, useLiveLang } from "../lib/i18n";
 import { LotCard } from "./LotCard";
 import { ClubTable } from "./ClubTable";
 import { BidHistory } from "./BidHistory";
 import { UpcomingView } from "./UpcomingView";
-
-/** Short screen-reader line; changes only on a bid or an outcome, never on the clock tick. */
-function announcement(snap: Snapshot | null, lang: Lang): string {
-  if (!snap) return "";
-  const t = L[lang];
-  const club = (id: string | null) => snap.clubs.find((c) => c.team_id === id)?.name ?? "";
-  const cr = (v: number) => `${digits(formatCR(v), lang)} CR`;
-  const lot = currentLot(snap);
-  if (lot) {
-    if (lot.top_bid_tenths === null) return "";
-    return `${lot.player_name}: ${cr(lot.top_bid_tenths)}, ${club(lot.top_team_id)} ${t.leads}`;
-  }
-  const last = lastClosedLot(snap);
-  if (!last) return "";
-  if (last.status === "unsold") return `${last.player_name} ${t.unsold}`;
-  return `${last.player_name} — ${soldLine(lang, club(last.sold_team_id), digits(formatCR(last.sold_price_tenths ?? 0), lang))}`;
-}
 
 export function LiveView() {
   const [lang, toggle] = useLiveLang();
@@ -61,7 +43,7 @@ export function LiveView() {
     body = (
       <>
         {error ? <p role="alert" className="rounded-md bg-bg-elev px-4 py-2 text-small text-warning">{t.refreshFailed}</p> : null}
-        <LotCard snap={snap} serverNow={serverNow} lang={lang} />
+        <LotCard snap={snap} serverNow={serverNow} lang={lang} showCountdownOnPhone />
         <div className="grid gap-4 lg:grid-cols-[2fr_1fr]">
           <ClubTable clubs={snap.clubs} highlight={lot?.top_team_id ?? undefined} lang={lang} />
           <BidHistory snap={snap} lang={lang} />
