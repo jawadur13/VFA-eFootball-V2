@@ -68,7 +68,8 @@
      role="alert", so it is tuned as text and --destructive carries the fill. */
   --danger: #ff8a8a;
   --warning: #fbbf24;
-  --info: #3b82f6;
+  /* Was #3b82f6 — 4.20 on --bg-elev and 3.27 on --bg-raised, below AA. */
+  --info: #7ab4ff;
 
   /* Competition accents */
   /* These name a competition in the chip on every match card, so they are

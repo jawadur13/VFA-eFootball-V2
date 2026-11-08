@@ -25,12 +25,17 @@ const CSS = readFileSync(
   "utf8",
 ).replace(/\/\*[\s\S]*?\*\//g, "");
 
-/** Every `--token: value;` in the :root block, with var() references resolved. */
+/**
+ * Every `--token: value;` in the top-level :root blocks, with var() references
+ * resolved. There is more than one: a small one sets `color-scheme` ahead of
+ * the token block, and reading only the first found no tokens at all.
+ */
 function readTokens() {
-  const root = CSS.slice(CSS.indexOf(":root {"), CSS.indexOf("\n}", CSS.indexOf(":root {")));
   const raw = new Map();
-  for (const [, name, value] of root.matchAll(/^\s*(--[\w-]+):\s*([^;\n]+);/gm)) {
-    raw.set(name, value.trim());
+  for (const [, root] of CSS.matchAll(/^:root \{([\s\S]*?)\n\}/gm)) {
+    for (const [, name, value] of root.matchAll(/^\s*(--[\w-]+):\s*([^;\n]+);/gm)) {
+      raw.set(name, value.trim());
+    }
   }
   // A token may point at another token, sometimes more than one step deep.
   const resolve = (value, seen = new Set()) => {
@@ -53,6 +58,20 @@ function rgb(value) {
   if (!m) throw new Error(`not a hex colour: ${value} → ${hex}`);
   const n = parseInt(m[1], 16);
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+/**
+ * `top` at `alpha` composited over `under` — what Tailwind's `bg-x/15` puts on
+ * screen — returned as a hex colour the checks can measure.
+ */
+function mix(top, alpha, under) {
+  const a = rgb(top);
+  const b = rgb(under);
+  const hex = a
+    .map((channel, i) => Math.round(channel * alpha + b[i] * (1 - alpha)))
+    .map((channel) => channel.toString(16).padStart(2, "0"))
+    .join("");
+  return `#${hex}`;
 }
 
 /** WCAG relative luminance. */
@@ -138,6 +157,40 @@ CHECKS.push(
     min: 4.5,
   },
 );
+
+// --info is a status colour like the others, but it only has to hold where
+// a card can put it: the elevated and raised surfaces.
+for (const surface of ["--bg-elev", "--bg-raised"]) {
+  CHECKS.push({ what: `--info on ${surface}`, fg: "--info", bg: surface, min: 4.5 });
+}
+
+// The kit's focus indicator is the global :focus-visible outline, drawn in
+// --ring, 2px wide and offset from the control — so what it is seen against
+// is the surface around the control, not the control's own fill.
+for (const surface of ["--bg", "--bg-elev", "--bg-raised"]) {
+  CHECKS.push({
+    what: `focus outline (--ring) on ${surface}`,
+    fg: "--ring",
+    bg: surface,
+    min: 3,
+  });
+}
+
+// The Select chevron is the only cue that a trigger opens a list (1.4.11).
+// The trigger fills itself with --input at 30% (50% on hover) over whatever
+// surface it sits on, so that blend is the background it is measured on.
+// --fg-subtle held at rest but fell to 2.73 on a hovered trigger inside a
+// raised card, which is why the chevron is --fg-muted.
+for (const surface of SURFACES) {
+  for (const alpha of [0.3, 0.5]) {
+    CHECKS.push({
+      what: `Select chevron --fg-muted on --input/${alpha * 100} over ${surface}`,
+      fg: "--fg-muted",
+      bg: mix("--input", alpha, surface),
+      min: 3,
+    });
+  }
+}
 
 // Competition accents label a competition, so they are read as text — in a
 // chip on a match card, which the visitor can also be hovering.

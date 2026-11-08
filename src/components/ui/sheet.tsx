@@ -174,7 +174,7 @@ function SheetContent({
         {showCloseButton ? (
           <DialogPrimitive.Close
             data-slot="sheet-close"
-            className="absolute top-2 right-2 grid size-9 place-items-center rounded-md text-fg-muted opacity-80 transition-opacity hover:opacity-100 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none pointer-coarse:size-11 [&_svg]:size-4"
+            className="absolute top-2 right-2 grid size-9 place-items-center rounded-md text-fg-muted opacity-80 transition-opacity hover:opacity-100 focus-visible:opacity-100 pointer-coarse:size-11 [&_svg]:size-4"
           >
             <XIcon />
             <span className="sr-only">Close</span>
