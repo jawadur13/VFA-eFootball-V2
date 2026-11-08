@@ -77,6 +77,31 @@ export function statFormFields(
   };
 }
 
+/**
+ * Saved rows for players who are not in either squad as the match saw it.
+ *
+ * Archive matches have them: a player who moved clubs with no membership
+ * recorded for that Gameweek is missing from `players_at_match`, but his
+ * goals are still on the match. They are listed, counted in the tally and
+ * can be taken away — never hidden, or the tally would contradict the data.
+ * The club is the one the row was filed under.
+ */
+export function outsideSquads(
+  stats: { player_id: string; team_id: string; name: string | null }[],
+  squad: { id: string }[],
+  clubName: (teamId: string) => string,
+): SquadPlayer[] {
+  const inSquad = new Set(squad.map((p) => p.id));
+  return stats
+    .filter((row) => !inSquad.has(row.player_id))
+    .map((row) => ({
+      id: row.player_id,
+      name: row.name ?? "Unknown player",
+      team_id: row.team_id,
+      team_name: clubName(row.team_id),
+    }));
+}
+
 /** Players whose name contains the query, ignoring case and accents. */
 export function filterSquad<T extends { name: string }>(players: T[], query: string): T[] {
   const fold = (text: string) =>

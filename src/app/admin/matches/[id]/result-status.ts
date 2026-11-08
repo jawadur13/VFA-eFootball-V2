@@ -15,25 +15,39 @@ export function scoreValue(text: string): number | null {
 }
 
 /**
- * The status the form should show after a score was typed.
+ * The status the form should show after a score was typed, and whether the
+ * form (not the admin) chose it.
  *
  * Only a still-Scheduled match with both scores filled moves, and only when
  * the admin has not picked a status by hand: once they have, their choice is
- * the answer, even if it is "Scheduled".
+ * the answer, even if it is "Scheduled". A status the form moved to Played
+ * moves back to Scheduled if a score is then cleared or made invalid, since
+ * the reason for the move has gone.
  */
 export function statusAfterScoreEdit({
   status,
   home,
   away,
   chosenByHand,
+  autoPlayed = false,
 }: {
   status: string;
   home: string;
   away: string;
   chosenByHand: boolean;
-}): string {
-  if (chosenByHand || status !== "scheduled") return status;
-  return scoreValue(home) !== null && scoreValue(away) !== null ? "played" : status;
+  /** The form moved the status to Played on an earlier edit. */
+  autoPlayed?: boolean;
+}): { status: string; autoPlayed: boolean } {
+  const complete = scoreValue(home) !== null && scoreValue(away) !== null;
+  if (autoPlayed && status === "played") {
+    return complete
+      ? { status, autoPlayed: true }
+      : { status: "scheduled", autoPlayed: false };
+  }
+  if (chosenByHand || status !== "scheduled") return { status, autoPlayed: false };
+  return complete
+    ? { status: "played", autoPlayed: true }
+    : { status, autoPlayed: false };
 }
 
 /** The success toast, naming the outcome that was saved. */

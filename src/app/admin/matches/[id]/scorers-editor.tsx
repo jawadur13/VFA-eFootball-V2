@@ -1,7 +1,8 @@
 "use client";
 
 import { useId, useMemo, useState } from "react";
-import { Check, Minus, Plus } from "lucide-react";
+import { Check, Dot, Minus, Plus } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { savePlayerStat } from "./actions";
 import { Input } from "@/components/ui/input";
@@ -24,6 +25,8 @@ import {
   type StatLine,
 } from "./scorers";
 
+const NO_OTHERS: SquadPlayer[] = [];
+
 // ---------------------------------------------------------------------------
 /**
  * Goals and assists for both squads at once (spec A5).
@@ -37,31 +40,38 @@ export function ScorersEditor({
   matchId,
   competitionId,
   players,
+  others = NO_OTHERS,
   existing,
   home,
   away,
-  disabled,
+  addLocked,
 }: {
   matchId: string;
   competitionId: string;
   players: SquadPlayer[];
+  /** Saved rows for players in neither squad (archive matches): shown, removable. */
+  others?: SquadPlayer[];
   existing: Record<string, StatLine>;
   home: { id: string | null; name: string; score: number | null };
   away: { id: string | null; name: string; score: number | null };
-  /** Goals belong to a played match; the server refuses them otherwise. */
-  disabled?: boolean;
+  /**
+   * The match is not played: the server refuses new goals but still takes a
+   * row away (0/0). So "+" is locked and "−" is not.
+   */
+  addLocked?: boolean;
 }) {
+  const everyone = useMemo(() => [...players, ...others], [players, others]);
   const { values, set, changedIds, reset, commit } = useChangedRows(
-    startingLines(players, existing),
+    startingLines(everyone, existing),
     sameLine,
   );
   const [pending, setPending] = useState(false);
   const changed = useMemo(() => new Set(changedIds), [changedIds]);
-  const byId = useMemo(() => new Map(players.map((p) => [p.id, p])), [players]);
+  const byId = useMemo(() => new Map(everyone.map((p) => [p.id, p])), [everyone]);
   const squads = splitSquads(players, home.id, away.id);
   const tally = tallyScorers({
     lines: values,
-    players,
+    players: everyone,
     homeTeamId: home.id,
     awayTeamId: away.id,
     homeName: home.name,
@@ -99,10 +109,16 @@ export function ScorersEditor({
     setPending(false);
   }
 
-  const locked = disabled || pending;
+  const lockAdd = Boolean(addLocked) || pending;
 
   return (
     <div className="flex flex-col gap-4">
+      {addLocked ? (
+        <p className="text-small text-fg-subtle">
+          The match isn&apos;t played yet, so goals and assists can&apos;t be
+          added. You can still take a player back to 0/0 to remove a row.
+        </p>
+      ) : null}
       <p
         className="text-small text-fg-muted"
         aria-live="polite"
@@ -130,7 +146,8 @@ export function ScorersEditor({
           players={squads.home}
           values={values}
           changed={changed}
-          locked={locked}
+          lockAdd={lockAdd}
+          lockRemove={pending}
           onChange={set}
         />
         <SquadColumn
@@ -138,10 +155,66 @@ export function ScorersEditor({
           players={squads.away}
           values={values}
           changed={changed}
-          locked={locked}
+          lockAdd={lockAdd}
+          lockRemove={pending}
           onChange={set}
         />
       </div>
+
+      {others.length > 0 ? (
+        <section aria-labelledby="scorers-others" className="flex flex-col gap-2">
+          <h3 id="scorers-others" className="text-body font-medium text-fg">
+            Recorded for players not in either squad
+          </h3>
+          <p className="text-small text-fg-subtle">
+            Saved before their club for this match was on record. They count in
+            the totals above; remove a row if it is wrong.
+          </p>
+          <ul className="flex flex-col divide-y divide-border rounded-md bg-bg-raised">
+            {others.map((player) => {
+              const line = values[player.id] ?? { goals: 0, assists: 0 };
+              const dirty = changed.has(player.id);
+              const removed = line.goals === 0 && line.assists === 0;
+              return (
+                <li
+                  key={player.id}
+                  data-changed={dirty || undefined}
+                  className={cn(
+                    "flex flex-wrap items-center gap-x-3 gap-y-1 border-l-2 border-transparent px-3 py-1.5",
+                    dirty && "border-l-[var(--accent-blue)] bg-bg-hover",
+                  )}
+                >
+                  <span className="min-w-0 flex-1 basis-32 truncate text-body text-fg">
+                    {player.name}
+                    <span className="text-small text-fg-subtle"> · {player.team_name}</span>
+                  </span>
+                  <span className="tabular-nums text-body text-fg-muted">
+                    {removed ? "to be removed" : `${line.goals} G · ${line.assists} A`}
+                  </span>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="min-h-11"
+                    disabled={pending}
+                    aria-label={removed ? `Keep ${player.name}` : `Remove ${player.name}`}
+                    onClick={() =>
+                      set(
+                        player.id,
+                        removed
+                          ? (existing[player.id] ?? { goals: 0, assists: 0 })
+                          : { goals: 0, assists: 0 },
+                      )
+                    }
+                  >
+                    {removed ? "Keep" : "Remove"}
+                  </Button>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ) : null}
 
       <SaveBar
         count={changedIds.length}
@@ -158,14 +231,16 @@ function SquadColumn({
   players,
   values,
   changed,
-  locked,
+  lockAdd,
+  lockRemove,
   onChange,
 }: {
   club: string;
   players: SquadPlayer[];
   values: Record<string, StatLine>;
   changed: Set<string>;
-  locked: boolean;
+  lockAdd: boolean;
+  lockRemove: boolean;
   onChange: (id: string, line: StatLine) => void;
 }) {
   const uid = useId();
@@ -222,7 +297,8 @@ function SquadColumn({
                     addLabel={`Add a goal for ${player.name}`}
                     removeLabel={`Remove a goal for ${player.name}`}
                     groupLabel={`Goals for ${player.name}`}
-                    disabled={locked}
+                    addDisabled={lockAdd}
+                    removeDisabled={lockRemove}
                     onStep={(delta) => onChange(player.id, stepLine(line, "goals", delta))}
                   />
                   <Stepper
@@ -231,7 +307,8 @@ function SquadColumn({
                     addLabel={`Add an assist for ${player.name}`}
                     removeLabel={`Remove an assist for ${player.name}`}
                     groupLabel={`Assists for ${player.name}`}
-                    disabled={locked}
+                    addDisabled={lockAdd}
+                    removeDisabled={lockRemove}
                     onStep={(delta) => onChange(player.id, stepLine(line, "assists", delta))}
                   />
                 </span>
@@ -253,7 +330,8 @@ function Stepper({
   addLabel,
   removeLabel,
   groupLabel,
-  disabled,
+  addDisabled,
+  removeDisabled,
   onStep,
 }: {
   label: string;
@@ -261,7 +339,8 @@ function Stepper({
   addLabel: string;
   removeLabel: string;
   groupLabel: string;
-  disabled: boolean;
+  addDisabled: boolean;
+  removeDisabled: boolean;
   onStep: (delta: number) => void;
 }) {
   return (
@@ -273,7 +352,7 @@ function Stepper({
         type="button"
         className={STEP_BUTTON}
         aria-label={removeLabel}
-        disabled={disabled || value === 0}
+        disabled={removeDisabled || value === 0}
         onClick={() => onStep(-1)}
       >
         <Minus className="size-4" />
@@ -290,7 +369,7 @@ function Stepper({
         type="button"
         className={STEP_BUTTON}
         aria-label={addLabel}
-        disabled={disabled}
+        disabled={addDisabled}
         onClick={() => onStep(1)}
       >
         <Plus className="size-4" />
@@ -349,7 +428,7 @@ function ChecklistItem({
       <span
         aria-hidden
         className={cn(
-          "inline-flex size-5 items-center justify-center rounded-full text-[0.7rem]",
+          "inline-flex size-5 items-center justify-center rounded-full",
           done
             ? "bg-success/20 text-success"
             : warn
@@ -357,7 +436,7 @@ function ChecklistItem({
               : "bg-bg-raised text-fg-subtle",
         )}
       >
-        {done ? <Check className="size-3" /> : "·"}
+        {done ? <Check className="size-3" /> : <Dot className="size-3" />}
       </span>
       <span className="text-fg-muted">{label}</span>
       <span className={cn("tabular-nums", done ? "text-fg" : warn ? "text-badge-warning-fg" : "text-fg-subtle")}>

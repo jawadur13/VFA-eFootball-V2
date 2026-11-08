@@ -3,6 +3,7 @@ import {
   STAT_MAX,
   clubGroups,
   filterSquad,
+  outsideSquads,
   resultChecklist,
   saveOrder,
   saveSummary,
@@ -95,6 +96,36 @@ describe("splitSquads", () => {
     );
     expect(home.map((p) => p.id)).toEqual(["p1", "p3"]);
     expect(away.map((p) => p.id)).toEqual(["p2", "p4"]);
+  });
+});
+
+describe("outsideSquads", () => {
+  it("lists saved rows for players missing from both squads, with the club they were filed under", () => {
+    const stats = [
+      { player_id: "p1", team_id: H, name: "Lionel Messi" },
+      { player_id: "gone", team_id: A, name: "Old Striker" },
+      { player_id: "ghost", team_id: H, name: null },
+    ];
+    const club = (id: string) => (id === H ? "Home FC" : "Away FC");
+    expect(outsideSquads(stats, players, club)).toEqual([
+      { id: "gone", name: "Old Striker", team_id: A, team_name: "Away FC" },
+      { id: "ghost", name: "Unknown player", team_id: H, team_name: "Home FC" },
+    ]);
+  });
+
+  it("counts their goals in the tally, so it agrees with what is saved", () => {
+    const others = [{ id: "gone", name: "Old Striker", team_id: A, team_name: "Away FC" }];
+    const tally = tallyScorers({
+      lines: { p1: { goals: 2, assists: 0 }, gone: { goals: 1, assists: 1 } },
+      players: [...players, ...others],
+      homeTeamId: H,
+      awayTeamId: A,
+      homeName: "Home FC",
+      awayName: "Away FC",
+      homeScore: 2,
+      awayScore: 1,
+    });
+    expect(tally).toMatchObject({ homeGoals: 2, awayGoals: 1, assists: 1, warnings: [] });
   });
 });
 

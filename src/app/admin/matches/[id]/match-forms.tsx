@@ -89,11 +89,10 @@ export function ResultForm({
       home: nextHome,
       away: nextAway,
       chosenByHand,
+      autoPlayed,
     });
-    if (next !== status) {
-      setStatus(next);
-      setAutoPlayed(true);
-    }
+    setStatus(next.status);
+    setAutoPlayed(next.autoPlayed);
   }
 
   return (
@@ -277,7 +276,11 @@ export function MotmForm({
           <SelectTrigger id={`${uid}-player`} className="w-full sm:w-64">
             {/* The pick, with its club, since the list itself is grouped. */}
             <SelectValue placeholder="Select player…">
-              {selected ? `${selected.name} · ${selected.team_name}` : "Nobody"}
+              {selected
+                ? `${selected.name} · ${selected.team_name}`
+                : playerId === NONE
+                  ? "Nobody"
+                  : "Current pick (not in squads)"}
             </SelectValue>
           </SelectTrigger>
           <SelectContent>

@@ -12,6 +12,8 @@ import {
   AddSupermatchForm,
 } from "./match-forms";
 import { ResultChecklist, ScorersEditor } from "./scorers-editor";
+import { outsideSquads } from "./scorers";
+import { statusLabel } from "@/lib/labels";
 import { PageHeader } from "@/components/ui/page-header";
 import { needsSupermatch } from "@/lib/tie";
 import { getMatchesInGameweek } from "@/server/public/matches";
@@ -78,7 +80,7 @@ export default async function MatchDetailPage({
       : Promise.resolve({ data: [] as never[] }),
     supabase
       .from("player_match_stats")
-      .select("player_id, goals, assists")
+      .select("player_id, team_id, goals, assists, players(name)")
       .eq("match_id", id),
     season
       ? supabase
@@ -165,7 +167,7 @@ export default async function MatchDetailPage({
             <Badge
               variant={match.status === "played" ? "default" : "secondary"}
             >
-              {match.status}
+              {statusLabel(match.status)}
             </Badge>
             {match.is_two_legged ? (
               <Badge variant="outline">Two legs</Badge>
@@ -339,7 +341,7 @@ export default async function MatchDetailPage({
                         <span className="font-display tabular-nums text-fg">
                           {leg.status === "played"
                             ? `${leg.home_score} – ${leg.away_score}`
-                            : leg.status}
+                            : statusLabel(leg.status)}
                         </span>
                       </Link>
                     </li>
@@ -402,7 +404,7 @@ export default async function MatchDetailPage({
                         {match.next.home?.name ?? "TBD"} v{" "}
                         {match.next.away?.name ?? "TBD"}
                       </Link>{" "}
-                      ({match.next.status}). Revert that result before changing
+                      ({statusLabel(match.next.status)}). Revert that result before changing
                       who won this one.
                     </p>
                   ) : null}
@@ -454,19 +456,23 @@ export default async function MatchDetailPage({
                       <CardTitle>Goals &amp; assists</CardTitle>
                     </CardHeader>
                     <CardContent className="flex flex-col gap-3">
-                      {match.status !== "played" ? (
-                        <p className="text-small text-fg-subtle">
-                          Available once the result is in.
-                        </p>
-                      ) : null}
                       <ScorersEditor
                         matchId={match.id}
                         competitionId={match.competition_id}
                         players={playerOptions}
+                        others={outsideSquads(
+                          (stats ?? []).map((stat) => ({
+                            player_id: stat.player_id,
+                            team_id: stat.team_id,
+                            name: stat.players?.name ?? null,
+                          })),
+                          playerOptions,
+                          clubName,
+                        )}
                         existing={existing}
                         home={{ id: match.home_team_id, name: homeName, score: match.home_score }}
                         away={{ id: match.away_team_id, name: awayName, score: match.away_score }}
-                        disabled={match.status !== "played"}
+                        addLocked={match.status !== "played"}
                       />
                     </CardContent>
                   </Card>
