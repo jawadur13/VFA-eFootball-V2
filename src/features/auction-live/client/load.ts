@@ -1,6 +1,6 @@
 "use client";
 import { browserClient } from "@/lib/supabase-browser";
-import type { BidRow, ClubRow, LotRow, Snapshot } from "../lib/snapshot";
+import type { BidRow, CategoryRow, ClubRow, LotRow, Snapshot } from "../lib/snapshot";
 
 /**
  * The auction worth showing: the newest one not yet confirmed. One still in
@@ -44,16 +44,18 @@ export async function loadClubs(id: string): Promise<ClubRow[]> {
 
 export async function loadSnapshot(id: string): Promise<Snapshot> {
   const sb = browserClient();
-  const [a, l, clubs, b] = await Promise.all([
+  const [a, l, clubs, b, k] = await Promise.all([
     sb.from("auctions").select("*").eq("id", id).single(),
     sb.from("auction_lots").select("*, players(name, photo_url)").eq("auction_id", id).order("order_no"),
     loadClubs(id),
     sb.from("auction_bids").select("*").eq("auction_id", id).eq("void", false)
       .order("placed_at", { ascending: false }).limit(50),
+    sb.from("auction_categories").select("*").eq("auction_id", id).order("sort_no"),
   ]);
   if (a.error || !a.data) throw new Error("Auction not found.");
   if (l.error) throw new Error("Could not load the players.");
   if (b.error) throw new Error("Could not load the bids.");
+  if (k.error) throw new Error("Could not load the categories.");
   return {
     auction: a.data as Snapshot["auction"],
     lots: (l.data ?? []).map(({ players, ...lot }) => {
@@ -62,5 +64,6 @@ export async function loadSnapshot(id: string): Promise<Snapshot> {
     }),
     clubs,
     bids: (b.data ?? []) as BidRow[],
+    categories: (k.data ?? []) as CategoryRow[],
   };
 }

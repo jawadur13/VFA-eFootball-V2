@@ -7,6 +7,7 @@ import { ArrowDown, ArrowUp, Check, Circle, Play } from "lucide-react";
 import { previewSquadList, type ImportRow } from "../teams/[id]/squad/import-actions";
 import { auctionAction } from "./actions";
 import { applyPool, type PoolDecision } from "./pool-actions";
+import { CategoriesTab } from "./categories";
 import type { ActionResult } from "@/server/admin/shared";
 import type { Position } from "@/lib/squad-list";
 import { Button } from "@/components/ui/button";
@@ -29,7 +30,10 @@ export type SetupLot = {
   status: "queued" | "live" | "sold" | "unsold" | "kept" | "withdrawn";
   keptTeamId: string | null;
   keepRank: number | null;
+  categoryId: string | null;
 };
+
+export type SetupCategory = { id: string; name: string };
 
 type SetupTeam = { id: string; name: string; hasManager: boolean };
 
@@ -101,17 +105,20 @@ export function AuctionSetup({
   teams,
   clubIds,
   lots,
+  categories,
 }: {
   auction: SetupAuction;
   teams: SetupTeam[];
   clubIds: string[];
   lots: SetupLot[];
+  categories: SetupCategory[];
 }) {
   return (
     <Tabs defaultValue="clubs">
       <TabsList>
         <TabsTrigger value="clubs">Clubs</TabsTrigger>
         <TabsTrigger value="pool">Pool</TabsTrigger>
+        <TabsTrigger value="categories">Categories</TabsTrigger>
         <TabsTrigger value="order">Order</TabsTrigger>
         <TabsTrigger value="kept">Kept</TabsTrigger>
         <TabsTrigger value="settings">Settings</TabsTrigger>
@@ -122,8 +129,11 @@ export function AuctionSetup({
       <TabsContent value="pool">
         <PoolTab auctionId={auction.id} count={lots.filter((l) => l.status !== "withdrawn").length} />
       </TabsContent>
+      <TabsContent value="categories">
+        <CategoriesTab auctionId={auction.id} lots={lots} categories={categories} />
+      </TabsContent>
       <TabsContent value="order">
-        <OrderTab lots={lots} auctionId={auction.id} />
+        <OrderTab lots={lots} auctionId={auction.id} categories={categories} />
       </TabsContent>
       <TabsContent value="kept">
         <KeptTab teams={teams} clubIds={clubIds} lots={lots} />
@@ -405,8 +415,17 @@ function PoolTab({ auctionId, count }: { auctionId: string; count: number }) {
 
 /* ---- 3 · Order ------------------------------------------------------------ */
 
-function OrderTab({ lots, auctionId }: { lots: SetupLot[]; auctionId: string }) {
+function OrderTab({
+  lots,
+  auctionId,
+  categories,
+}: {
+  lots: SetupLot[];
+  auctionId: string;
+  categories: SetupCategory[];
+}) {
   const { run, pending, error } = useRunner();
+  const categoryName = new Map(categories.map((c) => [c.id, c.name]));
 
   function move(index: number, by: -1 | 1) {
     const ids = lots.map((l) => l.id);
@@ -435,6 +454,9 @@ function OrderTab({ lots, auctionId }: { lots: SetupLot[]; auctionId: string }) 
               <span className={`flex-1 text-body text-fg ${withdrawn ? "line-through" : ""}`}>
                 {lot.name}
               </span>
+              {lot.categoryId ? (
+                <Badge variant="secondary">{categoryName.get(lot.categoryId)}</Badge>
+              ) : null}
               <Badge variant="outline">{lot.position}</Badge>
               {lot.status === "kept" ? <Badge variant="secondary">kept</Badge> : null}
               {withdrawn ? <Badge variant="outline">withdrawn</Badge> : null}

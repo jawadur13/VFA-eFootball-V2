@@ -7,8 +7,26 @@ const base: Snapshot = {
   lots: [{ id: "l1", auction_id: "a", player_id: "p1", position: "MF", prev_club_name: null, order_no: 1, status: "live",
     kept_team_id: null, keep_rank: null, timer_seconds: 20, ends_at: "2026-11-09T10:00:20.000Z", top_bid_tenths: null,
     top_team_id: null, sold_team_id: null, sold_price_tenths: null, sale_seq: null, player_name: "A", photo_url: null }],
-  clubs: [], bids: [],
+  clubs: [], bids: [], categories: [],
 };
+
+describe("applyChange: categories", () => {
+  const cat = (id: string, sort_no: number, name = id) => ({ id, auction_id: "a", name, sort_no });
+  it("adds, renames and keeps categories in sort order", () => {
+    let s = applyChange(base, { table: "auction_categories", eventType: "INSERT", new: cat("b", 2) }).next;
+    s = applyChange(s, { table: "auction_categories", eventType: "INSERT", new: cat("a", 1) }).next;
+    expect(s.categories.map((c) => c.id)).toEqual(["a", "b"]);
+    s = applyChange(s, { table: "auction_categories", eventType: "UPDATE", new: cat("b", 0, "Marquee") }).next;
+    expect(s.categories.map((c) => c.name)).toEqual(["Marquee", "a"]);
+  });
+  it("on delete, drops the category and uncategorises its players", () => {
+    const withCat = { ...base, categories: [cat("c", 1)], lots: [{ ...base.lots[0], category_id: "c" }] };
+    const { next, refreshClubs } = applyChange(withCat, { table: "auction_categories", eventType: "DELETE", old: { id: "c" } });
+    expect(next.categories).toHaveLength(0);
+    expect(next.lots[0].category_id).toBeNull();
+    expect(refreshClubs).toBe(false);
+  });
+});
 
 describe("applyChange", () => {
   it("merges a lot update and keeps the joined player name", () => {

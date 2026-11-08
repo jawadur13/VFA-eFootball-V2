@@ -113,6 +113,35 @@ export type Database = {
           },
         ]
       }
+      auction_categories: {
+        Row: {
+          id: string
+          auction_id: string
+          name: string
+          sort_no: number
+        }
+        Insert: {
+          id?: string
+          auction_id: string
+          name: string
+          sort_no: number
+        }
+        Update: {
+          id?: string
+          auction_id?: string
+          name?: string
+          sort_no?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "auction_categories_auction_id_fkey"
+            columns: ["auction_id"]
+            isOneToOne: false
+            referencedRelation: "auctions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       auction_clubs: {
         Row: {
           auction_id: string
@@ -225,6 +254,7 @@ export type Database = {
           sold_price_tenths: number | null
           sold_at: string | null
           sale_seq: number | null
+          category_id: string | null
         }
         Insert: {
           id?: string
@@ -245,6 +275,7 @@ export type Database = {
           sold_price_tenths?: number | null
           sold_at?: string | null
           sale_seq?: number | null
+          category_id?: string | null
         }
         Update: {
           id?: string
@@ -265,6 +296,7 @@ export type Database = {
           sold_price_tenths?: number | null
           sold_at?: string | null
           sale_seq?: number | null
+          category_id?: string | null
         }
         Relationships: [
           {
@@ -272,6 +304,13 @@ export type Database = {
             columns: ["auction_id"]
             isOneToOne: false
             referencedRelation: "auctions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "auction_lots_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "auction_categories"
             referencedColumns: ["id"]
           },
           {
@@ -1866,6 +1905,10 @@ export type Database = {
         Args: { p_auction: string; p_now: string }
         Returns: undefined
       }
+      auction__category_auction: {
+        Args: { p_category: string }
+        Returns: string
+      }
       auction__event: {
         Args: { p_auction: string; p_kind: Database["public"]["Enums"]["auction_event_kind"]; p_lot?: string; p_team?: string; p_payload?: Json }
         Returns: undefined
@@ -1881,6 +1924,22 @@ export type Database = {
       auction_add_lots: {
         Args: { p_auction: string; p_rows: Json }
         Returns: number
+      }
+      auction_category_add: {
+        Args: { p_auction: string; p_name: string }
+        Returns: string
+      }
+      auction_category_delete: {
+        Args: { p_category: string }
+        Returns: undefined
+      }
+      auction_category_rename: {
+        Args: { p_category: string; p_name: string }
+        Returns: undefined
+      }
+      auction_category_reorder: {
+        Args: { p_auction: string; p_ids: string[] }
+        Returns: undefined
       }
       auction_club_state: {
         Args: { p_auction: string }
@@ -1910,6 +1969,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: string
       }
+      auction_order_by_category: {
+        Args: { p_auction: string }
+        Returns: undefined
+      }
       auction_pause: {
         Args: { p_auction: string }
         Returns: undefined
@@ -1933,6 +1996,10 @@ export type Database = {
       auction_resume: {
         Args: { p_auction: string }
         Returns: undefined
+      }
+      auction_set_category: {
+        Args: { p_auction: string; p_lots: string[]; p_category: string }
+        Returns: number
       }
       auction_set_clubs: {
         Args: { p_auction: string; p_teams: string[] }
