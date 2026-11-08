@@ -50,8 +50,7 @@ export default async function TeamsPage({
         }
       />
 
-      <FilterBar params={["q", "status", "sort"]}>
-        <SearchInput placeholder="Search clubs or managers" />
+      <FilterBar params={["q", "status", "sort"]} search={<SearchInput placeholder="Search clubs or managers" />}>
         <FilterSelect
           param="status"
           allLabel="Active and inactive"

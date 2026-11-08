@@ -73,8 +73,7 @@ export default async function AdminManagersPage({
         action={<ManagerDialog teams={teamOptions} />}
       />
 
-      <FilterBar params={["q", "status"]}>
-        <SearchInput placeholder="Search managers" />
+      <FilterBar params={["q", "status"]} search={<SearchInput placeholder="Search managers" />}>
         <FilterSelect
           param="status"
           allLabel="Active and retired"

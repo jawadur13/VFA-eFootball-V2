@@ -79,8 +79,7 @@ export default async function AdminAuditPage({
         description="Who changed what, and what it was before. Every entry is written by the database as the change happens — nothing here can be edited or removed, including by whoever is reading it."
       />
 
-      <FilterBar params={["q", "actor", "action", "entity", "from", "to"]}>
-        <SearchInput placeholder="Search by admin, action or record" />
+      <FilterBar params={["q", "actor", "action", "entity", "from", "to"]} search={<SearchInput placeholder="Search by admin, action or record" />}>
         <FilterSelect
           param="actor"
           allLabel="Anyone"

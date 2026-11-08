@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { activeFilterCount, sheetParams, withChanges } from "./filters.logic";
+import { activeFilterCount, applyDraft, sheetParams, withChanges } from "./filters.logic";
 
 const p = (s: string) => new URLSearchParams(s);
 
@@ -41,5 +41,23 @@ describe("activeFilterCount", () => {
   });
   it("ignores empty values", () => {
     expect(activeFilterCount(["club"], p("club="))).toBe(0);
+  });
+});
+
+describe("applyDraft", () => {
+  it("writes only the keys the draft touched over the live params", () => {
+    // The live URL moved on (a debounced search landed) after the sheet opened.
+    const live = p("q=new&club=a&tab=squad");
+    const draft = p("q=old&club=a&position=gk");
+    expect(applyDraft(live, draft, ["position"])?.toString()).toBe("q=new&club=a&tab=squad&position=gk");
+  });
+  it("removes a touched key the draft cleared", () => {
+    expect(applyDraft(p("club=a&q=x"), p(""), ["club"])?.toString()).toBe("q=x");
+  });
+  it("drops the page when anything changed", () => {
+    expect(applyDraft(p("page=2&club=a"), p("club=b"), ["club"])?.toString()).toBe("club=b");
+  });
+  it("is null when nothing was touched, so Apply does not navigate", () => {
+    expect(applyDraft(p("page=2"), p("page=2"), [])).toBeNull();
   });
 });

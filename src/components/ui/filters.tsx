@@ -16,7 +16,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/co
 import { Spinner } from "@/components/ui/spinner";
 import { useNavigate } from "@/lib/use-navigate";
 import { cn } from "@/lib/utils";
-import { activeFilterCount, sheetParams, withChanges, type ParamChanges } from "./filters.logic";
+import { activeFilterCount, applyDraft, sheetParams, withChanges, type ParamChanges } from "./filters.logic";
 
 /**
  * Filters, search and sorting — all of it in the URL.
@@ -52,14 +52,19 @@ function useSetParams() {
  * Normally the URL. Inside the filter sheet it is a draft instead: the
  * controls change the draft, and only "Apply" turns it into a navigation, so
  * picking a club and then a position is one round trip rather than two.
+ *
+ * A custom control placed in a FilterBar must use `useFilterParams` rather
+ * than writing the URL itself, or Apply has no way to know about its change.
  */
-type ParamSource = {
+export type ParamSource = {
   params: { get(key: string): string | null };
   setParams: (changes: ParamChanges) => void;
   pending: boolean;
 };
 
 const DraftParams = React.createContext<ParamSource | null>(null);
+
+export { useParamSource as useFilterParams };
 
 function useParamSource(): ParamSource {
   const draft = React.useContext(DraftParams);
@@ -308,21 +313,35 @@ export function useSortState(field: string, sortParam = "sort", dirParam = "dir"
  * "Clear filters" on an unfiltered list is a button that does nothing, and
  * teaches you to ignore the row it sits in.
  *
- * On a phone, and in the app at every size, the row would wrap into a stack
- * of dropdowns above the list. There it collapses (spec §5.4): the search box
- * stays inline, and everything else moves behind one "Filters (n)" button
- * that opens a bottom sheet with Apply and Clear. The switch is CSS — the
- * inline copies of the controls are `display: none` there, so only one copy
- * is ever in the accessibility tree, and the sheet's copy only exists while
- * the sheet is open. On the wide website nothing changes.
+ * Three slots, so the bar never has to inspect what it was given:
+ * - `search`: the SearchInput. It always stays inline.
+ * - `children`: the other controls (FilterSelect, SortSelect, or a custom
+ *   control built on `useFilterParams`).
+ * - `aside`: text that belongs beside the row, such as "12 of 30". It is
+ *   never moved into the sheet.
+ *
+ * On a phone, and in the app at every size, a row of dropdowns would wrap
+ * into a stack above the list. There it collapses (spec §5.4): the search
+ * stays inline, and the children move behind one "Filters (n)" button that
+ * opens a bottom sheet with Apply and Clear. The switch is CSS — the inline
+ * copies of the children are `display: none` there, so only one copy is ever
+ * in the accessibility tree, and the sheet's copy only exists while the sheet
+ * is open. On the wide website nothing changes.
  */
 export function FilterBar({
+  search,
+  searchParam,
   children,
+  aside,
   /** Params this bar owns. Anything else in the URL is left alone. */
   params: owned,
   className,
 }: {
-  children: React.ReactNode;
+  search?: React.ReactElement<{ param?: string }>;
+  /** The search's param, when it is not the SearchInput's own `param` (default `q`). */
+  searchParam?: string;
+  children?: React.ReactNode;
+  aside?: React.ReactNode;
   params: string[];
   className?: string;
 }) {
@@ -332,27 +351,35 @@ export function FilterBar({
   const { navigate, pending } = useNavigate();
   const active = owned.filter((key) => params.get(key));
 
-  // The search box stays inline; every other control can go into the sheet.
-  const items = React.Children.toArray(children);
-  const search = items.find(isSearchInput);
-  const rest = items.filter((item) => !isSearchInput(item));
-  const searchParam = search ? (search.props.param ?? "q") : null;
-  const keys = sheetParams(owned, searchParam);
+  const hasControls = React.Children.toArray(children).length > 0;
+  const searchKey = search ? (searchParam ?? search.props.param ?? "q") : null;
+  const keys = sheetParams(owned, searchKey);
   const count = activeFilterCount(keys, params);
 
   const [open, setOpen] = React.useState(false);
-  const [draft, setDraft] = React.useState<URLSearchParams>(() => new URLSearchParams());
-  // Memoised by the React Compiler.
-  const source: ParamSource = {
-    params: draft,
-    setParams: (changes) => setDraft((current) => withChanges(current, changes)),
-    pending: false,
-  };
+  // The sheet's working copy, and which keys it changed: Apply writes only those.
+  const [draft, setDraft] = React.useState<{ params: URLSearchParams; touched: string[] }>(() => ({
+    params: new URLSearchParams(),
+    touched: [],
+  }));
+  const source = React.useMemo<ParamSource>(
+    () => ({
+      params: draft.params,
+      setParams: (changes) =>
+        setDraft((current) => ({
+          params: withChanges(current.params, changes),
+          touched: [...current.touched, ...Object.keys(changes)],
+        })),
+      pending: false,
+    }),
+    [draft.params, setDraft],
+  );
 
-  const go = (next: URLSearchParams) => {
+  const go = (next: URLSearchParams | null) => {
+    setOpen(false);
+    if (!next) return;
     const query = next.toString();
     navigate(query ? `${pathname}?${query}` : pathname, { replace: true, scroll: false });
-    setOpen(false);
   };
 
   const clearInline =
@@ -362,7 +389,7 @@ export function FilterBar({
         size="sm"
         onClick={() => setParams(Object.fromEntries(owned.map((key) => [key, null])))}
         // Where the sheet takes over, it has its own Clear.
-        className={rest.length > 0 ? "hidden web:wide:inline-flex" : undefined}
+        className={hasControls ? "hidden web:wide:inline-flex" : undefined}
       >
         <X className="size-4" aria-hidden="true" />
         Clear {active.length === 1 ? "filter" : `${active.length} filters`}
@@ -370,36 +397,27 @@ export function FilterBar({
     ) : null;
 
   // Nothing to collapse: a search on its own stays the row it always was.
-  if (rest.length === 0) {
+  if (!hasControls) {
     return (
       <div data-slot="filter-bar" className={cn("flex flex-wrap items-center gap-3", className)}>
-        {children}
+        {search}
+        {aside}
         {clearInline}
       </div>
     );
   }
 
   return (
-    <div
-      data-slot="filter-bar"
-      className={cn("flex flex-wrap items-center gap-3 phone:flex-nowrap app:flex-nowrap", className)}
-    >
-      {items.map((item, index) => (
-        <div
-          key={(React.isValidElement(item) ? item.key : null) ?? index}
-          className={isSearchInput(item) ? "min-w-0 flex-1 web:wide:contents" : "hidden web:wide:contents"}
-        >
-          {item}
-        </div>
-      ))}
-      {clearInline}
+    <div data-slot="filter-bar" className={cn("flex flex-wrap items-center gap-3", className)}>
+      {search ? <div className="min-w-0 flex-1 basis-48 web:wide:contents">{search}</div> : null}
+      <div className="hidden web:wide:contents">{children}</div>
 
       <Sheet
         open={open}
         onOpenChange={(next) => {
           // A fresh draft from the URL each time it opens: closing without
           // Apply throws the draft away.
-          if (next) setDraft(new URLSearchParams(params.toString()));
+          if (next) setDraft({ params: new URLSearchParams(params.toString()), touched: [] });
           setOpen(next);
         }}
       >
@@ -418,7 +436,7 @@ export function FilterBar({
             <SheetTitle>Filters</SheetTitle>
           </SheetHeader>
           <DraftParams.Provider value={source}>
-            <div className="flex flex-col gap-3 [&>*]:w-full!">{rest}</div>
+            <div className="flex flex-col gap-3 [&>*]:w-full!">{children}</div>
           </DraftParams.Provider>
           <div className="mt-6 flex gap-3">
             <Button
@@ -428,45 +446,15 @@ export function FilterBar({
             >
               Clear
             </Button>
-            <Button className="h-11 flex-1" onClick={() => go(draft)}>
+            <Button className="h-11 flex-1" onClick={() => go(applyDraft(params, draft.params, draft.touched))}>
               Apply
             </Button>
           </div>
         </SheetContent>
       </Sheet>
+
+      {aside}
+      {clearInline}
     </div>
   );
-}
-
-/**
- * Is this child the search box?
- *
- * From a client component its element type is SearchInput itself. From a
- * server component (most pages) it arrives as a lazy client reference, which
- * resolves synchronously here: SearchInput lives in this very module, so its
- * chunk is loaded by the time the bar renders. If it ever could not resolve,
- * the search simply goes into the sheet with the rest.
- */
-function isSearchInput(
-  node: React.ReactNode,
-): node is React.ReactElement<React.ComponentProps<typeof SearchInput>> {
-  return React.isValidElement(node) && resolveType(node.type) === SearchInput;
-}
-
-type Lazy = { $$typeof: symbol; _payload: unknown; _init: (payload: unknown) => unknown };
-
-function resolveType(type: unknown): unknown {
-  if (
-    typeof type === "object" &&
-    type !== null &&
-    (type as Lazy).$$typeof === Symbol.for("react.lazy")
-  ) {
-    try {
-      return (type as Lazy)._init((type as Lazy)._payload);
-    } catch {
-      // Not loaded yet (it throws a promise): treat it as not the search.
-      return undefined;
-    }
-  }
-  return type;
 }

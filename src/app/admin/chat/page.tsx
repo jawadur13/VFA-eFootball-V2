@@ -71,8 +71,7 @@ export default async function AdminChatPage({
         />
       </dl>
 
-      <FilterBar params={["q", "outcome"]}>
-        <SearchInput placeholder="Search questions and answers…" />
+      <FilterBar params={["q", "outcome"]} search={<SearchInput placeholder="Search questions and answers…" />}>
         <FilterSelect
           param="outcome"
           label="Outcome"

@@ -72,8 +72,7 @@ export default async function AdminTeamsPage({
         action={<TeamDialog />}
       />
 
-      <FilterBar params={["q", "status"]}>
-        <SearchInput placeholder="Search clubs" />
+      <FilterBar params={["q", "status"]} search={<SearchInput placeholder="Search clubs" />}>
         <FilterSelect
           param="status"
           allLabel="Active and inactive"

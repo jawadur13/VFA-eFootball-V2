@@ -76,8 +76,7 @@ export default async function AdminNewsPage({
         action={<NewsDialog />}
       />
 
-      <FilterBar params={["q", "status"]}>
-        <SearchInput placeholder="Search headlines" />
+      <FilterBar params={["q", "status"]} search={<SearchInput placeholder="Search headlines" />}>
         <FilterSelect
           param="status"
           allLabel="Drafts and published"

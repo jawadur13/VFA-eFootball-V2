@@ -39,9 +39,7 @@ export default async function NewsPage({
         }
       />
 
-      <FilterBar params={["q"]}>
-        <SearchInput placeholder="Search news" />
-      </FilterBar>
+      <FilterBar params={["q"]} search={<SearchInput placeholder="Search news" />} />
 
       {articles.length === 0 ? (
         <EmptyState>

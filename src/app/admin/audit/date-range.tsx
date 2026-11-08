@@ -1,9 +1,9 @@
 "use client";
 
-import { usePathname, useSearchParams } from "next/navigation";
+import { useId } from "react";
+import { useFilterParams } from "@/components/ui/filters";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useNavigate } from "@/lib/use-navigate";
 
 /**
  * "Between these two dates", as two plain date fields.
@@ -14,30 +14,32 @@ import { useNavigate } from "@/lib/use-navigate";
  *
  * Both ends are inclusive whole days; the server widens `to` to the end of
  * that day, so "to 3 March" includes 3 March.
+ *
+ * It sits in a FilterBar, so it reads and writes through `useFilterParams`:
+ * the URL inline, the sheet's draft inside the filter sheet (where Apply turns
+ * it into a navigation). Ids come from `useId`, because while the sheet is
+ * open there are two of these on the page.
  */
 export function DateRange() {
-  const { navigate } = useNavigate();
-  const pathname = usePathname();
-  const params = useSearchParams();
+  const { params, setParams } = useFilterParams();
+  const id = useId();
+  const fromId = `${id}-from`;
+  const toId = `${id}-to`;
 
+  // Empty clears the key. setParams also drops the page: narrowing while on
+  // page 3 of the old list lands past the end of the new one.
   function set(key: "from" | "to", value: string) {
-    const next = new URLSearchParams(params.toString());
-    if (value) next.set(key, value);
-    else next.delete(key);
-    // Narrowing while on page 3 of the old list lands past the end of the new.
-    next.delete("page");
-    const query = next.toString();
-    navigate(query ? `${pathname}?${query}` : pathname, { replace: true, scroll: false });
+    setParams({ [key]: value || null });
   }
 
   return (
     <div className="flex flex-wrap items-end gap-2">
       <div className="flex flex-col gap-1">
-        <Label htmlFor="audit-from" className="text-small text-fg-subtle">
+        <Label htmlFor={fromId} className="text-small text-fg-subtle">
           From
         </Label>
         <Input
-          id="audit-from"
+          id={fromId}
           type="date"
           value={params.get("from") ?? ""}
           onChange={(event) => set("from", event.target.value)}
@@ -45,11 +47,11 @@ export function DateRange() {
         />
       </div>
       <div className="flex flex-col gap-1">
-        <Label htmlFor="audit-to" className="text-small text-fg-subtle">
+        <Label htmlFor={toId} className="text-small text-fg-subtle">
           To
         </Label>
         <Input
-          id="audit-to"
+          id={toId}
           type="date"
           value={params.get("to") ?? ""}
           onChange={(event) => set("to", event.target.value)}

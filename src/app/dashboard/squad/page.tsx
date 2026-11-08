@@ -60,9 +60,7 @@ export default async function DashboardSquadPage({
         </p>
       ) : null}
 
-      <FilterBar params={["q"]}>
-        <SearchInput placeholder="Search your squad" />
-      </FilterBar>
+      <FilterBar params={["q"]} search={<SearchInput placeholder="Search your squad" />} />
 
       {squad.length === 0 ? (
         <EmptyState>

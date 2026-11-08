@@ -115,9 +115,7 @@ export default async function HonoursPage({
         }
       />
 
-      <FilterBar params={["q"]}>
-        <SearchInput placeholder="Search a club or a player" />
-      </FilterBar>
+      <FilterBar params={["q"]} search={<SearchInput placeholder="Search a club or a player" />} />
 
       {seasons.length === 0 ? (
         <EmptyState>

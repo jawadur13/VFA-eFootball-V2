@@ -92,9 +92,7 @@ export default async function SearchPage({
         }
       />
 
-      <FilterBar params={["q"]}>
-        <SearchInput placeholder="Search the site" className="sm:w-96" />
-      </FilterBar>
+      <FilterBar params={["q"]} search={<SearchInput placeholder="Search the site" className="sm:w-96" />} />
 
       {q.length === 0 ? (
         <EmptyState>Type a name to search.</EmptyState>

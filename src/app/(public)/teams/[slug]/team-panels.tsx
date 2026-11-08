@@ -27,17 +27,21 @@ export function SquadPanel({ squad, shownSquad, squadQuery }: {
         <EmptyState>No players on the roster yet.</EmptyState>
       ) : (
         <div className="flex flex-col gap-4">
-          <FilterBar params={["sq", "pos", "psort", "pdir"]}>
-            <SearchInput placeholder="Search the squad" param="sq" />
+          <FilterBar
+            params={["sq", "pos", "psort", "pdir"]}
+            search={<SearchInput placeholder="Search the squad" param="sq" />}
+            aside={
+              <span className="text-small text-fg-subtle">
+                {shownSquad.length} of {squad.length}
+              </span>
+            }
+          >
             <FilterSelect
               param="pos"
               label="Position"
               allLabel="All positions"
               options={POSITIONS.map((value) => ({ value, label: value }))}
             />
-            <span className="text-small text-fg-subtle">
-              {shownSquad.length} of {squad.length}
-            </span>
           </FilterBar>
 
           {shownSquad.length === 0 ? (
@@ -302,9 +306,7 @@ export function HistoryPanel({ history, seasonSquads, searchedMatches, allMatche
           </span>
         </div>
         {/* Season as well as club: "season 06" is a way through 123 matches. */}
-        <FilterBar params={["q"]}>
-          <SearchInput placeholder="Search by club or season" />
-        </FilterBar>
+        <FilterBar params={["q"]} search={<SearchInput placeholder="Search by club or season" />} />
         <MatchList
           matches={searchedMatches}
           empty={q ? "No match matches that search." : "No matches on record."}
@@ -325,9 +327,7 @@ export function OpponentsPanel({ team, searchedOpponents }: {
         draw, as it does everywhere else on the site.
       </p>
 
-      <FilterBar params={["q", "sort", "dir"]}>
-        <SearchInput placeholder="Search opponents" />
-      </FilterBar>
+      <FilterBar params={["q", "sort", "dir"]} search={<SearchInput placeholder="Search opponents" />} />
 
       {searchedOpponents.length === 0 ? (
         <EmptyState>No opponent matches that search.</EmptyState>

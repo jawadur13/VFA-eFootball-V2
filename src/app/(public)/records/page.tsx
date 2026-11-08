@@ -415,9 +415,7 @@ export default async function RecordsPage({
           </span>
         </div>
 
-        <FilterBar params={["q", "sort", "dir"]}>
-          <SearchInput placeholder="Search clubs" />
-        </FilterBar>
+        <FilterBar params={["q", "sort", "dir"]} search={<SearchInput placeholder="Search clubs" />} />
 
         {table.length === 0 ? (
           <EmptyState>No club matches that search.</EmptyState>

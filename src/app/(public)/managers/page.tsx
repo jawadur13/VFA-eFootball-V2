@@ -67,8 +67,7 @@ export default async function ManagersPage({
         }
       />
 
-      <FilterBar params={["q", "sort"]}>
-        <SearchInput placeholder="Search managers or clubs" />
+      <FilterBar params={["q", "sort"]} search={<SearchInput placeholder="Search managers or clubs" />}>
         <SortSelect
           options={[
             { value: "name", label: "By name" },

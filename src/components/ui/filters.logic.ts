@@ -17,6 +17,23 @@ export function withChanges(current: URLSearchParams, changes: ParamChanges): UR
   return next;
 }
 
+/**
+ * What "Apply" navigates to: only the keys the sheet's draft touched, written
+ * over the params as they are now. The draft was a snapshot taken when the
+ * sheet opened; anything that changed the URL since (a debounced search
+ * landing, another control) is kept rather than reverted. `null` when nothing
+ * was touched, so Apply has nothing to do.
+ */
+export function applyDraft(
+  live: URLSearchParams,
+  draft: URLSearchParams,
+  touched: Iterable<string>,
+): URLSearchParams | null {
+  const keys = [...new Set(touched)];
+  if (keys.length === 0) return null;
+  return withChanges(live, Object.fromEntries(keys.map((key) => [key, draft.get(key)])));
+}
+
 /** The params the filter sheet holds: everything the bar owns except the search, which stays inline. */
 export function sheetParams(owned: string[], searchParam: string | null): string[] {
   return searchParam === null ? owned : owned.filter((key) => key !== searchParam);

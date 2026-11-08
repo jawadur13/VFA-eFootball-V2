@@ -60,9 +60,7 @@ export default async function RulesPage({
         }
       />
 
-      <FilterBar params={["q"]}>
-        <SearchInput placeholder="Search the rulebook" className="sm:w-96" />
-      </FilterBar>
+      <FilterBar params={["q"]} search={<SearchInput placeholder="Search the rulebook" className="sm:w-96" />} />
 
       {q ? null : (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">

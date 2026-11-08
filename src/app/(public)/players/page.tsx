@@ -103,8 +103,7 @@ export default async function PlayersPage({
         }
       />
 
-      <FilterBar params={["q", "club", "position", "sort", "dir"]}>
-        <SearchInput placeholder="Search players or clubs" />
+      <FilterBar params={["q", "club", "position", "sort", "dir"]} search={<SearchInput placeholder="Search players or clubs" />}>
         <FilterSelect
           param="club"
           allLabel="All clubs"

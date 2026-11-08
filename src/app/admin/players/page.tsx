@@ -164,8 +164,7 @@ export default async function AdminPlayersPage({
         </section>
       ) : null}
 
-      <FilterBar params={["q", "team", "position", "squad"]}>
-        <SearchInput placeholder="Search players" />
+      <FilterBar params={["q", "team", "position", "squad"]} search={<SearchInput placeholder="Search players" />}>
         <TeamFilter teams={teamOptions} />
         <FilterSelect
           param="squad"

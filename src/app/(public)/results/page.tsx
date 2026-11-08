@@ -107,8 +107,7 @@ async function ResultList({
           <>{chosen?.name ?? season.name}</>
         )}
       </p>
-      <FilterBar params={["q", "competition", "season"]}>
-        <SearchInput placeholder="Search by club" />
+      <FilterBar params={["q", "competition", "season"]} search={<SearchInput placeholder="Search by club" />}>
         <FilterSelect
           param="season"
           allLabel={`${season.name} (current)`}

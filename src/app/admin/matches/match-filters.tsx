@@ -24,9 +24,7 @@ export function MatchFilters({
   gameweeks: FilterOption[];
 }) {
   return (
-    <FilterBar params={["q", "competition", "status", "gameweek"]}>
-      <SearchInput placeholder="Search by club" />
-
+    <FilterBar params={["q", "competition", "status", "gameweek"]} search={<SearchInput placeholder="Search by club" />}>
       <FilterSelect
         param="competition"
         allLabel="All competitions"

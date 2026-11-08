@@ -63,8 +63,7 @@ export default async function SchedulePage({
         }
       />
 
-      <FilterBar params={["q", "competition"]}>
-        <SearchInput placeholder="Search by club" />
+      <FilterBar params={["q", "competition"]} search={<SearchInput placeholder="Search by club" />}>
         <FilterSelect
           param="competition"
           allLabel="All competitions"
