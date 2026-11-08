@@ -1,3 +1,4 @@
+import { ScreenTitle } from "@/components/app-shell/screen-title";
 import { atLeastOne } from "@/lib/static-params";
 import { JsonLd } from "@/components/json-ld";
 import { newsArticle } from "@/lib/structured-data";
@@ -50,6 +51,7 @@ export default async function ArticlePage({
 
   return (
     <article className="mx-auto flex w-full max-w-3xl flex-col gap-6">
+      <ScreenTitle title={article.title} />
       <JsonLd
         data={newsArticle({
           title: article.title,

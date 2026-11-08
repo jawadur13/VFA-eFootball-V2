@@ -1,3 +1,4 @@
+import { ScreenTitle } from "@/components/app-shell/screen-title";
 import { atLeastOne, isNoParam } from "@/lib/static-params";
 import { JsonLd } from "@/components/json-ld";
 import { person } from "@/lib/structured-data";
@@ -79,6 +80,7 @@ export default async function PlayerPage({
 
   return (
     <div className="flex flex-col gap-6">
+      <ScreenTitle title={player.name} />
       <JsonLd
         data={person({
           path: `/players/${player.id}`,

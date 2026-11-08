@@ -1,3 +1,4 @@
+import { ScreenTitle } from "@/components/app-shell/screen-title";
 import { atLeastOne, isNoParam } from "@/lib/static-params";
 import { JsonLd } from "@/components/json-ld";
 import { breadcrumbs, sportsEvent } from "@/lib/structured-data";
@@ -173,6 +174,7 @@ export default async function MatchPage({
 
   return (
     <div className="flex flex-col gap-6">
+      <ScreenTitle title={`${match.homeName ?? "TBD"} vs ${match.awayName ?? "TBD"}`} />
       <JsonLd
         data={sportsEvent({
           id: match.id,

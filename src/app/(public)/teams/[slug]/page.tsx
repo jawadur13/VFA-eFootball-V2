@@ -1,3 +1,4 @@
+import { ScreenTitle } from "@/components/app-shell/screen-title";
 import { HistoryPanel, OpponentsPanel, SquadPanel } from "./team-panels";
 import { atLeastOne } from "@/lib/static-params";
 import { JsonLd } from "@/components/json-ld";
@@ -113,6 +114,7 @@ export default async function TeamProfilePage({
 
   return (
     <div className="flex flex-col gap-6">
+      <ScreenTitle title={team.name} />
       <JsonLd
         data={sportsTeam({
           name: team.name,
