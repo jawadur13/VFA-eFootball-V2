@@ -439,12 +439,34 @@ export function FilterBar({
 }
 
 /**
- * Is this child the search box? Children often come from a server component,
- * but SearchInput is defined in this module, so by the time the bar renders,
- * a search box's element type is this very function.
+ * Is this child the search box?
+ *
+ * From a client component its element type is SearchInput itself. From a
+ * server component (most pages) it arrives as a lazy client reference, which
+ * resolves synchronously here: SearchInput lives in this very module, so its
+ * chunk is loaded by the time the bar renders. If it ever could not resolve,
+ * the search simply goes into the sheet with the rest.
  */
 function isSearchInput(
   node: React.ReactNode,
 ): node is React.ReactElement<React.ComponentProps<typeof SearchInput>> {
-  return React.isValidElement(node) && node.type === SearchInput;
+  return React.isValidElement(node) && resolveType(node.type) === SearchInput;
+}
+
+type Lazy = { $$typeof: symbol; _payload: unknown; _init: (payload: unknown) => unknown };
+
+function resolveType(type: unknown): unknown {
+  if (
+    typeof type === "object" &&
+    type !== null &&
+    (type as Lazy).$$typeof === Symbol.for("react.lazy")
+  ) {
+    try {
+      return (type as Lazy)._init((type as Lazy)._payload);
+    } catch {
+      // Not loaded yet (it throws a promise): treat it as not the search.
+      return undefined;
+    }
+  }
+  return type;
 }
