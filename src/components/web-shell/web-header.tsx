@@ -12,6 +12,7 @@ import { ClubBadge } from "@/components/public/team-crest";
 import { AUCTION_PROMO } from "@/features/auction/promo";
 import { useOpenAuction } from "@/features/auction-live/client/use-open-auction";
 import { AuctionLink } from "./auction-link";
+import { LiveStrip } from "./live-strip";
 import { MobileDrawer } from "./mobile-drawer";
 import { panelLink } from "./styles";
 import {
@@ -358,6 +359,7 @@ export function WebHeader({
           />
         ) : null}
       </header>
+      <LiveStrip status={status} />
     </>
   );
 }
