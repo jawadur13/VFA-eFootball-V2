@@ -4,6 +4,7 @@ import { formatCR, type Position } from "../lib/engine";
 import type { Snapshot } from "../lib/snapshot";
 import { digits, L, type Lang } from "../lib/i18n";
 import { ClubTable } from "./ClubTable";
+import { usePrevSeasonStats } from "../client/prev-stats";
 
 const POSITIONS: Position[] = ["GK", "DF", "MF", "FW"];
 const OTHER = "__other__";
@@ -20,6 +21,7 @@ export function UpcomingView({ snap, lang, highlight }: { snap: Snapshot; lang: 
   // null = every category; OTHER = players with no category.
   const [cat, setCat] = useState<string | null>(null);
   const [q, setQ] = useState("");
+  const prevStats = usePrevSeasonStats(snap.auction.season_id);
 
   const club = (id: string | null) => snap.clubs.find((c) => c.team_id === id)?.name ?? "";
   const kept = snap.lots
@@ -41,8 +43,9 @@ export function UpcomingView({ snap, lang, highlight }: { snap: Snapshot; lang: 
     : [...snap.categories.map((c) => ({ id: c.id, name: c.name, lots: shown.filter(inCat(c.id)) })),
        { id: OTHER, name: t.otherCat, lots: shown.filter(inCat(OTHER)) }].filter((g) => g.lots.length > 0);
 
+  const row = "flex flex-nowrap gap-2 overflow-x-auto no-scrollbar [mask-image:linear-gradient(to_right,black_85%,transparent)]";
   const chip = (active: boolean) =>
-    `min-h-11 rounded-md border px-3 text-small ${active ? "border-gold bg-bg-hover text-fg" : "border-border text-fg-muted"}`;
+    `min-h-11 shrink-0 whitespace-nowrap rounded-md border px-3 text-small ${active ? "border-gold bg-bg-hover text-fg" : "border-border text-fg-muted"}`;
 
   return (
     <div className="flex flex-col gap-6">
@@ -75,7 +78,7 @@ export function UpcomingView({ snap, lang, highlight }: { snap: Snapshot; lang: 
       <section className="flex flex-col gap-3">
         <h3 className="text-subtitle font-display text-fg">{t.pool}</h3>
         {snap.categories.length > 0 ? (
-          <div className="flex flex-wrap gap-2" role="group" aria-label={t.category}>
+          <div className={row} role="group" aria-label={t.category}>
             <button type="button" aria-pressed={cat === null} onClick={() => setCat(null)} className={chip(cat === null)}>
               {t.all}
             </button>
@@ -91,7 +94,7 @@ export function UpcomingView({ snap, lang, highlight }: { snap: Snapshot; lang: 
             ) : null}
           </div>
         ) : null}
-        <div className="flex flex-wrap gap-2" role="group" aria-label="GK DF MF FW">
+        <div className={row} role="group" aria-label="GK DF MF FW">
           <button type="button" aria-pressed={pos === null} onClick={() => setPos(null)} className={chip(pos === null)}>
             {t.all} {n(String(pool.length))}
           </button>
@@ -105,21 +108,33 @@ export function UpcomingView({ snap, lang, highlight }: { snap: Snapshot; lang: 
           type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t.search} aria-label={t.search}
           className="min-h-11 w-full rounded-md border border-border bg-bg-elev px-3 text-body text-fg sm:max-w-sm"
         />
-        {shown.length === 0 ? <p className="text-small text-fg-muted">{t.noMatch}</p> : groups.map((g) => (
-          <div key={g.id} className="flex flex-col gap-2">
-            {g.name ? (
-              <h4 className="text-body font-medium text-gold">{g.name} <span className="text-small text-fg-subtle">· {n(String(g.lots.length))}</span></h4>
-            ) : null}
+        {shown.length === 0 ? <p className="text-small text-fg-muted">{t.noMatch}</p> : groups.map((g, gi) => {
+          const list = (
             <ul className="grid gap-x-6 gap-y-1 rounded-xl bg-bg-elev p-4 text-small shadow-e1 sm:grid-cols-2 lg:grid-cols-3">
-              {g.lots.map((l) => (
-                <li key={l.id} className="flex min-w-0 items-baseline justify-between gap-3 border-b border-border/50 py-1.5">
-                  <span className="min-w-0 truncate text-fg">{l.player_name}</span>
-                  <span className="shrink-0 text-fg-subtle">{l.position} · {l.prev_club_name ?? t.didntPlay}</span>
-                </li>
-              ))}
+              {g.lots.map((l) => {
+                const st = l.player_id ? prevStats?.get(l.player_id) : undefined;
+                return (
+                  <li key={l.id} className="flex min-w-0 items-baseline justify-between gap-3 border-b border-border/50 py-1.5">
+                    <span className="min-w-0 truncate text-fg">{l.player_name}</span>
+                    <span className="flex shrink-0 flex-col items-end text-fg-subtle">
+                      <span>{l.position} · {l.prev_club_name ? `${t.was} ${l.prev_club_name}` : t.didntPlay}</span>
+                      {st ? <span className="tabular-nums">G {n(String(st.goals))} · A {n(String(st.assists))}</span> : null}
+                    </span>
+                  </li>
+                );
+              })}
             </ul>
-          </div>
-        ))}
+          );
+          if (!g.name) return <div key={g.id}>{list}</div>;
+          return (
+            <details key={g.id} open={cat !== null || gi === 0} className="flex flex-col gap-2">
+              <summary className="flex min-h-11 cursor-pointer items-center gap-1 text-body font-medium text-gold">
+                {g.name} <span className="text-small text-fg-subtle">· {n(String(g.lots.length))}</span>
+              </summary>
+              {list}
+            </details>
+          );
+        })}
       </section>
     </div>
   );

@@ -34,6 +34,7 @@ export function ClubTable({ clubs, highlight, lang }: { clubs: ClubRow[]; highli
           </tr>))}
         </tbody>
       </table>
+      <p className="px-4 pb-3 text-small text-fg-subtle">{t.legend}</p>
     </div>
   );
 }
