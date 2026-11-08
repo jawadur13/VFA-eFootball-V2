@@ -64,27 +64,65 @@ export function PageHeader({
 /**
  * A heading inside a page. Same shape as PageHeader, one step down, so a page
  * and its sections are obviously related rather than two different designs.
+ *
+ * One step down at every width: the PageHeader h1 is `text-title` on a phone
+ * and `text-display` from `sm`, so this is `text-subtitle` and then
+ * `text-title` (18px under 24px, 24px under 40px). It used to be `text-title`
+ * everywhere, which on a phone made a section heading the same size as the
+ * page's own title.
+ *
+ * `kicker` is the small line above the title ("Season 08"); `href` adds the
+ * "See all →" link to the full list, a 44px target; `action` is anything else
+ * that sits on the right.
  */
 export function SectionHeader({
   title,
   description,
+  kicker,
+  href,
+  hrefLabel = "See all",
   action,
   className,
 }: {
   title: React.ReactNode;
   description?: React.ReactNode;
+  kicker?: string;
+  /** The full list this section is a preview of. */
+  href?: string;
+  /** The link's words, where "See all" is not the right ones. */
+  hrefLabel?: string;
   action?: React.ReactNode;
   className?: string;
 }) {
+  const side =
+    action || href ? (
+      <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
+        {action}
+        {href ? (
+          <Link
+            href={href}
+            className="inline-flex min-h-11 items-center rounded-md px-1 text-body text-accent-blue hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          >
+            {hrefLabel} <span aria-hidden="true">&nbsp;→</span>
+          </Link>
+        ) : null}
+      </div>
+    ) : null;
+
   return (
     <div className={cn("flex flex-wrap items-start justify-between gap-3", className)}>
       <div className="flex min-w-0 flex-col gap-1">
-        <h2 className="text-title font-display text-fg">{title}</h2>
+        {kicker ? (
+          <span className="text-small font-medium tracking-wide text-fg-subtle uppercase">
+            {kicker}
+          </span>
+        ) : null}
+        <h2 className="text-subtitle font-display text-fg sm:text-title">{title}</h2>
         {description ? (
           <p className="max-w-2xl text-small text-fg-muted">{description}</p>
         ) : null}
       </div>
-      {action ? <div className="flex flex-wrap items-center gap-2 sm:shrink-0">{action}</div> : null}
+      {side}
     </div>
   );
 }
