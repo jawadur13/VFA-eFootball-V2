@@ -1,15 +1,20 @@
 /**
  * The one switch for the Season 09 auction promotion.
  *
- * While true: an "Auction S09" entry in the public nav (desktop "More" menu and the phone
- * menu), a banner near the top of the home page, and /auction-rule in the
- * sitemap, plus a "Live auction" link (AUCTION_LIVE_HREF, /auction) beside it
- * in the same menus. The /auction-rule page itself works either way.
+ * While true: the website's auction strip under the header (shown at full
+ * height from the first paint), the "S09 Auction" entry in the header menus and
+ * the phone menu (with a "Rules" link to /auction-rule beside it), a banner near
+ * the top of the home page, and /auction-rule in the sitemap. The
+ * /auction-rule page itself works either way. While false, the strip and the
+ * menu entry still appear for an auction in setup, live or paused.
  *
  * No end date on purpose — the owner will say when the auction is over. Then
  * set this to false (or remove the feature: see README.md beside this file).
  */
 export const AUCTION_PROMO = true;
+
+/** The season the auction is for, as the menus and the strip label it. */
+export const AUCTION_SEASON = "S09";
 
 export const AUCTION_HREF = "/auction-rule";
 

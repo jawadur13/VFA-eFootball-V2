@@ -11,8 +11,8 @@ auction, served at **/auction-rule**. Ported from the standalone
 | `i18n/en.ts`, `bn.ts` | All copy, byte-identical to the original. `context.tsx` = language state |
 | `components/` | Page sections. `SubNav` replaces the original top bar (section links + language switch) |
 | `AuctionExplainer.tsx` | The page body, wrapped in `.auction-scope` |
-| `promo.ts` | `AUCTION_PROMO` — the one switch for the nav entry, home banner and sitemap entry |
-| `promo-links.tsx` | The nav entries (desktop "More" dropdown, phone menu): "Auction" and "Live auction" (/auction), and the home banner |
+| `promo.ts` | `AUCTION_PROMO`, the one switch for the website strip and menu entry, home banner and sitemap entry; `AUCTION_SEASON` ("S09"), the label they use |
+| `promo-links.tsx` | The home banner. The header strip and menu entries live in `src/components/web-shell/` (see below) |
 
 Language: the switch in the section bar, remembered per browser (`localStorage`
 key `vfa-s9-lang`); `?lang=bn` / `?lang=en` forces one.
@@ -23,8 +23,10 @@ meet the site's own `muted`, `gold`, `bg` tokens; every other style is under
 
 ## Turning the promotion off
 
-Set `AUCTION_PROMO = false` in `promo.ts`. The nav entry, the home banner and the
-sitemap entry disappear; /auction-rule keeps working for anyone with the link.
+Set `AUCTION_PROMO = false` in `promo.ts`. The home banner, the sitemap entry and the
+menus' "Rules" link disappear, and the website strip and "S09 Auction" menu entry
+show only while an auction is in setup, live or paused. /auction-rule keeps working
+for anyone with the link.
 
 ## Removing the feature
 
@@ -33,19 +35,31 @@ sitemap entry disappear; /auction-rule keeps working for anyone with the link.
 3. In `src/app/globals.css`, delete the block from
    `/* --- Season 09 auction explainer (remove with src/features/auction) --- */`
    to `/* --- end Season 09 auction explainer --- */` (the end of the file).
-4. Delete these 7 lines (each is marked or is a one-line component):
-   - `src/components/public/public-nav.tsx:9` — `import { AuctionNavLink } …`
-   - `src/components/public/public-nav.tsx:306` — `{group.label === "More" ? <AuctionNavLink variant="menu" /> : null}`
-   - `src/components/public/public-nav.tsx:387` — `<AuctionNavLink variant="drawer" />`
-   - `src/app/(public)/page.tsx:24` — `import { AuctionHomeBanner } …`
-   - `src/app/(public)/page.tsx:188` — `<AuctionHomeBanner />` (and the blank line after it)
-   - `src/app/sitemap.ts:5` — `import { AUCTION_PROMO } …`
-   - `src/app/sitemap.ts:46` — `...(AUCTION_PROMO ? [{ path: "auction-rule", … }] : []),`
+4. Delete these lines (each is marked or is a one-line component):
+   - `src/app/(public)/page.tsx` — `import { AuctionHomeBanner } …` and `<AuctionHomeBanner />`
+   - `src/app/sitemap.ts` — `import { AUCTION_PROMO } …` and
+     `...(AUCTION_PROMO ? [{ path: "auction-rule", … }] : []),`
 
-   Line numbers are as of the commit that added the feature; search for
-   `auction` in those three files if they have moved. The "Live auction"
-   links in the menu and drawer live inside `AuctionNavLink` (`promo-links.tsx`),
-   so they go with this folder and need no extra lines in `public-nav.tsx`.
+   The website header's auction pieces in `src/components/web-shell/` import
+   `promo.ts`, so they go too:
+   - Delete `auction-link.tsx` and `auction-state.tsx`. In `live-strip.tsx`, delete
+     `LiveStrip` and the strip part of `WebHeaderFallback`. Keep the 64px header
+     placeholder, because `src/app/(public)/layout.tsx` uses it.
+   - `web-header.tsx` — delete:
+     - the `AUCTION_PROMO`, `AuctionLink`, `auction-state` and `LiveStrip` imports;
+     - `feed`, `auctionState`, `auction` and `showAuction`;
+     - `<AuctionFeed />`, `<LiveStrip … />` and both `<AuctionLink … />` blocks;
+     - the `auction` prop on `<MobileDrawer>`.
+   - `mobile-drawer.tsx` — the `auction` prop and its `<AuctionLink>`.
+   - `nav-model.ts` — delete:
+     - the `promo.ts` import;
+     - `AuctionState`, `AUCTION_UNKNOWN`, `StripTone`, `auctionStrip`, `showAuctionEntry`
+       and `auctionEntry`;
+     - the two auction hrefs inside `condensedMoreActive`.
+
+     Delete their tests in `nav-model.test.ts` too.
+
+   Search for `auction` in those files if anything has moved.
 5. No `public/auction/` folder was created — the page uses the site's own
    `/logos/VFA_banner.webp` (the same file the explainer shipped).
 6. The live auction (Season 09) is a separate feature; remove it with the explainer:
@@ -54,9 +68,10 @@ sitemap entry disappear; /auction-rule keeps working for anyone with the link.
    - `src/app/dashboard/dashboard-nav.tsx:13` — the `/dashboard/auction` item (and the
      `AUCTION_PROMO` import at line 6 (delete it too, or the build breaks).
    - `src/app/admin/layout.tsx:97` — the `/admin/auction` NAV entry.
-   - Public nav: the "Live auction" links are in `src/features/auction/promo-links.tsx`
-     (`AuctionNavLink`, both variants) and `AUCTION_LIVE_HREF` in `promo.ts`; both go with
-     step 1.
+   - Website header: the strip and the "S09 Auction" entry use `AUCTION_LIVE_HREF` and
+     `useOpenAuction()`; they go with step 4. In the app shell, the tab bar
+     (`src/components/app-shell/tab-bar.tsx`) and the More screen's auction row
+     (`src/components/app-shell/auction-bid-row.tsx`) also read `useOpenAuction()`.
    - **Keep migrations 0049–0052.** The tables hold the auction's record (lots, bids,
      squads, events); dropping them loses it.
 7. `npm run typecheck && npm run lint && npm test` — the test count drops by the explainer's tests and by the `src/features/auction-live` test files too; just run `npm test` and expect it to pass.
