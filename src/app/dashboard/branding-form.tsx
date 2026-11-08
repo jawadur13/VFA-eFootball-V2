@@ -6,9 +6,8 @@ import { updateTeamBranding } from "./actions";
 import type { ActionResult } from "@/server/admin/shared";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { ImageUpload } from "@/components/admin/image-upload";
-import { bioOverLimitMessage } from "@/lib/limits";
+import { BioField } from "@/components/dashboard/bio-field";
 import { SocialFields } from "@/components/dashboard/social-fields";
 
 type Team = {
@@ -38,22 +37,12 @@ export function BrandingForm({ team }: { team: Team }) {
     <form action={action} className="flex flex-col gap-5">
       <input type="hidden" name="team_id" value={team.id} />
 
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="bio">Team bio</Label>
-        <Textarea
-          id="bio"
-          name="bio"
-          defaultValue={team.bio ?? ""}
-          aria-describedby="bio-limit"
-          rows={4}
-          placeholder="Tell fans about your club…"
-        />
-        {bioOverLimitMessage(team.bio) && (
-          <p id="bio-limit" className="text-small text-danger">
-            {bioOverLimitMessage(team.bio)}
-          </p>
-        )}
-      </div>
+      <BioField
+        id="bio"
+        label="Team bio"
+        defaultValue={team.bio}
+        placeholder="Tell fans about your club…"
+      />
 
       <div className="flex flex-col gap-2">
         <Label>Club crest</Label>
@@ -65,6 +54,8 @@ export function BrandingForm({ team }: { team: Team }) {
           ownerId={team.id}
           defaultValue={team.logo_url}
           label="Crest"
+          allowAddress={false}
+          readyNotice="New crest ready — press Save branding to publish it."
         />
       </div>
 

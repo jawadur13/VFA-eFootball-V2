@@ -1,6 +1,5 @@
 "use client";
 
-import { bioOverLimitMessage } from "@/lib/limits";
 import { useActionState, useEffect, useRef } from "react";
 import { toast } from "sonner";
 import { updateOwnProfile } from "../actions";
@@ -9,8 +8,8 @@ import type { ActionResult } from "@/server/admin/shared";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { ImageUpload } from "@/components/admin/image-upload";
+import { BioField } from "@/components/dashboard/bio-field";
 import { SocialFields } from "@/components/dashboard/social-fields";
 
 const initial: ActionResult = { error: null };
@@ -49,6 +48,8 @@ export function ProfileForm({ manager }: { manager: ManagerProfile }) {
         ownerId={manager.id}
         defaultValue={manager.photoUrl}
         label="Photo"
+        allowAddress={false}
+        readyNotice="New photo ready — press Save profile to publish it."
       />
 
       <div className="flex flex-col gap-2">
@@ -66,19 +67,13 @@ export function ProfileForm({ manager }: { manager: ManagerProfile }) {
         </p>
       </div>
 
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="bio">About you</Label>
-        <Textarea
-          id="bio"
-          name="bio"
-          rows={5}
-          defaultValue={manager.bio ?? ""}
-          placeholder="How you got here, how you play, anything worth knowing."
-        />
-        {bioOverLimitMessage(manager.bio) && (
-          <p className="text-small text-danger">{bioOverLimitMessage(manager.bio)}</p>
-        )}
-      </div>
+      <BioField
+        id="bio"
+        label="About you"
+        rows={5}
+        defaultValue={manager.bio}
+        placeholder="How you got here, how you play, anything worth knowing."
+      />
 
       <SocialFields values={socials} idPrefix="me" />
 
