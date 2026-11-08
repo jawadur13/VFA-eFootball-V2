@@ -3,6 +3,7 @@ import { authedClient } from "@/server/db";
 import { NoAccess } from "@/components/admin/no-access";
 import { PageHeader } from "@/components/ui/page-header";
 import { AdminDesk } from "@/features/auction-live/components/AdminDesk";
+import { AuctionReview, type ReviewLot } from "./review";
 import { AuctionSetup, CreateAuction, type SetupLot } from "./setup";
 
 export const metadata = { title: "Auction" };
@@ -57,13 +58,51 @@ export default async function AdminAuctionPage() {
         </div>
       );
     case "finished":
-    case "confirmed":
+    case "confirmed": {
+      const [{ data: state }, { data: reviewLots }, { data: teamRows }] = await Promise.all([
+        supabase.rpc("auction_club_state", { p_auction: auction.id }),
+        supabase
+          .from("auction_lots")
+          .select("id, status, position, kept_team_id, sold_team_id, sold_price_tenths, keep_rank, order_no, players(name)")
+          .eq("auction_id", auction.id)
+          .order("order_no"),
+        supabase.from("teams").select("id, name"),
+      ]);
+      const names = new Map((teamRows ?? []).map((t) => [t.id, t.name]));
+      const squadLots: ReviewLot[] = (reviewLots ?? [])
+        .filter((l) => l.status === "sold" || l.status === "kept")
+        .map((l) => ({
+          id: l.id,
+          teamId: (l.status === "kept" ? l.kept_team_id : l.sold_team_id) ?? "",
+          name: (l.players as { name: string } | null)?.name ?? "Unknown",
+          position: l.position,
+          kept: l.status === "kept",
+          priceTenths: l.sold_price_tenths,
+          keepRank: l.keep_rank,
+        }));
       return (
         <div className="flex flex-col gap-6">
           {header}
-          <p className="text-body text-fg-muted">Review and confirm arrives in the next update.</p>
+          <AuctionReview
+            auctionId={auction.id}
+            seasonName={(auction.seasons as { name: string } | null)?.name ?? ""}
+            status={auction.status}
+            clubs={(state ?? [])
+              .map((c) => ({
+                teamId: c.team_id,
+                name: names.get(c.team_id) ?? "Unknown",
+                signed: c.signed,
+                gk: c.gk,
+                startTenths: c.start_tenths,
+                spentTenths: c.spent_tenths,
+              }))
+              .sort((a, b) => a.name.localeCompare(b.name))}
+            lots={squadLots}
+            unsoldCount={(reviewLots ?? []).filter((l) => l.status === "unsold").length}
+          />
         </div>
       );
+    }
   }
 
   const [{ data: teams }, { data: clubs }, { data: lots }] = await Promise.all([
