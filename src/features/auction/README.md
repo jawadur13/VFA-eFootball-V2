@@ -43,7 +43,20 @@ sitemap entry disappear; /auction-rule keeps working for anyone with the link.
    - `src/app/sitemap.ts:46` — `...(AUCTION_PROMO ? [{ path: "auction-rule", … }] : []),`
 
    Line numbers are as of the commit that added the feature; search for
-   `auction` in those three files if they have moved.
+   `auction` in those three files if they have moved. The "Live auction"
+   links in the menu and drawer live inside `AuctionNavLink` (`promo-links.tsx`),
+   so they go with this folder and need no extra lines in `public-nav.tsx`.
 5. No `public/auction/` folder was created — the page uses the site's own
    `/logos/VFA_banner.webp` (the same file the explainer shipped).
-6. `npm run typecheck && npm run lint && npm test` — the test count drops by 22.
+6. The live auction (Season 09) is a separate feature; remove it with the explainer:
+   - Delete `src/features/auction-live/`, `src/app/(public)/auction/`,
+     `src/app/dashboard/auction/` and `src/app/admin/auction/`.
+   - `src/app/dashboard/dashboard-nav.tsx:13` — the `/dashboard/auction` item (and the
+     `AUCTION_PROMO` import at line 6 if nothing else uses it).
+   - `src/app/admin/layout.tsx:97` — the `/admin/auction` NAV entry.
+   - Public nav: the "Live auction" links are in `src/features/auction/promo-links.tsx`
+     (`AuctionNavLink`, both variants) and `AUCTION_LIVE_HREF` in `promo.ts`; both go with
+     step 1.
+   - **Keep migrations 0049–0052.** The tables hold the auction's record (lots, bids,
+     squads, events); dropping them loses it.
+7. `npm run typecheck && npm run lint && npm test` — the test count drops by 22.

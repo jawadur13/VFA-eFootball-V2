@@ -11,3 +11,6 @@
 export const AUCTION_PROMO = true;
 
 export const AUCTION_HREF = "/auction-rule";
+
+/** The live auction (src/features/auction-live), linked from the same nav entries. */
+export const AUCTION_LIVE_HREF = "/auction";
