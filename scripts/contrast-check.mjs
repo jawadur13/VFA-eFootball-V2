@@ -200,6 +200,32 @@ for (const accent of ["--comp-vpl", "--comp-vcl", "--comp-vcc", "--comp-vss"]) {
   }
 }
 
+// Badge tints: the colour at 15% over the card, with the colour itself as the
+// label. Held on the page and the card. On --bg-raised (a dialog, a raised
+// panel) six of the eight fall to 3.8-4.4, so a tinted badge does not go
+// there; use the outline badge, or the solid colour, on a raised surface.
+for (const tone of [
+  "--success",
+  "--warning",
+  "--danger",
+  "--brand-gold",
+  "--comp-vpl",
+  "--comp-vcl",
+  "--comp-vcc",
+  "--comp-vss",
+]) {
+  for (const surface of ["--bg", "--bg-elev"]) {
+    CHECKS.push({
+      what: `Badge ${tone} on ${tone}/15 over ${surface}`,
+      fg: tone,
+      bg: mix(tone, 0.15, surface),
+      min: 4.5,
+    });
+  }
+}
+// The live badge is solid: page-colour text on the danger fill.
+CHECKS.push({ what: "Badge live: --bg on --danger", fg: "--bg", bg: "--danger", min: 4.5 });
+
 let failed = 0;
 const rows = [];
 for (const check of CHECKS) {

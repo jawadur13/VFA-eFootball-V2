@@ -203,7 +203,7 @@ export function HistoryPanel({ history, seasonSquads, searchedMatches, allMatche
                             {row.competitionName}
                           </span>
                           {row.honour === "champion" ? (
-                            <Badge>Champion</Badge>
+                            <Badge variant="gold">Champion</Badge>
                           ) : row.honour === "runner_up" ? (
                             <Badge variant="outline">Runner-up</Badge>
                           ) : null}

@@ -18,6 +18,19 @@ const badgeVariants = cva(
           "border-border text-foreground [a&]:hover:bg-accent [a&]:hover:text-accent-foreground",
         ghost: "[a&]:hover:bg-accent [a&]:hover:text-accent-foreground",
         link: "text-primary underline-offset-4 [a&]:hover:underline",
+        // Semantic tints: the colour at 15% behind the same colour as text.
+        // Every pair is measured on --bg-elev in scripts/contrast-check.mjs.
+        // Not for --bg-raised (dialogs): most of them drop below 4.5 there.
+        success: "bg-success/15 text-success",
+        warning: "bg-warning/15 text-warning",
+        danger: "bg-danger/15 text-danger",
+        gold: "bg-gold/15 text-gold",
+        // Solid, with a leading dot, so "live" reads even in a row of tints.
+        live: "bg-danger text-bg before:size-1.5 before:rounded-full before:bg-current",
+        vpl: "bg-comp-vpl/15 text-comp-vpl",
+        vcl: "bg-comp-vcl/15 text-comp-vcl",
+        vcc: "bg-comp-vcc/15 text-comp-vcc",
+        vss: "bg-comp-vss/15 text-comp-vss",
       },
     },
     defaultVariants: {
