@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
-import Image from "next/image";
-import Link from "next/link";
 import { Suspense } from "react";
 import { requireAdmin, can, type AdminCapability } from "@/server/auth";
 import { SidebarNav, type NavGroup, type NavItem } from "@/components/sidebar-nav";
-import { AdminMobileNav } from "@/components/admin-mobile-nav";
+import { AdminMobileNav, AdminSectionName } from "@/components/admin-mobile-nav";
 import { LogoutButton } from "@/components/logout-button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { AdminChrome } from "./admin-chrome";
 
 export const metadata: Metadata = {
   title: { template: "%s — VFA Admin", default: "VFA Admin" },
@@ -94,7 +93,7 @@ const NAV: { title: string; items: NavEntry[] }[] = [
         icon: "season",
         needs: ["season.manage"],
       },
-      { href: "/admin/auction", label: "Auction", icon: "season", needs: ["auction.run"] },
+      { href: "/admin/auction", label: "Auction", icon: "auction", needs: ["auction.run"] },
       {
         href: "/admin/admins",
         label: "Admins",
@@ -172,9 +171,35 @@ async function SidebarSection() {
   );
 }
 
+/*
+  Below lg: the drawer's button and the section's name, from the same groups
+  the drawer lists. Who is signed in and Sign out move into the drawer.
+*/
 async function MobileNavSection() {
-  const { groups } = await visibleNav();
-  return <AdminMobileNav groups={groups} />;
+  const { groups, name } = await visibleNav();
+  return (
+    <>
+      <AdminMobileNav
+        groups={groups}
+        footer={
+          <>
+            <span className="px-3 text-small text-fg-subtle">{name}</span>
+            <LogoutButton />
+          </>
+        }
+      />
+      <AdminSectionName groups={groups} />
+    </>
+  );
+}
+
+function MobileNavFallback() {
+  return (
+    <>
+      <Skeleton className="size-11 shrink-0" />
+      <span className="text-subtitle font-display text-fg">VFA Admin</span>
+    </>
+  );
 }
 
 function NavSkeleton() {
@@ -189,60 +214,19 @@ function NavSkeleton() {
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-svh">
-      <a
-        href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-bg-elev focus:px-3 focus:py-2 focus:text-body focus:text-fg"
-      >
-        Skip to content
-      </a>
-      {/*
-        The sidebar scrolls on its own, and stays put while the page moves.
-
-        Without `h-svh` it inherits the row's height — the whole document — and
-        `sticky` has nothing to do, because an element as tall as its container
-        never needs to move. So: exactly one viewport tall, pinned to the top,
-        and `self-start` because the row would otherwise stretch it back.
-
-        The scrolling happens one level in, around the nav — see
-        `SidebarSection`. `overflow-hidden` here so nothing escapes the frame.
-
-        Below `lg` none of this applies: the sidebar is not rendered at all and
-        the header above the content carries the drawer instead.
-      */}
-      <aside className="hidden w-60 shrink-0 flex-col self-start sticky top-0 h-svh overflow-hidden border-r border-sidebar-border bg-sidebar px-3 py-4 pt-safe lg:flex">
-        <Link href="/admin" className="mb-6 flex items-center gap-2 px-2">
-          <Image src="/logos/VFA_logo.webp" alt="VFA" width={32} height={32} />
-          <span className="text-subtitle font-display text-fg">VFA Admin</span>
-        </Link>
+    <AdminChrome
+      sidebar={
         <Suspense fallback={<NavSkeleton />}>
           <SidebarSection />
         </Suspense>
-      </aside>
-
-      {/*
-        `min-w-0` is what stops the admin scrolling sideways on a phone.
-
-        This column is an item in the row above, and a flex item's `min-width`
-        defaults to `auto` — it refuses to shrink below its content. So one wide
-        table, or one long unbreakable string, pushed the whole column past the
-        viewport and took the page with it: seven admin screens scrolled
-        sideways, /admin/matches by 511px.
-      */}
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-14 shrink-0 items-center justify-between border-b border-border px-4 inset-top-safe lg:hidden">
-          <div className="flex items-center gap-2">
-            <Suspense fallback={<Skeleton className="size-9" />}>
-              <MobileNavSection />
-            </Suspense>
-            <span className="text-subtitle font-display text-fg">VFA Admin</span>
-          </div>
-          <LogoutButton />
-        </header>
-        <main id="main" className="flex-1 p-4 sm:p-6">
-          <div className="mx-auto w-full max-w-7xl">{children}</div>
-        </main>
-      </div>
-    </div>
+      }
+      mobileNav={
+        <Suspense fallback={<MobileNavFallback />}>
+          <MobileNavSection />
+        </Suspense>
+      }
+    >
+      {children}
+    </AdminChrome>
   );
 }
