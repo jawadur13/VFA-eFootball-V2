@@ -51,7 +51,9 @@ export function shellScriptSource(): string {
   return (
     "(function(){try{" +
     "var o=null,m=new RegExp('[?&]'+" + param + "+'=([^&#]*)').exec(location.search);" +
-    "if(m){o=decodeURIComponent(m[1]);if(o!=='app'&&o!=='web')o=null}" +
+    // Raw comparison, no decodeURIComponent: only "app"/"web" are valid, and
+    // a malformed escape (`%E0`) would throw and skip the standalone check.
+    "if(m){o=m[1];if(o!=='app'&&o!=='web')o=null}" +
     "try{if(o)sessionStorage.setItem(" + key + ",o);else o=sessionStorage.getItem(" + key + ")}catch(e){}" +
     "var s=o==='app'||o==='web'?o:" +
     "(navigator.standalone===true||(typeof matchMedia==='function'&&matchMedia(" + query + ").matches))?'app':'web';" +

@@ -2,6 +2,7 @@ import { shellScriptSource } from "@/lib/shell";
 
 /**
  * Sets `data-shell="app" | "web"` on `<html>` before first paint (spec §4.1).
+ * A `?shell=` override takes effect on a full page load only, not on client navigation.
  *
  * A raw inline `<script>` in the root layout's `<head>`, not `next/script`:
  * the browser runs it synchronously while parsing, so the first frame already

@@ -43,6 +43,7 @@ function getServerSnapshot(): Shell {
 /**
  * The shell set by `ShellScript` before first paint. For the few components
  * that need it in JavaScript; prefer the `app:` / `web:` CSS variants.
+ * A `?shell=` override takes effect on a full page load only, not on client navigation.
  *
  * Renders "web" on the server and during hydration, then the real value —
  * so a component that differs per shell may switch once after hydrating.

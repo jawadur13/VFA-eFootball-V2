@@ -109,6 +109,11 @@ describe("shellScriptSource", () => {
     expect(run({ search: "?shell=nope" })).toEqual({ shell: "web", stored: undefined });
   });
 
+  it("survives a malformed param and still checks standalone", () => {
+    expect(run({ search: "?shell=%E0", standalone: true })).toEqual({ shell: "app", stored: undefined });
+    expect(run({ search: "?shell=%E0" }).shell).toBe("web");
+  });
+
   it("still detects the app when storage throws", () => {
     expect(run({ storageThrows: true, standalone: true }).shell).toBe("app");
     expect(run({ storageThrows: true, search: "?shell=app" }).shell).toBe("app");
