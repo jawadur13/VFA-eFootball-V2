@@ -1,13 +1,21 @@
 import * as React from "react"
 
 import { cn } from "@/lib/utils"
+import { Surface } from "@/components/ui/surface"
 
+/*
+  An alias of Surface, kept so the admin pages that use the shadcn parts
+  (CardHeader, CardContent, …) compile unchanged. The parts carry their own
+  horizontal padding, so the card itself has only the vertical `py-5` it always
+  had. `--card` is `--bg-elev`, so the surface colour is the same one.
+*/
 function Card({ className, ...props }: React.ComponentProps<"div">) {
   return (
-    <div
+    <Surface
       data-slot="card"
+      pad="none"
       className={cn(
-        "flex flex-col gap-5 rounded-xl bg-card py-5 text-card-foreground shadow-e1",
+        "flex flex-col gap-5 py-5 text-card-foreground",
         className
       )}
       {...props}

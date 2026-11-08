@@ -9,29 +9,64 @@ import { cn } from "@/lib/utils";
  * a card that is both lighter *and* outlined is doing the same job twice, and
  * that doubling is what made every screen look like a stack of equal boxes.
  */
+export type SurfacePad = "none" | "sm" | "md" | "lg";
+
+const PAD: Record<SurfacePad, string | false> = {
+  none: false,
+  sm: "p-3",
+  md: "p-4 sm:p-5",
+  lg: "p-5 sm:p-6",
+};
+
+/**
+ * The one container. Everything that used to be a hand-rolled
+ * `rounded-xl bg-bg-elev shadow-e1` box — and the shadcn `Card`, which is now
+ * an alias of this — renders through here, so a change to how a surface looks
+ * is a change in one place.
+ *
+ * Padding is `pad` (default `md`, which is what `padded` always meant).
+ * `padded={false}` still works and means `pad="none"`. Layout — gap, flex,
+ * grid, overflow — goes in `className`.
+ */
 export function Surface({
   level = 1,
   padded = true,
+  pad,
+  as: Tag = "div",
+  interactive = false,
   className,
   children,
   ...props
 }: React.ComponentProps<"div"> & {
   /** 1 sits on the page; 2 sits on a level-1 surface. */
   level?: 1 | 2;
+  /** Legacy: `false` is `pad="none"`. `pad` wins when both are given. */
   padded?: boolean;
+  pad?: SurfacePad;
+  as?: "div" | "section" | "article" | "li" | "aside";
+  /**
+   * Lifts on hover, for a surface that is itself a target. Tailwind's `hover:`
+   * only applies under `(hover: hover)`, so a tap on a phone does not leave a
+   * card stuck in its lifted state.
+   */
+  interactive?: boolean;
 }) {
+  const resolved: SurfacePad = pad ?? (padded ? "md" : "none");
+  const Comp = Tag as "div";
   return (
-    <div
+    <Comp
       className={cn(
         "rounded-xl",
         level === 1 ? "bg-bg-elev shadow-e1" : "bg-bg-raised",
-        padded && "p-4 sm:p-5",
+        PAD[resolved],
+        interactive &&
+          "transition-shadow duration-150 hover:shadow-e2 motion-reduce:transition-none",
         className,
       )}
       {...props}
     >
       {children}
-    </div>
+    </Comp>
   );
 }
 
