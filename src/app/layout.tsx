@@ -65,6 +65,42 @@ export const metadata: Metadata = {
   description,
   applicationName: siteName,
   /*
+    iOS reads none of the manifest's display settings; these are its own.
+
+    `black-translucent` lets the page run under the status bar, which is what
+    `viewport-fit: cover` and the safe-area padding are for — the clock sits on
+    the app bar's own colour instead of a grey strip. `capable` is the
+    standalone switch (emitted as `mobile-web-app-capable`).
+
+    Startup images are the splash iOS shows while the page loads. It matches
+    them by exact device size, so each is listed with its media query: the
+    three most common current iPhone screens, the badge centred on the site
+    background. A phone that matches none gets a plain background-colour
+    splash, which is harmless.
+  */
+  appleWebApp: {
+    capable: true,
+    title: "VFA",
+    statusBarStyle: "black-translucent",
+    startupImage: [
+      {
+        url: "/install/startup-1170x2532.png",
+        media:
+          "(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)",
+      },
+      {
+        url: "/install/startup-1179x2556.png",
+        media:
+          "(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)",
+      },
+      {
+        url: "/install/startup-1290x2796.png",
+        media:
+          "(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)",
+      },
+    ],
+  },
+  /*
     Every page canonical to itself.
 
     The site answers on more than one host — the vercel.app address still
