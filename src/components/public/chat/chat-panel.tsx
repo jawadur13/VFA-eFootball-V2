@@ -412,7 +412,7 @@ export function ChatPanel({
                     )}
                   >
                     {message.role === "user" ? (
-                      <p className="max-w-[85%] rounded-2xl rounded-br-sm bg-accent-blue px-3 py-2 text-small break-words text-white">
+                      <p className="max-w-[85%] rounded-2xl rounded-br-sm bg-accent-blue px-3 py-2 text-small break-words text-primary-foreground">
                         {message.text}
                       </p>
                     ) : message.text.length === 0 ? (
@@ -508,7 +508,7 @@ export function ChatPanel({
                 type="submit"
                 disabled={draft.trim().length === 0}
                 aria-label="Send"
-                className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-accent-blue pointer-coarse:size-11 text-white transition hover:brightness-110 disabled:opacity-40"
+                className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-accent-blue pointer-coarse:size-11 text-primary-foreground transition hover:brightness-110 disabled:opacity-40"
               >
                 <ArrowUp className="size-4" aria-hidden />
               </button>

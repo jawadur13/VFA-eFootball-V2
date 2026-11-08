@@ -1,6 +1,8 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { usePathname } from "next/navigation";
+import { chatLauncherHidden } from "@/lib/chat-visibility";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { MessageCircle } from "lucide-react";
 
@@ -64,10 +66,24 @@ export function ChatWidget({ seasonCount = null }: { seasonCount?: number | null
   const [ready, setReady] = useState(false);
   const onMounted = useCallback(() => setReady(true), []);
   const launcher = useRef<HTMLButtonElement>(null);
+  const pathname = usePathname();
+  // Slid out of the way while the visitor scrolls down; back on scroll-up.
+  const [away, setAway] = useState(false);
+  useEffect(() => {
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      setAway(y > last && y > 120);
+      last = y;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  const hidden = chatLauncherHidden(pathname);
 
   return (
     <>
-      {!(open && ready) && (
+      {!hidden && !(open && ready) && (
         <button
           ref={launcher}
           type="button"
@@ -76,7 +92,9 @@ export function ChatWidget({ seasonCount = null }: { seasonCount?: number | null
             setOpen(true);
           }}
           aria-label="Ask the VFA Assistant"
-          className="fixed right-4 bottom-4 z-40 mb-safe flex size-14 items-center justify-center rounded-full bg-accent-blue text-white shadow-e3 transition hover:brightness-110 focus-visible:ring-2 focus-visible:ring-accent-blue focus-visible:ring-offset-2 focus-visible:ring-offset-bg focus-visible:outline-none"
+          aria-hidden={away || undefined}
+          tabIndex={away ? -1 : undefined}
+          className={`fixed right-4 bottom-4 z-40 mb-safe flex size-12 items-center justify-center rounded-full bg-accent-blue text-primary-foreground shadow-e3 transition duration-200 hover:brightness-110 focus-visible:ring-2 focus-visible:ring-accent-blue focus-visible:ring-offset-2 focus-visible:ring-offset-bg focus-visible:outline-none motion-reduce:transition-none sm:size-14 ${away ? "translate-y-24" : ""}`}
           style={{ ["--mb-safe-min" as string]: "0px" }}
         >
           <MessageCircle className="size-6" aria-hidden />
