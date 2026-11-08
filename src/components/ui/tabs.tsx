@@ -55,7 +55,8 @@ function TabsList({
  * you can hit rather than a word you have to aim at. The selected one steps
  * *up* the surface ramp and takes a shadow, the way everything raised in this
  * design does — it used to go darker than the row it sits in, which is the one
- * direction that does not read as selected.
+ * direction that does not read as selected. On a touch screen it grows to
+ * 44px, the smallest target a thumb can hit reliably.
  */
 function TabsTrigger({
   className,
@@ -65,7 +66,7 @@ function TabsTrigger({
     <TabsPrimitive.Trigger
       data-slot="tabs-trigger"
       className={cn(
-        "inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-lg px-4 text-body font-medium whitespace-nowrap transition-colors hover:text-fg data-[state=active]:bg-bg-raised data-[state=active]:text-fg data-[state=active]:shadow-e1 disabled:pointer-events-none disabled:opacity-50",
+        "inline-flex h-10 pointer-coarse:min-h-11 flex-1 items-center justify-center gap-1.5 rounded-lg px-4 text-body font-medium whitespace-nowrap transition-colors hover:text-fg data-[state=active]:bg-bg-raised data-[state=active]:text-fg data-[state=active]:shadow-e1 disabled:pointer-events-none disabled:opacity-50",
         className
       )}
       {...props}
