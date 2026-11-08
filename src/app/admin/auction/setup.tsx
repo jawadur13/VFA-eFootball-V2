@@ -119,7 +119,11 @@ export function AuctionSetup({
   const requested = params.get("tab") ?? "";
   const tab = TAB_IDS.includes(requested) ? requested : "clubs";
   return (
-    <Tabs value={tab} onValueChange={(v) => router.replace(`?tab=${v}`, { scroll: false })}>
+    <Tabs value={tab} onValueChange={(v) => {
+        const next = new URLSearchParams(params.toString());
+        next.set("tab", v);
+        router.replace(`?${next.toString()}`, { scroll: false });
+      }}>
       <TabsList>
         <TabsTrigger value="clubs">Clubs</TabsTrigger>
         <TabsTrigger value="pool">Pool</TabsTrigger>
@@ -616,9 +620,11 @@ function SettingsTab({
   ];
   const ready = checks.every((c) => c.ok);
   const dirty =
-    timer !== String(auction.timerSeconds) ||
-    step !== (auction.stepTenths / 10).toFixed(1) ||
-    gap !== String(auction.gapSeconds);
+    !Number.isFinite(Number(timer)) || !Number.isFinite(Number(step)) || !Number.isFinite(Number(gap)) ||
+    timer.trim() === "" || step.trim() === "" || gap.trim() === "" ||
+    Number(timer) !== auction.timerSeconds ||
+    Math.round(Number(step) * 10) !== auction.stepTenths ||
+    Number(gap) !== auction.gapSeconds;
 
   const stepCr = Number(step);
   const stepTenths = Math.round(stepCr * 10);
