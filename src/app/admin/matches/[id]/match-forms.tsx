@@ -10,6 +10,7 @@ import {
   addSupermatch,
 } from "./actions";
 import type { ActionResult } from "@/server/admin/shared";
+import { savedMessage, statusAfterScoreEdit } from "./result-status";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -68,7 +69,30 @@ export function ResultForm({
   const uid = useId();
   const [status, setStatus] = useState(match.status);
   const [penalties, setPenalties] = useState(match.penalties);
-  const [action, pending] = useToastAction(saveResult, "Result saved.");
+  const [home, setHome] = useState(match.home_score?.toString() ?? "");
+  const [away, setAway] = useState(match.away_score?.toString() ?? "");
+  // Once the admin picks a status, the scores stop moving it (A4).
+  const [chosenByHand, setChosenByHand] = useState(false);
+  const [autoPlayed, setAutoPlayed] = useState(false);
+  // The toast names what was stored, not what was hoped for.
+  const [action, pending] = useToastAction(saveResult, savedMessage(status));
+
+  function editScore(side: "home" | "away", value: string) {
+    const nextHome = side === "home" ? value : home;
+    const nextAway = side === "away" ? value : away;
+    if (side === "home") setHome(value);
+    else setAway(value);
+    const next = statusAfterScoreEdit({
+      status,
+      home: nextHome,
+      away: nextAway,
+      chosenByHand,
+    });
+    if (next !== status) {
+      setStatus(next);
+      setAutoPlayed(true);
+    }
+  }
 
   return (
     <form action={action} className="flex flex-col gap-4">
@@ -93,8 +117,10 @@ export function ResultForm({
               id="home_score"
               name="home_score"
               type="number"
+              inputMode="numeric"
               min={0}
-              defaultValue={match.home_score ?? ""}
+              value={home}
+              onChange={(e) => editScore("home", e.target.value)}
             />
           </div>
           <div className="flex flex-col gap-2">
@@ -105,8 +131,10 @@ export function ResultForm({
               id="away_score"
               name="away_score"
               type="number"
+              inputMode="numeric"
               min={0}
-              defaultValue={match.away_score ?? ""}
+              value={away}
+              onChange={(e) => editScore("away", e.target.value)}
             />
           </div>
         </div>
@@ -114,8 +142,18 @@ export function ResultForm({
 
       <div className="flex flex-col gap-2">
         <Label htmlFor={`${uid}-status`}>Status</Label>
-        <Select value={status} onValueChange={setStatus}>
-          <SelectTrigger id={`${uid}-status`}>
+        <Select
+          value={status}
+          onValueChange={(value) => {
+            setStatus(value);
+            setChosenByHand(true);
+            setAutoPlayed(false);
+          }}
+        >
+          <SelectTrigger
+            id={`${uid}-status`}
+            aria-describedby={autoPlayed ? `${uid}-status-note` : undefined}
+          >
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -126,6 +164,15 @@ export function ResultForm({
             ))}
           </SelectContent>
         </Select>
+        {autoPlayed && status === "played" ? (
+          <p
+            id={`${uid}-status-note`}
+            className="text-small text-success"
+            aria-live="polite"
+          >
+            Marked as played — the result will count.
+          </p>
+        ) : null}
       </div>
 
       <div className="flex flex-wrap gap-4">

@@ -1,0 +1,55 @@
+/**
+ * The honest result save (spec A4), as pure decisions the form asks.
+ *
+ * Saving two scores while the status still says "Scheduled" used to toast
+ * "Result saved." over a match that did not count. Now the form moves the
+ * status to Played the moment both scores are in, and the toast says what was
+ * actually stored.
+ */
+
+/** A score box's text, as a whole number of goals, or null when it is not one. */
+export function scoreValue(text: string): number | null {
+  const trimmed = text.trim();
+  if (!/^\d+$/.test(trimmed)) return null;
+  return Number(trimmed);
+}
+
+/**
+ * The status the form should show after a score was typed.
+ *
+ * Only a still-Scheduled match with both scores filled moves, and only when
+ * the admin has not picked a status by hand: once they have, their choice is
+ * the answer, even if it is "Scheduled".
+ */
+export function statusAfterScoreEdit({
+  status,
+  home,
+  away,
+  chosenByHand,
+}: {
+  status: string;
+  home: string;
+  away: string;
+  chosenByHand: boolean;
+}): string {
+  if (chosenByHand || status !== "scheduled") return status;
+  return scoreValue(home) !== null && scoreValue(away) !== null ? "played" : status;
+}
+
+/** The success toast, naming the outcome that was saved. */
+export function savedMessage(status: string): string {
+  switch (status) {
+    case "played":
+      return "Result saved.";
+    case "scheduled":
+      return "Scores saved; the match is still scheduled and doesn't count yet.";
+    case "live":
+      return "Saved; the match is live and doesn't count yet.";
+    case "postponed":
+      return "Saved; the match is postponed and doesn't count.";
+    case "bye":
+      return "Saved as a bye.";
+    default:
+      return "Saved.";
+  }
+}
