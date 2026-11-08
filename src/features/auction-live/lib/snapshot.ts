@@ -29,9 +29,16 @@ export type Snapshot = { auction: AuctionRow; lots: LotRow[]; clubs: ClubRow[]; 
 export type Change =
   | { table: "auctions"; eventType: "UPDATE" | "INSERT"; new: Partial<AuctionRow> }
   | { table: "auction_lots"; eventType: "UPDATE" | "INSERT"; new: Partial<LotRow> & { id: string } }
-  | { table: "auction_bids"; eventType: "UPDATE" | "INSERT"; new: BidRow };
+  | { table: "auction_bids"; eventType: "UPDATE" | "INSERT"; new: BidRow }
+  | { table: "auction_lots" | "auction_bids"; eventType: "DELETE"; old: { id: string } };
 
 export function applyChange(s: Snapshot, c: Change): { next: Snapshot; refreshClubs: boolean } {
+  if (c.eventType === "DELETE") {
+    if (c.table === "auction_lots") {
+      return { next: { ...s, lots: s.lots.filter((l) => l.id !== c.old.id) }, refreshClubs: true };
+    }
+    return { next: { ...s, bids: s.bids.filter((b) => b.id !== c.old.id) }, refreshClubs: false };
+  }
   switch (c.table) {
     case "auctions":
       return { next: { ...s, auction: { ...s.auction, ...c.new } }, refreshClubs: false };

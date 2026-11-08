@@ -31,6 +31,21 @@ describe("applyChange", () => {
   });
 });
 
+describe("applyChange DELETE", () => {
+  it("removes a deleted lot and asks for a club refresh", () => {
+    const { next, refreshClubs } = applyChange(base, { table: "auction_lots", eventType: "DELETE", old: { id: "l1" } });
+    expect(next.lots).toHaveLength(0);
+    expect(refreshClubs).toBe(true);
+  });
+  it("removes a deleted bid", () => {
+    const bid = { id: "b1", lot_id: "l1", team_id: "t", amount_tenths: 10, placed_at: "x", on_behalf: false, void: false };
+    const one = applyChange(base, { table: "auction_bids", eventType: "INSERT", new: bid }).next;
+    const { next, refreshClubs } = applyChange(one, { table: "auction_bids", eventType: "DELETE", old: { id: "b1" } });
+    expect(next.bids).toHaveLength(0);
+    expect(refreshClubs).toBe(false);
+  });
+});
+
 describe("remainingMs", () => {
   it("counts down from ends_at by server time", () => {
     expect(remainingMs(base, Date.parse("2026-11-09T10:00:10.000Z"))).toBe(10_000);
