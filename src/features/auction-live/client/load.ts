@@ -2,10 +2,10 @@
 import { browserClient } from "@/lib/supabase-browser";
 import type { BidRow, ClubRow, LotRow, Snapshot } from "../lib/snapshot";
 
-/** The auction worth showing: the newest one not yet confirmed. */
+/** The auction worth showing: the newest one that has started and is not yet confirmed. */
 export async function findOpenAuction(): Promise<string | null> {
   const { data, error } = await browserClient()
-    .from("auctions").select("id").neq("status", "confirmed")
+    .from("auctions").select("id").in("status", ["live", "paused", "finished"])
     .order("created_at", { ascending: false }).limit(1).maybeSingle();
   if (error) throw new Error("Could not look up the auction.");
   return data?.id ?? null;

@@ -595,7 +595,7 @@ function SettingsTab({
   const valid =
     Number.isInteger(nums[0]) && nums[0] >= 6 && nums[0] <= 300 &&
     step.trim() !== "" && Math.abs(stepCr * 10 - stepTenths) < 1e-6 && stepTenths >= 1 && stepTenths <= 100 &&
-    Number.isInteger(nums[2]) && nums[2] >= 0 && nums[2] <= 30;
+    gap.trim() !== "" && Number.isInteger(nums[2]) && nums[2] >= 0 && nums[2] <= 30;
 
   return (
     <div className="flex flex-col gap-6">

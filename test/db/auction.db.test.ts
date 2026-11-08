@@ -271,6 +271,7 @@ const run = <T = unknown>(sub: string, sql: string, params: unknown[] = []) =>
 /** The real path: create → clubs → pool → start, through the admin functions. */
 async function viaAdmin(positions: ("GK" | "DF" | "MF" | "FW")[] = ["MF", "MF", "MF"]) {
   const adm = await admin();
+  await db.query("update seasons set status = 'upcoming' where status = 'active'"); // confirm refuses while another season is active
   const season = (await one<{ id: string }>(
     "insert into seasons (number, name, slug, status) values (92, 'Season 92', 'season-92', 'upcoming') returning id",
   )).id;
@@ -389,6 +390,15 @@ describe("admin functions (§4)", () => {
     expect(p.team_id).toBe(x.clubs.a);
     expect((await one<{ status: string }>("select status from auctions where id = $1", [x.auction])).status).toBe("confirmed");
   });
+  it("confirm refuses while another season is active", async () => {
+    const x = await viaAdmin(["GK", "MF"]);
+    await run(x.adm, "select auction_start($1)", [x.auction]);
+    await run(x.adm, "select auction_finish($1)", [x.auction]);
+    await db.query("insert into seasons (number, name, slug, status) values (94, 'Season 94', 'season-94', 'active')");
+    await expect(run(x.adm, "select auction_confirm($1, 'CONFIRM SEASON 92')", [x.auction])).rejects.toThrow(/Close .* first/);
+    await db.query("delete from seasons where number = 94");
+  });
+
   it("finish refuses while the current player has a top bid", async () => {
     const x = await viaAdmin();
     await run(x.adm, "select auction_start($1)", [x.auction]);

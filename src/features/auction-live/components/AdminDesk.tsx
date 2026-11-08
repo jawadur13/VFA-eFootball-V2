@@ -64,12 +64,12 @@ export function AdminDesk({ auctionId }: { auctionId: string }) {
   const saveSettings = async (e: React.FormEvent) => {
     e.preventDefault();
     const timer = Number(f.timer), gap = Number(f.gap);
-    const parsedStep = parseStepCR(f.step);
-    const step = parsedStep ?? 0;
-    if (!Number.isInteger(timer) || timer < 1) return setError("The timer must be a whole number of seconds, at least 1.");
-    if (!Number.isInteger(gap) || gap < 0) return setError("The gap must be a whole number of seconds, 0 or more.");
-    if (parsedStep === null) return setError("Use one decimal, e.g. 0.2");
-    if (step < 1) return setError("The bid step must be at least 0.1 CR.");
+    const step = parseStepCR(f.step);
+    if (f.timer.trim() === "" || !Number.isInteger(timer) || timer < 6 || timer > 300)
+      return setError("The timer must be a whole number of seconds, 6 to 300.");
+    if (f.gap.trim() === "" || !Number.isInteger(gap) || gap < 0 || gap > 30)
+      return setError("The gap must be a whole number of seconds, 0 to 30.");
+    if (step === null || step < 1 || step > 100) return setError("The bid step must be 0.1 to 10.0 CR, one decimal.");
     if (await run("auction_settings", { p_auction: a.id, p_timer: timer, p_step: step, p_gap: gap })) {
       setFields(null);
       setSaved(true);

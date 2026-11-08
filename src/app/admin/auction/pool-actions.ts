@@ -15,7 +15,10 @@ export type PoolDecision =
 type Assign = Extract<PoolDecision, { action: "assign" }>;
 type Create = Extract<PoolDecision, { action: "create" }>;
 
-const norm = (name: string) => name.trim().toLowerCase().replace(/\s+/g, " ");
+/** Mirrors players.search_key (0018): accents folded, lower case, only a-z0-9. */
+const keyOf = (name: string) =>
+  name.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+const tidy = (name: string) => name.trim().replace(/\s+/g, " ");
 const POSITIONS = new Set(["GK", "DF", "MF", "FW"]);
 const list = (names: string[]) => names.slice(0, 8).join(", ") + (names.length > 8 ? "…" : "");
 const READ_FAIL = "Could not read last season's squads — nothing was changed.";
@@ -84,16 +87,30 @@ export async function applyPool(
     if (retired.length > 0)
       return fail(`Retired, cannot join the pool: ${list(retired.map(nameOf))}. Nothing was added.`);
 
-    const assignedNames = new Set(ids.map((id) => norm(nameOf(id))));
-    const seenNames = new Set<string>();
-    const dupNames: string[] = [];
+    const assignedKeys = new Set(ids.map((id) => keyOf(nameOf(id))));
+    const seenKeys = new Set<string>();
+    const clashes: string[] = [];
     for (const c of creates) {
-      const key = norm(c.name);
+      const key = keyOf(c.name);
       if (!key) return fail("A new player has no name. Nothing was added.");
-      if (seenNames.has(key) || assignedNames.has(key)) dupNames.push(c.name);
-      seenNames.add(key);
+      if (seenKeys.has(key) || assignedKeys.has(key)) clashes.push(tidy(c.name));
+      seenKeys.add(key);
     }
-    if (dupNames.length > 0) return fail(`Listed twice: ${list(dupNames)}. Nothing was added.`);
+    const createKeys = [...seenKeys];
+    for (let i = 0; i < createKeys.length; i += 100) {
+      const { data, error } = await supabase
+        .from("players")
+        .select("name, search_key")
+        .in("search_key", createKeys.slice(i, i + 100));
+      if (error) return fail(GENERIC);
+      const found = new Set((data ?? []).map((p) => p.search_key));
+      for (const c of creates)
+        if (found.has(keyOf(c.name)) && !clashes.includes(tidy(c.name))) clashes.push(tidy(c.name));
+    }
+    if (clashes.length > 0)
+      return fail(
+        `${list(clashes)} already exists — pick them in the preview, or add a disambiguator in Players.`,
+      );
 
     const { data: existing, error: existingError } = await supabase
       .from("auction_lots")
@@ -115,55 +132,50 @@ export async function applyPool(
     if (prevError) return fail(READ_FAIL);
     const prevClub = new Map<string, string>();
     if (prev) {
-      const { data: spells, error } = await supabase
-        .from("roster_memberships")
-        .select("player_id, joined_on, left_on, teams(name)")
-        .eq("season_id", prev.id)
-        .order("joined_on", { ascending: true })
-        .order("left_on", { ascending: true, nullsFirst: false });
-      if (error) return fail(READ_FAIL);
-      // Later spells overwrite earlier ones: the latest (or open) spell wins.
-      for (const s of spells ?? [])
-        prevClub.set(s.player_id, (s.teams as { name: string } | null)?.name ?? "");
+      for (let i = 0; ; i += 1000) {
+        const { data: spells, error } = await supabase
+          .from("roster_memberships")
+          .select("player_id, joined_on, left_on, teams(name)")
+          .eq("season_id", prev.id)
+          .order("joined_on", { ascending: true })
+          .order("left_on", { ascending: true, nullsFirst: false })
+          .range(i, i + 999);
+        if (error) return fail(READ_FAIL);
+        // Later spells overwrite earlier ones: the latest (or open) spell wins.
+        for (const s of spells ?? [])
+          prevClub.set(s.player_id, (s.teams as { name: string } | null)?.name ?? "");
+        if ((spells?.length ?? 0) < 1000) break;
+      }
     }
 
     // --- write ----------------------------------------------------------
-    const rows: { player_id: string; position: Position }[] = [];
-    const created: { id: string; name: string }[] = [];
-    let createFailure: string | null = null;
-    for (const d of decisions) {
-      if (d.action === "skip") continue;
-      if (d.action === "assign") {
-        rows.push({ player_id: d.playerId, position: d.position });
-        continue;
-      }
+    // One statement: all new players are created, or none.
+    let created: { id: string; name: string }[] = [];
+    if (creates.length > 0) {
       const { data, error } = await supabase
         .from("players")
-        .insert({ name: d.name.trim(), position: d.position })
-        .select("id")
-        .single();
-      if (error || !data) {
-        createFailure = d.name;
-        break;
-      }
-      created.push({ id: data.id, name: d.name.trim() });
-      rows.push({ player_id: data.id, position: d.position });
+        .insert(creates.map((c) => ({ name: tidy(c.name), position: c.position })))
+        .select("id, name");
+      if (error || !data || data.length !== creates.length)
+        return fail(
+          error?.code === "23505"
+            ? "One of the new players already exists. Nothing was changed."
+            : "Could not create the new players. Nothing was changed.",
+        );
+      created = data;
+      invalidate(["players"], ["/admin/players", "/admin/auction"]);
     }
-    if (created.length > 0) invalidate(["players"], ["/admin/players", "/admin/auction"]);
+    const createdByName = new Map(created.map((c) => [c.name, c.id]));
+
+    const rows: { player_id: string; position: Position }[] = [];
+    for (const d of decisions) {
+      if (d.action === "skip") continue;
+      if (d.action === "assign") rows.push({ player_id: d.playerId, position: d.position });
+      else rows.push({ player_id: createdByName.get(tidy(d.name))!, position: d.position });
+    }
 
     const orphaned = (reason: string) =>
       `${created.length} new players were created but not added to the pool: ${list(created.map((c) => c.name))}. Paste them again — they will now match. (${reason})`;
-
-    if (createFailure) {
-      if (created.length === 0) return fail(`Could not create ${createFailure}. Nothing was changed.`);
-      await writeAudit(actor, {
-        action: "auction.pool_failed",
-        entity: "auctions",
-        entityId: auctionId,
-        after: { created, failed_on: createFailure },
-      });
-      return fail(orphaned(`Could not create ${createFailure}`));
-    }
 
     const payload = rows.map((r) => ({ ...r, prev_club_name: prevClub.get(r.player_id) ?? null }));
     const { data: added, error } = await supabase.rpc("auction_add_lots", {

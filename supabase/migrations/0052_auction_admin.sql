@@ -321,6 +321,10 @@ begin
   if upper(trim(coalesce(p_phrase, ''))) is distinct from 'CONFIRM ' || upper(v_name) then
     raise exception 'Type CONFIRM % to confirm.', upper(v_name);
   end if;
+  if exists (select 1 from seasons where status = 'active' and id <> a.season_id) then
+    raise exception 'Close % first — confirming moves players'' current club.',
+      (select name from seasons where status = 'active' and id <> a.season_id limit 1);
+  end if;
 
   perform set_config('vfa.internal_write', 'on', true);
 
