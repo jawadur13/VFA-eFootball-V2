@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Hind_Siliguri, Inter, Sora } from "next/font/google";
 import { Suspense } from "react";
 import { NavigationProgress } from "@/components/navigation-progress";
+import { ShellScript } from "@/components/shell-script";
 import { Toaster } from "@/components/ui/sonner";
 import { SITE_URL } from "@/lib/site-url";
 import { DEFAULT_OG_IMAGE, OG_BASE } from "@/lib/og";
@@ -107,7 +108,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${sora.variable} ${hindSiliguri.variable} h-full antialiased`}>
+    <html
+      lang="en"
+      className={`${inter.variable} ${sora.variable} ${hindSiliguri.variable} h-full antialiased`}
+      // `data-shell` is written by ShellScript before React hydrates.
+      suppressHydrationWarning
+    >
+      <head>
+        {/* Installed app or browser tab, decided before first paint (spec §4.1). */}
+        <ShellScript />
+      </head>
       <body className="min-h-full flex flex-col bg-bg text-fg-body">
         {/*
           Chrome fires `beforeinstallprompt` once, often before React has
