@@ -7,6 +7,7 @@ import { Breadcrumbs } from "@/components/web-shell/breadcrumbs";
 import { SeasonBreadcrumbs } from "@/components/web-shell/season-breadcrumbs";
 import { getSeasonBySlug, listSwitchableSeasons } from "@/server/public/seasons";
 import { Badge } from "@/components/ui/badge";
+import { PageContainer } from "@/components/ui/page-container";
 import { ArchiveNav } from "./archive-nav";
 import { SeasonTitle } from "./season-title";
 
@@ -39,7 +40,7 @@ export default async function ArchivedSeasonLayout({
   const crumbSeason = { slug: season.slug, name: season.name };
 
   return (
-    <div className="flex flex-col gap-6">
+    <PageContainer kind="data" className="flex flex-col gap-6">
       {/* The subpage comes from the URL; until it is read, the trail ends at the season. */}
       <Suspense fallback={<Breadcrumbs items={[{ label: "Seasons", href: "/seasons" }, { label: season.name }]} />}>
         <SeasonBreadcrumbs season={crumbSeason} competitions={competitions} />
@@ -61,6 +62,6 @@ export default async function ArchivedSeasonLayout({
       <ArchiveNav slug={slug} seasons={seasons} />
 
       {children}
-    </div>
+    </PageContainer>
   );
 }

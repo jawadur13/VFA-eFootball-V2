@@ -48,7 +48,7 @@ export function LiveView() {
   }
   // From 1920 px the view breaks out of the site's 1152 px column (up to 1760 px) for a projector.
   return (
-    <div lang={lang} className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 min-[1920px]:w-auto min-[1920px]:max-w-none min-[1920px]:mx-[calc(50%_-_min(880px,50vw_-_2rem))]">
+    <div lang={lang} className="mx-auto flex w-full max-w-6xl flex-col gap-6 py-6 min-[1920px]:w-auto min-[1920px]:max-w-none min-[1920px]:mx-[calc(50%_-_min(880px,50vw_-_2rem))]">
       <div className="flex items-center justify-between">
         <h1 className="text-title font-display text-fg">{t.title}</h1>
         <button type="button" onClick={toggle} className="min-h-11 rounded-md border border-border px-3 text-small text-fg">{t.switchTo}</button>

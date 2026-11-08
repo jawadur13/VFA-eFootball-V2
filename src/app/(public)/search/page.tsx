@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PageContainer } from "@/components/ui/page-container";
 import { search, type SearchHit, type SearchKind } from "@/server/public/search";
 import { RemoteImage } from "@/components/public/remote-image";
 import { TeamCrest } from "@/components/public/team-crest";
@@ -82,57 +83,59 @@ export default async function SearchPage({
   })).filter((group) => group.hits.length > 0);
 
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader
-        title="Search"
-        description={
-          q
-            ? `${hits.length} result${hits.length === 1 ? "" : "s"} for “${q}”.`
-            : "Clubs, players, managers and news — all at once."
-        }
-      />
+    <PageContainer kind="data">
+      <div className="flex flex-col gap-6">
+        <PageHeader
+          title="Search"
+          description={
+            q
+              ? `${hits.length} result${hits.length === 1 ? "" : "s"} for “${q}”.`
+              : "Clubs, players, managers and news — all at once."
+          }
+        />
 
-      <FilterBar params={["q"]} search={<SearchInput placeholder="Search the site" className="sm:w-96" />} />
+        <FilterBar params={["q"]} search={<SearchInput placeholder="Search the site" className="sm:w-96" />} />
 
-      {q.length === 0 ? (
-        <EmptyState>Type a name to search.</EmptyState>
-      ) : q.length < 2 ? (
-        <EmptyState>
-          A single letter matches almost everything — try two or more.
-        </EmptyState>
-      ) : groups.length === 0 ? (
-        <EmptyState>
-          Nothing matches “{q}”. Check the spelling, or try part of a name.
-        </EmptyState>
-      ) : (
-        <div className="flex flex-col gap-8">
-          {groups.map((group) => (
-            <section key={group.kind} className="flex flex-col gap-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-subtitle font-display text-fg">{group.heading}</h2>
-                <Link
-                  href={group.all}
-                  className="text-small text-accent-blue hover:underline"
-                >
-                  {group.allLabel} →
-                </Link>
-              </div>
-              <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                {group.hits.map((hit) => (
-                  <Hit key={`${hit.kind}-${hit.id}`} hit={hit} />
-                ))}
-              </ul>
-            </section>
-          ))}
+        {q.length === 0 ? (
+          <EmptyState>Type a name to search.</EmptyState>
+        ) : q.length < 2 ? (
+          <EmptyState>
+            A single letter matches almost everything — try two or more.
+          </EmptyState>
+        ) : groups.length === 0 ? (
+          <EmptyState>
+            Nothing matches “{q}”. Check the spelling, or try part of a name.
+          </EmptyState>
+        ) : (
+          <div className="flex flex-col gap-8">
+            {groups.map((group) => (
+              <section key={group.kind} className="flex flex-col gap-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="text-subtitle font-display text-fg">{group.heading}</h2>
+                  <Link
+                    href={group.all}
+                    className="text-small text-accent-blue hover:underline"
+                  >
+                    {group.allLabel} →
+                  </Link>
+                </div>
+                <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  {group.hits.map((hit) => (
+                    <Hit key={`${hit.kind}-${hit.id}`} hit={hit} />
+                  ))}
+                </ul>
+              </section>
+            ))}
 
-          {truncated ? (
-            <p className="text-small text-fg-subtle">
-              Showing the first five of each kind. Narrow the search, or open a full list
-              above.
-            </p>
-          ) : null}
-        </div>
-      )}
-    </div>
+            {truncated ? (
+              <p className="text-small text-fg-subtle">
+                Showing the first five of each kind. Narrow the search, or open a full list
+                above.
+              </p>
+            ) : null}
+          </div>
+        )}
+      </div>
+    </PageContainer>
   );
 }

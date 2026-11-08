@@ -10,7 +10,7 @@ import {
 
 export default function Loading() {
   return (
-    <LoadingShell label="Loading records…" className="gap-10">
+    <LoadingShell container="data" label="Loading records…" className="gap-10">
       <PageHeaderSkeleton titleWidth="w-40" descriptionWidth="w-full max-w-2xl" />
       <StatTilesSkeleton />
       {[2, 3, 3].map((columns, section) => (

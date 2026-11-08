@@ -1,4 +1,5 @@
 import { ScreenTitle } from "@/components/app-shell/screen-title";
+import { PageContainer } from "@/components/ui/page-container";
 import { atLeastOne, isNoParam } from "@/lib/static-params";
 import { JsonLd } from "@/components/json-ld";
 import { breadcrumbs, sportsEvent } from "@/lib/structured-data";
@@ -177,371 +178,373 @@ export default async function MatchPage({
   const awayScorers = scorers.filter((row) => row.teamId === match.awayTeamId);
 
   return (
-    <div className="flex flex-col gap-6">
-      <ScreenTitle title={`${match.homeName ?? "TBD"} vs ${match.awayName ?? "TBD"}`} />
-      <JsonLd
-        data={sportsEvent({
-          id: match.id,
-          homeName: match.homeName,
-          awayName: match.awayName,
-          homeSlug: match.homeSlug,
-          awaySlug: match.awaySlug,
-          competitionName: match.competitionName,
-          status: match.status,
-          homeScore: match.homeScore,
-          awayScore: match.awayScore,
-        })}
-      />
-      <JsonLd
-        data={breadcrumbs(
-          // The same trail as the visible one (archived → the season results), minus the match itself.
-          matchCrumbs(match, current?.slug ?? null).flatMap((crumb) =>
-            crumb.href ? [{ name: crumb.label, path: crumb.href }] : [],
-          ),
-        )}
-      />
-      <Breadcrumbs items={matchCrumbs(match, current?.slug ?? null)} />
+    <PageContainer kind="dashboard">
+      <div className="flex flex-col gap-6">
+        <ScreenTitle title={`${match.homeName ?? "TBD"} vs ${match.awayName ?? "TBD"}`} />
+        <JsonLd
+          data={sportsEvent({
+            id: match.id,
+            homeName: match.homeName,
+            awayName: match.awayName,
+            homeSlug: match.homeSlug,
+            awaySlug: match.awaySlug,
+            competitionName: match.competitionName,
+            status: match.status,
+            homeScore: match.homeScore,
+            awayScore: match.awayScore,
+          })}
+        />
+        <JsonLd
+          data={breadcrumbs(
+            // The same trail as the visible one (archived → the season results), minus the match itself.
+            matchCrumbs(match, current?.slug ?? null).flatMap((crumb) =>
+              crumb.href ? [{ name: crumb.label, path: crumb.href }] : [],
+            ),
+          )}
+        />
+        <Breadcrumbs items={matchCrumbs(match, current?.slug ?? null)} />
 
-      <h1 className="sr-only">
-        {match.homeName ?? "TBD"} vs {match.awayName ?? "TBD"}
-      </h1>
+        <h1 className="sr-only">
+          {match.homeName ?? "TBD"} vs {match.awayName ?? "TBD"}
+        </h1>
 
-      {/* The scoreline. */}
-      <section
-        style={{ ["--comp" as string]: meta.accentVar }}
-        className="comp-wash comp-edge flex flex-col gap-6 overflow-hidden rounded-2xl bg-bg-elev p-5 shadow-e2 sm:p-8"
-      >
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className="flex flex-wrap items-center gap-2">
-            <Image src={meta.logo} alt="" width={28} height={28} />
-            <span className="text-small text-fg-muted">
-              {match.competitionName}
-            </span>
-            {context ? (
-              <span className="text-small text-fg-subtle">{context}</span>
-            ) : null}
-          </span>
-          <span className="flex flex-wrap items-center gap-2">
-            {match.gameweekLabel ? (
-              <span className="text-small text-fg-subtle">
-                {match.gameweekLabel}
-              </span>
-            ) : null}
-            <Badge variant={played ? "default" : "secondary"}>
-              {STATUS_LABEL[match.status]}
-            </Badge>
-          </span>
-        </div>
-
-        <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-start">
-          <Side
-            name={match.homeName}
-            slug={match.homeSlug}
-            logo={match.homeLogo}
-            score={match.homeScore}
-            showScore={played}
-            won={played && match.winnerTeamId === match.homeTeamId}
-            align="left"
-          />
-
-          <div className="flex shrink-0 flex-col items-center gap-1 px-2">
-            <span className="hidden text-display font-display tabular-nums text-fg sm:block">
-              {played ? `${match.homeScore} – ${match.awayScore}` : "v"}
-            </span>
-            {match.isTwoLegged ? (
-              <span className="text-small text-fg-subtle">on aggregate</span>
-            ) : null}
-            {played && match.penalties && match.homePens !== null ? (
+        {/* The scoreline. */}
+        <section
+          style={{ ["--comp" as string]: meta.accentVar }}
+          className="comp-wash comp-edge flex flex-col gap-6 overflow-hidden rounded-2xl bg-bg-elev p-5 shadow-e2 sm:p-8"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <span className="flex flex-wrap items-center gap-2">
+              <Image src={meta.logo} alt="" width={28} height={28} />
               <span className="text-small text-fg-muted">
-                Penalties {match.homePens}–{match.awayPens}
+                {match.competitionName}
               </span>
-            ) : null}
+              {context ? (
+                <span className="text-small text-fg-subtle">{context}</span>
+              ) : null}
+            </span>
+            <span className="flex flex-wrap items-center gap-2">
+              {match.gameweekLabel ? (
+                <span className="text-small text-fg-subtle">
+                  {match.gameweekLabel}
+                </span>
+              ) : null}
+              <Badge variant={played ? "default" : "secondary"}>
+                {STATUS_LABEL[match.status]}
+              </Badge>
+            </span>
           </div>
 
-          <Side
-            name={match.awayName}
-            slug={match.awaySlug}
-            logo={match.awayLogo}
-            score={match.awayScore}
-            showScore={played}
-            won={played && match.winnerTeamId === match.awayTeamId}
-            align="right"
-          />
-        </div>
-      </section>
+          <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-start">
+            <Side
+              name={match.homeName}
+              slug={match.homeSlug}
+              logo={match.homeLogo}
+              score={match.homeScore}
+              showScore={played}
+              won={played && match.winnerTeamId === match.homeTeamId}
+              align="left"
+            />
 
-      {/*
-        A supermatch, from its own page.
+            <div className="flex shrink-0 flex-col items-center gap-1 px-2">
+              <span className="hidden text-display font-display tabular-nums text-fg sm:block">
+                {played ? `${match.homeScore} – ${match.awayScore}` : "v"}
+              </span>
+              {match.isTwoLegged ? (
+                <span className="text-small text-fg-subtle">on aggregate</span>
+              ) : null}
+              {played && match.penalties && match.homePens !== null ? (
+                <span className="text-small text-fg-muted">
+                  Penalties {match.homePens}–{match.awayPens}
+                </span>
+              ) : null}
+            </div>
 
-        Nothing else on this page would tell you: it is an ordinary knockout
-        match with a Gameweek and a score, and it counts in both clubs' records
-        like any other. The tie it settled is the only thing that explains why
-        these two met a third time.
-      */}
-      {match.decides ? (
-        <section className="flex flex-col gap-3">
-          <h2 className="text-subtitle font-display text-fg">Supermatch</h2>
-          <p className="text-body text-fg-muted">
-            {match.decides.roundLabel ?? "The tie"} finished level —{" "}
-            <Link
-              href={`/matches/${match.decides.id}`}
-              className="hover:underline"
-            >
-              {match.decides.homeName} {match.decides.homeScore}–
-              {match.decides.awayScore} {match.decides.awayName} on aggregate
-            </Link>
-            . This match decided it
-            {match.decides.winnerName ? (
-              <>
-                , and{" "}
-                {match.decides.winnerSlug ? (
-                  <Link
-                    href={`/teams/${match.decides.winnerSlug}`}
-                    className="hover:underline"
-                  >
-                    {match.decides.winnerName}
-                  </Link>
-                ) : (
-                  match.decides.winnerName
-                )}{" "}
-                went through
-              </>
-            ) : null}
-            .
-          </p>
+            <Side
+              name={match.awayName}
+              slug={match.awaySlug}
+              logo={match.awayLogo}
+              score={match.awayScore}
+              showScore={played}
+              won={played && match.winnerTeamId === match.awayTeamId}
+              align="right"
+            />
+          </div>
         </section>
-      ) : null}
 
-      {/*
-        Both legs of the tie, from either side of it: the tie's own page lists
-        them, and a leg's page shows the pair with itself marked.
-      */}
-      {legs.length > 0 ? (
-        <section className="flex flex-col gap-3">
-          <h2 className="text-subtitle font-display text-fg">
-            {match.isTwoLegged ? "Both legs" : "The tie"}
-          </h2>
-          {!match.isTwoLegged && match.tie ? (
+        {/*
+          A supermatch, from its own page.
+
+          Nothing else on this page would tell you: it is an ordinary knockout
+          match with a Gameweek and a score, and it counts in both clubs' records
+          like any other. The tie it settled is the only thing that explains why
+          these two met a third time.
+        */}
+        {match.decides ? (
+          <section className="flex flex-col gap-3">
+            <h2 className="text-subtitle font-display text-fg">Supermatch</h2>
             <p className="text-body text-fg-muted">
+              {match.decides.roundLabel ?? "The tie"} finished level —{" "}
               <Link
-                href={`/matches/${match.tie.id}`}
+                href={`/matches/${match.decides.id}`}
                 className="hover:underline"
               >
-                {match.tie.homeScore}–{match.tie.awayScore} on aggregate
+                {match.decides.homeName} {match.decides.homeScore}–
+                {match.decides.awayScore} {match.decides.awayName} on aggregate
               </Link>
-              {match.tie.deciderMatchId ? (
+              . This match decided it
+              {match.decides.winnerName ? (
                 <>
-                  {" · "}
-                  <Link
-                    href={`/matches/${match.tie.deciderMatchId}`}
-                    className="hover:underline"
-                  >
-                    settled by a supermatch
-                  </Link>
-                </>
-              ) : null}
-              {match.tie.winnerName ? (
-                <>
-                  {" · "}
-                  {match.tie.winnerSlug ? (
+                  , and{" "}
+                  {match.decides.winnerSlug ? (
                     <Link
-                      href={`/teams/${match.tie.winnerSlug}`}
+                      href={`/teams/${match.decides.winnerSlug}`}
                       className="hover:underline"
                     >
-                      {match.tie.winnerName}
+                      {match.decides.winnerName}
                     </Link>
                   ) : (
-                    match.tie.winnerName
+                    match.decides.winnerName
                   )}{" "}
-                  advanced
+                  went through
                 </>
               ) : null}
-            </p>
-          ) : null}
-
-          {/*
-            The tie's own page, saying the same thing from above: level after
-            two legs, and a third match decided it.
-          */}
-          {match.isTwoLegged && match.deciderMatchId ? (
-            <p className="text-body text-fg-muted">
-              Level after both legs.{" "}
-              <Link
-                href={`/matches/${match.deciderMatchId}`}
-                className="hover:underline"
-              >
-                A supermatch settled it
-              </Link>
               .
             </p>
-          ) : null}
-          <ul className="flex flex-col gap-2">
-            {legs.map((leg) => (
-              <li key={leg.id}>
+          </section>
+        ) : null}
+
+        {/*
+          Both legs of the tie, from either side of it: the tie's own page lists
+          them, and a leg's page shows the pair with itself marked.
+        */}
+        {legs.length > 0 ? (
+          <section className="flex flex-col gap-3">
+            <h2 className="text-subtitle font-display text-fg">
+              {match.isTwoLegged ? "Both legs" : "The tie"}
+            </h2>
+            {!match.isTwoLegged && match.tie ? (
+              <p className="text-body text-fg-muted">
                 <Link
-                  href={`/matches/${leg.id}`}
-                  aria-current={leg.id === match.id ? "page" : undefined}
-                  className={
-                    "flex flex-wrap items-center justify-between gap-3 rounded-xl p-4 shadow-e1 transition-colors hover:bg-bg-hover " +
-                    (leg.id === match.id ? "bg-bg-raised" : "bg-bg-elev")
-                  }
+                  href={`/matches/${match.tie.id}`}
+                  className="hover:underline"
                 >
-                  <span className="flex min-w-0 flex-col">
-                    <span className="text-body text-fg-body">
-                      {leg.homeName} v {leg.awayName}
-                    </span>
-                    <span className="text-small text-fg-subtle">
-                      Leg {leg.leg}
-                      {leg.gameweekLabel ? ` · ${leg.gameweekLabel}` : ""}
-                    </span>
-                  </span>
-                  <span className="text-stat font-display tabular-nums text-fg">
-                    {leg.status === "played"
-                      ? `${leg.homeScore} – ${leg.awayScore}`
-                      : "v"}
-                  </span>
+                  {match.tie.homeScore}–{match.tie.awayScore} on aggregate
                 </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
-
-      {/*
-        The award sits above the goals because it is the shorter answer to
-        "who won it for them" — and unlike the goals it is one name.
-      */}
-      {award ? (
-        <section className="flex flex-col gap-3">
-          <h2 className="text-subtitle font-display text-fg">
-            Man of the match
-          </h2>
-          <Link
-            href={`/players/${award.playerId}`}
-            className="flex flex-wrap items-center gap-3 rounded-xl bg-bg-elev p-4 shadow-e1 transition-colors hover:bg-bg-hover"
-          >
-            <Star className="size-5 shrink-0 text-warning" aria-hidden="true" />
-            <span className="text-subtitle font-display text-fg">
-              {award.playerName}
-            </span>
-            {award.teamName ? (
-              <span className="text-body text-fg-muted">{award.teamName}</span>
+                {match.tie.deciderMatchId ? (
+                  <>
+                    {" · "}
+                    <Link
+                      href={`/matches/${match.tie.deciderMatchId}`}
+                      className="hover:underline"
+                    >
+                      settled by a supermatch
+                    </Link>
+                  </>
+                ) : null}
+                {match.tie.winnerName ? (
+                  <>
+                    {" · "}
+                    {match.tie.winnerSlug ? (
+                      <Link
+                        href={`/teams/${match.tie.winnerSlug}`}
+                        className="hover:underline"
+                      >
+                        {match.tie.winnerName}
+                      </Link>
+                    ) : (
+                      match.tie.winnerName
+                    )}{" "}
+                    advanced
+                  </>
+                ) : null}
+              </p>
             ) : null}
-          </Link>
-        </section>
-      ) : null}
 
-      {/* Who did it. */}
-      {played ? (
-        <section className="flex flex-col gap-3">
-          <h2 className="text-subtitle font-display text-fg">
-            Goals and assists
-          </h2>
-          {scorers.length === 0 ? (
-            <p className="rounded-xl bg-bg-elev p-6 text-center text-body text-fg-muted shadow-e1">
-              No goals or assists were recorded for this match.
+            {/*
+              The tie's own page, saying the same thing from above: level after
+              two legs, and a third match decided it.
+            */}
+            {match.isTwoLegged && match.deciderMatchId ? (
+              <p className="text-body text-fg-muted">
+                Level after both legs.{" "}
+                <Link
+                  href={`/matches/${match.deciderMatchId}`}
+                  className="hover:underline"
+                >
+                  A supermatch settled it
+                </Link>
+                .
+              </p>
+            ) : null}
+            <ul className="flex flex-col gap-2">
+              {legs.map((leg) => (
+                <li key={leg.id}>
+                  <Link
+                    href={`/matches/${leg.id}`}
+                    aria-current={leg.id === match.id ? "page" : undefined}
+                    className={
+                      "flex flex-wrap items-center justify-between gap-3 rounded-xl p-4 shadow-e1 transition-colors hover:bg-bg-hover " +
+                      (leg.id === match.id ? "bg-bg-raised" : "bg-bg-elev")
+                    }
+                  >
+                    <span className="flex min-w-0 flex-col">
+                      <span className="text-body text-fg-body">
+                        {leg.homeName} v {leg.awayName}
+                      </span>
+                      <span className="text-small text-fg-subtle">
+                        Leg {leg.leg}
+                        {leg.gameweekLabel ? ` · ${leg.gameweekLabel}` : ""}
+                      </span>
+                    </span>
+                    <span className="text-stat font-display tabular-nums text-fg">
+                      {leg.status === "played"
+                        ? `${leg.homeScore} – ${leg.awayScore}`
+                        : "v"}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+
+        {/*
+          The award sits above the goals because it is the shorter answer to
+          "who won it for them" — and unlike the goals it is one name.
+        */}
+        {award ? (
+          <section className="flex flex-col gap-3">
+            <h2 className="text-subtitle font-display text-fg">
+              Man of the match
+            </h2>
+            <Link
+              href={`/players/${award.playerId}`}
+              className="flex flex-wrap items-center gap-3 rounded-xl bg-bg-elev p-4 shadow-e1 transition-colors hover:bg-bg-hover"
+            >
+              <Star className="size-5 shrink-0 text-warning" aria-hidden="true" />
+              <span className="text-subtitle font-display text-fg">
+                {award.playerName}
+              </span>
+              {award.teamName ? (
+                <span className="text-body text-fg-muted">{award.teamName}</span>
+              ) : null}
+            </Link>
+          </section>
+        ) : null}
+
+        {/* Who did it. */}
+        {played ? (
+          <section className="flex flex-col gap-3">
+            <h2 className="text-subtitle font-display text-fg">
+              Goals and assists
+            </h2>
+            {scorers.length === 0 ? (
+              <p className="rounded-xl bg-bg-elev p-6 text-center text-body text-fg-muted shadow-e1">
+                No goals or assists were recorded for this match.
+              </p>
+            ) : (
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {[
+                  { name: match.homeName, rows: homeScorers },
+                  { name: match.awayName, rows: awayScorers },
+                ].map((side, index) => (
+                  <div
+                    key={index}
+                    className="flex flex-col gap-2 rounded-xl bg-bg-elev p-4 shadow-e1"
+                  >
+                    <span className="text-small tracking-wide text-fg-subtle uppercase">
+                      {side.name ?? "TBD"}
+                    </span>
+                    {side.rows.length === 0 ? (
+                      <span className="text-body text-fg-subtle">
+                        Nothing recorded.
+                      </span>
+                    ) : (
+                      <ul className="flex flex-col gap-1">
+                        {side.rows.map((row) => (
+                          <li key={row.playerId}>
+                            <Link
+                              href={`/players/${row.playerId}`}
+                              className="flex items-center justify-between gap-3 rounded-lg px-2 py-1.5 transition-colors hover:bg-bg-hover"
+                            >
+                              <span className="min-w-0 truncate text-body text-fg">
+                                {row.playerName}
+                              </span>
+                              <span className="flex shrink-0 gap-2 text-small text-fg-muted">
+                                {row.goals > 0 ? (
+                                  <span className="text-fg">
+                                    {row.goals === 1
+                                      ? "Goal"
+                                      : `${row.goals} goals`}
+                                  </span>
+                                ) : null}
+                                {row.assists > 0 ? (
+                                  <span>
+                                    {row.assists === 1
+                                      ? "Assist"
+                                      : `${row.assists} assists`}
+                                  </span>
+                                ) : null}
+                              </span>
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+        ) : null}
+
+        {/* How they arrived. */}
+        {match.homeTeamId && match.awayTeamId ? (
+          <section className="flex flex-col gap-3">
+            <h2 className="text-subtitle font-display text-fg">Form</h2>
+            <p className="text-small text-fg-subtle">
+              Last five across every competition this season, oldest first.
             </p>
-          ) : (
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {[
-                { name: match.homeName, rows: homeScorers },
-                { name: match.awayName, rows: awayScorers },
-              ].map((side, index) => (
+                { name: match.homeName, teamId: match.homeTeamId },
+                { name: match.awayName, teamId: match.awayTeamId },
+              ].map((side) => (
                 <div
-                  key={index}
-                  className="flex flex-col gap-2 rounded-xl bg-bg-elev p-4 shadow-e1"
+                  key={side.teamId}
+                  className="flex items-center justify-between gap-3 rounded-xl bg-bg-elev p-4 shadow-e1"
                 >
-                  <span className="text-small tracking-wide text-fg-subtle uppercase">
+                  <span className="min-w-0 truncate text-body text-fg-body">
                     {side.name ?? "TBD"}
                   </span>
-                  {side.rows.length === 0 ? (
-                    <span className="text-body text-fg-subtle">
-                      Nothing recorded.
-                    </span>
-                  ) : (
-                    <ul className="flex flex-col gap-1">
-                      {side.rows.map((row) => (
-                        <li key={row.playerId}>
-                          <Link
-                            href={`/players/${row.playerId}`}
-                            className="flex items-center justify-between gap-3 rounded-lg px-2 py-1.5 transition-colors hover:bg-bg-hover"
-                          >
-                            <span className="min-w-0 truncate text-body text-fg">
-                              {row.playerName}
-                            </span>
-                            <span className="flex shrink-0 gap-2 text-small text-fg-muted">
-                              {row.goals > 0 ? (
-                                <span className="text-fg">
-                                  {row.goals === 1
-                                    ? "Goal"
-                                    : `${row.goals} goals`}
-                                </span>
-                              ) : null}
-                              {row.assists > 0 ? (
-                                <span>
-                                  {row.assists === 1
-                                    ? "Assist"
-                                    : `${row.assists} assists`}
-                                </span>
-                              ) : null}
-                            </span>
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
+                  <FormGuide results={formOf(side.teamId)} />
                 </div>
               ))}
             </div>
-          )}
-        </section>
-      ) : null}
+          </section>
+        ) : null}
 
-      {/* How they arrived. */}
-      {match.homeTeamId && match.awayTeamId ? (
-        <section className="flex flex-col gap-3">
-          <h2 className="text-subtitle font-display text-fg">Form</h2>
-          <p className="text-small text-fg-subtle">
-            Last five across every competition this season, oldest first.
-          </p>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {[
-              { name: match.homeName, teamId: match.homeTeamId },
-              { name: match.awayName, teamId: match.awayTeamId },
-            ].map((side) => (
-              <div
-                key={side.teamId}
-                className="flex items-center justify-between gap-3 rounded-xl bg-bg-elev p-4 shadow-e1"
-              >
-                <span className="min-w-0 truncate text-body text-fg-body">
-                  {side.name ?? "TBD"}
-                </span>
-                <FormGuide results={formOf(side.teamId)} />
-              </div>
-            ))}
-          </div>
-        </section>
-      ) : null}
-
-      {/* What these two have done to each other before. */}
-      {match.homeTeamId && match.awayTeamId ? (
-        <HeadToHead
-          home={{
-            teamId: match.homeTeamId,
-            name: match.homeName ?? "TBD",
-            slug: match.homeSlug,
-            logo: match.homeLogo,
-          }}
-          away={{
-            teamId: match.awayTeamId,
-            name: match.awayName ?? "TBD",
-            slug: match.awaySlug,
-            logo: match.awayLogo,
-          }}
-          meetings={meetings}
-          exclude={match.id}
-        />
-      ) : null}
-    </div>
+        {/* What these two have done to each other before. */}
+        {match.homeTeamId && match.awayTeamId ? (
+          <HeadToHead
+            home={{
+              teamId: match.homeTeamId,
+              name: match.homeName ?? "TBD",
+              slug: match.homeSlug,
+              logo: match.homeLogo,
+            }}
+            away={{
+              teamId: match.awayTeamId,
+              name: match.awayName ?? "TBD",
+              slug: match.awaySlug,
+              logo: match.awayLogo,
+            }}
+            meetings={meetings}
+            exclude={match.id}
+          />
+        ) : null}
+      </div>
+    </PageContainer>
   );
 }

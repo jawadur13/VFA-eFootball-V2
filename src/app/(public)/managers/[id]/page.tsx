@@ -1,4 +1,5 @@
 import { atLeastOne, isNoParam } from "@/lib/static-params";
+import { PageContainer } from "@/components/ui/page-container";
 import { JsonLd } from "@/components/json-ld";
 import { Breadcrumbs } from "@/components/web-shell/breadcrumbs";
 import { person } from "@/lib/structured-data";
@@ -96,134 +97,136 @@ export default async function ManagerPage({
   );
 
   return (
-    <div className="flex flex-col gap-6">
-      <Breadcrumbs items={[{ label: "Managers", href: "/managers" }, { label: manager.name }]} />
-      <JsonLd
-        data={person({
-          path: `/managers/${manager.id}`,
-          name: manager.name,
-          photoUrl: manager.photo_url,
-          description: manager.bio,
-          teamName: team?.name,
-        })}
-      />
-      <EntityHeader
-        media={
-          <ProfilePhoto
-            src={manager.photo_url}
-            fallback={manager.name.charAt(0)}
-          />
-        }
-        title={
-          <>
-            {manager.name}
-            {manager.nickname ? (
-              <span className="ml-2 font-normal text-fg-muted">
-                &ldquo;{manager.nickname}&rdquo;
-              </span>
-            ) : null}
-          </>
-        }
-        meta={
-          <>
-            {team ? (
-              <Link
-                href={`/teams/${team.slug}`}
-                className="flex items-center gap-2 text-accent-blue hover:underline"
+    <PageContainer kind="dashboard">
+      <div className="flex flex-col gap-6">
+        <Breadcrumbs items={[{ label: "Managers", href: "/managers" }, { label: manager.name }]} />
+        <JsonLd
+          data={person({
+            path: `/managers/${manager.id}`,
+            name: manager.name,
+            photoUrl: manager.photo_url,
+            description: manager.bio,
+            teamName: team?.name,
+          })}
+        />
+        <EntityHeader
+          media={
+            <ProfilePhoto
+              src={manager.photo_url}
+              fallback={manager.name.charAt(0)}
+            />
+          }
+          title={
+            <>
+              {manager.name}
+              {manager.nickname ? (
+                <span className="ml-2 font-normal text-fg-muted">
+                  &ldquo;{manager.nickname}&rdquo;
+                </span>
+              ) : null}
+            </>
+          }
+          meta={
+            <>
+              {team ? (
+                <Link
+                  href={`/teams/${team.slug}`}
+                  className="flex items-center gap-2 text-accent-blue hover:underline"
+                >
+                  <TeamCrest name={team.name} logoUrl={team.logo_url} size={20} />
+                  {team.name}
+                </Link>
+              ) : (
+                <span>Not currently managing a club</span>
+              )}
+              {manager.status === "retired" ? (
+                <Badge variant="outline">Retired</Badge>
+              ) : null}
+            </>
+          }
+        />
+
+        {manager.bio ? (
+          <p className="whitespace-pre-line text-fg-body">{manager.bio}</p>
+        ) : null}
+
+        <SocialRow socials={manager.socials} />
+
+        {past.length > 0 ? (
+          <section className="flex flex-col gap-3">
+            <h2 className="text-subtitle font-display text-fg">Clubs run</h2>
+            <ul className="flex flex-col gap-2">
+              {past.map((club) => (
+                <li
+                  key={club.teamId}
+                  className="flex flex-wrap items-center gap-2 text-body text-fg-body"
+                >
+                  <TeamCrest name={club.name} logoUrl={club.logoUrl} size={20} />
+                  {club.slug ? (
+                    <Link
+                      href={`/teams/${club.slug}`}
+                      className="text-accent-blue hover:underline"
+                    >
+                      {club.name}
+                    </Link>
+                  ) : (
+                    <span>{club.name}</span>
+                  )}
+                  {club.current ? <Badge>Current</Badge> : null}
+                  {club.seasons.length > 0 ? (
+                    <span className="text-fg-muted">
+                      {club.seasons.length === 1
+                        ? `Season ${club.seasons[0]}`
+                        : `Seasons ${[...club.seasons].reverse().join(", ")}`}
+                    </span>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+
+        {team && thisSeason.length > 0 ? (
+          <section className="flex flex-col gap-3">
+            <h2 className="text-subtitle font-display text-fg">
+              {team.name} this season
+            </h2>
+            {thisSeason.map((row) => (
+              <div
+                key={`${row.competitionCode}-${row.seasonId}`}
+                className="flex flex-col gap-2"
               >
-                <TeamCrest name={team.name} logoUrl={team.logo_url} size={20} />
-                {team.name}
-              </Link>
-            ) : (
-              <span>Not currently managing a club</span>
-            )}
-            {manager.status === "retired" ? (
-              <Badge variant="outline">Retired</Badge>
-            ) : null}
-          </>
-        }
-      />
-
-      {manager.bio ? (
-        <p className="whitespace-pre-line text-fg-body">{manager.bio}</p>
-      ) : null}
-
-      <SocialRow socials={manager.socials} />
-
-      {past.length > 0 ? (
-        <section className="flex flex-col gap-3">
-          <h2 className="text-subtitle font-display text-fg">Clubs run</h2>
-          <ul className="flex flex-col gap-2">
-            {past.map((club) => (
-              <li
-                key={club.teamId}
-                className="flex flex-wrap items-center gap-2 text-body text-fg-body"
-              >
-                <TeamCrest name={club.name} logoUrl={club.logoUrl} size={20} />
-                {club.slug ? (
+                <p className="flex flex-wrap items-center gap-2 text-body text-fg-muted">
                   <Link
-                    href={`/teams/${club.slug}`}
+                    href={`/competitions/${row.competitionSlug}`}
                     className="text-accent-blue hover:underline"
                   >
-                    {club.name}
+                    {row.competitionName}
                   </Link>
-                ) : (
-                  <span>{club.name}</span>
-                )}
-                {club.current ? <Badge>Current</Badge> : null}
-                {club.seasons.length > 0 ? (
-                  <span className="text-fg-muted">
-                    {club.seasons.length === 1
-                      ? `Season ${club.seasons[0]}`
-                      : `Seasons ${[...club.seasons].reverse().join(", ")}`}
-                  </span>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
-
-      {team && thisSeason.length > 0 ? (
-        <section className="flex flex-col gap-3">
-          <h2 className="text-subtitle font-display text-fg">
-            {team.name} this season
-          </h2>
-          {thisSeason.map((row) => (
-            <div
-              key={`${row.competitionCode}-${row.seasonId}`}
-              className="flex flex-col gap-2"
-            >
-              <p className="flex flex-wrap items-center gap-2 text-body text-fg-muted">
-                <Link
-                  href={`/competitions/${row.competitionSlug}`}
-                  className="text-accent-blue hover:underline"
-                >
-                  {row.competitionName}
-                </Link>
-                {row.rank ? <span>{ordinal(row.rank)}</span> : null}
-                {row.honour ? (
-                  <Badge>
-                    {row.honour === "champion" ? "Champions" : "Runners-up"}
-                  </Badge>
-                ) : null}
-              </p>
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                <StatTile label="Played" value={row.record.played} />
-                <StatTile label="Won" value={row.record.won} />
-                <StatTile label="Drawn" value={row.record.drawn} />
-                <StatTile label="Lost" value={row.record.lost} />
+                  {row.rank ? <span>{ordinal(row.rank)}</span> : null}
+                  {row.honour ? (
+                    <Badge>
+                      {row.honour === "champion" ? "Champions" : "Runners-up"}
+                    </Badge>
+                  ) : null}
+                </p>
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                  <StatTile label="Played" value={row.record.played} />
+                  <StatTile label="Won" value={row.record.won} />
+                  <StatTile label="Drawn" value={row.record.drawn} />
+                  <StatTile label="Lost" value={row.record.lost} />
+                </div>
               </div>
-            </div>
-          ))}
-          <p className="text-small text-fg-subtle">
-            The club&apos;s record, not a manager&apos;s. Which seasons somebody
-            had a club is on record; how much of each season they were there for
-            is not, so nothing here is a career total.
-          </p>
-        </section>
-      ) : null}
-    </div>
+            ))}
+            <p className="text-small text-fg-subtle">
+              The club&apos;s record, not a manager&apos;s. Which seasons somebody
+              had a club is on record; how much of each season they were there for
+              is not, so nothing here is a career total.
+            </p>
+          </section>
+        ) : null}
+      </div>
+    </PageContainer>
   );
 }
 

@@ -7,7 +7,7 @@ import {
 
 export default function Loading() {
   return (
-    <LoadingShell label="Loading seasons…" className="gap-8">
+    <LoadingShell container="data" label="Loading seasons…" className="gap-8">
       <PageHeaderSkeleton titleWidth="w-40" descriptionWidth="w-full max-w-2xl" />
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {[0, 1].map((index) => (

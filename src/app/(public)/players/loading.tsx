@@ -7,7 +7,7 @@ import {
 
 export default function Loading() {
   return (
-    <LoadingShell label="Loading players…">
+    <LoadingShell container="data" label="Loading players…">
       <PageHeaderSkeleton titleWidth="w-36" descriptionWidth="w-80" />
       <FilterBarSkeleton controls={["sm:w-72", "sm:w-56", "sm:w-44", "sm:w-52"]} />
       <CardGridSkeleton count={12} />

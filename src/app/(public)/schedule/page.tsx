@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PageContainer } from "@/components/ui/page-container";
 import { Star } from "lucide-react";
 import { getCurrentSeason } from "@/server/public/seasons";
 import { listGameweeks } from "@/server/public/gameweeks";
@@ -23,7 +24,7 @@ export default async function SchedulePage({
   const params = await searchParams;
   const season = await getCurrentSeason();
   if (!season) {
-    return <EmptyState>No season is running yet.</EmptyState>;
+    return <PageContainer kind="data"><EmptyState>No season is running yet.</EmptyState></PageContainer>;
   }
 
   const [gameweeks, all, competitions, awards] = await Promise.all([
@@ -52,102 +53,104 @@ export default async function SchedulePage({
     formatLeague(iso, "datetime");
 
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader
-        title="Gameweeks"
-        description={
-          <>
-            {season.name} — every competition on one calendar, with each Gameweek&apos;s
-            submission deadline.
-          </>
-        }
-      />
-
-      <FilterBar params={["q", "competition"]} search={<SearchInput placeholder="Search by club" />}>
-        <FilterSelect
-          param="competition"
-          allLabel="All competitions"
-          label="Competition"
-          options={competitions.map((competition) => ({
-            value: competition.code,
-            label: competition.name,
-          }))}
-        />
-      </FilterBar>
-
-      {gameweeks.length === 0 || (filtered && matches.length === 0) ? (
-        <EmptyState>
-          {filtered ? (
-            "No match in the calendar matches that. Try a shorter search, or clear the filters."
-          ) : (
+    <PageContainer kind="data">
+      <div className="flex flex-col gap-6">
+        <PageHeader
+          title="Gameweeks"
+          description={
             <>
-              No Gameweeks scheduled yet.{" "}
-              <Link href="/competitions" className="text-accent-blue hover:underline">
-                The competitions
-              </Link>{" "}
-              are set up first.
+              {season.name} — every competition on one calendar, with each Gameweek&apos;s
+              submission deadline.
             </>
-          )}
-        </EmptyState>
-      ) : (
-        <div className="flex flex-col gap-8">
-          {gameweeks.map((gw) => {
-            const list = byGameweek.get(gw.number) ?? [];
-            return (
-              <section key={gw.id} className="flex flex-col gap-3">
-                <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="text-subtitle font-display text-fg">
-                    Gameweek {gw.number}
-                    {gw.name ? (
-                      <span className="font-normal text-fg-muted"> — {gw.name}</span>
-                    ) : null}
-                  </h2>
-                  {gw.is_current ? <Badge>Current</Badge> : null}
-                  <Badge variant={gw.status === "completed" ? "secondary" : "outline"}>
-                    {gw.status === "completed" ? "Completed" : "Active"}
-                  </Badge>
-                  <span className="text-body text-fg-subtle">
-                    Deadline {formatDeadline(gw.deadline)}
-                  </span>
-                </div>
+          }
+        />
 
-                {/*
-                  The calendar doubles as the list of past winners, which is
-                  why player of the week needed no page of its own.
-                */}
-                {awards.get(gw.id) ? (
-                  <Link
-                    href={`/players/${awards.get(gw.id)!.playerId}`}
-                    className="flex flex-wrap items-center gap-2 text-body text-fg-muted hover:text-fg"
-                  >
-                    <Star className="size-4 shrink-0 text-warning" aria-hidden="true" />
-                    <span className="text-fg">{awards.get(gw.id)!.playerName}</span>
-                    <span className="text-small">
-                      player of the week
-                      {awards.get(gw.id)!.teamName
-                        ? ` · ${awards.get(gw.id)!.teamName}`
-                        : ""}
+        <FilterBar params={["q", "competition"]} search={<SearchInput placeholder="Search by club" />}>
+          <FilterSelect
+            param="competition"
+            allLabel="All competitions"
+            label="Competition"
+            options={competitions.map((competition) => ({
+              value: competition.code,
+              label: competition.name,
+            }))}
+          />
+        </FilterBar>
+
+        {gameweeks.length === 0 || (filtered && matches.length === 0) ? (
+          <EmptyState>
+            {filtered ? (
+              "No match in the calendar matches that. Try a shorter search, or clear the filters."
+            ) : (
+              <>
+                No Gameweeks scheduled yet.{" "}
+                <Link href="/competitions" className="text-accent-blue hover:underline">
+                  The competitions
+                </Link>{" "}
+                are set up first.
+              </>
+            )}
+          </EmptyState>
+        ) : (
+          <div className="flex flex-col gap-8">
+            {gameweeks.map((gw) => {
+              const list = byGameweek.get(gw.number) ?? [];
+              return (
+                <section key={gw.id} className="flex flex-col gap-3">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h2 className="text-subtitle font-display text-fg">
+                      Gameweek {gw.number}
+                      {gw.name ? (
+                        <span className="font-normal text-fg-muted"> — {gw.name}</span>
+                      ) : null}
+                    </h2>
+                    {gw.is_current ? <Badge>Current</Badge> : null}
+                    <Badge variant={gw.status === "completed" ? "secondary" : "outline"}>
+                      {gw.status === "completed" ? "Completed" : "Active"}
+                    </Badge>
+                    <span className="text-body text-fg-subtle">
+                      Deadline {formatDeadline(gw.deadline)}
                     </span>
-                  </Link>
-                ) : null}
-                {list.length > 0 ? (
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    {list.map((m) => (
-                      <MatchCard key={m.id} match={m} />
-                    ))}
                   </div>
-                ) : (
-                  <p className="text-body text-fg-subtle">
-                    {filtered
-                      ? "Nothing in this Gameweek matches those filters."
-                      : "No matches assigned to this Gameweek yet."}
-                  </p>
-                )}
-              </section>
-            );
-          })}
-        </div>
-      )}
-    </div>
+
+                  {/*
+                    The calendar doubles as the list of past winners, which is
+                    why player of the week needed no page of its own.
+                  */}
+                  {awards.get(gw.id) ? (
+                    <Link
+                      href={`/players/${awards.get(gw.id)!.playerId}`}
+                      className="flex flex-wrap items-center gap-2 text-body text-fg-muted hover:text-fg"
+                    >
+                      <Star className="size-4 shrink-0 text-warning" aria-hidden="true" />
+                      <span className="text-fg">{awards.get(gw.id)!.playerName}</span>
+                      <span className="text-small">
+                        player of the week
+                        {awards.get(gw.id)!.teamName
+                          ? ` · ${awards.get(gw.id)!.teamName}`
+                          : ""}
+                      </span>
+                    </Link>
+                  ) : null}
+                  {list.length > 0 ? (
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      {list.map((m) => (
+                        <MatchCard key={m.id} match={m} />
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-body text-fg-subtle">
+                      {filtered
+                        ? "Nothing in this Gameweek matches those filters."
+                        : "No matches assigned to this Gameweek yet."}
+                    </p>
+                  )}
+                </section>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </PageContainer>
   );
 }

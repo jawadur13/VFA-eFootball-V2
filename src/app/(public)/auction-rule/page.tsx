@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageContainer } from "@/components/ui/page-container";
 import { AuctionExplainer } from "@/features/auction/AuctionExplainer";
 
 /*
@@ -15,5 +16,5 @@ export const metadata: Metadata = {
 };
 
 export default function AuctionRulePage() {
-  return <AuctionExplainer />;
+  return <PageContainer kind="data"><AuctionExplainer /></PageContainer>;
 }

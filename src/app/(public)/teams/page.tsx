@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PageContainer } from "@/components/ui/page-container";
 import { listTeams } from "@/server/public/teams";
 import { TeamCrest } from "@/components/public/team-crest";
 import { EmptyState } from "@/components/public/empty-state";
@@ -40,75 +41,77 @@ export default async function TeamsPage({
   const filtered = Boolean(q || params.status);
 
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader
-        title="Teams"
-        description={
-          filtered
-            ? `${teams.length} of ${all.length} clubs.`
-            : "Every club in the association."
-        }
-      />
-
-      <FilterBar params={["q", "status", "sort"]} search={<SearchInput placeholder="Search clubs or managers" />}>
-        <FilterSelect
-          param="status"
-          allLabel="Active and inactive"
-          label="Status"
-          options={[
-            { value: "active", label: "Active only" },
-            { value: "retired", label: "Inactive only" },
-          ]}
+    <PageContainer kind="data">
+      <div className="flex flex-col gap-6">
+        <PageHeader
+          title="Teams"
+          description={
+            filtered
+              ? `${teams.length} of ${all.length} clubs.`
+              : "Every club in the association."
+          }
         />
-        <SortSelect
-          options={[
-            { value: "name", label: "By club name" },
-            { value: "manager", label: "By manager" },
-          ]}
-        />
-      </FilterBar>
 
-      {teams.length === 0 ? (
-        <EmptyState>
-          {filtered ? (
-            "No club matches that. Try a shorter search, or clear the filters."
-          ) : (
-            <>
-              No clubs registered yet. They appear here as the season is set up —{" "}
-              <Link href="/rules" className="text-accent-blue hover:underline">
-                the rulebook
-              </Link>{" "}
-              explains how a club joins.
-            </>
-          )}
-        </EmptyState>
-      ) : (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {teams.map((team) => (
-            <Link
-              key={team.id}
-              data-slot="team-card"
-              href={`/teams/${team.slug}`}
-              className="flex items-center gap-3 rounded-xl bg-bg-elev p-4 shadow-e1 transition-colors hover:bg-bg-hover"
-            >
-              <TeamCrest name={team.name} logoUrl={team.logoUrl} size={44} />
-              <div className="flex min-w-0 flex-col">
-                <span className="flex items-center gap-2 font-medium text-fg">
-                  <span className="truncate">{team.name}</span>
-                  {team.retired ? (
-                    <Badge variant="outline" className="shrink-0">
-                      Inactive
-                    </Badge>
-                  ) : null}
-                </span>
-                <span className="truncate text-body text-fg-muted">
-                  {team.managerName ?? "No manager assigned"}
-                </span>
-              </div>
-            </Link>
-          ))}
-        </div>
-      )}
-    </div>
+        <FilterBar params={["q", "status", "sort"]} search={<SearchInput placeholder="Search clubs or managers" />}>
+          <FilterSelect
+            param="status"
+            allLabel="Active and inactive"
+            label="Status"
+            options={[
+              { value: "active", label: "Active only" },
+              { value: "retired", label: "Inactive only" },
+            ]}
+          />
+          <SortSelect
+            options={[
+              { value: "name", label: "By club name" },
+              { value: "manager", label: "By manager" },
+            ]}
+          />
+        </FilterBar>
+
+        {teams.length === 0 ? (
+          <EmptyState>
+            {filtered ? (
+              "No club matches that. Try a shorter search, or clear the filters."
+            ) : (
+              <>
+                No clubs registered yet. They appear here as the season is set up —{" "}
+                <Link href="/rules" className="text-accent-blue hover:underline">
+                  the rulebook
+                </Link>{" "}
+                explains how a club joins.
+              </>
+            )}
+          </EmptyState>
+        ) : (
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {teams.map((team) => (
+              <Link
+                key={team.id}
+                data-slot="team-card"
+                href={`/teams/${team.slug}`}
+                className="flex items-center gap-3 rounded-xl bg-bg-elev p-4 shadow-e1 transition-colors hover:bg-bg-hover"
+              >
+                <TeamCrest name={team.name} logoUrl={team.logoUrl} size={44} />
+                <div className="flex min-w-0 flex-col">
+                  <span className="flex items-center gap-2 font-medium text-fg">
+                    <span className="truncate">{team.name}</span>
+                    {team.retired ? (
+                      <Badge variant="outline" className="shrink-0">
+                        Inactive
+                      </Badge>
+                    ) : null}
+                  </span>
+                  <span className="truncate text-body text-fg-muted">
+                    {team.managerName ?? "No manager assigned"}
+                  </span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        )}
+      </div>
+    </PageContainer>
   );
 }

@@ -6,7 +6,7 @@ import {
 
 export default function Loading() {
   return (
-    <LoadingShell label="Loading…">
+    <LoadingShell container="data" label="Loading…">
       <PageHeaderSkeleton titleWidth="w-56" descriptionWidth="w-80" />
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <TextCardSkeleton />

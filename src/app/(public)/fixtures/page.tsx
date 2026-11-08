@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PageContainer } from "@/components/ui/page-container";
 import { Suspense } from "react";
 import { ListSkeleton } from "@/components/public/list-skeleton";
 import { getCurrentSeason } from "@/server/public/seasons";
@@ -28,19 +29,21 @@ export default async function FixturesPage({
 }) {
   const season = await getCurrentSeason();
   if (!season) {
-    return <EmptyState>No season is running yet.</EmptyState>;
+    return <PageContainer kind="data"><EmptyState>No season is running yet.</EmptyState></PageContainer>;
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader
-        title="Fixtures"
-        description={<>Upcoming matches across all competitions — {season.name}.</>}
-      />
-      <Suspense fallback={<ListSkeleton />}>
-        <FixtureList seasonId={season.id} searchParams={searchParams} />
-      </Suspense>
-    </div>
+    <PageContainer kind="data">
+      <div className="flex flex-col gap-6">
+        <PageHeader
+          title="Fixtures"
+          description={<>Upcoming matches across all competitions — {season.name}.</>}
+        />
+        <Suspense fallback={<ListSkeleton />}>
+          <FixtureList seasonId={season.id} searchParams={searchParams} />
+        </Suspense>
+      </div>
+    </PageContainer>
   );
 }
 

@@ -1,4 +1,5 @@
 import { atLeastOne } from "@/lib/static-params";
+import { PageContainer } from "@/components/ui/page-container";
 import { listCompetitions } from "@/server/public/competitions";
 import { notFound, redirect } from "next/navigation";
 import { getCurrentSeason, listSeasons } from "@/server/public/seasons";
@@ -53,16 +54,18 @@ export default async function CompetitionHubPage({
   }
 
   return (
-    <>
-      <Breadcrumbs
-        className="mb-6"
-        items={[{ label: "Competitions", href: "/competitions" }, { label: competition.name }]}
-      />
-      <CompetitionView
-        competition={competition}
-        seasonName={season.name}
-        archived={false}
-      />
-    </>
+    <PageContainer kind="data">
+      <>
+        <Breadcrumbs
+          className="mb-6"
+          items={[{ label: "Competitions", href: "/competitions" }, { label: competition.name }]}
+        />
+        <CompetitionView
+          competition={competition}
+          seasonName={season.name}
+          archived={false}
+        />
+      </>
+    </PageContainer>
   );
 }

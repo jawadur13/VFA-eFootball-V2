@@ -1,6 +1,7 @@
 import { Skeleton } from "@/components/ui/skeleton";
 import { Surface } from "@/components/ui/surface";
 import { cn } from "@/lib/utils";
+import { PageContainer, type PageKind } from "@/components/ui/page-container";
 
 /*
   The building blocks of every loading state.
@@ -23,17 +24,34 @@ import { cn } from "@/lib/utils";
 export function LoadingShell({
   label,
   className,
+  container,
   children,
 }: {
   /** What is loading, for a screen reader: "Loading standings…". */
   label: string;
   className?: string;
+  /**
+   * The page container to sit in, matching the page it stands in for. Public
+   * `loading.tsx` files pass it (pages choose their own container); leave it
+   * off where an outer layout already supplies one.
+   */
+  container?: PageKind;
   children: React.ReactNode;
 }) {
-  return (
-    <div aria-busy="true" className={cn("flex flex-col gap-6", className)}>
+  const content = (
+    <>
       <span className="sr-only">{label}</span>
       {children}
+    </>
+  );
+  const classes = cn("flex flex-col gap-6", className);
+  return container ? (
+    <PageContainer kind={container} aria-busy="true" className={classes}>
+      {content}
+    </PageContainer>
+  ) : (
+    <div aria-busy="true" className={classes}>
+      {content}
     </div>
   );
 }

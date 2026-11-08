@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { PageContainer } from "@/components/ui/page-container";
 
 export const metadata = { title: "Not found" };
 
 export default function NotFound() {
   return (
-    <div className="flex min-h-[50vh] flex-col items-center justify-center gap-4 py-16 text-center">
+    <PageContainer kind="data" className="flex min-h-[50vh] flex-col items-center justify-center gap-4 py-16 text-center">
       <p className="font-display text-6xl font-bold text-fg-subtle">404</p>
       <div className="flex flex-col gap-1">
         <h1 className="text-title font-display text-fg">
@@ -23,6 +24,6 @@ export default function NotFound() {
           <Link href="/competitions">Browse competitions</Link>
         </Button>
       </div>
-    </div>
+    </PageContainer>
   );
 }

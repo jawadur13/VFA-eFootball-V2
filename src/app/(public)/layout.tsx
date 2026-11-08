@@ -6,7 +6,6 @@ import { WebHeaderFallback } from "@/components/web-shell/live-strip";
 import { SiteFooter } from "@/components/public/site-footer";
 import { InstallPrompt } from "@/components/public/install-prompt";
 import { ChatWidgetLoader } from "@/components/public/chat/chat-widget-loader";
-import { PageContainer } from "@/components/ui/page-container";
 import { ScreenTitleProvider } from "@/components/app-shell/screen-title";
 import { AppBar, AppBarFallback } from "@/components/app-shell/app-bar";
 import { TabBar, TabBarFallback } from "@/components/app-shell/tab-bar";
@@ -44,15 +43,15 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
           <AppBar />
         </Suspense>
         {/*
-          Full width, so a page can choose its own container (spec §5.3). Until
-          a page does, it gets the `data` width — 80rem, a little wider than the
-          old 72rem column. `flex-1` holds the footer at the bottom of a short page.
+          Full width: each page wraps itself in a PageContainer of its own kind
+          (reading / data / dashboard, spec §5.3). `flex-1` holds the footer at
+          the bottom of a short page.
         */}
         <main
           id="main"
           className="w-full flex-1 pt-6 pb-24 sm:pt-8 sm:pb-8 app:pb-[calc(var(--app-tabbar-offset,0px)_+_1.5rem)]"
         >
-          <PageContainer kind="data">{children}</PageContainer>
+          {children}
         </main>
         <SiteFooter />
         {/*

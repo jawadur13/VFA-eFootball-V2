@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageContainer } from "@/components/ui/page-container";
 import { PageHeader } from "@/components/ui/page-header";
 import { MoreScreen } from "@/components/app-shell/more-screen";
 
@@ -16,11 +17,13 @@ export const metadata: Metadata = {
 
 export default function MorePage() {
   return (
-    <div className="flex flex-col gap-6">
-      <div className="mx-auto w-full max-w-2xl">
-        <PageHeader title="More" />
+    <PageContainer kind="dashboard">
+      <div className="flex flex-col gap-6">
+        <div className="mx-auto w-full max-w-2xl">
+          <PageHeader title="More" />
+        </div>
+        <MoreScreen />
       </div>
-      <MoreScreen />
-    </div>
+    </PageContainer>
   );
 }

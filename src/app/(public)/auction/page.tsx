@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageContainer } from "@/components/ui/page-container";
 import { LiveView } from "@/features/auction-live/components/LiveView";
 
 export const metadata: Metadata = {
@@ -7,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function AuctionLivePage() {
-  return <LiveView />;
+  return <PageContainer kind="dashboard"><LiveView /></PageContainer>;
 }

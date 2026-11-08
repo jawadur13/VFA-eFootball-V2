@@ -5,7 +5,7 @@ import {
 
 export default function Loading() {
   return (
-    <LoadingShell label="Loading match…">
+    <LoadingShell container="dashboard" label="Loading match…">
       <Skeleton className="h-5 w-56 max-w-full" />
       <div className="flex flex-col gap-6 overflow-hidden rounded-2xl bg-bg-elev p-5 shadow-e2 sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-3">

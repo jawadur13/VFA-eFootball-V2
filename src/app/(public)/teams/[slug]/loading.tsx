@@ -8,7 +8,7 @@ import {
 
 export default function Loading() {
   return (
-    <LoadingShell label="Loading team…">
+    <LoadingShell container="dashboard" label="Loading team…">
       <EntityHeaderSkeleton />
       <section className="flex flex-col gap-2">
         <div className="flex items-baseline justify-between gap-2">

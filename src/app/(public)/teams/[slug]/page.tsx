@@ -1,4 +1,5 @@
 import { ScreenTitle } from "@/components/app-shell/screen-title";
+import { PageContainer } from "@/components/ui/page-container";
 import { Breadcrumbs } from "@/components/web-shell/breadcrumbs";
 import { HistoryPanel, OpponentsPanel, SquadPanel } from "./team-panels";
 import { atLeastOne } from "@/lib/static-params";
@@ -114,82 +115,84 @@ export default async function TeamProfilePage({
   const formerManagers = manager ? [] : pastManagers;
 
   return (
-    <div className="flex flex-col gap-6">
-      <ScreenTitle title={team.name} />
-      <Breadcrumbs items={[{ label: "Clubs", href: "/teams" }, { label: team.name }]} />
-      <JsonLd
-        data={sportsTeam({
-          name: team.name,
-          slug: team.slug,
-          logoUrl: team.logo_url,
-          description: team.bio,
-          founded: team.founded,
-        })}
-      />
-      <EntityHeader
-        media={<TeamCrest name={team.name} logoUrl={team.logo_url} size={72} />}
-        title={team.name}
-        meta={
-          <>
-            <span>{team.short_name}</span>
-            {manager ? (
-              <Link
-                href={`/managers/${manager.id}`}
-                className="text-accent-blue hover:underline"
-              >
-                {manager.name}
-                {manager.nickname ? ` (${manager.nickname})` : ""}
-              </Link>
-            ) : null}
-            {formerManagers.map((past) =>
-              past.managerId ? (
+    <PageContainer kind="dashboard">
+      <div className="flex flex-col gap-6">
+        <ScreenTitle title={team.name} />
+        <Breadcrumbs items={[{ label: "Clubs", href: "/teams" }, { label: team.name }]} />
+        <JsonLd
+          data={sportsTeam({
+            name: team.name,
+            slug: team.slug,
+            logoUrl: team.logo_url,
+            description: team.bio,
+            founded: team.founded,
+          })}
+        />
+        <EntityHeader
+          media={<TeamCrest name={team.name} logoUrl={team.logo_url} size={72} />}
+          title={team.name}
+          meta={
+            <>
+              <span>{team.short_name}</span>
+              {manager ? (
                 <Link
-                  key={past.managerId}
-                  href={`/managers/${past.managerId}`}
+                  href={`/managers/${manager.id}`}
                   className="text-accent-blue hover:underline"
                 >
-                  {past.name}
+                  {manager.name}
+                  {manager.nickname ? ` (${manager.nickname})` : ""}
                 </Link>
-              ) : (
-                <span key={past.name}>{past.name}</span>
-              ),
-            )}
-            {team.founded ? <span>Est. {team.founded}</span> : null}
-            {team.status === "retired" ? <Badge variant="outline">Inactive</Badge> : null}
-          </>
-        }
-      />
+              ) : null}
+              {formerManagers.map((past) =>
+                past.managerId ? (
+                  <Link
+                    key={past.managerId}
+                    href={`/managers/${past.managerId}`}
+                    className="text-accent-blue hover:underline"
+                  >
+                    {past.name}
+                  </Link>
+                ) : (
+                  <span key={past.name}>{past.name}</span>
+                ),
+              )}
+              {team.founded ? <span>Est. {team.founded}</span> : null}
+              {team.status === "retired" ? <Badge variant="outline">Inactive</Badge> : null}
+            </>
+          }
+        />
 
-      {/*
-        Counted from matches, not summed from tables — a knockout stage has no
-        table, so a sum of tables would lose every cup run the club ever had.
-      */}
-      {history.allTime.played > 0 ? (
-        <section className="flex flex-col gap-2">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="text-subtitle font-display text-fg">All-time record</h2>
-            <span className="text-small text-fg-subtle">
-              {`All competitions, ${history.seasons.length} campaign${
-                history.seasons.length === 1 ? "" : "s"
-              }`}
-            </span>
-          </div>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
-            <StatTile label="Played" value={history.allTime.played} />
-            <StatTile label="Won" value={history.allTime.won} />
-            <StatTile label="Drawn" value={history.allTime.drawn} />
-            <StatTile label="Lost" value={history.allTime.lost} />
-            <StatTile label="Scored" value={history.allTime.goalsFor} />
-            <StatTile label="Conceded" value={history.allTime.goalsAgainst} />
-            <StatTile label="Win rate" value={`${history.allTime.winRate.toFixed(0)}%`} />
-          </div>
-        </section>
-      ) : null}
+        {/*
+          Counted from matches, not summed from tables — a knockout stage has no
+          table, so a sum of tables would lose every cup run the club ever had.
+        */}
+        {history.allTime.played > 0 ? (
+          <section className="flex flex-col gap-2">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h2 className="text-subtitle font-display text-fg">All-time record</h2>
+              <span className="text-small text-fg-subtle">
+                {`All competitions, ${history.seasons.length} campaign${
+                  history.seasons.length === 1 ? "" : "s"
+                }`}
+              </span>
+            </div>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
+              <StatTile label="Played" value={history.allTime.played} />
+              <StatTile label="Won" value={history.allTime.won} />
+              <StatTile label="Drawn" value={history.allTime.drawn} />
+              <StatTile label="Lost" value={history.allTime.lost} />
+              <StatTile label="Scored" value={history.allTime.goalsFor} />
+              <StatTile label="Conceded" value={history.allTime.goalsAgainst} />
+              <StatTile label="Win rate" value={`${history.allTime.winRate.toFixed(0)}%`} />
+            </div>
+          </section>
+        ) : null}
 
-      <Suspense fallback={<ListSkeleton variant="rows" rows={6} />}>
-        <TeamTabs team={team} season={season} searchParams={searchParams} />
-      </Suspense>
-    </div>
+        <Suspense fallback={<ListSkeleton variant="rows" rows={6} />}>
+          <TeamTabs team={team} season={season} searchParams={searchParams} />
+        </Suspense>
+      </div>
+    </PageContainer>
   );
 }
 

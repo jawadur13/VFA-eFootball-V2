@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PageContainer } from "@/components/ui/page-container";
 import { Suspense } from "react";
 import { ListSkeleton } from "@/components/public/list-skeleton";
 import { getCurrentSeason, listSwitchableSeasons } from "@/server/public/seasons";
@@ -28,23 +29,25 @@ type ResultsSearch = Promise<{
 export default async function ResultsPage({ searchParams }: { searchParams: ResultsSearch }) {
   const season = await getCurrentSeason();
   if (!season) {
-    return <EmptyState>No season is running yet.</EmptyState>;
+    return <PageContainer kind="data"><EmptyState>No season is running yet.</EmptyState></PageContainer>;
   }
   const seasons = await listSwitchableSeasons();
 
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader
-        title="Results"
-        description={<>Completed matches across all competitions.</>}
-        action={
-          <SeasonSwitcher seasons={seasons} current={season.slug} section="results" />
-        }
-      />
-      <Suspense fallback={<ListSkeleton lead />}>
-        <ResultList season={season} searchParams={searchParams} />
-      </Suspense>
-    </div>
+    <PageContainer kind="data">
+      <div className="flex flex-col gap-6">
+        <PageHeader
+          title="Results"
+          description={<>Completed matches across all competitions.</>}
+          action={
+            <SeasonSwitcher seasons={seasons} current={season.slug} section="results" />
+          }
+        />
+        <Suspense fallback={<ListSkeleton lead />}>
+          <ResultList season={season} searchParams={searchParams} />
+        </Suspense>
+      </div>
+    </PageContainer>
   );
 }
 
