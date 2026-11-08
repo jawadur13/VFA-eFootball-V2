@@ -3,12 +3,14 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
+import { AUCTION_PROMO } from "@/features/auction/promo";
 
 const LINKS = [
   { href: "/dashboard", label: "Overview" },
   { href: "/dashboard/team", label: "Club branding" },
   { href: "/dashboard/squad", label: "Squad" },
   { href: "/dashboard/profile", label: "My profile" },
+  ...(AUCTION_PROMO ? [{ href: "/dashboard/auction", label: "Auction" }] : []),
 ];
 
 /** One page for each thing a manager can do (D7). */
