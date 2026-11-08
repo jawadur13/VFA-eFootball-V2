@@ -9,6 +9,7 @@ import { digits, L, soldLine, useLiveLang, type Lang } from "../lib/i18n";
 import { LotCard } from "./LotCard";
 import { ClubTable } from "./ClubTable";
 import { BidHistory } from "./BidHistory";
+import { UpcomingView } from "./UpcomingView";
 
 /** Short screen-reader line; changes only on a bid or an outcome, never on the clock tick. */
 function announcement(snap: Snapshot | null, lang: Lang): string {
@@ -54,6 +55,8 @@ export function LiveView() {
     body = <div className="flex flex-col items-start gap-3"><p role="alert" className="text-body text-danger">{t.loadError}</p>{retryBtn(reload)}</div>;
   } else if (!snap) {
     body = <div className="h-64 animate-pulse rounded-2xl bg-bg-elev" />;
+  } else if (snap.auction.status === "setup") {
+    body = <UpcomingView snap={snap} lang={lang} />;
   } else {
     body = (
       <>

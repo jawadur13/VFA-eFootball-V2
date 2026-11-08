@@ -1,0 +1,93 @@
+"use client";
+import { useMemo, useState } from "react";
+import { formatCR, type Position } from "../lib/engine";
+import type { Snapshot } from "../lib/snapshot";
+import { digits, L, type Lang } from "../lib/i18n";
+import { ClubTable } from "./ClubTable";
+
+const POSITIONS: Position[] = ["GK", "DF", "MF", "FW"];
+
+/**
+ * Before the admin presses Start: the settings, every club's starting money,
+ * who is kept, and the pool. The pool is listed by name, never in selling
+ * order — the order is the admin's to reveal one player at a time.
+ */
+export function UpcomingView({ snap, lang, highlight }: { snap: Snapshot; lang: Lang; highlight?: string }) {
+  const t = L[lang];
+  const n = (v: string) => digits(v, lang);
+  const [pos, setPos] = useState<Position | null>(null);
+  const [q, setQ] = useState("");
+
+  const club = (id: string | null) => snap.clubs.find((c) => c.team_id === id)?.name ?? "";
+  const kept = snap.lots
+    .filter((l) => l.status === "kept")
+    .sort((a, b) => club(a.kept_team_id).localeCompare(club(b.kept_team_id)) || (a.keep_rank ?? 0) - (b.keep_rank ?? 0));
+  const pool = useMemo(
+    () => snap.lots.filter((l) => l.status === "queued").sort((a, b) => (a.player_name ?? "").localeCompare(b.player_name ?? "")),
+    [snap.lots],
+  );
+  const counts = Object.fromEntries(POSITIONS.map((p) => [p, pool.filter((l) => l.position === p).length])) as Record<Position, number>;
+  const needle = q.trim().toLowerCase();
+  const shown = pool.filter((l) => (!pos || l.position === pos) && (!needle || (l.player_name ?? "").toLowerCase().includes(needle)));
+
+  const chip = (active: boolean) =>
+    `min-h-11 rounded-md border px-3 text-small ${active ? "border-gold bg-bg-hover text-fg" : "border-border text-fg-muted"}`;
+
+  return (
+    <div className="flex flex-col gap-6">
+      <section className="flex flex-col gap-2 rounded-2xl bg-bg-elev p-5 shadow-e1">
+        <h2 className="text-title font-display text-gold">{t.soon}</h2>
+        <p className="text-body text-fg-muted">{t.soonLead}</p>
+        <p className="text-small text-fg-subtle tabular-nums">
+          {n(String(snap.auction.timer_seconds))} {t.perPlayer} · {t.stepLabel} +{n(formatCR(snap.auction.step_tenths))} CR
+          · {n(String(pool.length))} {t.players}
+        </p>
+      </section>
+
+      <div className="grid gap-4 lg:grid-cols-[2fr_1fr]">
+        <ClubTable clubs={snap.clubs} highlight={highlight} lang={lang} />
+        <section className="flex flex-col gap-2 rounded-xl bg-bg-elev p-4 shadow-e1">
+          <h3 className="text-subtitle font-display text-fg">{t.kept}</h3>
+          {kept.length === 0 ? <p className="text-small text-fg-muted">{t.noKept}</p> : (
+            <ul className="flex flex-col gap-1.5 text-small">
+              {kept.map((l) => (
+                <li key={l.id} className={`flex justify-between gap-3 ${l.kept_team_id === highlight ? "text-gold" : "text-fg"}`}>
+                  <span className="min-w-0 truncate">{l.player_name} <span className="text-fg-subtle">· {l.position}</span></span>
+                  <span className="shrink-0 text-fg-muted">{club(l.kept_team_id)}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
+
+      <section className="flex flex-col gap-3">
+        <h3 className="text-subtitle font-display text-fg">{t.pool}</h3>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" aria-pressed={pos === null} onClick={() => setPos(null)} className={chip(pos === null)}>
+            {t.all} {n(String(pool.length))}
+          </button>
+          {POSITIONS.map((p) => (
+            <button key={p} type="button" aria-pressed={pos === p} onClick={() => setPos(p)} className={chip(pos === p)}>
+              {p} {n(String(counts[p]))}
+            </button>
+          ))}
+        </div>
+        <input
+          type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t.search} aria-label={t.search}
+          className="min-h-11 w-full rounded-md border border-border bg-bg-elev px-3 text-body text-fg sm:max-w-sm"
+        />
+        {shown.length === 0 ? <p className="text-small text-fg-muted">{t.noMatch}</p> : (
+          <ul className="grid gap-x-6 gap-y-1 rounded-xl bg-bg-elev p-4 text-small shadow-e1 sm:grid-cols-2 lg:grid-cols-3">
+            {shown.map((l) => (
+              <li key={l.id} className="flex min-w-0 items-baseline justify-between gap-3 border-b border-border/50 py-1.5">
+                <span className="min-w-0 truncate text-fg">{l.player_name}</span>
+                <span className="shrink-0 text-fg-subtle">{l.position} · {l.prev_club_name ?? t.didntPlay}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </div>
+  );
+}

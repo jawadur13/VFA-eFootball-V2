@@ -99,10 +99,19 @@ export function useAuction(id: string | null, opts: { tickJitterMs?: number } = 
     };
     reloadFn.current = load;
 
+    // Players added to the pool arrive without their names (Realtime carries no
+    // joins), so a burst of additions is followed by one quiet full reload.
+    let reloadTimer: ReturnType<typeof setTimeout> | null = null;
+    const scheduleReload = () => {
+      if (reloadTimer) clearTimeout(reloadTimer);
+      reloadTimer = setTimeout(load, 400);
+    };
+
     const onChange = (table: Change["table"]) => (p: Payload) => {
       const change = (p.eventType === "DELETE"
         ? { table, eventType: "DELETE", old: p.old }
         : { table, eventType: p.eventType, new: p.new }) as Change;
+      if (table === "auction_lots" && p.eventType === "INSERT") scheduleReload();
       const cur = snapRef.current;
       if (pending || !cur) { buffer.push(change); return; }
       const { next, refreshClubs } = applyChange(cur, change);
@@ -112,6 +121,10 @@ export function useAuction(id: string | null, opts: { tickJitterMs?: number } = 
 
     const stopPoll = () => { if (poll) { clearInterval(poll); poll = null; } };
     load();
+    // Club changes (auction_clubs) are not broadcast; during setup, refresh now and then.
+    const setupPoll = setInterval(() => {
+      if (snapRef.current?.auction.status === "setup") load();
+    }, 30_000);
     const channel = sb.channel(`auction:${id}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "auctions", filter: `id=eq.${id}` }, onChange("auctions"))
       .on("postgres_changes", { event: "*", schema: "public", table: "auction_lots", filter: `auction_id=eq.${id}` }, onChange("auction_lots"))
@@ -129,6 +142,8 @@ export function useAuction(id: string | null, opts: { tickJitterMs?: number } = 
       commit(null);
       setError(null);
       if (refreshTimer) clearTimeout(refreshTimer);
+      if (reloadTimer) clearTimeout(reloadTimer);
+      clearInterval(setupPoll);
       stopPoll();
       void sb.removeChannel(channel);
     };
