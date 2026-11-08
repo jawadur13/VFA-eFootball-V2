@@ -7,6 +7,7 @@ import { InstallPrompt } from "@/components/public/install-prompt";
 import { ChatWidgetLoader } from "@/components/public/chat/chat-widget-loader";
 import { PageContainer } from "@/components/ui/page-container";
 import { ScreenTitleProvider } from "@/components/app-shell/screen-title";
+import { AppBar, AppBarFallback } from "@/components/app-shell/app-bar";
 
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -27,6 +28,10 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
             instead of the whole route going dynamic for a bold link. */}
         <Suspense fallback={<div className="h-14 border-b border-border bg-bg" />}>
           <PublicNav />
+        </Suspense>
+        {/* The installed app's bar instead (app: only). Same reason to suspend. */}
+        <Suspense fallback={<AppBarFallback />}>
+          <AppBar />
         </Suspense>
         {/*
           Full width, so a page can choose its own container (spec §5.3). Until
