@@ -26,6 +26,8 @@ const hindSiliguri = Hind_Siliguri({
   variable: "--font-hind-siliguri",
   subsets: ["bengali"],
   weight: ["400", "500", "600", "700"],
+  // Most pages are English: fetch the Bengali files only when Bangla text needs them.
+  preload: false,
 });
 
 const siteName = "Virtual Football Alliance";

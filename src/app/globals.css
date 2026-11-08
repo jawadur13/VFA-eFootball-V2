@@ -280,12 +280,13 @@
 /*
   Bangla rhythm, site-wide: the script's stacked vowel signs need more line
   height, and 13 px small text is too small in it, so 14 px is its floor.
-  Layered so they sit where they belong: the line height is a base default an
-  explicit `leading-*` still overrides, and the size beats `.text-small` by
-  specificity inside the utilities layer.
+  The line height goes on the element that declares the language only, not
+  `:lang(bn)` (which matches every descendant and would undo an inherited
+  `leading-*`). Children inherit it, and any `leading-*` overrides it. The
+  size rule beats `.text-small` by specificity inside the utilities layer.
 */
 @layer base {
-  :lang(bn) {
+  [lang|="bn"] {
     line-height: 1.75;
   }
 }
@@ -509,7 +510,6 @@ html[data-nav-pending] [data-pending-region] {
   line-height: 1.75;
 }
 .auction-scope:lang(bn) .display {
-  line-height: 1.3;
   letter-spacing: 0;
 }
 .auction-scope:lang(bn) .kicker {
@@ -519,16 +519,25 @@ html[data-nav-pending] [data-pending-region] {
 .auction-scope .display {
   font-family: var(--auc-font-display);
   letter-spacing: -0.02em;
-  line-height: 1.08;
 }
 /*
-  White is only the default for display type. Layered, so a `text-auc-*`
-  utility on the same element wins: unlayered, this beat every one of them and
-  turned the dark bar labels and the coloured figures white.
+  White and tight leading are only defaults for display type. Layered, so a
+  `text-auc-*` or `leading-*` utility on the same element wins: unlayered,
+  these beat every one of them (the colour turned the dark bar labels and the
+  coloured figures white).
+  `--tw-leading` is what Tailwind's `text-*` sizes read before their own line
+  height, so setting it keeps display leading on `text-3xl` etc. A `leading-*`
+  utility sets both and still wins.
 */
 @layer base {
   .auction-scope .display {
     color: var(--auc-fg);
+    --tw-leading: 1.08;
+    line-height: 1.08;
+  }
+  .auction-scope:lang(bn) .display {
+    --tw-leading: 1.3;
+    line-height: 1.3;
   }
 }
 .auction-scope .tnum {
