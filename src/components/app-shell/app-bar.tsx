@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ChevronLeft, Search } from "lucide-react";
@@ -50,6 +50,37 @@ function startingStack(storage: Storage | null): string[] {
   return initialStack(stored, { navigationType: entry?.type, referrerSameOrigin });
 }
 
+/*
+  Where the last back/forward traversal landed. Module state, not a ref: the
+  bar sits under a Suspense boundary and can remount during a navigation, and
+  a ref (and a listener added in its effect) would miss the popstate.
+*/
+let poppedTo: string | null = null;
+let listening = false;
+
+function listenForTraversals() {
+  if (listening) return;
+  listening = true;
+  /*
+    The Navigation API announces a traversal before the URL changes, so it is
+    marked before the router re-renders. popstate is the fallback where the
+    API is missing; it can arrive after the router has already handled it.
+  */
+  const nav = (window as Window & { navigation?: EventTarget }).navigation;
+  if (nav) {
+    nav.addEventListener("navigate", (event) => {
+      const e = event as Event & { navigationType?: string; destination?: { url: string } };
+      if (e.navigationType === "traverse" && e.destination) {
+        poppedTo = new URL(e.destination.url).pathname;
+      }
+    });
+    return;
+  }
+  window.addEventListener("popstate", () => {
+    poppedTo = location.pathname;
+  });
+}
+
 /**
  * Keeps the per-tab stack of VFA pages current, so Back can tell an in-app
  * page from another site behind this one.
@@ -57,23 +88,15 @@ function startingStack(storage: Storage | null): string[] {
  * A popstate records the path it landed on. The next pathname change counts
  * as a back/forward traversal only if it is to that path, so a popstate that
  * doesn't change the pathname (a query or hash step) can't mislabel a later
- * ordinary navigation.
+ * ordinary navigation. The app bar's own Back also pops the stack itself
+ * before going back, so it never depends on the event's timing.
  */
 function useHistoryStack(pathname: string) {
-  const popped = useRef<string | null>(null);
-
   useEffect(() => {
-    const onPop = () => {
-      popped.current = location.pathname;
-    };
-    window.addEventListener("popstate", onPop);
-    return () => window.removeEventListener("popstate", onPop);
-  }, []);
-
-  useEffect(() => {
+    listenForTraversals();
     const storage = session();
-    const traversal = popped.current === pathname;
-    popped.current = null;
+    const traversal = poppedTo === pathname;
+    poppedTo = null;
     writeStack(storage, nextStack(startingStack(storage), pathname, traversal));
   }, [pathname]);
 }
@@ -100,6 +123,7 @@ export function AppBar() {
     const step = backStep(readStack(storage), pathname, window.history.length, parent);
     if (step === null) return;
     if (step.type === "back") {
+      writeStack(storage, readStack(storage).slice(0, -1));
       router.back();
       return;
     }
