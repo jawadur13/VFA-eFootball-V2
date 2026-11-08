@@ -7,11 +7,11 @@ import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import {
   ResultForm,
-  PlayerStatForm,
   MotmForm,
   GameweekAssignForm,
   AddSupermatchForm,
 } from "./match-forms";
+import { ResultChecklist, ScorersEditor } from "./scorers-editor";
 import { PageHeader } from "@/components/ui/page-header";
 import { needsSupermatch } from "@/lib/tie";
 
@@ -70,7 +70,7 @@ export default async function MatchDetailPage({
       : Promise.resolve({ data: [] as never[] }),
     supabase
       .from("player_match_stats")
-      .select("player_id, goals, assists, players(name)")
+      .select("player_id, goals, assists")
       .eq("match_id", id),
     season
       ? supabase
@@ -159,6 +159,15 @@ export default async function MatchDetailPage({
 
       {match.home_team_id && match.away_team_id ? (
         <>
+          {canEnterResults && !match.is_two_legged ? (
+            <ResultChecklist
+              status={match.status}
+              homeScore={match.home_score}
+              awayScore={match.away_score}
+              motm={Boolean(match.motm_player_id)}
+              goalsRecorded={(stats ?? []).reduce((sum, s) => sum + s.goals, 0)}
+            />
+          ) : null}
           {/*
             A supermatch, from its own page.
 
@@ -402,6 +411,7 @@ export default async function MatchDetailPage({
                       <MotmForm
                         matchId={match.id}
                         players={playerOptions}
+                        clubOrder={teamIds}
                         current={match.motm_player_id}
                         disabled={match.status !== "played"}
                       />
@@ -418,34 +428,21 @@ export default async function MatchDetailPage({
                     <CardHeader>
                       <CardTitle>Goals &amp; assists</CardTitle>
                     </CardHeader>
-                    <CardContent className="flex flex-col gap-4">
-                      <PlayerStatForm
+                    <CardContent className="flex flex-col gap-3">
+                      {match.status !== "played" ? (
+                        <p className="text-small text-fg-subtle">
+                          Available once the result is in.
+                        </p>
+                      ) : null}
+                      <ScorersEditor
                         matchId={match.id}
                         competitionId={match.competition_id}
                         players={playerOptions}
                         existing={existing}
+                        home={{ id: match.home_team_id, name: homeName, score: match.home_score }}
+                        away={{ id: match.away_team_id, name: awayName, score: match.away_score }}
+                        disabled={match.status !== "played"}
                       />
-                      {stats && stats.length > 0 ? (
-                        <ul className="divide-y divide-border rounded-md bg-bg-raised text-body">
-                          {stats.map((stat) => (
-                            <li
-                              key={stat.player_id}
-                              className="flex items-center justify-between px-3 py-2"
-                            >
-                              <span className="text-fg">
-                                {stat.players?.name ?? "—"}
-                              </span>
-                              <span className="text-fg-muted">
-                                {stat.goals} G · {stat.assists} A
-                              </span>
-                            </li>
-                          ))}
-                        </ul>
-                      ) : (
-                        <p className="text-body text-fg-subtle">
-                          No goals or assists recorded yet.
-                        </p>
-                      )}
                     </CardContent>
                   </Card>
                 </>
