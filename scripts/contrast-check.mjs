@@ -200,26 +200,34 @@ for (const accent of ["--comp-vpl", "--comp-vcl", "--comp-vcc", "--comp-vss"]) {
   }
 }
 
-// Badge tints: the colour at 15% over the card, with the colour itself as the
-// label. Held on the page and the card. On --bg-raised (a dialog, a raised
-// panel) six of the eight fall to 3.8-4.4, so a tinted badge does not go
-// there; use the outline badge, or the solid colour, on a raised surface.
-for (const tone of [
-  "--success",
-  "--warning",
-  "--danger",
-  "--brand-gold",
-  "--comp-vpl",
-  "--comp-vcl",
-  "--comp-vcc",
-  "--comp-vss",
+// Badge tints: the tone at 15% over whatever the badge sits on, with its
+// --badge-*-fg label. Every surface the kit puts under a badge: the page, a
+// card, a raised panel (dialog, menu, select), a striped table row
+// (--bg-raised/40 over the card) and a hovered row (--bg-hover/50 over it).
+// Held at 4.6, a little over AA, so rounding in a browser cannot tip it.
+const BADGE_SURFACES = [
+  ["--bg", "--bg"],
+  ["--bg-elev", "--bg-elev"],
+  ["--bg-raised", "--bg-raised"],
+  ["striped row", mix("--bg-raised", 0.4, "--bg-elev")],
+  ["hovered row", mix("--bg-hover", 0.5, "--bg-elev")],
+];
+for (const [name, tone] of [
+  ["success", "--success"],
+  ["warning", "--warning"],
+  ["danger", "--danger"],
+  ["gold", "--brand-gold"],
+  ["vpl", "--comp-vpl"],
+  ["vcl", "--comp-vcl"],
+  ["vcc", "--comp-vcc"],
+  ["vss", "--comp-vss"],
 ]) {
-  for (const surface of ["--bg", "--bg-elev"]) {
+  for (const [label, surface] of BADGE_SURFACES) {
     CHECKS.push({
-      what: `Badge ${tone} on ${tone}/15 over ${surface}`,
-      fg: tone,
+      what: `Badge ${name}: --badge-${name}-fg on ${tone}/15 over ${label}`,
+      fg: `--badge-${name}-fg`,
       bg: mix(tone, 0.15, surface),
-      min: 4.5,
+      min: 4.6,
     });
   }
 }

@@ -81,6 +81,22 @@
   --comp-vcc: #e0a82e;
   --comp-vss: #14b8a6;
 
+  /*
+    Badge labels. A tinted badge is its colour at 15% behind a label in the
+    same hue, and it lands on every surface the kit has: page, card, raised
+    panel (dialogs, menus), striped and hovered table rows. The raw accents
+    drop to 3.8 on the raised ones, so each label is its accent moved toward
+    white just far enough to hold 4.6 on all five. Same hue, slightly lighter.
+  */
+  --badge-success-fg: #45ce78;
+  --badge-warning-fg: var(--warning);
+  --badge-danger-fg: #ff9999;
+  --badge-gold-fg: var(--brand-gold);
+  --badge-vpl-fg: #86bcff;
+  --badge-vcl-fg: #c2acfc;
+  --badge-vcc-fg: #e2af3f;
+  --badge-vss-fg: #4cc9bb;
+
   /* Tables */
   --table-header: #0b1735;
   --table-row: #0f1f45;
@@ -177,6 +193,14 @@
   --color-comp-vcl: var(--comp-vcl);
   --color-comp-vcc: var(--comp-vcc);
   --color-comp-vss: var(--comp-vss);
+  --color-badge-success-fg: var(--badge-success-fg);
+  --color-badge-warning-fg: var(--badge-warning-fg);
+  --color-badge-danger-fg: var(--badge-danger-fg);
+  --color-badge-gold-fg: var(--badge-gold-fg);
+  --color-badge-vpl-fg: var(--badge-vpl-fg);
+  --color-badge-vcl-fg: var(--badge-vcl-fg);
+  --color-badge-vcc-fg: var(--badge-vcc-fg);
+  --color-badge-vss-fg: var(--badge-vss-fg);
 
   /* Latin from Inter / Sora; Bangla glyphs fall through to Hind Siliguri. */
   --font-sans: var(--font-inter), var(--font-hind-siliguri);

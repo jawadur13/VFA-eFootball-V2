@@ -259,9 +259,10 @@ export function SortHeader({
       }
       aria-busy={pending || undefined}
       className={cn(
-        // The label is about 24px tall; on touch an invisible box around it makes
-        // the hit area 44px without moving the header text.
-        "relative -mx-1 inline-flex items-center gap-1 rounded px-1 py-0.5 transition-colors hover:text-fg pointer-coarse:after:absolute pointer-coarse:after:-inset-x-1 pointer-coarse:after:-inset-y-2.5",
+        // The label is about 24px tall; on touch an invisible box around it
+        // makes the hit area 40px — the whole header row, and no further, so
+        // it never reaches into the first data row.
+        "relative -mx-1 inline-flex items-center gap-1 rounded px-1 py-0.5 transition-colors hover:text-fg pointer-coarse:after:absolute pointer-coarse:after:-inset-x-1 pointer-coarse:after:-inset-y-2",
         active ? "text-fg" : "text-fg-subtle",
         align === "center" && "justify-center",
         align === "right" && "justify-end",

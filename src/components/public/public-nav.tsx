@@ -322,7 +322,7 @@ export function PublicNav() {
               name="q"
               placeholder="Search"
               aria-label="Search the site"
-              className="h-9 pointer-coarse:h-11 w-40 rounded-md border border-input bg-transparent pl-8 text-base text-fg placeholder:text-fg-subtle focus-visible:w-56 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring md:text-body lg:w-44"
+              className="h-9 pointer-coarse:h-11 w-40 rounded-md border border-input bg-transparent pl-8 text-base text-fg placeholder:text-fg-subtle focus-visible:w-56 focus-visible:border-ring md:text-body lg:w-44"
             />
           </form>
 
@@ -380,7 +380,7 @@ export function PublicNav() {
               name="q"
               placeholder="Search clubs, players, news"
               aria-label="Search the site"
-              className="h-10 pointer-coarse:h-11 w-full rounded-md border border-input bg-transparent pl-9 text-base text-fg placeholder:text-fg-subtle focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring md:text-body"
+              className="h-10 pointer-coarse:h-11 w-full rounded-md border border-input bg-transparent pl-9 text-base text-fg placeholder:text-fg-subtle focus-visible:border-ring md:text-body"
             />
           </form>
 
