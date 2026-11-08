@@ -15,7 +15,15 @@ export const L = {
     leads: "leads",
     soon: "Starting soon", soonLead: "The admin will start the auction. This page goes live by itself — no need to refresh.",
     perPlayer: "seconds per player", stepLabel: "bid step", kept: "Kept players", pool: "Player pool", all: "All",
-    search: "Search players", noMatch: "No player matches.", players: "players", noKept: "No kept players yet.", otherCat: "Other", category: "Category" },
+    search: "Search players", noMatch: "No player matches.", players: "players", noKept: "No kept players yet.", otherCat: "Other", category: "Category",
+    bid: "Bid", notStarted: "Not started", finishedShort: "Auction finished", waiting: "Waiting for the next player",
+    timeUp: "Time is up", youLead: "You lead at", outbidBy: "Outbid — {amount} CR by {club}",
+    gkOnlySlots: "Your last slots are for goalkeepers", nextValid: "Next valid bid is {amount} CR",
+    aboveMax: "Above your max ({amount} CR)", belowNext: "{label} is below the next valid bid ({amount} CR)",
+    aboveMaxFor: "{label} is above your max ({amount} CR)", bidFailed: "That bid did not go through. Try again.",
+    connection: "Could not place the bid. Check your connection and try again.", notInAuction: "Your club is not in this auction.",
+    legend: "Money left · Max bid you can place now · Squad /24 · Goalkeepers /2", was: "was",
+    undoConfirm: "Undo the sale of {player} to {club} for {amount} CR? The player comes up again." },
   bn: { live: "লাইভ", paused: "বিরতি", sold: "বিক্রি", unsold: "আনসোল্ড", noAuction: "এখন কোনো অকশন চলছে না।",
     current: "বর্তমান বিড", leading: "এগিয়ে", noBids: "এখনো কোনো বিড নেই", prev: "গত সিজন", didntPlay: "গত সিজনে খেলেননি",
     clubs: "ক্লাব", money: "বাকি টাকা", maxBid: "সর্বোচ্চ বিড", squad: "স্কোয়াড", gk: "GK", bids: "সাম্প্রতিক বিড",
@@ -24,7 +32,15 @@ export const L = {
     leads: "এগিয়ে",
     soon: "শিগগিরই শুরু", soonLead: "অ্যাডমিন অকশন শুরু করবেন। শুরু হলে এই পেজ নিজেই লাইভ হয়ে যাবে — রিফ্রেশ করতে হবে না।",
     perPlayer: "সেকেন্ড প্রতি প্লেয়ার", stepLabel: "বিডের ধাপ", kept: "রেখে দেওয়া প্লেয়ার", pool: "প্লেয়ার পুল", all: "সব",
-    search: "প্লেয়ার খুঁজুন", noMatch: "কোনো প্লেয়ার মেলেনি।", players: "জন প্লেয়ার", noKept: "এখনো কেউ রেখে দেওয়া হয়নি।", otherCat: "অন্যান্য", category: "ক্যাটাগরি" },
+    search: "প্লেয়ার খুঁজুন", noMatch: "কোনো প্লেয়ার মেলেনি।", players: "জন প্লেয়ার", noKept: "এখনো কেউ রেখে দেওয়া হয়নি।", otherCat: "অন্যান্য", category: "ক্যাটাগরি",
+    bid: "বিড", notStarted: "শুরু হয়নি", finishedShort: "অকশন শেষ", waiting: "পরের প্লেয়ারের অপেক্ষা",
+    timeUp: "সময় শেষ", youLead: "আপনি এগিয়ে", outbidBy: "আপনাকে ছাড়িয়ে গেছে — {club}, {amount} CR",
+    gkOnlySlots: "আপনার শেষ জায়গাগুলো গোলকিপারের জন্য", nextValid: "পরের বৈধ বিড {amount} CR",
+    aboveMax: "আপনার সর্বোচ্চের বেশি ({amount} CR)", belowNext: "{label} পরের বৈধ বিডের কম ({amount} CR)",
+    aboveMaxFor: "{label} আপনার সর্বোচ্চের বেশি ({amount} CR)", bidFailed: "বিডটি হয়নি। আবার চেষ্টা করুন।",
+    connection: "বিড করা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।", notInAuction: "আপনার ক্লাব এই অকশনে নেই।",
+    legend: "বাকি টাকা · এখন সর্বোচ্চ বিড · স্কোয়াড /২৪ · গোলকিপার /২", was: "আগে",
+    undoConfirm: "{player}-এর বিক্রি ({club}, {amount} CR) বাতিল করবেন? প্লেয়ার আবার আসবে।" },
 } as const;
 
 export function useLiveLang(): [Lang, () => void] {
@@ -43,6 +59,9 @@ export function useLiveLang(): [Lang, () => void] {
   };
   return [lang, toggle];
 }
+
+/** Fills {name} placeholders in a dictionary string. */
+export const fill = (s: string, vars: Record<string, string>) => s.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? "");
 
 /** "Sold to Club for 12.5 CR" / "Club কিনেছে 12.5 CR-এ". */
 export const soldLine = (lang: Lang, club: string, cr: string) =>
