@@ -17,10 +17,22 @@
  * Fixed upstream; it shipped with Next 16.3.0.
  *
  * This reads the build output, so it is exact and needs no server:
- * for each page with a postponed state, every boundary the stored prelude
- * outlines (`$RC("B:x","S:n")`) must have n below the saved nextSegmentId.
+ * for each page with a postponed state, every segment the stored prelude
+ * outlines must have an id below the saved nextSegmentId. Outlined segments
+ * are read two ways — the `<div hidden id="S:n">` that carries them and the
+ * `$RC("B:x","S:n")` that reveals them — so a change to one of the two formats
+ * cannot hide a clash on its own.
+ *
+ * It also refuses to pass vacuously. If no prelude in the build outlines a
+ * single segment, or a postponed state has no nextSegmentId to compare with,
+ * the format has changed and this check no longer knows what it is reading:
+ * exit 2, not 0. (Today nearly every public page outlines at least one.)
+ *
+ * Read-only: it opens build files and writes nothing.
  *
  *   npm run build && node scripts/prelude-id-check.mjs
+ *
+ * Exit codes: 0 clean, 1 a reused id, 2 cannot check (no build, or unknown format).
  */
 
 import fs from "node:fs";
@@ -37,31 +49,55 @@ const walk = (dir) =>
     .readdirSync(dir, { withFileTypes: true })
     .flatMap((e) => (e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]));
 
+const ids = (text, re) => [...text.matchAll(re)].map((m) => parseInt(m[1], 16));
+
 let checked = 0;
+let outlining = 0;
 const clashes = [];
+const unreadable = [];
 for (const meta of walk(root).filter((f) => f.endsWith(".meta"))) {
   const html = meta.replace(/\.meta$/, ".html");
   if (!fs.existsSync(html)) continue;
   const { postponed } = JSON.parse(fs.readFileSync(meta, "utf8"));
   if (!postponed) continue;
+  const page = path.relative(root, html);
   const next = Number(/\\?"nextSegmentId\\?":(\d+)/.exec(postponed)?.[1]);
-  if (!Number.isFinite(next)) continue;
+  if (!Number.isFinite(next)) {
+    unreadable.push(page);
+    continue;
+  }
   checked++;
   const prelude = fs.readFileSync(html, "utf8");
-  const reused = [...prelude.matchAll(/\$RC\("B:[0-9a-f]+","S:([0-9a-f]+)"\)/g)]
-    .map((m) => parseInt(m[1], 16))
-    .filter((id) => id >= next);
+  const outlined = new Set([
+    ...ids(prelude, /id="S:([0-9a-f]+)"/g),
+    ...ids(prelude, /\$RC\("B:[0-9a-f]+","S:([0-9a-f]+)"\)/g),
+  ]);
+  if (outlined.size) outlining++;
+  const reused = [...outlined].filter((id) => id >= next).sort((a, b) => a - b);
   if (reused.length) {
     clashes.push(
-      `${path.relative(root, html)}: resume starts at S:${next.toString(16)}, prelude already used ${reused.map((n) => `S:${n.toString(16)}`).join(", ")}`,
+      `${page}: resume starts at S:${next.toString(16)}, prelude already used ${reused.map((n) => `S:${n.toString(16)}`).join(", ")}`,
     );
   }
 }
 
+for (const page of unreadable) console.error(`? ${page}: postponed state has no nextSegmentId`);
+if (unreadable.length) {
+  console.error("The postponed-state format has changed; this check cannot tell whether ids are reused.");
+  process.exit(2);
+}
 if (checked === 0) {
   console.error("No partially prerendered pages found — is this a cacheComponents build?");
   process.exit(2);
 }
+if (outlining === 0) {
+  console.error(
+    `None of ${checked} preludes outlines a segment. React's markup has probably changed, and a pass here would mean nothing.`,
+  );
+  process.exit(2);
+}
 for (const line of clashes) console.error(`✗ ${line}`);
-console.log(`${checked} partially prerendered pages, ${clashes.length} with a reused Suspense id.`);
+console.log(
+  `${checked} partially prerendered pages (${outlining} outline a segment), ${clashes.length} with a reused Suspense id.`,
+);
 process.exit(clashes.length ? 1 : 0);
