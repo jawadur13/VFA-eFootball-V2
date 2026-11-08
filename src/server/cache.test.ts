@@ -17,7 +17,7 @@ const APP = join(process.cwd(), "src", "app");
 
 /** Tables no public page reads, so a write to them expires nothing. */
 // Auction tables are read live (never cached), so nothing public goes stale when they change.
-const PRIVATE_TABLES = new Set(["audit_log", "profiles", "admin_capabilities", "auctions"]);
+const PRIVATE_TABLES = new Set(["audit_log", "profiles", "admin_capabilities", "auctions", "auction_lots"]);
 
 function walk(dir: string): string[] {
   const out: string[] = [];

@@ -120,7 +120,7 @@ export function AuctionSetup({
         <ClubsTab auctionId={auction.id} teams={teams} clubIds={clubIds} />
       </TabsContent>
       <TabsContent value="pool">
-        <PoolTab auctionId={auction.id} count={lots.length} />
+        <PoolTab auctionId={auction.id} count={lots.filter((l) => l.status !== "withdrawn").length} />
       </TabsContent>
       <TabsContent value="order">
         <OrderTab lots={lots} auctionId={auction.id} />
@@ -229,8 +229,13 @@ function PoolTab({ auctionId, count }: { auctionId: string; count: number }) {
           ),
         );
         setPositions(Object.fromEntries(found.map((row, index) => [index, row.position])));
-      } catch {
-        setError("Could not read the list.");
+      } catch (e) {
+        const m = e instanceof Error ? e.message : "";
+        setError(
+          /permission|players.manage|not authorized/i.test(m)
+            ? "Importing players needs the Manage players capability."
+            : "Could not read the list.",
+        );
       }
     });
   }
@@ -564,7 +569,7 @@ function SettingsTab({
 }) {
   const { run, pending, error } = useRunner();
   const [timer, setTimer] = useState(String(auction.timerSeconds));
-  const [step, setStep] = useState(String(auction.stepTenths));
+  const [step, setStep] = useState((auction.stepTenths / 10).toFixed(1));
   const [gap, setGap] = useState(String(auction.gapSeconds));
 
   const clubs = teams.filter((t) => clubIds.includes(t.id));
@@ -584,22 +589,27 @@ function SettingsTab({
   ];
   const ready = checks.every((c) => c.ok);
 
-  const nums = [Number(timer), Number(step), Number(gap)];
-  const valid = nums.every((n) => Number.isInteger(n) && n > 0);
+  const stepCr = Number(step);
+  const stepTenths = Math.round(stepCr * 10);
+  const nums = [Number(timer), stepTenths, Number(gap)];
+  const valid =
+    Number.isInteger(nums[0]) && nums[0] >= 6 && nums[0] <= 300 &&
+    step.trim() !== "" && Math.abs(stepCr * 10 - stepTenths) < 1e-6 && stepTenths >= 1 && stepTenths <= 100 &&
+    Number.isInteger(nums[2]) && nums[2] >= 0 && nums[2] <= 30;
 
   return (
     <div className="flex flex-col gap-6">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="timer">Timer (seconds)</Label>
+          <Label htmlFor="timer">Timer (6–300 seconds)</Label>
           <Input id="timer" inputMode="numeric" value={timer} onChange={(e) => setTimer(e.target.value)} />
         </div>
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="step">Bid step (tenths)</Label>
-          <Input id="step" inputMode="numeric" value={step} onChange={(e) => setStep(e.target.value)} />
+          <Label htmlFor="step">Bid step (0.1–10.0 CR)</Label>
+          <Input id="step" inputMode="decimal" value={step} onChange={(e) => setStep(e.target.value)} />
         </div>
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="gap">Gap between players (seconds)</Label>
+          <Label htmlFor="gap">Gap between players (0–30 seconds)</Label>
           <Input id="gap" inputMode="numeric" value={gap} onChange={(e) => setGap(e.target.value)} />
         </div>
       </div>
