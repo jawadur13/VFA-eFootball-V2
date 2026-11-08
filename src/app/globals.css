@@ -22,6 +22,26 @@
 }
 @custom-variant short (@media (max-height: 500px));
 
+/*
+  The shell (spec §4.1): ShellScript writes `data-shell` on <html> before first
+  paint. `app` is the installed / app-like shell. `web` is everything else —
+  including no attribute at all (storage blocked, the script failed), because a
+  missing attribute means the website. So `web` is "not inside app", never
+  `[data-shell=web]`. `pointer-coarse:` / `pointer-fine:` are built into
+  Tailwind v4 and are not redefined here.
+*/
+@custom-variant app (&:where([data-shell="app"], [data-shell="app"] *));
+@custom-variant web (&:where(:not([data-shell="app"], [data-shell="app"] *)));
+
+/*
+  Breakpoints (spec §5.2): xs 360 · sm 640 · md 768 · lg 1024 · xl 1280 ·
+  2xl 1536 · 3xl 1920. Only xs and 3xl are new; the rest are Tailwind's.
+*/
+@theme {
+  --breakpoint-xs: 22.5rem;
+  --breakpoint-3xl: 120rem;
+}
+
 :root {
   color-scheme: dark;
 }
@@ -229,11 +249,19 @@
     the reason scores and league positions stop being the same size as the
     prose around them.
   */
-  --text-display: 2.5rem;
+  /*
+    Display, title and score are fluid (spec §5.2): each grows linearly from
+    its phone size at 360 px to today's desktop size at 1280 px and stops
+    there, so nothing jumps at a breakpoint and desktop is unchanged.
+    The rem part of each middle term keeps them following the user's font
+    size setting, not only the window.
+      display 32 → 40 px · title 20 → 24 px · score 28 → 32 px
+  */
+  --text-display: clamp(2rem, 1.8043rem + 0.8696vw, 2.5rem);
   --text-display--line-height: 1.1;
   --text-display--font-weight: 700;
 
-  --text-title: 1.5rem;
+  --text-title: clamp(1.25rem, 1.1522rem + 0.4348vw, 1.5rem);
   --text-title--line-height: 1.33;
   --text-title--font-weight: 700;
 
@@ -247,7 +275,7 @@
   --text-small: 0.8125rem;
   --text-small--line-height: 1.54;
 
-  --text-score: 2rem;
+  --text-score: clamp(1.75rem, 1.6522rem + 0.4348vw, 2rem);
   --text-score--line-height: 1;
   --text-score--font-weight: 700;
 
