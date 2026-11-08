@@ -27,11 +27,19 @@ const OPEN = new Set(["setup", "live", "paused"]);
   content right by the same amount). Hidden outside the app shell.
 */
 
+/** The path is the tab's own root screen (ignoring a trailing slash). */
+function exact(pathname: string | null, href: string): boolean {
+  if (pathname === null) return false;
+  return (pathname.replace(/\/+$/, "") || "/") === href;
+}
+
 function TabList({ pathname, auctionOpen }: { pathname: string | null; auctionOpen: boolean }) {
   const active = pathname === null ? null : activeTab(pathname, auctionOpen);
   return (
     <nav
       aria-label="App"
+      // Read by globals.css (:has) to set --app-tabbar-h / --app-tabbar-offset.
+      data-app-tabbar=""
       className={cn(
         "fixed inset-x-0 bottom-0 z-30 hidden border-t border-border bg-bg/95 pb-safe backdrop-blur app:block",
         "app:lg:landscape:top-0 app:lg:landscape:right-auto app:lg:landscape:w-20 app:lg:landscape:border-t-0 app:lg:landscape:border-r app:lg:landscape:pt-safe app:lg:landscape:pb-0",
@@ -45,7 +53,8 @@ function TabList({ pathname, auctionOpen }: { pathname: string | null; auctionOp
             <li key={tab.id} className={cn("flex-1", "app:lg:landscape:flex-none")}>
               <Link
                 href={tab.href}
-                aria-current={on ? "page" : undefined}
+                // "page" only on the tab's own screen; inside its section, "true".
+                aria-current={on ? (exact(pathname, tab.href) ? "page" : "true") : undefined}
                 className={cn(
                   "relative flex h-full min-h-11 flex-col items-center justify-center gap-0.5 text-small transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset",
                   "app:lg:landscape:h-16",

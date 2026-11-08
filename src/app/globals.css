@@ -424,12 +424,34 @@
 }
 
 /*
-  The offline notice sits just under the top bar. In the app shell that is the
-  app bar (src/components/app-shell/app-bar.tsx): 56px plus the status-bar
-  inset plus its 1px border.
+  App shell geometry (src/components/app-shell), on <html> so portaled and
+  root-layout UI (the chat panel, the offline notice) can read it too.
+
+  --app-bar-h: the app bar's row, not counting the status-bar inset above it.
+  --offline-top: the offline notice sits under the app bar and its 1px border
+  (the notice adds the top inset itself).
 */
 [data-shell="app"] {
-  --offline-top: calc(3.5rem + env(safe-area-inset-top) + 1px);
+  --app-bar-h: 3.5rem;
+  --offline-top: calc(var(--app-bar-h) + 1px);
+}
+/*
+  The bottom tab bar's footprint, for anything that has to clear it (page
+  padding, the chat launcher and panel, the auction bid bar).
+  --app-tabbar-h is the bar without the home indicator, --app-tabbar-offset
+  with it. Set only while a tab bar is actually on the page, and back to 0 at
+  lg landscape, where the bar is a left rail instead (tab-bar.tsx). Everything
+  that reads them falls back to 0, so outside the app nothing moves.
+*/
+[data-shell="app"]:has([data-app-tabbar]) {
+  --app-tabbar-h: 4rem;
+  --app-tabbar-offset: calc(4rem + env(safe-area-inset-bottom));
+}
+@media (width >= 64rem) and (orientation: landscape) {
+  [data-shell="app"]:has([data-app-tabbar]) {
+    --app-tabbar-h: 0px;
+    --app-tabbar-offset: 0px;
+  }
 }
 
 @layer utilities {

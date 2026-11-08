@@ -15,12 +15,12 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
     <ScreenTitleProvider>
       {/*
         In the app shell the tab bar takes the bottom 64px plus the home
-        indicator, or an 80px left rail on a landscape tablet. These two
-        variables say how much, for anything that must clear it: the page
-        padding below, the chat launcher, the auction bid bar. Unset (so 0)
-        on the website and at the rail.
+        indicator, or an 80px left rail on a landscape tablet (the content
+        shifts right by it here). How much to clear at the bottom is
+        --app-tabbar-h / --app-tabbar-offset, set on <html> in globals.css
+        while the bar is on the page.
       */}
-      <div className="flex min-h-dvh flex-col app:max-lg:[--app-tabbar-h:4rem] app:max-lg:[--app-tabbar-offset:calc(4rem_+_env(safe-area-inset-bottom))] app:portrait:[--app-tabbar-h:4rem] app:portrait:[--app-tabbar-offset:calc(4rem_+_env(safe-area-inset-bottom))] app:lg:landscape:pl-20">
+      <div className="flex min-h-dvh flex-col app:lg:landscape:pl-20">
         <JsonLd data={organization()} />
         <JsonLd data={website()} />
         {/* The whole navigation stands between the top of the page and its

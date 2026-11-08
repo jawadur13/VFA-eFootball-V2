@@ -7,7 +7,13 @@ import { ChevronLeft, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useScreenTitle } from "./screen-title";
 import { parentPath, titleForPath } from "./titles";
-import { HISTORY_STACK_KEY, canGoBack, nextStack, readStack } from "./history-stack";
+import {
+  HISTORY_STACK_KEY,
+  backStep,
+  initialStack,
+  nextStack,
+  readStack,
+} from "./history-stack";
 
 function session(): Storage | null {
   try {
@@ -17,17 +23,48 @@ function session(): Storage | null {
   }
 }
 
+function writeStack(storage: Storage | null, stack: string[]) {
+  try {
+    storage?.setItem(HISTORY_STACK_KEY, JSON.stringify(stack));
+  } catch {
+    // Storage full or blocked: Back falls back to the parent path.
+  }
+}
+
+/** Once per document: the first pathname seen decides whether to start a new stack. */
+let documentStarted = false;
+
+function startingStack(storage: Storage | null): string[] {
+  const stored = readStack(storage);
+  if (documentStarted) return stored;
+  documentStarted = true;
+  let referrerSameOrigin = false;
+  try {
+    referrerSameOrigin = !!document.referrer && new URL(document.referrer).origin === location.origin;
+  } catch {
+    // An unparsable referrer is not ours.
+  }
+  const entry = performance.getEntriesByType?.("navigation")[0] as
+    | PerformanceNavigationTiming
+    | undefined;
+  return initialStack(stored, { navigationType: entry?.type, referrerSameOrigin });
+}
+
 /**
  * Keeps the per-tab stack of VFA pages current, so Back can tell an in-app
- * page from another site behind this one. A popstate marks the next pathname
- * change as a back/forward traversal rather than a new page.
+ * page from another site behind this one.
+ *
+ * A popstate records the path it landed on. The next pathname change counts
+ * as a back/forward traversal only if it is to that path, so a popstate that
+ * doesn't change the pathname (a query or hash step) can't mislabel a later
+ * ordinary navigation.
  */
 function useHistoryStack(pathname: string) {
-  const traversal = useRef(false);
+  const popped = useRef<string | null>(null);
 
   useEffect(() => {
     const onPop = () => {
-      traversal.current = true;
+      popped.current = location.pathname;
     };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
@@ -35,13 +72,9 @@ function useHistoryStack(pathname: string) {
 
   useEffect(() => {
     const storage = session();
-    const next = nextStack(readStack(storage), pathname, traversal.current);
-    traversal.current = false;
-    try {
-      storage?.setItem(HISTORY_STACK_KEY, JSON.stringify(next));
-    } catch {
-      // Storage full or blocked: Back falls back to the parent path.
-    }
+    const traversal = popped.current === pathname;
+    popped.current = null;
+    writeStack(storage, nextStack(startingStack(storage), pathname, traversal));
   }, [pathname]);
 }
 
@@ -49,9 +82,10 @@ function useHistoryStack(pathname: string) {
  * The installed app's top bar (spec §4.3): the screen title, Back on any
  * screen below a tab, and Search. `app:` only — the website keeps its header.
  *
- * Back goes back in history when the previous page is a VFA page, and
- * otherwise up to the screen's parent, so a screen opened from a link or a
- * shortcut still has somewhere to go.
+ * Back goes back in history when the previous page is a VFA page. Otherwise
+ * it *replaces* the screen with its parent, so a screen opened from a link or
+ * a shortcut still has somewhere to go, and pressing Back again keeps
+ * climbing rather than bouncing back to the deep link.
  */
 export function AppBar() {
   const pathname = usePathname();
@@ -62,13 +96,20 @@ export function AppBar() {
   useHistoryStack(pathname);
 
   const goBack = () => {
-    if (canGoBack(readStack(session()), window.history.length)) router.back();
-    else router.push(parent ?? "/");
+    const storage = session();
+    const step = backStep(readStack(storage), pathname, window.history.length, parent);
+    if (step === null) return;
+    if (step.type === "back") {
+      router.back();
+      return;
+    }
+    writeStack(storage, step.stack);
+    router.replace(step.href);
   };
 
   return (
     <header className="sticky top-0 z-40 hidden border-b border-border bg-bg/95 pt-safe backdrop-blur app:block">
-      <div className="flex h-14 items-center gap-1 px-1.5">
+      <div className="flex h-(--app-bar-h) items-center gap-1 px-1.5">
         {parent ? (
           <button
             type="button"
@@ -104,7 +145,7 @@ export function AppBar() {
 export function AppBarFallback() {
   return (
     <div aria-hidden="true" className="hidden border-b border-border bg-bg pt-safe app:block">
-      <div className="h-14" />
+      <div className="h-(--app-bar-h)" />
     </div>
   );
 }

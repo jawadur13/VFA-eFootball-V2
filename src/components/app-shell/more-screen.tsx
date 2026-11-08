@@ -151,12 +151,19 @@ async function CompetitionGroup() {
 async function AccountRows() {
   const actor = await getActor();
   if (!actor) return <RowLink {...LOGIN} />;
+  const manager = actor.role === "manager";
+  const admin = isAdmin(actor);
+  // Signed in with nowhere to work (no club, no admin capability): the group
+  // still says who is signed in, and the login page lets them switch account.
+  if (!manager && !admin) {
+    return <RowLink href="/login" label={`Signed in as ${actor.displayName}`} icon={UserRound} />;
+  }
   return (
     <>
-      {actor.role === "manager" ? (
+      {manager ? (
         <RowLink href="/dashboard" label="My club" icon={LayoutDashboard} />
       ) : null}
-      {isAdmin(actor) ? <RowLink href="/admin" label="Admin" icon={ShieldCheck} /> : null}
+      {admin ? <RowLink href="/admin" label="Admin" icon={ShieldCheck} /> : null}
     </>
   );
 }

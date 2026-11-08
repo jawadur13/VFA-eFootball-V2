@@ -327,6 +327,8 @@ export function ChatPanel({
       asking about them is the normal case, not an edge one.
 
       `mb-safe` and `pb-safe` keep it clear of the home indicator on an iPhone.
+      In the app, the corner panel also sits above the bottom tab bar
+      (--app-tabbar-h, 0 elsewhere); on a phone it is a modal over everything.
     */}
         <Dialog.Content
           aria-describedby={undefined}
@@ -341,7 +343,7 @@ export function ChatPanel({
           }}
           // Outside the panel is the page, which stays usable on desktop.
           onInteractOutside={(event) => event.preventDefault()}
-          className="fixed inset-x-3 top-16 bottom-3 z-40 mb-safe flex flex-col overflow-hidden rounded-2xl border border-border bg-bg-elev shadow-e3 max-sm:landscape:top-2 max-sm:landscape:[--chat-off:1.25rem] max-sm:h-[calc(var(--chat-vh,100dvh)-var(--chat-off,4.75rem))] sm:inset-x-auto sm:top-auto sm:right-4 sm:bottom-4 sm:h-[min(37rem,max(calc(var(--chat-vh,100dvh)-6rem),min(calc(var(--chat-vh,100dvh)-1.5rem),24rem)))] sm:w-96"
+          className="fixed inset-x-3 top-16 bottom-3 z-40 mb-safe flex flex-col overflow-hidden rounded-2xl border border-border bg-bg-elev shadow-e3 max-sm:landscape:top-2 max-sm:landscape:[--chat-off:1.25rem] max-sm:h-[calc(var(--chat-vh,100dvh)-var(--chat-off,4.75rem))] sm:inset-x-auto sm:top-auto sm:right-4 sm:bottom-[calc(var(--app-tabbar-h,0px)+1rem)] sm:h-[min(37rem,max(calc(var(--chat-vh,100dvh)-6rem-var(--app-tabbar-h,0px)),min(calc(var(--chat-vh,100dvh)-1.5rem),24rem)))] sm:w-96"
           style={{
             ["--mb-safe-min" as string]: "0px",
             ...(viewportHeight

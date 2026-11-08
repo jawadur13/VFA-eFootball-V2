@@ -94,7 +94,7 @@ export function ChatWidget({ seasonCount = null }: { seasonCount?: number | null
           // Slid away, it is out of reach entirely: not focusable, not read out.
           inert={away || undefined}
           /*
-            --app-tabbar-h (set by the public layout in the app shell, else 0)
+            --app-tabbar-h (globals.css; set while the app tab bar is on the page, else 0)
             lifts the launcher over the tab bar, and slides it that much further
             when away so it clears the bar rather than resting on it.
           */
