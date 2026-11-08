@@ -77,7 +77,9 @@ export const metadata: Metadata = {
     them by exact device size, so each is listed with its media query: the
     three most common current iPhone screens, the badge centred on the site
     background. A phone that matches none gets a plain background-colour
-    splash, which is harmless.
+    splash, which is harmless. Portrait only, by design: iOS opens a
+    home-screen app in portrait, and a landscape set would double the images
+    for a splash that shows for a moment.
   */
   appleWebApp: {
     capable: true,

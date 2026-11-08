@@ -194,13 +194,14 @@ export function InstallPrompt() {
       className="pointer-events-none fixed inset-x-0 bottom-0 z-50 px-3 pb-safe md:hidden app:hidden"
       style={{ ["--pb-safe-min" as string]: "0.75rem" }}
     >
+      {/* Non-modal: a labelled region, not a dialog — focus is never trapped. */}
       <section
-        role="dialog"
         aria-labelledby="install-card-title"
         aria-describedby="install-card-desc"
         className="pointer-events-auto mx-auto flex max-w-md flex-col gap-3 rounded-2xl border border-border bg-bg-elev/95 p-4 shadow-e3 backdrop-blur"
       >
         <div className="flex items-start gap-3">
+          {/* 22% approximates the app-icon squircle; deliberately outside the radius roles. */}
           <Image
             src="/icon-192.png"
             alt=""

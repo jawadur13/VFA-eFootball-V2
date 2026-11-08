@@ -11,6 +11,10 @@
  * That is why there are two 512s. The plain one is what a browser shows in a
  * list; the maskable one is what the home screen cuts up.
  *
+ * Since the Phase 3 install work, the maskable 192/512 and the monochrome icon
+ * live in `public/icons/` (the mark at 62% on the logo's own navy) and are no
+ * longer written here.
+ *
  * `public/icon.png` (256) already existed and is left alone. `public/favicon.ico`
  * (32) and `public/apple-icon.png` (180, under 10 KB) are written here: the first
  * so a bare `/favicon.ico` request — which browsers and crawlers make whatever
@@ -23,15 +27,8 @@ import sharp from "sharp";
 import { readFileSync, writeFileSync } from "node:fs";
 
 const SOURCE = "public/logos/VFA_logo.webp";
-/** The site's own background, so the maskable padding is not a white square. */
+/** The site's own background, behind the touch icon. */
 const BACKGROUND = { r: 5, g: 13, b: 26, alpha: 1 };
-
-/**
- * The safe zone. Android guarantees only the middle 80% survives the crop, and
- * in practice a circle mask takes more at the corners, so the mark is drawn at
- * 60% and centred — comfortably inside whatever shape it lands in.
- */
-const SAFE = 0.6;
 
 const logo = readFileSync(SOURCE);
 
@@ -43,19 +40,6 @@ async function plain(size, out) {
     .png({ compressionLevel: 9, palette: true, quality: 90 })
     .toFile(out);
   console.log(`  ${out}  ${size}×${size}  transparent`);
-}
-
-async function maskable(size, out) {
-  const inner = Math.round(size * SAFE);
-  const mark = await sharp(logo)
-    .resize(inner, inner, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } })
-    .png()
-    .toBuffer();
-  await sharp({ create: { width: size, height: size, channels: 4, background: BACKGROUND } })
-    .composite([{ input: mark, gravity: "centre" }])
-    .png({ compressionLevel: 9, palette: true, quality: 90 })
-    .toFile(out);
-  console.log(`  ${out}  ${size}×${size}  maskable, mark at ${Math.round(SAFE * 100)}%`);
 }
 
 /** A favicon.ico holding one PNG image — valid since Windows Vista, and every browser reads it. */
@@ -89,7 +73,6 @@ async function touch(size, out) {
 
 await plain(192, "public/icon-192.png");
 await plain(512, "public/icon-512.png");
-await maskable(512, "public/icon-maskable-512.png");
 await favicon(32, "public/favicon.ico");
 await touch(180, "public/apple-icon.png");
 console.log("Done. `public/icon.png` was left alone.");

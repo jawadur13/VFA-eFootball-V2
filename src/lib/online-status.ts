@@ -13,6 +13,28 @@
 
 export const OFFLINE_MESSAGE = "You're offline — showing the last loaded page.";
 
+/** Brief feedback when Retry is pressed and the connection is still down. */
+export const STILL_OFFLINE_MESSAGE = "Still offline";
+
+/**
+ * What Retry does. Offline, `router.refresh()` cannot fetch the RSC payload and
+ * Next falls back to a full page navigation — which lands on the browser's own
+ * offline error page and loses the page the notice promised to keep. So while
+ * offline it only says so; the refresh happens by itself on reconnect.
+ */
+export function retryAction(online: boolean): "refresh" | "still-offline" {
+  return online ? "refresh" : "still-offline";
+}
+
+/**
+ * Whether an online/offline event should refresh the page: once, on the
+ * offline → online transition seen while mounted, so what is on screen
+ * catches up with whatever was missed.
+ */
+export function refreshOnReconnect(wasOffline: boolean, online: boolean): boolean {
+  return wasOffline && online;
+}
+
 /** Online unless the browser says otherwise. */
 export function onlineSnapshot(nav: { onLine?: boolean } | undefined): boolean {
   return nav?.onLine !== false;

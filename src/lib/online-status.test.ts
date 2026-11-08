@@ -1,5 +1,12 @@
 import { describe, it, expect, vi } from "vitest";
-import { onlineSnapshot, subscribeOnline, OFFLINE_MESSAGE } from "./online-status";
+import {
+  onlineSnapshot,
+  subscribeOnline,
+  retryAction,
+  refreshOnReconnect,
+  OFFLINE_MESSAGE,
+  STILL_OFFLINE_MESSAGE,
+} from "./online-status";
 
 describe("onlineSnapshot", () => {
   it("reads navigator.onLine", () => {
@@ -39,6 +46,39 @@ describe("subscribeOnline", () => {
     off();
     target.dispatchEvent(new Event("offline"));
     expect(notify).not.toHaveBeenCalled();
+  });
+});
+
+describe("retryAction", () => {
+  it("refreshes when the browser is back online", () => {
+    expect(retryAction(true)).toBe("refresh");
+  });
+
+  it("stays on the page while still offline", () => {
+    // router.refresh() offline makes Next fall back to a hard navigation,
+    // which lands on the browser's own offline error page.
+    expect(retryAction(false)).toBe("still-offline");
+  });
+});
+
+describe("refreshOnReconnect", () => {
+  it("refreshes once on the offline → online transition", () => {
+    expect(refreshOnReconnect(true, true)).toBe(true);
+  });
+
+  it("does nothing on an online event that was not preceded by offline", () => {
+    expect(refreshOnReconnect(false, true)).toBe(false);
+  });
+
+  it("does nothing while still offline", () => {
+    expect(refreshOnReconnect(true, false)).toBe(false);
+    expect(refreshOnReconnect(false, false)).toBe(false);
+  });
+});
+
+describe("STILL_OFFLINE_MESSAGE", () => {
+  it("is short", () => {
+    expect(STILL_OFFLINE_MESSAGE).toBe("Still offline");
   });
 });
 
