@@ -26,25 +26,31 @@ export type ReviewLot = {
   keepRank: number | null;
 };
 
+const POS = ["GK", "DF", "MF", "FW"];
+
 export function AuctionReview({
   auctionId,
   seasonName,
   status,
   clubs,
   lots,
-  unsoldCount,
+  notSoldCount,
+  neverCameUp,
+  confirmedCounts,
 }: {
   auctionId: string;
   seasonName: string;
   status: "finished" | "confirmed";
   clubs: ReviewClub[];
   lots: ReviewLot[];
-  unsoldCount: number;
+  notSoldCount: number;
+  neverCameUp: number;
+  confirmedCounts: { players: number; spells: number } | null;
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
-  const [done, setDone] = useState<{ players: number; spells: number } | null>(null);
+  const [done, setDone] = useState<{ players: number; spells: number } | null>(confirmedCounts);
   const [ticked, setTicked] = useState<Record<string, boolean>>({});
   const [typed, setTyped] = useState("");
 
@@ -60,8 +66,11 @@ export function AuctionReview({
     noGk.length > 0
       ? { key: "gk", text: `Fewer than 2 goalkeepers: ${noGk.map((c) => `${c.name} (${c.gk})`).join(", ")}.` }
       : null,
-    unsoldCount > 0
-      ? { key: "unsold", text: `${unsoldCount} unsold player${unsoldCount === 1 ? "" : "s"} will stay as they are.` }
+    notSoldCount > 0
+      ? {
+          key: "unsold",
+          text: `${notSoldCount} player${notSoldCount === 1 ? " was" : "s were"} not sold${neverCameUp > 0 ? ` (${neverCameUp} never came up)` : ""}. They will stay as they are.`,
+        }
       : null,
   ].filter((w): w is { key: string; text: string } => w !== null);
 
@@ -101,7 +110,14 @@ export function AuctionReview({
 
       <div className="grid gap-4 md:grid-cols-2">
         {clubs.map((c) => {
-          const squad = lots.filter((l) => l.teamId === c.teamId);
+          const squad = lots
+            .filter((l) => l.teamId === c.teamId)
+            .sort(
+              (a, b) =>
+                Number(b.kept) - Number(a.kept) ||
+                POS.indexOf(a.position) - POS.indexOf(b.position) ||
+                a.name.localeCompare(b.name),
+            );
           return (
             <section key={c.teamId} className="rounded-xl bg-bg-elev p-4 shadow-e1">
               <h3 className="text-h3 font-medium text-fg">{c.name}</h3>

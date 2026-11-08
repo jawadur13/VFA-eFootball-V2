@@ -23,7 +23,8 @@ export async function reopenAuction(auctionId: string): Promise<ActionResult> {
       action: "auction.reopen",
       entity: "auctions",
       entityId: auctionId,
-      after: { p_auction: auctionId },
+      before: { status: "finished" },
+      after: { status: "paused" },
     });
     invalidate([], ["/admin/auction"]);
     return ok;
@@ -36,6 +37,12 @@ export async function confirmAuction(auctionId: string, phrase: string): Promise
   const outcome = await guarded(async () => {
     const actor = await requireCapability("auction.run");
     const supabase = await authedClient();
+    const { data: season } = await supabase
+      .from("auctions")
+      .select("seasons(name)")
+      .eq("id", auctionId)
+      .maybeSingle();
+    const seasonName = (season?.seasons as { name: string } | null)?.name ?? null;
     const { data, error } = await supabase.rpc("auction_confirm", {
       p_auction: auctionId,
       p_phrase: phrase,
@@ -54,7 +61,8 @@ export async function confirmAuction(auctionId: string, phrase: string): Promise
       action: "auction.confirm",
       entity: "auctions",
       entityId: auctionId,
-      after: counts,
+      before: { status: "finished" },
+      after: { ...counts, status: "confirmed", season: seasonName },
     });
     invalidate(
       ["roster_memberships", "players", "teams"],

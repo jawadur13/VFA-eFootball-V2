@@ -59,7 +59,7 @@ export default async function AdminAuctionPage() {
       );
     case "finished":
     case "confirmed": {
-      const [{ data: state }, { data: reviewLots }, { data: teamRows }] = await Promise.all([
+      const [stateRes, lotsRes, teamsRes, eventRes] = await Promise.all([
         supabase.rpc("auction_club_state", { p_auction: auction.id }),
         supabase
           .from("auction_lots")
@@ -67,9 +67,20 @@ export default async function AdminAuctionPage() {
           .eq("auction_id", auction.id)
           .order("order_no"),
         supabase.from("teams").select("id, name"),
+        supabase
+          .from("auction_events")
+          .select("payload")
+          .eq("auction_id", auction.id)
+          .eq("kind", "confirm")
+          .order("at", { ascending: false })
+          .limit(1)
+          .maybeSingle(),
       ]);
-      const names = new Map((teamRows ?? []).map((t) => [t.id, t.name]));
-      const squadLots: ReviewLot[] = (reviewLots ?? [])
+      const seasonName = (auction.seasons as { name: string } | null)?.name ?? "";
+      const names = new Map((teamsRes.data ?? []).map((t) => [t.id, t.name]));
+      const state = stateRes.data ?? [];
+      const allLots = lotsRes.data ?? [];
+      const squadLots: ReviewLot[] = allLots
         .filter((l) => l.status === "sold" || l.status === "kept")
         .map((l) => ({
           id: l.id,
@@ -80,17 +91,35 @@ export default async function AdminAuctionPage() {
           priceTenths: l.sold_price_tenths,
           keepRank: l.keep_rank,
         }));
+      const clubIds = new Set(state.map((c) => c.team_id));
+      const broken =
+        stateRes.error || lotsRes.error || teamsRes.error || eventRes.error ||
+        !seasonName ||
+        state.length === 0 ||
+        state.some((c) => !names.has(c.team_id)) ||
+        squadLots.some((l) => !clubIds.has(l.teamId));
+      if (broken) {
+        return (
+          <div className="flex flex-col gap-6">
+            {header}
+            <p role="alert" className="text-body text-destructive">
+              The auction review could not be read. Nothing was changed.
+            </p>
+          </div>
+        );
+      }
+      const payload = eventRes.data?.payload as { players_written?: number; spells_opened?: number } | null | undefined;
       return (
         <div className="flex flex-col gap-6">
           {header}
           <AuctionReview
             auctionId={auction.id}
-            seasonName={(auction.seasons as { name: string } | null)?.name ?? ""}
+            seasonName={seasonName}
             status={auction.status}
-            clubs={(state ?? [])
+            clubs={state
               .map((c) => ({
                 teamId: c.team_id,
-                name: names.get(c.team_id) ?? "Unknown",
+                name: names.get(c.team_id) ?? "",
                 signed: c.signed,
                 gk: c.gk,
                 startTenths: c.start_tenths,
@@ -98,7 +127,13 @@ export default async function AdminAuctionPage() {
               }))
               .sort((a, b) => a.name.localeCompare(b.name))}
             lots={squadLots}
-            unsoldCount={(reviewLots ?? []).filter((l) => l.status === "unsold").length}
+            notSoldCount={allLots.filter((l) => l.status === "unsold" || l.status === "queued").length}
+            neverCameUp={allLots.filter((l) => l.status === "queued").length}
+            confirmedCounts={
+              payload && typeof payload.players_written === "number"
+                ? { players: payload.players_written, spells: payload.spells_opened ?? 0 }
+                : null
+            }
           />
         </div>
       );
