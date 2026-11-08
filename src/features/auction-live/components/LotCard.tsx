@@ -18,7 +18,7 @@ export function LotCard({ snap, serverNow, lang, showCountdownOnPhone = false, p
 }) {
   const t = L[lang];
   const lot = currentLot(snap);
-  const shell = "min-h-[180px] rounded-2xl bg-bg-elev shadow-e2 md:min-h-[280px]";
+  const shell = "min-h-[180px] rounded-2xl bg-bg-elev shadow-e2 wide:min-h-[280px]";
   if (!lot) {
     const last = lastClosedLot(snap);
     const buyer = last?.status === "sold" ? snap.clubs.find((c) => c.team_id === last.sold_team_id)?.name : undefined;
@@ -41,7 +41,7 @@ export function LotCard({ snap, serverNow, lang, showCountdownOnPhone = false, p
     <div className="@container min-w-0">
       <section className={`${shell} grid content-center gap-3 p-4 @lg:grid-cols-[auto_1fr_auto] @lg:items-center @lg:gap-6 @lg:p-6`}>
         <div className={`mx-auto size-16 overflow-hidden rounded-2xl bg-bg-hover @lg:mx-0 @lg:size-28 ${projector ? "min-[1920px]:size-44!" : ""}`}>
-          {lot.photo_url ? <RemoteImage src={lot.photo_url} alt="" width={176} height={176} className="size-full object-cover" /> : null}
+          {lot.photo_url ? <RemoteImage src={lot.photo_url} alt="" width={projector ? 176 : 112} height={projector ? 176 : 112} className="size-full object-cover" /> : null}
         </div>
         <div className="flex min-w-0 flex-col gap-1 text-center @lg:text-left">
           <span className={`text-small text-fg-subtle ${projector ? "min-[1920px]:text-subtitle" : ""}`}>
@@ -55,7 +55,7 @@ export function LotCard({ snap, serverNow, lang, showCountdownOnPhone = false, p
           </p>
           {snap.auction.status === "paused" ? <span className="text-small font-medium text-warning">{t.paused}</span> : null}
         </div>
-        <div className={showCountdownOnPhone ? undefined : "max-md:hidden"}>
+        <div className={showCountdownOnPhone ? undefined : "phone:hidden"}>
           <Countdown snap={snap} serverNow={serverNow} lang={lang} projector={projector} />
         </div>
       </section>

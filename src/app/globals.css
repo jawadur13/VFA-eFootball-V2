@@ -4,6 +4,24 @@
 /* One dark theme: dark: variants apply always, not by the OS preference. */
 @custom-variant dark (&:where(:root, :root *));
 
+/*
+ * Phone layout: a narrow screen, or a short touch screen (a phone held sideways is often
+ * 768 px or wider). `wide` is its exact opposite (the tablet and desktop layout), so a rule
+ * pair like `phone:contents wide:rounded-2xl` never overlaps. A short desktop window with a
+ * mouse stays `wide`. `short` is height only.
+ */
+@custom-variant phone {
+  @media (width < 48rem), (max-height: 500px) and (pointer: coarse) {
+    @slot;
+  }
+}
+@custom-variant wide {
+  @media (width >= 48rem) and (min-height: 500.02px), (width >= 48rem) and (pointer: fine), (width >= 48rem) and (pointer: none) {
+    @slot;
+  }
+}
+@custom-variant short (@media (max-height: 500px));
+
 :root {
   color-scheme: dark;
 }

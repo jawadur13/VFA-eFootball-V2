@@ -35,7 +35,7 @@ export function LiveView() {
   } else if (!snap && error) {
     body = <div className="flex flex-col items-start gap-3"><p role="alert" className="text-body text-danger">{t.loadError}</p>{retryBtn(reload)}</div>;
   } else if (!snap) {
-    body = <UpcomingSkeleton />;
+    body = <UpcomingSkeleton lang={lang} />;
   } else if (snap.auction.status === "setup") {
     body = <UpcomingView snap={snap} lang={lang} />;
   } else {

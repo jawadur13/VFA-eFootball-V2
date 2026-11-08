@@ -110,7 +110,7 @@ export function BidPanel({ snap, teamId, lang, serverNow, onBid }: {
   const button = (amount: number, text: string, refusal: Refusal | null, describedBy?: string, primary = false) => (
     <button type="button" disabled={busy || holding || refusal !== null} onClick={() => place(amount)}
       aria-describedby={refusal ? describedBy : undefined}
-      className={`min-h-11 rounded-xl px-2 font-display tabular-nums disabled:opacity-40 ${primary ? "min-h-12 bg-accent-blue px-4 text-2xl text-bg max-md:[@media(max-height:500px)]:min-h-11 max-md:[@media(max-height:500px)]:text-xl" : "whitespace-nowrap bg-bg-hover text-small text-fg @sm:text-lg max-md:[@media(max-height:500px)]:px-1"}`}>
+      className={`min-h-11 rounded-xl px-2 font-display tabular-nums disabled:opacity-40 ${primary ? "min-h-12 bg-accent-blue px-4 text-2xl text-bg phone:short:min-h-11 phone:short:text-xl" : "whitespace-nowrap bg-bg-hover text-small text-fg @sm:text-lg phone:short:px-1"}`}>
       {text}
     </button>
   );
@@ -122,10 +122,10 @@ export function BidPanel({ snap, teamId, lang, serverNow, onBid }: {
   const phoneBar = !onBid;
   return (
     <section className={phoneBar
-      ? "flex flex-col gap-4 max-md:contents md:rounded-2xl md:bg-bg-elev md:p-4 md:shadow-e2"
+      ? "flex flex-col gap-4 phone:contents wide:rounded-2xl wide:bg-bg-elev wide:p-4 wide:shadow-e2"
       : "flex flex-col gap-4 rounded-2xl bg-bg-elev p-4 shadow-e2"}>
       <div className={phoneBar
-        ? "flex flex-col gap-4 max-md:rounded-2xl max-md:bg-bg-elev max-md:p-4 max-md:shadow-e2"
+        ? "flex flex-col gap-4 phone:rounded-2xl phone:bg-bg-elev phone:p-4 phone:shadow-e2"
         : "flex flex-col gap-4"}>
       <div className="flex flex-col gap-1">
         <dl className="grid grid-cols-4 gap-2 text-center tabular-nums">
@@ -150,34 +150,34 @@ export function BidPanel({ snap, teamId, lang, serverNow, onBid }: {
         <p className="rounded-lg bg-warning/10 p-2 text-small text-warning">{t.gkOnlySlots}</p>) : null}
       </div>
       <div className={phoneBar
-        ? "flex flex-col gap-2 max-md:sticky max-md:bottom-0 max-md:z-30 max-md:-mx-4 sm:max-md:-mx-6 max-md:border-t max-md:border-border max-md:bg-bg/95 max-md:px-4 sm:max-md:px-6 max-md:pt-3 max-md:pb-[max(12px,env(safe-area-inset-bottom))] max-md:backdrop-blur max-md:[@media(max-height:500px)]:col-span-2 max-md:[@media(max-height:500px)]:gap-1.5 max-md:[@media(max-height:500px)]:pt-2 max-md:[@media(max-height:500px)]:pb-[max(8px,env(safe-area-inset-bottom))]"
+        ? "flex flex-col gap-2 phone:sticky phone:bottom-0 phone:z-30 phone:-mx-4 sm:phone:-mx-6 phone:border-t phone:border-border phone:bg-bg/95 phone:px-4 sm:phone:px-6 phone:pt-3 phone:pb-[max(12px,env(safe-area-inset-bottom))] phone:backdrop-blur phone:short:col-span-2 phone:short:gap-1.5 phone:short:pt-2 phone:short:pb-[max(8px,env(safe-area-inset-bottom))]"
         : "flex flex-col gap-2"}>
-        {phoneBar ? <div className="flex items-center justify-between gap-2 md:hidden">
+        {phoneBar ? <div className="flex items-center justify-between gap-2 wide:hidden">
           <span className="min-w-0 truncate text-small text-fg-muted">
             {lot ? `${lot.player_name} · ${lot.position}` : ""}
             {lot && lot.top_bid_tenths !== null ? <> · <span className="font-medium text-gold">{n(lot.top_bid_tenths)} CR</span></> : null}
           </span>
-          <Countdown snap={snap} serverNow={serverNow} lang={lang} compact className="max-md:[@media(max-height:500px)]:text-subtitle" />
+          <Countdown snap={snap} serverNow={serverNow} lang={lang} compact className="phone:short:text-subtitle" />
         </div> : null}
         {status ? <p id={statusId} className="text-center text-small font-medium text-warning">{status}</p> : null}
         <div role="status" aria-live="polite">
         {ls.kind === "leading" ? (
-          <p className="flex items-center justify-center gap-2 rounded-xl bg-success/15 px-3 py-2 text-body font-medium text-success max-md:[@media(max-height:500px)]:py-1 max-md:[@media(max-height:500px)]:text-small">
+          <p className="flex items-center justify-center gap-2 rounded-xl bg-success/15 px-3 py-2 text-body font-medium text-success phone:short:py-1 phone:short:text-small">
             <Check className="size-4" aria-hidden /> {t.youLead} {n(ls.amount)} CR
           </p>
         ) : ls.kind === "outbid" ? (
-          <p key={ls.amount} className="animate-[pulse_1s_ease-out_1] rounded-xl bg-danger/15 px-3 py-2 text-center text-body font-medium text-danger motion-reduce:animate-none max-md:[@media(max-height:500px)]:py-1 max-md:[@media(max-height:500px)]:text-small">
+          <p key={ls.amount} className="animate-[pulse_1s_ease-out_1] rounded-xl bg-danger/15 px-3 py-2 text-center text-body font-medium text-danger motion-reduce:animate-none phone:short:py-1 phone:short:text-small">
             {fill(t.outbidBy, { amount: n(ls.amount), club: leaderName })}
           </p>
         ) : null}
         </div>
         {/* Landscape phone: the main bid and the quick bids share one row to keep the bar short. */}
         <div className={phoneBar
-          ? "flex flex-col gap-2 max-md:[@media(max-height:500px)]:grid max-md:[@media(max-height:500px)]:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]"
+          ? "flex flex-col gap-2 phone:short:grid phone:short:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]"
           : "flex flex-col gap-2"}>
           {button(opts.main, `${t.bid} ${n(opts.main)} CR`, mainRefusal, mainDescribedBy, true)}
           {/* When leading, the pill already says it; keep the reason for screen readers only. */}
-          {mainText ? <p id={mainId} className={mainRefusal?.code === "leading" ? "sr-only" : "text-small text-fg-muted max-md:[@media(max-height:500px)]:order-last max-md:[@media(max-height:500px)]:col-span-2"}>{mainText}</p> : null}
+          {mainText ? <p id={mainId} className={mainRefusal?.code === "leading" ? "sr-only" : "text-small text-fg-muted phone:short:order-last phone:short:col-span-2"}>{mainText}</p> : null}
           {/* Sized by its own width: a tablet half-column is as narrow as a phone. */}
           <div className="@container grid grid-cols-3 gap-2">
             {quick.map((q) => <span key={q.key} className="contents">{button(q.amount, `${q.label} → ${n(q.amount)}`, q.r, quickDescribedBy(q))}</span>)}

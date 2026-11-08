@@ -14,11 +14,12 @@ const OTHER = "__other__";
  * then the clubs table area), so nothing below it jumps when the auction arrives. At least a screen
  * tall, so the footer never starts on screen and then moves away.
  */
-export function UpcomingSkeleton() {
+export function UpcomingSkeleton({ lang }: { lang: Lang }) {
   return (
-    <div aria-hidden className="flex min-h-svh flex-col gap-6">
-      <div className="h-[160px] animate-pulse rounded-2xl bg-bg-elev motion-reduce:animate-none" />
-      <div className="h-[640px] animate-pulse rounded-xl bg-bg-elev motion-reduce:animate-none" />
+    <div className="flex min-h-svh flex-col gap-6">
+      <p role="status" className="sr-only">{L[lang].loading}</p>
+      <div aria-hidden className="h-[160px] animate-pulse rounded-2xl bg-bg-elev motion-reduce:animate-none" />
+      <div aria-hidden className="h-[640px] animate-pulse rounded-xl bg-bg-elev motion-reduce:animate-none" />
     </div>
   );
 }

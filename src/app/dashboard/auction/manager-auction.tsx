@@ -66,7 +66,7 @@ export function ManagerAuction({ teamId }: { teamId: string }) {
     return (
       <div lang={lang} className={root}>
         {header}
-        {error ? <Failure message={t.loadError} lang={lang} onRetry={reload} /> : <UpcomingSkeleton />}
+        {error ? <Failure message={t.loadError} lang={lang} onRetry={reload} /> : <UpcomingSkeleton lang={lang} />}
       </div>
     );
   }
@@ -93,21 +93,21 @@ export function ManagerAuction({ teamId }: { teamId: string }) {
  * Phone: one column; the wrappers dissolve (display: contents) so BidPanel's sticky bar is a
  * direct child of this column and pins to the bottom of the screen.
  * Landscape phone: lot and the bid card side by side, the bar full width, clubs folded away.
- * Tablet and up: lot and bid on the left, clubs on the right (at least 23rem, so the whole table fits).
+ * Tablet and up (`wide`): lot and bid on the left, clubs on the right (at least 23rem, so the whole table fits).
  */
 export function ManagerLive({ snap, serverNow, teamId, lang }: {
   snap: Snapshot; serverNow: () => number; teamId: string; lang: Lang;
 }) {
   return (
-    <div className="flex flex-col gap-4 md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:items-start lg:grid-cols-[minmax(0,3fr)_minmax(23rem,2fr)] max-md:[@media(max-height:500px)]:grid max-md:[@media(max-height:500px)]:grid-cols-2 max-md:[@media(max-height:500px)]:gap-3">
-      <div className="flex min-w-0 flex-col gap-4 max-md:contents">
+    <div className="flex flex-col gap-4 wide:grid wide:grid-cols-[minmax(0,1fr)_minmax(23rem,1fr)] wide:items-start lg:wide:grid-cols-[minmax(0,3fr)_minmax(23rem,2fr)] phone:short:grid phone:short:grid-cols-2 phone:short:gap-3">
+      <div className="flex min-w-0 flex-col gap-4 phone:contents">
         <LotCard snap={snap} serverNow={serverNow} lang={lang} />
         <BidPanel snap={snap} teamId={teamId} lang={lang} serverNow={serverNow} />
       </div>
-      <div className="min-w-0 max-md:[@media(max-height:500px)]:hidden">
+      <div className="min-w-0 phone:short:hidden">
         <ClubTable clubs={snap.clubs} highlight={teamId} lang={lang} />
       </div>
-      <details className="hidden max-md:[@media(max-height:500px)]:col-span-2 max-md:[@media(max-height:500px)]:block">
+      <details className="hidden phone:short:col-span-2 phone:short:block">
         <summary className="flex min-h-11 cursor-pointer items-center text-body font-medium text-fg">{L[lang].clubs}</summary>
         <ClubTable clubs={snap.clubs} highlight={teamId} lang={lang} />
       </details>
