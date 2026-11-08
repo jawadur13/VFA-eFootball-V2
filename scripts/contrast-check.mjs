@@ -234,6 +234,31 @@ for (const [name, tone] of [
 // The live badge is solid: page-colour text on the danger fill.
 CHECKS.push({ what: "Badge live: --bg on --danger", fg: "--bg", bg: "--danger", min: 4.5 });
 
+// FormGuide pills are solid: page-colour letters on the result fill, so the
+// letter is measured on the fill whatever row it sits in.
+for (const tone of ["--success", "--warning", "--danger"]) {
+  CHECKS.push({ what: `FormGuide pill: --bg on ${tone}`, fg: "--bg", bg: tone, min: 4.5 });
+}
+// The latest result's ring (--fg at 70%) is a UI cue (1.4.11), so it has to
+// stand off every row a form strip appears in: card, raised panel, a standings
+// row, and the striped and hovered composites.
+const ROW_SURFACES = [
+  ["--bg-elev", "--bg-elev"],
+  ["--bg-raised", "--bg-raised"],
+  ["--table-row", "--table-row"],
+  ["--table-row-hover", "--table-row-hover"],
+  ["striped row", mix("--bg-raised", 0.4, "--bg-elev")],
+  ["hovered row", mix("--bg-hover", 0.5, "--bg-elev")],
+];
+for (const [label, surface] of ROW_SURFACES) {
+  CHECKS.push({
+    what: `FormGuide latest ring --fg/70 over ${label}`,
+    fg: mix("--fg", 0.7, surface),
+    bg: surface,
+    min: 3,
+  });
+}
+
 let failed = 0;
 const rows = [];
 for (const check of CHECKS) {
