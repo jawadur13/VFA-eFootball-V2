@@ -141,6 +141,8 @@ function RoundGroup({
   roundOptions: RoundOption[];
   matches: MatchRow[];
 }) {
+  const weeks = new Set(matches.filter((m) => m.leg === null).map((m) => m.gameweek_id));
+  const currentWeekId = weeks.size === 1 ? [...weeks][0] : null;
   return (
     <div className="flex flex-col gap-2 rounded-md bg-bg-raised p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -163,6 +165,7 @@ function RoundGroup({
             slug={slug}
             round={round}
             gameweeks={gameweeks}
+            currentWeekId={currentWeekId}
           />
           <EditRound slug={slug} round={round} />
           <DeleteRound slug={slug} round={round} />

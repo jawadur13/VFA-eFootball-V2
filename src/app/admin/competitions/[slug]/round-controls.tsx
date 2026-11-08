@@ -97,15 +97,29 @@ export function AssignRoundToGameweek({
   slug,
   round,
   gameweeks,
+  currentWeekId,
 }: {
   slug: string;
   round: RoundOption;
   gameweeks: GameweekOption[];
+  currentWeekId: string | null;
 }) {
-  const [weekId, setWeekId] = useState("__none__");
+  const initialWeek = currentWeekId ?? "__none__";
+  const [weekId, setWeekId] = useState(initialWeek);
   const [action, pending] = useToastAction(assignRoundToGameweek);
+  const changed = weekId !== initialWeek;
   return (
-    <form action={action} className="flex flex-wrap items-center gap-2">
+    <form
+      action={action}
+      onSubmit={(e) => {
+        if (
+          weekId === "__none__" &&
+          !window.confirm("Remove the Gameweek from every match in this round?")
+        )
+          e.preventDefault();
+      }}
+      className="flex flex-wrap items-center gap-2"
+    >
       <input type="hidden" name="round_id" value={round.id} />
       <input type="hidden" name="slug" value={slug} />
       <input type="hidden" name="gameweek_id" value={weekId} />
@@ -126,7 +140,7 @@ export function AssignRoundToGameweek({
           ))}
         </SelectContent>
       </Select>
-      <Button type="submit" variant="secondary" size="sm" disabled={pending}>
+      <Button type="submit" variant="secondary" size="sm" disabled={pending || !changed}>
         Set week
       </Button>
     </form>
