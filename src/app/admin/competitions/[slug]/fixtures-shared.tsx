@@ -37,7 +37,8 @@ export type MatchRow = {
 };
 
 export const initial: ActionResult = { error: null };
-export const TBD = "Nihil"; // placeholder shown for undecided knockout slots
+// Placeholder shown for undecided knockout slots — the one shared word (src/lib/labels).
+export { TBD } from "@/lib/labels";
 
 export function useToastAction(
   fn: (p: ActionResult, f: FormData) => Promise<ActionResult>,
