@@ -2,9 +2,10 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { RefreshCw } from "lucide-react";
+import { RefreshCw, WifiOff } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useShell } from "@/lib/use-shell";
+import { STILL_OFFLINE_MESSAGE, onlineSnapshot } from "@/lib/online-status";
 import {
   PULL_MIN_SPIN_MS,
   canStartPull,
@@ -12,9 +13,12 @@ import {
   hasPullToRefresh,
   pullDistance,
   pullProgress,
-  releaseRefreshes,
+  releaseAction,
   type Axis,
 } from "./pull-gesture";
+
+/** How long "Still offline" shows after a pull while offline. */
+const STILL_OFFLINE_MS = 2000;
 
 /** Touches that start in here are never a pull. */
 const EXCLUDED =
@@ -57,6 +61,8 @@ function PullGesture() {
   */
   const [holding, setHolding] = useState(false);
   const refreshing = isPending || holding;
+  /* A pull while offline: no refresh (see releaseAction), just this, briefly. */
+  const [stillOffline, setStillOffline] = useState(false);
   const indicator = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -68,6 +74,7 @@ function PullGesture() {
     let startY = 0;
     let distance = 0;
     let holdTimer: ReturnType<typeof setTimeout> | undefined;
+    let offlineTimer: ReturnType<typeof setTimeout> | undefined;
 
     const show = (d: number) => {
       const el = indicator.current;
@@ -119,9 +126,16 @@ function PullGesture() {
 
     const onEnd = () => {
       if (!active) return;
-      const refresh = axis === "pull" && releaseRefreshes(distance);
+      const action = axis === "pull" ? releaseAction(distance, onlineSnapshot(navigator)) : "none";
       reset();
-      if (!refresh) return;
+      if (action === "none") return;
+      if (action === "still-offline") {
+        setStillOffline(true);
+        clearTimeout(offlineTimer);
+        offlineTimer = setTimeout(() => setStillOffline(false), STILL_OFFLINE_MS);
+        return;
+      }
+      setStillOffline(false);
       setHolding(true);
       clearTimeout(holdTimer);
       holdTimer = setTimeout(() => setHolding(false), PULL_MIN_SPIN_MS);
@@ -134,6 +148,7 @@ function PullGesture() {
     document.addEventListener("touchcancel", reset, { passive: true });
     return () => {
       clearTimeout(holdTimer);
+      clearTimeout(offlineTimer);
       document.documentElement.removeAttribute("data-ptr");
       document.removeEventListener("touchstart", onStart);
       document.removeEventListener("touchmove", onMove);
@@ -144,13 +159,24 @@ function PullGesture() {
 
   return (
     <>
-      {/* The spinner is decorative; this says the same to a screen reader. */}
+      {/* The spinner and the offline pill are decorative; this says the same to a screen reader. */}
       <span role="status" className="sr-only">
-        {refreshing ? "Refreshing" : ""}
+        {refreshing ? "Refreshing" : stillOffline ? STILL_OFFLINE_MESSAGE : ""}
       </span>
+      {stillOffline ? (
+        <div
+          aria-hidden="true"
+          data-ptr-offline=""
+          className="pointer-events-none fixed top-[calc(env(safe-area-inset-top)_+_var(--app-bar-h,0px)_+_1rem)] left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 rounded-full border border-border bg-bg-elev px-3 py-2 text-small text-fg shadow-e2"
+        >
+          <WifiOff className="size-4 text-warning" />
+          {STILL_OFFLINE_MESSAGE}
+        </div>
+      ) : null}
       <div
         ref={indicator}
         data-refreshing={refreshing ? "" : undefined}
+        data-hidden={stillOffline ? "" : undefined}
         aria-hidden="true"
         className={cn(
           // Starts tucked under the app bar (z-40) and comes down with the finger.
@@ -158,6 +184,7 @@ function PullGesture() {
           "[--ptr-d:0px] [--ptr-p:0] [translate:-50%_calc(var(--ptr-d)_-_100%)] opacity-(--ptr-p)",
           "transition-[translate,opacity] duration-200 ease-out data-dragging:transition-none",
           "data-refreshing:[translate:-50%_1rem] data-refreshing:opacity-100",
+          "data-hidden:opacity-0",
         )}
       >
         <RefreshCw
@@ -175,7 +202,9 @@ function PullGesture() {
  * Pull to refresh (spec §4.3): app shell only, and only on the live screens
  * (Matchday, Tables, a match, the auction). Pulling down from the top of the
  * page past the threshold calls `router.refresh()`, and the indicator spins
- * under the app bar until the refresh settles. Touches that start in a
+ * under the app bar until the refresh settles. Offline it doesn't refresh
+ * (that would hard-navigate to the browser's offline page): it says "Still
+ * offline", like the offline notice's Retry. Touches that start in a
  * sheet, a sideways row, the auction's bid bar or anything marked
  * `data-no-ptr` are left alone.
  */

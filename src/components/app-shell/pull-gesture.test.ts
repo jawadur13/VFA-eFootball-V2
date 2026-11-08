@@ -7,6 +7,7 @@ import {
   hasPullToRefresh,
   pullDistance,
   pullProgress,
+  releaseAction,
   releaseRefreshes,
 } from "./pull-gesture";
 
@@ -59,6 +60,20 @@ describe("pullProgress / releaseRefreshes", () => {
   it("refreshes from the threshold on", () => {
     expect(releaseRefreshes(PULL_THRESHOLD - 0.1)).toBe(false);
     expect(releaseRefreshes(PULL_THRESHOLD)).toBe(true);
+  });
+});
+
+describe("releaseAction", () => {
+  it("does nothing short of the threshold, online or not", () => {
+    expect(releaseAction(PULL_THRESHOLD - 1, true)).toBe("none");
+    expect(releaseAction(PULL_THRESHOLD - 1, false)).toBe("none");
+  });
+  it("refreshes past the threshold when online", () => {
+    expect(releaseAction(PULL_THRESHOLD, true)).toBe("refresh");
+  });
+  it("never refreshes offline: it says so instead", () => {
+    expect(releaseAction(PULL_THRESHOLD, false)).toBe("still-offline");
+    expect(releaseAction(PULL_MAX, false)).toBe("still-offline");
   });
 });
 

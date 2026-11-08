@@ -49,6 +49,20 @@ export function releaseRefreshes(distance: number): boolean {
   return distance >= PULL_THRESHOLD;
 }
 
+export type ReleaseAction = "none" | "refresh" | "still-offline";
+
+/**
+ * What letting go does. Short of the threshold, nothing. Past it, a refresh,
+ * except offline: there `router.refresh()` can't fetch the payload and Next
+ * falls back to a full page load, which lands on the browser's own offline
+ * page. So offline it only says so (the same rule as the offline notice's
+ * Retry, `retryAction` in src/lib/online-status.ts).
+ */
+export function releaseAction(distance: number, online: boolean): ReleaseAction {
+  if (!releaseRefreshes(distance)) return "none";
+  return online ? "refresh" : "still-offline";
+}
+
 export type PullStart = {
   /** The page's scroll position when the finger came down. */
   scrollY: number;
