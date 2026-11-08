@@ -2,7 +2,6 @@
 
 import { useId, useMemo, useState } from "react";
 import { Check, Dot, Minus, Plus } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { savePlayerStat } from "./actions";
 import { Input } from "@/components/ui/input";
@@ -49,7 +48,11 @@ export function ScorersEditor({
   matchId: string;
   competitionId: string;
   players: SquadPlayer[];
-  /** Saved rows for players in neither squad (archive matches): shown, removable. */
+  /**
+   * Saved rows for players in neither squad (archive matches). Read-only:
+   * `savePlayerStat` refuses them before it would delete, so they are shown
+   * and counted, never edited.
+   */
   others?: SquadPlayer[];
   existing: Record<string, StatLine>;
   home: { id: string | null; name: string; score: number | null };
@@ -61,16 +64,18 @@ export function ScorersEditor({
   addLocked?: boolean;
 }) {
   const everyone = useMemo(() => [...players, ...others], [players, others]);
+  // Only squad players are editable, so only they can ever be changed rows.
   const { values, set, changedIds, reset, commit } = useChangedRows(
-    startingLines(everyone, existing),
+    startingLines(players, existing),
     sameLine,
   );
+  const fixedLines = startingLines(others, existing);
   const [pending, setPending] = useState(false);
   const changed = useMemo(() => new Set(changedIds), [changedIds]);
-  const byId = useMemo(() => new Map(everyone.map((p) => [p.id, p])), [everyone]);
+  const byId = useMemo(() => new Map(players.map((p) => [p.id, p])), [players]);
   const squads = splitSquads(players, home.id, away.id);
   const tally = tallyScorers({
-    lines: values,
+    lines: { ...fixedLines, ...values },
     players: everyone,
     homeTeamId: home.id,
     awayTeamId: away.id,
@@ -167,48 +172,25 @@ export function ScorersEditor({
             Recorded for players not in either squad
           </h3>
           <p className="text-small text-fg-subtle">
-            Saved before their club for this match was on record. They count in
-            the totals above; remove a row if it is wrong.
+            These count in the tally but can&apos;t be changed here, because the
+            player wasn&apos;t in either squad. Ask the developer to correct them.
           </p>
           <ul className="flex flex-col divide-y divide-border rounded-md bg-bg-raised">
             {others.map((player) => {
-              const line = values[player.id] ?? { goals: 0, assists: 0 };
-              const dirty = changed.has(player.id);
-              const removed = line.goals === 0 && line.assists === 0;
+              const line = fixedLines[player.id];
               return (
                 <li
                   key={player.id}
-                  data-changed={dirty || undefined}
-                  className={cn(
-                    "flex flex-wrap items-center gap-x-3 gap-y-1 border-l-2 border-transparent px-3 py-1.5",
-                    dirty && "border-l-[var(--accent-blue)] bg-bg-hover",
-                  )}
+                  className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2"
                 >
                   <span className="min-w-0 flex-1 basis-32 truncate text-body text-fg">
                     {player.name}
                     <span className="text-small text-fg-subtle"> · {player.team_name}</span>
                   </span>
                   <span className="tabular-nums text-body text-fg-muted">
-                    {removed ? "to be removed" : `${line.goals} G · ${line.assists} A`}
+                    {line.goals} {line.goals === 1 ? "goal" : "goals"} · {line.assists}{" "}
+                    {line.assists === 1 ? "assist" : "assists"}
                   </span>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    className="min-h-11"
-                    disabled={pending}
-                    aria-label={removed ? `Keep ${player.name}` : `Remove ${player.name}`}
-                    onClick={() =>
-                      set(
-                        player.id,
-                        removed
-                          ? (existing[player.id] ?? { goals: 0, assists: 0 })
-                          : { goals: 0, assists: 0 },
-                      )
-                    }
-                  >
-                    {removed ? "Keep" : "Remove"}
-                  </Button>
                 </li>
               );
             })}
