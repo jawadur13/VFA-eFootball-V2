@@ -1,0 +1,28 @@
+import { formatCR } from "../lib/engine";
+import type { ClubRow } from "../lib/snapshot";
+import { digits, L, type Lang } from "../lib/i18n";
+
+export function ClubTable({ clubs, highlight, lang }: { clubs: ClubRow[]; highlight?: string; lang: Lang }) {
+  const t = L[lang];
+  const n = (v: string) => digits(v, lang);
+  return (
+    <div className="overflow-x-auto rounded-xl bg-bg-elev shadow-e1">
+      <table className="w-full text-small">
+        <caption className="px-4 pt-3 text-left text-subtitle font-display text-fg">{t.clubs}</caption>
+        <thead className="text-fg-subtle"><tr>
+          <th className="px-4 py-2 text-left">{t.clubs}</th><th className="px-2 text-right">{t.money}</th>
+          <th className="px-2 text-right">{t.maxBid}</th><th className="px-2 text-right">{t.squad}</th><th className="px-4 text-right">{t.gk}</th>
+        </tr></thead>
+        <tbody>{clubs.map((c) => (
+          <tr key={c.team_id} className={`border-t border-border tabular-nums ${c.team_id === highlight ? "bg-bg-hover" : ""}`}>
+            <td className="px-4 py-2 font-medium text-fg">{c.name}</td>
+            <td className="px-2 text-right">{n(formatCR(c.start_tenths - c.spent_tenths))}</td>
+            <td className="px-2 text-right text-gold">{n(formatCR(c.max_bid_tenths))}</td>
+            <td className="px-2 text-right">{n(`${c.signed}/24`)}</td>
+            <td className={`px-4 text-right ${c.gk_needed > 0 ? "text-warning" : ""}`}>{n(String(c.gk))}</td>
+          </tr>))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
