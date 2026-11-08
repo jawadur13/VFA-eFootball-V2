@@ -389,4 +389,61 @@ describe("admin functions (§4)", () => {
     expect(p.team_id).toBe(x.clubs.a);
     expect((await one<{ status: string }>("select status from auctions where id = $1", [x.auction])).status).toBe("confirmed");
   });
+  it("finish refuses while the current player has a top bid", async () => {
+    const x = await viaAdmin();
+    await run(x.adm, "select auction_start($1)", [x.auction]);
+    await bid(x.mgr.a, x.lots[0], 10);
+    await expect(run(x.adm, "select auction_finish($1)", [x.auction])).rejects.toThrow(/Let the current player close first/);
+  });
+
+  it("undo refuses once the next player has a bid", async () => {
+    const x = await viaAdmin();
+    await run(x.adm, "select auction_start($1)", [x.auction]);
+    await bid(x.mgr.a, x.lots[0], 50); await expire(x.lots[0]); await tick(x.auction); await tick(x.auction);
+    await bid(x.mgr.b, x.lots[1], 10);
+    await expect(run(x.adm, "select auction_undo_last($1)", [x.auction])).rejects.toThrow(/before the next player gets a bid/);
+  });
+
+  it("confirm leaves unsold players alone, moves kept ones, and closes an open spell on another club", async () => {
+    const x = await viaAdmin(["GK", "MF", "MF"]);
+    const pid = async (lotId: string) => (await one<{ player_id: string }>("select player_id from auction_lots where id = $1", [lotId])).player_id;
+    const [gk, sold, unsold] = [await pid(x.lots[0]), await pid(x.lots[1]), await pid(x.lots[2])];
+    await db.query(
+      "insert into roster_memberships (season_id, team_id, player_id, name, position, joined_on) values ($1, $2, $3, 'Old', 'MF', current_date - 5)",
+      [x.season, x.clubs.b, sold]);
+    await run(x.adm, "select auction_keep($1, $2)", [x.lots[0], x.clubs.b]);
+    await run(x.adm, "select auction_start($1)", [x.auction]);
+    await bid(x.mgr.a, x.lots[1], 30); await expire(x.lots[1]); await tick(x.auction); await tick(x.auction);
+    await expire(x.lots[2]); await tick(x.auction);
+    await run(x.adm, "select auction_finish($1)", [x.auction]);
+    const res = (await run<{ r: { players_written: number; spells_opened: number } }>(x.adm, "select auction_confirm($1, 'confirm season 92') as r", [x.auction])).rows[0].r;
+    expect(res).toEqual({ players_written: 2, spells_opened: 2 });
+    const team = async (id: string) => (await one<{ team_id: string | null }>("select team_id from players where id = $1", [id])).team_id;
+    expect(await team(gk)).toBe(x.clubs.b);
+    expect(await team(sold)).toBe(x.clubs.a);
+    expect(await team(unsold)).toBeNull();
+    const old = await one<{ left_on: unknown }>("select left_on from roster_memberships where player_id = $1 and team_id = $2 and season_id = $3", [sold, x.clubs.b, x.season]);
+    expect(old.left_on).not.toBeNull();
+  });
+
+  it("add_lots keeps input order and refuses a retired player", async () => {
+    const x = await viaAdmin(["MF"]);
+    const ids = [await player("Zed Order"), await player("Amy Order"), await player("Mid Order")];
+    await run(x.adm, "select auction_add_lots($1, $2::jsonb)", [x.auction, JSON.stringify(ids.map((id) => ({ player_id: id, position: "MF", prev_club_name: null })))]);
+    const order = (await db.query<{ player_id: string }>("select player_id from auction_lots where auction_id = $1 and order_no > 1 order by order_no", [x.auction])).rows.map((r) => r.player_id);
+    expect(order).toEqual(ids);
+    const r = await player("Retired Guy");
+    await as(db, { role: "service_role" }, (d) => d.query("update players set status = 'retired' where id = $1", [r]));
+    await expect(
+      run(x.adm, "select auction_add_lots($1, $2::jsonb)", [x.auction, JSON.stringify([{ player_id: r, position: "MF", prev_club_name: null }])]),
+    ).rejects.toThrow(/retired player cannot join the pool/);
+  });
+
+  it("reopen returns a finished auction to paused", async () => {
+    const x = await viaAdmin();
+    await run(x.adm, "select auction_start($1)", [x.auction]);
+    await run(x.adm, "select auction_finish($1)", [x.auction]);
+    await run(x.adm, "select auction_reopen($1)", [x.auction]);
+    expect((await one<{ status: string }>("select status from auctions where id = $1", [x.auction])).status).toBe("paused");
+  });
 });

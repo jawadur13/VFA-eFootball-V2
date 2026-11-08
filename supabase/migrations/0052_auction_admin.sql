@@ -63,15 +63,20 @@ end $$;
 
 create or replace function public.auction_add_lots(p_auction uuid, p_rows jsonb)
 returns int language plpgsql security definer set search_path = public as $$
-declare v_start int; v_count int;
+declare v_start int; v_count int; v_retired text;
 begin
   perform auction__require_admin();
   perform auction__lock(p_auction, array['setup']::auction_status[]);
+  select string_agg(p.name, ', ') into v_retired
+    from jsonb_to_recordset(p_rows) as r (player_id uuid)
+    join players p on p.id = r.player_id
+   where p.status = 'retired';
+  if v_retired is not null then raise exception 'A retired player cannot join the pool: %', v_retired; end if;
   select coalesce(max(order_no), 0) into v_start from auction_lots where auction_id = p_auction;
   insert into auction_lots (auction_id, player_id, position, prev_club_name, order_no)
-  select p_auction, r.player_id, r.position, nullif(trim(r.prev_club_name), ''),
-         v_start + row_number() over ()
-  from jsonb_to_recordset(p_rows) as r (player_id uuid, position player_position, prev_club_name text);
+  select p_auction, (e.row ->> 'player_id')::uuid, (e.row ->> 'position')::player_position,
+         nullif(trim(e.row ->> 'prev_club_name'), ''), v_start + e.n
+  from jsonb_array_elements(p_rows) with ordinality as e(row, n);
   get diagnostics v_count = row_count;
   return v_count;
 end $$;
@@ -176,6 +181,9 @@ begin
   perform auction__require_admin();
   a := auction__lock(p_auction, array['live']::auction_status[]);
   if a.current_lot_id is not null then
+    perform 1 from auction_lots where id = a.current_lot_id for update;
+  end if;
+  if a.current_lot_id is not null then
     select greatest(0, floor(extract(epoch from (ends_at - clock_timestamp())) * 1000))::int into v_left
       from auction_lots where id = a.current_lot_id and status = 'live';
   end if;
@@ -197,7 +205,9 @@ begin
   else
     perform auction__advance(p_auction, v_now);
   end if;
-  perform auction__event(p_auction, 'resume', a.current_lot_id);
+  if (select status from auctions where id = p_auction) = 'live' then
+    perform auction__event(p_auction, 'resume', a.current_lot_id);
+  end if;
 end $$;
 
 create or replace function public.auction_pick(p_lot uuid)
@@ -237,6 +247,9 @@ declare a auctions%rowtype; l auction_lots%rowtype;
 begin
   perform auction__require_admin();
   a := auction__lock(p_auction, array['live', 'paused']::auction_status[]);
+  if a.current_lot_id is not null then
+    perform 1 from auction_lots where id = a.current_lot_id for update;
+  end if;
   if a.current_lot_id is not null and exists (
        select 1 from auction_lots where id = a.current_lot_id and status = 'live' and top_bid_tenths is not null) then
     raise exception 'Undo is only possible before the next player gets a bid.';
@@ -264,6 +277,9 @@ declare a auctions%rowtype;
 begin
   perform auction__require_admin();
   a := auction__lock(p_auction, array['live', 'paused']::auction_status[]);
+  if a.current_lot_id is not null then
+    perform 1 from auction_lots where id = a.current_lot_id for update;
+  end if;
   if a.current_lot_id is not null then
     if exists (select 1 from auction_lots where id = a.current_lot_id and status = 'live' and top_bid_tenths is not null) then
       raise exception 'Let the current player close first.';
@@ -297,11 +313,12 @@ declare
   v_name  text;
   v_today date := (now() at time zone 'Asia/Dhaka')::date;
   v_count int;
+  v_written int;
 begin
   perform auction__require_admin();
   a := auction__lock(p_auction, array['finished']::auction_status[]);
   select name into v_name from seasons where id = a.season_id;
-  if upper(trim(coalesce(p_phrase, ''))) <> 'CONFIRM ' || upper(v_name) then
+  if upper(trim(coalesce(p_phrase, ''))) is distinct from 'CONFIRM ' || upper(v_name) then
     raise exception 'Type CONFIRM % to confirm.', upper(v_name);
   end if;
 
@@ -313,8 +330,18 @@ begin
     where l.auction_id = p_auction and l.status in ('sold', 'kept')
   )
   update players p
-     set team_id = s.team_id, position = s.position, captain_rank = null
+     set team_id = s.team_id, position = s.position,
+         captain_rank = case when p.team_id is distinct from s.team_id then null else p.captain_rank end
     from squad s where p.id = s.player_id;
+  get diagnostics v_written = row_count;
+
+  -- Close an open spell on a different club, as transfer_player does (0038).
+  update roster_memberships r
+     set left_on = greatest(v_today, r.joined_on)
+    from auction_lots l
+   where l.auction_id = p_auction and l.status in ('sold', 'kept')
+     and r.season_id = a.season_id and r.player_id = l.player_id and r.left_on is null
+     and r.team_id <> coalesce(l.sold_team_id, l.kept_team_id);
 
   insert into roster_memberships (season_id, team_id, player_id, name, position, jersey_no, joined_on)
   select a.season_id, coalesce(l.sold_team_id, l.kept_team_id), p.id, p.name, l.position, p.jersey_no, v_today
@@ -329,8 +356,8 @@ begin
   perform set_config('vfa.internal_write', 'off', true);
 
   update auctions set status = 'confirmed', confirmed_at = clock_timestamp() where id = p_auction;
-  perform auction__event(p_auction, 'confirm', null, null, jsonb_build_object('players', v_count));
-  return jsonb_build_object('players', v_count);
+  perform auction__event(p_auction, 'confirm', null, null, jsonb_build_object('players_written', v_written, 'spells_opened', v_count));
+  return jsonb_build_object('players_written', v_written, 'spells_opened', v_count);
 end $$;
 
 do $$
