@@ -5,12 +5,15 @@ import { NoAccess } from "@/components/admin/no-access";
 import { getCurrentSeason } from "@/server/public/seasons";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { CalendarDays } from "lucide-react";
 import { DeleteButton } from "@/components/delete-button";
+import { EmptyState } from "@/components/public/empty-state";
 import { GameweekDialog } from "./gameweek-dialog";
-import { deleteGameweek, makeCurrentGameweek } from "./actions";
+import { MakeCurrentButton, ScrollToCurrent } from "./make-current";
+import { deleteGameweek } from "./actions";
 import { PageHeader } from "@/components/ui/page-header";
 import { formatLeague } from "@/lib/league-time";
+import { statusLabel } from "@/lib/labels";
 
 export const metadata = { title: "Gameweeks" };
 
@@ -24,9 +27,14 @@ export default async function AdminGameweeksPage() {
 
   if (!season) {
     return (
-      <p className="rounded-xl bg-bg-elev shadow-e1 p-8 text-center text-fg-muted">
-        Create a season before adding Gameweeks.
-      </p>
+      <EmptyState
+        icon={CalendarDays}
+        title="No active season"
+        action={{ href: "/admin/seasons", label: "Go to Seasons" }}
+      >
+        Gameweeks belong to a season. Create or start one first, then come back to
+        set out its calendar.
+      </EmptyState>
     );
   }
 
@@ -90,11 +98,10 @@ export default async function AdminGameweeksPage() {
       />
 
       {!gameweeks || gameweeks.length === 0 ? (
-        <p className="rounded-xl bg-bg-elev shadow-e1 p-8 text-center text-fg-muted">
-          No Gameweeks yet.
-        </p>
+        <EmptyState>No Gameweeks yet. Add the first one with New Gameweek.</EmptyState>
       ) : (
         <div className="flex flex-col gap-4">
+          <ScrollToCurrent />
           {gameweeks.map((gameweek) => {
             const tally = byGameweek.get(gameweek.id) ?? {
               total: 0,
@@ -102,7 +109,12 @@ export default async function AdminGameweeksPage() {
             };
             const left = tally.total - tally.played;
             return (
-              <Card key={gameweek.id}>
+              <Card
+                key={gameweek.id}
+                data-current-gameweek={gameweek.is_current ? "" : undefined}
+                // Clear of the sticky app bar when scrolled to.
+                className="scroll-mt-20"
+              >
                 <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
                   <CardTitle className="flex flex-wrap items-center gap-2">
                     Gameweek {gameweek.number}
@@ -119,7 +131,7 @@ export default async function AdminGameweeksPage() {
                           : "outline"
                       }
                     >
-                      {gameweek.status === "completed" ? "Completed" : "Active"}
+                      {statusLabel(gameweek.status)}
                     </Badge>
                     <span className="text-body font-normal text-fg-subtle">
                       Deadline {formatDeadline(gameweek.deadline)}
@@ -127,12 +139,7 @@ export default async function AdminGameweeksPage() {
                   </CardTitle>
                   <div className="flex items-center gap-1">
                     {!gameweek.is_current ? (
-                      <form action={makeCurrentGameweek}>
-                        <input type="hidden" name="id" value={gameweek.id} />
-                        <Button type="submit" variant="ghost" size="sm">
-                          Make current
-                        </Button>
-                      </form>
+                      <MakeCurrentButton id={gameweek.id} number={gameweek.number} />
                     ) : null}
                     <GameweekDialog gameweek={gameweek} />
                     <DeleteButton

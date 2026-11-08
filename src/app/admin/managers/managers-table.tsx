@@ -64,7 +64,7 @@ export function ManagersTable({
       priority: 1,
       header: <SortHeader field="name">Name</SortHeader>,
       cell: (manager) => (
-        <span className="flex items-center gap-2 font-medium text-fg">
+        <span className="flex flex-wrap items-center gap-x-2 gap-y-1 font-medium whitespace-normal text-fg">
           {manager.name}
           {retired(manager)}
         </span>

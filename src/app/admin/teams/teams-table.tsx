@@ -51,7 +51,8 @@ const COLUMNS: Column<TeamRow>[] = [
     priority: 1,
     header: <SortHeader field="name">Name</SortHeader>,
     cell: (team) => (
-      <span className="flex items-center gap-2 font-medium text-fg">
+      // Wraps, so a long club name never pushes the actions out of view.
+      <span className="flex flex-wrap items-center gap-x-2 gap-y-1 font-medium whitespace-normal text-fg">
         {team.name}
         {inactive(team)}
       </span>

@@ -25,8 +25,8 @@ export default function Error({
           Something went wrong
         </h1>
         <p className="max-w-md text-fg-muted">
-          This admin page failed to load. Try again, and check the server logs
-          if it persists.
+          Something went wrong on this page. Try again; if it keeps happening,
+          tell the developer what you were doing.
         </p>
       </div>
       <Button onClick={() => unstable_retry()}>Try again</Button>

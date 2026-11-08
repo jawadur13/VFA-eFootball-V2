@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { CalendarDays } from "lucide-react";
 import { requireAdmin, can } from "@/server/auth";
+import { statusLabel } from "@/lib/labels";
 import { authedClient } from "@/server/db";
 import { getCurrentSeason } from "@/server/public/seasons";
 import { MatchFilters } from "./match-filters";
@@ -26,13 +28,6 @@ export const metadata = { title: "Matches" };
 const ACTION_CELL =
   "sticky right-0 bg-bg-elev text-right shadow-[-8px_0_8px_-8px_rgba(0,0,0,.4)]";
 
-const STATUS_LABEL: Record<string, string> = {
-  scheduled: "Scheduled",
-  live: "Live",
-  played: "Played",
-  postponed: "Postponed",
-  bye: "BYE",
-};
 
 const COMPETITION_ORDER: Record<string, number> = {
   VPL: 1,
@@ -81,9 +76,14 @@ export default async function AdminMatchesPage({
 
   if (!season) {
     return (
-      <p className="rounded-xl bg-bg-elev shadow-e1 p-8 text-center text-fg-muted">
-        No active season.
-      </p>
+      <EmptyState
+        icon={CalendarDays}
+        title="No active season"
+        action={{ href: "/admin/seasons", label: "Go to Seasons" }}
+      >
+        Matches belong to a season. Create or start one first, and its fixtures will
+        be listed here.
+      </EmptyState>
     );
   }
 
@@ -267,7 +267,7 @@ export default async function AdminMatchesPage({
                       match.status === "played" ? "default" : "secondary"
                     }
                   >
-                    {STATUS_LABEL[match.status] ?? match.status}
+                    {statusLabel(match.status)}
                   </Badge>
                 </div>
                 <p className="text-small text-fg-muted">
@@ -375,7 +375,7 @@ export default async function AdminMatchesPage({
                           match.status === "played" ? "default" : "secondary"
                         }
                       >
-                        {STATUS_LABEL[match.status] ?? match.status}
+                        {statusLabel(match.status)}
                       </Badge>
                     </TableCell>
                     <TableCell className={ACTION_CELL}>

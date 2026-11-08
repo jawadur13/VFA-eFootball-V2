@@ -2,6 +2,7 @@
 
 import { useId, useState, useTransition } from "react";
 import { Plus, Pencil } from "lucide-react";
+import { toast } from "sonner";
 import { createGameweek, updateGameweek } from "./actions";
 import { toLeagueLocalInput } from "@/lib/league-time";
 import type { ActionResult } from "@/server/admin/shared";
@@ -54,6 +55,8 @@ export function GameweekDialog({ gameweek }: { gameweek?: Gameweek }) {
       } else {
         setError(null);
         setOpen(false);
+        const label = `Gameweek ${String(formData.get("number") ?? "").trim()}`;
+        toast.success(editing ? `${label} saved.` : `${label} created.`);
       }
     });
   }
@@ -62,8 +65,9 @@ export function GameweekDialog({ gameweek }: { gameweek?: Gameweek }) {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         {editing ? (
-          <Button variant="ghost" size="icon" aria-label="Edit Gameweek">
+          <Button variant="ghost" size="sm" aria-label={`Edit Gameweek ${gameweek!.number}`}>
             <Pencil className="size-4" />
+            Edit
           </Button>
         ) : (
           <Button>

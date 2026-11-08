@@ -2,6 +2,7 @@
 
 import { useId, useState, useTransition } from "react";
 import { Plus, Pencil } from "lucide-react";
+import { toast } from "sonner";
 import { createNews, updateNews } from "./actions";
 import type { ActionResult } from "@/server/admin/shared";
 import { Button } from "@/components/ui/button";
@@ -52,6 +53,7 @@ export function NewsDialog({ article }: { article?: Article }) {
       else {
         setError(null);
         setOpen(false);
+        toast.success(editing ? "Article saved." : "Article created.");
       }
     });
   }

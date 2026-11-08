@@ -2,6 +2,7 @@
 
 import { useId, useState, useTransition } from "react";
 import { Plus, Pencil } from "lucide-react";
+import { toast } from "sonner";
 import { createTeam, updateTeam } from "./actions";
 import type { ActionResult } from "@/server/admin/shared";
 import { Button } from "@/components/ui/button";
@@ -44,6 +45,8 @@ export function TeamDialog({ team }: { team?: Team }) {
       else {
         setError(null);
         setOpen(false);
+        const name = String(formData.get("name") ?? "").trim() || "Team";
+        toast.success(editing ? `${name} saved.` : `${name} created.`);
       }
     });
   }

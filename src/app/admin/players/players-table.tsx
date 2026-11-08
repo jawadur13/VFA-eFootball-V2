@@ -83,7 +83,8 @@ export function PlayersTable({
       priority: 1,
       header: <SortHeader field="name">Name</SortHeader>,
       cell: (player) => (
-        <span className="font-medium text-fg">
+        // Wraps, so a long name never pushes the actions out of view.
+        <span className="block font-medium whitespace-normal text-fg">
           <Name player={player} />
         </span>
       ),

@@ -6,6 +6,7 @@ import { savePlayerAward } from "./actions";
 import type { ActionResult } from "@/server/admin/shared";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { ChipGroup } from "@/components/ui/toggle-chip";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -66,26 +67,23 @@ export function AwardForm({
 
       {candidates.length > 0 ? (
         <div className="flex flex-col gap-1.5">
-          <span className="text-small text-fg-subtle">Who did most</span>
-          <div className="flex flex-wrap gap-1.5">
-            {candidates.map((candidate) => (
-              <button
-                key={candidate.id}
-                type="button"
-                onClick={() => setPlayerId(candidate.id)}
-                className={`rounded-full px-3 py-1 text-small transition-colors ${
-                  playerId === candidate.id
-                    ? "bg-primary text-primary-foreground"
-                    : "bg-bg-raised text-fg-body hover:bg-bg-hover"
-                }`}
-              >
-                {candidate.name}
-                {candidate.why ? (
-                  <span className="ml-1.5 text-fg-subtle">{candidate.why}</span>
-                ) : null}
-              </button>
-            ))}
-          </div>
+          <span aria-hidden className="text-small text-fg-subtle">Who did most</span>
+          <ChipGroup
+            label="Who did most"
+            value={candidates.some((c) => c.id === playerId) ? playerId : null}
+            onChange={(id) => setPlayerId(id ?? NONE)}
+            options={candidates.map((candidate) => ({
+              value: candidate.id,
+              label: (
+                <>
+                  {candidate.name}
+                  {candidate.why ? (
+                    <span className="ml-1.5 text-fg-subtle">{candidate.why}</span>
+                  ) : null}
+                </>
+              ),
+            }))}
+          />
         </div>
       ) : (
         <span className="text-small text-fg-subtle">
