@@ -6,6 +6,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { ChevronDown, Menu, Search, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { PAGE_FRAME } from "@/components/ui/page-container";
 import { AuctionNavLink } from "@/features/auction/promo-links"; // Season 09 auction — temporary
 
 /**
@@ -176,7 +177,7 @@ export function PublicNav() {
     <header className="sticky top-0 z-40 inset-top-safe border-b border-border bg-bg/90 backdrop-blur">
       <div
         ref={bar}
-        className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3"
+        className={cn(PAGE_FRAME, "flex items-center justify-between gap-4 py-3")}
       >
         <Link href="/" className="flex items-center gap-2">
           <Image src="/logos/VFA_logo.webp" alt="VFA" width={32} height={32} preload />

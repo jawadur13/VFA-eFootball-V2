@@ -401,7 +401,7 @@ function HomeHero({
         alt=""
         fill
         preload
-        sizes="(max-width: 1152px) 100vw, 1152px"
+        sizes="(max-width: 1280px) 100vw, 1280px"
         className="object-cover object-center opacity-30"
       />
       <div className="absolute inset-0 bg-gradient-to-r from-[var(--brand-primary)] via-[var(--brand-primary)]/85 to-[var(--brand-primary-2)]/60" />

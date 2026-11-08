@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { cacheLife } from "next/cache";
 import { COMPETITION_META } from "@/lib/competitions";
+import { PAGE_FRAME } from "@/components/ui/page-container";
 import { getCurrentSeason } from "@/server/public/seasons";
 import { listCompetitions } from "@/server/public/competitions";
 
@@ -75,7 +76,7 @@ export async function SiteFooter() {
 
   return (
     <footer className="mt-8 border-t border-border bg-bg-elev pb-24 sm:pb-0">
-      <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-10">
+      <div className={`${PAGE_FRAME} flex flex-col gap-8 py-10`}>
         <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
           <div className="flex flex-col gap-3">
             <Link href="/" className="flex items-center gap-2">

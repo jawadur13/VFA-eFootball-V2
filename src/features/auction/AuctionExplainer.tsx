@@ -74,13 +74,14 @@ function Explainer() {
       `auction-scope` is where every explainer style lives (globals.css), and
       `lang` drives its Bangla typography — set here rather than on <html>, so
       leaving the page leaves the rest of the site untouched. The negative
-      margins undo the site <main>'s padding, so the sections reach its edges
+      margins undo the page container's gutters (16 / 24 / 32 px) and <main>'s
+      top padding, so the sections reach its edges
       as they did in the standalone page.
     */
     <div
       onClick={onAnchorClick}
       lang={lang}
-      className="auction-scope -mx-4 -my-6 overflow-x-clip sm:-my-8"
+      className="auction-scope -mx-4 -my-6 overflow-x-clip sm:-mx-6 sm:-my-8 lg:-mx-8"
     >
       <SubNav />
       <Hero />

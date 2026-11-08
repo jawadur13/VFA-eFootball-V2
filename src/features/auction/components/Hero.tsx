@@ -71,7 +71,7 @@ export function Hero() {
   return (
     <section id="overview" className="relative overflow-hidden">
       <div aria-hidden className="absolute inset-0">
-        <Image src="/logos/VFA_banner.webp" alt="" fill preload sizes="(max-width: 1152px) 100vw, 1152px" className="object-cover object-[70%_50%] opacity-35" />
+        <Image src="/logos/VFA_banner.webp" alt="" fill preload sizes="(max-width: 1280px) 100vw, 1280px" className="object-cover object-[70%_50%] opacity-35" />
         <div className="absolute inset-0 bg-[linear-gradient(90deg,var(--auc-bg)_25%,rgb(5_13_26/0.82)_60%,rgb(5_13_26/0.6))]" />
         <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-auc-bg" />
       </div>

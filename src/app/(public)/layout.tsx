@@ -5,6 +5,7 @@ import { PublicNav } from "@/components/public/public-nav";
 import { SiteFooter } from "@/components/public/site-footer";
 import { InstallPrompt } from "@/components/public/install-prompt";
 import { ChatWidgetLoader } from "@/components/public/chat/chat-widget-loader";
+import { PageContainer } from "@/components/ui/page-container";
 
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -25,8 +26,13 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
       <Suspense fallback={<div className="h-14 border-b border-border bg-bg" />}>
         <PublicNav />
       </Suspense>
-      <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-24 sm:pt-8 sm:pb-8">
-        {children}
+      {/*
+        Full width, so a page can choose its own container (spec §5.3). Until
+        a page does, it gets the `data` width — 80rem, a little wider than the
+        old 72rem column. `flex-1` holds the footer at the bottom of a short page.
+      */}
+      <main id="main" className="w-full flex-1 pt-6 pb-24 sm:pt-8 sm:pb-8">
+        <PageContainer kind="data">{children}</PageContainer>
       </main>
       <SiteFooter />
       {/*
