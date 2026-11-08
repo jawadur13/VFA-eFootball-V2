@@ -7,7 +7,7 @@ import { TeamFilter } from "./team-filter";
 import { Pagination, parsePage } from "@/components/public/pagination";
 import { PageHeader } from "@/components/ui/page-header";
 import { FilterBar, FilterSelect, SearchInput } from "@/components/ui/filters";
-import { likePattern, parseListParams } from "@/lib/list-params";
+import { carryParams, likePattern, parseListParams } from "@/lib/list-params";
 import { suggestDuplicates } from "@/server/admin/players";
 import { ReleaseAllDialog, MergeDialog } from "./draft-controls";
 
@@ -38,7 +38,7 @@ export default async function AdminPlayersPage({
   const raw = await searchParams;
   const { team: teamFilter, page: pageParam } = raw;
   const page = parsePage(pageParam);
-  const { q, sort, ascending } = parseListParams(raw, { sortable: SORTABLE });
+  const { q, sort, dir, ascending } = parseListParams(raw, { sortable: SORTABLE });
   const actor = await requireAdmin();
   if (!can(actor, "players.manage")) return <NoAccess capability="players.manage" />;
   const supabase = await authedClient();
@@ -70,9 +70,12 @@ export default async function AdminPlayersPage({
     .from("players")
     .select(
       "id, team_id, name, disambiguator, position, jersey_no, status, photo_url, teams(name)",
+      // The whole filtered set, not the page: "338 players" in the header.
+      { count: "exact" },
     );
 
-  const squad = raw.squad;
+  const SQUADS = ["free", "signed", "retired"] as const;
+  const squad = SQUADS.find((value) => value === raw.squad);
   if (squad === "free") query = query.is("team_id", null).eq("status", "active");
   else if (squad === "signed") query = query.not("team_id", "is", null);
   else if (squad === "retired") query = query.eq("status", "retired");
@@ -91,11 +94,19 @@ export default async function AdminPlayersPage({
   // One more than we show, so the next-page link needs no second query.
   query = query.range((page - 1) * PER_PAGE, page * PER_PAGE);
 
-  const { data: rows } = await query;
+  const { data: rows, count } = await query;
   const players = (rows ?? []).slice(0, PER_PAGE);
   const hasMore = (rows ?? []).length > PER_PAGE;
   const teamOptions = teams ?? [];
   const filtered = Boolean(q || teamFilter || position || squad);
+  const total = count ?? players.length;
+
+  // Every filter, the search and the order, so page 2 is page 2 of *this* list.
+  const pageParams = carryParams(
+    { q, team: teamFilter, position, squad, sort, dir },
+    ["q", "team", "position", "squad", "sort", "dir"],
+    { sort: SORTABLE[0], dir: "asc" },
+  );
 
   return (
     <div className="flex flex-col gap-6">
@@ -103,8 +114,8 @@ export default async function AdminPlayersPage({
         title="Players"
         description={
           <>
-            {players.length} player{players.length === 1 ? "" : "s"} on this page
-            {filtered ? ", filtered" : ""}
+            {total.toLocaleString("en-GB")} player{total === 1 ? "" : "s"}
+            {filtered ? " matching" : ""}
           </>
         }
         action={
@@ -191,7 +202,7 @@ export default async function AdminPlayersPage({
         basePath="/admin/players"
         page={page}
         hasMore={hasMore}
-        params={{ team: teamFilter }}
+        params={pageParams}
       />
     </div>
   );

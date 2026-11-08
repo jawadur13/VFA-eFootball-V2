@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { likePattern, parseListParams } from "./list-params";
+import { carryParams, likePattern, parseListParams } from "./list-params";
 
 const SORTABLE = ["name", "created_at", "status"] as const;
 
@@ -87,5 +87,48 @@ describe("likePattern", () => {
 
   it("escapes a backslash before it can escape something else", () => {
     expect(likePattern("a\\b")).toBe("%a\\\\b%");
+  });
+});
+
+describe("carryParams", () => {
+  const KEYS = ["q", "team", "position", "squad", "sort", "dir"] as const;
+
+  it("carries every active filter to the next page", () => {
+    expect(
+      carryParams(
+        { q: "messi", team: "t1", position: "FW", squad: "signed", sort: "jersey_no", dir: "desc" },
+        KEYS,
+      ),
+    ).toEqual({
+      q: "messi",
+      team: "t1",
+      position: "FW",
+      squad: "signed",
+      sort: "jersey_no",
+      dir: "desc",
+    });
+  });
+
+  it("drops empty and missing values, so the link stays short", () => {
+    expect(carryParams({ q: "", team: undefined, position: "GK" }, KEYS)).toEqual({
+      position: "GK",
+    });
+  });
+
+  it("drops a value equal to its default — the URL means the same without it", () => {
+    expect(
+      carryParams({ sort: "name", dir: "asc", q: "a" }, KEYS, { sort: "name", dir: "asc" }),
+    ).toEqual({ q: "a" });
+    expect(
+      carryParams({ sort: "name", dir: "desc" }, KEYS, { sort: "name", dir: "asc" }),
+    ).toEqual({ dir: "desc" });
+  });
+
+  it("takes the first of a repeated param", () => {
+    expect(carryParams({ team: ["a", "b"] }, KEYS)).toEqual({ team: "a" });
+  });
+
+  it("ignores keys it was not asked to carry, such as page", () => {
+    expect(carryParams({ page: "3", q: "x" }, KEYS)).toEqual({ q: "x" });
   });
 });
