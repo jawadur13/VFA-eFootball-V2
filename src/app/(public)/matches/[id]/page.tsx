@@ -193,10 +193,12 @@ export default async function MatchPage({
         })}
       />
       <JsonLd
-        data={breadcrumbs([
-          { name: "Matches", path: "/results" },
-          { name: match.competitionName, path: `/competitions/${match.competitionSlug}` },
-        ])}
+        data={breadcrumbs(
+          // The same trail as the visible one (archived → the season results), minus the match itself.
+          matchCrumbs(match, current?.slug ?? null).flatMap((crumb) =>
+            crumb.href ? [{ name: crumb.label, path: crumb.href }] : [],
+          ),
+        )}
       />
       <Breadcrumbs items={matchCrumbs(match, current?.slug ?? null)} />
 
