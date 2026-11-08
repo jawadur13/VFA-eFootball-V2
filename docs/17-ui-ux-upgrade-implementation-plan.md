@@ -965,4 +965,4 @@ About 1–2 days.
   - Spec §4 (two shells)→Phase 3; §5 (responsive)→2.4, 2.6, 2.8, 1.10, 3.16, 5.x; §7 gate→the phase gates.
 - **Decisions applied:** bottom tabs with Auction replacing Clubs while open (3.3); offline notice only, no service worker (3.10, constraints).
 - **Type consistency:** `leadStatus`/`LeadStatus` (1.1) used in 1.3; `friendlyBidError`, `fill` and new `L` keys (1.2) used in 1.3 and 1.9; `announcement` (1.4); `useOpenAuction` (1.5) reused in 3.3 and 3.12; `DeleteButton` props (0.1) reimplemented on `ConfirmAction` in 2.12 with the same props.
-- **Placeholders:** none. The bid-refusal sentences in Task 1.2 are copied from .
+- **Placeholders:** none. The bid-refusal sentences in Task 1.2 are copied from `supabase/migrations/0051_auction_live.sql`.
