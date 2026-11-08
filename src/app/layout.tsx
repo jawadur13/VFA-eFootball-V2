@@ -102,6 +102,12 @@ export const metadata: Metadata = {
     ],
   },
   /*
+    Next writes only the standard `mobile-web-app-capable` for `capable`.
+    iOS before 17.4 still looks for its own prefixed name, so it is said once
+    more, by hand.
+  */
+  other: { "apple-mobile-web-app-capable": "yes" },
+  /*
     Every page canonical to itself.
 
     The site answers on more than one host — the vercel.app address still

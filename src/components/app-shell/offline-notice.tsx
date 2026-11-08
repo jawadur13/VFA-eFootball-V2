@@ -13,8 +13,10 @@ import { OFFLINE_MESSAGE, onlineSnapshot, subscribeOnline } from "@/lib/online-s
  * so, so a tap that goes nowhere is not a mystery.
  *
  * Mounted once in the root layout, so it covers the website, the app, the
- * dashboard and admin alike. It sits just below the 3.5rem header that every
- * one of those has, under it in the stacking order so an open menu still wins.
+ * dashboard and admin alike. It floats just below the header — the public one
+ * is about 4.25rem with its 44px touch targets, the dashboard and admin ones
+ * 3.5rem — and under it in the stacking order so an open menu still wins. A
+ * shell with a different bar height sets `--offline-top` on an ancestor.
  *
  * The live region is always in the DOM and only its contents change: a region
  * that appears already filled is not reliably announced.
@@ -35,7 +37,7 @@ export function OfflineNotice() {
       role="status"
       aria-live="polite"
       className="pointer-events-none fixed inset-x-0 z-30 flex justify-center px-3"
-      style={{ top: "calc(3.5rem + env(safe-area-inset-top) + 0.5rem)" }}
+      style={{ top: "calc(var(--offline-top, 4.5rem) + env(safe-area-inset-top))" }}
     >
       {online ? null : (
         <div className="pointer-events-auto flex w-full max-w-xl items-center gap-3 rounded-xl border border-border bg-bg-elev/95 py-1 pr-1 pl-3 text-small text-fg shadow-e3 backdrop-blur">
