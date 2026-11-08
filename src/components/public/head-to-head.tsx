@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { TeamCrest } from "./team-crest";
+import { EmptyState } from "./empty-state";
+import { Surface } from "@/components/ui/surface";
 import { tally, type SidedMatch } from "@/lib/head-to-head";
 import type { PublicMatch } from "@/server/public/matches";
 
@@ -104,9 +106,9 @@ export function HeadToHead({
     return (
       <section className="flex flex-col gap-3">
         <h2 className="text-subtitle font-display text-fg">Head to head</h2>
-        <p className="rounded-xl bg-bg-elev p-4 text-body text-fg-muted shadow-e1">
+        <EmptyState className="p-4 text-left">
           The first meeting between {home.name} and {away.name} on record.
-        </p>
+        </EmptyState>
       </section>
     );
   }
@@ -123,7 +125,7 @@ export function HeadToHead({
         </span>
       </div>
 
-      <div className="flex flex-col gap-4 rounded-xl bg-bg-elev p-4 shadow-e1">
+      <Surface pad="none" className="flex flex-col gap-4 p-4">
         <div className="flex items-center justify-between gap-3">
           {[
             { club: home, value: record.won, label: "won" },
@@ -172,10 +174,10 @@ export function HeadToHead({
           {record.goalsFor}–{record.goalsAgainst} on goals. A tie settled on penalties
           counts as a draw here, as it does in every all-time record on the site.
         </p>
-      </div>
+      </Surface>
 
       {shown.length > 0 ? (
-        <div className="flex flex-col rounded-xl bg-bg-elev p-2 shadow-e1">
+        <Surface pad="none" className="flex flex-col p-2">
           <span className="px-2 py-1 text-small tracking-wide text-fg-subtle uppercase">
             {shown.length === previous.length
               ? "Every meeting"
@@ -192,7 +194,7 @@ export function HeadToHead({
               {home.name}&rsquo;s record against every club →
             </Link>
           ) : null}
-        </div>
+        </Surface>
       ) : null}
     </section>
   );

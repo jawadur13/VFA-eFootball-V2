@@ -10,6 +10,7 @@ import {
 import { TeamCrest } from "@/components/public/team-crest";
 import { EmptyState } from "@/components/public/empty-state";
 import { StatsFilters } from "@/components/public/season/stats-filters";
+import { Surface } from "@/components/ui/surface";
 import {
   Table,
   TableBody,
@@ -70,7 +71,7 @@ export async function StatsView({
                 "Goals and assists were not recorded for this season, so there is no leaderboard for it. The results and the final tables are complete."}
         </EmptyState>
       ) : (
-        <div className="overflow-x-auto rounded-xl bg-bg-elev shadow-e1">
+        <Surface pad="none" className="overflow-x-auto">
           <Table>
             <TableCaption className="sr-only">
               Player leaderboard: {METRIC_LABEL[metric].toLowerCase()}
@@ -126,7 +127,7 @@ export async function StatsView({
               ))}
             </TableBody>
           </Table>
-        </div>
+        </Surface>
       )}
     </>
   );

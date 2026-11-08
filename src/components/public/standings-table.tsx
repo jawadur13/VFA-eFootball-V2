@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { TeamCrest } from "./team-crest";
 import { FormGuide } from "./form-guide";
+import { EmptyState } from "./empty-state";
+import { Surface } from "@/components/ui/surface";
 import type { Adjustment, StandingRow } from "@/server/public/standings";
 import {
   Table,
@@ -42,14 +44,14 @@ export function StandingsTable({
 }) {
   if (rows.length === 0) {
     return (
-      <p className="rounded-xl bg-bg-elev p-6 text-center text-body text-fg-muted">
+      <EmptyState className="p-6">
         No standings yet — they appear once matches are played.
-      </p>
+      </EmptyState>
     );
   }
 
   return (
-    <div className="overflow-x-auto rounded-xl bg-bg-elev shadow-e1">
+    <Surface pad="none" className="overflow-x-auto">
       {/* Wide by nature: scroll rather than squeeze, and drop the form guide
           on small screens where it is the least useful column. */}
       <Table className="sm:min-w-[560px]">
@@ -155,6 +157,6 @@ export function StandingsTable({
           ))}
         </ul>
       ) : null}
-    </div>
+    </Surface>
   );
 }

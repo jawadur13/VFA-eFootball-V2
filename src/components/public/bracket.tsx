@@ -3,7 +3,9 @@
 import { useState } from "react";
 import Link from "next/link";
 import { TeamCrest } from "./team-crest";
+import { EmptyState } from "./empty-state";
 import { cn } from "@/lib/utils";
+import { Surface } from "@/components/ui/surface";
 import { defaultRoundIndex, shortRoundLabel } from "@/lib/bracket-rounds";
 
 export type BracketMatch = {
@@ -71,9 +73,9 @@ export function Bracket({
 
   if (stages.every((s) => s.matches.length === 0)) {
     return (
-      <p className="rounded-xl bg-bg-elev shadow-e1 p-6 text-center text-body text-fg-muted">
+      <EmptyState className="p-6">
         The bracket will appear once knockout ties are created.
-      </p>
+      </EmptyState>
     );
   }
 
@@ -132,7 +134,7 @@ export function Bracket({
                       href={`/matches/${m.id}`}
                       className="block rounded-xl transition-colors hover:bg-bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                     >
-                      <div className="divide-y divide-border rounded-xl bg-bg-elev shadow-e1">
+                      <Surface pad="none" className="divide-y divide-border">
                         {m.bracketSlot ? (
                           <p className="px-2 py-1 text-[11px] uppercase tracking-wide text-fg-subtle">
                             {m.bracketSlot}
@@ -158,7 +160,7 @@ export function Bracket({
                             m.winnerTeamId === m.awayTeamId
                           }
                         />
-                      </div>
+                      </Surface>
                     </Link>
                   );
                 })}

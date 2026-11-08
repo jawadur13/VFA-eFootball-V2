@@ -5,6 +5,7 @@ import { Upload, X, Loader2, Link2 } from "lucide-react";
 import { browserClient } from "@/lib/supabase-browser";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Surface } from "@/components/ui/surface";
 import { cn } from "@/lib/utils";
 
 /**
@@ -99,9 +100,10 @@ export function ImageUpload({
       <input type="hidden" name={name} value={url} />
 
       <div className="flex flex-wrap items-center gap-3">
-        <div
+        <Surface
+          pad="none"
           className={cn(
-            "relative flex shrink-0 items-center justify-center overflow-hidden rounded-xl bg-bg-elev shadow-e1",
+            "relative flex shrink-0 items-center justify-center overflow-hidden",
             shape === "wide" ? "h-16 w-28" : "size-16",
           )}
         >
@@ -113,7 +115,7 @@ export function ImageUpload({
           ) : (
             <span className="text-small text-fg-subtle">None</span>
           )}
-        </div>
+        </Surface>
 
         <div className="flex flex-wrap items-center gap-2">
           <input

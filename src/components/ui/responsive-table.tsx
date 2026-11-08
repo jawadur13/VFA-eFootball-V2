@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { EmptyState } from "@/components/public/empty-state";
 import { cn } from "@/lib/utils";
 import { ResponsiveTableFrame } from "./responsive-table-frame";
+import { Surface } from "./surface";
 import {
   ariaSort,
   cardToggleClasses,
@@ -134,12 +135,7 @@ export function ResponsiveTable<R>({
         </ul>
       ) : null}
 
-      <div
-        className={cn(
-          "overflow-hidden rounded-xl bg-bg-elev shadow-e1",
-          toggle?.table,
-        )}
-      >
+      <Surface pad="none" className={cn("overflow-hidden", toggle?.table)}>
         <ResponsiveTableFrame
           label={caption}
           className="group/rt overflow-x-auto data-[more=true]:[mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)]"
@@ -205,7 +201,7 @@ export function ResponsiveTable<R>({
             </tbody>
           </table>
         </ResponsiveTableFrame>
-      </div>
+      </Surface>
     </div>
   );
 }
