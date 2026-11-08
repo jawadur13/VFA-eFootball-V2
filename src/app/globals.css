@@ -508,9 +508,12 @@
   A screen sliding in (ScreenTransition) is 24px past the edge for a moment;
   clipping keeps that from showing a sideways scrollbar or letting the page
   pan. `clip`, not `hidden`, so it makes no scroll container and the sticky
-  app bar still sticks.
+  app bar still sticks. On the screen's own wrapper, not <body>: body's
+  overflow is handed to the viewport, and a phone browser would still widen
+  its layout viewport for the overflow, pushing the fixed tab bar and chat
+  button off the edge for the length of the slide.
 */
-[data-shell="app"] body {
+[data-shell="app"] :has(> #main) {
   overflow-x: clip;
 }
 
