@@ -39,6 +39,8 @@ export function ChangesTable({ changes, caption }: { changes: Change[]; caption:
       rows={changes}
       rowKey={(c) => c.field}
       cardBreakpoint="md"
+      // A long value wraps over several lines; its label stays on the first.
+      className="[&_td]:align-top"
       renderCard={(c) => (
         <dl className="flex flex-col gap-1 rounded-lg bg-bg-raised px-3 py-2 text-small">
           <dt className="font-medium text-fg-body">{c.label}</dt>

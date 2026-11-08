@@ -30,7 +30,7 @@ export function MakeCurrentButton({ id, number }: { id: string; number: number }
       size="sm"
       disabled={pending}
       aria-busy={pending || undefined}
-      aria-label={`Make Gameweek ${number} current`}
+      aria-label={`Make current: Gameweek ${number}`}
       onClick={run}
     >
       {pending ? "Saving…" : "Make current"}
@@ -42,11 +42,18 @@ export function MakeCurrentButton({ id, number }: { id: string; number: number }
  * Brings the current Gameweek's card into view once, on arrival — by
  * mid-season it is the fifteenth of nineteen cards. Instant under reduced
  * motion.
+ *
+ * Only on a fresh arrival: a page that comes back already scrolled (Back,
+ * a reload, a refresh after Make current) keeps where it was, and a card
+ * already fully on screen is left alone.
  */
 export function ScrollToCurrent() {
   useEffect(() => {
+    if (window.scrollY > 0) return;
     const card = document.querySelector<HTMLElement>("[data-current-gameweek]");
     if (!card) return;
+    const box = card.getBoundingClientRect();
+    if (box.top >= 0 && box.bottom <= window.innerHeight) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     card.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
   }, []);
