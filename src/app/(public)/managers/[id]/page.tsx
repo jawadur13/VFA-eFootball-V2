@@ -1,5 +1,6 @@
 import { atLeastOne, isNoParam } from "@/lib/static-params";
 import { JsonLd } from "@/components/json-ld";
+import { Breadcrumbs } from "@/components/web-shell/breadcrumbs";
 import { person } from "@/lib/structured-data";
 import { listManagers } from "@/server/public/teams";
 import Link from "next/link";
@@ -96,6 +97,7 @@ export default async function ManagerPage({
 
   return (
     <div className="flex flex-col gap-6">
+      <Breadcrumbs items={[{ label: "Managers", href: "/managers" }, { label: manager.name }]} />
       <JsonLd
         data={person({
           path: `/managers/${manager.id}`,

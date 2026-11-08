@@ -5,6 +5,7 @@ import { getCurrentSeason, listSeasons } from "@/server/public/seasons";
 import { fallbackSeasonSlug } from "@/lib/competition-route";
 import { getCompetition } from "@/server/public/competitions";
 import { CompetitionView } from "@/components/public/season/competition-view";
+import { Breadcrumbs } from "@/components/web-shell/breadcrumbs";
 import { OG_BASE } from "@/lib/og";
 
 /** The live season's competitions; the archive has its own route. */
@@ -52,10 +53,16 @@ export default async function CompetitionHubPage({
   }
 
   return (
-    <CompetitionView
-      competition={competition}
-      seasonName={season.name}
-      archived={false}
-    />
+    <>
+      <Breadcrumbs
+        className="mb-6"
+        items={[{ label: "Competitions", href: "/competitions" }, { label: competition.name }]}
+      />
+      <CompetitionView
+        competition={competition}
+        seasonName={season.name}
+        archived={false}
+      />
+    </>
   );
 }

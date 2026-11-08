@@ -1,4 +1,5 @@
 import { ScreenTitle } from "@/components/app-shell/screen-title";
+import { Breadcrumbs } from "@/components/web-shell/breadcrumbs";
 import { HistoryPanel, OpponentsPanel, SquadPanel } from "./team-panels";
 import { atLeastOne } from "@/lib/static-params";
 import { JsonLd } from "@/components/json-ld";
@@ -115,6 +116,7 @@ export default async function TeamProfilePage({
   return (
     <div className="flex flex-col gap-6">
       <ScreenTitle title={team.name} />
+      <Breadcrumbs items={[{ label: "Clubs", href: "/teams" }, { label: team.name }]} />
       <JsonLd
         data={sportsTeam({
           name: team.name,

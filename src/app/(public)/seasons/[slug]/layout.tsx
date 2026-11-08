@@ -1,6 +1,10 @@
 import { atLeastOne } from "@/lib/static-params";
 import { listSeasons } from "@/server/public/seasons";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
+import { listCompetitions } from "@/server/public/competitions";
+import { Breadcrumbs } from "@/components/web-shell/breadcrumbs";
+import { SeasonBreadcrumbs } from "@/components/web-shell/season-breadcrumbs";
 import { getSeasonBySlug, listSwitchableSeasons } from "@/server/public/seasons";
 import { Badge } from "@/components/ui/badge";
 import { ArchiveNav } from "./archive-nav";
@@ -31,9 +35,15 @@ export default async function ArchivedSeasonLayout({
     listSwitchableSeasons(),
   ]);
   if (!season) notFound();
+  const competitions = (await listCompetitions(season.id)).map((c) => ({ slug: c.slug, name: c.name }));
+  const crumbSeason = { slug: season.slug, name: season.name };
 
   return (
     <div className="flex flex-col gap-6">
+      {/* The subpage comes from the URL; until it is read, the trail ends at the season. */}
+      <Suspense fallback={<Breadcrumbs items={[{ label: "Seasons", href: "/seasons" }, { label: season.name }]} />}>
+        <SeasonBreadcrumbs season={crumbSeason} competitions={competitions} />
+      </Suspense>
       <div className="flex flex-col gap-1">
         <div className="flex flex-wrap items-center gap-2">
           <SeasonTitle name={season.name} />

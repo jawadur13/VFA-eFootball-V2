@@ -24,6 +24,8 @@ import { COMPETITION_META } from "@/lib/competitions";
 import { roundWithLeg } from "@/lib/tie";
 import type { PublicMatch } from "@/server/public/matches";
 import { OG_BASE } from "@/lib/og";
+import { Breadcrumbs } from "@/components/web-shell/breadcrumbs";
+import { matchCrumbs } from "@/components/web-shell/nav-model";
 
 const STATUS_LABEL: Record<PublicMatch["status"], string> = {
   scheduled: "Scheduled",
@@ -134,6 +136,8 @@ export default async function MatchPage({
   if (isNoParam(id)) notFound();
   const match = await getMatch(id);
   if (!match) notFound();
+  // A match from a closed season is reached through that season's archive.
+  const current = await getCurrentSeason();
 
   const played = match.status === "played";
   const meta = COMPETITION_META[match.competitionCode];
@@ -194,18 +198,7 @@ export default async function MatchPage({
           { name: match.competitionName, path: `/competitions/${match.competitionSlug}` },
         ])}
       />
-      <nav aria-label="Breadcrumb" className="text-small text-fg-subtle">
-        <Link href="/results" className="transition-colors hover:text-fg">
-          Matches
-        </Link>
-        <span aria-hidden="true"> · </span>
-        <Link
-          href={`/competitions/${match.competitionSlug}`}
-          className="transition-colors hover:text-fg"
-        >
-          {match.competitionName}
-        </Link>
-      </nav>
+      <Breadcrumbs items={matchCrumbs(match, current?.slug ?? null)} />
 
       <h1 className="sr-only">
         {match.homeName ?? "TBD"} vs {match.awayName ?? "TBD"}
