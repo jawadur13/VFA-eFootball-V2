@@ -45,20 +45,35 @@ function listenForTraversals() {
   if (nav) {
     nav.addEventListener("navigate", (event) => {
       const e = event as Event & { navigationType?: string; destination?: { url: string; index: number } };
-      if (e.navigationType !== "traverse" || !e.destination) return;
+      // Any other navigation supersedes a traversal that never landed.
+      if (e.navigationType !== "traverse" || !e.destination) {
+        traversed = null;
+        return;
+      }
+      const to = new URL(e.destination.url).pathname;
+      // A query- or hash-only step changes no screen and runs no effect, so
+      // recording it would leave a stale record for a later navigation.
+      if (to === location.pathname) {
+        traversed = null;
+        return;
+      }
       const here = nav.currentEntry?.index ?? -1;
-      traversed = {
-        to: new URL(e.destination.url).pathname,
-        dir: e.destination.index < here ? "back" : "forward",
-      };
+      traversed = { to, dir: e.destination.index < here ? "back" : "forward" };
     });
     return;
   }
+  // popstate fires after the URL changed, so it can't compare paths itself;
+  // the effect only uses the record if it lands on this pathname, and the
+  // next effect run always clears it.
   window.addEventListener("popstate", () => {
     traversed = { to: location.pathname, dir: "back" };
   });
 }
 
+/**
+ * Mounted in the public layout only: the app shell's screens. The dashboard
+ * and admin are tools with their own navigation and get no motion.
+ */
 export function ScreenTransition() {
   const pathname = usePathname();
 
