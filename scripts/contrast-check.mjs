@@ -231,6 +231,20 @@ for (const [name, tone] of [
     });
   }
 }
+// The website menus' auction status pill (src/components/web-shell/auction-link.tsx):
+// gold text on gold/15 over the page, the drawer row, the panel and a hovered row.
+// The live pill is solid instead (--bg on --danger, the "Badge live" pair below):
+// --danger text on --danger/15 measured 4.19:1 over --bg-raised and 4.04:1 over
+// --bg-hover, and --badge-danger-fg 4.48:1 over --bg-hover — a tinted live pill
+// fails exactly where the menus put it.
+for (const surface of ["--bg", "--bg-elev", "--bg-raised", "--bg-hover"]) {
+  CHECKS.push({
+    what: `Auction pill: --brand-gold on --brand-gold/15 over ${surface}`,
+    fg: "--brand-gold",
+    bg: mix("--brand-gold", 0.15, surface),
+    min: 4.5,
+  });
+}
 // The live badge is solid: page-colour text on the danger fill.
 CHECKS.push({ what: "Badge live: --bg on --danger", fg: "--bg", bg: "--danger", min: 4.5 });
 

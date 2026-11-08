@@ -3,36 +3,80 @@ import {
   SITE_GROUPS,
   activeClubs,
   archivePin,
+  AUCTION_UNKNOWN,
   auctionEntry,
   auctionStrip,
+  condensedMoreActive,
+  showAuctionEntry,
+  type AuctionState,
   isActiveHref,
   matchCrumbs,
   seasonCrumbs,
 } from "./nav-model";
 
+const known = (status: AuctionState["status"]): AuctionState => ({ known: true, status });
+
 describe("auctionStrip", () => {
+  it("holds its place with a neutral label until the status is known (promo on)", () => {
+    expect(auctionStrip(AUCTION_UNKNOWN, true)).toEqual({ label: "S09 Auction", tone: "neutral" });
+    expect(auctionStrip(AUCTION_UNKNOWN, false)).toBeNull();
+  });
   it("says starting soon while the auction is in setup", () => {
-    expect(auctionStrip("setup")).toEqual({ label: "S09 Auction · Starting soon", live: false });
+    expect(auctionStrip(known("setup"), true)).toEqual({ label: "S09 Auction · Starting soon", tone: "soon" });
+    expect(auctionStrip(known("setup"), false)).toEqual({ label: "S09 Auction · Starting soon", tone: "soon" });
   });
   it("says LIVE while live or paused", () => {
-    expect(auctionStrip("live")).toEqual({ label: "Auction LIVE", live: true });
-    expect(auctionStrip("paused")).toEqual({ label: "Auction LIVE", live: true });
+    expect(auctionStrip(known("live"), true)).toEqual({ label: "Auction LIVE", tone: "live" });
+    expect(auctionStrip(known("paused"), false)).toEqual({ label: "Auction LIVE", tone: "live" });
   });
-  it("shows nothing when finished or unknown", () => {
-    expect(auctionStrip("finished")).toBeNull();
-    expect(auctionStrip(null)).toBeNull();
+  it("collapses once known to be finished or none", () => {
+    expect(auctionStrip(known("finished"), true)).toBeNull();
+    expect(auctionStrip(known(null), true)).toBeNull();
+  });
+});
+
+describe("showAuctionEntry", () => {
+  it("is on with the promotion, whatever the status", () => {
+    expect(showAuctionEntry(AUCTION_UNKNOWN, true)).toBe(true);
+    expect(showAuctionEntry(known(null), true)).toBe(true);
+  });
+  it("without the promotion, only for an open auction", () => {
+    expect(showAuctionEntry(AUCTION_UNKNOWN, false)).toBe(false);
+    expect(showAuctionEntry(known(null), false)).toBe(false);
+    expect(showAuctionEntry(known("finished"), false)).toBe(false);
+    expect(showAuctionEntry(known("setup"), false)).toBe(true);
+    expect(showAuctionEntry(known("paused"), false)).toBe(true);
   });
 });
 
 describe("auctionEntry", () => {
-  it("links to the live auction with a status while one exists", () => {
-    expect(auctionEntry("setup")).toEqual({ href: "/auction", status: "Starting soon", live: false });
-    expect(auctionEntry("live")).toEqual({ href: "/auction", status: "LIVE", live: true });
-    expect(auctionEntry("paused")).toEqual({ href: "/auction", status: "Paused", live: true });
-    expect(auctionEntry("finished")).toEqual({ href: "/auction", status: "Finished", live: false });
+  it("links to the live auction with a status while one exists, plus rules under the promotion", () => {
+    expect(auctionEntry(known("setup"), true)).toEqual({ href: "/auction", status: "Starting soon", live: false, rules: true });
+    expect(auctionEntry(known("live"), true)).toEqual({ href: "/auction", status: "LIVE", live: true, rules: true });
+    expect(auctionEntry(known("paused"), false)).toEqual({ href: "/auction", status: "Paused", live: true, rules: false });
+    expect(auctionEntry(known("finished"), true)).toEqual({ href: "/auction", status: "Finished", live: false, rules: true });
   });
-  it("falls back to the rules page when there is no auction", () => {
-    expect(auctionEntry(null)).toEqual({ href: "/auction-rule", status: "Rules", live: false });
+  it("has no status label until it is known", () => {
+    expect(auctionEntry(AUCTION_UNKNOWN, true)).toEqual({ href: "/auction", status: "", live: false, rules: true });
+  });
+  it("is the rules page itself when there is no auction", () => {
+    expect(auctionEntry(known(null), true)).toEqual({ href: "/auction-rule", status: "Rules", live: false, rules: false });
+  });
+});
+
+describe("condensedMoreActive", () => {
+  it("is active for pages only More reaches at md–lg", () => {
+    expect(condensedMoreActive("/teams/blaze")).toBe(true);
+    expect(condensedMoreActive("/news")).toBe(true);
+    expect(condensedMoreActive("/competitions/vpl")).toBe(true);
+    expect(condensedMoreActive("/auction")).toBe(true);
+    expect(condensedMoreActive("/auction-rule")).toBe(true);
+  });
+  it("is not active where Matchday, Matches or Tables already are", () => {
+    expect(condensedMoreActive("/matchday")).toBe(false);
+    expect(condensedMoreActive("/results")).toBe(false);
+    expect(condensedMoreActive("/standings")).toBe(false);
+    expect(condensedMoreActive("/")).toBe(false);
   });
 });
 

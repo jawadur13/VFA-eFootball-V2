@@ -55,7 +55,7 @@ export function MobileDrawer({
           </Link>
         ) : null}
         {auction ? (
-          <AuctionLink entry={auction} active={isActive(auction.href)} className="bg-bg-elev" />
+          <AuctionLink entry={auction} isActive={isActive} className="bg-bg-elev" />
         ) : null}
       </div>
 

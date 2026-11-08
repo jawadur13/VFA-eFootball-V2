@@ -4,13 +4,11 @@
  * functions, so the decisions are tested here and the components only render.
  */
 import type { OpenAuctionStatus } from "@/features/auction-live/client/use-open-auction";
+import { AUCTION_HREF, AUCTION_LIVE_HREF, AUCTION_SEASON } from "@/features/auction/promo";
 
 export type NavLink = { href: string; label: string; hint?: string };
 export type NavGroup = { heading: string; links: NavLink[] };
 export type Crumb = { label: string; href?: string };
-
-/** The season the open auction is for. Changes with the next auction. */
-export const AUCTION_SEASON = "S09";
 
 export const MATCHDAY: NavLink = { href: "/matchday", label: "Matchday", hint: "This Gameweek, live" };
 export const NEWS: NavLink = { href: "/news", label: "News" };
@@ -73,33 +71,80 @@ export function isActiveHref(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-/** The slim bar under the header, or nothing when no auction is happening. */
+/**
+ * What the website knows about the auction: nothing yet (server render and
+ * first client render), or the status from `useOpenAuction()` (null = none).
+ */
+export type AuctionState = { known: boolean; status: OpenAuctionStatus | null };
+
+export const AUCTION_UNKNOWN: AuctionState = { known: false, status: null };
+
+export type StripTone = "neutral" | "soon" | "live";
+
+/**
+ * The slim bar under the header, or nothing.
+ *
+ * While the promotion is on, the bar is there from the first paint with a
+ * neutral label, so it never pushes the page down when the status arrives; it
+ * only collapses once the status is known to be finished or none. With the
+ * promotion off, it appears only for an auction that is actually open.
+ */
 export function auctionStrip(
-  status: OpenAuctionStatus | null,
-): { label: string; live: boolean } | null {
-  if (status === "setup") return { label: `${AUCTION_SEASON} Auction · Starting soon`, live: false };
-  if (status === "live" || status === "paused") return { label: "Auction LIVE", live: true };
+  state: AuctionState,
+  promo: boolean,
+): { label: string; tone: StripTone } | null {
+  if (!state.known) return promo ? { label: `${AUCTION_SEASON} Auction`, tone: "neutral" } : null;
+  if (state.status === "setup") return { label: `${AUCTION_SEASON} Auction · Starting soon`, tone: "soon" };
+  if (state.status === "live" || state.status === "paused") return { label: "Auction LIVE", tone: "live" };
   return null;
 }
 
-/** The one auction entry in the menus: where it goes and its status label. */
-export function auctionEntry(status: OpenAuctionStatus | null): {
-  href: string;
-  status: string;
-  live: boolean;
-} {
-  switch (status) {
+/** Whether the menus carry the auction entry at all (the kill switch). */
+export function showAuctionEntry(state: AuctionState, promo: boolean): boolean {
+  return promo || (state.status !== null && state.status !== "finished");
+}
+
+/**
+ * The one auction entry in the menus: where it goes and its status label
+ * (empty until the status is known). `rules`: also offer the rules page beside
+ * it, since the live auction page does not link there.
+ */
+export function auctionEntry(
+  state: AuctionState,
+  promo: boolean,
+): { href: string; status: string; live: boolean; rules: boolean } {
+  const live = (status: string, isLive = false) => ({
+    href: AUCTION_LIVE_HREF,
+    status,
+    live: isLive,
+    rules: promo,
+  });
+  if (!state.known) return live("");
+  switch (state.status) {
     case "setup":
-      return { href: "/auction", status: "Starting soon", live: false };
+      return live("Starting soon");
     case "live":
-      return { href: "/auction", status: "LIVE", live: true };
+      return live("LIVE", true);
     case "paused":
-      return { href: "/auction", status: "Paused", live: true };
+      return live("Paused", true);
     case "finished":
-      return { href: "/auction", status: "Finished", live: false };
+      return live("Finished");
     default:
-      return { href: "/auction-rule", status: "Rules", live: false };
+      return { href: AUCTION_HREF, status: "Rules", live: false, rules: false };
   }
+}
+
+/**
+ * The condensed (md–lg) "More" is the current section when the page is one of
+ * its links that the visible top items (Matchday, Matches, Tables) do not
+ * already mark, or the auction.
+ */
+export function condensedMoreActive(pathname: string): boolean {
+  const covered = new Set([...MATCHES_LINKS, ...TABLES_LINKS].map((l) => l.href));
+  const rest = SITE_GROUPS.flatMap((g) => g.links)
+    .map((l) => l.href)
+    .filter((href) => !covered.has(href));
+  return [...rest, AUCTION_HREF, AUCTION_LIVE_HREF].some((href) => isActiveHref(pathname, href));
 }
 
 export function activeClubs<T extends { retired: boolean }>(clubs: T[]): T[] {

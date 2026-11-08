@@ -2,6 +2,7 @@ import { JsonLd } from "@/components/json-ld";
 import { organization, website } from "@/lib/structured-data";
 import { Suspense } from "react";
 import { PublicNav } from "@/components/public/public-nav";
+import { WebHeaderFallback } from "@/components/web-shell/live-strip";
 import { SiteFooter } from "@/components/public/site-footer";
 import { InstallPrompt } from "@/components/public/install-prompt";
 import { ChatWidgetLoader } from "@/components/public/chat/chat-widget-loader";
@@ -35,7 +36,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
         {/* The nav highlights the current section, which means reading the URL —
             request data. Suspending it lets the rest of the page prerender
             instead of the whole route going dynamic for a bold link. */}
-        <Suspense fallback={<div className="h-14 border-b border-border bg-bg app:hidden" />}>
+        <Suspense fallback={<WebHeaderFallback />}>
           <PublicNav />
         </Suspense>
         {/* The installed app's bar instead (app: only). Same reason to suspend. */}

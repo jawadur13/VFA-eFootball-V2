@@ -15,10 +15,14 @@ async function readStatus(): Promise<OpenAuctionStatus | null> {
 /**
  * The status of the newest unconfirmed auction, for the nav and the dashboard
  * banner. Read once, then kept fresh by Realtime; polls every 30 s if the
- * channel fails. null until known, or when there is no open auction.
+ * channel fails. null until known, or when there is no open auction;
+ * `known` tells those two apart (false until the first read succeeds).
  */
-export function useOpenAuction(): { status: OpenAuctionStatus | null } {
-  const [status, setStatus] = useState<OpenAuctionStatus | null>(null);
+export function useOpenAuction(): { status: OpenAuctionStatus | null; known: boolean } {
+  const [{ status, known }, setState] = useState<{
+    status: OpenAuctionStatus | null;
+    known: boolean;
+  }>({ status: null, known: false });
 
   useEffect(() => {
     const sb = browserClient();
@@ -27,7 +31,7 @@ export function useOpenAuction(): { status: OpenAuctionStatus | null } {
 
     const load = () => {
       readStatus().then(
-        (s) => { if (!dead) setStatus(s); },
+        (s) => { if (!dead) setState({ status: s, known: true }); },
         () => { /* keep the last known status */ },
       );
     };
@@ -52,5 +56,5 @@ export function useOpenAuction(): { status: OpenAuctionStatus | null } {
     };
   }, []);
 
-  return { status };
+  return { status, known };
 }

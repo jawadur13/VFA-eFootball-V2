@@ -10,8 +10,8 @@ import { COMPETITION_META } from "@/lib/competitions";
 import { PAGE_FRAME } from "@/components/ui/page-container";
 import { ClubBadge } from "@/components/public/team-crest";
 import { AUCTION_PROMO } from "@/features/auction/promo";
-import { useOpenAuction } from "@/features/auction-live/client/use-open-auction";
 import { AuctionLink } from "./auction-link";
+import { AuctionFeed, useIsHydratedWeb, useWebAuction } from "./auction-state";
 import { LiveStrip } from "./live-strip";
 import { MobileDrawer } from "./mobile-drawer";
 import { panelLink } from "./styles";
@@ -24,7 +24,9 @@ import {
   SITE_GROUPS,
   TABLES_LINKS,
   auctionEntry,
+  condensedMoreActive,
   isActiveHref,
+  showAuctionEntry,
   type NavLink,
 } from "./nav-model";
 import type { SiteClub, SiteCompetition } from "./site-data";
@@ -67,7 +69,9 @@ export function WebHeader({
   archive: { href: string; label: string } | null;
 }) {
   const pathname = usePathname();
-  const { status } = useOpenAuction();
+  // The auction subscription runs only in the website shell, after hydration.
+  const feed = useIsHydratedWeb();
+  const auctionState = useWebAuction();
 
   /*
     Both the menus and the drawer remember the page they were opened on, so a
@@ -100,8 +104,12 @@ export function WebHeader({
     };
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
+      // Focus goes back to the button only if it was in the header; Escape
+      // pressed elsewhere (a menu that hover opened) leaves focus alone.
+      const trigger = bar.current?.querySelector<HTMLElement>(`[aria-controls="${menu}-panel"]`);
+      const inside = !!bar.current?.contains(document.activeElement);
       setOpened({ menu: null, via: "click", at: pathname });
-      bar.current?.querySelector<HTMLElement>(`[aria-controls="${menu}-panel"]`)?.focus();
+      if (inside) trigger?.focus();
     };
     document.addEventListener("pointerdown", onPointerDown);
     document.addEventListener("keydown", onKeyDown);
@@ -141,11 +149,12 @@ export function WebHeader({
     },
   });
 
-  const auction = auctionEntry(status);
-  const showAuction = AUCTION_PROMO || status !== null;
+  const auction = auctionEntry(auctionState, AUCTION_PROMO);
+  const showAuction = showAuctionEntry(auctionState, AUCTION_PROMO);
 
   return (
     <>
+      {feed ? <AuctionFeed /> : null}
       {/*
         `inset-top-safe`: the background runs under a status bar if there is
         one. `relative` context for the mega panels is the sticky header itself,
@@ -155,7 +164,7 @@ export function WebHeader({
         ref={bar}
         className="sticky top-0 z-40 inset-top-safe border-b border-border bg-bg/90 backdrop-blur app:hidden"
       >
-        <div className={cn(PAGE_FRAME, "flex items-center justify-between gap-3 py-2.5")}>
+        <div className={cn(PAGE_FRAME, "flex h-16 items-center justify-between gap-3")}>
           <Link
             href="/"
             className="flex min-h-11 shrink-0 items-center gap-2 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
@@ -244,7 +253,7 @@ export function WebHeader({
                               aria-current={isActive(href) ? "page" : undefined}
                               className={cn(
                                 panelLink(isActive(href)),
-                                "flex items-center gap-2.5 px-2 py-1.5",
+                                "flex items-center gap-2.5 px-2 py-1.5 pointer-coarse:min-h-11",
                               )}
                             >
                               <ClubBadge name={club.name} logoUrl={club.logoUrl} size={28} />
@@ -264,7 +273,7 @@ export function WebHeader({
             <Disclosure
               {...disclosure("more-condensed")}
               label="More"
-              active={false}
+              active={condensedMoreActive(pathname)}
               className="lg:hidden"
             >
               <MegaPanel id="more-condensed-panel" label="More">
@@ -281,7 +290,7 @@ export function WebHeader({
                 </div>
                 {showAuction ? (
                   <div className="mt-4 border-t border-border pt-4">
-                    <AuctionLink entry={auction} active={isActive(auction.href)} />
+                    <AuctionLink entry={auction} isActive={isActive} />
                   </div>
                 ) : null}
               </MegaPanel>
@@ -291,7 +300,9 @@ export function WebHeader({
             <Disclosure
               {...disclosure("more")}
               label="More"
-              active={anyActive(MORE_LINKS)}
+              active={
+                anyActive(MORE_LINKS) || isActive("/auction") || isActive("/auction-rule")
+              }
               className="relative hidden lg:block"
             >
               <div
@@ -300,7 +311,7 @@ export function WebHeader({
               >
                 <LinkList links={MORE_LINKS} isActive={isActive} />
                 {showAuction ? (
-                  <AuctionLink entry={auction} active={isActive(auction.href)} />
+                  <AuctionLink entry={auction} isActive={isActive} />
                 ) : null}
               </div>
             </Disclosure>
@@ -359,7 +370,7 @@ export function WebHeader({
           />
         ) : null}
       </header>
-      <LiveStrip status={status} />
+      <LiveStrip state={auctionState} />
     </>
   );
 }
@@ -383,29 +394,41 @@ function Disclosure({
   className?: string;
   children: React.ReactNode;
 }) {
-  // A short grace period, so crossing the gap between button and panel does
-  // not close a menu that hover opened.
-  const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  /*
+    Hover intent: a mouse resting ~100ms opens the menu, so sweeping across the
+    bar on the way somewhere else opens nothing. Leaving gives a short grace
+    period, so crossing the gap between button and panel does not close a menu
+    that hover opened.
+  */
+  const openTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(
     () => () => {
-      if (hoverTimer.current) clearTimeout(hoverTimer.current);
+      if (openTimer.current) clearTimeout(openTimer.current);
+      if (closeTimer.current) clearTimeout(closeTimer.current);
     },
     [],
   );
+  const clearTimers = () => {
+    if (openTimer.current) clearTimeout(openTimer.current);
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    openTimer.current = null;
+    closeTimer.current = null;
+  };
 
   return (
     <div
       className={className}
       onPointerEnter={(event) => {
-        if (hoverTimer.current) clearTimeout(hoverTimer.current);
-        hoverTimer.current = null;
-        if (event.pointerType !== "mouse" || !canHover()) return;
-        if (!isOpen) onChange("hover");
+        clearTimers();
+        if (event.pointerType !== "mouse" || !canHover() || isOpen) return;
+        openTimer.current = setTimeout(() => onChange("hover"), 100);
       }}
       onPointerLeave={(event) => {
-        if (event.pointerType !== "mouse" || !isOpen || via !== "hover") return;
-        if (hoverTimer.current) clearTimeout(hoverTimer.current);
-        hoverTimer.current = setTimeout(() => onChange(null), 160);
+        if (event.pointerType !== "mouse") return;
+        clearTimers();
+        if (!isOpen || via !== "hover") return;
+        closeTimer.current = setTimeout(() => onChange(null), 160);
       }}
       onBlur={(event) => {
         // Tabbing out closes it. A null target (a click on something that
@@ -426,10 +449,10 @@ function Disclosure({
       <button
         type="button"
         aria-expanded={isOpen}
-        aria-controls={`${id}-panel`}
+        // Only while the panel exists: it is not rendered when closed.
+        aria-controls={isOpen ? `${id}-panel` : undefined}
         onClick={() => {
-          if (hoverTimer.current) clearTimeout(hoverTimer.current);
-          hoverTimer.current = null;
+          clearTimers();
           // A menu that hover opened stays open on the click that follows it.
           if (isOpen && via === "hover") onChange("click");
           else onChange(isOpen ? null : "click");
