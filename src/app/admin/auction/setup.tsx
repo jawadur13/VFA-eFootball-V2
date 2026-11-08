@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { ArrowDown, ArrowUp, Check, Circle, Play } from "lucide-react";
 import { previewSquadList, type ImportRow } from "../teams/[id]/squad/import-actions";
@@ -45,6 +45,7 @@ type SetupAuction = {
   gapSeconds: number;
 };
 
+const TAB_IDS = ["clubs", "pool", "categories", "order", "kept", "settings"];
 const POSITIONS: Position[] = ["GK", "DF", "MF", "FW"];
 /** A club's start budget by how many players it keeps. */
 const START_BUDGET = [100, 94, 82];
@@ -113,8 +114,12 @@ export function AuctionSetup({
   lots: SetupLot[];
   categories: SetupCategory[];
 }) {
+  const router = useRouter();
+  const params = useSearchParams();
+  const requested = params.get("tab") ?? "";
+  const tab = TAB_IDS.includes(requested) ? requested : "clubs";
   return (
-    <Tabs defaultValue="clubs">
+    <Tabs value={tab} onValueChange={(v) => router.replace(`?tab=${v}`, { scroll: false })}>
       <TabsList>
         <TabsTrigger value="clubs">Clubs</TabsTrigger>
         <TabsTrigger value="pool">Pool</TabsTrigger>
@@ -610,6 +615,10 @@ function SettingsTab({
     { ok: live.every((l) => !!l.position), label: "Every player in the pool has a position" },
   ];
   const ready = checks.every((c) => c.ok);
+  const dirty =
+    timer !== String(auction.timerSeconds) ||
+    step !== (auction.stepTenths / 10).toFixed(1) ||
+    gap !== String(auction.gapSeconds);
 
   const stepCr = Number(step);
   const stepTenths = Math.round(stepCr * 10);
@@ -673,9 +682,10 @@ function SettingsTab({
         <div className="pt-2">
           <Button
             disabled={pending || !ready}
-            onClick={() =>
-              run(() => auctionAction("auction_start", { p_auction: auction.id }), "The auction has started.")
-            }
+            onClick={() => {
+              if (dirty && !window.confirm("Your timer/step/gap changes are not saved. Start with the saved settings?")) return;
+              run(() => auctionAction("auction_start", { p_auction: auction.id }), "The auction has started.");
+            }}
           >
             <Play className="size-4" />
             Start the auction

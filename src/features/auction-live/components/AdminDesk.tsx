@@ -4,6 +4,8 @@ import { useRouter } from "next/navigation";
 import { auctionAction, type AuctionRpc } from "@/app/admin/auction/actions";
 import { parseStepCR } from "../lib/step";
 import { useAuction } from "../client/use-auction";
+import { L, fill } from "../lib/i18n";
+import { formatCR } from "../lib/engine";
 import { LotCard } from "./LotCard";
 import { ClubTable } from "./ClubTable";
 import { BidHistory } from "./BidHistory";
@@ -55,6 +57,16 @@ export function AdminDesk({ auctionId }: { auctionId: string }) {
       setBusy(false);
     }
   };
+  const lastSale = snap.lots.filter((l) => l.status === "sold").sort((x, y) => (y.sale_seq ?? 0) - (x.sale_seq ?? 0))[0];
+  const undoLast = () => {
+    const club = snap.clubs.find((c) => c.team_id === lastSale?.sold_team_id)?.name ?? "the club";
+    const msg = fill(L.en.undoConfirm, {
+      player: lastSale?.player_name ?? "the player",
+      club,
+      amount: formatCR(lastSale?.sold_price_tenths ?? 0),
+    });
+    if (window.confirm(msg)) void run("auction_undo_last", { p_auction: a.id });
+  };
   const nothingSold = !snap.lots.some((l) => l.status === "sold");
   const queued = snap.lots.filter((l) => l.status === "queued").sort((x, y) => x.order_no - y.order_no);
   const unsold = snap.lots.filter((l) => l.status === "unsold").sort((x, y) => x.order_no - y.order_no);
@@ -88,7 +100,7 @@ export function AdminDesk({ auctionId }: { auctionId: string }) {
       </span>
       <span className="flex gap-1">
         <button type="button" disabled={!paused || busy} onClick={() => run("auction_pick", { p_lot: l.id })}
-          title={paused ? undefined : "Pause first to pick the next player"}
+          aria-describedby="desk-pick-hint"
           className="min-h-11 rounded bg-bg-hover px-3 disabled:opacity-40">Pick</button>
         {l.status === "unsold" ? (
           <button type="button" disabled={busy} onClick={() => run("auction_requeue", { p_lot: l.id })}
@@ -108,11 +120,12 @@ export function AdminDesk({ auctionId }: { auctionId: string }) {
           <button type="button" disabled={busy} onClick={() => run("auction_resume", { p_auction: a.id })}
             className="min-h-11 rounded-xl bg-accent-blue px-8 font-display text-lg text-bg disabled:opacity-50">Resume</button>
         )}
-        <button type="button" disabled={busy || nothingSold} onClick={() => run("auction_undo_last", { p_auction: a.id })}
+        <button type="button" disabled={busy || nothingSold} onClick={undoLast}
           className="min-h-11 rounded-xl bg-bg-hover px-4 disabled:opacity-50">Undo last sale</button>
         <button type="button" disabled={busy}
           onClick={() => { if (window.confirm("Finish the auction? Bidding stops for everyone.")) void run("auction_finish", { p_auction: a.id }); }}
           className="min-h-11 rounded-xl bg-bg-hover px-4 disabled:opacity-50">Finish auction</button>
+        {error ? <p aria-hidden="true" className="flex min-h-11 items-center text-small text-danger">{error}</p> : null}
       </div>
       <p className="text-small text-fg-muted">{paused ? "Paused. Pick the next player, then resume." : "Live. Pause to pick the next player."}</p>
       <div role="alert">{error ? <p className="text-small text-danger">{error}</p> : null}</div>
@@ -120,7 +133,7 @@ export function AdminDesk({ auctionId }: { auctionId: string }) {
       <div className="grid gap-4 lg:grid-cols-3">
         <section className="rounded-xl bg-bg-elev p-4 shadow-e1 lg:col-span-2">
           <h3 className="text-subtitle font-display">Queue ({queued.length}) · Unsold ({unsold.length})</h3>
-          <p className="text-small text-fg-muted">Pause first, then pick any player to come up next.</p>
+          <p id="desk-pick-hint" className="text-small text-fg-muted">{paused ? "Pick any player to come up next." : "Pause first to pick"}</p>
           <ul className="mt-2 max-h-96 overflow-y-auto text-small">
             {queued.map(row)}
             {unsold.length ? <li className="border-t border-border pt-2 text-fg-subtle">Unsold</li> : null}
