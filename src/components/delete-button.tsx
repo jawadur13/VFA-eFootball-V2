@@ -45,13 +45,17 @@ export function DeleteButton({
   return (
     <ConfirmAction
       trigger={
+        // Icon and word (spec A27): a bare bin is easy to mistake for something
+        // else in a row of icons. The name says which row, and starts with
+        // the visible word so voice control finds it.
         <Button
           variant="ghost"
-          size="icon"
+          size="sm"
           aria-label={`Delete ${label}`}
           className="text-fg-muted hover:text-danger"
         >
-          <Trash2 className="size-4" />
+          <Trash2 className="size-4" aria-hidden="true" />
+          Delete
         </Button>
       }
       title={`Delete ${label}?`}
