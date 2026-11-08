@@ -6,47 +6,59 @@ import { digits, L, soldLine, type Lang } from "../lib/i18n";
 import { Countdown } from "./Countdown";
 import { lastClosedLot } from "../lib/closed";
 
-export function LotCard({ snap, serverNow, lang, showCountdownOnPhone = false }: { snap: Snapshot; serverNow: () => number; lang: Lang; showCountdownOnPhone?: boolean }) {
+/**
+ * The player on sale. It lays itself out by its own width (a container query), so it reads the
+ * same in a phone column, a tablet half-column and a full desktop row. A fixed minimum height
+ * (180 px on phones, 280 px from md) keeps the page still when a player comes and goes.
+ * `projector` scales the numerals up from 1920 px (the public view on a big screen); those sizes
+ * are marked important because the container-query sizes come later in the stylesheet.
+ */
+export function LotCard({ snap, serverNow, lang, showCountdownOnPhone = false, projector = false }: {
+  snap: Snapshot; serverNow: () => number; lang: Lang; showCountdownOnPhone?: boolean; projector?: boolean;
+}) {
   const t = L[lang];
   const lot = currentLot(snap);
+  const shell = "min-h-[180px] rounded-2xl bg-bg-elev shadow-e2 md:min-h-[280px]";
   if (!lot) {
     const last = lastClosedLot(snap);
     const buyer = last?.status === "sold" ? snap.clubs.find((c) => c.team_id === last.sold_team_id)?.name : undefined;
     return (
-      <section className="flex min-h-64 flex-col items-center justify-center gap-2 rounded-2xl bg-bg-elev p-6 text-center shadow-e2">
+      <section className={`${shell} flex flex-col items-center justify-center gap-2 p-6 text-center`}>
         {last ? (
-          <p className="min-w-0 break-words text-title font-display text-fg">
+          <p className={`min-w-0 break-words text-title font-display text-fg ${projector ? "min-[1920px]:text-[clamp(2.5rem,2.6vw,4.5rem)]" : ""}`}>
             {last.player_name} — {last.status === "sold"
               ? (buyer && last.sold_price_tenths !== null ? soldLine(lang, buyer, digits(formatCR(last.sold_price_tenths), lang)) : t.sold)
               : t.unsold}
           </p>
         ) : null}
-        <p className="text-body text-fg-muted">{snap.auction.status === "finished" ? t.ended : t.next}</p>
+        <p className={`text-body text-fg-muted ${projector ? "min-[1920px]:text-subtitle" : ""}`}>{snap.auction.status === "finished" ? t.ended : t.next}</p>
       </section>
     );
   }
   const leader = snap.clubs.find((c) => c.team_id === lot.top_team_id);
   const category = snap.categories.find((c) => c.id === lot.category_id)?.name;
   return (
-    <section className="grid gap-3 rounded-2xl bg-bg-elev p-4 shadow-e2 sm:gap-6 sm:p-6 sm:grid-cols-[auto_1fr_auto] sm:items-center">
-      <div className="mx-auto size-16 overflow-hidden rounded-2xl bg-bg-hover sm:mx-0 sm:size-28">
-        {lot.photo_url ? <RemoteImage src={lot.photo_url} alt="" width={112} height={112} className="size-full object-cover" /> : null}
-      </div>
-      <div className="flex flex-col gap-1 text-center sm:text-left">
-        <span className="text-small text-fg-subtle">
-          {category ? <span className="font-medium text-gold">{category} · </span> : null}
-          {lot.position} · {t.prev}: {lot.prev_club_name ?? t.didntPlay}
-        </span>
-        <h2 className="min-w-0 break-words text-title font-display text-fg sm:text-display">{lot.player_name}</h2>
-        <p className="text-body text-fg-muted">
-          {lot.top_bid_tenths === null ? t.noBids
-            : <>{t.current} <span className="font-display text-title text-gold">{digits(formatCR(lot.top_bid_tenths), lang)} CR</span> · {t.leading}: <span className="text-fg">{leader?.name}</span></>}
-        </p>
-        {snap.auction.status === "paused" ? <span className="text-small font-medium text-warning">{t.paused}</span> : null}
-      </div>
-      <div className={showCountdownOnPhone ? undefined : "max-md:hidden"}>
-        <Countdown snap={snap} serverNow={serverNow} lang={lang} />
-      </div>
-    </section>
+    <div className="@container min-w-0">
+      <section className={`${shell} grid content-center gap-3 p-4 @lg:grid-cols-[auto_1fr_auto] @lg:items-center @lg:gap-6 @lg:p-6`}>
+        <div className={`mx-auto size-16 overflow-hidden rounded-2xl bg-bg-hover @lg:mx-0 @lg:size-28 ${projector ? "min-[1920px]:size-44!" : ""}`}>
+          {lot.photo_url ? <RemoteImage src={lot.photo_url} alt="" width={176} height={176} className="size-full object-cover" /> : null}
+        </div>
+        <div className="flex min-w-0 flex-col gap-1 text-center @lg:text-left">
+          <span className={`text-small text-fg-subtle ${projector ? "min-[1920px]:text-subtitle" : ""}`}>
+            {category ? <span className="font-medium text-gold">{category} · </span> : null}
+            {lot.position} · {t.prev}: {lot.prev_club_name ?? t.didntPlay}
+          </span>
+          <h2 className={`min-w-0 break-words text-title font-display text-fg @lg:text-display ${projector ? "min-[1920px]:text-[clamp(3.5rem,3.8vw,6.5rem)]! min-[1920px]:leading-tight!" : ""}`}>{lot.player_name}</h2>
+          <p className={`text-body text-fg-muted ${projector ? "min-[1920px]:text-subtitle" : ""}`}>
+            {lot.top_bid_tenths === null ? t.noBids
+              : <>{t.current} <span className={`font-display text-title text-gold ${projector ? "min-[1920px]:text-[clamp(2.5rem,2.8vw,4.5rem)]" : ""}`}>{digits(formatCR(lot.top_bid_tenths), lang)} CR</span> · {t.leading}: <span className="text-fg">{leader?.name}</span></>}
+          </p>
+          {snap.auction.status === "paused" ? <span className="text-small font-medium text-warning">{t.paused}</span> : null}
+        </div>
+        <div className={showCountdownOnPhone ? undefined : "max-md:hidden"}>
+          <Countdown snap={snap} serverNow={serverNow} lang={lang} projector={projector} />
+        </div>
+      </section>
+    </div>
   );
 }

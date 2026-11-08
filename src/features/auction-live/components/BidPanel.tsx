@@ -110,7 +110,7 @@ export function BidPanel({ snap, teamId, lang, serverNow, onBid }: {
   const button = (amount: number, text: string, refusal: Refusal | null, describedBy?: string, primary = false) => (
     <button type="button" disabled={busy || holding || refusal !== null} onClick={() => place(amount)}
       aria-describedby={refusal ? describedBy : undefined}
-      className={`min-h-11 rounded-xl px-2 font-display tabular-nums disabled:opacity-40 ${primary ? "min-h-12 bg-accent-blue px-4 text-2xl text-bg" : "whitespace-nowrap bg-bg-hover text-small text-fg sm:text-lg"}`}>
+      className={`min-h-11 rounded-xl px-2 font-display tabular-nums disabled:opacity-40 ${primary ? "min-h-12 bg-accent-blue px-4 text-2xl text-bg max-md:[@media(max-height:500px)]:min-h-11 max-md:[@media(max-height:500px)]:text-xl" : "whitespace-nowrap bg-bg-hover text-small text-fg @sm:text-lg max-md:[@media(max-height:500px)]:px-1"}`}>
       {text}
     </button>
   );
@@ -150,32 +150,38 @@ export function BidPanel({ snap, teamId, lang, serverNow, onBid }: {
         <p className="rounded-lg bg-warning/10 p-2 text-small text-warning">{t.gkOnlySlots}</p>) : null}
       </div>
       <div className={phoneBar
-        ? "flex flex-col gap-2 max-md:sticky max-md:bottom-0 max-md:z-30 max-md:-mx-4 sm:max-md:-mx-6 max-md:border-t max-md:border-border max-md:bg-bg/95 max-md:px-4 sm:max-md:px-6 max-md:pt-3 max-md:pb-[max(12px,env(safe-area-inset-bottom))] max-md:backdrop-blur"
+        ? "flex flex-col gap-2 max-md:sticky max-md:bottom-0 max-md:z-30 max-md:-mx-4 sm:max-md:-mx-6 max-md:border-t max-md:border-border max-md:bg-bg/95 max-md:px-4 sm:max-md:px-6 max-md:pt-3 max-md:pb-[max(12px,env(safe-area-inset-bottom))] max-md:backdrop-blur max-md:[@media(max-height:500px)]:col-span-2 max-md:[@media(max-height:500px)]:gap-1.5 max-md:[@media(max-height:500px)]:pt-2 max-md:[@media(max-height:500px)]:pb-[max(8px,env(safe-area-inset-bottom))]"
         : "flex flex-col gap-2"}>
         {phoneBar ? <div className="flex items-center justify-between gap-2 md:hidden">
           <span className="min-w-0 truncate text-small text-fg-muted">
             {lot ? `${lot.player_name} · ${lot.position}` : ""}
             {lot && lot.top_bid_tenths !== null ? <> · <span className="font-medium text-gold">{n(lot.top_bid_tenths)} CR</span></> : null}
           </span>
-          <Countdown snap={snap} serverNow={serverNow} lang={lang} compact />
+          <Countdown snap={snap} serverNow={serverNow} lang={lang} compact className="max-md:[@media(max-height:500px)]:text-subtitle" />
         </div> : null}
         {status ? <p id={statusId} className="text-center text-small font-medium text-warning">{status}</p> : null}
         <div role="status" aria-live="polite">
         {ls.kind === "leading" ? (
-          <p className="flex items-center justify-center gap-2 rounded-xl bg-success/15 px-3 py-2 text-body font-medium text-success">
+          <p className="flex items-center justify-center gap-2 rounded-xl bg-success/15 px-3 py-2 text-body font-medium text-success max-md:[@media(max-height:500px)]:py-1 max-md:[@media(max-height:500px)]:text-small">
             <Check className="size-4" aria-hidden /> {t.youLead} {n(ls.amount)} CR
           </p>
         ) : ls.kind === "outbid" ? (
-          <p key={ls.amount} className="animate-[pulse_1s_ease-out_1] rounded-xl bg-danger/15 px-3 py-2 text-center text-body font-medium text-danger motion-reduce:animate-none">
+          <p key={ls.amount} className="animate-[pulse_1s_ease-out_1] rounded-xl bg-danger/15 px-3 py-2 text-center text-body font-medium text-danger motion-reduce:animate-none max-md:[@media(max-height:500px)]:py-1 max-md:[@media(max-height:500px)]:text-small">
             {fill(t.outbidBy, { amount: n(ls.amount), club: leaderName })}
           </p>
         ) : null}
         </div>
-        {button(opts.main, `${t.bid} ${n(opts.main)} CR`, mainRefusal, mainDescribedBy, true)}
-        {/* When leading, the pill already says it; keep the reason for screen readers only. */}
-        {mainText ? <p id={mainId} className={mainRefusal?.code === "leading" ? "sr-only" : "text-small text-fg-muted"}>{mainText}</p> : null}
-        <div className="grid grid-cols-3 gap-2">
-          {quick.map((q) => <span key={q.key} className="contents">{button(q.amount, `${q.label} → ${n(q.amount)}`, q.r, quickDescribedBy(q))}</span>)}
+        {/* Landscape phone: the main bid and the quick bids share one row to keep the bar short. */}
+        <div className={phoneBar
+          ? "flex flex-col gap-2 max-md:[@media(max-height:500px)]:grid max-md:[@media(max-height:500px)]:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]"
+          : "flex flex-col gap-2"}>
+          {button(opts.main, `${t.bid} ${n(opts.main)} CR`, mainRefusal, mainDescribedBy, true)}
+          {/* When leading, the pill already says it; keep the reason for screen readers only. */}
+          {mainText ? <p id={mainId} className={mainRefusal?.code === "leading" ? "sr-only" : "text-small text-fg-muted max-md:[@media(max-height:500px)]:order-last max-md:[@media(max-height:500px)]:col-span-2"}>{mainText}</p> : null}
+          {/* Sized by its own width: a tablet half-column is as narrow as a phone. */}
+          <div className="@container grid grid-cols-3 gap-2">
+            {quick.map((q) => <span key={q.key} className="contents">{button(q.amount, `${q.label} → ${n(q.amount)}`, q.r, quickDescribedBy(q))}</span>)}
+          </div>
         </div>
         {quickTexts.length ? <p id={quickId} className="text-small text-fg-muted">{quickTexts.join("; ")}</p> : null}
         <div role="alert">{message ? <p className="text-small text-danger">{message}</p> : null}</div>

@@ -10,6 +10,20 @@ const POSITIONS: Position[] = ["GK", "DF", "MF", "FW"];
 const OTHER = "__other__";
 
 /**
+ * The loading state for the auction page, at the height of what replaces it (the intro card,
+ * then the clubs table area), so nothing below it jumps when the auction arrives. At least a screen
+ * tall, so the footer never starts on screen and then moves away.
+ */
+export function UpcomingSkeleton() {
+  return (
+    <div aria-hidden className="flex min-h-svh flex-col gap-6">
+      <div className="h-[160px] animate-pulse rounded-2xl bg-bg-elev motion-reduce:animate-none" />
+      <div className="h-[640px] animate-pulse rounded-xl bg-bg-elev motion-reduce:animate-none" />
+    </div>
+  );
+}
+
+/**
  * Before the admin presses Start: the settings, every club's starting money,
  * who is kept, and the pool. The pool is listed by name, never in selling
  * order — the order is the admin's to reveal one player at a time.
@@ -49,7 +63,7 @@ export function UpcomingView({ snap, lang, highlight }: { snap: Snapshot; lang: 
 
   return (
     <div className="flex flex-col gap-6">
-      <section className="flex flex-col gap-2 rounded-2xl bg-bg-elev p-5 shadow-e1">
+      <section className="flex min-h-[160px] flex-col gap-2 rounded-2xl bg-bg-elev p-5 shadow-e1">
         <h2 className="text-title font-display text-gold">{t.soon}</h2>
         <p className="text-body text-fg-muted">{t.soonLead}</p>
         <p className="text-small text-fg-subtle tabular-nums">
@@ -118,7 +132,8 @@ export function UpcomingView({ snap, lang, highlight }: { snap: Snapshot; lang: 
                     <span className="min-w-0 truncate text-fg">{l.player_name}</span>
                     <span className="flex shrink-0 flex-col items-end text-fg-subtle">
                       <span>{l.position} · {l.prev_club_name ? `${t.was} ${l.prev_club_name}` : t.didntPlay}</span>
-                      {st ? <span className="tabular-nums">G {n(String(st.goals))} · A {n(String(st.assists))}</span> : null}
+                      {/* Always two lines, so rows keep their height when last season's stats arrive. */}
+                      <span className="tabular-nums" aria-hidden={st ? undefined : true}>{st ? `G ${n(String(st.goals))} · A ${n(String(st.assists))}` : "\u00a0"}</span>
                     </span>
                   </li>
                 );

@@ -3,12 +3,12 @@ import { useCallback, useEffect, useState } from "react";
 import { findOpenAuction } from "../client/load";
 import { useAuction } from "../client/use-auction";
 import { announcement } from "../lib/announce";
-import { currentLot } from "../lib/snapshot";
-import { L, useLiveLang } from "../lib/i18n";
+import { currentLot, type Snapshot } from "../lib/snapshot";
+import { L, useLiveLang, type Lang } from "../lib/i18n";
 import { LotCard } from "./LotCard";
 import { ClubTable } from "./ClubTable";
 import { BidHistory } from "./BidHistory";
-import { UpcomingView } from "./UpcomingView";
+import { UpcomingSkeleton, UpcomingView } from "./UpcomingView";
 
 export function LiveView() {
   const [lang, toggle] = useLiveLang();
@@ -24,7 +24,6 @@ export function LiveView() {
   // Viewers spread their ticks over 1.5 s so a crowd doesn't arrive at once.
   const { snap, serverNow, error, reload } = useAuction(id ?? null, { tickJitterMs: 1500 });
   const t = L[lang];
-  const lot = snap ? currentLot(snap) : null;
   const retryBtn = (onClick: () => void) => (
     <button type="button" onClick={onClick} className="min-h-11 w-fit rounded-md border border-border px-4 text-small text-fg">{t.retry}</button>
   );
@@ -36,23 +35,20 @@ export function LiveView() {
   } else if (!snap && error) {
     body = <div className="flex flex-col items-start gap-3"><p role="alert" className="text-body text-danger">{t.loadError}</p>{retryBtn(reload)}</div>;
   } else if (!snap) {
-    body = <div className="h-64 animate-pulse rounded-2xl bg-bg-elev" />;
+    body = <UpcomingSkeleton />;
   } else if (snap.auction.status === "setup") {
     body = <UpcomingView snap={snap} lang={lang} />;
   } else {
     body = (
       <>
         {error ? <p role="alert" className="rounded-md bg-bg-elev px-4 py-2 text-small text-warning">{t.refreshFailed}</p> : null}
-        <LotCard snap={snap} serverNow={serverNow} lang={lang} showCountdownOnPhone />
-        <div className="grid gap-4 lg:grid-cols-[2fr_1fr]">
-          <ClubTable clubs={snap.clubs} highlight={lot?.top_team_id ?? undefined} lang={lang} />
-          <BidHistory snap={snap} lang={lang} />
-        </div>
+        <LiveLayout snap={snap} serverNow={serverNow} lang={lang} />
       </>
     );
   }
+  // From 1920 px the view breaks out of the site's 1152 px column (up to 1760 px) for a projector.
   return (
-    <div lang={lang} className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6">
+    <div lang={lang} className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 min-[1920px]:w-auto min-[1920px]:max-w-none min-[1920px]:mx-[calc(50%_-_min(880px,50vw_-_2rem))]">
       <div className="flex items-center justify-between">
         <h1 className="text-title font-display text-fg">{t.title}</h1>
         <button type="button" onClick={toggle} className="min-h-11 rounded-md border border-border px-3 text-small text-fg">{t.switchTo}</button>
@@ -60,5 +56,23 @@ export function LiveView() {
       <div role="status" className="sr-only">{announcement(snap, lang)}</div>
       {body}
     </div>
+  );
+}
+
+/**
+ * The public view of a running auction: the player, then the clubs and the latest bids.
+ * On a projector (1920 px and up) the numerals scale up and the clubs and bids stay side by
+ * side, in larger type.
+ */
+export function LiveLayout({ snap, serverNow, lang }: { snap: Snapshot; serverNow: () => number; lang: Lang }) {
+  const lot = currentLot(snap);
+  return (
+    <>
+      <LotCard snap={snap} serverNow={serverNow} lang={lang} showCountdownOnPhone projector />
+      <div className="grid gap-4 lg:grid-cols-[2fr_1fr] min-[1920px]:gap-6 min-[1920px]:[&_ol]:text-body min-[1920px]:[&_table]:text-body">
+        <ClubTable clubs={snap.clubs} highlight={lot?.top_team_id ?? undefined} lang={lang} />
+        <BidHistory snap={snap} lang={lang} />
+      </div>
+    </>
   );
 }
