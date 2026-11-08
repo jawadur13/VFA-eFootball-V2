@@ -10,11 +10,15 @@ export const L = {
   en: { live: "Live", paused: "Paused", sold: "Sold", unsold: "Unsold", noAuction: "There is no auction right now.",
     current: "Current bid", leading: "Leading", noBids: "No bids yet", prev: "Last season", didntPlay: "Didn't play last season",
     clubs: "Clubs", money: "Money left", maxBid: "Max bid", squad: "Squad", gk: "GK", bids: "Latest bids",
-    next: "Next player in a moment", ended: "The auction has finished.", switchTo: "বাংলা", byAdmin: "by admin" },
+    next: "Next player in a moment", ended: "The auction has finished.", switchTo: "বাংলা", byAdmin: "by admin",
+    title: "Season 09 Auction", retry: "Retry", loadError: "Could not load the auction.", liveDown: "Live updates are unavailable — refreshing every few seconds.",
+    soldTo: "sold to", forWord: "for", leads: "leads" },
   bn: { live: "লাইভ", paused: "বিরতি", sold: "বিক্রি", unsold: "আনসোল্ড", noAuction: "এখন কোনো অকশন চলছে না।",
     current: "বর্তমান বিড", leading: "এগিয়ে", noBids: "এখনো কোনো বিড নেই", prev: "গত সিজন", didntPlay: "গত সিজনে খেলেননি",
     clubs: "ক্লাব", money: "বাকি টাকা", maxBid: "সর্বোচ্চ বিড", squad: "স্কোয়াড", gk: "GK", bids: "সাম্প্রতিক বিড",
-    next: "পরের প্লেয়ার একটু পরেই", ended: "অকশন শেষ হয়েছে।", switchTo: "English", byAdmin: "অ্যাডমিনের মাধ্যমে" },
+    next: "পরের প্লেয়ার একটু পরেই", ended: "অকশন শেষ হয়েছে।", switchTo: "English", byAdmin: "অ্যাডমিনের মাধ্যমে",
+    title: "সিজন ০৯ অকশন", retry: "আবার চেষ্টা করুন", loadError: "অকশন লোড করা যায়নি।", liveDown: "লাইভ আপডেট বন্ধ আছে — কয়েক সেকেন্ড পরপর রিফ্রেশ হচ্ছে।",
+    soldTo: "বিক্রি হয়েছে", forWord: "দামে", leads: "এগিয়ে" },
 } as const;
 
 export function useLiveLang(): [Lang, () => void] {
@@ -26,10 +30,10 @@ export function useLiveLang(): [Lang, () => void] {
     }, 0);
     return () => clearTimeout(t);
   }, []);
-  const toggle = () => setLang((l) => {
-    const next = l === "en" ? "bn" : "en";
+  const toggle = () => {
+    const next: Lang = lang === "en" ? "bn" : "en";
+    setLang(next);
     try { localStorage.setItem(KEY, next); } catch { /* storage off */ }
-    return next;
-  });
+  };
   return [lang, toggle];
 }
