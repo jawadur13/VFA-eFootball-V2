@@ -9,7 +9,7 @@ import { PageContainer } from "@/components/ui/page-container";
 
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-full flex-col">
+    <div className="flex min-h-dvh flex-col">
       <JsonLd data={organization()} />
       <JsonLd data={website()} />
       {/* The whole navigation stands between the top of the page and its

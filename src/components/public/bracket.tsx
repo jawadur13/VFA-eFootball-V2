@@ -136,7 +136,7 @@ export function Bracket({
                     >
                       <Surface pad="none" className="divide-y divide-border">
                         {m.bracketSlot ? (
-                          <p className="px-2 py-1 text-[11px] uppercase tracking-wide text-fg-subtle">
+                          <p className="px-2 py-1 text-small uppercase tracking-wide text-fg-subtle">
                             {m.bracketSlot}
                           </p>
                         ) : null}

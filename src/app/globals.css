@@ -296,6 +296,17 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+  /* Tailwind's default 2xl (16 px) equalled xl above; 20 px keeps them distinct. */
+  --radius-2xl: 20px;
+
+  /*
+    Radius by role (spec G4): pick the job, not the size.
+    control — inputs, buttons · card — a Surface · sheet — dialogs, sheets, drawers.
+    `rounded-control`, `rounded-card`, `rounded-sheet`.
+  */
+  --radius-control: 10px;
+  --radius-card: 16px;
+  --radius-sheet: 20px;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
