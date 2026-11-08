@@ -6,6 +6,7 @@ import { useLiveLang } from "@/features/auction-live/lib/i18n";
 import { LotCard } from "@/features/auction-live/components/LotCard";
 import { BidPanel } from "@/features/auction-live/components/BidPanel";
 import { ClubTable } from "@/features/auction-live/components/ClubTable";
+import { UpcomingView } from "@/features/auction-live/components/UpcomingView";
 
 function Failure({ message, onRetry }: { message: string; onRetry: () => void }) {
   return (
@@ -37,6 +38,14 @@ export function ManagerAuction({ teamId }: { teamId: string }) {
   if (id === null) return <p className="text-body text-fg-muted">There is no auction right now.</p>;
   if (!snap) {
     return error ? <Failure message={error} onRetry={reload} /> : <div className="h-64 animate-pulse rounded-2xl bg-bg-elev" />;
+  }
+  if (snap.auction.status === "setup") {
+    return (
+      <div className="flex flex-col gap-4">
+        {error ? <p role="status" className="text-small text-warning">{error}</p> : null}
+        <UpcomingView snap={snap} lang={lang} highlight={teamId} />
+      </div>
+    );
   }
   return (
     <div className="flex flex-col gap-4">

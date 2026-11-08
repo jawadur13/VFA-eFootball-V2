@@ -12,13 +12,19 @@ export const L = {
     clubs: "Clubs", money: "Money left", maxBid: "Max bid", squad: "Squad", gk: "GK", bids: "Latest bids",
     next: "Next player in a moment", ended: "The auction has finished.", switchTo: "বাংলা", byAdmin: "by admin",
     title: "Season 09 Auction", retry: "Retry", loadError: "Could not load the auction.", liveDown: "Live updates are unavailable — refreshing every few seconds.", refreshFailed: "Could not refresh — retrying.", gkNeeded: "goalkeeper needed",
-    leads: "leads" },
+    leads: "leads",
+    soon: "Starting soon", soonLead: "The admin will start the auction. This page goes live by itself — no need to refresh.",
+    perPlayer: "seconds per player", stepLabel: "bid step", kept: "Kept players", pool: "Player pool", all: "All",
+    search: "Search players", noMatch: "No player matches.", players: "players", noKept: "No kept players yet." },
   bn: { live: "লাইভ", paused: "বিরতি", sold: "বিক্রি", unsold: "আনসোল্ড", noAuction: "এখন কোনো অকশন চলছে না।",
     current: "বর্তমান বিড", leading: "এগিয়ে", noBids: "এখনো কোনো বিড নেই", prev: "গত সিজন", didntPlay: "গত সিজনে খেলেননি",
     clubs: "ক্লাব", money: "বাকি টাকা", maxBid: "সর্বোচ্চ বিড", squad: "স্কোয়াড", gk: "GK", bids: "সাম্প্রতিক বিড",
     next: "পরের প্লেয়ার একটু পরেই", ended: "অকশন শেষ হয়েছে।", switchTo: "English", byAdmin: "অ্যাডমিনের মাধ্যমে",
     title: "সিজন ০৯ অকশন", retry: "আবার চেষ্টা করুন", loadError: "অকশন লোড করা যায়নি।", liveDown: "লাইভ আপডেট বন্ধ আছে — কয়েক সেকেন্ড পরপর রিফ্রেশ হচ্ছে।", refreshFailed: "রিফ্রেশ করা যায়নি — আবার চেষ্টা হচ্ছে।", gkNeeded: "গোলকিপার দরকার",
-    leads: "এগিয়ে" },
+    leads: "এগিয়ে",
+    soon: "শিগগিরই শুরু", soonLead: "অ্যাডমিন অকশন শুরু করবেন। শুরু হলে এই পেজ নিজেই লাইভ হয়ে যাবে — রিফ্রেশ করতে হবে না।",
+    perPlayer: "সেকেন্ড প্রতি প্লেয়ার", stepLabel: "বিডের ধাপ", kept: "রেখে দেওয়া প্লেয়ার", pool: "প্লেয়ার পুল", all: "সব",
+    search: "প্লেয়ার খুঁজুন", noMatch: "কোনো প্লেয়ার মেলেনি।", players: "জন প্লেয়ার", noKept: "এখনো কেউ রেখে দেওয়া হয়নি।" },
 } as const;
 
 export function useLiveLang(): [Lang, () => void] {
