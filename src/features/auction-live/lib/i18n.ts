@@ -15,7 +15,7 @@ export const L = {
     leads: "leads",
     soon: "Starting soon", soonLead: "The admin will start the auction. This page goes live by itself — no need to refresh.",
     perPlayer: "seconds per player", stepLabel: "bid step", kept: "Kept players", pool: "Player pool", all: "All",
-    search: "Search players", noMatch: "No player matches.", players: "players", noKept: "No kept players yet." },
+    search: "Search players", noMatch: "No player matches.", players: "players", noKept: "No kept players yet.", otherCat: "Other", category: "Category" },
   bn: { live: "লাইভ", paused: "বিরতি", sold: "বিক্রি", unsold: "আনসোল্ড", noAuction: "এখন কোনো অকশন চলছে না।",
     current: "বর্তমান বিড", leading: "এগিয়ে", noBids: "এখনো কোনো বিড নেই", prev: "গত সিজন", didntPlay: "গত সিজনে খেলেননি",
     clubs: "ক্লাব", money: "বাকি টাকা", maxBid: "সর্বোচ্চ বিড", squad: "স্কোয়াড", gk: "GK", bids: "সাম্প্রতিক বিড",
@@ -24,7 +24,7 @@ export const L = {
     leads: "এগিয়ে",
     soon: "শিগগিরই শুরু", soonLead: "অ্যাডমিন অকশন শুরু করবেন। শুরু হলে এই পেজ নিজেই লাইভ হয়ে যাবে — রিফ্রেশ করতে হবে না।",
     perPlayer: "সেকেন্ড প্রতি প্লেয়ার", stepLabel: "বিডের ধাপ", kept: "রেখে দেওয়া প্লেয়ার", pool: "প্লেয়ার পুল", all: "সব",
-    search: "প্লেয়ার খুঁজুন", noMatch: "কোনো প্লেয়ার মেলেনি।", players: "জন প্লেয়ার", noKept: "এখনো কেউ রেখে দেওয়া হয়নি।" },
+    search: "প্লেয়ার খুঁজুন", noMatch: "কোনো প্লেয়ার মেলেনি।", players: "জন প্লেয়ার", noKept: "এখনো কেউ রেখে দেওয়া হয়নি।", otherCat: "অন্যান্য", category: "ক্যাটাগরি" },
 } as const;
 
 export function useLiveLang(): [Lang, () => void] {

@@ -13,6 +13,7 @@ export type LotRow = {
   order_no: number; status: LotStatus; kept_team_id: string | null; keep_rank: number | null;
   timer_seconds: number | null; ends_at: string | null; top_bid_tenths: number | null; top_team_id: string | null;
   sold_team_id: string | null; sold_price_tenths: number | null; sale_seq: number | null;
+  category_id?: string | null;
   /** Joined from players on load; Realtime payloads do not carry it. */
   player_name?: string; photo_url?: string | null;
 };
@@ -24,16 +25,23 @@ export type ClubRow = {
 export type BidRow = {
   id: string; lot_id: string; team_id: string; amount_tenths: number; placed_at: string; on_behalf: boolean; void: boolean;
 };
-export type Snapshot = { auction: AuctionRow; lots: LotRow[]; clubs: ClubRow[]; bids: BidRow[] };
+export type CategoryRow = { id: string; auction_id: string; name: string; sort_no: number };
+export type Snapshot = { auction: AuctionRow; lots: LotRow[]; clubs: ClubRow[]; bids: BidRow[]; categories: CategoryRow[] };
 
 export type Change =
   | { table: "auctions"; eventType: "UPDATE" | "INSERT"; new: Partial<AuctionRow> }
   | { table: "auction_lots"; eventType: "UPDATE" | "INSERT"; new: Partial<LotRow> & { id: string } }
   | { table: "auction_bids"; eventType: "UPDATE" | "INSERT"; new: BidRow }
-  | { table: "auction_lots" | "auction_bids"; eventType: "DELETE"; old: { id: string } };
+  | { table: "auction_categories"; eventType: "UPDATE" | "INSERT"; new: CategoryRow }
+  | { table: "auction_lots" | "auction_bids" | "auction_categories"; eventType: "DELETE"; old: { id: string } };
 
 export function applyChange(s: Snapshot, c: Change): { next: Snapshot; refreshClubs: boolean } {
   if (c.eventType === "DELETE") {
+    if (c.table === "auction_categories") {
+      // Its players fall back to no category (ON DELETE SET NULL arrives as lot updates too).
+      const lots = s.lots.map((l) => (l.category_id === c.old.id ? { ...l, category_id: null } : l));
+      return { next: { ...s, lots, categories: s.categories.filter((k) => k.id !== c.old.id) }, refreshClubs: false };
+    }
     if (c.table === "auction_lots") {
       return { next: { ...s, lots: s.lots.filter((l) => l.id !== c.old.id) }, refreshClubs: true };
     }
@@ -48,6 +56,11 @@ export function applyChange(s: Snapshot, c: Change): { next: Snapshot; refreshCl
       const merged = { ...(old ?? {}), ...incoming } as LotRow;
       const lots = old ? s.lots.map((l) => (l.id === merged.id ? merged : l)) : [...s.lots, merged];
       return { next: { ...s, lots }, refreshClubs: !old || old.status !== merged.status };
+    }
+    case "auction_categories": {
+      const rest = s.categories.filter((k) => k.id !== c.new.id);
+      const categories = [...rest, c.new].sort((a, b) => a.sort_no - b.sort_no);
+      return { next: { ...s, categories }, refreshClubs: false };
     }
     case "auction_bids": {
       const rest = s.bids.filter((b) => b.id !== c.new.id);

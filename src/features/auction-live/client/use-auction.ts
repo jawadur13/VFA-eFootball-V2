@@ -129,6 +129,7 @@ export function useAuction(id: string | null, opts: { tickJitterMs?: number } = 
       .on("postgres_changes", { event: "*", schema: "public", table: "auctions", filter: `id=eq.${id}` }, onChange("auctions"))
       .on("postgres_changes", { event: "*", schema: "public", table: "auction_lots", filter: `auction_id=eq.${id}` }, onChange("auction_lots"))
       .on("postgres_changes", { event: "*", schema: "public", table: "auction_bids", filter: `auction_id=eq.${id}` }, onChange("auction_bids"))
+      .on("postgres_changes", { event: "*", schema: "public", table: "auction_categories", filter: `auction_id=eq.${id}` }, onChange("auction_categories"))
       .subscribe((status) => {
         if (dead) return;
         if (status === "SUBSCRIBED") { stopPoll(); load(); }

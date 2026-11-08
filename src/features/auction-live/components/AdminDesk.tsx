@@ -81,6 +81,9 @@ export function AdminDesk({ auctionId }: { auctionId: string }) {
       <span>
         {l.status === "unsold" ? "Unsold · " : `${l.order_no}. `}{l.player_name ?? "Player"}{" "}
         <span className="text-fg-subtle">{l.position}</span>
+        {l.category_id ? (
+          <span className="text-fg-subtle"> · {snap.categories.find((c) => c.id === l.category_id)?.name}</span>
+        ) : null}
         {a.next_lot_id === l.id ? <span className="ml-2 font-medium text-accent-blue">next</span> : null}
       </span>
       <span className="flex gap-1">

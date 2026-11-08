@@ -6,6 +6,7 @@ import { digits, L, type Lang } from "../lib/i18n";
 import { ClubTable } from "./ClubTable";
 
 const POSITIONS: Position[] = ["GK", "DF", "MF", "FW"];
+const OTHER = "__other__";
 
 /**
  * Before the admin presses Start: the settings, every club's starting money,
@@ -16,6 +17,8 @@ export function UpcomingView({ snap, lang, highlight }: { snap: Snapshot; lang: 
   const t = L[lang];
   const n = (v: string) => digits(v, lang);
   const [pos, setPos] = useState<Position | null>(null);
+  // null = every category; OTHER = players with no category.
+  const [cat, setCat] = useState<string | null>(null);
   const [q, setQ] = useState("");
 
   const club = (id: string | null) => snap.clubs.find((c) => c.team_id === id)?.name ?? "";
@@ -28,7 +31,15 @@ export function UpcomingView({ snap, lang, highlight }: { snap: Snapshot; lang: 
   );
   const counts = Object.fromEntries(POSITIONS.map((p) => [p, pool.filter((l) => l.position === p).length])) as Record<Position, number>;
   const needle = q.trim().toLowerCase();
-  const shown = pool.filter((l) => (!pos || l.position === pos) && (!needle || (l.player_name ?? "").toLowerCase().includes(needle)));
+  const inCat = (id: string | null) => (l: (typeof pool)[number]) => (id === OTHER ? !l.category_id : l.category_id === id);
+  const shown = pool.filter((l) =>
+    (!cat || inCat(cat)(l)) && (!pos || l.position === pos) && (!needle || (l.player_name ?? "").toLowerCase().includes(needle)));
+  const others = pool.filter(inCat(OTHER)).length;
+  // Headings only when there are categories to group by.
+  const groups = snap.categories.length === 0
+    ? [{ id: OTHER, name: "", lots: shown }]
+    : [...snap.categories.map((c) => ({ id: c.id, name: c.name, lots: shown.filter(inCat(c.id)) })),
+       { id: OTHER, name: t.otherCat, lots: shown.filter(inCat(OTHER)) }].filter((g) => g.lots.length > 0);
 
   const chip = (active: boolean) =>
     `min-h-11 rounded-md border px-3 text-small ${active ? "border-gold bg-bg-hover text-fg" : "border-border text-fg-muted"}`;
@@ -63,7 +74,24 @@ export function UpcomingView({ snap, lang, highlight }: { snap: Snapshot; lang: 
 
       <section className="flex flex-col gap-3">
         <h3 className="text-subtitle font-display text-fg">{t.pool}</h3>
-        <div className="flex flex-wrap gap-2">
+        {snap.categories.length > 0 ? (
+          <div className="flex flex-wrap gap-2" role="group" aria-label={t.category}>
+            <button type="button" aria-pressed={cat === null} onClick={() => setCat(null)} className={chip(cat === null)}>
+              {t.all}
+            </button>
+            {snap.categories.map((c) => (
+              <button key={c.id} type="button" aria-pressed={cat === c.id} onClick={() => setCat(c.id)} className={chip(cat === c.id)}>
+                {c.name} {n(String(pool.filter(inCat(c.id)).length))}
+              </button>
+            ))}
+            {others > 0 ? (
+              <button type="button" aria-pressed={cat === OTHER} onClick={() => setCat(OTHER)} className={chip(cat === OTHER)}>
+                {t.otherCat} {n(String(others))}
+              </button>
+            ) : null}
+          </div>
+        ) : null}
+        <div className="flex flex-wrap gap-2" role="group" aria-label="GK DF MF FW">
           <button type="button" aria-pressed={pos === null} onClick={() => setPos(null)} className={chip(pos === null)}>
             {t.all} {n(String(pool.length))}
           </button>
@@ -77,16 +105,21 @@ export function UpcomingView({ snap, lang, highlight }: { snap: Snapshot; lang: 
           type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t.search} aria-label={t.search}
           className="min-h-11 w-full rounded-md border border-border bg-bg-elev px-3 text-body text-fg sm:max-w-sm"
         />
-        {shown.length === 0 ? <p className="text-small text-fg-muted">{t.noMatch}</p> : (
-          <ul className="grid gap-x-6 gap-y-1 rounded-xl bg-bg-elev p-4 text-small shadow-e1 sm:grid-cols-2 lg:grid-cols-3">
-            {shown.map((l) => (
-              <li key={l.id} className="flex min-w-0 items-baseline justify-between gap-3 border-b border-border/50 py-1.5">
-                <span className="min-w-0 truncate text-fg">{l.player_name}</span>
-                <span className="shrink-0 text-fg-subtle">{l.position} · {l.prev_club_name ?? t.didntPlay}</span>
-              </li>
-            ))}
-          </ul>
-        )}
+        {shown.length === 0 ? <p className="text-small text-fg-muted">{t.noMatch}</p> : groups.map((g) => (
+          <div key={g.id} className="flex flex-col gap-2">
+            {g.name ? (
+              <h4 className="text-body font-medium text-gold">{g.name} <span className="text-small text-fg-subtle">· {n(String(g.lots.length))}</span></h4>
+            ) : null}
+            <ul className="grid gap-x-6 gap-y-1 rounded-xl bg-bg-elev p-4 text-small shadow-e1 sm:grid-cols-2 lg:grid-cols-3">
+              {g.lots.map((l) => (
+                <li key={l.id} className="flex min-w-0 items-baseline justify-between gap-3 border-b border-border/50 py-1.5">
+                  <span className="min-w-0 truncate text-fg">{l.player_name}</span>
+                  <span className="shrink-0 text-fg-subtle">{l.position} · {l.prev_club_name ?? t.didntPlay}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </section>
     </div>
   );

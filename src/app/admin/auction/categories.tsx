@@ -1,0 +1,297 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+import { ArrowDown, ArrowUp, ListOrdered, Trash2 } from "lucide-react";
+import { auctionAction } from "./actions";
+import type { SetupCategory, SetupLot } from "./setup";
+import type { ActionResult } from "@/server/admin/shared";
+import type { Position } from "@/lib/squad-list";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+
+const POSITIONS: Position[] = ["GK", "DF", "MF", "FW"];
+const NONE = "__none__";
+const ALL = "__all__";
+
+function useRunner() {
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+  function run(task: () => Promise<ActionResult>, success?: string, after?: () => void) {
+    startTransition(async () => {
+      const result = await task();
+      if (result.error) {
+        setError(result.error);
+        return;
+      }
+      setError(null);
+      if (success) toast.success(success);
+      after?.();
+      router.refresh();
+    });
+  }
+  return { run, pending, error };
+}
+
+/**
+ * Pool categories: a label for each player — same 1 CR opening bid, no limit
+ * per club. Name, order, add and remove them; move players with the
+ * checkboxes; optionally re-sort the selling order by category.
+ */
+export function CategoriesTab({
+  auctionId,
+  lots,
+  categories,
+}: {
+  auctionId: string;
+  lots: SetupLot[];
+  categories: SetupCategory[];
+}) {
+  const { run, pending, error } = useRunner();
+  const [newName, setNewName] = useState("");
+  const [names, setNames] = useState<Record<string, string>>({});
+  const [filterCat, setFilterCat] = useState<string>(ALL);
+  const [filterPos, setFilterPos] = useState<Position | null>(null);
+  const [q, setQ] = useState("");
+  const [picked, setPicked] = useState<Set<string>>(new Set());
+  const [target, setTarget] = useState<string>("");
+
+  const pool = lots.filter((l) => l.status !== "withdrawn");
+  const countIn = (id: string | null) => pool.filter((l) => l.categoryId === id).length;
+  const nameOf = new Map(categories.map((c) => [c.id, c.name]));
+
+  const needle = q.trim().toLowerCase();
+  const shown = pool
+    .filter((l) => filterCat === ALL || (filterCat === NONE ? l.categoryId === null : l.categoryId === filterCat))
+    .filter((l) => !filterPos || l.position === filterPos)
+    .filter((l) => !needle || l.name.toLowerCase().includes(needle))
+    .sort((a, b) => a.name.localeCompare(b.name));
+  const allShownPicked = shown.length > 0 && shown.every((l) => picked.has(l.id));
+
+  function togglePick(id: string) {
+    setPicked((cur) => {
+      const next = new Set(cur);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+  function toggleAllShown() {
+    setPicked((cur) => {
+      const next = new Set(cur);
+      for (const l of shown) {
+        if (allShownPicked) next.delete(l.id);
+        else next.add(l.id);
+      }
+      return next;
+    });
+  }
+  function reorder(index: number, by: -1 | 1) {
+    const ids = categories.map((c) => c.id);
+    const to = index + by;
+    if (to < 0 || to >= ids.length) return;
+    [ids[index], ids[to]] = [ids[to], ids[index]];
+    run(() => auctionAction("auction_category_reorder", { p_auction: auctionId, p_ids: ids }));
+  }
+  function move() {
+    if (!target || picked.size === 0) return;
+    const category = target === NONE ? null : target;
+    const label = category ? nameOf.get(category) : "no category";
+    const n = picked.size;
+    run(
+      () => auctionAction("auction_set_category", { p_auction: auctionId, p_lots: [...picked], p_category: category }),
+      `${n} ${n === 1 ? "player" : "players"} moved to ${label}.`,
+      () => setPicked(new Set()),
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-6">
+      <p className="text-body text-fg-muted">
+        Categories only group the pool: every player still opens at 1 CR, and a club can buy any number
+        from any category.
+      </p>
+
+      <section className="flex flex-col gap-2">
+        <ul className="flex flex-col gap-1">
+          {categories.map((c, index) => {
+            const draft = names[c.id] ?? c.name;
+            const changed = draft.trim() !== c.name && draft.trim() !== "";
+            return (
+              <li key={c.id} className="flex flex-wrap items-center gap-2 rounded-lg bg-bg-raised px-3 py-2">
+                <Input
+                  value={draft}
+                  onChange={(e) => setNames((cur) => ({ ...cur, [c.id]: e.target.value }))}
+                  maxLength={40}
+                  aria-label={`Name of ${c.name}`}
+                  className="w-48"
+                />
+                {changed ? (
+                  <Button
+                    size="sm"
+                    disabled={pending}
+                    onClick={() =>
+                      run(
+                        () => auctionAction("auction_category_rename", { p_category: c.id, p_name: draft.trim() }),
+                        "Renamed.",
+                        () => setNames((cur) => { const next = { ...cur }; delete next[c.id]; return next; }),
+                      )
+                    }
+                  >
+                    Save
+                  </Button>
+                ) : null}
+                <Badge variant="outline" className="tnum">{countIn(c.id)} players</Badge>
+                <span className="flex-1" />
+                <Button size="sm" variant="ghost" disabled={pending || index === 0} onClick={() => reorder(index, -1)} aria-label={`Move ${c.name} up`}>
+                  <ArrowUp className="size-4" />
+                </Button>
+                <Button size="sm" variant="ghost" disabled={pending || index === categories.length - 1} onClick={() => reorder(index, 1)} aria-label={`Move ${c.name} down`}>
+                  <ArrowDown className="size-4" />
+                </Button>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  disabled={pending}
+                  aria-label={`Delete ${c.name}`}
+                  onClick={() => {
+                    if (!window.confirm(`Delete "${c.name}"? Its ${countIn(c.id)} players stay in the pool with no category.`)) return;
+                    run(() => auctionAction("auction_category_delete", { p_category: c.id }), `${c.name} deleted.`);
+                  }}
+                >
+                  <Trash2 className="size-4" />
+                </Button>
+              </li>
+            );
+          })}
+          {countIn(null) > 0 ? (
+            <li className="px-3 py-1 text-small text-fg-muted">{countIn(null)} players have no category.</li>
+          ) : null}
+        </ul>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <Input
+            value={newName}
+            onChange={(e) => setNewName(e.target.value)}
+            placeholder="New category name"
+            maxLength={40}
+            aria-label="New category name"
+            className="w-56"
+          />
+          <Button
+            variant="secondary"
+            disabled={pending || !newName.trim()}
+            onClick={() =>
+              run(
+                () => auctionAction("auction_category_add", { p_auction: auctionId, p_name: newName.trim() }),
+                "Category added.",
+                () => setNewName(""),
+              )
+            }
+          >
+            Add category
+          </Button>
+          <span className="flex-1" />
+          <Button
+            variant="outline"
+            disabled={pending || categories.length === 0}
+            onClick={() => {
+              if (!window.confirm("Re-sort the selling order by category? Players keep their order inside each category; players with no category go last.")) return;
+              run(() => auctionAction("auction_order_by_category", { p_auction: auctionId }), "Selling order sorted by category.");
+            }}
+          >
+            <ListOrdered className="size-4" />
+            Sort selling order by category
+          </Button>
+        </div>
+      </section>
+
+      <section className="flex flex-col gap-3">
+        <p className="font-medium text-fg">Move players</p>
+        <div className="flex flex-wrap items-center gap-2">
+          <Select value={filterCat} onValueChange={setFilterCat}>
+            <SelectTrigger className="w-48" aria-label="Show category">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ALL}>All categories</SelectItem>
+              {categories.map((c) => (
+                <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
+              ))}
+              <SelectItem value={NONE}>No category</SelectItem>
+            </SelectContent>
+          </Select>
+          <Select value={filterPos ?? ALL} onValueChange={(v) => setFilterPos(v === ALL ? null : (v as Position))}>
+            <SelectTrigger className="w-32" aria-label="Show position">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ALL}>All positions</SelectItem>
+              {POSITIONS.map((p) => (
+                <SelectItem key={p} value={p}>{p}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search players" aria-label="Search players" className="w-56" />
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 rounded-lg bg-bg-elev p-3">
+          <span className="text-body text-fg">{picked.size} selected</span>
+          <Select value={target} onValueChange={setTarget}>
+            <SelectTrigger className="w-48" aria-label="Move selected to">
+              <SelectValue placeholder="Move to…" />
+            </SelectTrigger>
+            <SelectContent>
+              {categories.map((c) => (
+                <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
+              ))}
+              <SelectItem value={NONE}>No category</SelectItem>
+            </SelectContent>
+          </Select>
+          <Button disabled={pending || picked.size === 0 || !target} onClick={move}>
+            Move
+          </Button>
+          {picked.size > 0 ? (
+            <Button variant="ghost" disabled={pending} onClick={() => setPicked(new Set())}>
+              Clear
+            </Button>
+          ) : null}
+        </div>
+
+        <label className="flex items-center gap-2 px-3 text-small text-fg-muted">
+          <input type="checkbox" checked={allShownPicked} onChange={toggleAllShown} className="size-4" />
+          Select all {shown.length} shown
+        </label>
+        <ul className="flex max-h-[32rem] flex-col gap-1 overflow-y-auto">
+          {shown.map((l) => (
+            <li key={l.id}>
+              <label className="flex items-center gap-3 rounded-lg bg-bg-raised px-3 py-2">
+                <input type="checkbox" checked={picked.has(l.id)} onChange={() => togglePick(l.id)} className="size-4" />
+                <span className="min-w-0 flex-1 truncate text-body text-fg">{l.name}</span>
+                {l.status === "kept" ? <Badge variant="secondary">kept</Badge> : null}
+                <Badge variant="outline">{l.position}</Badge>
+                <span className="w-28 shrink-0 truncate text-right text-small text-fg-muted">
+                  {l.categoryId ? nameOf.get(l.categoryId) : "—"}
+                </span>
+              </label>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {error ? (
+        <p className="text-body text-danger" role="alert">{error}</p>
+      ) : null}
+    </div>
+  );
+}

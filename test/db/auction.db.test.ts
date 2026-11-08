@@ -508,3 +508,80 @@ describe("admin functions (§4)", () => {
     expect((await one<{ status: string }>("select status from auctions where id = $1", [x.auction])).status).toBe("paused");
   });
 });
+
+describe("pool categories (0053)", () => {
+  /** viaAdmin's auction, still in setup (viaAdmin does not start it). */
+  async function withCategories() {
+    const x = await viaAdmin(["GK", "MF", "FW", "DF"]);
+    const add = async (name: string) =>
+      (await run<{ id: string }>(x.adm, "select auction_category_add($1, $2) as id", [x.auction, name])).rows[0].id;
+    return { ...x, add };
+  }
+  const catOf = async (lot: string) =>
+    (await one<{ category_id: string | null }>("select category_id from auction_lots where id = $1", [lot])).category_id;
+
+  it("adds, renames, refuses duplicates, and moves players", async () => {
+    const x = await withCategories();
+    const marquee = await x.add("Marquee");
+    const a = await x.add("Category A");
+    await expect(x.add(" marquee ")).rejects.toThrow(/already exists/);
+    await run(x.adm, "select auction_category_rename($1, $2)", [a, "Gold"]);
+    await expect(run(x.adm, "select auction_category_rename($1, $2)", [a, "MARQUEE"])).rejects.toThrow(/already exists/);
+    const moved = (await run<{ n: number }>(x.adm, "select auction_set_category($1, $2, $3) as n", [x.auction, [x.lots[0], x.lots[1]], marquee])).rows[0].n;
+    expect(moved).toBe(2);
+    expect(await catOf(x.lots[0])).toBe(marquee);
+    await run(x.adm, "select auction_set_category($1, $2, $3)", [x.auction, [x.lots[0]], a]);
+    expect(await catOf(x.lots[0])).toBe(a);
+    await run(x.adm, "select auction_set_category($1, $2, null)", [x.auction, [x.lots[0]]]);
+    expect(await catOf(x.lots[0])).toBeNull();
+  });
+
+  it("deleting a category leaves its players in the pool, uncategorised", async () => {
+    const x = await withCategories();
+    const c = await x.add("Doomed");
+    await run(x.adm, "select auction_set_category($1, $2, $3)", [x.auction, [x.lots[2]], c]);
+    await run(x.adm, "select auction_category_delete($1)", [c]);
+    expect(await catOf(x.lots[2])).toBeNull();
+    expect((await one<{ n: number }>("select count(*)::int n from auction_lots where auction_id = $1", [x.auction])).n).toBe(4);
+  });
+
+  it("refuses a category from another auction and a player from another auction", async () => {
+    const x = await withCategories();
+    const c = await x.add("Mine");
+    await db.query("insert into seasons (number, name, slug, status) values (94, 'S94', 's-94', 'upcoming')");
+    const other = (await run<{ id: string }>(x.adm, "select auction_create((select id from seasons where number = 94)) as id")).rows[0].id;
+    await expect(run(x.adm, "select auction_set_category($1, $2, $3)", [other, [x.lots[0]], c])).rejects.toThrow(/not in this auction/);
+    const theirs = (await run<{ id: string }>(x.adm, "select auction_category_add($1, 'Theirs') as id", [other])).rows[0].id;
+    await expect(run(x.adm, "select auction_set_category($1, $2, $3)", [x.auction, [x.lots[0]], theirs])).rejects.toThrow(/not in this auction/);
+  });
+
+  it("re-sorts the selling order by category, keeping order inside each, uncategorised last", async () => {
+    const x = await withCategories(); // lots in order: 0 1 2 3
+    const first = await x.add("First");
+    const second = await x.add("Second");
+    await run(x.adm, "select auction_set_category($1, $2, $3)", [x.auction, [x.lots[3], x.lots[1]], first]);
+    await run(x.adm, "select auction_set_category($1, $2, $3)", [x.auction, [x.lots[2]], second]);
+    await run(x.adm, "select auction_category_reorder($1, $2)", [x.auction, [second, first]]);
+    await run(x.adm, "select auction_order_by_category($1)", [x.auction]);
+    const order = (await db.query<{ id: string }>("select id from auction_lots where auction_id = $1 order by order_no", [x.auction])).rows.map((r) => r.id);
+    expect(order).toEqual([x.lots[2], x.lots[1], x.lots[3], x.lots[0]]);
+  });
+
+  it("is admin-only, and the table is read-only to clients", async () => {
+    const x = await withCategories();
+    const c = await x.add("Locked");
+    await expect(run(x.mgr.a, "select auction_category_rename($1, 'Hacked')", [c])).rejects.toThrow(/auction\.run/);
+    await expect(run(x.mgr.a, "update auction_categories set name = 'Hacked' where id = $1", [c])).rejects.toThrow();
+    const seen = await as(db, { role: "anon" }, (d) => d.query("select name from auction_categories"));
+    expect(seen.rows).toEqual([{ name: "Locked" }]);
+  });
+
+  it("orders by category only in setup; renaming still works while live", async () => {
+    const x = await withCategories();
+    const c = await x.add("Live one");
+    await run(x.adm, "select auction_start($1)", [x.auction]);
+    await expect(run(x.adm, "select auction_order_by_category($1)", [x.auction])).rejects.toThrow(/Not possible/);
+    await run(x.adm, "select auction_category_rename($1, 'Renamed live')", [c]);
+    expect((await one<{ name: string }>("select name from auction_categories where id = $1", [c])).name).toBe("Renamed live");
+  });
+});

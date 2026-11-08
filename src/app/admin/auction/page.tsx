@@ -171,14 +171,19 @@ export default async function AdminAuctionPage() {
     }
   }
 
-  const [{ data: teams }, { data: clubs }, { data: lots }] = await Promise.all([
+  const [{ data: teams }, { data: clubs }, { data: lots }, { data: categories }] = await Promise.all([
     supabase.from("teams").select("id, name, manager_id").eq("status", "active").order("name"),
     supabase.from("auction_clubs").select("team_id").eq("auction_id", auction.id),
     supabase
       .from("auction_lots")
-      .select("id, position, order_no, status, kept_team_id, keep_rank, players(name)")
+      .select("id, position, order_no, status, kept_team_id, keep_rank, category_id, players(name)")
       .eq("auction_id", auction.id)
       .order("order_no"),
+    supabase
+      .from("auction_categories")
+      .select("id, name, sort_no")
+      .eq("auction_id", auction.id)
+      .order("sort_no"),
   ]);
 
   const setupLots: SetupLot[] = (lots ?? []).map((l) => ({
@@ -188,6 +193,7 @@ export default async function AdminAuctionPage() {
     status: l.status,
     keptTeamId: l.kept_team_id,
     keepRank: l.keep_rank,
+    categoryId: l.category_id,
   }));
 
   return (
@@ -208,6 +214,7 @@ export default async function AdminAuctionPage() {
         }))}
         clubIds={(clubs ?? []).map((c) => c.team_id)}
         lots={setupLots}
+        categories={(categories ?? []).map((c) => ({ id: c.id, name: c.name }))}
       />
     </div>
   );
