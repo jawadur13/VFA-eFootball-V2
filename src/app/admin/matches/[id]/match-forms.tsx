@@ -1,14 +1,13 @@
 "use client";
 
-import { useActionState, useEffect, useId, useRef, useState } from "react";
-import { toast } from "sonner";
+import { useId, useState } from "react";
+import { useToastAction } from "@/components/admin/use-toast-action";
 import {
   saveResult,
   saveMotm,
   assignGameweek,
   addSupermatch,
 } from "./actions";
-import type { ActionResult } from "@/server/admin/shared";
 import { savedMessage, statusAfterScoreEdit } from "./result-status";
 import { clubGroups } from "./scorers";
 import { Button } from "@/components/ui/button";
@@ -23,24 +22,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-
-const initial: ActionResult = { error: null };
-
-function useToastAction(
-  fn: (p: ActionResult, f: FormData) => Promise<ActionResult>,
-  successMsg: string,
-) {
-  const [state, action, pending] = useActionState(fn, initial);
-  const wasPending = useRef(false);
-  useEffect(() => {
-    if (wasPending.current && !pending) {
-      if (state.error) toast.error(state.error);
-      else toast.success(successMsg);
-    }
-    wasPending.current = pending;
-  }, [pending, state, successMsg]);
-  return [action, pending] as const;
-}
 
 const STATUSES = [
   { value: "scheduled", label: "Scheduled" },

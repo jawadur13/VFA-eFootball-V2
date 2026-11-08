@@ -1,9 +1,8 @@
 "use client";
 
-import { useActionState, useId, useEffect, useRef, useState } from "react";
-import { toast } from "sonner";
+import { useId, useState } from "react";
+import { useToastAction } from "@/components/admin/use-toast-action";
 import { savePlayerAward } from "./actions";
-import type { ActionResult } from "@/server/admin/shared";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ChipGroup } from "@/components/ui/toggle-chip";
@@ -15,20 +14,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-
-const initial: ActionResult = { error: null };
-
-function useToastAction(action: typeof savePlayerAward, success: string) {
-  const [state, formAction, pending] = useActionState(action, initial);
-  const seen = useRef(state);
-  useEffect(() => {
-    if (state === seen.current) return;
-    seen.current = state;
-    if (state.error) toast.error(state.error);
-    else toast.success(success);
-  }, [state, success]);
-  return [formAction, pending] as const;
-}
 
 /**
  * One award, with the round's or the tournament's evidence beside it.

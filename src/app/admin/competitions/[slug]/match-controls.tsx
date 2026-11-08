@@ -8,7 +8,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { DeleteButton } from "@/components/delete-button";
-import { TBD, useToastAction, type Team, type RoundOption, type StageOption, type MatchRow } from "./fixtures-shared";
+import { useToastAction } from "@/components/admin/use-toast-action";
+import { TBD, type Team, type RoundOption, type StageOption, type MatchRow } from "./fixtures-shared";
 
 export function CreateMatch({
   competitionId,
@@ -25,7 +26,7 @@ export function CreateMatch({
   const [stageId, setStageId] = useState(stages[0]?.id ?? "");
   const [home, setHome] = useState("");
   const [away, setAway] = useState("");
-  const [action, pending] = useToastAction(createMatch);
+  const [action, pending, error] = useToastAction(createMatch, "Match added.", { errorToast: false });
 
   const selectedStage = stages.find((s) => s.id === stageId);
   const isSwiss = selectedStage?.type === "swiss";
@@ -59,11 +60,11 @@ export function CreateMatch({
 
       <div className="flex w-full flex-col gap-1 sm:w-auto">
         <Label htmlFor={`${uid}-home`} className="text-small">
-          {isSwiss ? "Home (required)" : "Home (optional / TBD)"}
+          {isSwiss ? "Home (required)" : `Home (optional / ${TBD})`}
         </Label>
         <Select value={home} onValueChange={setHome}>
           <SelectTrigger id={`${uid}-home`} className="w-full sm:w-40">
-            <SelectValue placeholder={isSwiss ? "Select home team" : "TBD"} />
+            <SelectValue placeholder={isSwiss ? "Select home team" : TBD} />
           </SelectTrigger>
           <SelectContent>
             {participants.map((t) => (
@@ -77,11 +78,11 @@ export function CreateMatch({
 
       <div className="flex w-full flex-col gap-1 sm:w-auto">
         <Label htmlFor={`${uid}-away`} className="text-small">
-          {isSwiss ? "Away (required)" : "Away (optional / TBD)"}
+          {isSwiss ? "Away (required)" : `Away (optional / ${TBD})`}
         </Label>
         <Select value={away} onValueChange={setAway}>
           <SelectTrigger id={`${uid}-away`} className="w-full sm:w-40">
-            <SelectValue placeholder={isSwiss ? "Select away team" : "TBD"} />
+            <SelectValue placeholder={isSwiss ? "Select away team" : TBD} />
           </SelectTrigger>
           <SelectContent>
             {participants.map((t) => (
@@ -121,6 +122,11 @@ export function CreateMatch({
         <Plus className="size-4" />
         Add match
       </Button>
+      {error ? (
+        <p role="alert" className="w-full text-body text-danger">
+          {error}
+        </p>
+      ) : null}
     </form>
   );
 }
@@ -160,7 +166,14 @@ export function AssignMatchRound({
   roundOptions: RoundOption[];
 }) {
   const [roundId, setRoundId] = useState(match.round_id ?? "__none__");
-  const [action, pending] = useToastAction(assignRound);
+  const [action, pending, error] = useToastAction(
+    assignRound,
+    (f) => {
+      const target = roundOptions.find((r) => r.id === f.get("round_id"));
+      return target ? `Match moved to ${target.label ?? `Round ${target.number}`}.` : "Match moved to Unassigned.";
+    },
+    { errorToast: false },
+  );
   return (
     <form action={action} className="flex flex-wrap items-center gap-2">
       <input type="hidden" name="id" value={match.id} />
@@ -171,14 +184,14 @@ export function AssignMatchRound({
         onValueChange={(v) => setRoundId(v)}
         disabled={pending}
       >
-        <SelectTrigger className="w-36">
+        <SelectTrigger className="w-36" aria-label={`Round for ${match.home_name ?? TBD} vs ${match.away_name ?? TBD}`}>
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
           <SelectItem value="__none__">Unassigned</SelectItem>
           {roundOptions.map((r) => (
             <SelectItem key={r.id} value={r.id}>
-              {r.label}
+              {r.label ?? `Round ${r.number}`}
             </SelectItem>
           ))}
         </SelectContent>
@@ -186,6 +199,11 @@ export function AssignMatchRound({
       <Button type="submit" variant="secondary" size="sm" disabled={pending}>
         Move
       </Button>
+      {error ? (
+        <p role="alert" className="w-full text-small text-danger">
+          {error}
+        </p>
+      ) : null}
     </form>
   );
 }
