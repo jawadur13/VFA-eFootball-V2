@@ -4,7 +4,8 @@ import { PageHeader } from "@/components/ui/page-header";
 import { FilterBar, SearchInput } from "@/components/ui/filters";
 import { matchesText } from "@/lib/filter";
 import { jerseyWarning, sharedNumbers } from "@/lib/squad-warnings";
-import { SquadEditor } from "./squad-editor";
+import { NoClub } from "../no-club";
+import { SquadEditor, SquadLegend } from "./squad-editor";
 
 export const metadata = { title: "Squad" };
 
@@ -18,10 +19,10 @@ export default async function DashboardSquadPage({
 
   if (!team) {
     return (
-      <p className="text-fg-muted">
-        You do not have a club assigned yet. An admin will link your account to one
-        shortly.
-      </p>
+      <div className="flex flex-col gap-6">
+        <PageHeader title="Squad" />
+        <NoClub />
+      </div>
     );
   }
 
@@ -43,9 +44,8 @@ export default async function DashboardSquadPage({
         description={
           <>
             {all.length} player{all.length === 1 ? "" : "s"}. Shirt numbers and the
-            armband are yours to set — signing and releasing stay with an admin. G goals,
-            A assists, ★ man of the match, ◆ player of the week or tournament, this
-            season.
+            armband are yours to set — signing and releasing stay with an admin. Edit as
+            many as you like, then save them together.
           </>
         }
       />
@@ -62,12 +62,24 @@ export default async function DashboardSquadPage({
 
       <FilterBar params={["q"]} search={<SearchInput placeholder="Search your squad" />} />
 
-      {squad.length === 0 ? (
-        <EmptyState>
-          {q ? `No player matches "${q}".` : "No players on your roster yet."}
-        </EmptyState>
+      {all.length > 0 ? <SquadLegend /> : null}
+
+      {all.length === 0 ? (
+        <EmptyState>No players on your roster yet.</EmptyState>
       ) : (
-        <SquadEditor players={squad} shared={shared} />
+        <>
+          {squad.length === 0 ? <EmptyState>No player matches &ldquo;{q}&rdquo;.</EmptyState> : null}
+          {/*
+            Mounted even when the search hides every row, and given the whole
+            squad: an unsaved edit survives a search, and the search only
+            decides which rows are shown.
+          */}
+          <SquadEditor
+            players={all}
+            visibleIds={squad.map((player) => player.id)}
+            shared={shared}
+          />
+        </>
       )}
     </div>
   );
