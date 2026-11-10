@@ -4,9 +4,15 @@ import Link from "next/link";
 import { Archive, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { LanguageToggle } from "@/components/public/language-toggle";
-import { Tr } from "@/components/public/tr";
+import { SeasonTr, Tr } from "@/components/public/tr";
 import { AuctionLink } from "./auction-link";
 import { SITE_GROUPS, type auctionEntry } from "./nav-model";
+
+/** "Season 08 archive": Bangla names the season in Bangla digits. */
+function ArchiveLabel({ label }: { label: string }) {
+  const n = /(\d+)/.exec(label)?.[1];
+  return n === undefined ? label : <SeasonTr plain={label} pattern="{season} archive" n={Number(n)} />;
+}
 
 /**
  * The phone menu, grouped as the footer is: Matches / Tables / The league,
@@ -53,7 +59,7 @@ export function MobileDrawer({
             )}
           >
             <Archive className="size-4 shrink-0 text-accent-blue" aria-hidden="true" />
-            {archive.label}
+            <ArchiveLabel label={archive.label} />
           </Link>
         ) : null}
         {auction ? (

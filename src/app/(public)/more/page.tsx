@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { PageContainer } from "@/components/ui/page-container";
 import { PageHeader } from "@/components/ui/page-header";
+import { Tr } from "@/components/public/tr";
 import { MoreScreen } from "@/components/app-shell/more-screen";
 
 /*
@@ -20,7 +21,7 @@ export default function MorePage() {
     <PageContainer kind="dashboard">
       <div className="flex flex-col gap-6">
         <div className="mx-auto w-full max-w-2xl">
-          <PageHeader title="More" />
+          <PageHeader title={<Tr en="More" />} />
         </div>
         <MoreScreen />
       </div>

@@ -48,6 +48,8 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     // Nothing saved: a Bangla browser gets Bangla for this visit (not remembered, as before).
     if (parseLang(saved) === null && resolveLang(null, navigator.language) === "bn") {
       const raf = requestAnimationFrame(() => {
+        // Intended: a Bangla-browser visit to the explainer shows the site chrome in
+        // Bangla for this page session too (the language is shared). Nothing is saved.
         if (!forced.current) langStore.set("bn", false);
       });
       return () => cancelAnimationFrame(raf);

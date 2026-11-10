@@ -32,7 +32,8 @@ export function LanguageToggle({
       <button
         type="button"
         onClick={toggle}
-        aria-label={label}
+        // Starts with the visible text ("Language" … the target), so the name contains it.
+        aria-label={lang === "en" ? "Language: switch to Bangla (বাংলা)" : `${tr("Language", lang)}: ${label}`}
         className={cn(
           "flex min-h-14 w-full items-center gap-3 px-4 py-2 text-left text-body text-fg transition-colors hover:bg-bg-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset",
           className,

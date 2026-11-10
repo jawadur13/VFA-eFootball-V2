@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { ChevronLeft, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useScreenBack, useScreenTitle } from "./screen-title";
+import { Tr } from "@/components/public/tr";
 import { parentPath, titleForPath } from "./titles";
 import {
   HISTORY_STACK_KEY,
@@ -150,7 +151,7 @@ export function AppBar() {
             !parent && "pl-2.5",
           )}
         >
-          {title}
+          <Tr en={title} />
         </p>
         <Link
           href="/search"
