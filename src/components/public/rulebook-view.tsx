@@ -1,6 +1,7 @@
 import { MarkdownInline } from "@/components/markdown";
 import type { NumberedNode } from "@/lib/rulebook";
 import { cn } from "@/lib/utils";
+import { ContentsLink } from "./rulebook-nav";
 import { contentsLabel, ruleHeadingLevel } from "./rulebook-view.logic";
 
 /**
@@ -18,7 +19,7 @@ function Node({ node }: { node: NumberedNode }) {
   const Heading = `h${ruleHeadingLevel(node.depth)}` as "h2" | "h3" | "h4";
 
   return (
-    <li id={node.anchor} className="scroll-mt-24">
+    <li id={node.anchor} tabIndex={-1} className="scroll-mt-32 outline-none xl:scroll-mt-24">
       <div className="flex gap-3">
         {marker ? (
           <span
@@ -95,13 +96,13 @@ export function RulebookContents({ tree }: { tree: NumberedNode[] }) {
       <ol className="flex max-h-[calc(100dvh-10rem)] flex-col overflow-y-auto">
         {tree.map((node) => (
           <li key={node.id}>
-            <a
-              href={`#${node.anchor}`}
+            <ContentsLink
+              anchor={node.anchor}
               className="flex min-h-9 items-center gap-2 rounded-md px-2 py-1 text-body text-fg-muted hover:bg-bg-hover hover:text-fg focus-visible:outline-2 focus-visible:outline-ring"
             >
               {node.number ? <span className="tnum">{node.number}</span> : null}
               <span className="truncate">{contentsLabel(node)}</span>
-            </a>
+            </ContentsLink>
           </li>
         ))}
       </ol>

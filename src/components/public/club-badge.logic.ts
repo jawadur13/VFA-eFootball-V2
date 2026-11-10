@@ -11,6 +11,23 @@ export function badgeFontSize(size: number): number {
 export const CREST_TIMEOUT_MS = 4000;
 
 /**
+ * The crest timeout as a small state machine: `seen()` (the crest scrolled into
+ * view) starts the clock once, `stop()` (it loaded, failed or unmounted)
+ * cancels it, and `onTimeout` fires only if neither happened in time.
+ */
+export function crestWatch(onTimeout: () => void, ms = CREST_TIMEOUT_MS) {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  return {
+    seen() {
+      if (timer === undefined) timer = setTimeout(onTimeout, ms);
+    },
+    stop() {
+      clearTimeout(timer);
+    },
+  };
+}
+
+/**
  * True for an <img> that has finished and has no pixels — a broken URL. Used on
  * hydration as well as in onError, because a crest can fail before React
  * attaches its listener.

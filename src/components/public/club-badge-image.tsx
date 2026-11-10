@@ -1,7 +1,7 @@
 "use client";
 import Image from "next/image";
 import { useCallback, useEffect, useState } from "react";
-import { CREST_TIMEOUT_MS, imageFailed } from "./club-badge.logic";
+import { crestWatch, imageFailed } from "./club-badge.logic";
 import { ClubShield } from "./club-shield";
 
 /**
@@ -43,16 +43,16 @@ export function ClubBadgeImage({
   const settled = failedSrc === src || loadedSrc === src;
   useEffect(() => {
     if (settled || !img) return;
-    let timer: ReturnType<typeof setTimeout> | undefined;
+    const watch = crestWatch(() => setFailedSrc(src));
     const observer = new IntersectionObserver((entries) => {
       if (!entries.some((entry) => entry.isIntersecting)) return;
       observer.disconnect();
-      timer = setTimeout(() => setFailedSrc(src), CREST_TIMEOUT_MS);
+      watch.seen();
     });
     observer.observe(img);
     return () => {
       observer.disconnect();
-      clearTimeout(timer);
+      watch.stop();
     };
   }, [img, settled, src]);
 

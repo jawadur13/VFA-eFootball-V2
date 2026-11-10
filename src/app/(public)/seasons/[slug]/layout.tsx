@@ -6,6 +6,7 @@ import { listCompetitions } from "@/server/public/competitions";
 import { Breadcrumbs } from "@/components/web-shell/breadcrumbs";
 import { SeasonBreadcrumbs } from "@/components/web-shell/season-breadcrumbs";
 import { getSeasonBySlug, listSwitchableSeasons } from "@/server/public/seasons";
+import { formatDate } from "@/lib/labels";
 import { Badge } from "@/components/ui/badge";
 import { PageContainer } from "@/components/ui/page-container";
 import { ArchiveNav, ArchiveSwitcher } from "./archive-nav";
@@ -60,7 +61,7 @@ export default async function ArchivedSeasonLayout({
         </div>
         <p className="text-fg-muted">
           {season.status === "completed"
-            ? `Closed${season.ended_on ? ` on ${season.ended_on}` : ""} — nothing here changes any more.`
+            ? `Closed${season.ended_on ? ` on ${formatDate(season.ended_on)}` : ""} — nothing here changes any more.`
             : "This season is still being played; the live pages are the same data."}
         </p>
       </div>

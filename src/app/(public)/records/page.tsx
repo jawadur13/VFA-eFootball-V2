@@ -383,7 +383,7 @@ export default async function RecordsPage({
             {gaps.map((gap, index) => (
               <span key={gap.slug}>
                 {index > 0 ? ", " : ""}
-                <Link href={`/seasons/${gap.slug}`} className="hover:text-fg">
+                <Link href={`/seasons/${gap.slug}`} className="items-center hover:text-fg pointer-coarse:inline-flex pointer-coarse:min-h-11">
                   {gap.name}
                 </Link>
               </span>

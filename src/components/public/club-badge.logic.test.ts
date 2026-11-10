@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { badgeFontSize, imageFailed } from "./club-badge.logic";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { badgeFontSize, crestWatch, imageFailed } from "./club-badge.logic";
 
 describe("badgeFontSize", () => {
   it("scales with the badge", () => {
@@ -32,5 +32,38 @@ describe("imageFailed", () => {
   it("is false while loading or after a good load", () => {
     expect(imageFailed({ complete: false, naturalWidth: 0 })).toBe(false);
     expect(imageFailed({ complete: true, naturalWidth: 512 })).toBe(false);
+  });
+});
+
+describe("crestWatch", () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  it("does not start until the crest is seen", () => {
+    const fired = vi.fn();
+    crestWatch(fired, 4000);
+    vi.advanceTimersByTime(10_000);
+    expect(fired).not.toHaveBeenCalled();
+  });
+
+  it("fires once after the timeout once seen", () => {
+    const fired = vi.fn();
+    const watch = crestWatch(fired, 4000);
+    watch.seen();
+    watch.seen();
+    vi.advanceTimersByTime(3999);
+    expect(fired).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1);
+    expect(fired).toHaveBeenCalledTimes(1);
+  });
+
+  it("an earlier stop (load) cancels it", () => {
+    const fired = vi.fn();
+    const watch = crestWatch(fired, 4000);
+    watch.seen();
+    vi.advanceTimersByTime(1000);
+    watch.stop();
+    vi.advanceTimersByTime(10_000);
+    expect(fired).not.toHaveBeenCalled();
   });
 });

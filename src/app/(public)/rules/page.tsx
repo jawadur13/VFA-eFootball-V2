@@ -111,7 +111,7 @@ export default async function RulesPage({
 
         <p className="text-body text-fg-muted">
           Full competition formats are described on each{" "}
-          <Link href="/competitions" className="text-accent-blue hover:underline">
+          <Link href="/competitions" className="items-center text-accent-blue hover:underline pointer-coarse:inline-flex pointer-coarse:min-h-11">
             competition page
           </Link>
           .
