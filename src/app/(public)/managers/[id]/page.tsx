@@ -157,95 +157,95 @@ export default async function ManagerPage({
             </ProfileCard>
           }
         >
-        {manager.bio ? (
-          <p className="whitespace-pre-line text-fg-body">{manager.bio}</p>
-        ) : null}
+          {manager.bio ? (
+            <p className="whitespace-pre-line text-fg-body">{manager.bio}</p>
+          ) : null}
 
-        {past.length > 0 ? (
-          <section className="flex flex-col gap-3">
-            <h2 className="text-subtitle font-display text-fg">Clubs run</h2>
-            <ul className="flex flex-col gap-2">
-              {past.map((club) => (
-                <li
-                  key={club.teamId}
-                  className="flex flex-wrap items-center gap-2 text-body text-fg-body"
+          {past.length > 0 ? (
+            <section className="flex flex-col gap-3">
+              <h2 className="text-subtitle font-display text-fg">Clubs run</h2>
+              <ul className="flex flex-col gap-2">
+                {past.map((club) => (
+                  <li
+                    key={club.teamId}
+                    className="flex flex-wrap items-center gap-2 text-body text-fg-body"
+                  >
+                    <TeamCrest name={club.name} logoUrl={club.logoUrl} size={20} />
+                    {club.slug ? (
+                      <Link
+                        href={`/teams/${club.slug}`}
+                        className="text-accent-blue hover:underline"
+                      >
+                        {club.name}
+                      </Link>
+                    ) : (
+                      <span>{club.name}</span>
+                    )}
+                    {club.current ? <Badge>Current</Badge> : null}
+                    {club.seasons.length > 0 ? (
+                      <span className="text-fg-muted">
+                        {club.seasons.length === 1
+                          ? `Season ${club.seasons[0]}`
+                          : `Seasons ${[...club.seasons].reverse().join(", ")}`}
+                      </span>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+
+          {team && thisSeason.length > 0 ? (
+            <section className="flex flex-col gap-3">
+              <h2 className="text-subtitle font-display text-fg">
+                {team.name} this season
+              </h2>
+              {thisSeason.map((row) => (
+                <div
+                  key={`${row.competitionCode}-${row.seasonId}`}
+                  className="flex flex-col gap-2"
                 >
-                  <TeamCrest name={club.name} logoUrl={club.logoUrl} size={20} />
-                  {club.slug ? (
+                  <p className="flex flex-wrap items-center gap-2 text-body text-fg-muted">
                     <Link
-                      href={`/teams/${club.slug}`}
+                      href={`/competitions/${row.competitionSlug}`}
                       className="text-accent-blue hover:underline"
                     >
-                      {club.name}
+                      {row.competitionName}
                     </Link>
-                  ) : (
-                    <span>{club.name}</span>
-                  )}
-                  {club.current ? <Badge>Current</Badge> : null}
-                  {club.seasons.length > 0 ? (
-                    <span className="text-fg-muted">
-                      {club.seasons.length === 1
-                        ? `Season ${club.seasons[0]}`
-                        : `Seasons ${[...club.seasons].reverse().join(", ")}`}
-                    </span>
-                  ) : null}
-                </li>
-              ))}
-            </ul>
-          </section>
-        ) : null}
-
-        {team && thisSeason.length > 0 ? (
-          <section className="flex flex-col gap-3">
-            <h2 className="text-subtitle font-display text-fg">
-              {team.name} this season
-            </h2>
-            {thisSeason.map((row) => (
-              <div
-                key={`${row.competitionCode}-${row.seasonId}`}
-                className="flex flex-col gap-2"
-              >
-                <p className="flex flex-wrap items-center gap-2 text-body text-fg-muted">
-                  <Link
-                    href={`/competitions/${row.competitionSlug}`}
-                    className="text-accent-blue hover:underline"
-                  >
-                    {row.competitionName}
-                  </Link>
-                  {row.rank ? <span>{ordinal(row.rank)}</span> : null}
-                  {row.honour ? (
-                    <Badge>
-                      {row.honour === "champion" ? "Champions" : "Runners-up"}
-                    </Badge>
-                  ) : null}
-                </p>
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                  <StatTile label="Played" value={row.record.played} />
-                  <StatTile label="Won" value={row.record.won} />
-                  <StatTile label="Drawn" value={row.record.drawn} />
-                  <StatTile label="Lost" value={row.record.lost} />
+                    {row.rank ? <span>{ordinal(row.rank)}</span> : null}
+                    {row.honour ? (
+                      <Badge>
+                        {row.honour === "champion" ? "Champions" : "Runners-up"}
+                      </Badge>
+                    ) : null}
+                  </p>
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                    <StatTile label="Played" value={row.record.played} />
+                    <StatTile label="Won" value={row.record.won} />
+                    <StatTile label="Drawn" value={row.record.drawn} />
+                    <StatTile label="Lost" value={row.record.lost} />
+                  </div>
                 </div>
-              </div>
-            ))}
-            <p className="text-small text-fg-subtle">
-              The club&apos;s record, not a manager&apos;s. Which seasons somebody
-              had a club is on record; how much of each season they were there for
-              is not, so nothing here is a career total.
+              ))}
+              <p className="text-small text-fg-subtle">
+                The club&apos;s record, not a manager&apos;s. Which seasons somebody
+                had a club is on record; how much of each season they were there for
+                is not, so nothing here is a career total.
+              </p>
+            </section>
+          ) : null}
+          {/*
+            A slot for the manager's own record and honours. Nothing records a
+            manager's matches yet, so this says what is and is not here instead of
+            leaving a gap; the content arrives with the data.
+          */}
+          <section data-slot="manager-record" className="flex flex-col gap-2 rounded-xl bg-bg-elev p-4 shadow-e1 sm:p-5">
+            <h2 className="text-subtitle font-display text-fg">Record and honours</h2>
+            <p className="max-w-prose text-body text-fg-muted">
+              A manager&apos;s own record is not tracked yet. The clubs they have run are
+              listed above, and each club page carries its results and trophies.
             </p>
           </section>
-        ) : null}
-        {/*
-          A slot for the manager's own record and honours. Nothing records a
-          manager's matches yet, so this says what is and is not here instead of
-          leaving a gap; the content arrives with the data.
-        */}
-        <section data-slot="manager-record" className="flex flex-col gap-2 rounded-xl bg-bg-elev p-4 shadow-e1 sm:p-5">
-          <h2 className="text-subtitle font-display text-fg">Record and honours</h2>
-          <p className="max-w-prose text-body text-fg-muted">
-            A manager&apos;s own record is not tracked yet. The clubs they have run are
-            listed above, and each club page carries its results and trophies.
-          </p>
-        </section>
         </ProfileLayout>
       </div>
     </PageContainer>

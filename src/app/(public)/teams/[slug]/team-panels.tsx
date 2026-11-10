@@ -14,7 +14,7 @@ import { EmptyState } from "@/components/public/empty-state";
 import { Badge } from "@/components/ui/badge";
 import { PlayerAvatar } from "@/components/public/player-avatar";
 import { seasonLabel } from "@/lib/labels";
-import { groupMatchesBySeason, seasonSections } from "./history.logic";
+import { gameweekSpan, groupMatchesBySeason, previewSectionKey, seasonSections } from "./history.logic";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 type Team = NonNullable<Awaited<ReturnType<typeof getTeamBySlug>>>;
@@ -167,6 +167,8 @@ export function HistoryPanel({ teamId, history, seasonSquads, searchedMatches, a
     (section) => !q || section.matches.length > 0,
   );
 
+  const previewKey = previewSectionKey(sections);
+
   return (
     <>
       {/* Season by season first: the shape of a career, before the detail. */}
@@ -248,7 +250,7 @@ export function HistoryPanel({ teamId, history, seasonSquads, searchedMatches, a
           <EmptyState>{q ? "No match matches that search." : "No matches on record."}</EmptyState>
         ) : (
           <div className="flex flex-col gap-3">
-            {sections.map((section, index) => (
+            {sections.map((section) => (
               <div key={section.key} className="flex flex-col gap-1 rounded-xl bg-bg-elev p-4 shadow-e1">
                 <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                   <h3 className="text-body font-medium text-fg">
@@ -265,12 +267,12 @@ export function HistoryPanel({ teamId, history, seasonSquads, searchedMatches, a
                 {section.matches.length > 0 ? (
                   <>
                     {/* The newest season opens on its latest matches; the rest is one tap away. */}
-                    {index === 0 && !q ? (
+                    {section.key === previewKey && !q ? (
                       <div className="pt-2">
                         <MatchList matches={section.matches.slice(0, LATEST_PREVIEW)} empty="" grouped={false} />
                       </div>
                     ) : null}
-                    {index === 0 && !q && section.matches.length <= LATEST_PREVIEW ? null : (
+                    {section.key === previewKey && !q && section.matches.length <= LATEST_PREVIEW ? null : (
                       <details className="group" open={Boolean(q) || undefined}>
                         <summary className={SUMMARY}>
                           <Chevron />
@@ -313,9 +315,9 @@ export function HistoryPanel({ teamId, history, seasonSquads, searchedMatches, a
                             ) : null}
                             {player.name}
                             {/* Only where they did not stay the whole season. */}
-                            {player.fromGameweek || player.toGameweek ? (
+                            {gameweekSpan(player.fromGameweek, player.toGameweek) ? (
                               <span className="ml-1 text-small text-fg-subtle">
-                                GW {player.fromGameweek ?? 1}–{player.toGameweek ?? ""}
+                                {gameweekSpan(player.fromGameweek, player.toGameweek)}
                               </span>
                             ) : null}
                           </Link>

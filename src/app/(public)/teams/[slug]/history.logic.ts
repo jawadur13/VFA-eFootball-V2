@@ -143,3 +143,16 @@ export function visibleTeamTabs(input: {
   if (input.opponents > 0) tabs.push("opponents");
   return tabs;
 }
+
+/** The key of the section that shows the match preview: the newest one that has matches. */
+export function previewSectionKey(sections: { key: string; matches: unknown[] }[]): string | null {
+  return sections.find((section) => section.matches.length > 0)?.key ?? null;
+}
+
+/** "GW 3–7", "from GW 3" (still there), "to GW 7", or null for a whole season. */
+export function gameweekSpan(from: number | null, to: number | null): string | null {
+  if (from === null && to === null) return null;
+  if (to === null) return `from GW ${from}`;
+  if (from === null) return `to GW ${to}`;
+  return `GW ${from}–${to}`;
+}

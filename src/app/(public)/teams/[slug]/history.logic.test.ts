@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   defaultTeamTab,
+  gameweekSpan,
   groupMatchesBySeason,
+  previewSectionKey,
   resolveTeamTab,
   seasonSections,
   visibleTeamTabs,
@@ -123,5 +125,29 @@ describe("visibleTeamTabs", () => {
       "history",
       "opponents",
     ]);
+  });
+});
+
+describe("previewSectionKey", () => {
+  it("is the newest section that has matches", () => {
+    expect(
+      previewSectionKey([
+        { key: "9", matches: [] },
+        { key: "8", matches: [1] },
+        { key: "7", matches: [1, 2] },
+      ]),
+    ).toBe("8");
+  });
+  it("is null when no section has matches", () => {
+    expect(previewSectionKey([{ key: "9", matches: [] }])).toBeNull();
+  });
+});
+
+describe("gameweekSpan", () => {
+  it("reads open-ended and closed spells", () => {
+    expect(gameweekSpan(null, null)).toBeNull();
+    expect(gameweekSpan(3, null)).toBe("from GW 3");
+    expect(gameweekSpan(null, 7)).toBe("to GW 7");
+    expect(gameweekSpan(3, 7)).toBe("GW 3–7");
   });
 });

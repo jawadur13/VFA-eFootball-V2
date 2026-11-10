@@ -173,13 +173,13 @@ export default async function PlayersPage({
           />
         </FilterBar>
 
-        {scorers.length > 0 ? (
+        {scorers.length > 0 && page === 1 ? (
           <section className="flex flex-col gap-3">
             <h2 className="text-subtitle font-display text-fg">Top scorers</h2>
             <Surface pad="sm">
               <ul>
                 {scorers.map((row, index) => (
-                  <li key={row.playerId}>
+                  <li key={row.playerId} className={index >= 5 ? "max-sm:hidden" : undefined}>
                     <LeaderRow
                       rank={index + 1}
                       name={row.playerName}

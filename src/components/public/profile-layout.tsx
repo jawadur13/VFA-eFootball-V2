@@ -23,7 +23,7 @@ export function ProfileLayout({
         className,
       )}
     >
-      <aside className="lg:sticky lg:top-20">{aside}</aside>
+      <div className="lg:sticky lg:top-20">{aside}</div>
       <div className="flex min-w-0 flex-col gap-6">{children}</div>
     </div>
   );

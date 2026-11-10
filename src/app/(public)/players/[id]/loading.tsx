@@ -8,7 +8,7 @@ import {
 
 export default function Loading() {
   return (
-    <LoadingShell container="dashboard" label="Loading player…">
+    <LoadingShell container="dashboard" className="min-h-dvh" label="Loading player…">
       <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[19rem_minmax(0,1fr)] lg:items-start lg:gap-8 xl:grid-cols-[22rem_minmax(0,1fr)]">
         <div>
           <EntityHeaderSkeleton mediaSize="size-20 rounded-full" />
