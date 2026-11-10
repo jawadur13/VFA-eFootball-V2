@@ -27,6 +27,8 @@ import type { PublicMatch } from "@/server/public/matches";
 import { OG_BASE } from "@/lib/og";
 import { Breadcrumbs } from "@/components/web-shell/breadcrumbs";
 import { matchCrumbs } from "@/components/web-shell/nav-model";
+import { formSides, matchTitle, scoreText, whenText } from "./hero";
+import { cn } from "@/lib/utils";
 
 const STATUS_LABEL: Record<PublicMatch["status"], string> = {
   scheduled: "Scheduled",
@@ -67,56 +69,54 @@ export async function generateMetadata({
   };
 }
 
-/** One side of the scoreline. */
+/**
+ * One side of the scoreline: crest over name. The name wraps to two lines under
+ * the crest and clamps there, so a long club name never widens its column and
+ * pushes the score off the line. Two fixed crest sizes (phone / wide) so the
+ * hero is the same height before and after the image loads.
+ */
 function Side({
   name,
   slug,
   logo,
-  score,
-  showScore,
   won,
-  align,
+  decided,
 }: {
   name: string | null;
   slug: string | null;
   logo: string | null;
-  score: number | null;
-  showScore: boolean;
   won: boolean;
-  align: "left" | "right";
+  decided: boolean;
 }) {
   const label = name ?? "TBD";
-  const crest = <TeamCrest name={label} logoUrl={logo} size={72} />;
-
   const body = (
-    <span
-      className={`flex min-w-0 flex-col items-center gap-3 ${{ start: "sm:items-start", end: "sm:items-end" }[align === "left" ? "start" : "end"]}`}
-    >
-      {crest}
+    <span className="flex min-w-0 flex-col items-center gap-2 text-center sm:gap-3">
+      <span className="sm:hidden">
+        <TeamCrest name={label} logoUrl={logo} size={56} />
+      </span>
+      <span className="hidden sm:block">
+        <TeamCrest name={label} logoUrl={logo} size={96} />
+      </span>
       <span
-        className={`text-subtitle font-display break-words ${won ? "text-fg" : "text-fg-body"} ${
-          align === "right" ? "sm:text-right" : ""
-        }`}
+        className={cn(
+          "line-clamp-2 max-w-full text-body leading-snug font-display break-words sm:text-subtitle",
+          won || !decided ? "text-fg" : "text-fg-body",
+        )}
       >
         {label}
       </span>
     </span>
   );
 
-  return (
-    <div className="flex flex-1 flex-col items-center gap-3 sm:items-stretch">
-      {slug ? (
-        <Link href={`/teams/${slug}`} className="hover:underline">
-          {body}
-        </Link>
-      ) : (
-        body
-      )}
-      {/* The score sits with its club on a phone, where the two stack. */}
-      <span className="text-score text-fg sm:hidden">
-        {showScore ? score : "–"}
-      </span>
-    </div>
+  return slug ? (
+    <Link
+      href={`/teams/${slug}`}
+      className="flex min-w-0 justify-center rounded-lg hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+    >
+      {body}
+    </Link>
+  ) : (
+    <div className="flex min-w-0 justify-center">{body}</div>
   );
 }
 
@@ -174,13 +174,21 @@ export default async function MatchPage({
     .filter(Boolean)
     .join(" · ");
 
+  const formRows = match.homeTeamId && match.awayTeamId
+    ? formSides([
+        { name: match.homeName ?? "TBD", teamId: match.homeTeamId, results: formOf(match.homeTeamId) },
+        { name: match.awayName ?? "TBD", teamId: match.awayTeamId, results: formOf(match.awayTeamId) },
+      ])
+    : [];
+  const when = whenText(match.gameweekDate);
+
   const homeScorers = scorers.filter((row) => row.teamId === match.homeTeamId);
   const awayScorers = scorers.filter((row) => row.teamId === match.awayTeamId);
 
   return (
     <PageContainer kind="dashboard">
       <div className="flex flex-col gap-6">
-        <ScreenTitle title={`${match.homeName ?? "TBD"} vs ${match.awayName ?? "TBD"}`} />
+        <ScreenTitle title={matchTitle(match.homeName, match.awayName)} />
         <JsonLd
           data={sportsEvent({
             id: match.id,
@@ -211,44 +219,41 @@ export default async function MatchPage({
         {/* The scoreline. */}
         <section
           style={{ ["--comp" as string]: meta.accentVar }}
-          className="comp-wash comp-edge flex flex-col gap-6 overflow-hidden rounded-2xl bg-bg-elev p-5 shadow-e2 sm:p-8"
+          className="comp-wash comp-edge flex flex-col gap-3 overflow-hidden rounded-2xl bg-bg-elev p-3 shadow-e2 sm:gap-6 sm:p-8 wide:p-10"
         >
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <span className="flex flex-wrap items-center gap-2">
-              <Image src={meta.logo} alt="" width={28} height={28} />
-              <span className="text-small text-fg-muted">
+          <div className="flex flex-col items-center gap-1 text-center">
+            <span className="flex max-w-full items-center justify-center gap-x-2">
+              <Image src={meta.logo} alt="" width={24} height={24} className="shrink-0" />
+              <span className="truncate text-small text-fg-muted">
                 {match.competitionName}
+                {context ? <span className="text-fg-subtle"> · {context}</span> : null}
               </span>
-              {context ? (
-                <span className="text-small text-fg-subtle">{context}</span>
-              ) : null}
             </span>
-            <span className="flex flex-wrap items-center gap-2">
-              {match.gameweekLabel ? (
-                <span className="text-small text-fg-subtle">
-                  {match.gameweekLabel}
-                </span>
+            <span className="flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5">
+              {when ? (
+                <time dateTime={match.gameweekDate ?? undefined} className="text-small text-fg-muted">
+                  {when}
+                </time>
               ) : null}
-              <Badge variant={played ? "default" : "secondary"}>
-                {STATUS_LABEL[match.status]}
-              </Badge>
+              {match.gameweekLabel ? (
+                <span className="hidden text-small text-fg-subtle sm:inline">{match.gameweekLabel}</span>
+              ) : null}
+              <Badge variant={played ? "default" : "secondary"}>{STATUS_LABEL[match.status]}</Badge>
             </span>
           </div>
 
-          <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-start">
+          <div className="mx-auto grid w-full max-w-4xl grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-2 sm:gap-6">
             <Side
               name={match.homeName}
               slug={match.homeSlug}
               logo={match.homeLogo}
-              score={match.homeScore}
-              showScore={played}
               won={played && match.winnerTeamId === match.homeTeamId}
-              align="left"
+              decided={played && match.winnerTeamId !== null}
             />
 
-            <div className="flex shrink-0 flex-col items-center gap-1 px-2">
-              <span className="hidden text-display font-display tabular-nums text-fg sm:block">
-                {played ? `${match.homeScore} – ${match.awayScore}` : "v"}
+            <div className="flex min-w-[5.5rem] shrink-0 flex-col items-center gap-1 pt-3 sm:min-w-40 sm:pt-8">
+              <span className="text-display font-display tabular-nums whitespace-nowrap text-fg sm:text-[3.5rem] sm:leading-none wide:text-[4.5rem]">
+                {scoreText(match)}
               </span>
               {match.isTwoLegged ? (
                 <span className="text-small text-fg-subtle">on aggregate</span>
@@ -264,14 +269,15 @@ export default async function MatchPage({
               name={match.awayName}
               slug={match.awaySlug}
               logo={match.awayLogo}
-              score={match.awayScore}
-              showScore={played}
               won={played && match.winnerTeamId === match.awayTeamId}
-              align="right"
+              decided={played && match.winnerTeamId !== null}
             />
           </div>
         </section>
 
+        {/* Below xl one column; at xl the story on the left, the context on the right. */}
+        <div className="flex flex-col gap-6 xl:grid xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] xl:items-start xl:gap-8">
+          <div className="flex min-w-0 flex-col gap-6">
         {/*
           A supermatch, from its own page.
 
@@ -499,26 +505,24 @@ export default async function MatchPage({
           </section>
         ) : null}
 
-        {/* How they arrived. */}
-        {match.homeTeamId && match.awayTeamId ? (
+          </div>
+
+          <div className="flex min-w-0 flex-col gap-6">
+        {/* How they arrived: only clubs with results, never a dash. */}
+        {formRows.length > 0 ? (
           <section className="flex flex-col gap-3">
             <h2 className="text-subtitle font-display text-fg">Form</h2>
             <p className="text-small text-fg-subtle">
               Last five across every competition this season, oldest first.
             </p>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              {[
-                { name: match.homeName, teamId: match.homeTeamId },
-                { name: match.awayName, teamId: match.awayTeamId },
-              ].map((side) => (
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-1">
+              {formRows.map((side) => (
                 <div
                   key={side.teamId}
                   className="flex items-center justify-between gap-3 rounded-xl bg-bg-elev p-4 shadow-e1"
                 >
-                  <span className="min-w-0 truncate text-body text-fg-body">
-                    {side.name ?? "TBD"}
-                  </span>
-                  <FormGuide results={formOf(side.teamId)} />
+                  <span className="min-w-0 truncate text-body text-fg-body">{side.name}</span>
+                  <FormGuide results={side.results} />
                 </div>
               ))}
             </div>
@@ -544,6 +548,8 @@ export default async function MatchPage({
             exclude={match.id}
           />
         ) : null}
+          </div>
+        </div>
       </div>
     </PageContainer>
   );

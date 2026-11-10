@@ -3,6 +3,7 @@ import { TeamCrest } from "./team-crest";
 import { EmptyState } from "./empty-state";
 import { Surface } from "@/components/ui/surface";
 import { tally, type SidedMatch } from "@/lib/head-to-head";
+import { meetingCaption } from "@/app/(public)/matches/[id]/hero";
 import type { PublicMatch } from "@/server/public/matches";
 
 /**
@@ -62,23 +63,34 @@ function Split({
   );
 }
 
+/**
+ * One past meeting: a three-column grid (home | score | away) so the scores
+ * line up down the list, with the date and competition beneath. The whole row
+ * is the link.
+ */
 function Score({ match }: { match: PublicMatch }) {
   return (
     <Link
       href={`/matches/${match.id}`}
-      className="flex items-center gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-bg-hover"
+      className="flex flex-col gap-0.5 rounded-lg px-2 py-2 transition-colors hover:bg-bg-hover focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:min-h-11"
     >
-      <span className="min-w-0 flex-1 truncate text-right text-body text-fg-body">
-        {match.homeName ?? "TBD"}
+      <span className="grid grid-cols-[minmax(0,1fr)_4.5rem_minmax(0,1fr)] items-center gap-2">
+        <span className="line-clamp-2 text-right text-body break-words text-fg-body">
+          {match.homeName ?? "TBD"}
+        </span>
+        <span className="rounded-md bg-bg-raised px-2 py-0.5 text-center text-body font-display tabular-nums text-fg">
+          {match.homeScore}–{match.awayScore}
+        </span>
+        <span className="line-clamp-2 text-body break-words text-fg-body">
+          {match.awayName ?? "TBD"}
+        </span>
       </span>
-      <span className="shrink-0 rounded-md bg-bg-raised px-2 py-0.5 text-body font-display tabular-nums text-fg">
-        {match.homeScore}–{match.awayScore}
-      </span>
-      <span className="min-w-0 flex-1 truncate text-body text-fg-body">
-        {match.awayName ?? "TBD"}
-      </span>
-      <span className="hidden shrink-0 text-small text-fg-subtle sm:block">
-        {match.seasonName ?? ""}
+      <span className="text-center text-small text-fg-subtle">
+        {meetingCaption({
+          date: match.gameweekDate,
+          seasonName: match.seasonName,
+          competitionName: match.competitionName,
+        })}
       </span>
     </Link>
   );
@@ -126,7 +138,7 @@ export function HeadToHead({
       </div>
 
       <Surface pad="none" className="flex flex-col gap-4 p-4">
-        <div className="flex items-center justify-between gap-3">
+        <div className="grid grid-cols-3 gap-3">
           {[
             { club: home, value: record.won, label: "won" },
             { club: null, value: record.drawn, label: "drawn" },
