@@ -1,4 +1,5 @@
 "use client";
+import { ClubBadge } from "@/components/public/team-crest";
 import { RemoteImage } from "@/components/public/remote-image";
 import { currentLot, type Snapshot } from "../lib/snapshot";
 import { formatCR } from "../lib/engine";
@@ -24,6 +25,7 @@ export function LotCard({ snap, serverNow, lang, showCountdownOnPhone = false, p
     const buyer = last?.status === "sold" ? snap.clubs.find((c) => c.team_id === last.sold_team_id)?.name : undefined;
     return (
       <section className={`${shell} flex flex-col items-center justify-center gap-2 p-6 text-center`}>
+        {last?.status === "sold" ? <span className="sold-stamp">{t.sold}</span> : null}
         {last ? (
           <p className={`min-w-0 break-words text-title font-display text-fg ${projector ? "min-[1920px]:text-[clamp(2.5rem,2.6vw,4.5rem)]" : ""}`}>
             {last.player_name} — {last.status === "sold"
@@ -51,7 +53,7 @@ export function LotCard({ snap, serverNow, lang, showCountdownOnPhone = false, p
           <h2 className={`min-w-0 break-words text-title font-display text-fg @lg:text-display ${projector ? "min-[1920px]:text-[clamp(3.5rem,3.8vw,6.5rem)]! min-[1920px]:leading-tight!" : ""}`}>{lot.player_name}</h2>
           <p className={`text-body text-fg-muted ${projector ? "min-[1920px]:text-subtitle" : ""}`}>
             {lot.top_bid_tenths === null ? t.noBids
-              : <>{t.current} <span className={`font-display text-title text-gold ${projector ? "min-[1920px]:text-[clamp(2.5rem,2.8vw,4.5rem)]" : ""}`}>{digits(formatCR(lot.top_bid_tenths), lang)} CR</span> · {t.leading}: <span className="text-fg">{leader?.name}</span></>}
+              : <>{t.current} <span className={`font-display text-title text-gold ${projector ? "min-[1920px]:text-[clamp(2.5rem,2.8vw,4.5rem)]" : ""}`}>{digits(formatCR(lot.top_bid_tenths), lang)} CR</span> · {t.leading}: <span className="inline-flex items-center gap-1.5 align-middle text-fg">{leader ? <ClubBadge name={leader.name} logoUrl={leader.logo_url} size={20} className="shrink-0" /> : null}{leader?.name}</span></>}
           </p>
           {snap.auction.status === "paused" ? <span className="text-small font-medium text-warning">{t.paused}</span> : null}
         </div>

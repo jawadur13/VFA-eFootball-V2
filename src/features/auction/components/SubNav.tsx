@@ -62,7 +62,7 @@ export function SubNav() {
   return (
     <div
       className={cx(
-        "sticky z-30 border-b border-auc-line/60 bg-auc-bg/90 backdrop-blur-md",
+        "sticky z-30 border-b border-border/60 bg-bg/90 backdrop-blur-md",
         top === null && "top-[69px] lg:top-[61px]",
       )}
       style={top === null ? undefined : { top }}
@@ -77,8 +77,8 @@ export function SubNav() {
                   href={`#${id}`}
                   aria-current={active === id ? "true" : undefined}
                   className={cx(
-                    "block whitespace-nowrap rounded-md px-2.5 py-1.5 text-[13px] font-medium transition-colors sm:px-3 sm:text-sm",
-                    active === id ? "bg-auc-brand-2 text-auc-fg" : "text-auc-muted hover:bg-auc-elev hover:text-auc-fg",
+                    "flex items-center pointer-coarse:min-h-11 whitespace-nowrap rounded-md px-2.5 py-1.5 text-[13px] font-medium transition-colors sm:px-3 sm:text-sm",
+                    active === id ? "bg-brand-2 text-fg" : "text-fg-muted hover:bg-bg-elev hover:text-fg",
                   )}
                 >
                   {label(id)}
@@ -91,7 +91,7 @@ export function SubNav() {
           type="button"
           onClick={toggle}
           aria-label={t.nav.switchLabel}
-          className="shrink-0 rounded-md border border-auc-input px-2.5 py-1 text-[13px] font-semibold text-auc-fg transition-colors hover:bg-auc-elev sm:px-3"
+          className="shrink-0 pointer-coarse:min-h-11 rounded-md border border-input px-2.5 py-1 text-[13px] font-semibold text-fg transition-colors hover:bg-bg-elev sm:px-3"
         >
           {t.nav.switchTo}
         </button>

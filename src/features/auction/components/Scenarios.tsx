@@ -19,34 +19,34 @@ export function Scenarios({ onTry, disabled }: { onTry: (s: Scenario) => void; d
             const e = sc.expect;
             const slots = Math.max(0, MIN_SQUAD - e.acquired);
             const rows = [
-              { l: t.scen.spent, v: e.spent, cls: "text-auc-fg" },
-              { l: t.scen.additional, v: e.additional, cls: "text-auc-auction" },
-              { l: t.scen.reserved, v: e.reserved, cls: "text-auc-protect" },
-              { l: t.scen.acquired, v: e.acquired, cls: "text-auc-fg", unitless: true },
-              { l: t.scen.slots, v: slots, cls: "text-auc-fg", unitless: true },
-              { l: t.scen.maxNext, v: e.maxBid, cls: "text-auc-gold" },
+              { l: t.scen.spent, v: e.spent, cls: "text-fg" },
+              { l: t.scen.additional, v: e.additional, cls: "text-accent-blue" },
+              { l: t.scen.reserved, v: e.reserved, cls: "text-success" },
+              { l: t.scen.acquired, v: e.acquired, cls: "text-fg", unitless: true },
+              { l: t.scen.slots, v: slots, cls: "text-fg", unitless: true },
+              { l: t.scen.maxNext, v: e.maxBid, cls: "text-gold" },
             ];
             return (
               <Reveal key={sc.id} delay={(i % 2) * 100} className="flex">
-                <article className="flex w-full flex-col rounded-xl bg-auc-elev p-5 sm:p-6">
+                <article className="flex w-full flex-col rounded-xl bg-bg-elev p-5 sm:p-6">
                   <header className="flex items-start gap-4">
-                    <span className="display flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-auc-brand-2 text-lg font-bold text-auc-gold">
+                    <span className="display flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-brand-2 text-lg font-bold text-gold">
                       {sc.id}
                     </span>
                     <div>
                       <h3 className="display text-lg font-semibold">{c.name}</h3>
-                      <p className="mt-0.5 text-sm text-auc-muted">{c.desc}</p>
+                      <p className="mt-0.5 text-sm text-fg-muted">{c.desc}</p>
                     </div>
                   </header>
 
                   {sc.keep && (
                     <div className="mt-5">
-                      <p className="mb-1.5 text-[13px] font-semibold uppercase tracking-wider text-auc-subtle">
+                      <p className="mb-1.5 text-[13px] font-semibold uppercase tracking-wider text-fg-subtle">
                         {t.scen.keptBefore} · {sc.keep.mode === "retain" ? t.keep.keptTag : t.keep.directTag}
                       </p>
                       <ul className="flex flex-wrap gap-1.5">
                         {keptNames(sc.keep.mode, sc.keep.count).map((p, k) => (
-                          <li key={p} className="tnum rounded-md bg-auc-keep/15 px-2 py-1 text-[13px] text-auc-body ring-1 ring-auc-keep/40">
+                          <li key={p} className="tnum rounded-md bg-auc-keep/15 px-2 py-1 text-[13px] text-fg-body ring-1 ring-auc-keep/40">
                             {p.startsWith("#draft") ? t.keep.draftPick(n(k + 1)) : p} ·{" "}
                             <b className="text-auc-keep">−{n(KEEP_CUTS[k])} CR</b>
                           </li>
@@ -57,11 +57,11 @@ export function Scenarios({ onTry, disabled }: { onTry: (s: Scenario) => void; d
 
                   {sc.buys.length > 0 && (
                     <div className="mt-5">
-                      <p className="mb-1.5 text-[13px] font-semibold uppercase tracking-wider text-auc-subtle">{t.scen.purchases}</p>
+                      <p className="mb-1.5 text-[13px] font-semibold uppercase tracking-wider text-fg-subtle">{t.scen.purchases}</p>
                       <ul className="flex flex-wrap gap-1.5">
                         {sc.buys.map((b) => (
-                          <li key={b.player} className="tnum rounded-md bg-auc-raised/70 px-2 py-1 text-[13px] text-auc-body">
-                            {b.player} · <b className="text-auc-gold">{n(b.price)} CR</b>
+                          <li key={b.player} className="tnum rounded-md bg-bg-raised/70 px-2 py-1 text-[13px] text-fg-body">
+                            {b.player} · <b className="text-gold">{n(b.price)} CR</b>
                           </li>
                         ))}
                       </ul>
@@ -76,7 +76,7 @@ export function Scenarios({ onTry, disabled }: { onTry: (s: Scenario) => void; d
                       auction={e.additional}
                       protectedCr={e.reserved}
                     />
-                    <p className="tnum mt-1 text-right text-[13px] text-auc-subtle">
+                    <p className="tnum mt-1 text-right text-[13px] text-fg-subtle">
                       {e.budget < TOTAL_BUDGET && (
                         <span className="mr-2 text-auc-keep">
                           {t.scen.startBudget} {n(e.budget)} CR ·
@@ -89,7 +89,7 @@ export function Scenarios({ onTry, disabled }: { onTry: (s: Scenario) => void; d
                   <dl className="mt-3 grid grid-cols-3 gap-x-3 gap-y-3">
                     {rows.map((r) => (
                       <div key={r.l}>
-                        <dt className="text-[13px] leading-tight text-auc-subtle">{r.l}</dt>
+                        <dt className="text-[13px] leading-tight text-fg-subtle">{r.l}</dt>
                         <dd className={cx("display tnum mt-0.5 text-lg font-bold", r.cls)}>
                           {n(r.v)}
                           {!r.unitless && <span className="ml-1 text-[length:max(0.6em,13px)]">CR</span>}
@@ -98,14 +98,14 @@ export function Scenarios({ onTry, disabled }: { onTry: (s: Scenario) => void; d
                     ))}
                   </dl>
 
-                  <p className="mt-5 border-l-2 border-auc-auction/60 pl-3 text-sm text-auc-body">{c.explain}</p>
+                  <p className="mt-5 border-l-2 border-accent-blue/60 pl-3 text-sm text-fg-body">{c.explain}</p>
 
                   <div className="mt-auto pt-5">
                     <button
                       type="button"
                       disabled={disabled}
                       onClick={() => onTry(sc)}
-                      className="w-full rounded-lg bg-auc-auction px-4 py-2.5 text-sm font-semibold text-auc-bg transition hover:brightness-110 active:translate-y-px disabled:cursor-wait disabled:opacity-50 sm:w-auto"
+                      className="pointer-coarse:min-h-11 w-full rounded-lg bg-accent-blue px-4 py-2.5 text-sm font-semibold text-bg transition hover:brightness-110 active:translate-y-px disabled:cursor-wait disabled:opacity-50 sm:w-auto"
                     >
                       {t.scen.try} →
                     </button>

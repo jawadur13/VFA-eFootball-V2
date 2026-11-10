@@ -55,7 +55,7 @@ export function SectionHead({
     <Reveal className={cx("max-w-2xl", className)}>
       <p className="kicker">{kicker}</p>
       <h2 className="display mt-3 text-3xl font-bold sm:text-4xl">{title}</h2>
-      {lead && <p className="mt-4 text-base text-auc-muted sm:text-lg">{lead}</p>}
+      {lead && <p className="mt-4 text-base text-fg-muted sm:text-lg">{lead}</p>}
     </Reveal>
   );
 }
@@ -108,21 +108,21 @@ export function BudgetBar({
         style={{ flexGrow: cut, flexBasis: 0, minWidth: cut ? 3 : 0 }}
       >
         {labels && size !== "sm" && cut >= 6 && (
-          <span className="display truncate px-2 text-[13px] font-bold text-auc-bg">−{n(cut)}</span>
+          <span className="display truncate px-2 text-[13px] font-bold text-bg">−{n(cut)}</span>
         )}
       </div>
       <div className="seg hatch rounded-sm" style={{ flexGrow: spent, flexBasis: 0, minWidth: spent ? 3 : 0 }} />
       <div
         {...seg("auction")}
         className={cx(
-          "seg relative flex items-center overflow-hidden rounded-sm bg-auc-auction text-auc-bg",
+          "seg relative flex items-center overflow-hidden rounded-sm bg-accent-blue text-bg",
           onHover && "cursor-pointer",
           dim("auction"),
         )}
         style={{ flexGrow: auction, flexBasis: 0, minWidth: auction ? 3 : 0 }}
       >
         {labels && size !== "sm" && auction >= 8 && (
-          <span className="display truncate px-3 text-sm font-bold text-auc-bg sm:text-base">
+          <span className="display truncate px-3 text-sm font-bold text-bg sm:text-base">
             {n(auction)} CR
           </span>
         )}
@@ -130,7 +130,7 @@ export function BudgetBar({
       <div
         {...seg("protected")}
         className={cx(
-          "seg relative flex items-center overflow-hidden rounded-sm bg-auc-protect text-auc-bg",
+          "seg relative flex items-center overflow-hidden rounded-sm bg-success text-bg",
           onHover && "cursor-pointer",
           dim("protected"),
         )}
@@ -148,7 +148,7 @@ export function BudgetBar({
           />
         )}
         {labels && size !== "sm" && protectedCr >= 8 && (
-          <span className="display relative truncate px-3 text-sm font-bold text-auc-bg sm:text-base">
+          <span className="display relative truncate px-3 text-sm font-bold text-bg sm:text-base">
             {n(protectedCr)} CR
           </span>
         )}
@@ -159,7 +159,7 @@ export function BudgetBar({
 
 export function Legend({ items }: { items: { color: string; label: string; hatch?: boolean }[] }) {
   return (
-    <ul className="flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-auc-subtle">
+    <ul className="flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-fg-subtle">
       {items.map((i) => (
         <li key={i.label} className="flex items-center gap-2">
           <span className={cx("h-2.5 w-2.5 rounded-sm", i.hatch && "hatch")} style={i.hatch ? undefined : { background: i.color }} />

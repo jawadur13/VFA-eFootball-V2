@@ -653,50 +653,18 @@ html[data-nav-pending] [data-pending-region] {
   explainer's own.
 */
 @theme inline {
-  --color-auc-bg: var(--bg);
-  --color-auc-brand: var(--brand-primary);
-  --color-auc-brand-2: var(--brand-primary-2);
-  --color-auc-elev: var(--bg-elev);
-  --color-auc-raised: var(--bg-raised);
-  --color-auc-hover: var(--bg-hover);
-  --color-auc-line: var(--border);
-  --color-auc-input: var(--input);
-  --color-auc-fg: var(--fg);
-  --color-auc-body: var(--fg-body);
-  --color-auc-muted: var(--fg-muted);
-  --color-auc-subtle: var(--fg-subtle);
-  --color-auc-auction: var(--brand-accent-blue);
-  --color-auc-protect: #22c55e;
   --color-auc-keep: #b79dfb;
-  --color-auc-gold: var(--brand-gold);
-  --color-auc-danger: var(--danger);
 }
 
 .auction-scope {
-  --auc-bg: var(--bg);
-  --auc-brand: var(--brand-primary);
-  --auc-brand-2: var(--brand-primary-2);
-  --auc-bg-elev: var(--bg-elev);
-  --auc-bg-raised: var(--bg-raised);
-  --auc-bg-hover: var(--bg-hover);
-  --auc-line: var(--border);
-  --auc-input: var(--input);
-  --auc-fg: var(--fg);
-  --auc-fg-body: var(--fg-body);
-  --auc-fg-muted: var(--fg-muted);
-  --auc-fg-subtle: var(--fg-subtle);
-  --auc-auction: var(--brand-accent-blue);
-  --auc-protect: #22c55e;
   --auc-keep: #b79dfb;
-  --auc-gold: var(--brand-gold);
-  --auc-danger: var(--danger);
   --auc-ease: cubic-bezier(0.2, 0, 0, 1);
   /* Latin first (the site's Inter / Sora), Hind Siliguri for Bangla. */
   --auc-font-sans: var(--font-inter), var(--font-hind-siliguri), system-ui, sans-serif;
   --auc-font-display: var(--font-sora), var(--font-hind-siliguri), system-ui, sans-serif;
 
-  background: var(--auc-bg);
-  color: var(--auc-fg-body);
+  background: var(--bg);
+  color: var(--fg-body);
   font-family: var(--auc-font-sans);
   font-size: 0.9375rem;
   line-height: 1.6;
@@ -710,7 +678,7 @@ html[data-nav-pending] [data-pending-region] {
   scroll-margin-top: 8rem;
 }
 .auction-scope :focus-visible {
-  outline: 2px solid var(--auc-auction);
+  outline: 2px solid var(--brand-accent-blue);
   outline-offset: 2px;
   border-radius: 6px;
 }
@@ -744,7 +712,7 @@ html[data-nav-pending] [data-pending-region] {
 */
 @layer base {
   .auction-scope .display {
-    color: var(--auc-fg);
+    color: var(--fg);
     --tw-leading: 1.08;
     line-height: 1.08;
   }
@@ -763,25 +731,48 @@ html[data-nav-pending] [data-pending-region] {
   font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--auc-auction);
+  color: var(--brand-accent-blue);
 }
 
-/* Tactical-board grid that sits behind sections. */
-.auction-scope .board-grid {
+/* Tactical-board grid that sits behind sections (global texture). */
+.board-grid {
   background-image:
-    linear-gradient(rgb(90 165 255 / 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(90 165 255 / 0.05) 1px, transparent 1px);
+    linear-gradient(color-mix(in srgb, var(--brand-accent-blue) 5%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--brand-accent-blue) 5%, transparent) 1px, transparent 1px);
   background-size: 48px 48px;
 }
 
-/* Spent budget — hatched so it reads as "gone" without a third colour. */
-.auction-scope .hatch {
-  background-color: #0b1735;
+/* Spent / gone — hatched so it reads as "gone" without a third colour (global texture). */
+.hatch {
+  background-color: var(--bg);
   background-image: repeating-linear-gradient(
     -45deg,
-    rgb(152 173 212 / 0.16) 0 2px,
+    color-mix(in srgb, var(--fg-muted) 16%, transparent) 0 2px,
     transparent 2px 7px
   );
+}
+
+/*
+  The SOLD stamp on the live auction. Static by default; the pulse ring only
+  plays when the user has not asked for reduced motion.
+*/
+.sold-stamp {
+  display: inline-block;
+  transform: rotate(-4deg);
+  padding: 0.25rem 1rem;
+  border: 3px solid var(--brand-gold);
+  border-radius: 0.5rem;
+  color: var(--brand-gold);
+  font-family: var(--font-sora), var(--font-hind-siliguri), sans-serif;
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sold-stamp {
+    animation: auc-pulse-ring 900ms cubic-bezier(0.2, 0, 0, 1);
+  }
 }
 
 /* Scroll reveal */
@@ -871,24 +862,29 @@ html[data-nav-pending] [data-pending-region] {
   background: transparent;
   cursor: pointer;
 }
+@media (pointer: coarse) {
+  .auction-scope input[type="range"].bid-range {
+    height: 44px;
+  }
+}
 .auction-scope input[type="range"].bid-range::-webkit-slider-runnable-track {
   height: 6px;
   border-radius: 99px;
   background: linear-gradient(
     to right,
-    var(--auc-gold) 0 var(--fill, 0%),
-    var(--auc-bg-raised) var(--fill, 0%) 100%
+    var(--brand-gold) 0 var(--fill, 0%),
+    var(--bg-raised) var(--fill, 0%) 100%
   );
 }
 .auction-scope input[type="range"].bid-range::-moz-range-track {
   height: 6px;
   border-radius: 99px;
-  background: var(--auc-bg-raised);
+  background: var(--bg-raised);
 }
 .auction-scope input[type="range"].bid-range::-moz-range-progress {
   height: 6px;
   border-radius: 99px;
-  background: var(--auc-gold);
+  background: var(--brand-gold);
 }
 .auction-scope input[type="range"].bid-range::-webkit-slider-thumb {
   -webkit-appearance: none;
@@ -896,16 +892,16 @@ html[data-nav-pending] [data-pending-region] {
   height: 22px;
   margin-top: -8px;
   border-radius: 50%;
-  background: var(--auc-fg);
-  border: 4px solid var(--auc-gold);
+  background: var(--fg);
+  border: 4px solid var(--brand-gold);
   box-shadow: 0 2px 8px rgb(0 0 0 / 0.4);
 }
 .auction-scope input[type="range"].bid-range::-moz-range-thumb {
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  background: var(--auc-fg);
-  border: 4px solid var(--auc-gold);
+  background: var(--fg);
+  border: 4px solid var(--brand-gold);
 }
 .auction-scope input[type="range"].bid-range:disabled {
   opacity: 0.4;
