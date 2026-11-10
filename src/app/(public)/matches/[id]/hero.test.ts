@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formSides, meetingCaption, matchTitle, scoreText, whenText } from "./hero";
+import { formSides, matchHeading, matchTitle, scoreLabel, scoreText, whenText } from "./hero";
 
 describe("scoreText", () => {
   it("shows the score of a played match with an en dash", () => {
@@ -14,22 +14,13 @@ describe("scoreText", () => {
 });
 
 describe("whenText", () => {
-  it("is the long league date", () => {
-    expect(whenText("2026-09-04")).toBe("Friday, 4 September 2026");
+  it("is the Gameweek and the week, not a match day", () => {
+    expect(whenText("Gameweek 20", "2026-09-04")).toBe("Gameweek 20 · week of 4 Sep 2026");
   });
-  it("is null with no date", () => {
-    expect(whenText(null)).toBeNull();
-  });
-});
-
-describe("meetingCaption", () => {
-  it("joins the parts that exist, date first", () => {
-    expect(
-      meetingCaption({ date: "2026-09-04", seasonName: "Season 07", competitionName: "VFA Cup" }),
-    ).toBe("4 Sep 2026 · Season 07 · VFA Cup");
-  });
-  it("skips a missing date or season", () => {
-    expect(meetingCaption({ date: null, seasonName: null, competitionName: "League" })).toBe("League");
+  it("copes with either part missing", () => {
+    expect(whenText("Gameweek 20", null)).toBe("Gameweek 20");
+    expect(whenText(null, "2026-09-04")).toBe("week of 4 Sep 2026");
+    expect(whenText(null, null)).toBeNull();
   });
 });
 
@@ -47,5 +38,31 @@ describe("formSides", () => {
       { name: "B", teamId: "b", results: [] },
     ];
     expect(formSides(sides).map((s) => s.teamId)).toEqual(["a"]);
+  });
+});
+
+describe("formSides single side", () => {
+  it("keeps the one club that has results", () => {
+    const sides = [
+      { name: "A", teamId: "a", results: [] },
+      { name: "B", teamId: "b", results: ["L" as const, "W" as const] },
+    ];
+    expect(formSides(sides).map((s) => s.teamId)).toEqual(["b"]);
+  });
+  it("is empty when neither has results", () => {
+    expect(formSides([{ results: [] }, { results: [] }])).toEqual([]);
+  });
+});
+
+describe("score for screen readers", () => {
+  const played = { status: "played", homeScore: 0, awayScore: 5, homeName: "Home", awayName: "Away" };
+  it("labels a played score and heads the page with it", () => {
+    expect(scoreLabel(played)).toBe("Home 0, Away 5");
+    expect(matchHeading(played)).toBe("Home 0–5 Away");
+  });
+  it("has no label before kickoff and a plain heading", () => {
+    const pending = { ...played, status: "scheduled", homeScore: null, awayScore: null };
+    expect(scoreLabel(pending)).toBeNull();
+    expect(matchHeading(pending)).toBe("Home v Away");
   });
 });

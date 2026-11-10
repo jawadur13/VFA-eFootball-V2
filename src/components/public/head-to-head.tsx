@@ -3,7 +3,7 @@ import { TeamCrest } from "./team-crest";
 import { EmptyState } from "./empty-state";
 import { Surface } from "@/components/ui/surface";
 import { tally, type SidedMatch } from "@/lib/head-to-head";
-import { meetingCaption } from "@/app/(public)/matches/[id]/hero";
+import { meetingCaption } from "@/lib/meeting-caption";
 import type { PublicMatch } from "@/server/public/matches";
 
 /**
@@ -87,6 +87,7 @@ function Score({ match }: { match: PublicMatch }) {
       </span>
       <span className="text-center text-small text-fg-subtle">
         {meetingCaption({
+          gameweekNumber: match.gameweekNumber,
           date: match.gameweekDate,
           seasonName: match.seasonName,
           competitionName: match.competitionName,
@@ -146,9 +147,7 @@ export function HeadToHead({
           ].map((column, index) => (
             <div
               key={index}
-              className={`flex min-w-0 flex-1 flex-col items-center gap-1 ${
-                index === 0 ? "sm:items-start" : index === 2 ? "sm:items-end" : ""
-              }`}
+              className="flex min-w-0 flex-col items-center gap-1"
             >
               <span className="flex min-w-0 items-center gap-2">
                 {column.club ? (

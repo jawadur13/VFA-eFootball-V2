@@ -1,5 +1,6 @@
 "use client";
 
+import { backTarget } from "./back-target";
 import { createContext, useContext, useEffect, useState, useSyncExternalStore } from "react";
 
 /**
@@ -14,7 +15,7 @@ import { createContext, useContext, useEffect, useState, useSyncExternalStore } 
  * without a setState in an effect.
  */
 
-type Entry = { title: string; path: string; owner: symbol };
+type Entry = { title: string; path: string; owner: symbol; backHref?: string };
 
 type Store = {
   get: () => Entry | null;
@@ -47,18 +48,22 @@ export function ScreenTitleProvider({ children }: { children: React.ReactNode })
   return <ScreenTitleContext.Provider value={store}>{children}</ScreenTitleContext.Provider>;
 }
 
-/** Names the current screen. Renders nothing. */
-export function ScreenTitle({ title }: { title: string }) {
+/**
+ * Names the current screen. Renders nothing. `backHref` is where the app bar's
+ * Back climbs to when there is no VFA page behind this one, for a page whose
+ * parent isn't its path's parent (a match from a closed season).
+ */
+export function ScreenTitle({ title, backHref }: { title: string; backHref?: string }) {
   const store = useContext(ScreenTitleContext);
   useEffect(() => {
     if (!store) return;
     const owner = Symbol("screen-title");
-    store.set({ title, path: window.location.pathname, owner });
+    store.set({ title, path: window.location.pathname, owner, backHref });
     return () => {
       // A newer page may already have named itself; only clear our own title.
       if (store.get()?.owner === owner) store.set(null);
     };
-  }, [store, title]);
+  }, [store, title, backHref]);
   return null;
 }
 
@@ -73,4 +78,11 @@ export function useScreenTitle(pathname: string): string | null {
   const store = useContext(ScreenTitleContext);
   const entry = useSyncExternalStore(store?.subscribe ?? noop, store?.get ?? none, none);
   return entry && entry.path === pathname ? entry.title : null;
+}
+
+/** The back link the current page named, or null. Same path rule as the title. */
+export function useScreenBack(pathname: string): string | null {
+  const store = useContext(ScreenTitleContext);
+  const entry = useSyncExternalStore(store?.subscribe ?? noop, store?.get ?? none, none);
+  return backTarget(entry, pathname, null);
 }

@@ -27,7 +27,7 @@ import type { PublicMatch } from "@/server/public/matches";
 import { OG_BASE } from "@/lib/og";
 import { Breadcrumbs } from "@/components/web-shell/breadcrumbs";
 import { matchCrumbs } from "@/components/web-shell/nav-model";
-import { formSides, matchTitle, scoreText, whenText } from "./hero";
+import { formSides, matchHeading, matchTitle, scoreLabel, scoreText, whenText } from "./hero";
 import { cn } from "@/lib/utils";
 
 const STATUS_LABEL: Record<PublicMatch["status"], string> = {
@@ -99,7 +99,7 @@ function Side({
       </span>
       <span
         className={cn(
-          "line-clamp-2 max-w-full text-body leading-snug font-display break-words sm:text-subtitle",
+          "line-clamp-2 min-h-[2lh] max-w-full text-body leading-snug font-display break-words sm:text-subtitle",
           won || !decided ? "text-fg" : "text-fg-body",
         )}
       >
@@ -180,7 +180,10 @@ export default async function MatchPage({
         { name: match.awayName ?? "TBD", teamId: match.awayTeamId, results: formOf(match.awayTeamId) },
       ])
     : [];
-  const when = whenText(match.gameweekDate);
+  const when = whenText(match.gameweekLabel, match.gameweekDate);
+  // The app's Back: a match from a closed season goes up to that season's results.
+  const archived = match.seasonSlug !== null && match.seasonSlug !== (current?.slug ?? null);
+  const backHref = archived ? `/seasons/${match.seasonSlug}/results` : "/results";
 
   const homeScorers = scorers.filter((row) => row.teamId === match.homeTeamId);
   const awayScorers = scorers.filter((row) => row.teamId === match.awayTeamId);
@@ -188,7 +191,7 @@ export default async function MatchPage({
   return (
     <PageContainer kind="dashboard">
       <div className="flex flex-col gap-6">
-        <ScreenTitle title={matchTitle(match.homeName, match.awayName)} />
+        <ScreenTitle title={matchTitle(match.homeName, match.awayName)} backHref={backHref} />
         <JsonLd
           data={sportsEvent({
             id: match.id,
@@ -212,9 +215,7 @@ export default async function MatchPage({
         />
         <Breadcrumbs items={matchCrumbs(match, current?.slug ?? null)} />
 
-        <h1 className="sr-only">
-          {match.homeName ?? "TBD"} vs {match.awayName ?? "TBD"}
-        </h1>
+        <h1 className="sr-only">{matchHeading(match)}</h1>
 
         {/* The scoreline. */}
         <section
@@ -230,14 +231,7 @@ export default async function MatchPage({
               </span>
             </span>
             <span className="flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5">
-              {when ? (
-                <time dateTime={match.gameweekDate ?? undefined} className="text-small text-fg-muted">
-                  {when}
-                </time>
-              ) : null}
-              {match.gameweekLabel ? (
-                <span className="hidden text-small text-fg-subtle sm:inline">{match.gameweekLabel}</span>
-              ) : null}
+              {when ? <span className="text-small text-fg-muted">{when}</span> : null}
               <Badge variant={played ? "default" : "secondary"}>{STATUS_LABEL[match.status]}</Badge>
             </span>
           </div>
@@ -252,9 +246,13 @@ export default async function MatchPage({
             />
 
             <div className="flex min-w-[5.5rem] shrink-0 flex-col items-center gap-1 pt-3 sm:min-w-40 sm:pt-8">
-              <span className="text-display font-display tabular-nums whitespace-nowrap text-fg sm:text-[3.5rem] sm:leading-none wide:text-[4.5rem]">
+              <span
+                aria-hidden="true"
+                className="text-display font-display tabular-nums whitespace-nowrap text-fg sm:text-[3.5rem] sm:leading-none wide:text-[4.5rem]"
+              >
                 {scoreText(match)}
               </span>
+              {scoreLabel(match) ? <span className="sr-only">{scoreLabel(match)}</span> : null}
               {match.isTwoLegged ? (
                 <span className="text-small text-fg-subtle">on aggregate</span>
               ) : null}

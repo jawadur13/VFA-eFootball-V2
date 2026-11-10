@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ChevronLeft, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useScreenTitle } from "./screen-title";
+import { useScreenBack, useScreenTitle } from "./screen-title";
 import { parentPath, titleForPath } from "./titles";
 import {
   HISTORY_STACK_KEY,
@@ -115,7 +115,7 @@ export function AppBar() {
   const router = useRouter();
   const named = useScreenTitle(pathname);
   const title = named ?? titleForPath(pathname);
-  const parent = parentPath(pathname);
+  const parent = useScreenBack(pathname) ?? parentPath(pathname);
   useHistoryStack(pathname);
 
   const goBack = () => {

@@ -180,7 +180,7 @@ export function matchCrumbs(
   },
   currentSeasonSlug: string | null,
 ): Crumb[] {
-  const title: Crumb = { label: `${match.homeName ?? "TBD"} vs ${match.awayName ?? "TBD"}` };
+  const title: Crumb = { label: `${match.homeName ?? "TBD"} v ${match.awayName ?? "TBD"}` };
   const archived = match.seasonSlug !== null && match.seasonSlug !== currentSeasonSlug;
   if (!archived) {
     return [

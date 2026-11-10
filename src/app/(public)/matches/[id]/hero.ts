@@ -11,20 +11,38 @@ export function scoreText(match: {
   return `${match.homeScore} – ${match.awayScore}`;
 }
 
-/** The date under the competition line, or null when the Gameweek has none. */
-export function whenText(date: string | null): string | null {
-  return date ? formatDate(date, "long") : null;
+/**
+ * The line under the competition: "Gameweek 20 · week of 4 Sep 2026". The date
+ * is the Gameweek's first day, not match day (there is no kickoff time), so it
+ * is never a weekday plus a full date.
+ */
+export function whenText(gameweekLabel: string | null, date: string | null): string | null {
+  const week = date ? `week of ${formatDate(date, "short")}` : null;
+  return [gameweekLabel, week].filter(Boolean).join(" · ") || null;
 }
 
-/** One head-to-head row's caption: when, which season, which competition. */
-export function meetingCaption(parts: {
-  date: string | null;
-  seasonName: string | null;
-  competitionName: string;
+/** Spoken form of the score: "Home 0, Away 5". Null before the match is played. */
+export function scoreLabel(match: {
+  status: string;
+  homeScore: number | null;
+  awayScore: number | null;
+  homeName: string | null;
+  awayName: string | null;
+}): string | null {
+  if (scoreText(match) === "v") return null;
+  return `${match.homeName ?? "TBD"} ${match.homeScore}, ${match.awayName ?? "TBD"} ${match.awayScore}`;
+}
+
+/** The page's h1: the title, with the result once played ("Home 0–5 Away"). */
+export function matchHeading(match: {
+  status: string;
+  homeScore: number | null;
+  awayScore: number | null;
+  homeName: string | null;
+  awayName: string | null;
 }): string {
-  return [parts.date ? formatDate(parts.date, "short") : null, parts.seasonName, parts.competitionName]
-    .filter(Boolean)
-    .join(" · ");
+  if (scoreText(match) === "v") return matchTitle(match.homeName, match.awayName);
+  return `${match.homeName ?? "TBD"} ${match.homeScore}–${match.awayScore} ${match.awayName ?? "TBD"}`;
 }
 
 /** The screen title: "Home v Away". */

@@ -140,7 +140,7 @@ describe("matchCrumbs", () => {
     expect(matchCrumbs(match, "season-08")).toEqual([
       { label: "Results", href: "/results" },
       { label: "VFA Premier League", href: "/competitions/vpl" },
-      { label: "Blaze vs TBD" },
+      { label: "Blaze v TBD" },
     ]);
   });
   it("goes through the season archive for an archived match (MA3)", () => {
@@ -149,7 +149,7 @@ describe("matchCrumbs", () => {
       { label: "Season 08", href: "/seasons/season-08" },
       { label: "Results", href: "/seasons/season-08/results" },
       { label: "VFA Premier League", href: "/seasons/season-08/competitions/vpl" },
-      { label: "Blaze vs TBD" },
+      { label: "Blaze v TBD" },
     ]);
     expect(matchCrumbs(match, "season-09")[2]).toEqual({
       label: "Results",
