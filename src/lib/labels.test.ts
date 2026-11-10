@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDate, seasonLabel, statusLabel, TBD } from "./labels";
+import { formatDate, ordinal, seasonLabel, statusLabel, TBD } from "./labels";
 
 describe("statusLabel", () => {
   it.each([
@@ -78,5 +78,13 @@ describe("seasonLabel", () => {
 describe("TBD", () => {
   it("is the placeholder word", () => {
     expect(TBD).toBe("TBD");
+  });
+});
+
+describe("ordinal", () => {
+  it("handles the teens and the usual suffixes", () => {
+    expect([1, 2, 3, 4, 11, 12, 13, 21, 22, 112].map(ordinal)).toEqual([
+      "1st", "2nd", "3rd", "4th", "11th", "12th", "13th", "21st", "22nd", "112th",
+    ]);
   });
 });

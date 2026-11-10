@@ -15,7 +15,10 @@ import {
   getResults,
 } from "@/server/public/matches";
 import { getCurrentSeason } from "@/server/public/seasons";
-import { getSeasonForm } from "@/server/public/standings";
+import { getSeasonForm, getSidePositions } from "@/server/public/standings";
+import { getStageRounds } from "@/server/public/competitions";
+import { positionHeading, stagePath } from "@/lib/match-context";
+import { ordinal } from "@/lib/labels";
 import { TeamCrest } from "@/components/public/team-crest";
 import { FormGuide } from "@/components/public/form-guide";
 import { HeadToHead } from "@/components/public/head-to-head";
@@ -150,7 +153,7 @@ export default async function MatchPage({
   */
   const tieId = match.isTwoLegged ? match.id : match.tieId;
 
-  const [scorers, meetings, award, legs, form] = await Promise.all([
+  const [scorers, meetings, award, legs, form, stage, positions] = await Promise.all([
     played ? getMatchScorers(match.id) : Promise.resolve([]),
     match.homeTeamId && match.awayTeamId
       ? getMeetings(match.homeTeamId, match.awayTeamId)
@@ -160,6 +163,11 @@ export default async function MatchPage({
     // Form is the season's, not this match's — "how they arrived" rather than
     // "what happened", which is the score above it.
     getCurrentSeason().then((season) => (season ? getSeasonForm(season.id) : [])),
+    match.stageId ? getStageRounds(match.stageId) : Promise.resolve(null),
+    // Empty for a knockout stage, which has no table.
+    match.stageId && match.homeTeamId && match.awayTeamId
+      ? getSidePositions(match.stageId, match.homeTeamId, match.awayTeamId)
+      : Promise.resolve<Record<string, number>>({}),
   ]);
 
   const formOf = (teamId: string | null) =>
@@ -174,6 +182,26 @@ export default async function MatchPage({
     .filter(Boolean)
     .join(" · ");
 
+  /*
+    The aggregate to quote: a leg reads it off its tie, a tie off its own score,
+    a supermatch off the tie it settled (level, so either way round is the same).
+  */
+  const aggregate = match.isTwoLegged
+    ? played && match.homeScore !== null && match.awayScore !== null
+      ? { home: match.homeScore, away: match.awayScore }
+      : null
+    : match.tie
+      ? { home: match.tie.homeScore, away: match.tie.awayScore }
+      : match.decides && match.decides.homeScore !== null && match.decides.awayScore !== null
+        ? { home: match.decides.homeScore, away: match.decides.awayScore }
+        : null;
+  const path = stagePath({
+    roundNumber: match.roundNumber,
+    roundLabel: match.decides?.roundLabel ?? match.roundLabel,
+    rounds: stage?.type === "knockout" ? stage.rounds : null,
+    aggregate,
+  });
+
   const formRows = match.homeTeamId && match.awayTeamId
     ? formSides([
         { name: match.homeName ?? "TBD", teamId: match.homeTeamId, results: formOf(match.homeTeamId) },
@@ -183,6 +211,12 @@ export default async function MatchPage({
   const when = whenText(match.gameweekLabel, match.gameweekDate);
   // The app's Back: a match from a closed season goes up to that season's results.
   const archived = match.seasonSlug !== null && match.seasonSlug !== (current?.slug ?? null);
+  const sidePositions = [
+    { teamId: match.homeTeamId, name: match.homeName, slug: match.homeSlug },
+    { teamId: match.awayTeamId, name: match.awayName, slug: match.awaySlug },
+  ].flatMap((side) =>
+    side.teamId && positions[side.teamId] ? [{ ...side, rank: positions[side.teamId] }] : [],
+  );
   const backHref = archived ? `/seasons/${match.seasonSlug}/results` : "/results";
 
   const homeScorers = scorers.filter((row) => row.teamId === match.homeTeamId);
@@ -230,6 +264,11 @@ export default async function MatchPage({
                 {context ? <span className="text-fg-subtle"> · {context}</span> : null}
               </span>
             </span>
+            {path ? (
+              <span data-slot="stage-path" className="text-small font-medium text-fg-body">
+                {path}
+              </span>
+            ) : null}
             <span className="flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5">
               {when ? <span className="text-small text-fg-muted">{when}</span> : null}
               <Badge variant={played ? "default" : "secondary"}>{STATUS_LABEL[match.status]}</Badge>
@@ -506,6 +545,24 @@ export default async function MatchPage({
           </div>
 
           <div className="flex min-w-0 flex-col gap-6">
+        {/* Each side's place in the table; the label says now or final. */}
+        {sidePositions.length > 0 ? (
+          <section data-slot="league-positions" className="flex flex-col gap-3">
+            <h2 className="text-subtitle font-display text-fg">{positionHeading(archived)}</h2>
+            <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-1">
+              {sidePositions.map((side) => (
+                <li
+                  key={side.teamId}
+                  className="flex items-center justify-between gap-3 rounded-xl bg-bg-elev p-4 shadow-e1"
+                >
+                  <span className="min-w-0 truncate text-body text-fg-body">{side.name ?? "TBD"}</span>
+                  <span className="text-stat font-display tabular-nums text-fg">{ordinal(side.rank)}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+
         {/* How they arrived: only clubs with results, never a dash. */}
         {formRows.length > 0 ? (
           <section className="flex flex-col gap-3">

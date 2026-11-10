@@ -199,3 +199,30 @@ export async function getSeasonForm(seasonId: string): Promise<SeasonForm[]> {
   // Across competitions, in the site's match order (DOM-10).
   return rankSeasonForm(played, clubs);
 }
+
+/**
+ * Where two clubs sit in one league stage's table, by team id.
+ *
+ * The table is live: it is the position now, and for a closed season the final
+ * one. A knockout stage has no standings rows, so this is simply empty there.
+ */
+export async function getSidePositions(
+  stageId: string,
+  homeTeamId: string,
+  awayTeamId: string,
+): Promise<Record<string, number>> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(TAG.standings);
+  const data = must(await publicClient()
+    .from("standings")
+    .select("team_id, rank")
+    .eq("stage_id", stageId)
+    .in("team_id", [homeTeamId, awayTeamId]));
+
+  const out: Record<string, number> = {};
+  for (const row of data ?? []) {
+    if (row.rank !== null) out[row.team_id] = row.rank;
+  }
+  return out;
+}

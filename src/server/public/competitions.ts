@@ -159,3 +159,28 @@ export async function getSeasonFinals(seasonId: string): Promise<Map<string, Sea
   }
   return out;
 }
+
+/**
+ * A stage's type and its rounds, for the match page's "Semi-final → Final".
+ *
+ * `rounds` rows are written by the same admin actions that tag
+ * `TAGS_FOR_TABLE.rounds` (competitions, matches), so both are tagged here.
+ */
+export async function getStageRounds(
+  stageId: string,
+): Promise<{ type: StageType | null; rounds: { number: number; label: string | null }[] }> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(TAG.competitions, TAG.matches);
+  const supabase = publicClient();
+  const [stageRes, roundsRes] = await Promise.all([
+    supabase.from("stages").select("type").eq("id", stageId).maybeSingle(),
+    supabase.from("rounds").select("number, label").eq("stage_id", stageId).order("number"),
+  ]);
+  const stage = mustMaybe(stageRes);
+  const rounds = must(roundsRes);
+  return {
+    type: stage?.type ?? null,
+    rounds: (rounds ?? []).map((r) => ({ number: r.number, label: r.label })),
+  };
+}

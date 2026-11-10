@@ -85,3 +85,10 @@ export function formatDate(iso: string, style: "short" | "long" = "short"): stri
 export function seasonLabel(n: number): string {
   return `Season ${String(n).padStart(2, "0")}`;
 }
+
+/** 1st, 2nd, 3rd, 4th, 11th, 21st — for a league position. */
+export function ordinal(n: number): string {
+  const rest = n % 100;
+  if (rest >= 11 && rest <= 13) return `${n}th`;
+  return `${n}${["th", "st", "nd", "rd"][n % 10] ?? "th"}`;
+}
