@@ -3,6 +3,7 @@ import "server-only";
 import { must } from "@/server/public/must";
 import { fetchAll } from "@/server/public/paged";
 import { aggregateLeaderboard, type StatRow } from "@/server/public/leaderboard-agg";
+import { topScorerOf, type ScorerRow, type TopScorer } from "@/lib/club-overview";
 
 import { cacheLife, cacheTag } from "next/cache";
 import { TAG } from "@/server/cache";
@@ -279,4 +280,30 @@ export async function getPlayerCareer(playerId: string): Promise<PlayerCareer> {
   }
 
   return { seasons, totals };
+}
+
+/**
+ * A club's leading scorer, over every season it has stats for.
+ *
+ * Counted for the club the goal was scored for (`player_match_stats.team_id`),
+ * so a player who moved on keeps the goals they scored here and takes none of
+ * the ones they scored elsewhere. Only played matches count, as everywhere else.
+ */
+export async function getClubTopScorer(teamId: string): Promise<TopScorer | null> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(TAG.stats, TAG.matches, TAG.players);
+  const supabase = publicClient();
+
+  const rows = await fetchAll<ScorerRow>((from, to) =>
+    supabase
+      .from("player_match_stats")
+      .select("player_id, goals, assists, matches!inner(status), players(name, photo_url)")
+      .eq("team_id", teamId)
+      .eq("matches.status", "played")
+      .order("id", { ascending: true })
+      .range(from, to),
+  );
+
+  return topScorerOf(rows);
 }

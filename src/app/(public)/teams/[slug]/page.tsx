@@ -2,6 +2,8 @@ import { ScreenTitle } from "@/components/app-shell/screen-title";
 import { PageContainer } from "@/components/ui/page-container";
 import { Breadcrumbs } from "@/components/web-shell/breadcrumbs";
 import { HistoryPanel, OpponentsPanel, SquadPanel } from "./team-panels";
+import { OverviewPanel } from "./overview-panel";
+import { getClubTopScorer } from "@/server/public/stats";
 import { atLeastOne } from "@/lib/static-params";
 import { JsonLd } from "@/components/json-ld";
 import { sportsTeam } from "@/lib/structured-data";
@@ -233,7 +235,7 @@ async function TeamTabs({
   searchParams: TeamSearch;
 }) {
   const query = await searchParams;
-  const [squad, matches, honours, history, allMatches, seasonSquads] =
+  const [squad, matches, honours, history, allMatches, seasonSquads, topScorer] =
     await Promise.all([
       getSquad(team.id),
       season ? getTeamMatches(team.id, season.id) : Promise.resolve([]),
@@ -241,6 +243,7 @@ async function TeamTabs({
       getClubHistory(team.id),
       getTeamMatchesAllTime(team.id),
       getClubSeasonSquads(team.id),
+      getClubTopScorer(team.id),
     ]);
 
   const fixtures = matches.filter((m) => m.status !== "played");
@@ -326,7 +329,7 @@ async function TeamTabs({
     opponents: opponents.length,
   });
   const defaultTab = defaultTeamTab({ seasonMatches: matches.length, hasHistory });
-  const hasOverview = Boolean(honours.length > 0 || team.bio || socialLinks(team.socials).length > 0);
+  const hasOverview = Boolean(allMatches.length > 0 || honours.length > 0 || team.bio || socialLinks(team.socials).length > 0);
 
   // A link to a tab that is hidden (an empty squad, no fixtures) opens the default tab.
   if (query.tab && resolveTeamTab(query.tab, visible, defaultTab) !== query.tab) {
@@ -365,6 +368,14 @@ async function TeamTabs({
 
       <TabsContent value="overview" className="flex flex-col gap-4 group-aria-busy/tabs:hidden">
         <HonoursStrip honours={honours} />
+        <OverviewPanel
+          teamId={team.id}
+          teamSlug={team.slug}
+          matches={allMatches}
+          seasons={history.seasons}
+          topScorer={topScorer}
+          opponentCount={opponents.length}
+        />
         {team.bio ? <p className="max-w-prose whitespace-pre-line text-fg-body">{team.bio}</p> : null}
         <SocialRow socials={team.socials} />
         {!hasOverview ? (
