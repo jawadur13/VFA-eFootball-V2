@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   defaultTeamTab,
   groupMatchesBySeason,
+  resolveTeamTab,
   seasonSections,
   visibleTeamTabs,
   type HistoryMatch,
@@ -93,6 +94,18 @@ describe("defaultTeamTab", () => {
   });
   it("opens Overview when there is no history to show", () => {
     expect(defaultTeamTab({ seasonMatches: 0, hasHistory: false })).toBe("overview");
+  });
+});
+
+describe("resolveTeamTab", () => {
+  const visible = ["overview", "results"];
+  it("keeps a visible tab", () => {
+    expect(resolveTeamTab("results", visible, "overview")).toBe("results");
+  });
+  it("falls back when the tab is hidden or unknown", () => {
+    expect(resolveTeamTab("squad", visible, "history")).toBe("history");
+    expect(resolveTeamTab("nonsense", visible, "overview")).toBe("overview");
+    expect(resolveTeamTab(undefined, visible, "overview")).toBe("overview");
   });
 });
 

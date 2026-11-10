@@ -113,7 +113,20 @@ export function defaultTeamTab(input: {
   return input.seasonMatches === 0 && input.hasHistory ? "history" : "overview";
 }
 
-export type TeamTab = "overview" | "squad" | "fixtures" | "results" | "history" | "opponents";
+/**
+ * The tab to show for a `?tab=` value. A tab that is hidden (empty squad, no
+ * fixtures) or unknown falls back to the default, so a stale link never lands
+ * on a panel with no trigger.
+ */
+export function resolveTeamTab(
+  requested: string | undefined,
+  visible: readonly string[],
+  fallback: string,
+): string {
+  return requested && visible.includes(requested) ? requested : fallback;
+}
+
+export type TeamTab ="overview" | "squad" | "fixtures" | "results" | "history" | "opponents";
 
 /** The tabs that have something behind them, in display order. */
 export function visibleTeamTabs(input: {

@@ -9,7 +9,7 @@ import { listTeams } from "@/server/public/teams";
 import Link from "next/link";
 import { Suspense } from "react";
 import { ListSkeleton } from "@/components/public/list-skeleton";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getCurrentSeason } from "@/server/public/seasons";
 import { getTeamBySlug, getSquad, getClubHistory, getClubSeasonSquads, getClubManagers } from "@/server/public/teams";
 import { getTeamMatches, getTeamMatchesAllTime } from "@/server/public/matches";
@@ -41,7 +41,7 @@ import { socialLinks } from "@/lib/socials";
 import { Badge } from "@/components/ui/badge";
 import { ProfileCard, ProfileLayout } from "@/components/public/profile-layout";
 import { Skeleton } from "@/components/ui/skeleton";
-import { defaultTeamTab, visibleTeamTabs } from "./history.logic";
+import { defaultTeamTab, resolveTeamTab, visibleTeamTabs } from "./history.logic";
 import { OG_BASE } from "@/lib/og";
 
 /** Every club is known at build time, so each profile prerenders. */
@@ -77,6 +77,7 @@ export async function generateMetadata({
 }
 
 type TeamSearch = Promise<{
+    tab?: string;
     q?: string;
     sort?: string;
     dir?: string;
@@ -327,10 +328,15 @@ async function TeamTabs({
   const defaultTab = defaultTeamTab({ seasonMatches: matches.length, hasHistory });
   const hasOverview = Boolean(honours.length > 0 || team.bio || socialLinks(team.socials).length > 0);
 
-  /*
-    Triggers are hidden when a tab is empty, but the panels are not: a link to
-    ?tab=squad still lands on a sentence rather than on nothing.
-  */
+  // A link to a tab that is hidden (an empty squad, no fixtures) opens the default tab.
+  if (query.tab && resolveTeamTab(query.tab, visible, defaultTab) !== query.tab) {
+    const rest = new URLSearchParams();
+    for (const [key, value] of Object.entries(query)) {
+      if (key !== "tab" && typeof value === "string") rest.set(key, value);
+    }
+    redirect(`/teams/${team.slug}${rest.size ? `?${rest}` : ""}`);
+  }
+
   return (
     <UrlTabs defaultValue={defaultTab} className="group/tabs">
       <TabsList>
