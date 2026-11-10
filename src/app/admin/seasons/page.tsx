@@ -5,6 +5,7 @@ import { listSeasons } from "@/server/public/seasons";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ExportButton, ActivateButton, NewSeasonDialog } from "./season-controls";
+import { statusLabel } from "@/lib/labels";
 import { CloseSeasonDialog, ReopenSeasonDialog } from "./close-controls";
 import { buildSeasonCloseReport, closePhrase } from "@/server/admin/season-close";
 import { PageHeader } from "@/components/ui/page-header";
@@ -69,12 +70,12 @@ export default async function AdminSeasonsPage() {
                           : "outline"
                     }
                   >
-                    {season.status}
+                    {statusLabel(season.status)}
                   </Badge>
                 </CardTitle>
                 <div className="flex flex-wrap items-center gap-2">
                   {season.status === "upcoming" ? (
-                    <ActivateButton seasonId={season.id} />
+                    <ActivateButton seasonId={season.id} seasonName={season.name} />
                   ) : null}
                   {closable?.id === season.id && closeReport ? (
                     <CloseSeasonDialog

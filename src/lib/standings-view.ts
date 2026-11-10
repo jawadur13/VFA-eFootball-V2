@@ -20,6 +20,8 @@ export type StandingRow = {
   rank: number | null;
   teamId: string;
   teamName: string;
+  /** The club's short name or code, for a column too narrow for the full name. */
+  teamShort: string;
   teamSlug: string | null;
   teamLogo: string | null;
   played: number;
@@ -51,7 +53,7 @@ export type StandingQueryRow = {
   points: number;
   adjustment: number;
   total_points: number | null;
-  teams: { name: string; slug: string | null; logo_url: string | null } | null;
+  teams: { name: string; short_name?: string | null; slug: string | null; logo_url: string | null } | null;
 };
 
 export type StandingTable = {
@@ -73,6 +75,7 @@ export function toStandingRow(
     rank: row.rank,
     teamId: row.team_id,
     teamName: row.teams?.name ?? "—",
+    teamShort: row.teams?.short_name || row.teams?.name || "—",
     teamSlug: row.teams?.slug ?? null,
     teamLogo: row.teams?.logo_url ?? null,
     played: row.played,

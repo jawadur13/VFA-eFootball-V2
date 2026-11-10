@@ -25,12 +25,17 @@ const CSS = readFileSync(
   "utf8",
 ).replace(/\/\*[\s\S]*?\*\//g, "");
 
-/** Every `--token: value;` in the :root block, with var() references resolved. */
+/**
+ * Every `--token: value;` in the top-level :root blocks, with var() references
+ * resolved. There is more than one: a small one sets `color-scheme` ahead of
+ * the token block, and reading only the first found no tokens at all.
+ */
 function readTokens() {
-  const root = CSS.slice(CSS.indexOf(":root {"), CSS.indexOf("\n}", CSS.indexOf(":root {")));
   const raw = new Map();
-  for (const [, name, value] of root.matchAll(/^\s*(--[\w-]+):\s*([^;\n]+);/gm)) {
-    raw.set(name, value.trim());
+  for (const [, root] of CSS.matchAll(/^:root \{([\s\S]*?)\n\}/gm)) {
+    for (const [, name, value] of root.matchAll(/^\s*(--[\w-]+):\s*([^;\n]+);/gm)) {
+      raw.set(name, value.trim());
+    }
   }
   // A token may point at another token, sometimes more than one step deep.
   const resolve = (value, seen = new Set()) => {
@@ -53,6 +58,20 @@ function rgb(value) {
   if (!m) throw new Error(`not a hex colour: ${value} → ${hex}`);
   const n = parseInt(m[1], 16);
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+/**
+ * `top` at `alpha` composited over `under` — what Tailwind's `bg-x/15` puts on
+ * screen — returned as a hex colour the checks can measure.
+ */
+function mix(top, alpha, under) {
+  const a = rgb(top);
+  const b = rgb(under);
+  const hex = a
+    .map((channel, i) => Math.round(channel * alpha + b[i] * (1 - alpha)))
+    .map((channel) => channel.toString(16).padStart(2, "0"))
+    .join("");
+  return `#${hex}`;
 }
 
 /** WCAG relative luminance. */
@@ -139,12 +158,119 @@ CHECKS.push(
   },
 );
 
+// --info is a status colour like the others, but it only has to hold where
+// a card can put it: the elevated and raised surfaces.
+for (const surface of ["--bg-elev", "--bg-raised"]) {
+  CHECKS.push({ what: `--info on ${surface}`, fg: "--info", bg: surface, min: 4.5 });
+}
+
+// The kit's focus indicator is the global :focus-visible outline, drawn in
+// --ring, 2px wide and offset from the control — so what it is seen against
+// is the surface around the control, not the control's own fill.
+for (const surface of ["--bg", "--bg-elev", "--bg-raised"]) {
+  CHECKS.push({
+    what: `focus outline (--ring) on ${surface}`,
+    fg: "--ring",
+    bg: surface,
+    min: 3,
+  });
+}
+
+// The Select chevron is the only cue that a trigger opens a list (1.4.11).
+// The trigger fills itself with --input at 30% (50% on hover) over whatever
+// surface it sits on, so that blend is the background it is measured on.
+// --fg-subtle held at rest but fell to 2.73 on a hovered trigger inside a
+// raised card, which is why the chevron is --fg-muted.
+for (const surface of SURFACES) {
+  for (const alpha of [0.3, 0.5]) {
+    CHECKS.push({
+      what: `Select chevron --fg-muted on --input/${alpha * 100} over ${surface}`,
+      fg: "--fg-muted",
+      bg: mix("--input", alpha, surface),
+      min: 3,
+    });
+  }
+}
+
 // Competition accents label a competition, so they are read as text — in a
 // chip on a match card, which the visitor can also be hovering.
 for (const accent of ["--comp-vpl", "--comp-vcl", "--comp-vcc", "--comp-vss"]) {
   for (const surface of SURFACES) {
     CHECKS.push({ what: `${accent} on ${surface}`, fg: accent, bg: surface, min: 4.5 });
   }
+}
+
+// Badge tints: the tone at 15% over whatever the badge sits on, with its
+// --badge-*-fg label. Every surface the kit puts under a badge: the page, a
+// card, a raised panel (dialog, menu, select), a striped table row
+// (--bg-raised/40 over the card) and a hovered row (--bg-hover/50 over it).
+// Held at 4.6, a little over AA, so rounding in a browser cannot tip it.
+const BADGE_SURFACES = [
+  ["--bg", "--bg"],
+  ["--bg-elev", "--bg-elev"],
+  ["--bg-raised", "--bg-raised"],
+  ["striped row", mix("--bg-raised", 0.4, "--bg-elev")],
+  ["hovered row", mix("--bg-hover", 0.5, "--bg-elev")],
+];
+for (const [name, tone] of [
+  ["success", "--success"],
+  ["warning", "--warning"],
+  ["danger", "--danger"],
+  ["gold", "--brand-gold"],
+  ["vpl", "--comp-vpl"],
+  ["vcl", "--comp-vcl"],
+  ["vcc", "--comp-vcc"],
+  ["vss", "--comp-vss"],
+]) {
+  for (const [label, surface] of BADGE_SURFACES) {
+    CHECKS.push({
+      what: `Badge ${name}: --badge-${name}-fg on ${tone}/15 over ${label}`,
+      fg: `--badge-${name}-fg`,
+      bg: mix(tone, 0.15, surface),
+      min: 4.6,
+    });
+  }
+}
+// The website menus' auction status pill (src/components/web-shell/auction-link.tsx):
+// gold text on gold/15 over the page, the drawer row, the panel and a hovered row.
+// The live pill is solid instead (--bg on --danger, the "Badge live" pair below):
+// --danger text on --danger/15 measured 4.19:1 over --bg-raised and 4.04:1 over
+// --bg-hover, and --badge-danger-fg 4.48:1 over --bg-hover — a tinted live pill
+// fails exactly where the menus put it.
+for (const surface of ["--bg", "--bg-elev", "--bg-raised", "--bg-hover"]) {
+  CHECKS.push({
+    what: `Auction pill: --brand-gold on --brand-gold/15 over ${surface}`,
+    fg: "--brand-gold",
+    bg: mix("--brand-gold", 0.15, surface),
+    min: 4.5,
+  });
+}
+// The live badge is solid: page-colour text on the danger fill.
+CHECKS.push({ what: "Badge live: --bg on --danger", fg: "--bg", bg: "--danger", min: 4.5 });
+
+// FormGuide pills are solid: page-colour letters on the result fill, so the
+// letter is measured on the fill whatever row it sits in.
+for (const tone of ["--success", "--warning", "--danger"]) {
+  CHECKS.push({ what: `FormGuide pill: --bg on ${tone}`, fg: "--bg", bg: tone, min: 4.5 });
+}
+// The latest result's ring (--fg at 70%) is a UI cue (1.4.11), so it has to
+// stand off every row a form strip appears in: card, raised panel, a standings
+// row, and the striped and hovered composites.
+const ROW_SURFACES = [
+  ["--bg-elev", "--bg-elev"],
+  ["--bg-raised", "--bg-raised"],
+  ["--table-row", "--table-row"],
+  ["--table-row-hover", "--table-row-hover"],
+  ["striped row", mix("--bg-raised", 0.4, "--bg-elev")],
+  ["hovered row", mix("--bg-hover", 0.5, "--bg-elev")],
+];
+for (const [label, surface] of ROW_SURFACES) {
+  CHECKS.push({
+    what: `FormGuide latest ring --fg/70 over ${label}`,
+    fg: mix("--fg", 0.7, surface),
+    bg: surface,
+    min: 3,
+  });
 }
 
 let failed = 0;

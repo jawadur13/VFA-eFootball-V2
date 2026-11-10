@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PageContainer } from "@/components/ui/page-container";
 import { Suspense } from "react";
 import { ListSkeleton } from "@/components/public/list-skeleton";
 import { Star } from "lucide-react";
@@ -10,8 +11,9 @@ import { listCompetitions } from "@/server/public/competitions";
 import { MatchList } from "@/components/public/match-list";
 import { DeadlineCountdown } from "@/components/public/deadline-countdown";
 import { EmptyState } from "@/components/public/empty-state";
+import { OffSeason } from "@/components/public/off-season";
 import { PageHeader } from "@/components/ui/page-header";
-import { StatTile } from "@/components/ui/surface";
+import { StatTile } from "@/components/ui/stat";
 import { FilterBar, FilterSelect, SearchInput } from "@/components/ui/filters";
 import { matchesText } from "@/lib/filter";
 import { OG_BASE } from "@/lib/og";
@@ -37,30 +39,32 @@ type MatchdaySearch = Promise<{ q?: string; competition?: string }>;
 export default async function MatchdayPage({ searchParams }: { searchParams: MatchdaySearch }) {
   const season = await getCurrentSeason();
   if (!season) {
-    return <EmptyState>No season is running yet.</EmptyState>;
+    return <OffSeason route="matchday" kind="dashboard" />;
   }
 
   const gameweek = await getCurrentGameweek(season.id);
 
   if (!gameweek) {
     return (
-      <div className="flex flex-col gap-6">
-        <PageHeader
-          title="Matchday"
-          description={<>{season.name} — the Gameweek being played right now.</>}
-        />
-        <EmptyState>
-          No Gameweek is running at the moment. The{" "}
-          <Link href="/schedule" className="text-fg underline">
-            calendar
-          </Link>{" "}
-          has every round, and{" "}
-          <Link href="/fixtures" className="text-fg underline">
-            fixtures
-          </Link>{" "}
-          has what is still to play.
-        </EmptyState>
-      </div>
+      <PageContainer kind="dashboard">
+        <div className="flex flex-col gap-6">
+          <PageHeader
+            title="Matchday"
+            description={<>{season.name} — the Gameweek being played right now.</>}
+          />
+          <EmptyState>
+            No Gameweek is running at the moment. The{" "}
+            <Link href="/schedule" className="text-fg underline">
+              calendar
+            </Link>{" "}
+            has every round, and{" "}
+            <Link href="/fixtures" className="text-fg underline">
+              fixtures
+            </Link>{" "}
+            has what is still to play.
+          </EmptyState>
+        </div>
+      </PageContainer>
     );
   }
 
@@ -82,63 +86,65 @@ export default async function MatchdayPage({ searchParams }: { searchParams: Mat
   const name = gameweek.name ?? `Gameweek ${gameweek.number}`;
 
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader
-        title="Matchday"
-        description={
-          <>
-            {name} — {season.name}
-          </>
-        }
-        action={
-          <div className="flex flex-col items-start gap-1 sm:items-end">
-            <span className="text-small text-fg-subtle">Deadline</span>
-            <DeadlineCountdown deadline={gameweek.deadline} />
-          </div>
-        }
-      />
+    <PageContainer kind="dashboard">
+      <div className="flex flex-col gap-6">
+        <PageHeader
+          title="Matchday"
+          description={
+            <>
+              {name} — {season.name}
+            </>
+          }
+          action={
+            <div className="flex flex-col items-start gap-1 sm:items-end">
+              <span className="text-small text-fg-subtle">Deadline</span>
+              <DeadlineCountdown deadline={gameweek.deadline} />
+            </div>
+          }
+        />
 
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        <StatTile label="Matches" value={total} />
-        <StatTile label="Played" value={done} />
-        <StatTile label="To play" value={total - done} />
-        <StatTile label="Goals" value={goals} />
-      </div>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <StatTile label="Matches" value={total} />
+          <StatTile label="Played" value={done} />
+          <StatTile label="To play" value={total - done} />
+          <StatTile label="Goals" value={goals} />
+        </div>
 
-      {/*
-        Only once it has been chosen — mid-round the page says nothing about
-        it rather than showing an empty slot waiting to be filled.
-      */}
-      {award ? (
-        <section className="flex flex-col gap-2">
-          <h2 className="text-subtitle font-display text-fg">Player of the week</h2>
-          <Link
-            href={`/players/${award.playerId}`}
-            className="flex flex-wrap items-center gap-3 rounded-xl bg-bg-elev p-4 shadow-e1 transition-colors hover:bg-bg-hover"
-          >
-            <Star className="size-5 shrink-0 text-warning" aria-hidden="true" />
-            <span className="text-subtitle font-display text-fg">{award.playerName}</span>
-            {award.teamName ? (
-              <span className="text-body text-fg-muted">{award.teamName}</span>
-            ) : null}
-            {award.note ? (
-              <span className="w-full text-small text-fg-subtle">{award.note}</span>
-            ) : null}
+        {/*
+          Only once it has been chosen — mid-round the page says nothing about
+          it rather than showing an empty slot waiting to be filled.
+        */}
+        {award ? (
+          <section className="flex flex-col gap-2">
+            <h2 className="text-subtitle font-display text-fg">Player of the week</h2>
+            <Link
+              href={`/players/${award.playerId}`}
+              className="flex flex-wrap items-center gap-3 rounded-xl bg-bg-elev p-4 shadow-e1 transition-colors hover:bg-bg-hover"
+            >
+              <Star className="size-5 shrink-0 text-warning" aria-hidden="true" />
+              <span className="text-subtitle font-display text-fg">{award.playerName}</span>
+              {award.teamName ? (
+                <span className="text-body text-fg-muted">{award.teamName}</span>
+              ) : null}
+              {award.note ? (
+                <span className="w-full text-small text-fg-subtle">{award.note}</span>
+              ) : null}
+            </Link>
+          </section>
+        ) : null}
+
+        <Suspense fallback={<ListSkeleton />}>
+          <MatchdayLists all={all} competitions={competitions} searchParams={searchParams} />
+        </Suspense>
+
+        <p className="text-small text-fg-subtle">
+          The deadline is informational — nothing is postponed automatically (D6).{" "}
+          <Link href="/schedule" className="hover:text-fg">
+            Every Gameweek is on the calendar →
           </Link>
-        </section>
-      ) : null}
-
-      <Suspense fallback={<ListSkeleton />}>
-        <MatchdayLists all={all} competitions={competitions} searchParams={searchParams} />
-      </Suspense>
-
-      <p className="text-small text-fg-subtle">
-        The deadline is informational — nothing is postponed automatically (D6).{" "}
-        <Link href="/schedule" className="hover:text-fg">
-          Every Gameweek is on the calendar →
-        </Link>
-      </p>
-    </div>
+        </p>
+      </div>
+    </PageContainer>
   );
 }
 
@@ -165,8 +171,7 @@ async function MatchdayLists({
 
   return (
     <div className="flex flex-col gap-6">
-      <FilterBar params={["q", "competition"]}>
-        <SearchInput placeholder="Search by club" />
+      <FilterBar params={["q", "competition"]} search={<SearchInput placeholder="Search by club" />}>
         <FilterSelect
           param="competition"
           allLabel="All competitions"

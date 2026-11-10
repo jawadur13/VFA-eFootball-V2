@@ -8,7 +8,7 @@ import {
 
 export default function Loading() {
   return (
-    <LoadingShell label="Loading search…">
+    <LoadingShell container="data" label="Loading search…">
       <PageHeaderSkeleton titleWidth="w-36" descriptionWidth="w-72" />
       <FilterBarSkeleton controls={["sm:w-96"]} />
       <div className="flex flex-col gap-8">

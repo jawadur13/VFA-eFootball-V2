@@ -5,7 +5,9 @@ import { Upload, X, Loader2, Link2 } from "lucide-react";
 import { browserClient } from "@/lib/supabase-browser";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Surface } from "@/components/ui/surface";
 import { cn } from "@/lib/utils";
+import { friendlyUploadError } from "@/lib/upload-errors";
 
 /**
  * Upload an image instead of pasting a URL (D2/D33).
@@ -31,6 +33,8 @@ export function ImageUpload({
   defaultValue,
   label = "Image",
   shape = "square",
+  allowAddress = true,
+  readyNotice,
 }: {
   name: string;
   /** Storage folder — the permission check keys off this. */
@@ -40,11 +44,22 @@ export function ImageUpload({
   defaultValue?: string | null;
   label?: string;
   shape?: "square" | "wide";
+  /** Show the "Use an address" option. Off on the manager forms (spec M13). */
+  allowAddress?: boolean;
+  /**
+   * Shown beside the image after an upload, until the form is saved and the
+   * page comes back with the new image as its saved value (spec M11) — e.g.
+   * "New crest ready — press Save to publish".
+   */
+  readyNotice?: string;
 }) {
   const [url, setUrl] = useState(defaultValue ?? "");
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showAddress, setShowAddress] = useState(false);
+  // The last address an upload produced, so the notice knows it is new.
+  const [uploaded, setUploaded] = useState<string | null>(null);
+  const ready = Boolean(readyNotice && uploaded && url === uploaded && url !== (defaultValue ?? ""));
   const input = useRef<HTMLInputElement>(null);
   // A record being created has no id yet, so the folder is claimed up front.
   const scope = useRef(ownerId ?? crypto.randomUUID());
@@ -74,18 +89,15 @@ export function ImageUpload({
       if (uploadError) {
         // The storage policy speaks in row-level-security terms; say what it
         // actually means for the person looking at the screen.
-        setError(
-          /row-level security|not authorized/i.test(uploadError.message)
-            ? "You do not have permission to upload here."
-            : uploadError.message,
-        );
+        setError(friendlyUploadError(uploadError.message));
         return;
       }
 
       const { data } = supabase.storage.from("media").getPublicUrl(path);
       setUrl(data.publicUrl);
+      setUploaded(data.publicUrl);
     } catch (thrown) {
-      setError(thrown instanceof Error ? thrown.message : "Upload failed.");
+      setError(friendlyUploadError(thrown instanceof Error ? thrown.message : null));
     } finally {
       setUploading(false);
       if (input.current) input.current.value = "";
@@ -99,9 +111,10 @@ export function ImageUpload({
       <input type="hidden" name={name} value={url} />
 
       <div className="flex flex-wrap items-center gap-3">
-        <div
+        <Surface
+          pad="none"
           className={cn(
-            "relative flex shrink-0 items-center justify-center overflow-hidden rounded-xl bg-bg-elev shadow-e1",
+            "relative flex shrink-0 items-center justify-center overflow-hidden",
             shape === "wide" ? "h-16 w-28" : "size-16",
           )}
         >
@@ -113,7 +126,7 @@ export function ImageUpload({
           ) : (
             <span className="text-small text-fg-subtle">None</span>
           )}
-        </div>
+        </Surface>
 
         <div className="flex flex-wrap items-center gap-2">
           <input
@@ -154,19 +167,26 @@ export function ImageUpload({
             </Button>
           ) : null}
 
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={() => setShowAddress((shown) => !shown)}
-          >
-            <Link2 className="size-4" />
-            {showAddress ? "Hide address" : "Use an address"}
-          </Button>
+          {allowAddress ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => setShowAddress((shown) => !shown)}
+            >
+              <Link2 className="size-4" />
+              {showAddress ? "Hide address" : "Use an address"}
+            </Button>
+          ) : null}
         </div>
       </div>
 
-      {showAddress ? (
+      {/* Always mounted, so the notice is announced when it appears. */}
+      <p role="status" className="text-small font-medium text-fg empty:hidden">
+        {ready ? readyNotice : null}
+      </p>
+
+      {allowAddress && showAddress ? (
         <Input
           value={url}
           onChange={(event) => setUrl(event.target.value)}

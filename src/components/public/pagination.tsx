@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { pageLabel } from "./pagination.logic";
 
 /**
  * Prev/next links, not a page-number strip.
@@ -14,6 +16,7 @@ export function Pagination({
   basePath,
   page,
   hasMore,
+  pages,
   params,
   className,
 }: {
@@ -21,6 +24,8 @@ export function Pagination({
   /** 1-based. */
   page: number;
   hasMore: boolean;
+  /** Total pages, when the caller knows it, for "Page x of y". */
+  pages?: number;
   /** Filters to carry across, so paging never drops them. */
   params?: Record<string, string | undefined>;
   className?: string;
@@ -43,29 +48,25 @@ export function Pagination({
       className={cn("flex items-center justify-between gap-3", className)}
     >
       {page > 1 ? (
-        <Link
-          href={href(page - 1)}
-          rel="prev"
-          className="flex items-center gap-1 rounded-md border border-input px-3 py-1.5 text-body text-fg-body hover:bg-bg-hover"
-        >
-          <ChevronLeft className="size-4" />
-          Newer
-        </Link>
+        <Button asChild variant="outline" className="gap-1 text-fg-body">
+          <Link href={href(page - 1)} rel="prev">
+            <ChevronLeft />
+            Newer
+          </Link>
+        </Button>
       ) : (
         <span />
       )}
 
-      <span className="text-body text-fg-subtle">Page {page}</span>
+      <span className="text-body whitespace-nowrap text-fg-subtle">{pageLabel(page, pages)}</span>
 
       {hasMore ? (
-        <Link
-          href={href(page + 1)}
-          rel="next"
-          className="flex items-center gap-1 rounded-md border border-input px-3 py-1.5 text-body text-fg-body hover:bg-bg-hover"
-        >
-          Older
-          <ChevronRight className="size-4" />
-        </Link>
+        <Button asChild variant="outline" className="gap-1 text-fg-body">
+          <Link href={href(page + 1)} rel="next">
+            Older
+            <ChevronRight />
+          </Link>
+        </Button>
       ) : (
         <span />
       )}

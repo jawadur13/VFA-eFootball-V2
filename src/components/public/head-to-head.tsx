@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { TeamCrest } from "./team-crest";
+import { EmptyState } from "./empty-state";
+import { Surface } from "@/components/ui/surface";
 import { tally, type SidedMatch } from "@/lib/head-to-head";
+import { meetingCaption } from "@/lib/meeting-caption";
 import type { PublicMatch } from "@/server/public/matches";
 
 /**
@@ -60,23 +63,35 @@ function Split({
   );
 }
 
+/**
+ * One past meeting: a three-column grid (home | score | away) so the scores
+ * line up down the list, with the date and competition beneath. The whole row
+ * is the link.
+ */
 function Score({ match }: { match: PublicMatch }) {
   return (
     <Link
       href={`/matches/${match.id}`}
-      className="flex items-center gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-bg-hover"
+      className="flex flex-col gap-0.5 rounded-lg px-2 py-2 transition-colors hover:bg-bg-hover focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:min-h-11"
     >
-      <span className="min-w-0 flex-1 truncate text-right text-body text-fg-body">
-        {match.homeName ?? "TBD"}
+      <span className="grid grid-cols-[minmax(0,1fr)_4.5rem_minmax(0,1fr)] items-center gap-2">
+        <span className="line-clamp-2 text-right text-body break-words text-fg-body">
+          {match.homeName ?? "TBD"}
+        </span>
+        <span className="rounded-md bg-bg-raised px-2 py-0.5 text-center text-body font-display tabular-nums text-fg">
+          {match.homeScore}–{match.awayScore}
+        </span>
+        <span className="line-clamp-2 text-body break-words text-fg-body">
+          {match.awayName ?? "TBD"}
+        </span>
       </span>
-      <span className="shrink-0 rounded-md bg-bg-raised px-2 py-0.5 text-body font-display tabular-nums text-fg">
-        {match.homeScore}–{match.awayScore}
-      </span>
-      <span className="min-w-0 flex-1 truncate text-body text-fg-body">
-        {match.awayName ?? "TBD"}
-      </span>
-      <span className="hidden shrink-0 text-small text-fg-subtle sm:block">
-        {match.seasonName ?? ""}
+      <span className="text-center text-small text-fg-subtle">
+        {meetingCaption({
+          gameweekNumber: match.gameweekNumber,
+          date: match.gameweekDate,
+          seasonName: match.seasonName,
+          competitionName: match.competitionName,
+        })}
       </span>
     </Link>
   );
@@ -104,9 +119,9 @@ export function HeadToHead({
     return (
       <section className="flex flex-col gap-3">
         <h2 className="text-subtitle font-display text-fg">Head to head</h2>
-        <p className="rounded-xl bg-bg-elev p-4 text-body text-fg-muted shadow-e1">
+        <EmptyState className="p-4 text-left">
           The first meeting between {home.name} and {away.name} on record.
-        </p>
+        </EmptyState>
       </section>
     );
   }
@@ -123,8 +138,8 @@ export function HeadToHead({
         </span>
       </div>
 
-      <div className="flex flex-col gap-4 rounded-xl bg-bg-elev p-4 shadow-e1">
-        <div className="flex items-center justify-between gap-3">
+      <Surface pad="none" className="flex flex-col gap-4 p-4">
+        <div className="grid grid-cols-3 gap-3">
           {[
             { club: home, value: record.won, label: "won" },
             { club: null, value: record.drawn, label: "drawn" },
@@ -132,9 +147,7 @@ export function HeadToHead({
           ].map((column, index) => (
             <div
               key={index}
-              className={`flex min-w-0 flex-1 flex-col items-center gap-1 ${
-                index === 0 ? "sm:items-start" : index === 2 ? "sm:items-end" : ""
-              }`}
+              className="flex min-w-0 flex-col items-center gap-1"
             >
               <span className="flex min-w-0 items-center gap-2">
                 {column.club ? (
@@ -172,10 +185,10 @@ export function HeadToHead({
           {record.goalsFor}–{record.goalsAgainst} on goals. A tie settled on penalties
           counts as a draw here, as it does in every all-time record on the site.
         </p>
-      </div>
+      </Surface>
 
       {shown.length > 0 ? (
-        <div className="flex flex-col rounded-xl bg-bg-elev p-2 shadow-e1">
+        <Surface pad="none" className="flex flex-col p-2">
           <span className="px-2 py-1 text-small tracking-wide text-fg-subtle uppercase">
             {shown.length === previous.length
               ? "Every meeting"
@@ -192,7 +205,7 @@ export function HeadToHead({
               {home.name}&rsquo;s record against every club →
             </Link>
           ) : null}
-        </div>
+        </Surface>
       ) : null}
     </section>
   );

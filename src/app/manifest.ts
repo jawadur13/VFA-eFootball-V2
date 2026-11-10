@@ -13,7 +13,8 @@ import type { MetadataRoute } from "next";
  * worker that has cached a stale shell sits on somebody's phone and cannot be
  * reached from here. Offline is a decision to take on its own, after there are
  * people to take it for — and adding one later is safe, in a way that removing
- * one is not.
+ * one is not. Losing the connection is *announced* instead (`OfflineNotice`),
+ * which needs nothing installed.
  *
  * `id` is fixed rather than derived from `start_url`. It is what the browser
  * uses to decide whether an install is *this* app or a second copy of it, and
@@ -37,7 +38,12 @@ export default function manifest(): MetadataRoute.Manifest {
     background_color: "#050d1a",
     // The status bar, once it has.
     theme_color: "#050d1a",
-    orientation: "portrait-primary",
+    /*
+      Any way up (R2). Portrait-only kept a tablet locked sideways-wrong and a
+      phone on its side showing a letterboxed column. Every page reflows down to
+      a 740×360 landscape phone, so there is nothing left to protect.
+    */
+    orientation: "any",
     categories: ["sports", "entertainment"],
     lang: "en",
     dir: "ltr",
@@ -48,35 +54,61 @@ export default function manifest(): MetadataRoute.Manifest {
         The launcher crops every icon to whatever shape the phone uses. A
         maskable icon is the mark on a filled tile with a wide margin, so the
         crop takes background rather than the badge. Without one, Android
-        letterboxes the icon inside a white circle.
+        letterboxes the icon inside a white circle. The badge sits at 62% of the
+        tile — inside the 80% safe circle — on the logo's own navy, so no seam.
       */
-      {
-        src: "/icon-maskable-512.png",
-        sizes: "512x512",
-        type: "image/png",
-        purpose: "maskable",
-      },
+      { src: "/icons/maskable-192.png", sizes: "192x192", type: "image/png", purpose: "maskable" },
+      { src: "/icons/maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+      /*
+        Themed icons (Android 13+) read only the alpha channel and tint it to
+        the wallpaper. A white mark on transparent, traced from the badge.
+      */
+      { src: "/icons/monochrome-512.png", sizes: "512x512", type: "image/png", purpose: "monochrome" },
     ],
     /*
       Chrome's richer install sheet shows these, and without any it warns
-      "Richer PWA Install UI won't be available". Narrow for phones, wide for
-      desktop; captured from the live site.
+      "Richer PWA Install UI won't be available". The narrow ones are real
+      captures of a 390×844 phone at 2x — the same three the install card shows
+      (`public/install`) — and the wide one is desktop.
     */
     screenshots: [
-      { src: "/screenshots/home-narrow.png", sizes: "540x1170", type: "image/png", form_factor: "narrow", label: "Home: the gameweek and latest results" },
-      { src: "/screenshots/standings-narrow.png", sizes: "540x1170", type: "image/png", form_factor: "narrow", label: "Standings" },
+      { src: "/install/home.webp", sizes: "780x1688", type: "image/webp", form_factor: "narrow", label: "Home: the season at a glance" },
+      { src: "/install/standings.webp", sizes: "780x1688", type: "image/webp", form_factor: "narrow", label: "League standings" },
+      { src: "/install/auction.webp", sizes: "780x1688", type: "image/webp", form_factor: "narrow", label: "The player auction" },
       { src: "/screenshots/home-wide.png", sizes: "1280x800", type: "image/png", form_factor: "wide", label: "Home on desktop" },
     ],
     /*
-      Long-press the icon and these are the jumps offered. Deliberately the
-      three a phone is opened for — what is on, what happened, and the table.
-      Not the admin panel: it is not a phone job, and a shortcut into it on a
-      shared handset is a door nobody asked for.
+      Long-press the icon and these are the jumps offered: what is on today,
+      the tables, the auction, and a manager's own dashboard. Not the admin
+      panel: it is not a phone job, and a shortcut into it on a shared handset
+      is a door nobody asked for. The dashboard asks for a sign-in like any
+      other visit, so its shortcut opens nothing that was not already open.
     */
     shortcuts: [
-      { name: "Fixtures", short_name: "Fixtures", url: "/fixtures" },
-      { name: "Results", short_name: "Results", url: "/results" },
-      { name: "Standings", short_name: "Standings", url: "/standings" },
+      {
+        name: "Matchday",
+        short_name: "Matchday",
+        url: "/matchday",
+        icons: [{ src: "/icons/shortcut-matchday.png", sizes: "96x96", type: "image/png" }],
+      },
+      {
+        name: "Tables",
+        short_name: "Tables",
+        url: "/standings",
+        icons: [{ src: "/icons/shortcut-tables.png", sizes: "96x96", type: "image/png" }],
+      },
+      {
+        name: "Auction",
+        short_name: "Auction",
+        url: "/auction",
+        icons: [{ src: "/icons/shortcut-auction.png", sizes: "96x96", type: "image/png" }],
+      },
+      {
+        name: "Dashboard",
+        short_name: "Dashboard",
+        url: "/dashboard",
+        icons: [{ src: "/icons/shortcut-dashboard.png", sizes: "96x96", type: "image/png" }],
+      },
     ],
   };
 }

@@ -6,6 +6,10 @@ import { publicClient } from "@/server/db";
 import type { Database } from "@/lib/database.types";
 import { compareMatches } from "@/lib/match-order";
 import { aggregateFor, type SettledTie, type TieResult } from "@/lib/tie";
+import { gameweekText } from "@/lib/gameweek-text";
+
+// Moved to `@/lib/gameweek-text` (pure, usable outside the server); re-exported here.
+export { gameweekText };
 
 type Code = Database["public"]["Enums"]["competition_code"];
 type Status = Database["public"]["Enums"]["match_status"];
@@ -59,6 +63,8 @@ export type PublicMatch = {
   roundNumber: number | null;
   roundLabel: string | null;
   gameweekNumber: number | null;
+  /** The Gameweek's first day: matches have no kickoff time (D1), so this is the date the page can show. */
+  gameweekDate: string | null;
   gameweekLabel: string | null;
   bracketSlot: string | null;
   /** True on a tie — a bracket node, not a game. See `@/lib/tie`. */
@@ -102,7 +108,7 @@ export const MATCH_SELECT = `
     winner:winner_team_id(name, slug)
   ),
   competitions!inner(code, name, slug, season_id, seasons!inner(number, name, slug)),
-  gameweeks(number, name),
+  gameweeks(number, name, start_date),
   rounds(number, label),
   stages(name),
   groups(name),
@@ -162,7 +168,7 @@ export type RawMatch = {
     season_id: string;
     seasons: { number: number; name: string; slug: string } | null;
   } | null;
-  gameweeks: { number: number; name: string | null } | null;
+  gameweeks: { number: number; name: string | null; start_date: string | null } | null;
   rounds: { number: number; label: string | null } | null;
   stages: { name: string } | null;
   groups: { name: string } | null;
@@ -215,11 +221,8 @@ export function toPublicMatch(m: RawMatch): PublicMatch {
     roundNumber: m.rounds?.number ?? null,
     roundLabel,
     gameweekNumber: m.gameweeks?.number ?? null,
-    gameweekLabel: m.gameweeks
-      ? m.gameweeks.name
-        ? `GW${m.gameweeks.number} · ${m.gameweeks.name}`
-        : `Gameweek ${m.gameweeks.number}`
-      : null,
+    gameweekDate: m.gameweeks?.start_date ?? null,
+    gameweekLabel: m.gameweeks ? gameweekText(m.gameweeks.number, m.gameweeks.name) : null,
     bracketSlot: m.bracket_slot,
     isTwoLegged: m.is_two_legged,
     tieId: m.tie_id,
@@ -305,4 +308,3 @@ export function matchQuery() {
 export function gameQuery() {
   return onlyGames(matchQuery());
 }
-

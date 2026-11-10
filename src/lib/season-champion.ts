@@ -56,7 +56,7 @@ export type FinalVerdict =
   | { kind: "ambiguous" }
   | { kind: "none" };
 
-const THIRD_PLACE = /\b(third|3rd|bronze)\b/i;
+export const THIRD_PLACE = /\b(third|3rd|bronze)\b/i;
 const FINAL = /^\s*(grand\s+)?final\s*$/i;
 
 function isThirdPlace(m: BracketRow): boolean {

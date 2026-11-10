@@ -51,9 +51,19 @@ const STYLES = {
   time: { hour: "2-digit", minute: "2-digit", hourCycle: "h23" },
 } as const;
 
+/**
+ * Newer ICU writes "Sept" for en-GB short months while every other month is
+ * three letters; the league writes "Sep" everywhere.
+ */
+export function shortMonth(text: string): string {
+  return text.replace(/\bSept\b/g, "Sep");
+}
+
 /** Formats an instant in Dhaka time. */
 export function formatLeague(value: string | Date, style: keyof typeof STYLES): string {
-  return new Intl.DateTimeFormat("en-GB", { timeZone: LEAGUE_TZ, ...STYLES[style] }).format(new Date(value));
+  return shortMonth(
+    new Intl.DateTimeFormat("en-GB", { timeZone: LEAGUE_TZ, ...STYLES[style] }).format(new Date(value)),
+  );
 }
 
 /**
@@ -63,7 +73,9 @@ export function formatLeague(value: string | Date, style: keyof typeof STYLES): 
 export function formatCalendarDate(value: string): string {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(value);
   if (!m) return value;
-  return new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", ...STYLES.date }).format(
-    new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]))),
+  return shortMonth(
+    new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", ...STYLES.date }).format(
+      new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]))),
+    ),
   );
 }

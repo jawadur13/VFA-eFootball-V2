@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { CalendarDays } from "lucide-react";
 import { requireAdmin, can } from "@/server/auth";
+import { statusLabel } from "@/lib/labels";
 import { authedClient } from "@/server/db";
 import { getCurrentSeason } from "@/server/public/seasons";
 import { MatchFilters } from "./match-filters";
@@ -19,6 +21,7 @@ import { ADMIN_MATCH_SORT, compareAdminMatches } from "@/lib/match-order";
 import { legLabel } from "@/lib/tie";
 import { Pagination, parsePage } from "@/components/public/pagination";
 import { MatchSortHeaders } from "./match-sort-headers";
+import { listHref, withFrom } from "./match-nav";
 
 export const metadata = { title: "Matches" };
 
@@ -26,13 +29,6 @@ export const metadata = { title: "Matches" };
 const ACTION_CELL =
   "sticky right-0 bg-bg-elev text-right shadow-[-8px_0_8px_-8px_rgba(0,0,0,.4)]";
 
-const STATUS_LABEL: Record<string, string> = {
-  scheduled: "Scheduled",
-  live: "Live",
-  played: "Played",
-  postponed: "Postponed",
-  bye: "BYE",
-};
 
 const COMPETITION_ORDER: Record<string, number> = {
   VPL: 1,
@@ -81,9 +77,14 @@ export default async function AdminMatchesPage({
 
   if (!season) {
     return (
-      <p className="rounded-xl bg-bg-elev shadow-e1 p-8 text-center text-fg-muted">
-        No active season.
-      </p>
+      <EmptyState
+        icon={CalendarDays}
+        title="No active season"
+        action={{ href: "/admin/seasons", label: "Go to Seasons" }}
+      >
+        Matches belong to a season. Create or start one first, and its fixtures will
+        be listed here.
+      </EmptyState>
     );
   }
 
@@ -207,6 +208,18 @@ export default async function AdminMatchesPage({
   const pageRows = rows.slice(from, from + PER_PAGE);
   const hasMore = rows.length > from + PER_PAGE;
 
+  // This list, as it stands, so a match page can send you back to it (A6).
+  const here = listHref({
+    q: search || undefined,
+    competition: params.competition,
+    status: params.status,
+    gameweek: params.gameweek,
+    sort: params.sort,
+    dir: params.dir,
+    page: params.page,
+  });
+  const matchHref = (id: string) => withFrom(`/admin/matches/${id}`, here);
+
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
@@ -267,7 +280,7 @@ export default async function AdminMatchesPage({
                       match.status === "played" ? "default" : "secondary"
                     }
                   >
-                    {STATUS_LABEL[match.status] ?? match.status}
+                    {statusLabel(match.status)}
                   </Badge>
                 </div>
                 <p className="text-small text-fg-muted">
@@ -278,7 +291,7 @@ export default async function AdminMatchesPage({
                   {match.is_two_legged ? " · tie, scored on its legs" : ""}
                 </p>
                 <Button asChild className="w-full" variant={canScore ? "default" : "outline"}>
-                  <Link href={`/admin/matches/${match.id}`}>
+                  <Link href={matchHref(match.id)}>
                     {canScore
                       ? match.status === "played"
                         ? "Edit result"
@@ -330,7 +343,7 @@ export default async function AdminMatchesPage({
                     </TableCell>
                     <TableCell>
                       <Link
-                        href={`/admin/matches/${match.id}`}
+                        href={matchHref(match.id)}
                         className="font-medium text-fg hover:underline"
                       >
                         {match.home?.name ?? "TBD"} vs{" "}
@@ -375,14 +388,16 @@ export default async function AdminMatchesPage({
                           match.status === "played" ? "default" : "secondary"
                         }
                       >
-                        {STATUS_LABEL[match.status] ?? match.status}
+                        {statusLabel(match.status)}
                       </Badge>
                     </TableCell>
                     <TableCell className={ACTION_CELL}>
                       <Button asChild variant="ghost" size="sm">
-                        <Link href={`/admin/matches/${match.id}`}>
+                        <Link href={matchHref(match.id)}>
                           {canEnterResults && !match.is_two_legged
-                            ? "Enter result"
+                            ? match.status === "played"
+                              ? "Edit result"
+                              : "Enter result"
                             : "Open"}
                         </Link>
                       </Button>

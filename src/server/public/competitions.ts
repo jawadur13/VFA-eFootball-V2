@@ -7,6 +7,13 @@ import { TAG } from "@/server/cache";
 
 import { publicClient } from "@/server/db";
 import type { Database } from "@/lib/database.types";
+import {
+  finalsByCompetition,
+  toFinalCandidate,
+  toSeasonFinal,
+  type RawFinalRow,
+  type SeasonFinal,
+} from "@/lib/season-finals";
 
 type Code = Database["public"]["Enums"]["competition_code"];
 type Format = Database["public"]["Enums"]["competition_format"];
@@ -111,4 +118,69 @@ export async function getStages(competitionId: string): Promise<Stage[]> {
     order: s.order,
     groups: [...(s.groups ?? [])].sort((a, b) => a.order - b.order),
   }));
+}
+
+export type { SeasonFinal } from "@/lib/season-finals";
+
+/**
+ * The final of every knockout competition in a season, by competition id.
+ *
+ * Found with the rule the close dialog proposes a champion by, so a "final"
+ * link and the crowned champion cannot disagree. A league has no final and a
+ * bracket the rule cannot read has none either; those simply have no entry.
+ * Reads the same rows `getCompetitionMatches` does, so it is tagged the same
+ * way: any match or competition write that moves a bracket expires it.
+ */
+export async function getSeasonFinals(seasonId: string): Promise<Map<string, SeasonFinal>> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(TAG.competitions, TAG.matches);
+  const supabase = publicClient();
+  const data = must(await supabase
+    .from("matches")
+    .select(
+      `id, competition_id, status, home_score, away_score, home_pens, away_pens, winner_team_id,
+       home_team_id, away_team_id, next_match_id, bracket_slot, is_two_legged,
+       tie_id, leg, decider_match_id,
+       competitions!inner(season_id),
+       stages!inner(id, order, type),
+       rounds(number, label),
+       home:home_team_id(name, slug, logo_url),
+       away:away_team_id(name, slug, logo_url)`,
+    )
+    .eq("competitions.season_id", seasonId)
+    .eq("stages.type", "knockout"));
+
+  const candidates = ((data ?? []) as unknown as RawFinalRow[]).map(toFinalCandidate);
+
+  const out = new Map<string, SeasonFinal>();
+  for (const [competitionId, final] of finalsByCompetition(candidates)) {
+    out.set(competitionId, toSeasonFinal(competitionId, final.raw));
+  }
+  return out;
+}
+
+/**
+ * A stage's type and its rounds, for the match page's "Semi-final → Final".
+ *
+ * `rounds` rows are written by the same admin actions that tag
+ * `TAGS_FOR_TABLE.rounds` (competitions, matches), so both are tagged here.
+ */
+export async function getStageRounds(
+  stageId: string,
+): Promise<{ type: StageType | null; rounds: { number: number; label: string | null }[] }> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(TAG.competitions, TAG.matches);
+  const supabase = publicClient();
+  const [stageRes, roundsRes] = await Promise.all([
+    supabase.from("stages").select("type").eq("id", stageId).maybeSingle(),
+    supabase.from("rounds").select("number, label").eq("stage_id", stageId).order("number"),
+  ]);
+  const stage = mustMaybe(stageRes);
+  const rounds = must(roundsRes);
+  return {
+    type: stage?.type ?? null,
+    rounds: (rounds ?? []).map((r) => ({ number: r.number, label: r.label })),
+  };
 }

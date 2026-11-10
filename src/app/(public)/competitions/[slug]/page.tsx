@@ -1,9 +1,12 @@
-import { atLeastOne } from "@/lib/static-params";
+import { atLeastOne, isNoParam } from "@/lib/static-params";
+import { PageContainer } from "@/components/ui/page-container";
 import { listCompetitions } from "@/server/public/competitions";
-import { notFound } from "next/navigation";
-import { getCurrentSeason } from "@/server/public/seasons";
+import { notFound, redirect } from "next/navigation";
+import { getCurrentSeason, listSeasons } from "@/server/public/seasons";
+import { fallbackSeasonSlug } from "@/lib/competition-route";
 import { getCompetition } from "@/server/public/competitions";
 import { CompetitionView } from "@/components/public/season/competition-view";
+import { Breadcrumbs } from "@/components/web-shell/breadcrumbs";
 import { OG_BASE } from "@/lib/og";
 
 /** The live season's competitions; the archive has its own route. */
@@ -40,17 +43,33 @@ export default async function CompetitionHubPage({
 }: {
   params: Promise<{ slug: string }>;
 }) {
-  const [{ slug }, season] = await Promise.all([params, getCurrentSeason()]);
-  if (!season) notFound();
-
+  const { slug } = await params;
+  if (isNoParam(slug)) notFound();
+  const season = await getCurrentSeason();
+  if (!season) {
+    // Off-season: send the visitor to the latest played season, whose route
+    // 404s for slugs that truly don't exist.
+    const target = fallbackSeasonSlug(await listSeasons());
+    if (target) redirect(`/seasons/${target}/competitions/${slug}`);
+    notFound();
+  }
   const competition = await getCompetition(season.id, slug);
+  // A season is running and has no such competition: a plain 404.
   if (!competition) notFound();
 
   return (
-    <CompetitionView
-      competition={competition}
-      seasonName={season.name}
-      archived={false}
-    />
+    <PageContainer kind="data">
+      <>
+        <Breadcrumbs
+          className="mb-6"
+          items={[{ label: "Competitions", href: "/competitions" }, { label: competition.name }]}
+        />
+        <CompetitionView
+          competition={competition}
+          seasonName={season.name}
+          archived={false}
+        />
+      </>
+    </PageContainer>
   );
 }

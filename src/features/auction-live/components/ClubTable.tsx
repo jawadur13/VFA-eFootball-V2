@@ -1,3 +1,5 @@
+import { Check } from "lucide-react";
+import { ClubBadge } from "@/components/public/team-crest";
 import { formatCR } from "../lib/engine";
 import type { ClubRow } from "../lib/snapshot";
 import { digits, L, type Lang } from "../lib/i18n";
@@ -15,14 +17,25 @@ export function ClubTable({ clubs, highlight, lang }: { clubs: ClubRow[]; highli
         </tr></thead>
         <tbody>{clubs.map((c) => (
           <tr key={c.team_id} className={`border-t border-border tabular-nums ${c.team_id === highlight ? "bg-bg-hover" : ""}`}>
-            <td className="px-4 py-2 font-medium text-fg">{c.name}</td>
+            <td className="px-4 py-2 font-medium text-fg"><span className="flex min-w-0 items-center gap-2"><ClubBadge name={c.name} logoUrl={c.logo_url} size={20} className="shrink-0" /><span className="min-w-0 break-words">{c.name}</span></span></td>
             <td className="px-2 text-right">{n(formatCR(c.start_tenths - c.spent_tenths))}</td>
             <td className="px-2 text-right text-gold">{n(formatCR(c.max_bid_tenths))}</td>
             <td className="px-2 text-right">{n(`${c.signed}/24`)}</td>
-            <td className={`px-4 text-right ${c.gk_needed > 0 ? "text-warning" : ""}`}>{n(String(c.gk))}{c.gk_needed > 0 ? <><span aria-hidden="true"> !</span><span className="sr-only"> {t.gkNeeded}</span></> : null}</td>
+            <td className="px-4 text-right">
+              {c.gk_needed > 0 ? (
+                <span className="inline-flex items-center rounded-full bg-warning/15 px-2 py-0.5 text-warning" title={t.gkNeeded}>
+                  {n(`${c.gk}/2`)}<span className="sr-only"> — {t.gkNeeded}</span>
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1 rounded-full bg-success/15 px-2 py-0.5 text-success">
+                  {n(String(c.gk))}<Check aria-hidden className="size-3.5" /><span className="sr-only"> — {t.gkDone}</span>
+                </span>
+              )}
+            </td>
           </tr>))}
         </tbody>
       </table>
+      <p className="px-4 pb-3 text-small text-fg-subtle">{t.legend}</p>
     </div>
   );
 }

@@ -16,9 +16,7 @@ import {
  */
 export function LeaderboardFilters({ competitions }: { competitions: FilterOption[] }) {
   return (
-    <FilterBar params={["q", "competition", "metric"]}>
-      <SearchInput placeholder="Search players" />
-
+    <FilterBar params={["q", "competition", "metric"]} search={<SearchInput placeholder="Search players" />}>
       <FilterSelect
         param="competition"
         allLabel="All competitions"

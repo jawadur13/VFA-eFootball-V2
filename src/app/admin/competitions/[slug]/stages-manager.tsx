@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useId, useRef, useState, useTransition } from "react";
+import { useId, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Trash2, Plus, Wand2 } from "lucide-react";
 import {
@@ -12,6 +12,9 @@ import {
 } from "./actions";
 import type { ActionResult } from "@/server/admin/shared";
 import { generateRounds } from "./fixtures-actions";
+import { DeleteButton } from "@/components/delete-button";
+import { ConfirmAction } from "@/components/ui/confirm-action";
+import { useToastAction } from "@/components/admin/use-toast-action";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -45,16 +48,6 @@ type Stage = {
 };
 
 const initial: ActionResult = { error: null };
-
-function useToastAction(fn: (p: ActionResult, f: FormData) => Promise<ActionResult>) {
-  const [state, action, pending] = useActionState(fn, initial);
-  const wasPending = useRef(false);
-  useEffect(() => {
-    if (wasPending.current && !pending && state.error) toast.error(state.error);
-    wasPending.current = pending;
-  }, [pending, state]);
-  return [action, pending] as const;
-}
 
 const STAGE_TYPES_BY_FORMAT: Record<string, { value: string; label: string }[]> = {
   round_robin: [{ value: "league", label: "League (round-robin)" }],
@@ -123,7 +116,7 @@ function CreateStage({
   const uid = useId();
   const stageTypes = STAGE_TYPES_BY_FORMAT[competitionFormat] ?? [];
   const [type, setType] = useState(stageTypes[0]?.value ?? "knockout");
-  const [action, pending] = useToastAction(createStage);
+  const [action, pending] = useToastAction(createStage, (f) => `${String(f.get("name") ?? "").trim()} added.`);
   return (
     <form
       action={action}
@@ -284,8 +277,6 @@ function StageCard({
   competitionCode: string;
   participants: Team[];
 }) {
-  const [deleteAction, deletePending] = useToastAction(deleteStage);
-
   const generationAllowed = canGenerateFixtures(competitionCode, stage.type);
 
   return (
@@ -298,20 +289,19 @@ function StageCard({
             {stage.matchCount} match{stage.matchCount === 1 ? "" : "es"}
           </span>
         </div>
-        <form action={deleteAction}>
-          <input type="hidden" name="id" value={stage.id} />
-          <input type="hidden" name="slug" value={slug} />
-          <Button
-            type="submit"
-            variant="ghost"
-            size="icon"
-            disabled={deletePending}
-            aria-label="Delete stage"
-            className="text-fg-muted hover:text-danger"
-          >
-            <Trash2 className="size-4" />
-          </Button>
-        </form>
+        <DeleteButton
+          action={deleteStage}
+          id={stage.id}
+          fields={{ slug }}
+          label={`stage ${stage.name}`}
+          description={
+            stage.matchCount > 0
+              ? `${stage.matchCount} match${stage.matchCount === 1 ? "" : "es"} in this stage will be deleted with it.`
+              : "The stage has no matches."
+          }
+          confirmPhrase={stage.matchCount > 0 ? "DELETE" : undefined}
+          successMessage="Stage deleted."
+        />
       </div>
 
       {stage.type === "group" ? (
@@ -348,7 +338,7 @@ function StageCard({
 }
 
 function CreateGroup({ stageId, slug }: { stageId: string; slug: string }) {
-  const [action, pending] = useToastAction(createGroup);
+  const [action, pending] = useToastAction(createGroup, (f) => `${String(f.get("name") ?? "").trim()} added.`);
   return (
     <form action={action} className="flex flex-wrap items-end gap-2">
       <input type="hidden" name="stage_id" value={stageId} />
@@ -379,8 +369,10 @@ function GroupBlock({
   participants: Team[];
 }) {
   const [teamId, setTeamId] = useState("");
-  const [assignAction, assignPending] = useToastAction(assignTeamToGroup);
-  const [removeAction] = useToastAction(removeTeamFromGroup);
+  const [assignAction, assignPending] = useToastAction(assignTeamToGroup, (f) => {
+    const team = participants.find((p) => p.id === f.get("team_id"));
+    return `${team?.name ?? "Club"} added to ${group.name}.`;
+  });
   const assigned = new Set(group.teams.map((t) => t.team_id));
   const available = participants.filter((t) => !assigned.has(t.id));
 
@@ -389,18 +381,7 @@ function GroupBlock({
       <p className="mb-2 text-body font-medium text-fg">{group.name}</p>
       <div className="flex flex-wrap gap-2">
         {group.teams.map((t) => (
-          <form key={t.team_id} action={removeAction}>
-            <input type="hidden" name="group_id" value={group.id} />
-            <input type="hidden" name="team_id" value={t.team_id} />
-            <input type="hidden" name="slug" value={slug} />
-            <button
-              type="submit"
-              className="flex items-center gap-1 rounded-full border border-input px-2 py-0.5 text-small text-fg-muted hover:border-danger hover:text-danger"
-            >
-              {t.team_name}
-              <Trash2 className="size-3" />
-            </button>
-          </form>
+          <RemoveFromGroup key={t.team_id} group={group} team={t} slug={slug} />
         ))}
         {group.teams.length === 0 ? (
           <span className="text-small text-fg-subtle">No teams assigned.</span>
@@ -427,5 +408,42 @@ function GroupBlock({
         </Button>
       </form>
     </div>
+  );
+}
+
+/**
+ * One club in a group, as a chip that removes it (spec A3, A10). It was a
+ * one-tap 22px target beside other 22px targets; now it asks first, names the
+ * club and the group, and the toast offers Undo — putting the club back is the
+ * same assign the form below does.
+ */
+function RemoveFromGroup({ group, team, slug }: { group: Group; team: GroupTeam; slug: string }) {
+  function send(action: typeof removeTeamFromGroup) {
+    const formData = new FormData();
+    formData.set("group_id", group.id);
+    formData.set("team_id", team.team_id);
+    formData.set("slug", slug);
+    return action(initial, formData);
+  }
+  return (
+    <ConfirmAction
+      trigger={
+        <button
+          type="button"
+          aria-label={`Remove ${team.team_name} from ${group.name}`}
+          className="flex items-center gap-1 rounded-full border border-input px-2 py-0.5 text-small text-fg-muted hover:border-danger hover:text-danger focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring pointer-coarse:min-h-11 pointer-coarse:px-3"
+        >
+          {team.team_name}
+          <Trash2 className="size-3" aria-hidden="true" />
+        </button>
+      }
+      title={`Remove ${team.team_name} from ${group.name}?`}
+      body="The club stays in the competition and can be assigned again."
+      confirmLabel="Remove"
+      pendingLabel="Removing…"
+      onConfirm={() => send(removeTeamFromGroup)}
+      successMessage={`${team.team_name} removed from ${group.name}.`}
+      undo={{ run: () => send(assignTeamToGroup) }}
+    />
   );
 }

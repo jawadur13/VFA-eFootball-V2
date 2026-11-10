@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ExternalLink } from "lucide-react";
 import { parseMarkdown, classifyHref, type Block, type Inline } from "@/lib/markdown";
 import { RemoteImage } from "@/components/public/remote-image";
+import { Surface } from "@/components/ui/surface";
 import {
   Table,
   TableBody,
@@ -154,9 +155,10 @@ function Blocks({ blocks, internalOnly }: { blocks: Block[]; internalOnly: boole
             return (
               // min-w-0 + max-w-full: a flex child otherwise grows to the table's
               // natural width and pushes the whole page sideways on a phone.
-              <div
+              <Surface
                 key={index}
-                className="min-w-0 max-w-full overflow-hidden rounded-xl bg-bg-elev shadow-e1"
+                pad="none"
+                className="min-w-0 max-w-full overflow-hidden"
               >
                 <Table aria-label="Table">
                   <TableHeader>
@@ -189,7 +191,7 @@ function Blocks({ blocks, internalOnly }: { blocks: Block[]; internalOnly: boole
                     ))}
                   </TableBody>
                 </Table>
-              </div>
+              </Surface>
             );
           }
           case "image":
@@ -223,7 +225,25 @@ export function Markdown({
   internalOnly?: boolean;
   className?: string;
 }) {
-  const blocks = parseMarkdown(source, rich);
+  return (
+    <MarkdownBlocks
+      blocks={parseMarkdown(source, rich)}
+      internalOnly={internalOnly}
+      className={className}
+    />
+  );
+}
+
+/** Already-parsed blocks, for a caller that has transformed the tree (name links). */
+export function MarkdownBlocks({
+  blocks,
+  internalOnly = false,
+  className,
+}: {
+  blocks: Block[];
+  internalOnly?: boolean;
+  className?: string;
+}) {
   if (blocks.length === 0) return null;
 
   return (

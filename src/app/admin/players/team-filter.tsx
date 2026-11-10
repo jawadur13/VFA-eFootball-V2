@@ -1,6 +1,6 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
+import { useFilterParams } from "@/components/ui/filters";
 import {
   Select,
   SelectContent,
@@ -9,25 +9,20 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Spinner } from "@/components/ui/spinner";
-import { useNavigate } from "@/lib/use-navigate";
 
 type TeamOption = { id: string; name: string };
 
+/**
+ * Sits in a FilterBar, so it goes through `useFilterParams`: the URL inline,
+ * the sheet's draft inside the filter sheet. "all" clears the param.
+ */
 export function TeamFilter({ teams }: { teams: TeamOption[] }) {
-  const { navigate, pending } = useNavigate();
-  const params = useSearchParams();
+  const { params, setParams, pending } = useFilterParams();
   const current = params.get("team") ?? "all";
 
-  function onChange(value: string) {
-    const next = new URLSearchParams(params);
-    if (value === "all") next.delete("team");
-    else next.set("team", value);
-    navigate(`/admin/players?${next.toString()}`);
-  }
-
   return (
-    <Select value={current} onValueChange={onChange}>
-      <SelectTrigger className="w-full sm:w-56">
+    <Select value={current} onValueChange={(value) => setParams({ team: value })}>
+      <SelectTrigger aria-label="Team" className="w-full sm:w-56">
         <SelectValue placeholder="All teams" />
         {pending ? <Spinner className="ml-auto" /> : null}
       </SelectTrigger>

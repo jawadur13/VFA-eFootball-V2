@@ -73,6 +73,13 @@ jobs:
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
         run: npm run build
 
+      # Reads the build output only. Fails if a prerendered prelude uses a
+      # Suspense id that the per-request resume will hand out again — the bug
+      # that left /teams empty on Next 16.2 (see the script's header).
+      - name: Prelude Suspense ids
+        if: steps.creds.outputs.available == 'true'
+        run: node scripts/prelude-id-check.mjs
+
   # There is deliberately no job that runs the database harnesses here. They
   # write to the project they are pointed at, and production is the only
   # database, so CI must never hold credentials for them. The engine and

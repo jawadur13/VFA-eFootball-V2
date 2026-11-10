@@ -1,26 +1,10 @@
 import { requireAdmin, can } from "@/server/auth";
 import { authedClient } from "@/server/db";
 import { NoAccess } from "@/components/admin/no-access";
-import { Badge } from "@/components/ui/badge";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { ManagerDialog } from "./manager-dialog";
-import { StatusToggle } from "@/components/admin/status-toggle";
-import { setManagerStatus } from "./actions";
+import { ManagersTable } from "./managers-table";
 import { PageHeader } from "@/components/ui/page-header";
-import {
-  FilterBar,
-  FilterSelect,
-  SearchInput,
-  SortHeader,
-} from "@/components/ui/filters";
-import { EmptyState } from "@/components/public/empty-state";
+import { FilterBar, FilterSelect, SearchInput } from "@/components/ui/filters";
 import { likePattern, parseListParams } from "@/lib/list-params";
 
 export const metadata = { title: "Managers" };
@@ -73,8 +57,7 @@ export default async function AdminManagersPage({
         action={<ManagerDialog teams={teamOptions} />}
       />
 
-      <FilterBar params={["q", "status"]}>
-        <SearchInput placeholder="Search managers" />
+      <FilterBar params={["q", "status"]} search={<SearchInput placeholder="Search managers" />}>
         <FilterSelect
           param="status"
           allLabel="Active and retired"
@@ -86,79 +69,20 @@ export default async function AdminManagersPage({
         />
       </FilterBar>
 
-      <div className="overflow-x-auto rounded-xl bg-bg-elev shadow-e1">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>
-                <SortHeader field="name">Name</SortHeader>
-              </TableHead>
-              <TableHead>
-                <SortHeader field="nickname">Nickname</SortHeader>
-              </TableHead>
-              <TableHead>Team</TableHead>
-              <TableHead className="w-24 sticky right-0 bg-bg-elev shadow-[-8px_0_8px_-8px_rgba(0,0,0,.4)] text-right">Actions</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {managers && managers.length > 0 ? (
-              managers.map((manager) => {
-                const team = Array.isArray(manager.teams)
-                  ? manager.teams[0]
-                  : manager.teams;
-                return (
-                  <TableRow key={manager.id}>
-                    <TableCell className="font-medium text-fg">
-                      <span className="flex items-center gap-2">
-                        {manager.name}
-                        {manager.status === "retired" ? (
-                          <Badge variant="outline">Retired</Badge>
-                        ) : null}
-                      </span>
-                    </TableCell>
-                    <TableCell className="text-fg-muted">
-                      {manager.nickname ?? "—"}
-                    </TableCell>
-                    <TableCell className="text-fg-muted">{team?.name ?? "—"}</TableCell>
-                    <TableCell className="sticky right-0 bg-bg-elev shadow-[-8px_0_8px_-8px_rgba(0,0,0,.4)]">
-                      <div className="flex justify-end gap-1">
-                        <ManagerDialog
-                          teams={teamOptions}
-                          manager={{
-                            id: manager.id,
-                            name: manager.name,
-                            nickname: manager.nickname,
-                            bio: manager.bio,
-                            team_id: team?.id ?? null,
-                            photo_url: manager.photo_url,
-                          }}
-                        />
-                        <StatusToggle
-                          action={setManagerStatus}
-                          id={manager.id}
-                          label={manager.name}
-                          retired={manager.status === "retired"}
-                          noun="manager"
-                        />
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                );
-              })
-            ) : (
-              <TableRow>
-                <TableCell colSpan={4} className="p-0">
-                  <EmptyState>
-                    {filtered
-                      ? "No manager matches that. Try a shorter search, or clear the filters."
-                      : "No managers yet. Create one to give a team owner a login."}
-                  </EmptyState>
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
-      </div>
+      <ManagersTable
+        teams={teamOptions}
+        filtered={filtered}
+        sort={{ key: sort, dir: ascending ? "asc" : "desc" }}
+        managers={(managers ?? []).map((manager) => ({
+          id: manager.id,
+          name: manager.name,
+          nickname: manager.nickname,
+          bio: manager.bio,
+          status: manager.status,
+          photo_url: manager.photo_url,
+          team: (Array.isArray(manager.teams) ? manager.teams[0] : manager.teams) ?? null,
+        }))}
+      />
     </div>
   );
 }

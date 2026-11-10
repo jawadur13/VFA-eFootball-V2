@@ -1,10 +1,11 @@
 import Link from "next/link";
+import { PageContainer } from "@/components/ui/page-container";
 import { Suspense } from "react";
 import { ListSkeleton } from "@/components/public/list-skeleton";
 import { getCurrentSeason } from "@/server/public/seasons";
 import { getFixtures } from "@/server/public/matches";
 import { MatchList } from "@/components/public/match-list";
-import { EmptyState } from "@/components/public/empty-state";
+import { OffSeason } from "@/components/public/off-season";
 import { Pagination, parsePage } from "@/components/public/pagination";
 import { PageHeader } from "@/components/ui/page-header";
 import { FilterBar, FilterSelect, SearchInput } from "@/components/ui/filters";
@@ -28,19 +29,21 @@ export default async function FixturesPage({
 }) {
   const season = await getCurrentSeason();
   if (!season) {
-    return <EmptyState>No season is running yet.</EmptyState>;
+    return <OffSeason route="fixtures" />;
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader
-        title="Fixtures"
-        description={<>Upcoming matches across all competitions — {season.name}.</>}
-      />
-      <Suspense fallback={<ListSkeleton />}>
-        <FixtureList seasonId={season.id} searchParams={searchParams} />
-      </Suspense>
-    </div>
+    <PageContainer kind="data">
+      <div className="flex flex-col gap-6">
+        <PageHeader
+          title="Fixtures"
+          description={<>Upcoming matches across all competitions — {season.name}.</>}
+        />
+        <Suspense fallback={<ListSkeleton />}>
+          <FixtureList seasonId={season.id} searchParams={searchParams} />
+        </Suspense>
+      </div>
+    </PageContainer>
   );
 }
 
@@ -72,8 +75,7 @@ async function FixtureList({
 
   return (
     <div className="flex flex-col gap-6">
-      <FilterBar params={["q", "competition"]}>
-        <SearchInput placeholder="Search by club" />
+      <FilterBar params={["q", "competition"]} search={<SearchInput placeholder="Search by club" />}>
         <FilterSelect
           param="competition"
           allLabel="All competitions"

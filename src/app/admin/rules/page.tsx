@@ -84,8 +84,15 @@ export default async function AdminRulesPage({
         <PublishButton changes={changes} />
       </div>
 
-      <FilterBar params={["q", "part"]}>
-        <SearchInput placeholder="Search the draft" className="sm:w-96" />
+      <FilterBar
+        params={["q", "part"]}
+        search={<SearchInput placeholder="Search the draft" className="sm:w-96" />}
+        aside={
+          <span className="text-small text-fg-subtle">
+            {countRules(tree)} of {countRules(full)} points
+          </span>
+        }
+      >
         {/* A search spans the book, so the part picker steps aside for it. */}
         {q ? null : (
           <FilterSelect
@@ -96,9 +103,6 @@ export default async function AdminRulesPage({
             className="sm:w-72"
           />
         )}
-        <span className="text-small text-fg-subtle">
-          {countRules(tree)} of {countRules(full)} points
-        </span>
       </FilterBar>
 
       <Tabs defaultValue="edit">

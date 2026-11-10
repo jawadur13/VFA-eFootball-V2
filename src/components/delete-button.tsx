@@ -1,18 +1,8 @@
 "use client";
 
-import { useState, useTransition } from "react";
 import { Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogTrigger,
-  DialogFooter,
-  DialogClose,
-} from "@/components/ui/dialog";
+import { ConfirmAction } from "@/components/ui/confirm-action";
 
 type ActionResult = { error: string | null };
 type DeleteAction = (
@@ -23,74 +13,58 @@ type DeleteAction = (
 const initial: ActionResult = { error: null };
 
 /**
- * Generic delete button with a confirmation dialog.
- * Pass a server action that reads `id` from FormData.
+ * Generic delete button with a confirmation dialog, built on ConfirmAction.
+ * Pass a server action that reads `id` (and any `fields`) from FormData.
  */
 export function DeleteButton({
   action,
   id,
   label,
   description,
+  fields,
+  confirmPhrase,
+  successMessage,
 }: {
   action: DeleteAction;
   id: string;
   label: string;
   description?: string;
+  /** Extra hidden inputs the action needs (e.g. `slug`). */
+  fields?: Record<string, string>;
+  /** When set, Delete stays disabled until this is typed (case-insensitive). */
+  confirmPhrase?: string;
+  successMessage?: string;
 }) {
-  const [open, setOpen] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [pending, startTransition] = useTransition();
-
-  function formAction(formData: FormData) {
-    startTransition(async () => {
-      const result = await action(initial, formData);
-      if (result.error) setError(result.error);
-      else {
-        setError(null);
-        setOpen(false);
-      }
-    });
+  function onConfirm() {
+    const formData = new FormData();
+    formData.set("id", id);
+    for (const [k, v] of Object.entries(fields ?? {})) formData.set(k, v);
+    return action(initial, formData);
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
+    <ConfirmAction
+      trigger={
+        // Icon and word (spec A27): a bare bin is easy to mistake for something
+        // else in a row of icons. The name says which row, and starts with
+        // the visible word so voice control finds it.
         <Button
           variant="ghost"
-          size="icon"
+          size="sm"
           aria-label={`Delete ${label}`}
           className="text-fg-muted hover:text-danger"
         >
-          <Trash2 className="size-4" />
+          <Trash2 className="size-4" aria-hidden="true" />
+          Delete
         </Button>
-      </DialogTrigger>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Delete {label}?</DialogTitle>
-          <DialogDescription>
-            {description ??
-              "This action cannot be undone."}
-          </DialogDescription>
-        </DialogHeader>
-        <form action={formAction}>
-          <input type="hidden" name="id" value={id} />
-          {error ? (
-            <p className="mb-3 text-body text-danger" role="alert">
-              {error}
-            </p>
-          ) : null}
-          <DialogFooter>
-            <DialogClose asChild>
-              <Button type="button" variant="ghost">
-                Cancel
-              </Button>
-            </DialogClose>
-            <Button type="submit" variant="destructive" disabled={pending}>
-              {pending ? "Deleting…" : "Delete"}
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+      }
+      title={`Delete ${label}?`}
+      body={description ?? "This action cannot be undone."}
+      confirmLabel="Delete"
+      pendingLabel="Deleting…"
+      phrase={confirmPhrase}
+      onConfirm={onConfirm}
+      successMessage={successMessage}
+    />
   );
 }

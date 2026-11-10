@@ -1,9 +1,7 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
-import { toast } from "sonner";
 import { updateCompetitionConfig } from "./actions";
-import type { ActionResult } from "@/server/admin/shared";
+import { useToastAction } from "@/components/admin/use-toast-action";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import {
@@ -39,19 +37,10 @@ const STATUSES = [
   { value: "completed", label: "Completed" },
 ];
 
-const initial: ActionResult = { error: null };
-
 export function ConfigForm({ competition }: { competition: Competition }) {
   const FORMATS = FORMATS_BY_CODE[competition.code] ?? [];
-  const [state, action, pending] = useActionState(updateCompetitionConfig, initial);
-  const wasPending = useRef(false);
-  useEffect(() => {
-    if (wasPending.current && !pending) {
-      if (state.error) toast.error(state.error);
-      else toast.success("Competition settings saved.");
-    }
-    wasPending.current = pending;
-  }, [pending, state]);
+  // Toasts the outcome: the success line, or the error (the form has no inline error).
+  const [action, pending] = useToastAction(updateCompetitionConfig, "Competition settings saved.");
 
   const cfg = competition.config ?? {};
 

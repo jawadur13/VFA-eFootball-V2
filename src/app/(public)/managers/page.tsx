@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PageContainer } from "@/components/ui/page-container";
 import { listManagers } from "@/server/public/teams";
 import { TeamCrest } from "@/components/public/team-crest";
 import { ProfilePhoto } from "@/components/public/profile-photo";
@@ -7,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { PageHeader } from "@/components/ui/page-header";
 import { FilterBar, SearchInput, SortSelect } from "@/components/ui/filters";
 import { matchesText } from "@/lib/filter";
+import { initialsOf } from "@/components/public/player-avatar.logic";
 import { OG_BASE, DEFAULT_OG_IMAGE } from "@/lib/og";
 
 export const metadata = {
@@ -57,72 +59,74 @@ export default async function ManagersPage({
   const filtered = Boolean(q);
 
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader
-        title="Managers"
-        description={
-          filtered
-            ? `${managers.length} of ${all.length} managers.`
-            : "Everyone who runs a club, and the club they run."
-        }
-      />
-
-      <FilterBar params={["q", "sort"]}>
-        <SearchInput placeholder="Search managers or clubs" />
-        <SortSelect
-          options={[
-            { value: "name", label: "By name" },
-            { value: "club", label: "By club" },
-          ]}
+    <PageContainer kind="data">
+      <div className="flex flex-col gap-6">
+        <PageHeader
+          title="Managers"
+          description={
+            filtered
+              ? `${managers.length} of ${all.length} managers.`
+              : "Everyone who runs a club, and the club they run."
+          }
         />
-      </FilterBar>
 
-      {managers.length === 0 ? (
-        <EmptyState>
-          {filtered
-            ? "No manager matches that. Try a shorter search, or clear the filters."
-            : "No managers yet. They appear here as clubs are given one."}
-        </EmptyState>
-      ) : (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {managers.map((manager) => (
-            <Link
-              key={manager.id}
-              data-slot="manager-card"
-              href={`/managers/${manager.id}`}
-              className="flex items-center gap-3 rounded-xl bg-bg-elev p-4 shadow-e1 transition-colors hover:bg-bg-hover"
-            >
-              <ProfilePhoto
-                src={manager.photoUrl}
-                fallback={manager.name.charAt(0)}
-                size={44}
-              />
-              <div className="flex min-w-0 flex-col">
-                <span className="flex items-center gap-2 font-medium text-fg">
-                  <span className="truncate">{manager.name}</span>
-                  {manager.retired ? (
-                    <Badge variant="outline" className="shrink-0">
-                      Retired
-                    </Badge>
-                  ) : null}
-                </span>
-                {manager.clubName ? (
-                  <span className="flex min-w-0 items-center gap-1.5 text-body text-fg-muted">
-                    <TeamCrest
-                      name={manager.clubName}
-                      logoUrl={manager.clubLogo}
-                      size={18}
-                    />
-                    <span className="truncate">{manager.clubName}</span>
+        <FilterBar params={["q", "sort"]} search={<SearchInput placeholder="Search managers or clubs" />}>
+          <SortSelect
+            options={[
+              { value: "name", label: "By name" },
+              { value: "club", label: "By club" },
+            ]}
+          />
+        </FilterBar>
+
+        {managers.length === 0 ? (
+          <EmptyState>
+            {filtered
+              ? "No manager matches that. Try a shorter search, or clear the filters."
+              : "No managers yet. They appear here as clubs are given one."}
+          </EmptyState>
+        ) : (
+          <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {managers.map((manager) => (
+              <li key={manager.id}>
+              <Link
+                data-slot="manager-card"
+                href={`/managers/${manager.id}`}
+                className="flex min-h-14 items-center gap-3 rounded-xl bg-bg-elev p-3 pr-4 shadow-e1 transition-colors hover:bg-bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              >
+                <ProfilePhoto
+                  src={manager.photoUrl}
+                  fallback={initialsOf(manager.name)}
+                  size={44}
+                />
+                <div className="flex min-w-0 flex-col">
+                  <span className="flex items-center gap-2 font-medium text-fg">
+                    <span className="truncate">{manager.name}</span>
+                    {manager.retired ? (
+                      <Badge variant="outline" className="shrink-0">
+                        Retired
+                      </Badge>
+                    ) : null}
                   </span>
-                ) : (
-                  <span className="text-body text-fg-subtle">No club</span>
-                )}
-              </div>
-            </Link>
-          ))}
-        </div>
-      )}
-    </div>
+                  {manager.clubName ? (
+                    <span className="flex min-w-0 items-center gap-1.5 text-body text-fg-muted">
+                      <TeamCrest
+                        name={manager.clubName}
+                        logoUrl={manager.clubLogo}
+                        size={18}
+                      />
+                      <span className="truncate">{manager.clubName}</span>
+                    </span>
+                  ) : (
+                    <span className="text-body text-fg-subtle">No club</span>
+                  )}
+                </div>
+              </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </PageContainer>
   );
 }

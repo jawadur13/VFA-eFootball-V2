@@ -2,6 +2,7 @@
 
 import { useId, useState, useTransition } from "react";
 import { Plus, Pencil } from "lucide-react";
+import { toast } from "sonner";
 import { createManager, updateManager } from "./actions";
 import type { ActionResult } from "@/server/admin/shared";
 import { Button } from "@/components/ui/button";
@@ -59,6 +60,8 @@ export function ManagerDialog({
       else {
         setError(null);
         setOpen(false);
+        const name = String(formData.get("name") ?? "").trim() || "Manager";
+        toast.success(editing ? `${name} saved.` : `${name} created.`);
       }
     });
   }
@@ -67,8 +70,9 @@ export function ManagerDialog({
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         {editing ? (
-          <Button variant="ghost" size="icon" aria-label="Edit manager">
+          <Button variant="ghost" size="sm" aria-label={`Edit ${manager!.name}`}>
             <Pencil className="size-4" />
+            Edit
           </Button>
         ) : (
           <Button>

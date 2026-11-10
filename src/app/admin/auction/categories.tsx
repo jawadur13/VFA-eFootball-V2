@@ -9,6 +9,7 @@ import type { SetupCategory, SetupLot } from "./setup";
 import type { ActionResult } from "@/server/admin/shared";
 import type { Position } from "@/lib/squad-list";
 import { Button } from "@/components/ui/button";
+import { ConfirmAction } from "@/components/ui/confirm-action";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import {
@@ -40,7 +41,16 @@ function useRunner() {
       router.refresh();
     });
   }
-  return { run, pending, error };
+  /** For ConfirmAction: the dialog shows the error; success refreshes the page. */
+  async function call(task: () => Promise<ActionResult>): Promise<ActionResult> {
+    const result = await task();
+    if (!result.error) {
+      setError(null);
+      router.refresh();
+    }
+    return result;
+  }
+  return { run, call, pending, error };
 }
 
 /**
@@ -57,7 +67,7 @@ export function CategoriesTab({
   lots: SetupLot[];
   categories: SetupCategory[];
 }) {
-  const { run, pending, error } = useRunner();
+  const { run, call, pending, error } = useRunner();
   const [newName, setNewName] = useState("");
   const [names, setNames] = useState<Record<string, string>>({});
   const [filterCat, setFilterCat] = useState<string>(ALL);
@@ -159,18 +169,20 @@ export function CategoriesTab({
                 <Button size="sm" variant="ghost" disabled={pending || index === categories.length - 1} onClick={() => reorder(index, 1)} aria-label={`Move ${c.name} down`}>
                   <ArrowDown className="size-4" />
                 </Button>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  disabled={pending}
-                  aria-label={`Delete ${c.name}`}
-                  onClick={() => {
-                    if (!window.confirm(`Delete "${c.name}"? Its ${countIn(c.id)} players stay in the pool with no category.`)) return;
-                    run(() => auctionAction("auction_category_delete", { p_category: c.id }), `${c.name} deleted.`);
-                  }}
-                >
-                  <Trash2 className="size-4" />
-                </Button>
+                <ConfirmAction
+                  trigger={
+                    <Button size="sm" variant="ghost" disabled={pending} aria-label={`Delete ${c.name}`}>
+                      <Trash2 className="size-4" aria-hidden="true" />
+                      <span className="sr-only sm:not-sr-only">Delete</span>
+                    </Button>
+                  }
+                  title={`Delete the category ${c.name}?`}
+                  body={`Its ${countIn(c.id)} players stay in the pool with no category.`}
+                  confirmLabel="Delete"
+                  pendingLabel="Deleting…"
+                  onConfirm={() => call(() => auctionAction("auction_category_delete", { p_category: c.id }))}
+                  successMessage={`${c.name} deleted.`}
+                />
               </li>
             );
           })}
@@ -202,17 +214,21 @@ export function CategoriesTab({
             Add category
           </Button>
           <span className="flex-1" />
-          <Button
-            variant="outline"
-            disabled={pending || categories.length === 0}
-            onClick={() => {
-              if (!window.confirm("Re-sort the selling order by category? Players keep their order inside each category; players with no category go last.")) return;
-              run(() => auctionAction("auction_order_by_category", { p_auction: auctionId }), "Selling order sorted by category.");
-            }}
-          >
-            <ListOrdered className="size-4" />
-            Sort selling order by category
-          </Button>
+          <ConfirmAction
+            trigger={
+              <Button variant="outline" disabled={pending || categories.length === 0}>
+                <ListOrdered className="size-4" aria-hidden="true" />
+                Sort selling order by category
+              </Button>
+            }
+            title="Re-sort the selling order by category?"
+            body="Players keep their order inside each category; players with no category go last. Any order you set by hand on the Order tab is replaced."
+            confirmLabel="Sort by category"
+            pendingLabel="Sorting…"
+            destructive={false}
+            onConfirm={() => call(() => auctionAction("auction_order_by_category", { p_auction: auctionId }))}
+            successMessage="Selling order sorted by category."
+          />
         </div>
       </section>
 

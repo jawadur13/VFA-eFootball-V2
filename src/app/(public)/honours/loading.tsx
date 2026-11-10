@@ -9,7 +9,7 @@ import {
 
 export default function Loading() {
   return (
-    <LoadingShell label="Loading honours…" className="gap-8">
+    <LoadingShell container="data" label="Loading honours…" className="gap-8">
       <PageHeaderSkeleton titleWidth="w-40" descriptionWidth="w-full max-w-2xl" />
       <FilterBarSkeleton controls={["sm:w-72"]} />
       <section className="flex flex-col gap-3">

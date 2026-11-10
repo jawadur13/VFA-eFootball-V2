@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { ConfirmAction } from "@/components/ui/confirm-action";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { formatCR } from "@/features/auction-live/lib/engine";
@@ -82,13 +83,15 @@ export function AuctionReview({
   const phraseOk = typed.trim().toUpperCase() === phrase;
   const canConfirm = allTicked && phraseOk && !pending;
 
-  function back() {
-    setError(null);
-    startTransition(async () => {
-      const r = await reopenAuction(auctionId);
-      if (r.error) setError(r.error);
-      else router.refresh();
-    });
+  // Reopening is asked first: it puts a finished auction back to paused for
+  // everyone watching. The dialog shows any error; success refreshes the page.
+  async function back() {
+    const r = await reopenAuction(auctionId);
+    if (!r.error) {
+      setError(null);
+      router.refresh();
+    }
+    return { error: r.error };
   }
 
   function confirm() {
@@ -218,9 +221,19 @@ export function AuctionReview({
           ) : null}
 
           <div className="flex flex-wrap gap-2">
-            <Button variant="outline" onClick={back} disabled={pending}>
-              {pending ? "Working…" : "Back to auction"}
-            </Button>
+            <ConfirmAction
+              trigger={
+                <Button variant="outline" disabled={pending}>
+                  Back to auction
+                </Button>
+              }
+              title="Reopen the auction?"
+              body="It goes back to paused, so you can pick, re-queue or undo sales. Managers see it live again, and you will need to finish it before confirming squads."
+              confirmLabel="Reopen auction"
+              pendingLabel="Reopening…"
+              destructive={false}
+              onConfirm={back}
+            />
             <Button onClick={confirm} disabled={!canConfirm}>
               {pending ? "Working…" : "Confirm squads"}
             </Button>

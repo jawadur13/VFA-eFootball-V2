@@ -1,102 +1,24 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { ArrowRight, Gavel } from "lucide-react";
-import { cn } from "@/lib/utils";
-import { AUCTION_HREF, AUCTION_LIVE_HREF, AUCTION_PROMO } from "./promo";
+import { AUCTION_HREF, AUCTION_PROMO, AUCTION_SEASON } from "./promo";
 
 /*
-  The ways into /auction-rule from the rest of the site. Each renders nothing
-  once AUCTION_PROMO is false, so the places that use them need no condition
-  of their own — and removing the feature is deleting one line at each.
-  Styled with the site's own tokens: these live in the site's chrome, not in
-  the explainer.
+  The home page's way into /auction-rule. It renders nothing once AUCTION_PROMO
+  is false, so the page that uses it needs no condition of its own — and
+  removing the feature is deleting one line there. Styled with the site's own
+  tokens: it lives in the site's chrome, not in the explainer.
+
+  The header and phone-menu entries live in src/components/web-shell
+  (auction-link.tsx, live-strip.tsx); see README.md beside this file.
 */
 
 function SeasonPill() {
   return (
-    <span className="rounded-full bg-gold/15 px-1.5 py-px text-[11px] leading-4 font-semibold text-gold">
-      S09
+    <span className="rounded-full bg-gold/15 px-1.5 py-px text-small leading-4 font-semibold text-gold">
+      {AUCTION_SEASON}
     </span>
-  );
-}
-
-/**
- * "Auction S09" in the public nav.
- *
- * `menu`: inside the desktop "More" dropdown, at every desktop width. There is
- * no top-row entry — the row is already full at lg (the owner's call).
- * `drawer`: the phone menu.
- */
-export function AuctionNavLink({ variant }: { variant: "menu" | "drawer" }) {
-  const pathname = usePathname();
-  if (!AUCTION_PROMO) return null;
-  const active = pathname === AUCTION_HREF;
-  const liveActive = pathname === AUCTION_LIVE_HREF;
-  if (variant === "menu") {
-    return (
-      <>
-        <Link
-          href={AUCTION_HREF}
-          aria-current={active ? "page" : undefined}
-          className={cn(
-            "flex flex-col gap-0.5 rounded-lg px-3 py-2 transition-colors",
-            active ? "bg-bg-hover text-fg" : "text-fg-body hover:bg-bg-hover",
-          )}
-        >
-          <span className="flex items-center gap-1.5 text-body font-medium">
-            Auction
-            <SeasonPill />
-          </span>
-          <span className="text-small text-fg-subtle">
-            Season 09 auction rules
-          </span>
-        </Link>
-        <Link
-          href={AUCTION_LIVE_HREF}
-          aria-current={liveActive ? "page" : undefined}
-          className={cn(
-            "flex flex-col gap-0.5 rounded-lg px-3 py-2 transition-colors",
-            liveActive
-              ? "bg-bg-hover text-fg"
-              : "text-fg-body hover:bg-bg-hover",
-          )}
-        >
-          <span className="text-body font-medium">Live auction</span>
-          <span className="text-small text-fg-subtle">Watch the bidding</span>
-        </Link>
-      </>
-    );
-  }
-  return (
-    <>
-      <Link
-        href={AUCTION_HREF}
-        aria-current={active ? "page" : undefined}
-        className={cn(
-          "mb-1 flex items-center gap-1.5 rounded-md px-3 py-2.5 text-body transition-colors",
-          active
-            ? "bg-bg-hover font-medium text-fg"
-            : "text-fg-muted hover:bg-bg-elev hover:text-fg",
-        )}
-      >
-        Auction
-        <SeasonPill />
-      </Link>
-      <Link
-        href={AUCTION_LIVE_HREF}
-        aria-current={liveActive ? "page" : undefined}
-        className={cn(
-          "mb-1 flex items-center gap-1.5 rounded-md px-3 py-2.5 text-body transition-colors",
-          liveActive
-            ? "bg-bg-hover font-medium text-fg"
-            : "text-fg-muted hover:bg-bg-elev hover:text-fg",
-        )}
-      >
-        Live auction
-      </Link>
-    </>
   );
 }
 

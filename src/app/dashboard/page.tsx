@@ -5,8 +5,10 @@ import { TeamCrest } from "@/components/public/team-crest";
 import { EmptyState } from "@/components/public/empty-state";
 import { Button } from "@/components/ui/button";
 import { EntityHeader, PageHeader, SectionHeader } from "@/components/ui/page-header";
-import { StatTile } from "@/components/ui/surface";
+import { StatTile } from "@/components/ui/stat";
 import { Badge } from "@/components/ui/badge";
+import { AuctionBanner } from "./auction-banner";
+import { NoClub } from "./no-club";
 import { HonoursStrip } from "@/components/public/honours-strip";
 
 export const metadata = { title: { absolute: "Dashboard — VFA Manager" } };
@@ -16,10 +18,10 @@ export default async function DashboardPage() {
 
   if (!team) {
     return (
-      <PageHeader
-        title={`Welcome, ${managerName}`}
-        description="You do not have a club assigned yet. An admin will link your account to one shortly."
-      />
+      <div className="flex flex-col gap-6">
+        <PageHeader title={`Welcome, ${managerName}`} />
+        <NoClub />
+      </div>
     );
   }
 
@@ -32,6 +34,7 @@ export default async function DashboardPage() {
 
   return (
     <div className="flex flex-col gap-8">
+      <AuctionBanner />
       <EntityHeader
         media={<TeamCrest name={team.name} logoUrl={team.logoUrl} size={56} />}
         title={team.name}

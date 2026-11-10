@@ -91,7 +91,7 @@ export async function getRecords(): Promise<Records> {
   const [matches, awardsRes, seasonsRes] = await Promise.all([
     getAllResults(),
     supabase.from("season_awards").select("kind, team_id"),
-    supabase.from("seasons").select("name, slug, number").order("number"),
+    supabase.from("seasons").select("name, slug, number, status").order("number"),
   ]);
   const awards = must(awardsRes);
   const allSeasons = must(seasonsRes);
@@ -215,11 +215,12 @@ export async function getRecords(): Promise<Records> {
 
   /*
     A season with a champion and no matches is not a bug: Season 02's results
-    did not survive. Saying so is better than letting "7 seasons" here quietly
-    contradict the eight on the seasons page.
+    did not survive. Saying so is better than letting the played-season count
+    here quietly contradict the longer list on the seasons page.
   */
   const gaps = (allSeasons ?? [])
-    .filter((season) => !seasons.has(season.slug))
+    // An upcoming season has no results yet, which is not the same as lost ones.
+    .filter((season) => season.status !== "upcoming" && !seasons.has(season.slug))
     .map((season) => ({ name: season.name, slug: season.slug }));
 
   return {

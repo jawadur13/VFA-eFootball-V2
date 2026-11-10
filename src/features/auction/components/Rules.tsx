@@ -12,16 +12,16 @@ function BudgetSplit() {
   const [active, setActive] = useState<"auction" | "protected" | null>(null);
 
   const panels = [
-    { k: "auction" as const, c: t.budget.auction, v: AUCTION_BUDGET, color: "var(--auc-auction)" },
-    { k: "protected" as const, c: t.budget.protected, v: RESERVED_BUDGET, color: "var(--auc-protect)" },
+    { k: "auction" as const, c: t.budget.auction, v: AUCTION_BUDGET, color: "var(--brand-accent-blue)" },
+    { k: "protected" as const, c: t.budget.protected, v: RESERVED_BUDGET, color: "var(--success)" },
   ];
 
   return (
     <div className="mt-10" ref={ref}>
-      <div className="rounded-xl bg-auc-elev p-4 sm:p-6" onMouseLeave={() => setActive(null)}>
-        <div className="mb-3 flex items-baseline justify-between text-xs text-auc-subtle">
+      <div className="rounded-xl bg-bg-elev p-4 sm:p-6" onMouseLeave={() => setActive(null)}>
+        <div className="mb-3 flex items-baseline justify-between text-[13px] text-fg-subtle">
           <span className="tnum">{n(0)}</span>
-          <span className="display tnum text-sm font-semibold text-auc-fg">{n(100)} CR</span>
+          <span className="display tnum text-sm font-semibold text-fg">{n(100)} CR</span>
         </div>
         <BudgetBar
           size="lg"
@@ -31,7 +31,7 @@ function BudgetSplit() {
           active={active}
           onHover={setActive}
         />
-        <p className="mt-3 text-xs text-auc-subtle">{t.budget.hint}</p>
+        <p className="mt-3 text-small text-fg-subtle">{t.budget.hint}</p>
 
         <div className="mt-5 grid gap-3 md:grid-cols-[1.35fr_1fr]">
           {panels.map((p) => (
@@ -42,34 +42,34 @@ function BudgetSplit() {
               onFocus={() => setActive(p.k)}
               onClick={() => setActive(p.k)}
               className={cx(
-                "rounded-lg border-t-[3px] bg-auc-raised/60 p-4 text-left transition-all duration-200",
+                "rounded-lg border-t-[3px] bg-bg-raised/60 p-4 text-left transition-all duration-200",
                 active && active !== p.k ? "opacity-50" : "opacity-100",
-                active === p.k && "bg-auc-raised",
+                active === p.k && "bg-bg-raised",
               )}
               style={{ borderColor: p.color }}
             >
-              <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: p.color }}>
+              <span className="text-[13px] font-semibold uppercase tracking-wider" style={{ color: p.color }}>
                 {p.c.label}
               </span>
               <span className="display tnum mt-1 block text-3xl font-bold">
                 {n(p.v)}
                 <CR />
               </span>
-              <span className="mt-2 block text-sm font-semibold text-auc-fg">{p.c.title}</span>
-              <span className="mt-1 block text-sm text-auc-muted">{p.c.body}</span>
+              <span className="mt-2 block text-sm font-semibold text-fg">{p.c.title}</span>
+              <span className="mt-1 block text-sm text-fg-muted">{p.c.body}</span>
             </button>
           ))}
         </div>
       </div>
 
-      <Reveal className="mt-4 flex flex-col gap-3 rounded-xl bg-auc-brand px-5 py-4 ring-1 ring-auc-line sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-sm text-auc-body sm:text-base">{t.budget.notBonus}</p>
+      <Reveal className="mt-4 flex flex-col gap-3 rounded-xl bg-brand px-5 py-4 ring-1 ring-border sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-sm text-fg-body sm:text-base">{t.budget.notBonus}</p>
         <p className="display tnum shrink-0 text-xl font-bold">
-          <span className="text-auc-auction">{n(76)}</span>
-          <span className="text-auc-subtle"> + </span>
-          <span className="text-auc-protect">{n(24)}</span>
-          <span className="text-auc-subtle"> = </span>
-          <span className="text-auc-fg">{n(100)}</span>
+          <span className="text-accent-blue">{n(76)}</span>
+          <span className="text-fg-subtle"> + </span>
+          <span className="text-success">{n(24)}</span>
+          <span className="text-fg-subtle"> = </span>
+          <span className="text-fg">{n(100)}</span>
           <CR />
         </p>
       </Reveal>
@@ -103,7 +103,7 @@ function SigningDemo() {
   const slots = done ? 23 : 24;
 
   return (
-    <div ref={ref} className="rounded-xl bg-auc-elev p-5 sm:p-6">
+    <div ref={ref} className="rounded-xl bg-bg-elev p-5 sm:p-6">
       <div className="flex items-center justify-between gap-3">
         <p className="display text-base font-semibold">{t.how.demoTitle}</p>
         <button
@@ -112,26 +112,26 @@ function SigningDemo() {
             setStage(0);
             setRun((r) => r + 1);
           }}
-          className="rounded-md px-2.5 py-1 text-xs font-semibold text-auc-auction ring-1 ring-auc-input transition hover:bg-auc-raised"
+          className="pointer-coarse:min-h-11 rounded-md px-2.5 py-1 text-[13px] font-semibold text-accent-blue ring-1 ring-input transition hover:bg-bg-raised"
         >
           ↻ {t.how.replay}
         </button>
       </div>
-      <p className="mt-1 text-sm text-auc-muted">{t.how.demoCaption}</p>
+      <p className="mt-1 text-sm text-fg-muted">{t.how.demoCaption}</p>
 
       <div className="mt-5 flex flex-wrap items-center gap-3">
         <span
           className={cx(
-            "display tnum rounded-lg bg-auc-gold px-3 py-2 text-xl font-bold text-auc-bg transition-all duration-500",
+            "display tnum rounded-lg bg-gold px-3 py-2 text-xl font-bold text-bg transition-all duration-500",
             shown >= 1 && "scale-95 opacity-70",
           )}
         >
           {n(27)} CR
         </span>
-        <span className={cx("text-auc-subtle transition-opacity duration-500", shown >= 1 ? "opacity-100" : "opacity-0")}>→</span>
+        <span className={cx("text-fg-subtle transition-opacity duration-500", shown >= 1 ? "opacity-100" : "opacity-0")}>→</span>
         <span
           className={cx(
-            "tnum rounded-md bg-auc-auction/15 px-2.5 py-1.5 text-sm text-auc-auction ring-1 ring-auc-auction/40 transition-all duration-500",
+            "tnum rounded-md bg-accent-blue/15 px-2.5 py-1.5 text-sm text-accent-blue ring-1 ring-accent-blue/40 transition-all duration-500",
             shown >= 1 ? "translate-x-0 opacity-100" : "-translate-x-2 opacity-0",
           )}
         >
@@ -139,7 +139,7 @@ function SigningDemo() {
         </span>
         <span
           className={cx(
-            "tnum rounded-md bg-auc-protect/15 px-2.5 py-1.5 text-sm text-auc-protect ring-1 ring-auc-protect/40 transition-all delay-150 duration-500",
+            "tnum rounded-md bg-success/15 px-2.5 py-1.5 text-sm text-success ring-1 ring-success/40 transition-all delay-150 duration-500",
             shown >= 1 ? "translate-x-0 opacity-100" : "-translate-x-2 opacity-0",
           )}
         >
@@ -153,12 +153,12 @@ function SigningDemo() {
 
       <dl className="mt-5 grid grid-cols-3 gap-3 text-center">
         {[
-          { l: t.how.auctionBudget, v: auction, c: "text-auc-auction" },
-          { l: t.how.slots, v: slots, c: "text-auc-protect" },
-          { l: t.how.maxBid, v: auction + 1, c: "text-auc-gold" },
+          { l: t.how.auctionBudget, v: auction, c: "text-accent-blue" },
+          { l: t.how.slots, v: slots, c: "text-success" },
+          { l: t.how.maxBid, v: auction + 1, c: "text-gold" },
         ].map((s) => (
-          <div key={s.l} className="rounded-lg bg-auc-raised/60 px-2 py-3">
-            <dt className="text-[11px] text-auc-subtle sm:text-xs">{s.l}</dt>
+          <div key={s.l} className="rounded-lg bg-bg-raised/60 px-2 py-3">
+            <dt className="text-[13px] text-fg-subtle">{s.l}</dt>
             <dd className={cx("display mt-1 text-2xl font-bold", s.c)}>
               <Num value={s.v} />
             </dd>
@@ -172,24 +172,24 @@ function SigningDemo() {
 function Formula() {
   const { t } = useI18n();
   return (
-    <div className="flex flex-col rounded-xl bg-auc-brand p-5 ring-1 ring-auc-line sm:p-6">
-      <p className="kicker text-auc-gold!">{t.how.formulaTitle}</p>
+    <div className="flex flex-col rounded-xl bg-brand p-5 ring-1 ring-border sm:p-6">
+      <p className="kicker text-gold!">{t.how.formulaTitle}</p>
       <p className="display mt-3 text-2xl font-bold leading-snug sm:text-[1.7rem]">
-        {t.how.formula.split("=")[0]}= <span className="text-auc-auction">B</span> <span className="text-auc-gold">+ 1</span>
+        {t.how.formula.split("=")[0]}= <span className="text-accent-blue">B</span> <span className="text-gold">+ 1</span>
       </p>
-      <p className="mt-1 text-sm text-auc-muted">{t.how.formula}</p>
+      <p className="mt-1 text-sm text-fg-muted">{t.how.formula}</p>
       <ul className="mt-5 space-y-1.5 text-sm">
-        <li><b className="text-auc-auction">B</b> <span className="text-auc-muted">{t.how.legendB.slice(1)}</span></li>
-        <li><b className="text-auc-protect">S</b> <span className="text-auc-muted">{t.how.legendS.slice(1)}</span></li>
-        <li><b className="text-auc-gold">P</b> <span className="text-auc-muted">{t.how.legendP.slice(1)}</span></li>
+        <li><b className="text-accent-blue">B</b> <span className="text-fg-muted">{t.how.legendB.slice(1)}</span></li>
+        <li><b className="text-success">S</b> <span className="text-fg-muted">{t.how.legendS.slice(1)}</span></li>
+        <li><b className="text-gold">P</b> <span className="text-fg-muted">{t.how.legendP.slice(1)}</span></li>
       </ul>
       <div className="mt-auto pt-5">
-        <p className="text-xs font-semibold uppercase tracking-wider text-auc-subtle">{t.how.after}</p>
-        <ul className="mt-2 space-y-1 font-mono text-[13px] text-auc-body">
+        <p className="text-[13px] font-semibold uppercase tracking-wider text-fg-subtle">{t.how.after}</p>
+        <ul className="mt-2 space-y-1 font-mono text-[13px] text-fg-body">
           <li>{t.how.afterB}</li>
           <li>{t.how.afterS}</li>
         </ul>
-        <p className="mt-4 rounded-md bg-auc-gold/10 px-3 py-2 text-[13px] text-auc-gold ring-1 ring-auc-gold/30">{t.how.after24}</p>
+        <p className="mt-4 rounded-md bg-gold/10 px-3 py-2 text-[13px] text-gold ring-1 ring-gold/30">{t.how.after24}</p>
       </div>
     </div>
   );
@@ -205,15 +205,15 @@ export function Rules() {
 
         <SectionHead className="mt-24" kicker={t.how.kicker} title={t.how.title} />
         <ol className="relative mt-10 grid gap-4 md:grid-cols-3">
-          <span aria-hidden className="absolute left-6 right-6 top-6 hidden h-px bg-auc-line md:block" />
+          <span aria-hidden className="absolute left-6 right-6 top-6 hidden h-px bg-border md:block" />
           {t.how.steps.map((s, i) => (
             <Reveal key={i} delay={i * 120}>
               <li className="relative list-none">
-                <span className="display tnum relative z-10 flex h-12 w-12 items-center justify-center rounded-full bg-auc-brand-2 text-lg font-bold text-auc-fg ring-4 ring-auc-bg">
+                <span className="display tnum relative z-10 flex h-12 w-12 items-center justify-center rounded-full bg-brand-2 text-lg font-bold text-fg ring-4 ring-bg">
                   {n(i + 1)}
                 </span>
                 <h3 className="display mt-4 text-lg font-semibold">{s.title}</h3>
-                <p className="mt-2 text-sm text-auc-muted">{s.body}</p>
+                <p className="mt-2 text-sm text-fg-muted">{s.body}</p>
               </li>
             </Reveal>
           ))}

@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { requireAdmin, can } from "@/server/auth";
 import { authedClient } from "@/server/db";
 import { NoAccess } from "@/components/admin/no-access";
@@ -199,6 +200,7 @@ export default async function AdminAuctionPage() {
   return (
     <div className="flex flex-col gap-6">
       {header}
+      <Suspense fallback={<div className="h-64 animate-pulse rounded-2xl bg-bg-elev" />}>
       <AuctionSetup
         auction={{
           id: auction.id,
@@ -216,6 +218,7 @@ export default async function AdminAuctionPage() {
         lots={setupLots}
         categories={(categories ?? []).map((c) => ({ id: c.id, name: c.name }))}
       />
+      </Suspense>
     </div>
   );
 }

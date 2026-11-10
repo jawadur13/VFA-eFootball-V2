@@ -1,43 +1,32 @@
-import Image from "next/image";
-import { teamInitials } from "@/lib/competitions";
-import { cn } from "@/lib/utils";
+import { ClubBadgeImage } from "./club-badge-image";
+import { ClubShield } from "./club-shield";
 
-/**
- * Team crest with an initials fallback when no logo_url is set.
- * Reserves a fixed square so images never cause layout shift.
- */
-export function TeamCrest({
-  name,
-  logoUrl,
-  size = 28,
-  className,
-}: {
+/** The badge sizes the design uses: inline, row, card, header, hero. */
+export type ClubBadgeSize = 20 | 28 | 40 | 64 | 96;
+
+type BadgeProps = {
   name: string;
   logoUrl?: string | null;
-  size?: number;
   className?: string;
-}) {
-  if (logoUrl) {
-    return (
-      <Image
-        src={logoUrl}
-        alt={`${name} crest`}
-        width={size}
-        height={size}
-        className={cn("rounded-full object-cover", className)}
-      />
-    );
-  }
-  return (
-    <span
-      aria-hidden
-      style={{ width: size, height: size, fontSize: size * 0.4 }}
-      className={cn(
-        "inline-flex shrink-0 items-center justify-center rounded-full border border-border bg-bg-hover font-semibold text-fg-body",
-        className,
-      )}
-    >
-      {teamInitials(name)}
-    </span>
-  );
+};
+
+/**
+ * A club's crest, or a shield with its initials when there is no logo or the
+ * logo fails to load. Always a fixed square, so it never causes layout shift.
+ */
+export function ClubBadge({ size = 28, ...props }: BadgeProps & { size?: ClubBadgeSize }) {
+  return <Badge size={size} {...props} />;
+}
+
+/**
+ * The older name, kept so existing callers compile unchanged. Accepts any pixel
+ * size; new code should use ClubBadge and one of its sizes.
+ */
+export function TeamCrest({ size = 28, ...props }: BadgeProps & { size?: number }) {
+  return <Badge size={size} {...props} />;
+}
+
+function Badge({ name, logoUrl, size, className }: BadgeProps & { size: number }) {
+  if (logoUrl) return <ClubBadgeImage name={name} src={logoUrl} size={size} className={className} />;
+  return <ClubShield name={name} size={size} className={className} />;
 }

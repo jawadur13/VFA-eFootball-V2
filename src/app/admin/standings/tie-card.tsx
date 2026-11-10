@@ -8,6 +8,7 @@ import type { LevelCluster } from "@/server/admin/tie-breaks";
 import type { ActionResult } from "@/server/admin/shared";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { ConfirmAction } from "@/components/ui/confirm-action";
 import { TeamCrest } from "@/components/public/team-crest";
 
 const initial: ActionResult = { error: null };
@@ -52,6 +53,17 @@ export function TieCard({ cluster }: { cluster: LevelCluster }) {
       }
     });
   }
+
+  // Clearing throws away a decision someone made, so it asks first; Undo puts
+  // the saved order back (the order this card was given, not any unsaved moves).
+  function send(action: typeof resolveTie, teams: { teamId: string }[]) {
+    const formData = new FormData();
+    formData.set("stage_id", cluster.stageId);
+    formData.set("group_id", cluster.groupId ?? "");
+    formData.set("order", teams.map((t) => t.teamId).join(","));
+    return action(initial, formData);
+  }
+  const where = `${cluster.competitionName}${cluster.groupName ? ` — ${cluster.groupName}` : ""}`;
 
   return (
     <div className="flex flex-col gap-3 rounded-xl bg-bg-elev shadow-e1 p-4">
@@ -123,16 +135,21 @@ export function TieCard({ cluster }: { cluster: LevelCluster }) {
           {pending ? "Saving…" : "Save this order"}
         </Button>
         {cluster.resolved ? (
-          <Button
-            type="button"
-            size="sm"
-            variant="ghost"
-            disabled={pending}
-            onClick={() => submit(clearTie)}
-          >
-            <RotateCcw className="size-4" />
-            Clear decision
-          </Button>
+          <ConfirmAction
+            trigger={
+              <Button type="button" size="sm" variant="ghost" disabled={pending}>
+                <RotateCcw className="size-4" aria-hidden="true" />
+                Clear decision
+              </Button>
+            }
+            title={`Clear the decided order in ${where}?`}
+            body={`${cluster.teams.map((t) => t.name).join(", ")} sit level again on ${cluster.points} pts until someone decides.`}
+            confirmLabel="Clear decision"
+            pendingLabel="Clearing…"
+            onConfirm={() => send(clearTie, order)}
+            successMessage="Decision cleared — the teams sit level again."
+            undo={{ run: () => send(resolveTie, cluster.teams) }}
+          />
         ) : null}
       </div>
     </div>

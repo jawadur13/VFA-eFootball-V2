@@ -24,9 +24,7 @@ export function StatsFilters({
   teams: FilterOption[];
 }) {
   return (
-    <FilterBar params={["q", "competition", "team", "metric"]}>
-      <SearchInput placeholder="Search players" />
-
+    <FilterBar params={["q", "competition", "team", "metric"]} search={<SearchInput placeholder="Search players" />}>
       <FilterSelect
         param="competition"
         allLabel="All competitions"

@@ -1,7 +1,18 @@
 import Link from "next/link";
+import { PageContainer } from "@/components/ui/page-container";
 import { listPlayers, listTeams } from "@/server/public/teams";
 import { TeamCrest } from "@/components/public/team-crest";
-import { ProfilePhoto } from "@/components/public/profile-photo";
+import { PlayerAvatar } from "@/components/public/player-avatar";
+import { LeaderRow } from "@/components/ui/stat";
+import { Surface } from "@/components/ui/surface";
+import { getCurrentSeason } from "@/server/public/seasons";
+import { getLeaderboard } from "@/server/public/stats";
+import {
+  FREE_AGENT_VALUE,
+  chooseDirectoryView,
+  onlyFreeAgents,
+  onlyWithClub,
+} from "./directory-view";
 import { EmptyState } from "@/components/public/empty-state";
 import { Badge } from "@/components/ui/badge";
 import { PageHeader } from "@/components/ui/page-header";
@@ -75,14 +86,32 @@ export default async function PlayersPage({
 
   const [all, clubs] = await Promise.all([listPlayers(), listTeams()]);
 
-  const matching = filterDirectory(all, {
+  const explicit = Boolean(q || params.club || params.position);
+  const view = chooseDirectoryView(all, explicit);
+
+  // Before anyone searches: the current squads. Free agents are a club filter
+  // away ("Free agents"), never the first thing on the page.
+  const freeOnly = params.club === FREE_AGENT_VALUE;
+  const pool = freeOnly ? onlyFreeAgents(all) : view === "squads" ? onlyWithClub(all) : all;
+  const matching = filterDirectory(pool, {
     q,
-    club: params.club,
+    club: freeOnly ? undefined : params.club,
     position: params.position,
   });
+
+  // No squads at all (between auctions): the season's top scorers lead instead.
+  const season = view === "scorers" ? await getCurrentSeason() : null;
+  const scorers = season
+    ? (await getLeaderboard({ seasonId: season.id, metric: "goals", limit: 10 })).filter(
+        (row) => row.goals > 0,
+      )
+    : [];
+  // With no squads to group by, the default order is by name: "by club" would
+  // fall back to position order and open on a run of free-agent goalkeepers.
+  const order = view === "scorers" && !params.sort ? "name" : sort;
   const players = orderDirectory(
     matching,
-    sort as (typeof DIRECTORY_SORT)[number],
+    order as (typeof DIRECTORY_SORT)[number],
     ascending,
   );
 
@@ -90,120 +119,149 @@ export default async function PlayersPage({
   const shown = players.slice(from, from + PER_PAGE);
   const hasMore = players.length > from + PER_PAGE;
 
-  const filtered = Boolean(q || params.club || params.position);
+  const filtered = explicit;
 
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader
-        title="Players"
-        description={
-          filtered
-            ? `${players.length} of ${all.length} players.`
-            : `Every player in the association — ${all.length} of them.`
-        }
-      />
-
-      <FilterBar params={["q", "club", "position", "sort", "dir"]}>
-        <SearchInput placeholder="Search players or clubs" />
-        <FilterSelect
-          param="club"
-          allLabel="All clubs"
-          label="Club"
-          // Only clubs with a squad. The archive's inactive clubs have no
-          // players on record, so offering them is offering an empty list.
-          options={clubs
-            .filter((club) => !club.retired)
-            .map((club) => ({ value: club.slug, label: club.name }))}
-          className="sm:w-56"
+    <PageContainer kind="data">
+      <div className="flex flex-col gap-4 sm:gap-6">
+        <PageHeader
+          title="Players"
+          description={
+            // Phones go straight to the list; the count is in the filter bar's sheet context.
+            <span className="max-sm:hidden">
+              {filtered
+                ? `${players.length} of ${all.length} players.`
+                : view === "squads"
+                  ? `${players.length} players on current squads. Search to include free agents.`
+                  : `Every player in the association — ${all.length} of them.`}
+            </span>
+          }
         />
-        <FilterSelect
-          param="position"
-          allLabel="Any position"
-          label="Position"
-          options={POSITIONS.map((p) => ({
-            value: p,
-            label: POSITION_LABEL[p] ?? p,
-          }))}
-          className="sm:w-44"
+
+        <FilterBar params={["q", "club", "position", "sort", "dir"]} search={<SearchInput placeholder="Search players or clubs" />}>
+          <FilterSelect
+            param="club"
+            allLabel="All clubs"
+            label="Club"
+            // Only clubs with a squad. The archive's inactive clubs have no
+            // players on record, so offering them is offering an empty list.
+            options={[
+              ...clubs
+                .filter((club) => !club.retired)
+                .map((club) => ({ value: club.slug, label: club.name })),
+              { value: FREE_AGENT_VALUE, label: "Free agents" },
+            ]}
+            className="sm:w-56"
+          />
+          <FilterSelect
+            param="position"
+            allLabel="Any position"
+            label="Position"
+            options={POSITIONS.map((p) => ({
+              value: p,
+              label: POSITION_LABEL[p] ?? p,
+            }))}
+            className="sm:w-44"
+          />
+          <SortSelect
+            options={[
+              { value: "club", label: "By club" },
+              { value: "name", label: "By name" },
+              { value: "position", label: "By position" },
+              { value: "number", label: "By shirt number" },
+            ]}
+          />
+        </FilterBar>
+
+        {scorers.length > 0 && page === 1 ? (
+          <section className="flex flex-col gap-3">
+            <h2 className="text-subtitle font-display text-fg">Top scorers</h2>
+            <Surface pad="sm">
+              <ul>
+                {scorers.map((row, index) => (
+                  <li key={row.playerId} className={index >= 5 ? "max-sm:hidden" : undefined}>
+                    <LeaderRow
+                      rank={index + 1}
+                      name={row.playerName}
+                      club={{ name: row.teamName, logoUrl: row.teamLogo }}
+                      value={row.goals}
+                      valueLabel="goals"
+                      href={`/players/${row.playerId}`}
+                    />
+                  </li>
+                ))}
+              </ul>
+            </Surface>
+            <h2 className="text-subtitle font-display text-fg">Everyone</h2>
+          </section>
+        ) : null}
+
+        {shown.length === 0 ? (
+          <EmptyState>
+            {page > 1
+              ? "Nothing on this page. Go back to the first one."
+              : filtered
+                ? "No player matches that. Try a shorter search, or clear the filters."
+                : "No players yet. They appear here as squads are built."}
+          </EmptyState>
+        ) : (
+          <>
+            {players.length > PER_PAGE ? (
+              <p className="text-small text-fg-subtle">
+                Showing {from + 1}–{Math.min(from + PER_PAGE, players.length)} of{" "}
+                {players.length}.
+              </p>
+            ) : null}
+
+            <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              {shown.map((player) => (
+                <li key={player.id}>
+                  <Link
+                    data-slot="player-card"
+                    href={`/players/${player.id}`}
+                    className="flex min-h-16 items-center gap-3 rounded-xl bg-bg-elev p-3 pr-4 shadow-e1 transition-colors hover:bg-bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  >
+                    <PlayerAvatar
+                      name={player.name}
+                      photoUrl={player.photoUrl}
+                      jerseyNo={player.jerseyNo}
+                    />
+                    <div className="flex min-w-0 flex-col">
+                      <span className="flex items-center gap-2 font-medium text-fg">
+                        <span className="truncate">{player.name}</span>
+                        <Badge variant="outline" className="shrink-0">
+                          {player.position}
+                        </Badge>
+                      </span>
+                      {player.clubName ? (
+                        <span className="flex min-w-0 items-center gap-1.5 text-body text-fg-muted">
+                          <TeamCrest name={player.clubName} logoUrl={player.clubLogo} size={18} />
+                          <span className="truncate">{player.clubName}</span>
+                        </span>
+                      ) : (
+                        <span className="text-body text-fg-subtle">Free agent</span>
+                      )}
+                    </div>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+
+        <Pagination
+          basePath="/players"
+          page={page}
+          hasMore={hasMore}
+          params={{
+            q: q || undefined,
+            club: params.club,
+            position: params.position,
+            sort: sort === DIRECTORY_SORT[0] ? undefined : sort,
+            dir: dir === "asc" ? undefined : dir,
+          }}
         />
-        <SortSelect
-          options={[
-            { value: "club", label: "By club" },
-            { value: "name", label: "By name" },
-            { value: "position", label: "By position" },
-            { value: "number", label: "By shirt number" },
-          ]}
-        />
-      </FilterBar>
-
-      {shown.length === 0 ? (
-        <EmptyState>
-          {page > 1
-            ? "Nothing on this page. Go back to the first one."
-            : filtered
-              ? "No player matches that. Try a shorter search, or clear the filters."
-              : "No players yet. They appear here as squads are built."}
-        </EmptyState>
-      ) : (
-        <>
-          {players.length > PER_PAGE ? (
-            <p className="text-small text-fg-subtle">
-              Showing {from + 1}–{Math.min(from + PER_PAGE, players.length)} of{" "}
-              {players.length}.
-            </p>
-          ) : null}
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {shown.map((player) => (
-              <Link
-                key={player.id}
-                data-slot="player-card"
-                href={`/players/${player.id}`}
-                className="flex items-center gap-3 rounded-xl bg-bg-elev p-4 shadow-e1 transition-colors hover:bg-bg-hover"
-              >
-                <ProfilePhoto
-                  src={player.photoUrl}
-                  fallback={player.jerseyNo ?? player.name.charAt(0)}
-                  size={44}
-                />
-                <div className="flex min-w-0 flex-col">
-                  <span className="flex items-center gap-2 font-medium text-fg">
-                    <span className="truncate">{player.name}</span>
-                    <Badge variant="outline" className="shrink-0">
-                      {player.position}
-                    </Badge>
-                  </span>
-                  {player.clubName ? (
-                    <span className="flex min-w-0 items-center gap-1.5 text-body text-fg-muted">
-                      <TeamCrest
-                        name={player.clubName}
-                        logoUrl={player.clubLogo}
-                        size={18}
-                      />
-                      <span className="truncate">{player.clubName}</span>
-                    </span>
-                  ) : (
-                    <span className="text-body text-fg-subtle">Free agent</span>
-                  )}
-                </div>
-              </Link>
-            ))}
-          </div>
-        </>
-      )}
-
-      <Pagination
-        basePath="/players"
-        page={page}
-        hasMore={hasMore}
-        params={{
-          q: q || undefined,
-          club: params.club,
-          position: params.position,
-          sort: sort === DIRECTORY_SORT[0] ? undefined : sort,
-          dir: dir === "asc" ? undefined : dir,
-        }}
-      />
-    </div>
+      </div>
+    </PageContainer>
   );
 }

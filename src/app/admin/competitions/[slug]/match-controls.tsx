@@ -1,13 +1,15 @@
 "use client";
 
 import { useId, useState } from "react";
-import { Trash2, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import { createMatch, deleteMatch, assignRound } from "./fixtures-actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { useToastAction, type Team, type RoundOption, type StageOption, type MatchRow } from "./fixtures-shared";
+import { DeleteButton } from "@/components/delete-button";
+import { useToastAction } from "@/components/admin/use-toast-action";
+import { TBD, type Team, type RoundOption, type StageOption, type MatchRow } from "./fixtures-shared";
 
 export function CreateMatch({
   competitionId,
@@ -24,7 +26,7 @@ export function CreateMatch({
   const [stageId, setStageId] = useState(stages[0]?.id ?? "");
   const [home, setHome] = useState("");
   const [away, setAway] = useState("");
-  const [action, pending] = useToastAction(createMatch);
+  const [action, pending, error] = useToastAction(createMatch, "Match added.", { errorToast: false });
 
   const selectedStage = stages.find((s) => s.id === stageId);
   const isSwiss = selectedStage?.type === "swiss";
@@ -58,11 +60,11 @@ export function CreateMatch({
 
       <div className="flex w-full flex-col gap-1 sm:w-auto">
         <Label htmlFor={`${uid}-home`} className="text-small">
-          {isSwiss ? "Home (required)" : "Home (optional / TBD)"}
+          {isSwiss ? "Home (required)" : `Home (optional / ${TBD})`}
         </Label>
         <Select value={home} onValueChange={setHome}>
           <SelectTrigger id={`${uid}-home`} className="w-full sm:w-40">
-            <SelectValue placeholder={isSwiss ? "Select home team" : "TBD"} />
+            <SelectValue placeholder={isSwiss ? "Select home team" : TBD} />
           </SelectTrigger>
           <SelectContent>
             {participants.map((t) => (
@@ -76,11 +78,11 @@ export function CreateMatch({
 
       <div className="flex w-full flex-col gap-1 sm:w-auto">
         <Label htmlFor={`${uid}-away`} className="text-small">
-          {isSwiss ? "Away (required)" : "Away (optional / TBD)"}
+          {isSwiss ? "Away (required)" : `Away (optional / ${TBD})`}
         </Label>
         <Select value={away} onValueChange={setAway}>
           <SelectTrigger id={`${uid}-away`} className="w-full sm:w-40">
-            <SelectValue placeholder={isSwiss ? "Select away team" : "TBD"} />
+            <SelectValue placeholder={isSwiss ? "Select away team" : TBD} />
           </SelectTrigger>
           <SelectContent>
             {participants.map((t) => (
@@ -120,27 +122,36 @@ export function CreateMatch({
         <Plus className="size-4" />
         Add match
       </Button>
+      {error ? (
+        <p role="alert" className="w-full text-body text-danger">
+          {error}
+        </p>
+      ) : null}
     </form>
   );
 }
 
-export function DeleteMatch({ id, slug }: { id: string; slug: string }) {
-  const [action, pending] = useToastAction(deleteMatch);
+export function DeleteMatch({ match, slug }: { match: MatchRow; slug: string }) {
+  const name = `${match.home_name ?? TBD} vs ${match.away_name ?? TBD}`;
+  const played = match.status === "played";
+  const score =
+    match.home_score !== null && match.away_score !== null
+      ? ` (${match.home_score}–${match.away_score})`
+      : "";
   return (
-    <form action={action}>
-      <input type="hidden" name="id" value={id} />
-      <input type="hidden" name="slug" value={slug} />
-      <Button
-        type="submit"
-        variant="ghost"
-        size="icon"
-        disabled={pending}
-        aria-label="Delete match"
-        className="text-fg-muted hover:text-danger"
-      >
-        <Trash2 className="size-4" />
-      </Button>
-    </form>
+    <DeleteButton
+      action={deleteMatch}
+      id={match.id}
+      fields={{ slug }}
+      label={`match ${name}`}
+      description={
+        played
+          ? `This match has a result${score}. Deleting it removes the result, its goals and assists, and changes the standings.`
+          : "The fixture is removed from its round and Gameweek."
+      }
+      confirmPhrase={played ? "DELETE" : undefined}
+      successMessage="Match deleted."
+    />
   );
 }
 
@@ -155,7 +166,14 @@ export function AssignMatchRound({
   roundOptions: RoundOption[];
 }) {
   const [roundId, setRoundId] = useState(match.round_id ?? "__none__");
-  const [action, pending] = useToastAction(assignRound);
+  const [action, pending, error] = useToastAction(
+    assignRound,
+    (f) => {
+      const target = roundOptions.find((r) => r.id === f.get("round_id"));
+      return target ? `Match moved to ${target.label ?? `Round ${target.number}`}.` : "Match moved to Unassigned.";
+    },
+    { errorToast: false },
+  );
   return (
     <form action={action} className="flex flex-wrap items-center gap-2">
       <input type="hidden" name="id" value={match.id} />
@@ -166,14 +184,14 @@ export function AssignMatchRound({
         onValueChange={(v) => setRoundId(v)}
         disabled={pending}
       >
-        <SelectTrigger className="w-36">
+        <SelectTrigger className="w-36" aria-label={`Round for ${match.home_name ?? TBD} vs ${match.away_name ?? TBD}`}>
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
           <SelectItem value="__none__">Unassigned</SelectItem>
           {roundOptions.map((r) => (
             <SelectItem key={r.id} value={r.id}>
-              {r.label}
+              {r.label ?? `Round ${r.number}`}
             </SelectItem>
           ))}
         </SelectContent>
@@ -181,6 +199,11 @@ export function AssignMatchRound({
       <Button type="submit" variant="secondary" size="sm" disabled={pending}>
         Move
       </Button>
+      {error ? (
+        <p role="alert" className="w-full text-small text-danger">
+          {error}
+        </p>
+      ) : null}
     </form>
   );
 }

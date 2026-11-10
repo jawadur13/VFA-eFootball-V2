@@ -2,6 +2,7 @@ import { getManagerContext } from "@/server/manager";
 import { BrandingForm } from "../branding-form";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
+import { NoClub } from "../no-club";
 
 export const metadata = { title: "Club branding" };
 
@@ -10,10 +11,10 @@ export default async function DashboardTeamPage() {
 
   if (!team) {
     return (
-      <p className="text-fg-muted">
-        You do not have a club assigned yet. An admin will link your account to one
-        shortly.
-      </p>
+      <div className="flex flex-col gap-6">
+        <PageHeader title="Club branding" />
+        <NoClub />
+      </div>
     );
   }
 

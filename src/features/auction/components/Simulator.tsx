@@ -33,7 +33,7 @@ function useMessage(flash: Flash): { tone: "ok" | "err" | "info"; text: string }
 
 function Panel({ title, children, className, aside }: { title: string; children: ReactNode; className?: string; aside?: ReactNode }) {
   return (
-    <div className={cx("rounded-xl bg-auc-elev p-4 sm:p-6", className)}>
+    <div className={cx("rounded-xl bg-bg-elev p-4 sm:p-6", className)}>
       <div className="mb-4 flex items-center justify-between gap-3">
         <h3 className="display text-base font-semibold">{title}</h3>
         {aside}
@@ -53,28 +53,28 @@ function useDisplayName() {
 function KeepControl({ sim }: { sim: Sim }) {
   const { t, n } = useI18n();
   const { keep, setKeep, playing } = sim;
-  const seg = "flex-1 rounded-md px-2 py-2 text-xs font-semibold transition-colors sm:text-[13px]";
+  const seg = "flex-1 pointer-coarse:min-h-11 rounded-md px-2 py-2 text-[13px] font-semibold transition-colors";
   return (
-    <fieldset disabled={playing} className="mb-6 min-w-0 rounded-lg bg-auc-raised/40 p-3 ring-1 ring-auc-keep/30 disabled:opacity-60">
+    <fieldset disabled={playing} className="mb-6 min-w-0 rounded-lg bg-bg-raised/40 p-3 ring-1 ring-auc-keep/30 disabled:opacity-60">
       <legend className="sr-only">{t.sim.keepStep}</legend>
-      <p className="mb-2 text-sm font-semibold text-auc-fg" aria-hidden>
+      <p className="mb-2 text-sm font-semibold text-fg" aria-hidden>
         {t.sim.keepStep}
       </p>
-      <div className="flex gap-1 rounded-lg bg-auc-bg p-1">
+      <div className="flex gap-1 rounded-lg bg-bg p-1">
         {(["retain", "direct"] as const).map((m) => (
           <button
             key={m}
             type="button"
             aria-pressed={keep.mode === m}
             onClick={() => keep.mode !== m && setKeep({ mode: m, count: keep.count })}
-            className={cx(seg, keep.mode === m ? "bg-auc-keep text-auc-bg" : "text-auc-muted hover:bg-auc-elev hover:text-auc-fg")}
+            className={cx(seg, keep.mode === m ? "bg-auc-keep text-bg" : "text-fg-muted hover:bg-bg-elev hover:text-fg")}
           >
             {m === "retain" ? t.sim.keepExisting : t.sim.keepNew}
           </button>
         ))}
       </div>
       <div className="mt-2 flex items-center gap-3">
-        <span className="shrink-0 text-xs text-auc-subtle">{t.sim.keepCount}</span>
+        <span className="shrink-0 text-[13px] text-fg-subtle">{t.sim.keepCount}</span>
         <div className="flex flex-1 gap-1">
           {[0, 1, 2].map((c) => (
             <button
@@ -85,16 +85,16 @@ function KeepControl({ sim }: { sim: Sim }) {
               className={cx(
                 seg,
                 "tnum leading-tight",
-                keep.count === c ? "bg-auc-keep/20 text-auc-fg ring-1 ring-auc-keep" : "bg-auc-bg text-auc-muted hover:bg-auc-elev hover:text-auc-fg",
+                keep.count === c ? "bg-auc-keep/20 text-fg ring-1 ring-auc-keep" : "bg-bg text-fg-muted hover:bg-bg-elev hover:text-fg",
               )}
             >
               <span className="display block text-base font-bold">{n(c)}</span>
-              <span className="block text-[11px] font-medium text-auc-subtle">{n(100 - [0, 6, 18][c])} CR</span>
+              <span className="block text-[13px] font-medium text-fg-muted">{n(100 - [0, 6, 18][c])} CR</span>
             </button>
           ))}
         </div>
       </div>
-      <p className="mt-2 text-[11px] text-auc-subtle">{t.sim.keepNote}</p>
+      <p className="mt-2 text-small text-fg-subtle">{t.sim.keepNote}</p>
     </fieldset>
   );
 }
@@ -150,7 +150,7 @@ function Desk({ sim }: { sim: Sim }) {
     <Panel title={t.sim.deskTitle}>
       <KeepControl sim={sim} />
       <fieldset disabled={playing || done} className="min-w-0 disabled:opacity-60">
-        <legend className="mb-2 text-sm font-semibold text-auc-fg">{t.sim.pick}</legend>
+        <legend className="mb-2 text-sm font-semibold text-fg">{t.sim.pick}</legend>
         <ul className="grid max-h-[17.5rem] grid-cols-1 gap-1.5 overflow-y-auto pr-1 sm:grid-cols-2" role="listbox" aria-label={t.sim.pick}>
           {PLAYERS.map((p) => {
             const isSigned = signedNames.has(p.name.toLowerCase());
@@ -165,21 +165,21 @@ function Desk({ sim }: { sim: Sim }) {
                     setCustom("");
                   }}
                   className={cx(
-                    "flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left transition-colors",
-                    isSel ? "bg-auc-auction/15 ring-1 ring-auc-auction" : "bg-auc-raised/50 hover:bg-auc-hover",
+                    "flex w-full items-center gap-2.5 pointer-coarse:min-h-11 rounded-lg px-2.5 py-2 text-left transition-colors",
+                    isSel ? "bg-accent-blue/15 ring-1 ring-accent-blue" : "bg-bg-raised/50 hover:bg-bg-hover",
                     isSigned && "cursor-not-allowed opacity-40",
                   )}
                 >
-                  <span className="w-9 shrink-0 rounded bg-auc-brand px-1 py-0.5 text-center text-[10px] font-bold text-auc-subtle">{p.pos}</span>
+                  <span className="w-10 shrink-0 rounded bg-brand px-1 py-0.5 text-center text-[13px] font-bold text-fg-subtle">{p.pos}</span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-medium text-auc-fg" title={p.name}>
+                    <span className="block truncate text-sm font-medium text-fg" title={p.name}>
                       {p.name}
                     </span>
-                    <span className="block truncate text-[11px] text-auc-subtle">
+                    <span className="block truncate text-[13px] text-fg-subtle">
                       {isSigned ? (
-                        <span className="text-auc-protect">✓ {t.sim.signed}</span>
+                        <span className="text-success">✓ {t.sim.signed}</span>
                       ) : p.highlighted ? (
-                        <span className="text-auc-gold">★ {t.sim.highlighted}</span>
+                        <span className="text-gold">★ {t.sim.highlighted}</span>
                       ) : (
                         p.club
                       )}
@@ -191,7 +191,7 @@ function Desk({ sim }: { sim: Sim }) {
           })}
         </ul>
 
-        <label className="mt-3 block text-xs text-auc-subtle" htmlFor="custom-name">
+        <label className="mt-3 block text-[13px] text-fg-subtle" htmlFor="custom-name">
           {t.sim.custom}
         </label>
         <input
@@ -201,20 +201,20 @@ function Desk({ sim }: { sim: Sim }) {
           placeholder={t.sim.customPlaceholder}
           maxLength={40}
           autoComplete="off"
-          className="mt-1 w-full rounded-lg border border-auc-input bg-auc-bg px-3 py-2 text-sm text-auc-fg placeholder:text-auc-subtle/70"
+          className="mt-1 w-full pointer-coarse:min-h-11 rounded-lg border border-input bg-bg px-3 py-2 text-sm text-fg placeholder:text-fg-subtle/70"
         />
 
         <div className="mt-6 flex items-baseline justify-between gap-3">
-          <label htmlFor="bid" className="text-sm font-semibold text-auc-fg">
+          <label htmlFor="bid" className="text-sm font-semibold text-fg">
             {t.sim.bid}
           </label>
-          <span className="text-xs text-auc-subtle">
-            {t.sim.min} {n(done ? 0 : 1)} · {t.sim.max} <b className="text-auc-gold">{n(max)}</b> CR
+          <span className="text-[13px] text-fg-subtle">
+            {t.sim.min} {n(done ? 0 : 1)} · {t.sim.max} <b className="text-gold">{n(max)}</b> CR
           </span>
         </div>
 
         <div className="mt-3 flex items-center gap-3">
-          <div className={cx("flex items-center rounded-lg border bg-auc-bg", liveErr ? "border-auc-danger" : "border-auc-input")}>
+          <div className={cx("flex items-center rounded-lg border bg-bg", liveErr ? "border-danger" : "border-input")}>
             <input
               id="bid"
               type="number"
@@ -227,9 +227,9 @@ function Desk({ sim }: { sim: Sim }) {
               aria-describedby="bid-msg"
               onChange={(e) => setBidText(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && submit()}
-              className="display tnum w-20 bg-transparent py-2 pl-3 text-2xl font-bold text-auc-fg outline-none"
+              className="display tnum w-20 pointer-coarse:min-h-11 bg-transparent py-2 pl-3 text-2xl font-bold text-fg outline-none"
             />
-            <span className="pr-3 text-sm font-semibold text-auc-subtle">CR</span>
+            <span className="pr-3 text-sm font-semibold text-fg-subtle">CR</span>
           </div>
           <div className="flex gap-1.5">
             {[
@@ -241,7 +241,7 @@ function Desk({ sim }: { sim: Sim }) {
                 key={q.l}
                 type="button"
                 onClick={() => setBidText(String(Math.max(1, q.v)))}
-                className="rounded-md bg-auc-raised px-2.5 py-2 text-xs font-semibold text-auc-fg transition hover:bg-auc-hover"
+                className="pointer-coarse:min-h-11 rounded-md bg-bg-raised px-2.5 py-2 text-[13px] font-semibold text-fg transition hover:bg-bg-hover"
               >
                 {q.l}
               </button>
@@ -263,17 +263,17 @@ function Desk({ sim }: { sim: Sim }) {
 
         <div id="bid-msg" className="mt-2 min-h-[2.75rem] text-sm">
           {liveErr ? (
-            <p className="text-auc-danger">
+            <p className="text-danger">
               {liveErr.code === "aboveMax" ? t.sim.errors.aboveMax(n(liveErr.max)) : t.sim.errors[liveErr.code]}
             </p>
           ) : pv ? (
-            <p className="text-auc-muted">
-              <span className="text-auc-subtle">{t.sim.previewTitle}: </span>
+            <p className="text-fg-muted">
+              <span className="text-fg-subtle">{t.sim.previewTitle}: </span>
               {pv.fromReserve ? t.sim.previewSplit(n(bid - 1)) : t.sim.previewExtra(n(bid))}
               <br />
               <span className="tnum">
-                {t.sim.stats.auction} <b className="text-auc-auction">{n(state.additional)} → {n(pv.additional)}</b> · {t.sim.stats.maxNext}{" "}
-                <b className="text-auc-gold">{n(pv.maxBid)}</b>
+                {t.sim.stats.auction} <b className="text-accent-blue">{n(state.additional)} → {n(pv.additional)}</b> · {t.sim.stats.maxNext}{" "}
+                <b className="text-gold">{n(pv.maxBid)}</b>
               </span>
             </p>
           ) : null}
@@ -284,7 +284,7 @@ function Desk({ sim }: { sim: Sim }) {
           type="button"
           onClick={submit}
           className={cx(
-            "mt-2 w-full rounded-lg bg-auc-gold px-4 py-3.5 text-base font-bold text-auc-bg shadow-[0_4px_12px_rgb(0_0_0/0.34)] transition hover:brightness-105 active:translate-y-px disabled:cursor-not-allowed disabled:bg-auc-raised disabled:text-auc-subtle",
+            "mt-2 w-full rounded-lg bg-gold px-4 py-3.5 text-base font-bold text-bg shadow-[0_4px_12px_rgb(0_0_0/0.34)] transition hover:brightness-105 active:translate-y-px disabled:cursor-not-allowed disabled:bg-bg-raised disabled:text-fg-subtle",
             shake > 0 && "shake",
           )}
         >
@@ -312,12 +312,12 @@ function SquadGrid({ state }: { state: TeamState }) {
   return (
     <div>
       <div className="mb-2 flex items-baseline justify-between gap-3 text-sm">
-        <span className="font-semibold text-auc-fg">{t.sim.squad}</span>
-        <span className="display tnum text-right font-bold text-auc-fg">
+        <span className="font-semibold text-fg">{t.sim.squad}</span>
+        <span className="display tnum text-right font-bold text-fg">
           <Num value={acquired(state)} />{" "}
-          <span className="text-xs font-semibold text-auc-subtle">
+          <span className="text-[13px] font-semibold text-fg-subtle">
             · {t.sim.minLabel} {n(MIN_SQUAD)}
-            {extra > 0 && <span className="text-auc-gold"> · +{n(extra)} {t.sim.extra}</span>}
+            {extra > 0 && <span className="text-gold"> · +{n(extra)} {t.sim.extra}</span>}
           </span>
         </span>
       </div>
@@ -334,21 +334,21 @@ function SquadGrid({ state }: { state: TeamState }) {
                 p
                   ? cx(
                       "slot-in ring-1",
-                      p.kept ? "bg-auc-keep/20 ring-auc-keep/70" : isExtra ? "bg-auc-gold/15 ring-auc-gold/60" : "bg-auc-auction/20 ring-auc-auction/60",
+                      p.kept ? "bg-auc-keep/20 ring-auc-keep/70" : isExtra ? "bg-gold/15 ring-gold/60" : "bg-accent-blue/20 ring-accent-blue/60",
                     )
-                  : "border border-dashed border-auc-protect/45 bg-auc-protect/[0.06]",
+                  : "border border-dashed border-success/45 bg-success/[0.06]",
               )}
             >
               {p ? (
                 <>
-                  <span className="display text-[13px] font-bold text-auc-fg">{initialsOf(p.name)}</span>
-                  <span className={cx("tnum mt-1 text-[10px] font-semibold", p.kept ? "text-auc-keep" : "text-auc-gold")}>
+                  <span className="display text-[13px] font-bold text-fg">{initialsOf(p.name)}</span>
+                  <span className={cx("tnum mt-1 text-[13px] font-semibold", p.kept ? "text-auc-keep" : "text-gold")}>
                     {p.kept ? "−" : ""}
                     {n(p.price)}
                   </span>
                 </>
               ) : (
-                <span className="tnum text-[10px] font-semibold text-auc-protect/80">{n(1)}</span>
+                <span className="tnum text-[13px] font-semibold text-success/80">{n(1)}</span>
               )}
             </li>
           );
@@ -379,35 +379,35 @@ function Ledger({ sim }: { sim: Sim }) {
         <button
           type="button"
           onClick={sim.reset}
-          className="rounded-md px-2.5 py-1.5 text-xs font-semibold text-auc-fg ring-1 ring-auc-input transition hover:bg-auc-raised"
+          className="pointer-coarse:min-h-11 rounded-md px-2.5 py-1.5 text-[13px] font-semibold text-fg ring-1 ring-input transition hover:bg-bg-raised"
         >
           ↺ {t.sim.reset}
         </button>
       }
     >
-      <div key={pulseKey} className={cx("rounded-lg bg-auc-brand p-4 ring-1 ring-auc-gold/30", pulseKey > 1 && "pulse-gold")}>
-        <p className="text-xs font-semibold uppercase tracking-wider text-auc-subtle">{t.sim.power}</p>
-        <p className="display mt-1 text-5xl font-extrabold text-auc-gold sm:text-6xl">
+      <div key={pulseKey} className={cx("rounded-lg bg-brand p-4 ring-1 ring-gold/30", pulseKey > 1 && "pulse-gold")}>
+        <p className="text-[13px] font-semibold uppercase tracking-wider text-fg-subtle">{t.sim.power}</p>
+        <p className="display mt-1 text-5xl font-extrabold text-gold sm:text-6xl">
           <Num value={power} />
           <CR />
         </p>
-        <p className="tnum mt-1 text-sm text-auc-muted">
+        <p className="tnum mt-1 text-sm text-fg-muted">
           ={" "}
-          <span className="text-auc-auction">
+          <span className="text-accent-blue">
             {minimumReached(state) ? t.sim.powerFormulaFree(n(state.additional)) : t.sim.powerFormula(n(state.additional))}
           </span>
         </p>
       </div>
 
       {state.kept.length > 0 && (
-        <div className="mt-4 flex flex-wrap items-center gap-1.5 text-xs">
-          <span className="mr-1 text-auc-subtle">{t.sim.keptList}:</span>
+        <div className="mt-4 flex flex-wrap items-center gap-1.5 text-[13px]">
+          <span className="mr-1 text-fg-subtle">{t.sim.keptList}:</span>
           {state.kept.map((k) => (
-            <span key={k.player} className="tnum rounded-md bg-auc-keep/15 px-2 py-1 text-auc-body ring-1 ring-auc-keep/40">
+            <span key={k.player} className="tnum rounded-md bg-auc-keep/15 px-2 py-1 text-fg-body ring-1 ring-auc-keep/40">
               {display(k.player)} <b className="text-auc-keep">−{n(k.cut)} CR</b>
             </span>
           ))}
-          <span className="text-auc-subtle">· {keep.mode === "retain" ? t.keep.keptTag : t.keep.directTag}</span>
+          <span className="text-fg-subtle">· {keep.mode === "retain" ? t.keep.keptTag : t.keep.directTag}</span>
         </div>
       )}
 
@@ -418,8 +418,8 @@ function Ledger({ sim }: { sim: Sim }) {
             items={[
               ...(cut ? [{ color: "var(--auc-keep)", label: `${t.sim.barCut} ${n(cut)}` }] : []),
               { color: "", label: `${t.sim.barSpent} ${n(totalSpent(state))}`, hatch: true },
-              { color: "var(--auc-auction)", label: `${t.sim.barAuction} ${n(state.additional)}` },
-              { color: "var(--auc-protect)", label: `${t.sim.barProtected} ${n(reserved(state))}` },
+              { color: "var(--brand-accent-blue)", label: `${t.sim.barAuction} ${n(state.additional)}` },
+              { color: "var(--success)", label: `${t.sim.barProtected} ${n(reserved(state))}` },
             ]}
           />
         </div>
@@ -427,13 +427,13 @@ function Ledger({ sim }: { sim: Sim }) {
 
       <dl className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
         {[
-          { l: t.sim.stats.left, v: remainingTotal(state), c: "text-auc-fg" },
-          { l: t.sim.stats.auction, v: state.additional, c: "text-auc-auction" },
-          { l: t.sim.stats.protected, v: reserved(state), c: "text-auc-protect" },
-          { l: t.sim.stats.spent, v: totalSpent(state), c: "text-auc-muted" },
+          { l: t.sim.stats.left, v: remainingTotal(state), c: "text-fg" },
+          { l: t.sim.stats.auction, v: state.additional, c: "text-accent-blue" },
+          { l: t.sim.stats.protected, v: reserved(state), c: "text-success" },
+          { l: t.sim.stats.spent, v: totalSpent(state), c: "text-fg-muted" },
         ].map((s) => (
-          <div key={s.l} className="rounded-lg bg-auc-raised/50 px-3 py-2.5">
-            <dt className="text-[11px] leading-tight text-auc-subtle">{s.l}</dt>
+          <div key={s.l} className="rounded-lg bg-bg-raised/50 px-3 py-2.5">
+            <dt className="text-[13px] leading-tight text-fg-subtle">{s.l}</dt>
             <dd className={cx("display mt-1 text-xl font-bold", s.c)}>
               <Num value={s.v} />
               <CR />
@@ -457,11 +457,11 @@ function History({ state, mode }: { state: TeamState; mode: "retain" | "direct" 
   return (
     <Panel title={t.sim.history}>
       {rows.length === 0 && keptRows.length === 0 ? (
-        <p className="rounded-lg border border-dashed border-auc-line px-4 py-6 text-center text-sm text-auc-subtle">{t.sim.empty}</p>
+        <p className="rounded-lg border border-dashed border-border px-4 py-6 text-center text-sm text-fg-subtle">{t.sim.empty}</p>
       ) : (
         <div className="max-h-80 overflow-auto rounded-lg">
           <table className="w-full min-w-[34rem] text-left text-sm">
-            <thead className="sticky top-0 bg-[#0b1735] text-[11px] uppercase tracking-wider text-auc-subtle">
+            <thead className="sticky top-0 bg-[#0b1735] text-[13px] uppercase tracking-wider text-fg-subtle">
               <tr>
                 {t.sim.cols.map((c, i) => (
                   <th key={c} scope="col" className={cx("px-3 py-2.5 font-semibold", i >= 2 && "text-right")}>
@@ -472,28 +472,28 @@ function History({ state, mode }: { state: TeamState; mode: "retain" | "direct" 
             </thead>
             <tbody className="tnum">
               {rows.map((r, i) => (
-                <tr key={r.id} className={cx("border-t border-auc-line/60 bg-[#0f1f45]", i === 0 && "coin-drop")}>
-                  <td className="px-3 py-2.5 text-auc-subtle">{n(r.id)}</td>
-                  <td className="px-3 py-2.5 font-medium text-auc-fg">{r.player}</td>
-                  <td className="px-3 py-2.5 text-right font-bold text-auc-gold">{n(r.price)}</td>
-                  <td className="px-3 py-2.5 text-right text-auc-auction">−{n(r.fromAdditional)}</td>
-                  <td className="px-3 py-2.5 text-right text-auc-protect">−{n(r.fromReserve)}</td>
-                  <td className="px-3 py-2.5 text-right font-semibold text-auc-fg">{n(r.maxBidAfter)}</td>
+                <tr key={r.id} className={cx("border-t border-border/60 bg-[#0f1f45]", i === 0 && "coin-drop")}>
+                  <td className="px-3 py-2.5 text-fg-subtle">{n(r.id)}</td>
+                  <td className="px-3 py-2.5 font-medium text-fg">{r.player}</td>
+                  <td className="px-3 py-2.5 text-right font-bold text-gold">{n(r.price)}</td>
+                  <td className="px-3 py-2.5 text-right text-accent-blue">−{n(r.fromAdditional)}</td>
+                  <td className="px-3 py-2.5 text-right text-success">−{n(r.fromReserve)}</td>
+                  <td className="px-3 py-2.5 text-right font-semibold text-fg">{n(r.maxBidAfter)}</td>
                 </tr>
               ))}
               {keptRows.map((k) => (
-                <tr key={k.player} className="border-t border-auc-line/60 bg-auc-keep/[0.07]">
+                <tr key={k.player} className="border-t border-border/60 bg-auc-keep/[0.07]">
                   <td className="px-3 py-2.5 text-auc-keep">★</td>
-                  <td className="px-3 py-2.5 font-medium text-auc-fg">
+                  <td className="px-3 py-2.5 font-medium text-fg">
                     {display(k.player)}{" "}
-                    <span className="ml-1 rounded bg-auc-keep/20 px-1.5 py-0.5 text-[10px] font-semibold text-auc-keep">
+                    <span className="ml-1 rounded bg-auc-keep/20 px-1.5 py-0.5 text-[13px] font-semibold text-auc-keep">
                       {mode === "retain" ? t.keep.keptTag : t.keep.directTag}
                     </span>
                   </td>
                   <td className="px-3 py-2.5 text-right font-bold text-auc-keep">−{n(k.cut)}</td>
-                  <td className="px-3 py-2.5 text-right text-auc-subtle">–</td>
-                  <td className="px-3 py-2.5 text-right text-auc-subtle">–</td>
-                  <td className="px-3 py-2.5 text-right text-auc-subtle">–</td>
+                  <td className="px-3 py-2.5 text-right text-fg-subtle">–</td>
+                  <td className="px-3 py-2.5 text-right text-fg-subtle">–</td>
+                  <td className="px-3 py-2.5 text-right text-fg-subtle">–</td>
                 </tr>
               ))}
             </tbody>
@@ -510,32 +510,32 @@ export function Simulator({ sim }: { sim: Sim }) {
   const { state, playing } = sim;
 
   return (
-    <section id="simulator" className="board-grid relative border-y border-auc-line/60 bg-[#071226]">
+    <section id="simulator" className="board-grid relative border-y border-border/60 bg-bg">
       <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:py-28">
         <SectionHead kicker={t.sim.kicker} title={t.sim.title} lead={t.sim.lead} />
 
         <div aria-live="polite" className="mt-8 min-h-[3rem]">
           {playing ? (
-            <p className="rounded-lg bg-auc-brand-2 px-4 py-3 text-sm text-auc-fg">{t.sim.playing}</p>
+            <p className="rounded-lg bg-brand-2 px-4 py-3 text-sm text-fg">{t.sim.playing}</p>
           ) : msg ? (
             <p
               key={sim.flash?.id}
               role={msg.tone === "err" ? "alert" : "status"}
               className={cx(
                 "coin-drop rounded-lg px-4 py-3 text-sm font-medium",
-                msg.tone === "ok" && "bg-auc-protect/12 text-auc-protect ring-1 ring-auc-protect/40",
-                msg.tone === "err" && "bg-auc-danger/10 text-auc-danger ring-1 ring-auc-danger/40",
-                msg.tone === "info" && "bg-auc-auction/12 text-auc-auction ring-1 ring-auc-auction/40",
+                msg.tone === "ok" && "bg-success/12 text-success ring-1 ring-success/40",
+                msg.tone === "err" && "bg-danger/10 text-danger ring-1 ring-danger/40",
+                msg.tone === "info" && "bg-accent-blue/12 text-accent-blue ring-1 ring-accent-blue/40",
               )}
             >
               {msg.text}
               {msg.tone === "ok" && openSlots(state) > 0 && state.additional === 0 && (
-                <span className="block text-xs text-auc-muted">{t.sim.zero}</span>
+                <span className="block text-small text-fg-muted">{t.sim.zero}</span>
               )}
               {msg.tone !== "err" && acquired(state) === MIN_SQUAD && maxBid(state) > 0 && (
-                <span className="block text-xs text-auc-muted">{t.sim.complete}</span>
+                <span className="block text-small text-fg-muted">{t.sim.complete}</span>
               )}
-              {msg.tone !== "err" && maxBid(state) === 0 && <span className="block text-xs text-auc-muted">{t.sim.finished}</span>}
+              {msg.tone !== "err" && maxBid(state) === 0 && <span className="block text-small text-fg-muted">{t.sim.finished}</span>}
             </p>
           ) : null}
         </div>

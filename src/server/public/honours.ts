@@ -25,7 +25,11 @@ export type Honour = {
   value: number | null;
   teamId: string | null;
   teamSlug: string | null;
+  /** The club's crest today; the name above is the one it carried then. */
+  teamLogo: string | null;
   playerId: string | null;
+  /** The player's photo today, when they have one. */
+  playerPhoto: string | null;
   seasonNumber: number;
   seasonName: string;
   seasonSlug: string;
@@ -57,7 +61,7 @@ export type SeasonHonours = {
 const CODE_ORDER: Record<Code, number> = { VPL: 1, VCL: 2, VCC: 3, VSS: 4 };
 
 const SELECT =
-  "kind, subject_name, value, team_id, player_id, seasons(number, name, slug), competitions(id, name, code, slug), teams(slug)";
+  "kind, subject_name, value, team_id, player_id, seasons(number, name, slug), competitions(id, name, code, slug), teams(slug, logo_url), players(photo_url)";
 
 type Row = {
   kind: AwardKind;
@@ -67,7 +71,8 @@ type Row = {
   player_id: string | null;
   seasons: { number: number; name: string; slug: string } | null;
   competitions: { id: string; name: string; code: Code; slug: string } | null;
-  teams: { slug: string } | null;
+  teams: { slug: string; logo_url: string | null } | null;
+  players: { photo_url: string | null } | null;
 };
 
 function toHonour(row: Row): Honour {
@@ -77,7 +82,9 @@ function toHonour(row: Row): Honour {
     value: row.value,
     teamId: row.team_id,
     teamSlug: row.teams?.slug ?? null,
+    teamLogo: row.teams?.logo_url ?? null,
     playerId: row.player_id,
+    playerPhoto: row.players?.photo_url ?? null,
     seasonNumber: row.seasons?.number ?? 0,
     seasonName: row.seasons?.name ?? "—",
     seasonSlug: row.seasons?.slug ?? "",
@@ -98,7 +105,8 @@ async function allHonours(): Promise<Honour[]> {
 export async function listSeasonHonours(): Promise<SeasonHonours[]> {
   "use cache";
   cacheLife("days");
-  cacheTag(TAG.honours);
+  // The crest and photo on each card are today's, so a club or player edit expires it too.
+  cacheTag(TAG.honours, TAG.teams, TAG.players);
   const honours = await allHonours();
   const seasons = new Map<string, SeasonHonours>();
 
@@ -148,6 +156,7 @@ export async function listSeasonHonours(): Promise<SeasonHonours[]> {
 
 export type TitleRow = {
   teamSlug: string | null;
+  teamLogo: string | null;
   teamName: string;
   byCode: Record<string, number>;
   titles: number;
@@ -161,7 +170,7 @@ export type TitleRow = {
 export async function getTitleTable(): Promise<TitleRow[]> {
   "use cache";
   cacheLife("days");
-  cacheTag(TAG.honours);
+  cacheTag(TAG.honours, TAG.teams);
   const honours = await allHonours();
   const rows = new Map<string, TitleRow>();
   const latestSeason = new Map<string, number>();
@@ -173,6 +182,7 @@ export async function getTitleTable(): Promise<TitleRow[]> {
       rows.get(key) ??
       ({
         teamSlug: honour.teamSlug,
+        teamLogo: honour.teamLogo,
         teamName: honour.subjectName,
         byCode: {},
         titles: 0,
@@ -184,6 +194,7 @@ export async function getTitleTable(): Promise<TitleRow[]> {
       latestSeason.set(key, honour.seasonNumber);
       row.teamName = honour.subjectName;
       row.teamSlug = honour.teamSlug;
+      row.teamLogo = honour.teamLogo;
     }
 
     if (honour.kind === "champion") {

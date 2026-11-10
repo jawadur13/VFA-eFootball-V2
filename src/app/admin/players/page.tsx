@@ -1,28 +1,13 @@
 import { requireAdmin, can } from "@/server/auth";
 import { authedClient } from "@/server/db";
 import { NoAccess } from "@/components/admin/no-access";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
 import { PlayerDialog } from "./player-dialog";
+import { PlayersTable } from "./players-table";
 import { TeamFilter } from "./team-filter";
-import { RosterActions } from "./roster-actions";
 import { Pagination, parsePage } from "@/components/public/pagination";
 import { PageHeader } from "@/components/ui/page-header";
-import {
-  FilterBar,
-  FilterSelect,
-  SearchInput,
-  SortHeader,
-} from "@/components/ui/filters";
-import { EmptyState } from "@/components/public/empty-state";
-import { likePattern, parseListParams } from "@/lib/list-params";
+import { FilterBar, FilterSelect, SearchInput } from "@/components/ui/filters";
+import { carryParams, likePattern, parseListParams } from "@/lib/list-params";
 import { suggestDuplicates } from "@/server/admin/players";
 import { ReleaseAllDialog, MergeDialog } from "./draft-controls";
 
@@ -53,7 +38,7 @@ export default async function AdminPlayersPage({
   const raw = await searchParams;
   const { team: teamFilter, page: pageParam } = raw;
   const page = parsePage(pageParam);
-  const { q, sort, ascending } = parseListParams(raw, { sortable: SORTABLE });
+  const { q, sort, dir, ascending } = parseListParams(raw, { sortable: SORTABLE });
   const actor = await requireAdmin();
   if (!can(actor, "players.manage")) return <NoAccess capability="players.manage" />;
   const supabase = await authedClient();
@@ -85,9 +70,12 @@ export default async function AdminPlayersPage({
     .from("players")
     .select(
       "id, team_id, name, disambiguator, position, jersey_no, status, photo_url, teams(name)",
+      // The whole filtered set, not the page: "338 players" in the header.
+      { count: "exact" },
     );
 
-  const squad = raw.squad;
+  const SQUADS = ["free", "signed", "retired"] as const;
+  const squad = SQUADS.find((value) => value === raw.squad);
   if (squad === "free") query = query.is("team_id", null).eq("status", "active");
   else if (squad === "signed") query = query.not("team_id", "is", null);
   else if (squad === "retired") query = query.eq("status", "retired");
@@ -106,11 +94,19 @@ export default async function AdminPlayersPage({
   // One more than we show, so the next-page link needs no second query.
   query = query.range((page - 1) * PER_PAGE, page * PER_PAGE);
 
-  const { data: rows } = await query;
+  const { data: rows, count } = await query;
   const players = (rows ?? []).slice(0, PER_PAGE);
   const hasMore = (rows ?? []).length > PER_PAGE;
   const teamOptions = teams ?? [];
   const filtered = Boolean(q || teamFilter || position || squad);
+  const total = count ?? players.length;
+
+  // Every filter, the search and the order, so page 2 is page 2 of *this* list.
+  const pageParams = carryParams(
+    { q, team: teamFilter, position, squad, sort, dir },
+    ["q", "team", "position", "squad", "sort", "dir"],
+    { sort: SORTABLE[0], dir: "asc" },
+  );
 
   return (
     <div className="flex flex-col gap-6">
@@ -118,8 +114,8 @@ export default async function AdminPlayersPage({
         title="Players"
         description={
           <>
-            {players.length} player{players.length === 1 ? "" : "s"} on this page
-            {filtered ? ", filtered" : ""}
+            {total.toLocaleString("en-GB")} player{total === 1 ? "" : "s"}
+            {filtered ? " matching" : ""}
           </>
         }
         action={
@@ -164,8 +160,7 @@ export default async function AdminPlayersPage({
         </section>
       ) : null}
 
-      <FilterBar params={["q", "team", "position", "squad"]}>
-        <SearchInput placeholder="Search players" />
+      <FilterBar params={["q", "team", "position", "squad"]} search={<SearchInput placeholder="Search players" />}>
         <TeamFilter teams={teamOptions} />
         <FilterSelect
           param="squad"
@@ -195,89 +190,19 @@ export default async function AdminPlayersPage({
           Create a team first — players must belong to a team.
         </p>
       ) : (
-        <div className="overflow-x-auto rounded-xl bg-bg-elev shadow-e1">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead className="w-12">
-                  <SortHeader field="jersey_no">#</SortHeader>
-                </TableHead>
-                <TableHead>
-                  <SortHeader field="name">Name</SortHeader>
-                </TableHead>
-                <TableHead>
-                  <SortHeader field="position">Pos</SortHeader>
-                </TableHead>
-                <TableHead>Team</TableHead>
-                <TableHead className="w-24 sticky right-0 bg-bg-elev shadow-[-8px_0_8px_-8px_rgba(0,0,0,.4)] text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {players && players.length > 0 ? (
-                players.map((p) => (
-                  <TableRow key={p.id}>
-                    <TableCell className="text-fg-muted tnum">
-                      {p.jersey_no ?? "—"}
-                    </TableCell>
-                    <TableCell className="font-medium text-fg">
-                      {p.name}
-                      {/* Admin-only, and only where two players share a name. */}
-                      {p.disambiguator ? (
-                        <span className="ml-2 text-small font-normal text-fg-subtle">
-                          {p.disambiguator}
-                        </span>
-                      ) : null}
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant="secondary">{p.position}</Badge>
-                    </TableCell>
-                    <TableCell className="text-fg-muted">
-                      {p.teams?.name ??
-                        (p.status === "retired" ? (
-                          <Badge variant="outline">Retired</Badge>
-                        ) : (
-                          <span className="text-fg-subtle">Free agent</span>
-                        ))}
-                    </TableCell>
-                    <TableCell className="sticky right-0 bg-bg-elev shadow-[-8px_0_8px_-8px_rgba(0,0,0,.4)]">
-                      <div className="flex justify-end gap-1">
-                        <PlayerDialog
-                          teams={teamOptions}
-                          player={{
-                            id: p.id,
-                            team_id: p.team_id ?? "",
-                            name: p.name,
-                            position: p.position,
-                            jersey_no: p.jersey_no,
-                            photo_url: p.photo_url,
-                          }}
-                        />
-                        <RosterActions playerId={p.id} playerName={p.name} />
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ))
-              ) : (
-                <TableRow>
-                  <TableCell colSpan={6} className="p-0">
-                    <EmptyState>
-                      {filtered
-                        ? "No player matches those filters. Try a shorter search, or clear them."
-                        : "No players yet."}
-                    </EmptyState>
-                  </TableCell>
-                </TableRow>
-              )}
-            </TableBody>
-          </Table>
-        </div>
+        <PlayersTable
+          players={players}
+          teams={teamOptions}
+          filtered={filtered}
+          sort={{ key: sort, dir: ascending ? "asc" : "desc" }}
+        />
       )}
 
       <Pagination
         basePath="/admin/players"
         page={page}
         hasMore={hasMore}
-        params={{ team: teamFilter }}
+        params={pageParams}
       />
     </div>
   );

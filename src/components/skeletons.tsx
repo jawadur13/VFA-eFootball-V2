@@ -1,5 +1,7 @@
 import { Skeleton } from "@/components/ui/skeleton";
+import { Surface } from "@/components/ui/surface";
 import { cn } from "@/lib/utils";
+import { PageContainer, type PageKind } from "@/components/ui/page-container";
 
 /*
   The building blocks of every loading state.
@@ -22,17 +24,34 @@ import { cn } from "@/lib/utils";
 export function LoadingShell({
   label,
   className,
+  container,
   children,
 }: {
   /** What is loading, for a screen reader: "Loading standings…". */
   label: string;
   className?: string;
+  /**
+   * The page container to sit in, matching the page it stands in for. Public
+   * `loading.tsx` files pass it (pages choose their own container); leave it
+   * off where an outer layout already supplies one.
+   */
+  container?: PageKind;
   children: React.ReactNode;
 }) {
-  return (
-    <div aria-busy="true" className={cn("flex flex-col gap-6", className)}>
+  const content = (
+    <>
       <span className="sr-only">{label}</span>
       {children}
+    </>
+  );
+  const classes = cn("flex flex-col gap-6", className);
+  return container ? (
+    <PageContainer kind={container} aria-busy="true" className={classes}>
+      {content}
+    </PageContainer>
+  ) : (
+    <div aria-busy="true" className={classes}>
+      {content}
     </div>
   );
 }
@@ -84,11 +103,14 @@ export function FilterBarSkeleton({
 /** A tab list: `TabsList` with its h-10 triggers. */
 export function TabsSkeleton({ tabs = 4 }: { tabs?: number }) {
   return (
-    <div className="flex h-[52px] w-fit max-w-full items-center gap-1 overflow-hidden rounded-xl bg-bg-elev p-1.5 shadow-e1">
+    <Surface
+      pad="none"
+      className="flex h-[52px] w-fit max-w-full items-center gap-1 overflow-hidden p-1.5"
+    >
       {Array.from({ length: tabs }).map((_, index) => (
         <Skeleton key={index} className="h-10 w-24 rounded-lg bg-bg-hover/60" />
       ))}
-    </div>
+    </Surface>
   );
 }
 
@@ -109,9 +131,7 @@ export function TableSkeleton({
   className?: string;
 }) {
   return (
-    <div
-      className={cn("overflow-hidden rounded-xl bg-bg-elev shadow-e1", className)}
-    >
+    <Surface pad="none" className={cn("overflow-hidden", className)}>
       <div className="flex h-10 items-center gap-4 border-b border-border px-4">
         {columns.map((width, index) => (
           <Skeleton
@@ -136,7 +156,7 @@ export function TableSkeleton({
           ))}
         </div>
       ))}
-    </div>
+    </Surface>
   );
 }
 
@@ -159,16 +179,13 @@ export function CardGridSkeleton({
       )}
     >
       {Array.from({ length: count }).map((_, index) => (
-        <div
-          key={index}
-          className="flex items-center gap-3 rounded-xl bg-bg-elev p-4 shadow-e1"
-        >
+        <Surface key={index} pad="none" className="flex items-center gap-3 p-4">
           <Skeleton className="size-11 shrink-0 rounded-full" />
           <div className="flex min-w-0 flex-1 flex-col gap-2">
             <Skeleton className="h-4 w-3/5" />
             <Skeleton className="h-4 w-2/5" />
           </div>
-        </div>
+        </Surface>
       ))}
     </div>
   );
@@ -177,7 +194,7 @@ export function CardGridSkeleton({
 /** One `MatchCard`. */
 export function MatchCardSkeleton() {
   return (
-    <div className="flex min-w-0 flex-col gap-3 rounded-xl bg-bg-elev p-4 shadow-e1">
+    <Surface pad="none" className="flex min-w-0 flex-col gap-3 p-4">
       <div className="flex items-center justify-between gap-2">
         <Skeleton className="h-4 w-28" />
         <Skeleton className="h-4 w-16" />
@@ -194,7 +211,7 @@ export function MatchCardSkeleton() {
           <Skeleton className="h-5 w-5" />
         </div>
       </div>
-    </div>
+    </Surface>
   );
 }
 
@@ -257,7 +274,7 @@ export function SectionHeadingSkeleton({ width = "w-48" }: { width?: string }) {
 /** A plain card holding a few lines of text. */
 export function TextCardSkeleton({ lines = 3 }: { lines?: number }) {
   return (
-    <div className="flex flex-col gap-2 rounded-xl bg-bg-elev p-4 shadow-e1">
+    <Surface pad="none" className="flex flex-col gap-2 p-4">
       <Skeleton className="h-5 w-2/5" />
       {Array.from({ length: lines }).map((_, index) => (
         <Skeleton
@@ -265,7 +282,7 @@ export function TextCardSkeleton({ lines = 3 }: { lines?: number }) {
           className={cn("h-4", index === lines - 1 ? "w-3/5" : "w-full")}
         />
       ))}
-    </div>
+    </Surface>
   );
 }
 

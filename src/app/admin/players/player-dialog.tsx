@@ -2,6 +2,7 @@
 
 import { useId, useState, useTransition } from "react";
 import { Plus, Pencil } from "lucide-react";
+import { toast } from "sonner";
 import { createPlayer, updatePlayer } from "./actions";
 import type { ActionResult } from "@/server/admin/shared";
 import { Button } from "@/components/ui/button";
@@ -60,6 +61,8 @@ export function PlayerDialog({
       else {
         setError(null);
         setOpen(false);
+        const name = String(formData.get("name") ?? "").trim() || "Player";
+        toast.success(editing ? `${name} saved.` : `${name} added.`);
       }
     });
   }
@@ -68,8 +71,9 @@ export function PlayerDialog({
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         {editing ? (
-          <Button variant="ghost" size="icon" aria-label="Edit player">
+          <Button variant="ghost" size="sm" aria-label={`Edit ${player!.name}`}>
             <Pencil className="size-4" />
+            Edit
           </Button>
         ) : (
           <Button disabled={teams.length === 0}>

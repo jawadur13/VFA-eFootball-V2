@@ -7,26 +7,29 @@ import {
 
 export default function Loading() {
   return (
-    <LoadingShell label="Loading news…">
+    <LoadingShell container="data" label="Loading news…">
       <PageHeaderSkeleton titleWidth="w-32" descriptionWidth="w-80" />
       <FilterBarSkeleton controls={["sm:w-72"]} />
-      <div className="flex flex-col gap-6">
-        <div className="flex flex-col gap-3 rounded-xl bg-bg-elev p-5 shadow-e1">
-          <Skeleton className="aspect-video w-full rounded-lg" />
-          <Skeleton className="h-4 w-24" />
-          <Skeleton className="h-8 w-3/4" />
-          <Skeleton className="h-5 w-full" />
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-col overflow-hidden rounded-xl bg-bg-elev shadow-e1 lg:flex-row">
+          <Skeleton className="aspect-[5/2] w-full rounded-none sm:aspect-[3/1] lg:h-auto lg:min-h-72 lg:w-3/5" />
+          <div className="flex flex-col gap-3 p-5 lg:flex-1 lg:justify-center lg:p-8">
+            <Skeleton className="h-4 w-24" />
+            <Skeleton className="h-8 w-3/4" />
+            <Skeleton className="h-5 w-full" />
+          </div>
         </div>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 lg:gap-4">
           {Array.from({ length: 6 }).map((_, index) => (
             <div
               key={index}
-              className="flex flex-col gap-2 rounded-xl bg-bg-elev p-4 shadow-e1"
+              className="flex items-start gap-4 rounded-xl bg-bg-elev p-3 shadow-e1 sm:p-4"
             >
-              <Skeleton className="aspect-video w-full rounded-md" />
-              <Skeleton className="h-4 w-24" />
-              <Skeleton className="h-[27px] w-full" />
-              <Skeleton className="h-4 w-2/3" />
+              <Skeleton className="aspect-video w-28 shrink-0 rounded-md sm:w-48" />
+              <div className="flex flex-1 flex-col gap-2">
+                <Skeleton className="h-4 w-24" />
+                <Skeleton className="h-5 w-full" />
+              </div>
             </div>
           ))}
         </div>

@@ -1,12 +1,16 @@
+import { ScreenTitle } from "@/components/app-shell/screen-title";
+import { PageContainer } from "@/components/ui/page-container";
+import { Breadcrumbs } from "@/components/web-shell/breadcrumbs";
 import { atLeastOne, isNoParam } from "@/lib/static-params";
 import { JsonLd } from "@/components/json-ld";
 import { person } from "@/lib/structured-data";
 import { listPlayers } from "@/server/public/teams";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getCurrentSeason } from "@/server/public/seasons";
+import { getCurrentSeason, listSeasons } from "@/server/public/seasons";
 import { getPlayer } from "@/server/public/teams";
 import {
+  getLeaderboard,
   getPlayerStats,
   getPlayerMotmCount,
   getPlayerCareer,
@@ -24,9 +28,11 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { EntityHeader } from "@/components/ui/page-header";
-import { ProfilePhoto } from "@/components/public/profile-photo";
-import { StatTile } from "@/components/ui/surface";
+import { PlayerAvatar } from "@/components/public/player-avatar";
+import { ProfileCard, ProfileLayout } from "@/components/public/profile-layout";
+import { ordinal, seasonLabel } from "@/lib/labels";
+import { leagueRank } from "@/lib/rank";
+import { StatTile } from "@/components/ui/stat";
 import { DEFAULT_OG_IMAGE, OG_BASE } from "@/lib/og";
 
 /** Active players only; a retired profile renders on first request. */
@@ -62,10 +68,16 @@ export default async function PlayerPage({
 }) {
   const { id } = await params;
   if (isNoParam(id)) notFound();
-  const [player, season] = await Promise.all([getPlayer(id), getCurrentSeason()]);
+  const [player, season, seasons] = await Promise.all([
+    getPlayer(id),
+    getCurrentSeason(),
+    listSeasons(),
+  ]);
   if (!player) notFound();
+  // Between seasons nothing is live; the ranking then speaks for the season just finished.
+  const rankSeason = season ?? seasons.find((s) => s.status === "completed") ?? null;
 
-  const [stats, honours, motm, awards, career] = await Promise.all([
+  const [stats, honours, motm, awards, career, scorers, assisters] = await Promise.all([
     season
       ? getPlayerStats(player.id, season.id)
       : Promise.resolve({ goals: 0, assists: 0, involvement: 0, perCompetition: [] }),
@@ -73,187 +85,249 @@ export default async function PlayerPage({
     getPlayerMotmCount(player.id),
     getPlayerAwardCounts(player.id),
     getPlayerCareer(player.id),
+    // The season's boards, already cached for the Stats page; the player's place on them.
+    rankSeason ? getLeaderboard({ seasonId: rankSeason.id, metric: "goals", limit: 1000 }) : Promise.resolve([]),
+    rankSeason ? getLeaderboard({ seasonId: rankSeason.id, metric: "assists", limit: 1000 }) : Promise.resolve([]),
   ]);
+  const ranks = [
+    { label: "Goals", rank: leagueRank(scorers, player.id, "goals") },
+    { label: "Assists", rank: leagueRank(assisters, player.id, "assists") },
+  ].flatMap((row) => (row.rank ? [{ label: row.label, ...row.rank }] : []));
 
   const team = player.teams;
+  // No current club: the most recent spell on record (the career list is newest first).
+  const lastSpell = team ? null : (career.seasons[0] ?? null);
 
   return (
-    <div className="flex flex-col gap-6">
-      <JsonLd
-        data={person({
-          path: `/players/${player.id}`,
-          name: player.name,
-          photoUrl: player.photo_url,
-          teamName: team?.name,
-        })}
-      />
-      <EntityHeader
-        media={
-          <ProfilePhoto
-            src={player.photo_url}
-            fallback={player.jersey_no ?? player.name.charAt(0)}
-          />
-        }
-        title={player.name}
-        meta={
-          <>
-            <Badge variant="outline">{player.position}</Badge>
-            {player.jersey_no ? <span>#{player.jersey_no}</span> : null}
-            {team ? (
-              <Link
-                href={`/teams/${team.slug}`}
-                className="flex items-center gap-2 text-accent-blue hover:underline"
-              >
-                <TeamCrest name={team.name} logoUrl={team.logo_url} size={18} />
-                {team.name}
-              </Link>
-            ) : (
-              <span>No club — free agent</span>
-            )}
-          </>
-        }
-      />
-
-      <HonoursStrip honours={honours} />
-
-      {/*
-        Two on a phone, three from 640px. At 360px three tracks leave 69px of
-        content inside each tile, and "Involvement" is one unbreakable word
-        about 76px wide — a grid track cannot shrink below that, so the row
-        grew past the page and took the whole document sideways with it.
-      */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        <StatTile label="Goals" value={stats.goals} />
-        <StatTile label="Assists" value={stats.assists} />
-        <StatTile label="Involvement" value={stats.involvement} />
-        {/*
-          The only figure here that is not this season's, so it says so. Three
-          season numbers beside a career total with nothing to tell them apart
-          would be worse than not showing it.
-        */}
-        <StatTile
-          label="Man of the match"
-          value={motm}
-          hint="All seasons"
-          className="col-span-2 sm:col-span-1"
+    <PageContainer kind="dashboard">
+      <div className="flex flex-col gap-6">
+        <ScreenTitle title={player.name} />
+        <Breadcrumbs
+          items={
+            team
+              ? [
+                  { label: "Clubs", href: "/teams" },
+                  { label: team.name, href: `/teams/${team.slug}` },
+                  { label: player.name },
+                ]
+              : [{ label: "Players", href: "/players" }, { label: player.name }]
+          }
         />
-        {/* Shown only where there is one, so a page is not four zeroes wide. */}
-        {awards.week > 0 ? (
-          <StatTile label="Player of the week" value={awards.week} hint="All seasons" />
-        ) : null}
-        {awards.tournament > 0 ? (
-          <StatTile
-            label="Player of the tournament"
-            value={awards.tournament}
-            hint="All seasons"
-          />
-        ) : null}
-      </div>
-
-      {/*
-        Season by season, club by club — and a mid-season move is two rows in
-        one season, which is what happened and so what it says.
-      */}
-      {career.seasons.length > 0 ? (
-        <section className="flex flex-col gap-3">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="text-subtitle font-display text-fg">Career</h2>
-            <span className="text-small text-fg-subtle">
-              {career.totals.goals} goal{career.totals.goals === 1 ? "" : "s"} ·{" "}
-              {career.totals.assists} assist{career.totals.assists === 1 ? "" : "s"}
-            </span>
-          </div>
-          <div className="overflow-x-auto rounded-xl bg-bg-elev shadow-e1">
-            <Table className="sm:min-w-[560px]">
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="sticky left-0 z-10 bg-bg-elev">Season</TableHead>
-                  <TableHead>Club</TableHead>
-                  <TableHead className="hidden w-24 text-center sm:table-cell">Gameweeks</TableHead>
-                  {/*
-                    No appearances column: nothing records that a player was in
-                    a squad for a match, only that they scored or assisted in
-                    one, and a number labelled "played" that counted the latter
-                    would read as an appearance record it is not.
-                  */}
-                  <TableHead className="w-14 text-center">G</TableHead>
-                  <TableHead className="w-14 text-center">A</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {career.seasons.map((spell, index) => (
-                  <TableRow key={`${spell.seasonId}-${spell.teamId}-${index}`}>
-                    <TableCell className="sticky left-0 z-10 bg-bg-elev text-fg">{spell.seasonName}</TableCell>
-                    <TableCell>
-                      {spell.teamSlug ? (
+        <JsonLd
+          data={person({
+            path: `/players/${player.id}`,
+            name: player.name,
+            photoUrl: player.photo_url,
+            teamName: team?.name,
+          })}
+        />
+        <ProfileLayout
+          aside={
+            <ProfileCard
+              media={
+                <PlayerAvatar
+                  name={player.name}
+                  photoUrl={player.photo_url}
+                  jerseyNo={player.jersey_no}
+                  size={80}
+                />
+              }
+              title={player.name}
+              meta={
+                <>
+                  <Badge variant="outline">{player.position}</Badge>
+                  {team ? (
+                    <Link
+                      href={`/teams/${team.slug}`}
+                      className="flex items-center gap-2 text-accent-blue hover:underline"
+                    >
+                      <TeamCrest name={team.name} logoUrl={team.logo_url} size={18} />
+                      {team.name}
+                    </Link>
+                  ) : lastSpell ? (
+                    <span>
+                      Last club:{" "}
+                      {lastSpell.teamSlug ? (
                         <Link
-                          href={`/teams/${spell.teamSlug}`}
-                          className="text-fg hover:underline"
+                          href={`/teams/${lastSpell.teamSlug}`}
+                          className="text-accent-blue hover:underline"
                         >
-                          {spell.teamName}
+                          {lastSpell.teamName}
                         </Link>
                       ) : (
-                        spell.teamName
-                      )}
-                    </TableCell>
-                    <TableCell className="hidden text-center text-small text-fg-subtle sm:table-cell">
-                      {/* Only where a spell did not last the whole season. */}
-                      {spell.fromGameweek || spell.toGameweek
-                        ? `GW ${spell.fromGameweek ?? 1}–${spell.toGameweek ?? ""}`
-                        : "—"}
-                    </TableCell>
-                    <TableCell className="text-center tabular-nums">
-                      {spell.goals}
-                    </TableCell>
-                    <TableCell className="text-center tabular-nums">
-                      {spell.assists}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
-        </section>
-      ) : null}
+                        lastSpell.teamName
+                      )}{" "}
+                      (S{seasonLabel(lastSpell.seasonNumber).slice(-2)})
+                    </span>
+                  ) : (
+                    <span>No club — free agent</span>
+                  )}
+                </>
+              }
+              facts={[
+                { label: "Goals", value: stats.goals },
+                { label: "Assists", value: stats.assists },
+                { label: "MOTM", value: motm },
+              ]}
+            />
+          }
+        >
+          <HonoursStrip honours={honours} />
 
-      {stats.perCompetition.length > 0 ? (
-        <section className="flex flex-col gap-3">
-          <h2 className="text-subtitle font-display text-fg">By competition</h2>
-          <div className="overflow-x-auto rounded-xl bg-bg-elev shadow-e1">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Competition</TableHead>
-                  <TableHead className="text-center">Goals</TableHead>
-                  <TableHead className="text-center">Assists</TableHead>
-                  <TableHead className="text-center">Involvement</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {stats.perCompetition.map((row) => (
-                  <TableRow key={row.slug}>
-                    <TableCell>
-                      <Link
-                        href={`/competitions/${row.slug}`}
-                        className="text-fg hover:underline"
-                      >
-                        {row.name}
-                      </Link>
-                    </TableCell>
-                    <TableCell className="tnum text-center font-semibold text-fg">
-                      {row.goals}
-                    </TableCell>
-                    <TableCell className="tnum text-center">{row.assists}</TableCell>
-                    <TableCell className="tnum text-center">
-                      {row.goals + row.assists}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+          {/*
+            Two on a phone, three from 640px. At 360px three tracks leave 69px of
+            content inside each tile, and a long label is one unbreakable word
+            that a grid track cannot shrink below, which once took the whole
+            document sideways.
+          */}
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            <StatTile label="Goals" value={stats.goals} className="lg:hidden" />
+            <StatTile label="Assists" value={stats.assists} className="lg:hidden" />
+            {/*
+              The only figure here that is not this season's, so it says so.
+              Appearances are not recorded anywhere (see getPlayerCareer), so this
+              is the third tile rather than an "involvement" that repeated the first two.
+            */}
+            <StatTile
+              label="Man of the match"
+              value={motm}
+              hint="All seasons"
+              className="col-span-2 sm:col-span-1"
+            />
+            {/* Shown only where there is one, so a page is not four zeroes wide. */}
+            {awards.week > 0 ? (
+              <StatTile label="Player of the week" value={awards.week} hint="All seasons" />
+            ) : null}
+            {awards.tournament > 0 ? (
+              <StatTile
+                label="Player of the tournament"
+                value={awards.tournament}
+                hint="All seasons"
+              />
+            ) : null}
           </div>
-        </section>
-      ) : null}
-    </div>
+
+          {/* Place on this season's boards; only where the player has any. */}
+          {rankSeason && ranks.length > 0 ? (
+            <section data-slot="season-ranks" className="flex flex-col gap-3">
+              <h2 className="text-subtitle font-display text-fg">
+                {seasonLabel(rankSeason.number)} ranking
+              </h2>
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                {ranks.map((row) => (
+                  <StatTile
+                    key={row.label}
+                    label={`${row.label} rank`}
+                    value={`${row.tied ? "=" : ""}${ordinal(row.rank)}`}
+                    hint={`of ${row.of} ${row.label === "Goals" ? "scorers" : "assisters"}`}
+                  />
+                ))}
+              </div>
+            </section>
+          ) : null}
+
+          {career.seasons.length > 0 ? (
+            <section className="flex flex-col gap-3">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h2 className="text-subtitle font-display text-fg">Career</h2>
+                <span className="text-small text-fg-subtle">
+                  {career.totals.goals} goal{career.totals.goals === 1 ? "" : "s"} ·{" "}
+                  {career.totals.assists} assist{career.totals.assists === 1 ? "" : "s"}
+                </span>
+              </div>
+              <div className="overflow-x-auto rounded-xl bg-bg-elev shadow-e1">
+                <Table className="sm:min-w-[560px]">
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead className="sticky left-0 z-10 bg-bg-elev">Season</TableHead>
+                      <TableHead>Club</TableHead>
+                      <TableHead className="hidden w-24 text-center sm:table-cell">Gameweeks</TableHead>
+                      {/*
+                        No appearances column: nothing records that a player was in
+                        a squad for a match, only that they scored or assisted in
+                        one, and a number labelled "played" that counted the latter
+                        would read as an appearance record it is not.
+                      */}
+                      <TableHead className="w-14 text-center">G</TableHead>
+                      <TableHead className="w-14 text-center">A</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {career.seasons.map((spell, index) => (
+                      <TableRow key={`${spell.seasonId}-${spell.teamId}-${index}`}>
+                        <TableCell className="sticky left-0 z-10 bg-bg-elev text-fg">{seasonLabel(spell.seasonNumber)}</TableCell>
+                        <TableCell>
+                          {spell.teamSlug ? (
+                            <Link
+                              href={`/teams/${spell.teamSlug}`}
+                              className="text-fg hover:underline"
+                            >
+                              {spell.teamName}
+                            </Link>
+                          ) : (
+                            spell.teamName
+                          )}
+                        </TableCell>
+                        <TableCell className="hidden text-center text-small text-fg-subtle sm:table-cell">
+                          {/* Only where a spell did not last the whole season. */}
+                          {spell.fromGameweek || spell.toGameweek
+                            ? `GW ${spell.fromGameweek ?? 1}–${spell.toGameweek ?? ""}`
+                            : "—"}
+                        </TableCell>
+                        <TableCell className="text-center tabular-nums">
+                          {spell.goals}
+                        </TableCell>
+                        <TableCell className="text-center tabular-nums">
+                          {spell.assists}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            </section>
+          ) : null}
+
+          {stats.perCompetition.length > 0 ? (
+            <section className="flex flex-col gap-3">
+              <h2 className="text-subtitle font-display text-fg">By competition</h2>
+              <div className="overflow-x-auto rounded-xl bg-bg-elev shadow-e1">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Competition</TableHead>
+                      <TableHead className="text-center">Goals</TableHead>
+                      <TableHead className="text-center">Assists</TableHead>
+                      <TableHead className="text-center">Involvement</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {stats.perCompetition.map((row) => (
+                      <TableRow key={row.slug}>
+                        <TableCell>
+                          <Link
+                            href={`/competitions/${row.slug}`}
+                            className="text-fg hover:underline"
+                          >
+                            {row.name}
+                          </Link>
+                        </TableCell>
+                        <TableCell className="tnum text-center font-semibold text-fg">
+                          {row.goals}
+                        </TableCell>
+                        <TableCell className="tnum text-center">{row.assists}</TableCell>
+                        <TableCell className="tnum text-center">
+                          {row.goals + row.assists}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            </section>
+          ) : null}
+        </ProfileLayout>
+      </div>
+    </PageContainer>
   );
 }

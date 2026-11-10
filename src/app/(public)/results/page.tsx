@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PageContainer } from "@/components/ui/page-container";
 import { Suspense } from "react";
 import { ListSkeleton } from "@/components/public/list-skeleton";
 import { getCurrentSeason, listSwitchableSeasons } from "@/server/public/seasons";
@@ -6,8 +7,9 @@ import { getAllResults, getResults } from "@/server/public/matches";
 import { listSeasons } from "@/server/public/seasons";
 import { MatchList } from "@/components/public/match-list";
 import { SeasonSwitcher } from "@/components/public/season/season-switcher";
-import { EmptyState } from "@/components/public/empty-state";
+import { OffSeason } from "@/components/public/off-season";
 import { Pagination, parsePage } from "@/components/public/pagination";
+import { paginate } from "@/lib/news-list";
 import { PageHeader } from "@/components/ui/page-header";
 import { FilterBar, FilterSelect, SearchInput } from "@/components/ui/filters";
 import { listCompetitions } from "@/server/public/competitions";
@@ -28,23 +30,25 @@ type ResultsSearch = Promise<{
 export default async function ResultsPage({ searchParams }: { searchParams: ResultsSearch }) {
   const season = await getCurrentSeason();
   if (!season) {
-    return <EmptyState>No season is running yet.</EmptyState>;
+    return <OffSeason route="results" />;
   }
   const seasons = await listSwitchableSeasons();
 
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader
-        title="Results"
-        description={<>Completed matches across all competitions.</>}
-        action={
-          <SeasonSwitcher seasons={seasons} current={season.slug} section="results" />
-        }
-      />
-      <Suspense fallback={<ListSkeleton lead />}>
-        <ResultList season={season} searchParams={searchParams} />
-      </Suspense>
-    </div>
+    <PageContainer kind="data">
+      <div className="flex flex-col gap-6">
+        <PageHeader
+          title="Results"
+          description={<>Completed matches across all competitions.</>}
+          action={
+            <SeasonSwitcher seasons={seasons} current={season.slug} section="results" />
+          }
+        />
+        <Suspense fallback={<ListSkeleton lead />}>
+          <ResultList season={season} searchParams={searchParams} />
+        </Suspense>
+      </div>
+    </PageContainer>
   );
 }
 
@@ -56,7 +60,7 @@ async function ResultList({
   searchParams: ResultsSearch;
 }) {
   const params = await searchParams;
-  const page = parsePage(params.page);
+  const requested = parsePage(params.page);
 
   /*
     The whole season is fetched, then filtered, then paged — in that order.
@@ -91,8 +95,14 @@ async function ResultList({
     return matchesText([match.homeName, match.awayName], q);
   });
 
-  const results = matches.slice((page - 1) * PER_PAGE, page * PER_PAGE);
-  const hasMore = matches.length > page * PER_PAGE;
+  // Clamped to the last page: "?page=99" shows the last page, never "Page 99
+  // of 3" over an empty list.
+  const {
+    items: results,
+    page,
+    pageCount: pages,
+    hasMore,
+  } = paginate(matches, requested, PER_PAGE);
   const filtered = Boolean(q || params.competition || params.season);
 
   return (
@@ -107,8 +117,7 @@ async function ResultList({
           <>{chosen?.name ?? season.name}</>
         )}
       </p>
-      <FilterBar params={["q", "competition", "season"]}>
-        <SearchInput placeholder="Search by club" />
+      <FilterBar params={["q", "competition", "season"]} search={<SearchInput placeholder="Search by club" />}>
         <FilterSelect
           param="season"
           allLabel={`${season.name} (current)`}
@@ -132,6 +141,7 @@ async function ResultList({
       </FilterBar>
 
       <MatchList
+        hideGameweek
         matches={results}
         empty={
           filtered ? (
@@ -150,6 +160,7 @@ async function ResultList({
       <Pagination
         basePath="/results"
         page={page}
+        pages={pages}
         hasMore={hasMore}
         params={{
           q: q || undefined,

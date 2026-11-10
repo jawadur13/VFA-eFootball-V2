@@ -1,8 +1,5 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
-import { toast } from "sonner";
-import type { ActionResult } from "@/server/admin/shared";
 
 export type Team = { id: string; name: string };
 export type RoundOption = { id: string; number: number; label: string | null };
@@ -36,17 +33,5 @@ export type MatchRow = {
   is_supermatch: boolean;
 };
 
-export const initial: ActionResult = { error: null };
-export const TBD = "Nihil"; // placeholder shown for undecided knockout slots
-
-export function useToastAction(
-  fn: (p: ActionResult, f: FormData) => Promise<ActionResult>,
-) {
-  const [state, action, pending] = useActionState(fn, initial);
-  const wasPending = useRef(false);
-  useEffect(() => {
-    if (wasPending.current && !pending && state.error) toast.error(state.error);
-    wasPending.current = pending;
-  }, [pending, state]);
-  return [action, pending] as const;
-}
+// Placeholder shown for undecided knockout slots — the one shared word (src/lib/labels).
+export { TBD } from "@/lib/labels";

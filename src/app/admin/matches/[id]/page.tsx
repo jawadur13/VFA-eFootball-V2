@@ -7,22 +7,31 @@ import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import {
   ResultForm,
-  PlayerStatForm,
   MotmForm,
   GameweekAssignForm,
   AddSupermatchForm,
 } from "./match-forms";
+import { ResultChecklist, ScorersEditor } from "./scorers-editor";
+import { outsideSquads } from "./scorers";
+import { statusLabel } from "@/lib/labels";
 import { PageHeader } from "@/components/ui/page-header";
 import { needsSupermatch } from "@/lib/tie";
+import { getMatchesInGameweek } from "@/server/public/matches";
+import { Button } from "@/components/ui/button";
+import { MATCHES_LIST, nextWithoutResult, safeFrom, withFrom } from "../match-nav";
 
 export const metadata = { title: "Match" };
 
 export default async function MatchDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ from?: string | string[] }>;
 }) {
   const { id } = await params;
+  // The filtered list this page was opened from, if it was (A6).
+  const from = safeFrom((await searchParams).from);
   const actor = await requireAdmin();
   const supabase = await authedClient();
 
@@ -57,6 +66,7 @@ export default async function MatchDetailPage({
     { data: legs },
     { data: stats },
     { data: gameweeks },
+    gameweekMatches,
   ] = await Promise.all([
     teamIds.length > 0 ? matchPlayers(supabase, id) : Promise.resolve({ data: [] }),
     tieId
@@ -70,7 +80,7 @@ export default async function MatchDetailPage({
       : Promise.resolve({ data: [] as never[] }),
     supabase
       .from("player_match_stats")
-      .select("player_id, goals, assists, players(name)")
+      .select("player_id, team_id, goals, assists, players(name)")
       .eq("match_id", id),
     season
       ? supabase
@@ -79,7 +89,14 @@ export default async function MatchDetailPage({
           .eq("season_id", season.id)
           .order("number")
       : Promise.resolve({ data: [] as never[] }),
+    // The rest of this Gameweek, for "next match without a result". The
+    // public reader of one round, cached; ties are not in it.
+    match.gameweek_id && !match.is_two_legged
+      ? getMatchesInGameweek(match.gameweek_id)
+      : Promise.resolve([]),
   ]);
+
+  const nextMatch = nextWithoutResult(gameweekMatches, match.id);
 
   const clubName = (teamId: string) =>
     teamId === match.home_team_id ? homeName : teamId === match.away_team_id ? awayName : "—";
@@ -126,10 +143,20 @@ export default async function MatchDetailPage({
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        back={{
-          href: `/admin/competitions/${match.competitions?.slug ?? ""}`,
-          label: match.competitions?.name ?? "Competition",
-        }}
+        back={
+          from
+            ? { href: from, label: "Back to results list" }
+            : { href: MATCHES_LIST, label: "Matches" }
+        }
+        action={
+          nextMatch ? (
+            <Button asChild variant="outline" className="h-auto min-h-9 max-w-full shrink whitespace-normal py-2 text-left">
+              <Link href={withFrom(`/admin/matches/${nextMatch.id}`, from)}>
+                Next match without a result in this Gameweek →
+              </Link>
+            </Button>
+          ) : null
+        }
         title={
           <>
             {homeName} <span className="text-fg-subtle">vs</span> {awayName}
@@ -140,7 +167,7 @@ export default async function MatchDetailPage({
             <Badge
               variant={match.status === "played" ? "default" : "secondary"}
             >
-              {match.status}
+              {statusLabel(match.status)}
             </Badge>
             {match.is_two_legged ? (
               <Badge variant="outline">Two legs</Badge>
@@ -159,6 +186,15 @@ export default async function MatchDetailPage({
 
       {match.home_team_id && match.away_team_id ? (
         <>
+          {canEnterResults && !match.is_two_legged ? (
+            <ResultChecklist
+              status={match.status}
+              homeScore={match.home_score}
+              awayScore={match.away_score}
+              motm={Boolean(match.motm_player_id)}
+              goalsRecorded={(stats ?? []).reduce((sum, s) => sum + s.goals, 0)}
+            />
+          ) : null}
           {/*
             A supermatch, from its own page.
 
@@ -176,7 +212,7 @@ export default async function MatchDetailPage({
                   <p key={tie.id} className="text-body text-fg-muted">
                     {tie.rounds?.label ?? "The tie"} finished level —{" "}
                     <Link
-                      href={`/admin/matches/${tie.id}`}
+                      href={withFrom(`/admin/matches/${tie.id}`, from)}
                       className="underline-offset-2 hover:underline"
                     >
                       {tie.home?.name ?? "TBD"} {tie.home_score}–
@@ -251,7 +287,7 @@ export default async function MatchDetailPage({
                   <p className="text-small text-fg-muted">
                     Level after both legs.{" "}
                     <Link
-                      href={`/admin/matches/${match.decider_match_id}`}
+                      href={withFrom(`/admin/matches/${match.decider_match_id}`, from)}
                       className="underline-offset-2 hover:underline"
                     >
                       A supermatch settled it
@@ -263,7 +299,7 @@ export default async function MatchDetailPage({
                 {match.tie ? (
                   <p className="text-small text-fg-muted">
                     <Link
-                      href={`/admin/matches/${match.tie.id}`}
+                      href={withFrom(`/admin/matches/${match.tie.id}`, from)}
                       className="underline-offset-2 hover:underline"
                     >
                       The tie
@@ -282,7 +318,7 @@ export default async function MatchDetailPage({
                   {legs.map((leg) => (
                     <li key={leg.id}>
                       <Link
-                        href={`/admin/matches/${leg.id}`}
+                        href={withFrom(`/admin/matches/${leg.id}`, from)}
                         aria-current={leg.id === match.id ? "page" : undefined}
                         className={
                           "flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border p-3 transition-colors hover:bg-bg-hover " +
@@ -305,7 +341,7 @@ export default async function MatchDetailPage({
                         <span className="font-display tabular-nums text-fg">
                           {leg.status === "played"
                             ? `${leg.home_score} – ${leg.away_score}`
-                            : leg.status}
+                            : statusLabel(leg.status)}
                         </span>
                       </Link>
                     </li>
@@ -359,7 +395,7 @@ export default async function MatchDetailPage({
                     <p className="mt-4 text-small text-fg-subtle">
                       Feeds:{" "}
                       <Link
-                        href={`/admin/matches/${match.next.id}`}
+                        href={withFrom(`/admin/matches/${match.next.id}`, from)}
                         className="underline-offset-2 hover:underline"
                       >
                         {match.next.rounds
@@ -368,7 +404,7 @@ export default async function MatchDetailPage({
                         {match.next.home?.name ?? "TBD"} v{" "}
                         {match.next.away?.name ?? "TBD"}
                       </Link>{" "}
-                      ({match.next.status}). Revert that result before changing
+                      ({statusLabel(match.next.status)}). Revert that result before changing
                       who won this one.
                     </p>
                   ) : null}
@@ -402,6 +438,7 @@ export default async function MatchDetailPage({
                       <MotmForm
                         matchId={match.id}
                         players={playerOptions}
+                        clubOrder={teamIds}
                         current={match.motm_player_id}
                         disabled={match.status !== "played"}
                       />
@@ -418,34 +455,25 @@ export default async function MatchDetailPage({
                     <CardHeader>
                       <CardTitle>Goals &amp; assists</CardTitle>
                     </CardHeader>
-                    <CardContent className="flex flex-col gap-4">
-                      <PlayerStatForm
+                    <CardContent className="flex flex-col gap-3">
+                      <ScorersEditor
                         matchId={match.id}
                         competitionId={match.competition_id}
                         players={playerOptions}
+                        others={outsideSquads(
+                          (stats ?? []).map((stat) => ({
+                            player_id: stat.player_id,
+                            team_id: stat.team_id,
+                            name: stat.players?.name ?? null,
+                          })),
+                          playerOptions,
+                          clubName,
+                        )}
                         existing={existing}
+                        home={{ id: match.home_team_id, name: homeName, score: match.home_score }}
+                        away={{ id: match.away_team_id, name: awayName, score: match.away_score }}
+                        addLocked={match.status !== "played"}
                       />
-                      {stats && stats.length > 0 ? (
-                        <ul className="divide-y divide-border rounded-md bg-bg-raised text-body">
-                          {stats.map((stat) => (
-                            <li
-                              key={stat.player_id}
-                              className="flex items-center justify-between px-3 py-2"
-                            >
-                              <span className="text-fg">
-                                {stat.players?.name ?? "—"}
-                              </span>
-                              <span className="text-fg-muted">
-                                {stat.goals} G · {stat.assists} A
-                              </span>
-                            </li>
-                          ))}
-                        </ul>
-                      ) : (
-                        <p className="text-body text-fg-subtle">
-                          No goals or assists recorded yet.
-                        </p>
-                      )}
                     </CardContent>
                   </Card>
                 </>

@@ -17,24 +17,22 @@ import { I18nProvider, LangFromQuery, useI18n } from "./i18n/context";
 import type { Scenario } from "./data/scenarios";
 
 /**
- * The Season 09 auction explainer, as one client island.
- *
- * `fontClassName` carries the Hind Siliguri variable from the route, which is
- * the only place that font is loaded.
+ * The Season 09 auction explainer, as one client island. Its Bangla face,
+ * Hind Siliguri, comes from the root layout like the rest of the site's fonts.
  */
-export function AuctionExplainer({ fontClassName }: { fontClassName?: string }) {
+export function AuctionExplainer() {
   return (
     <I18nProvider>
       {/* `?lang=` reads the URL, so it suspends; the page around it still prerenders. */}
       <Suspense fallback={null}>
         <LangFromQuery />
       </Suspense>
-      <Explainer fontClassName={fontClassName} />
+      <Explainer />
     </I18nProvider>
   );
 }
 
-function Explainer({ fontClassName }: { fontClassName?: string }) {
+function Explainer() {
   const { lang } = useI18n();
   const sim = useSimulator();
   const reduce = usePrefersReducedMotion();
@@ -76,13 +74,14 @@ function Explainer({ fontClassName }: { fontClassName?: string }) {
       `auction-scope` is where every explainer style lives (globals.css), and
       `lang` drives its Bangla typography — set here rather than on <html>, so
       leaving the page leaves the rest of the site untouched. The negative
-      margins undo the site <main>'s padding, so the sections reach its edges
+      margins undo the page container's gutters (16 / 24 / 32 px) and <main>'s
+      top padding, so the sections reach its edges
       as they did in the standalone page.
     */
     <div
       onClick={onAnchorClick}
       lang={lang}
-      className={`auction-scope ${fontClassName ?? ""} -mx-4 -my-6 overflow-x-clip sm:-my-8`}
+      className="auction-scope -mx-4 -my-6 overflow-x-clip sm:-mx-6 sm:-my-8 lg:-mx-8"
     >
       <SubNav />
       <Hero />

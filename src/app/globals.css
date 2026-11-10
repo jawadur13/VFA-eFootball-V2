@@ -4,6 +4,44 @@
 /* One dark theme: dark: variants apply always, not by the OS preference. */
 @custom-variant dark (&:where(:root, :root *));
 
+/*
+ * Phone layout: a narrow screen, or a short touch screen (a phone held sideways is often
+ * 768 px or wider). `wide` is its exact opposite (the tablet and desktop layout), so a rule
+ * pair like `phone:contents wide:rounded-2xl` never overlaps. A short desktop window with a
+ * mouse stays `wide`. `short` is height only.
+ */
+@custom-variant phone {
+  @media (width < 48rem), (max-height: 500px) and (pointer: coarse) {
+    @slot;
+  }
+}
+@custom-variant wide {
+  @media (width >= 48rem) and (min-height: 500.02px), (width >= 48rem) and (pointer: fine), (width >= 48rem) and (pointer: none) {
+    @slot;
+  }
+}
+@custom-variant short (@media (max-height: 500px));
+
+/*
+  The shell (spec §4.1): ShellScript writes `data-shell` on <html> before first
+  paint. `app` is the installed / app-like shell. `web` is everything else —
+  including no attribute at all (storage blocked, the script failed), because a
+  missing attribute means the website. So `web` is "not inside app", never
+  `[data-shell=web]`. `pointer-coarse:` / `pointer-fine:` are built into
+  Tailwind v4 and are not redefined here.
+*/
+@custom-variant app (&:where([data-shell="app"], [data-shell="app"] *));
+@custom-variant web (&:where(:not([data-shell="app"], [data-shell="app"] *)));
+
+/*
+  Breakpoints (spec §5.2): xs 360 · sm 640 · md 768 · lg 1024 · xl 1280 ·
+  2xl 1536 · 3xl 1920. Only xs and 3xl are new; the rest are Tailwind's.
+*/
+@theme {
+  --breakpoint-xs: 22.5rem;
+  --breakpoint-3xl: 120rem;
+}
+
 :root {
   color-scheme: dark;
 }
@@ -68,7 +106,8 @@
      role="alert", so it is tuned as text and --destructive carries the fill. */
   --danger: #ff8a8a;
   --warning: #fbbf24;
-  --info: #3b82f6;
+  /* Was #3b82f6 — 4.20 on --bg-elev and 3.27 on --bg-raised, below AA. */
+  --info: #7ab4ff;
 
   /* Competition accents */
   /* These name a competition in the chip on every match card, so they are
@@ -79,6 +118,22 @@
   --comp-vcl: #b79dfb;
   --comp-vcc: #e0a82e;
   --comp-vss: #14b8a6;
+
+  /*
+    Badge labels. A tinted badge is its colour at 15% behind a label in the
+    same hue, and it lands on every surface the kit has: page, card, raised
+    panel (dialogs, menus), striped and hovered table rows. The raw accents
+    drop to 3.8 on the raised ones, so each label is its accent moved toward
+    white just far enough to hold 4.6 on all five. Same hue, slightly lighter.
+  */
+  --badge-success-fg: #45ce78;
+  --badge-warning-fg: var(--warning);
+  --badge-danger-fg: #ff9999;
+  --badge-gold-fg: var(--brand-gold);
+  --badge-vpl-fg: #86bcff;
+  --badge-vcl-fg: #c2acfc;
+  --badge-vcc-fg: #e2af3f;
+  --badge-vss-fg: #4cc9bb;
 
   /* Tables */
   --table-header: #0b1735;
@@ -176,20 +231,38 @@
   --color-comp-vcl: var(--comp-vcl);
   --color-comp-vcc: var(--comp-vcc);
   --color-comp-vss: var(--comp-vss);
+  --color-badge-success-fg: var(--badge-success-fg);
+  --color-badge-warning-fg: var(--badge-warning-fg);
+  --color-badge-danger-fg: var(--badge-danger-fg);
+  --color-badge-gold-fg: var(--badge-gold-fg);
+  --color-badge-vpl-fg: var(--badge-vpl-fg);
+  --color-badge-vcl-fg: var(--badge-vcl-fg);
+  --color-badge-vcc-fg: var(--badge-vcc-fg);
+  --color-badge-vss-fg: var(--badge-vss-fg);
 
-  --font-sans: var(--font-inter);
-  --font-display: var(--font-sora);
+  /* Latin from Inter / Sora; Bangla glyphs fall through to Hind Siliguri. */
+  --font-sans: var(--font-inter), var(--font-hind-siliguri);
+  --font-display: var(--font-sora), var(--font-hind-siliguri);
 
   /*
     Type — an explicit scale. The three numeric roles are the new part, and
     the reason scores and league positions stop being the same size as the
     prose around them.
   */
-  --text-display: 2.5rem;
+  /*
+    Display, title and score are fluid (spec §5.2): each grows linearly from
+    its phone size at 360 px to today's desktop size at 1024 px (lg) and
+    stops there, so nothing jumps at a breakpoint and laptops, large
+    tablets and desktops keep today's sizes.
+    The rem part of each middle term keeps them following the user's font
+    size setting, not only the window.
+      display 32 → 40 px · title 20 → 24 px · score 28 → 32 px
+  */
+  --text-display: clamp(2rem, 1.7289rem + 1.2048vw, 2.5rem);
   --text-display--line-height: 1.1;
   --text-display--font-weight: 700;
 
-  --text-title: 1.5rem;
+  --text-title: clamp(1.25rem, 1.1145rem + 0.6024vw, 1.5rem);
   --text-title--line-height: 1.33;
   --text-title--font-weight: 700;
 
@@ -203,7 +276,7 @@
   --text-small: 0.8125rem;
   --text-small--line-height: 1.54;
 
-  --text-score: 2rem;
+  --text-score: clamp(1.75rem, 1.6145rem + 0.6024vw, 2rem);
   --text-score--line-height: 1;
   --text-score--font-weight: 700;
 
@@ -224,6 +297,17 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+  /* Tailwind's default 2xl (16 px) equalled xl above; 20 px keeps them distinct. */
+  --radius-2xl: 20px;
+
+  /*
+    Radius by role (spec G4): pick the job, not the size.
+    control — inputs, buttons · card — a Surface · sheet — dialogs, sheets, drawers.
+    `rounded-control`, `rounded-card`, `rounded-sheet`.
+  */
+  --radius-control: 10px;
+  --radius-card: 16px;
+  --radius-sheet: 20px;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -276,47 +360,216 @@
   }
 }
 
+/*
+  Bangla rhythm, site-wide: the script's stacked vowel signs need more line
+  height, and 13 px small text is too small in it, so 14 px is its floor.
+  The line height goes on the element that declares the language only, not
+  `:lang(bn)` (which matches every descendant and would undo an inherited
+  `leading-*`). Children inherit it, and any `leading-*` overrides it. The
+  size rule beats `.text-small` by specificity inside the utilities layer.
+*/
+@layer base {
+  [lang|="bn"] {
+    line-height: 1.75;
+    /*
+      A label that is only a Bangla <span> (the shared language toggle) sits
+      inside a parent that sets the size, so the floor is stated on the span
+      itself: its parent's size, but never under 14 px.
+    */
+    font-size: max(1em, 0.875rem);
+  }
+}
+@layer utilities {
+  :lang(bn) .text-small,
+  .text-small:lang(bn) {
+    font-size: 0.875rem;
+  }
+}
+
 /* Tabular figures for scores, standings, leaderboards */
 .tnum {
   font-feature-settings: "tnum";
 }
 
+/*
+  Room for the notch, the status bar and the home indicator.
+
+  Only an installed app needs these: in a browser tab the chrome already sits
+  in that space, and `env(safe-area-inset-*)` reports 0. `viewport-fit: cover`
+  in `layout.tsx` is what makes them report anything at all — without it these
+  utilities are inert, which is exactly what a browser tab wants.
+
+  Written as `max(...)` so the existing padding is a floor: a phone with no
+  notch keeps the spacing the design asked for, and one with a notch gets
+  whatever it needs instead. The floor is `--pt-safe-min` / `--pb-safe-min` /
+  `--mb-safe-min`, set beside the class (e.g. `[--pb-safe-min:1rem]`).
+
+  `@utility`, not plain classes in `@layer utilities`: only a registered
+  utility takes variants, so `max-md:pb-safe` and `app:pt-safe` generate CSS.
+*/
+@utility pt-safe {
+  padding-top: max(var(--pt-safe-min, 0px), env(safe-area-inset-top));
+}
+@utility pb-safe {
+  padding-bottom: max(var(--pb-safe-min, 0px), env(safe-area-inset-bottom));
+}
+/*
+  Margin rather than padding, for something that floats clear of the edge
+  instead of reaching it — a round button in the corner has nothing to bleed
+  to the bottom of the screen, it just must not sit under the home indicator.
+*/
+@utility mb-safe {
+  margin-bottom: max(var(--mb-safe-min, 0px), env(safe-area-inset-bottom));
+}
+/*
+  A sticky bar reaches the top of the screen, so its *inside* has to move
+  down rather than the bar itself — otherwise the background stops short and
+  the status bar sits on the site's own colour with a seam.
+*/
+@utility inset-top-safe {
+  padding-top: env(safe-area-inset-top);
+}
+
+/*
+  App shell geometry (src/components/app-shell), on <html> so portaled and
+  root-layout UI (the chat panel, the offline notice) can read it too.
+
+  --app-bar-h: the app bar's row, not counting the status-bar inset above it.
+  --offline-top: the offline notice sits under the app bar and its 1px border
+  (the notice adds the top inset itself).
+*/
+[data-shell="app"] {
+  --app-bar-h: 3.5rem;
+  --offline-top: calc(var(--app-bar-h) + 1px);
+}
+/*
+  The website: the notice's default (4.5rem) clears the header. While the
+  auction's live strip is under the header, it clears the strip too: 36px
+  (44px on touch) plus its 1px rule, as in live-strip.tsx.
+*/
+html:not([data-shell="app"]):has([data-live-strip]) {
+  --offline-top: calc(4.5rem + 2.25rem + 1px);
+}
+@media (pointer: coarse) {
+  html:not([data-shell="app"]):has([data-live-strip]) {
+    --offline-top: calc(4.5rem + 2.75rem + 1px);
+  }
+}
+/*
+  The bottom tab bar's footprint, for anything that has to clear it (page
+  padding, the chat launcher and panel, the auction bid bar).
+  --app-tabbar-h is the bar without the home indicator, --app-tabbar-offset
+  with it. Set only while a tab bar is actually on the page, and back to 0 at
+  lg landscape, where the bar is a left rail instead (tab-bar.tsx). Everything
+  that reads them falls back to 0, so outside the app nothing moves.
+*/
+[data-shell="app"]:has([data-app-tabbar]) {
+  --app-tabbar-h: 4rem;
+  --app-tabbar-offset: calc(4rem + env(safe-area-inset-bottom));
+}
+@media (width >= 64rem) and (orientation: landscape) {
+  [data-shell="app"]:has([data-app-tabbar]) {
+    --app-tabbar-h: 0px;
+    --app-tabbar-offset: 0px;
+  }
+}
+
+/*
+  Native feel, app shell only (spec §4.3 Touch feedback). The website keeps
+  the browser's own behaviour.
+
+  - No grey tap flash: the pressed state below is the feedback instead.
+    Inherited, so <html> covers everything.
+  - Controls don't start a text selection on a long press. Article bodies,
+    rich text, inputs and anything marked `data-selectable` stay selectable.
+*/
+[data-shell="app"] {
+  -webkit-tap-highlight-color: transparent;
+}
+/* Layered, so a `select-*` utility on an element still wins. */
+@layer base {
+  [data-shell="app"] :is(button, [role="tab"], [role="button"], a[href]) {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  [data-shell="app"] :is(article, .prose, [data-selectable]) a[href],
+  [data-shell="app"] :is(input, textarea, [contenteditable="true"]) {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+}
+
+/*
+  The pressed state. `data-pressed` is set by PressFeedback
+  (src/components/app-shell/press-feedback.tsx) on a button-sized control
+  only (at most 480px wide and 120px tall), never a whole card, so a press
+  reads as a press and not a lurch.
+
+  The tint is a translucent `currentColor` layer painted as a background
+  image: it sits over the element's own background colour, follows its
+  radius, and leaves its box-shadow (Tailwind's `ring-*`) and its outline
+  (the focus ring) alone. An element with a background image of its own
+  shows the tint instead of it for the length of the press.
+
+  The ease applies only to elements PressFeedback has pressed at least once
+  (`data-press-target`), not to every link and button in the app, and is a
+  base default: a control with its own `transition-*` utility keeps that.
+*/
+@layer base {
+  [data-shell="app"] [data-press-target] {
+    transition-property: transform;
+    transition-duration: 100ms;
+    transition-timing-function: ease-out;
+  }
+}
+[data-shell="app"] [data-pressed] {
+  transform: scale(0.98);
+  background-image: linear-gradient(
+    color-mix(in srgb, currentColor 10%, transparent),
+    color-mix(in srgb, currentColor 10%, transparent)
+  );
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-shell="app"] [data-pressed] {
+    transform: none;
+  }
+}
+
+/*
+  A screen sliding in (ScreenTransition) is 24px past the edge for a moment;
+  clipping keeps that from showing a sideways scrollbar or letting the page
+  pan. `clip`, not `hidden`, so it makes no scroll container and the sticky
+  app bar still sticks. On the screen's own wrapper, not <body>: body's
+  overflow is handed to the viewport, and a phone browser would still widen
+  its layout viewport for the overflow, pushing the fixed tab bar and chat
+  button off the edge for the length of the slide.
+*/
+[data-shell="app"] :has(> #main) {
+  overflow-x: clip;
+}
+
+/*
+  Scroll chaining. A sheet or a sideways row that reaches its end stops
+  there instead of dragging the page (or, sideways, the browser's back
+  gesture) along with it.
+*/
+[data-shell="app"] :is([data-slot="sheet-content"], [role="dialog"]) :is(.overflow-y-auto, .overflow-auto),
+[data-shell="app"] :is(.overflow-x-auto, .overflow-x-scroll) {
+  overscroll-behavior: contain;
+}
+
+/*
+  Pull to refresh owns the downward overscroll on the screens that have it
+  (PullToRefresh sets `data-ptr` on <html> while it is mounted), so the
+  page's own rubber band and the browser's refresh don't fight it. Every
+  other screen keeps the platform's overscroll.
+*/
+[data-shell="app"][data-ptr],
+[data-shell="app"][data-ptr] body {
+  overscroll-behavior-y: none;
+}
+
 @layer utilities {
-  /*
-    Room for the notch, the status bar and the home indicator.
-
-    Only an installed app needs these: in a browser tab the chrome already sits
-    in that space, and `env(safe-area-inset-*)` reports 0. `viewport-fit: cover`
-    in `layout.tsx` is what makes them report anything at all — without it these
-    utilities are inert, which is exactly what a browser tab wants.
-
-    Written as `max(...)` so the existing padding is a floor: a phone with no
-    notch keeps the spacing the design asked for, and one with a notch gets
-    whatever it needs instead.
-  */
-  .pt-safe {
-    padding-top: max(var(--pt-safe-min, 0px), env(safe-area-inset-top));
-  }
-  .pb-safe {
-    padding-bottom: max(var(--pb-safe-min, 0px), env(safe-area-inset-bottom));
-  }
-  /*
-    Margin rather than padding, for something that floats clear of the edge
-    instead of reaching it — a round button in the corner has nothing to bleed
-    to the bottom of the screen, it just must not sit under the home indicator.
-  */
-  .mb-safe {
-    margin-bottom: max(var(--mb-safe-min, 0px), env(safe-area-inset-bottom));
-  }
-  /*
-    A sticky bar reaches the top of the screen, so its *inside* has to move
-    down rather than the bar itself — otherwise the background stops short and
-    the status bar sits on the site's own colour with a seam.
-  */
-  .inset-top-safe {
-    padding-top: env(safe-area-inset-top);
-  }
-
   /*
     The numeric roles always want tabular figures — a column of scores that
     shifts as the digits change is the thing that makes a table look homemade.
@@ -324,6 +577,7 @@
   .text-score,
   .text-stat,
   .text-rank {
+    font-family: var(--font-display);
     font-feature-settings: "tnum";
     font-variant-numeric: tabular-nums;
   }
@@ -410,57 +664,27 @@ html[data-nav-pending] [data-pending-region] {
 /* --- Season 09 auction explainer (remove with src/features/auction) --- */
 /*
   Everything the /auction-rule page needs, and nothing that reaches the rest
-  of the site: colours are `auc-*` utilities, every rule is under
+  of the site: colours are the core utilities (`bg-bg-elev`, `text-fg-muted`, ...), every rule is under
   `.auction-scope` (the page's wrapper), and keyframes are `auc-*`. Nothing is set on <html> or <body>.
   Colour jobs: blue (auction) = spendable budget, green (protect) = the
   protected 1 CR-per-slot reserve, gold = your bidding power, purple (keep) =
   the retention / direct-signing cut.
+  The page uses the core tokens, so it and the site share one palette. Only
+  `auc-keep` (purple) is the explainer's own; protect is the core `success` green.
 */
 @theme inline {
-  --color-auc-bg: #050d1a;
-  --color-auc-brand: #0d1b3d;
-  --color-auc-brand-2: #152a5a;
-  --color-auc-elev: #132443;
-  --color-auc-raised: #20365c;
-  --color-auc-hover: #233961;
-  --color-auc-line: #2a4570;
-  --color-auc-input: #5389dc;
-  --color-auc-fg: #ffffff;
-  --color-auc-body: #d7e3ff;
-  --color-auc-muted: #b3c2de;
-  --color-auc-subtle: #98add4;
-  --color-auc-auction: #5aa5ff;
-  --color-auc-protect: #34c77b;
   --color-auc-keep: #b79dfb;
-  --color-auc-gold: #f4c542;
-  --color-auc-danger: #ff8a8a;
 }
 
 .auction-scope {
-  --auc-bg: #050d1a;
-  --auc-brand: #0d1b3d;
-  --auc-brand-2: #152a5a;
-  --auc-bg-elev: #132443;
-  --auc-bg-raised: #20365c;
-  --auc-bg-hover: #233961;
-  --auc-line: #2a4570;
-  --auc-input: #5389dc;
-  --auc-fg: #ffffff;
-  --auc-fg-body: #d7e3ff;
-  --auc-fg-muted: #b3c2de;
-  --auc-fg-subtle: #98add4;
-  --auc-auction: #5aa5ff;
-  --auc-protect: #34c77b;
   --auc-keep: #b79dfb;
-  --auc-gold: #f4c542;
-  --auc-danger: #ff8a8a;
   --auc-ease: cubic-bezier(0.2, 0, 0, 1);
   /* Latin first (the site's Inter / Sora), Hind Siliguri for Bangla. */
   --auc-font-sans: var(--font-inter), var(--font-hind-siliguri), system-ui, sans-serif;
   --auc-font-display: var(--font-sora), var(--font-hind-siliguri), system-ui, sans-serif;
 
-  background: var(--auc-bg);
-  color: var(--auc-fg-body);
+  background: var(--bg);
+  color: var(--fg-body);
   font-family: var(--auc-font-sans);
   font-size: 0.9375rem;
   line-height: 1.6;
@@ -474,7 +698,7 @@ html[data-nav-pending] [data-pending-region] {
   scroll-margin-top: 8rem;
 }
 .auction-scope :focus-visible {
-  outline: 2px solid var(--auc-auction);
+  outline: 2px solid var(--brand-accent-blue);
   outline-offset: 2px;
   border-radius: 6px;
 }
@@ -487,7 +711,6 @@ html[data-nav-pending] [data-pending-region] {
   line-height: 1.75;
 }
 .auction-scope:lang(bn) .display {
-  line-height: 1.3;
   letter-spacing: 0;
 }
 .auction-scope:lang(bn) .kicker {
@@ -496,9 +719,27 @@ html[data-nav-pending] [data-pending-region] {
 
 .auction-scope .display {
   font-family: var(--auc-font-display);
-  color: var(--auc-fg);
   letter-spacing: -0.02em;
-  line-height: 1.08;
+}
+/*
+  White and tight leading are only defaults for display type. Layered, so a
+  `text-*` colour or `leading-*` utility on the same element wins: unlayered,
+  these beat every one of them (the colour turned the dark bar labels and the
+  coloured figures white).
+  `--tw-leading` is what Tailwind's `text-*` sizes read before their own line
+  height, so setting it keeps display leading on `text-3xl` etc. A `leading-*`
+  utility sets both and still wins.
+*/
+@layer base {
+  .auction-scope .display {
+    color: var(--fg);
+    --tw-leading: 1.08;
+    line-height: 1.08;
+  }
+  .auction-scope:lang(bn) .display {
+    --tw-leading: 1.3;
+    line-height: 1.3;
+  }
 }
 .auction-scope .tnum {
   font-variant-numeric: tabular-nums;
@@ -506,29 +747,56 @@ html[data-nav-pending] [data-pending-region] {
 }
 .auction-scope .kicker {
   font-family: var(--auc-font-display);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--auc-auction);
+  color: var(--brand-accent-blue);
 }
 
-/* Tactical-board grid that sits behind sections. */
-.auction-scope .board-grid {
+/* Tactical-board grid that sits behind sections (global texture). */
+.board-grid {
   background-image:
-    linear-gradient(rgb(90 165 255 / 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(90 165 255 / 0.05) 1px, transparent 1px);
+    linear-gradient(color-mix(in srgb, var(--brand-accent-blue) 5%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--brand-accent-blue) 5%, transparent) 1px, transparent 1px);
   background-size: 48px 48px;
 }
 
-/* Spent budget — hatched so it reads as "gone" without a third colour. */
-.auction-scope .hatch {
-  background-color: #0b1735;
+/* Spent / gone — hatched so it reads as "gone" without a third colour (global texture). */
+.hatch {
+  background-color: var(--bg);
   background-image: repeating-linear-gradient(
     -45deg,
-    rgb(152 173 212 / 0.16) 0 2px,
+    color-mix(in srgb, var(--fg-muted) 16%, transparent) 0 2px,
     transparent 2px 7px
   );
+}
+
+/*
+  The SOLD stamp on the live auction. Static by default; the pulse ring only
+  plays when the user has not asked for reduced motion.
+*/
+.sold-stamp {
+  display: inline-block;
+  transform: rotate(-4deg);
+  padding: 0.25rem 1rem;
+  border: 3px solid var(--brand-gold);
+  border-radius: 0.5rem;
+  color: var(--brand-gold);
+  font-family: var(--font-sora), var(--font-hind-siliguri), sans-serif;
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.sold-stamp:lang(bn) {
+  letter-spacing: 0;
+  text-transform: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sold-stamp {
+    animation: auc-pulse-ring 900ms cubic-bezier(0.2, 0, 0, 1);
+  }
 }
 
 /* Scroll reveal */
@@ -618,24 +886,29 @@ html[data-nav-pending] [data-pending-region] {
   background: transparent;
   cursor: pointer;
 }
+@media (pointer: coarse) {
+  .auction-scope input[type="range"].bid-range {
+    height: 44px;
+  }
+}
 .auction-scope input[type="range"].bid-range::-webkit-slider-runnable-track {
   height: 6px;
   border-radius: 99px;
   background: linear-gradient(
     to right,
-    var(--auc-gold) 0 var(--fill, 0%),
-    var(--auc-bg-raised) var(--fill, 0%) 100%
+    var(--brand-gold) 0 var(--fill, 0%),
+    var(--bg-raised) var(--fill, 0%) 100%
   );
 }
 .auction-scope input[type="range"].bid-range::-moz-range-track {
   height: 6px;
   border-radius: 99px;
-  background: var(--auc-bg-raised);
+  background: var(--bg-raised);
 }
 .auction-scope input[type="range"].bid-range::-moz-range-progress {
   height: 6px;
   border-radius: 99px;
-  background: var(--auc-gold);
+  background: var(--brand-gold);
 }
 .auction-scope input[type="range"].bid-range::-webkit-slider-thumb {
   -webkit-appearance: none;
@@ -643,16 +916,16 @@ html[data-nav-pending] [data-pending-region] {
   height: 22px;
   margin-top: -8px;
   border-radius: 50%;
-  background: var(--auc-fg);
-  border: 4px solid var(--auc-gold);
+  background: var(--fg);
+  border: 4px solid var(--brand-gold);
   box-shadow: 0 2px 8px rgb(0 0 0 / 0.4);
 }
 .auction-scope input[type="range"].bid-range::-moz-range-thumb {
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  background: var(--auc-fg);
-  border: 4px solid var(--auc-gold);
+  background: var(--fg);
+  border: 4px solid var(--brand-gold);
 }
 .auction-scope input[type="range"].bid-range:disabled {
   opacity: 0.4;

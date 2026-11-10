@@ -8,6 +8,7 @@ import { EmptyState } from "@/components/public/empty-state";
 import { Pagination, parsePage } from "@/components/public/pagination";
 import { Badge } from "@/components/ui/badge";
 import { formatLeague } from "@/lib/league-time";
+import { carryParams } from "@/lib/list-params";
 
 export const metadata = { title: "Assistant" };
 
@@ -71,8 +72,7 @@ export default async function AdminChatPage({
         />
       </dl>
 
-      <FilterBar params={["q", "outcome"]}>
-        <SearchInput placeholder="Search questions and answers…" />
+      <FilterBar params={["q", "outcome"]} search={<SearchInput placeholder="Search questions and answers…" />}>
         <FilterSelect
           param="outcome"
           label="Outcome"
@@ -156,7 +156,7 @@ export default async function AdminChatPage({
         basePath="/admin/chat"
         page={page}
         hasMore={hasMore}
-        params={params}
+        params={carryParams(params, ["q", "outcome"])}
       />
     </div>
   );

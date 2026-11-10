@@ -69,3 +69,25 @@ export function likePattern(q: string): string {
   const escaped = q.replace(/[\\%_,()]/g, (character) => `\\${character}`);
   return `%${escaped}%`;
 }
+
+/**
+ * The filters a paged list carries to its next page.
+ *
+ * Only the named keys (so never `page` itself), the first value of a repeated
+ * param, and nothing empty or equal to its default — a link that says
+ * `?sort=name&dir=asc` means exactly what the bare URL means. Paging that
+ * dropped a filter would quietly widen the list from page 2 on.
+ */
+export function carryParams(
+  input: Record<string, string | string[] | undefined>,
+  keys: readonly string[],
+  defaults: Record<string, string> = {},
+): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const key of keys) {
+    const value = one(input[key]);
+    if (!value || defaults[key] === value) continue;
+    out[key] = value;
+  }
+  return out;
+}

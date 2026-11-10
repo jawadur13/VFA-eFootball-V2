@@ -6,7 +6,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { TAG } from "@/server/cache";
 import { publicClient } from "@/server/db";
 import { likePattern } from "@/lib/list-params";
-import { formatLeague } from "@/lib/league-time";
+import { formatDate } from "@/lib/labels";
 
 /**
  * One search across everything a visitor can reach.
@@ -32,6 +32,8 @@ export type SearchHit = {
   href: string;
   /** A crest or photo, where one exists. */
   image: string | null;
+  /** The club behind a player or manager: shown as a crest beside the row. */
+  club: { name: string; logoUrl: string | null } | null;
 };
 
 export type SearchResults = {
@@ -67,13 +69,13 @@ export async function search(query: string): Promise<SearchResults> {
       .limit(limit),
     supabase
       .from("players")
-      .select("id, name, position, photo_url, teams(name)")
+      .select("id, name, position, photo_url, teams(name, logo_url)")
       .eq("status", "active")
       .ilike("name", pattern)
       .limit(limit),
     supabase
       .from("managers")
-      .select("id, name, nickname, photo_url, teams(name)")
+      .select("id, name, nickname, photo_url, teams(name, logo_url)")
       .or(`name.ilike.${pattern},nickname.ilike.${pattern}`)
       .limit(limit),
     supabase
@@ -103,6 +105,7 @@ export async function search(query: string): Promise<SearchResults> {
       detail: row.managers?.name ?? row.short_name,
       href: `/teams/${row.slug}`,
       image: row.logo_url,
+      club: null,
     })),
     ...(players.data ?? []).slice(0, PER_KIND).map((row): SearchHit => ({
       kind: "player",
@@ -111,6 +114,7 @@ export async function search(query: string): Promise<SearchResults> {
       detail: [row.position, row.teams?.name].filter(Boolean).join(" · ") || null,
       href: `/players/${row.id}`,
       image: row.photo_url,
+      club: row.teams ? { name: row.teams.name, logoUrl: row.teams.logo_url } : null,
     })),
     ...(managers.data ?? []).slice(0, PER_KIND).map((row): SearchHit => ({
       kind: "manager",
@@ -119,16 +123,16 @@ export async function search(query: string): Promise<SearchResults> {
       detail: row.teams?.name ?? "No club",
       href: `/managers/${row.id}`,
       image: row.photo_url,
+      club: row.teams ? { name: row.teams.name, logoUrl: row.teams.logo_url } : null,
     })),
     ...(news.data ?? []).slice(0, PER_KIND).map((row): SearchHit => ({
       kind: "article",
       id: row.id,
       title: row.title,
-      detail: row.published_at
-        ? formatLeague(row.published_at, "date")
-        : null,
+      detail: row.published_at ? formatDate(row.published_at) : null,
       href: `/news/${row.slug}`,
       image: row.cover_url,
+      club: null,
     })),
   ];
 

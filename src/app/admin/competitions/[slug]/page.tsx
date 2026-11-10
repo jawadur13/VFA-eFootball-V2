@@ -3,6 +3,8 @@ import { requireAdmin, can } from "@/server/auth";
 import { authedClient } from "@/server/db";
 import { NoAccess } from "@/components/admin/no-access";
 import { getCurrentSeason } from "@/server/public/seasons";
+import { getCompetition } from "@/server/public/competitions";
+import { statusLabel } from "@/lib/labels";
 import { TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { UrlTabs } from "@/components/ui/url-tabs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -20,7 +22,11 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  return { title: `${slug}` };
+  // The tab says the competition, not its slug (spec A19). Read through the
+  // cached public helper: competitions are public rows at any status.
+  const season = await getCurrentSeason();
+  const competition = season ? await getCompetition(season.id, slug) : null;
+  return { title: competition?.name ?? "Competition" };
 }
 
 type Config = { away_goals?: boolean; two_legged_ko?: boolean };
@@ -188,19 +194,20 @@ export default async function CompetitionDetailPage({
         title={competition.name}
         meta={
           <Badge variant={competition.status === "active" ? "default" : "outline"}>
-            {competition.status}
+            {statusLabel(competition.status)}
           </Badge>
         }
       />
 
-      <UrlTabs defaultValue="settings">
+      {/* Fixtures first (spec A19): it is the tab used every week; Settings is set once. */}
+      <UrlTabs defaultValue="fixtures">
         <TabsList>
-          <TabsTrigger value="settings">Settings</TabsTrigger>
+          <TabsTrigger value="fixtures">Fixtures ({matches.length})</TabsTrigger>
           <TabsTrigger value="participants">
             Participants ({participants.length})
           </TabsTrigger>
           <TabsTrigger value="stages">Stages</TabsTrigger>
-          <TabsTrigger value="fixtures">Fixtures ({matches.length})</TabsTrigger>
+          <TabsTrigger value="settings">Settings</TabsTrigger>
         </TabsList>
 
         <TabsContent value="settings">

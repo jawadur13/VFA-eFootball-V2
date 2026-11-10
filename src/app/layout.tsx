@@ -1,7 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Sora } from "next/font/google";
+import { Hind_Siliguri, Inter, Sora } from "next/font/google";
 import { Suspense } from "react";
+import { OfflineNotice } from "@/components/app-shell/offline-notice";
+import { PressFeedback } from "@/components/app-shell/press-feedback";
+import { PullToRefresh } from "@/components/app-shell/pull-to-refresh";
 import { NavigationProgress } from "@/components/navigation-progress";
+import { ShellScript } from "@/components/shell-script";
 import { Toaster } from "@/components/ui/sonner";
 import { SITE_URL } from "@/lib/site-url";
 import { DEFAULT_OG_IMAGE, OG_BASE } from "@/lib/og";
@@ -15,6 +19,19 @@ const inter = Inter({
 const sora = Sora({
   variable: "--font-sora",
   subsets: ["latin"],
+});
+
+/*
+  Bangla, site-wide. Not a variable font, so the weights are named. It sits
+  behind Inter and Sora in `--font-sans` / `--font-display` (globals.css):
+  Latin text keeps the site's faces and Bangla glyphs fall through to this one.
+*/
+const hindSiliguri = Hind_Siliguri({
+  variable: "--font-hind-siliguri",
+  subsets: ["bengali"],
+  weight: ["400", "500", "600", "700"],
+  // Most pages are English: fetch the Bengali files only when Bangla text needs them.
+  preload: false,
 });
 
 const siteName = "Virtual Football Alliance";
@@ -50,6 +67,50 @@ export const metadata: Metadata = {
   title: { template: "%s — VFA", default: "VFA — Virtual Football Alliance" },
   description,
   applicationName: siteName,
+  /*
+    iOS reads none of the manifest's display settings; these are its own.
+
+    `black-translucent` lets the page run under the status bar, which is what
+    `viewport-fit: cover` and the safe-area padding are for — the clock sits on
+    the app bar's own colour instead of a grey strip. `capable` is the
+    standalone switch (emitted as `mobile-web-app-capable`).
+
+    Startup images are the splash iOS shows while the page loads. It matches
+    them by exact device size, so each is listed with its media query: the
+    three most common current iPhone screens, the badge centred on the site
+    background. A phone that matches none gets a plain background-colour
+    splash, which is harmless. Portrait only, by design: iOS opens a
+    home-screen app in portrait, and a landscape set would double the images
+    for a splash that shows for a moment.
+  */
+  appleWebApp: {
+    capable: true,
+    title: "VFA",
+    statusBarStyle: "black-translucent",
+    startupImage: [
+      {
+        url: "/install/startup-1170x2532.png",
+        media:
+          "(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)",
+      },
+      {
+        url: "/install/startup-1179x2556.png",
+        media:
+          "(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)",
+      },
+      {
+        url: "/install/startup-1290x2796.png",
+        media:
+          "(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)",
+      },
+    ],
+  },
+  /*
+    Next writes only the standard `mobile-web-app-capable` for `capable`.
+    iOS before 17.4 still looks for its own prefixed name, so it is said once
+    more, by hand.
+  */
+  other: { "apple-mobile-web-app-capable": "yes" },
   /*
     Every page canonical to itself.
 
@@ -94,7 +155,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${sora.variable} h-full antialiased`}>
+    <html
+      lang="en"
+      className={`${inter.variable} ${sora.variable} ${hindSiliguri.variable} h-full antialiased`}
+      // `data-shell` is written by ShellScript before React hydrates.
+      suppressHydrationWarning
+    >
+      <head>
+        {/* Installed app or browser tab, decided before first paint (spec §4.1). */}
+        <ShellScript />
+      </head>
       <body className="min-h-full flex flex-col bg-bg text-fg-body">
         {/*
           Chrome fires `beforeinstallprompt` once, often before React has
@@ -113,6 +183,14 @@ export default function RootLayout({
           <NavigationProgress />
         </Suspense>
         {children}
+        {/* Every shell — website, app, dashboard, admin. No service worker. */}
+        <OfflineNotice />
+        {/* App shell only (each checks data-shell itself): touch feedback, pull to refresh. Screen transitions are public-only: (public)/layout.tsx. */}
+        <PressFeedback />
+        {/* Matchday, Tables, a match and the auction, in the app shell. */}
+        <Suspense fallback={null}>
+          <PullToRefresh />
+        </Suspense>
         <Toaster />
       </body>
     </html>

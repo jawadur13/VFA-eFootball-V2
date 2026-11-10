@@ -6,7 +6,7 @@ import {
 
 export default function Loading() {
   return (
-    <LoadingShell label="Loading results…">
+    <LoadingShell container="data" label="Loading results…">
       <PageHeaderSkeleton titleWidth="w-40" descriptionWidth="w-72" action="sm:w-56" />
       <MatchesBodySkeleton lead />
     </LoadingShell>

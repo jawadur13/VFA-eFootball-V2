@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { PageContainer } from "@/components/ui/page-container";
 
 export default function Error({
   error,
@@ -17,7 +18,7 @@ export default function Error({
   }, [error]);
 
   return (
-    <div className="flex min-h-[50vh] flex-col items-center justify-center gap-4 py-16 text-center">
+    <PageContainer kind="data" className="flex min-h-[50vh] flex-col items-center justify-center gap-4 py-16 text-center">
       <div className="flex size-12 items-center justify-center rounded-full bg-danger/15 text-danger">
         <TriangleAlert className="size-6" />
       </div>
@@ -35,6 +36,6 @@ export default function Error({
           <Link href="/">Back to home</Link>
         </Button>
       </div>
-    </div>
+    </PageContainer>
   );
 }

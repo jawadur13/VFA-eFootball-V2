@@ -65,9 +65,7 @@ export default async function AdminAdminsPage({
         }
       />
 
-      <FilterBar params={["q"]}>
-        <SearchInput placeholder="Search admins" />
-      </FilterBar>
+      <FilterBar params={["q"]} search={<SearchInput placeholder="Search admins" />} />
 
       {admins.length === 0 ? <EmptyState>No admin matches “{q}”.</EmptyState> : null}
 

@@ -8,7 +8,10 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
-import { TBD, useToastAction, type Team, type RoundOption, type StageOption, type GameweekOption, type MatchRow } from "./fixtures-shared";
+import { useToastAction } from "@/components/admin/use-toast-action";
+import { roundWeek } from "@/lib/fixture-feedback";
+import { statusLabel } from "@/lib/labels";
+import { TBD, type Team, type RoundOption, type StageOption, type GameweekOption, type MatchRow } from "./fixtures-shared";
 import { CreateMatch, DeleteMatch, AssignMatchRound } from "./match-controls";
 import { CreateRound, EditRound, DeleteRound, AssignRoundToGameweek } from "./round-controls";
 
@@ -141,6 +144,7 @@ function RoundGroup({
   roundOptions: RoundOption[];
   matches: MatchRow[];
 }) {
+  const { currentWeekId, mixed, settable } = roundWeek(matches);
   return (
     <div className="flex flex-col gap-2 rounded-md bg-bg-raised p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -160,9 +164,13 @@ function RoundGroup({
             </span>
           ) : null}
           <AssignRoundToGameweek
+            key={mixed ? "mixed" : (currentWeekId ?? "none")}
             slug={slug}
             round={round}
             gameweeks={gameweeks}
+            currentWeekId={currentWeekId}
+            mixed={mixed}
+            settable={settable}
           />
           <EditRound slug={slug} round={round} />
           <DeleteRound slug={slug} round={round} />
@@ -240,7 +248,7 @@ function MatchTable({
                 <Badge
                   variant={m.status === "played" ? "default" : "secondary"}
                 >
-                  {m.status}
+                  {statusLabel(m.status)}
                 </Badge>
               </td>
               <td className="px-3 py-2">
@@ -255,7 +263,7 @@ function MatchTable({
                   <Button asChild variant="ghost" size="sm">
                     <Link href={`/admin/matches/${m.id}`}>Result</Link>
                   </Button>
-                  <DeleteMatch id={m.id} slug={slug} />
+                  <DeleteMatch match={m} slug={slug} />
                 </div>
               </td>
             </tr>
@@ -278,10 +286,18 @@ function BracketWiring({
   const [source, setSource] = useState("");
   const [target, setTarget] = useState("");
   const [slot, setSlot] = useState("home");
-  const [action, pending] = useToastAction(wireBracket);
-
   const label = (m: MatchRow) =>
-    `${m.bracket_slot ? `[${m.bracket_slot}] ` : ""}${m.home_name ?? "TBD"} vs ${m.away_name ?? "TBD"}`;
+    `${m.bracket_slot ? `[${m.bracket_slot}] ` : ""}${m.home_name ?? TBD} vs ${m.away_name ?? TBD}`;
+
+  const [action, pending, error] = useToastAction(
+    wireBracket,
+    (f) => {
+      const from = matches.find((m) => m.id === f.get("id"));
+      const to = matches.find((m) => m.id === f.get("next_match_id"));
+      return from && to ? `Bracket wired: winner of ${label(from)} goes to ${label(to)}.` : "Bracket wired.";
+    },
+    { errorToast: false },
+  );
 
   return (
     <form
@@ -343,6 +359,11 @@ function BracketWiring({
       <Button type="submit" disabled={pending || !source || !target}>
         Wire
       </Button>
+      {error ? (
+        <p role="alert" className="w-full text-body text-danger">
+          {error}
+        </p>
+      ) : null}
     </form>
   );
 }

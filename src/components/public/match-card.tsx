@@ -2,6 +2,7 @@ import Link from "next/link";
 import { TeamCrest } from "./team-crest";
 import { CompetitionBadge } from "./competition-badge";
 import { Badge } from "@/components/ui/badge";
+import { Surface } from "@/components/ui/surface";
 import { COMPETITION_META } from "@/lib/competitions";
 import { aggregateSummary, roundWithLeg, showsAggregate } from "@/lib/tie";
 import type { PublicMatch } from "@/server/public/matches";
@@ -64,7 +65,14 @@ function TeamRow({
  *     read as a semi-final somebody played three times
  *   * a BYE is rendered as a bye, not as "Team vs TBD" (defect B9)
  */
-export function MatchCard({ match }: { match: PublicMatch }) {
+export function MatchCard({
+  match,
+  hideGameweek = false,
+}: {
+  match: PublicMatch;
+  /** Under a Gameweek heading the label would repeat on every card. */
+  hideGameweek?: boolean;
+}) {
   const played = match.status === "played";
   const isBye = match.status === "bye";
 
@@ -83,14 +91,15 @@ export function MatchCard({ match }: { match: PublicMatch }) {
     .join(" · ");
 
   return (
-    <div
+    <Surface
       data-slot="match-card"
+      pad="none"
       style={{ ["--comp" as string]: COMPETITION_META[match.competitionCode].accentVar }}
       // `min-w-0`: the card is a grid item on every page that lists matches, and
       // a grid item refuses to shrink below its content unless told it may.
       // Without it the widest card pushed the whole page sideways — 14px on
       // /fixtures, 35px on /schedule, at 390px.
-      className="comp-edge relative flex min-w-0 flex-col gap-3 rounded-xl bg-bg-elev p-4 shadow-e1 transition-colors focus-within:bg-bg-raised/60 hover:bg-bg-raised/60"
+      className="comp-edge relative flex min-w-0 flex-col gap-3 p-4 transition-colors focus-within:bg-bg-raised/60 hover:bg-bg-raised/60"
     >
       {/*
         The whole card opens the match.
@@ -115,7 +124,7 @@ export function MatchCard({ match }: { match: PublicMatch }) {
           ) : null}
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          {match.gameweekLabel ? (
+          {match.gameweekLabel && !hideGameweek ? (
             <span className="text-small text-fg-subtle">{match.gameweekLabel}</span>
           ) : null}
           <Badge variant={played ? "default" : "secondary"}>
@@ -210,6 +219,6 @@ export function MatchCard({ match }: { match: PublicMatch }) {
           Penalties {match.homePens}–{match.awayPens}
         </p>
       ) : null}
-    </div>
+    </Surface>
   );
 }

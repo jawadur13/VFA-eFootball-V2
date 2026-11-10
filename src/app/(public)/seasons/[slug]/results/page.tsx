@@ -7,6 +7,7 @@ import { getResults } from "@/server/public/matches";
 import { listCompetitions } from "@/server/public/competitions";
 import { MatchList } from "@/components/public/match-list";
 import { Pagination, parsePage } from "@/components/public/pagination";
+import { paginate } from "@/lib/news-list";
 import { FilterBar, FilterSelect, SearchInput } from "@/components/ui/filters";
 import { matchesText } from "@/lib/filter";
 
@@ -74,14 +75,18 @@ async function ArchivedResultList({
     return matchesText([match.homeName, match.awayName], q);
   });
 
-  const page = parsePage(query.page);
-  const rows = matches.slice((page - 1) * PER_PAGE, page * PER_PAGE);
+  // Clamped to the last page, as on /results.
+  const {
+    items: rows,
+    page,
+    pageCount: pages,
+    hasMore,
+  } = paginate(matches, parsePage(query.page), PER_PAGE);
   const filtered = Boolean(q || query.competition);
 
   return (
     <div className="flex flex-col gap-6">
-      <FilterBar params={["q", "competition"]}>
-        <SearchInput placeholder="Search by club" />
+      <FilterBar params={["q", "competition"]} search={<SearchInput placeholder="Search by club" />}>
         <FilterSelect
           param="competition"
           allLabel="All competitions"
@@ -100,6 +105,7 @@ async function ArchivedResultList({
       ) : null}
 
       <MatchList
+        hideGameweek
         matches={rows}
         empty={
           filtered
@@ -111,7 +117,8 @@ async function ArchivedResultList({
       <Pagination
         basePath={`/seasons/${slug}/results`}
         page={page}
-        hasMore={matches.length > page * PER_PAGE}
+        pages={pages}
+        hasMore={hasMore}
         params={{ q: q || undefined, competition: query.competition }}
       />
     </div>

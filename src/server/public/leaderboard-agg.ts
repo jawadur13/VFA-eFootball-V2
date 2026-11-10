@@ -5,7 +5,7 @@ export type StatRow = {
   goals: number;
   assists: number;
   players: { name: string } | null;
-  teams: { name: string; slug: string | null; logo_url: string | null } | null;
+  teams: { id?: string; name: string; slug: string | null; logo_url: string | null } | null;
   /** When the match was, to settle which club is the player's most recent. */
   matches?: { created_at: string; gameweeks: { number: number } | null } | null;
 };
@@ -70,6 +70,9 @@ export function aggregateLeaderboard(
       teamName: row.teams?.name ?? "—",
       teamSlug: row.teams?.slug ?? null,
       teamLogo: row.teams?.logo_url ?? null,
+      teamId: row.teams?.id ?? null,
+      motm: 0,
+      clubMatches: null,
       goals: row.goals,
       assists: row.assists,
       involvement: row.goals + row.assists,
@@ -81,6 +84,7 @@ export function aggregateLeaderboard(
     entry.teamName = club?.name ?? "—";
     entry.teamSlug = club?.slug ?? null;
     entry.teamLogo = club?.logo_url ?? null;
+    entry.teamId = club?.id ?? null;
   }
 
   return [...totals.values()]

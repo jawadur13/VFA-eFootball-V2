@@ -327,6 +327,8 @@ export function ChatPanel({
       asking about them is the normal case, not an edge one.
 
       `mb-safe` and `pb-safe` keep it clear of the home indicator on an iPhone.
+      In the app, the corner panel also sits above the bottom tab bar
+      (--app-tabbar-h, 0 elsewhere); on a phone it is a modal over everything.
     */}
         <Dialog.Content
           aria-describedby={undefined}
@@ -341,7 +343,7 @@ export function ChatPanel({
           }}
           // Outside the panel is the page, which stays usable on desktop.
           onInteractOutside={(event) => event.preventDefault()}
-          className="fixed inset-x-3 top-16 bottom-3 z-40 mb-safe flex flex-col overflow-hidden rounded-2xl border border-border bg-bg-elev shadow-e3 max-sm:landscape:top-2 max-sm:landscape:[--chat-off:1.25rem] max-sm:h-[calc(var(--chat-vh,100dvh)-var(--chat-off,4.75rem))] sm:inset-x-auto sm:top-auto sm:right-4 sm:bottom-4 sm:h-[min(37rem,max(calc(var(--chat-vh,100dvh)-6rem),min(calc(var(--chat-vh,100dvh)-1.5rem),24rem)))] sm:w-96"
+          className="fixed inset-x-3 top-16 bottom-3 z-40 mb-safe flex flex-col overflow-hidden rounded-2xl border border-border bg-bg-elev shadow-e3 max-sm:landscape:top-2 max-sm:landscape:[--chat-off:1.25rem] max-sm:h-[calc(var(--chat-vh,100dvh)-var(--chat-off,4.75rem))] sm:inset-x-auto sm:top-auto sm:right-4 sm:bottom-[calc(var(--app-tabbar-h,0px)+1rem)] sm:h-[min(37rem,max(calc(var(--chat-vh,100dvh)-6rem-var(--app-tabbar-h,0px)),min(calc(var(--chat-vh,100dvh)-1.5rem-var(--app-tabbar-h,0px)),24rem)))] sm:w-96"
           style={{
             ["--mb-safe-min" as string]: "0px",
             ...(viewportHeight
@@ -362,7 +364,7 @@ export function ChatPanel({
               type="button"
               onClick={() => onOpenChange(false)}
               aria-label="Close"
-              className="-mr-2 shrink-0 rounded-md p-2 text-fg-subtle hover:bg-bg-hover hover:text-fg"
+              className="-mr-2 grid size-9 shrink-0 place-items-center rounded-md text-fg-subtle hover:bg-bg-hover hover:text-fg focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:size-11"
             >
               <X className="size-5" aria-hidden />
             </button>
@@ -412,7 +414,7 @@ export function ChatPanel({
                     )}
                   >
                     {message.role === "user" ? (
-                      <p className="max-w-[85%] rounded-2xl rounded-br-sm bg-accent-blue px-3 py-2 text-small break-words text-white">
+                      <p className="max-w-[85%] rounded-2xl rounded-br-sm bg-accent-blue px-3 py-2 text-small break-words text-primary-foreground">
                         {message.text}
                       </p>
                     ) : message.text.length === 0 ? (
@@ -508,7 +510,7 @@ export function ChatPanel({
                 type="submit"
                 disabled={draft.trim().length === 0}
                 aria-label="Send"
-                className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-accent-blue pointer-coarse:size-11 text-white transition hover:brightness-110 disabled:opacity-40"
+                className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-accent-blue pointer-coarse:size-11 text-primary-foreground transition hover:brightness-110 disabled:opacity-40"
               >
                 <ArrowUp className="size-4" aria-hidden />
               </button>

@@ -6,7 +6,7 @@ import {
 
 export default function Loading() {
   return (
-    <LoadingShell label="Loading standings…" className="gap-8">
+    <LoadingShell container="data" label="Loading standings…" className="gap-8">
       <PageHeaderSkeleton titleWidth="w-44" descriptionWidth="w-80" action="sm:w-56" />
       <StandingsBodySkeleton />
     </LoadingShell>

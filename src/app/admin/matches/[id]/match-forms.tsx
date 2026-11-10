@@ -1,43 +1,27 @@
 "use client";
 
-import { useActionState, useEffect, useId, useRef, useState } from "react";
-import { toast } from "sonner";
+import { useId, useState } from "react";
+import { useToastAction } from "@/components/admin/use-toast-action";
 import {
   saveResult,
-  savePlayerStat,
   saveMotm,
   assignGameweek,
   addSupermatch,
 } from "./actions";
-import type { ActionResult } from "@/server/admin/shared";
+import { savedMessage, statusAfterScoreEdit } from "./result-status";
+import { clubGroups } from "./scorers";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
+  SelectLabel,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-
-const initial: ActionResult = { error: null };
-
-function useToastAction(
-  fn: (p: ActionResult, f: FormData) => Promise<ActionResult>,
-  successMsg: string,
-) {
-  const [state, action, pending] = useActionState(fn, initial);
-  const wasPending = useRef(false);
-  useEffect(() => {
-    if (wasPending.current && !pending) {
-      if (state.error) toast.error(state.error);
-      else toast.success(successMsg);
-    }
-    wasPending.current = pending;
-  }, [pending, state, successMsg]);
-  return [action, pending] as const;
-}
 
 const STATUSES = [
   { value: "scheduled", label: "Scheduled" },
@@ -68,7 +52,29 @@ export function ResultForm({
   const uid = useId();
   const [status, setStatus] = useState(match.status);
   const [penalties, setPenalties] = useState(match.penalties);
-  const [action, pending] = useToastAction(saveResult, "Result saved.");
+  const [home, setHome] = useState(match.home_score?.toString() ?? "");
+  const [away, setAway] = useState(match.away_score?.toString() ?? "");
+  // Once the admin picks a status, the scores stop moving it (A4).
+  const [chosenByHand, setChosenByHand] = useState(false);
+  const [autoPlayed, setAutoPlayed] = useState(false);
+  // The toast names what was stored, not what was hoped for.
+  const [action, pending] = useToastAction(saveResult, savedMessage(status));
+
+  function editScore(side: "home" | "away", value: string) {
+    const nextHome = side === "home" ? value : home;
+    const nextAway = side === "away" ? value : away;
+    if (side === "home") setHome(value);
+    else setAway(value);
+    const next = statusAfterScoreEdit({
+      status,
+      home: nextHome,
+      away: nextAway,
+      chosenByHand,
+      autoPlayed,
+    });
+    setStatus(next.status);
+    setAutoPlayed(next.autoPlayed);
+  }
 
   return (
     <form action={action} className="flex flex-col gap-4">
@@ -93,8 +99,10 @@ export function ResultForm({
               id="home_score"
               name="home_score"
               type="number"
+              inputMode="numeric"
               min={0}
-              defaultValue={match.home_score ?? ""}
+              value={home}
+              onChange={(e) => editScore("home", e.target.value)}
             />
           </div>
           <div className="flex flex-col gap-2">
@@ -105,8 +113,10 @@ export function ResultForm({
               id="away_score"
               name="away_score"
               type="number"
+              inputMode="numeric"
               min={0}
-              defaultValue={match.away_score ?? ""}
+              value={away}
+              onChange={(e) => editScore("away", e.target.value)}
             />
           </div>
         </div>
@@ -114,8 +124,18 @@ export function ResultForm({
 
       <div className="flex flex-col gap-2">
         <Label htmlFor={`${uid}-status`}>Status</Label>
-        <Select value={status} onValueChange={setStatus}>
-          <SelectTrigger id={`${uid}-status`}>
+        <Select
+          value={status}
+          onValueChange={(value) => {
+            setStatus(value);
+            setChosenByHand(true);
+            setAutoPlayed(false);
+          }}
+        >
+          <SelectTrigger
+            id={`${uid}-status`}
+            aria-describedby={autoPlayed ? `${uid}-status-note` : undefined}
+          >
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -126,6 +146,15 @@ export function ResultForm({
             ))}
           </SelectContent>
         </Select>
+        {autoPlayed && status === "played" ? (
+          <p
+            id={`${uid}-status-note`}
+            className="text-small text-success"
+            aria-live="polite"
+          >
+            Marked as played — the result will count.
+          </p>
+        ) : null}
       </div>
 
       <div className="flex flex-wrap gap-4">
@@ -185,77 +214,6 @@ export function ResultForm({
 }
 
 // ---------------------------------------------------------------------------
-export function PlayerStatForm({
-  matchId,
-  competitionId,
-  players,
-  existing,
-}: {
-  matchId: string;
-  competitionId: string;
-  players: { id: string; name: string; team_id: string; team_name: string }[];
-  existing: Record<string, { goals: number; assists: number }>;
-}) {
-  const [action, pending] = useToastAction(savePlayerStat, "Stat saved.");
-  const uid = useId();
-  const [playerId, setPlayerId] = useState("");
-  const selected = players.find((p) => p.id === playerId);
-  const current = existing[playerId] ?? { goals: 0, assists: 0 };
-
-  return (
-    <form action={action} className="flex flex-wrap items-end gap-3">
-      <input type="hidden" name="match_id" value={matchId} />
-      <input type="hidden" name="competition_id" value={competitionId} />
-      <input type="hidden" name="player_id" value={playerId} />
-      <input type="hidden" name="team_id" value={selected?.team_id ?? ""} />
-
-      <div className="flex flex-col gap-1">
-        <Label htmlFor={`${uid}-player`} className="text-small">Player</Label>
-        <Select value={playerId} onValueChange={setPlayerId}>
-          <SelectTrigger id={`${uid}-player`} className="w-full sm:w-56">
-            <SelectValue placeholder="Select player…" />
-          </SelectTrigger>
-          <SelectContent>
-            {players.map((p) => (
-              <SelectItem key={p.id} value={p.id}>
-                {p.name} · {p.team_name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
-      <div className="flex flex-col gap-1">
-        <Label htmlFor={`${uid}-goals`} className="text-small">Goals</Label>
-        <Input
-          id={`${uid}-goals`}
-          name="goals"
-          type="number"
-          min={0}
-          key={`g-${playerId}`}
-          defaultValue={current.goals}
-          className="w-20"
-        />
-      </div>
-      <div className="flex flex-col gap-1">
-        <Label htmlFor={`${uid}-assists`} className="text-small">Assists</Label>
-        <Input
-          id={`${uid}-assists`}
-          name="assists"
-          type="number"
-          min={0}
-          key={`a-${playerId}`}
-          defaultValue={current.assists}
-          className="w-20"
-        />
-      </div>
-      <Button type="submit" disabled={pending || !playerId}>
-        Save
-      </Button>
-    </form>
-  );
-}
-
-// ---------------------------------------------------------------------------
 /**
  * Man of the match.
  *
@@ -266,11 +224,14 @@ export function PlayerStatForm({
 export function MotmForm({
   matchId,
   players,
+  clubOrder,
   current,
   disabled,
 }: {
   matchId: string;
   players: { id: string; name: string; team_id: string; team_name: string }[];
+  /** Club ids in the order their groups are listed: home, then away. */
+  clubOrder: string[];
   current: string | null;
   /** A match that has not been played cannot have one. */
   disabled?: boolean;
@@ -279,6 +240,7 @@ export function MotmForm({
   const NONE = "__none__";
   const [playerId, setPlayerId] = useState(current ?? NONE);
   const [action, pending] = useToastAction(saveMotm, "Man of the match saved.");
+  const selected = players.find((p) => p.id === playerId);
 
   return (
     <form action={action} className="flex flex-wrap items-end gap-3">
@@ -293,14 +255,26 @@ export function MotmForm({
         <Label htmlFor={`${uid}-player`} className="text-small">Player</Label>
         <Select value={playerId} onValueChange={setPlayerId} disabled={disabled}>
           <SelectTrigger id={`${uid}-player`} className="w-full sm:w-64">
-            <SelectValue placeholder="Select player…" />
+            {/* The pick, with its club, since the list itself is grouped. */}
+            <SelectValue placeholder="Select player…">
+              {selected
+                ? `${selected.name} · ${selected.team_name}`
+                : playerId === NONE
+                  ? "Nobody"
+                  : "Current pick (not in squads)"}
+            </SelectValue>
           </SelectTrigger>
           <SelectContent>
             <SelectItem value={NONE}>Nobody</SelectItem>
-            {players.map((p) => (
-              <SelectItem key={p.id} value={p.id}>
-                {p.name} · {p.team_name}
-              </SelectItem>
+            {clubGroups(players, clubOrder).map((group) => (
+              <SelectGroup key={group.teamId}>
+                <SelectLabel>{group.teamName}</SelectLabel>
+                {group.players.map((p) => (
+                  <SelectItem key={p.id} value={p.id}>
+                    {p.name}
+                  </SelectItem>
+                ))}
+              </SelectGroup>
             ))}
           </SelectContent>
         </Select>
