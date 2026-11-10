@@ -72,6 +72,12 @@ describe("paginate", () => {
   it("clamps a page past the end to the last page", () => {
     expect(paginate(rows, 99).page).toBe(3);
   });
+  it("results at 40 a page: page 9 of 100 rows is the last page, with rows", () => {
+    const results = Array.from({ length: 100 }, (_, i) => i);
+    const out = paginate(results, 9, 40);
+    expect(out).toMatchObject({ page: 3, pageCount: 3, hasMore: false });
+    expect(out.items).toHaveLength(20);
+  });
   it("has one page when empty", () => {
     expect(paginate([], 5)).toMatchObject({ page: 1, pageCount: 1, items: [], hasMore: false });
   });

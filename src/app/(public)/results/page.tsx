@@ -9,7 +9,7 @@ import { MatchList } from "@/components/public/match-list";
 import { SeasonSwitcher } from "@/components/public/season/season-switcher";
 import { OffSeason } from "@/components/public/off-season";
 import { Pagination, parsePage } from "@/components/public/pagination";
-import { pageCount } from "@/components/public/pagination.logic";
+import { paginate } from "@/lib/news-list";
 import { PageHeader } from "@/components/ui/page-header";
 import { FilterBar, FilterSelect, SearchInput } from "@/components/ui/filters";
 import { listCompetitions } from "@/server/public/competitions";
@@ -60,7 +60,7 @@ async function ResultList({
   searchParams: ResultsSearch;
 }) {
   const params = await searchParams;
-  const page = parsePage(params.page);
+  const requested = parsePage(params.page);
 
   /*
     The whole season is fetched, then filtered, then paged — in that order.
@@ -95,8 +95,14 @@ async function ResultList({
     return matchesText([match.homeName, match.awayName], q);
   });
 
-  const results = matches.slice((page - 1) * PER_PAGE, page * PER_PAGE);
-  const hasMore = matches.length > page * PER_PAGE;
+  // Clamped to the last page: "?page=99" shows the last page, never "Page 99
+  // of 3" over an empty list.
+  const {
+    items: results,
+    page,
+    pageCount: pages,
+    hasMore,
+  } = paginate(matches, requested, PER_PAGE);
   const filtered = Boolean(q || params.competition || params.season);
 
   return (
@@ -154,7 +160,7 @@ async function ResultList({
       <Pagination
         basePath="/results"
         page={page}
-        pages={pageCount(matches.length, PER_PAGE)}
+        pages={pages}
         hasMore={hasMore}
         params={{
           q: q || undefined,

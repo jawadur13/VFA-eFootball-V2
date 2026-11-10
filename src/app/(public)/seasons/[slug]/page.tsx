@@ -69,7 +69,7 @@ export default async function ArchivedSeasonPage({
                 </div>
                 {competition.champion ? (
                   <p className="flex items-center gap-2 text-fg-body">
-                    <Trophy className="size-4 shrink-0 text-warning" />
+                    <Trophy className="size-4 shrink-0 text-gold" aria-hidden="true" />
                     <span className="font-medium">
                       {competition.champion.subjectName}
                     </span>

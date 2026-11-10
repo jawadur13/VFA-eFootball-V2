@@ -7,6 +7,7 @@ import { countUnpublishedChanges } from "@/lib/rulebook";
 import { findLevelClusters } from "@/server/admin/tie-breaks";
 import type { Actor } from "@/server/auth";
 import { can } from "@/server/auth";
+import { gameweekText } from "@/lib/gameweek-text";
 
 /**
  * What the admin overview needs to say "here is what wants doing".
@@ -152,7 +153,7 @@ export async function buildOverview(actor: Actor): Promise<Overview> {
 
   return {
     seasonName: season.name,
-    gameweekLabel: gameweek ? (gameweek.name ?? `Gameweek ${gameweek.number}`) : null,
+    gameweekLabel: gameweek ? gameweekText(gameweek.number, gameweek.name) : null,
     items,
     recent: (audit ?? []).map((row) => ({
       action: row.action,

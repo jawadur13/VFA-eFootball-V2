@@ -6,6 +6,10 @@ import { publicClient } from "@/server/db";
 import type { Database } from "@/lib/database.types";
 import { compareMatches } from "@/lib/match-order";
 import { aggregateFor, type SettledTie, type TieResult } from "@/lib/tie";
+import { gameweekText } from "@/lib/gameweek-text";
+
+// Moved to `@/lib/gameweek-text` (pure, usable outside the server); re-exported here.
+export { gameweekText };
 
 type Code = Database["public"]["Enums"]["competition_code"];
 type Status = Database["public"]["Enums"]["match_status"];
@@ -303,16 +307,4 @@ export function matchQuery() {
  */
 export function gameQuery() {
   return onlyGames(matchQuery());
-}
-
-
-/**
- * "Gameweek 19", or "GW19 · Final week" when the Gameweek has a name of its own.
- * A name that only repeats the number ("Gameweek 19", "GW 19") adds nothing, so it
- * is dropped rather than shown as "GW19 · Gameweek 19".
- */
-export function gameweekText(number: number, name: string | null | undefined): string {
-  const own = name?.trim();
-  const repeats = own ? new RegExp(`^(gameweek|gw)\\s*${number}$`, "i").test(own) : true;
-  return repeats ? `Gameweek ${number}` : `GW${number} · ${own}`;
 }

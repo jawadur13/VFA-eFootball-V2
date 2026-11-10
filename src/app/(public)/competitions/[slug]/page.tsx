@@ -1,4 +1,4 @@
-import { atLeastOne } from "@/lib/static-params";
+import { atLeastOne, isNoParam } from "@/lib/static-params";
 import { PageContainer } from "@/components/ui/page-container";
 import { listCompetitions } from "@/server/public/competitions";
 import { notFound, redirect } from "next/navigation";
@@ -43,15 +43,19 @@ export default async function CompetitionHubPage({
 }: {
   params: Promise<{ slug: string }>;
 }) {
-  const [{ slug }, season] = await Promise.all([params, getCurrentSeason()]);
-  const competition = season ? await getCompetition(season.id, slug) : null;
-  if (!competition || !season) {
-    // Off-season (or a slug the live season lacks): send the visitor to the
-    // latest played season, whose route 404s for slugs that truly don't exist.
+  const { slug } = await params;
+  if (isNoParam(slug)) notFound();
+  const season = await getCurrentSeason();
+  if (!season) {
+    // Off-season: send the visitor to the latest played season, whose route
+    // 404s for slugs that truly don't exist.
     const target = fallbackSeasonSlug(await listSeasons());
     if (target) redirect(`/seasons/${target}/competitions/${slug}`);
     notFound();
   }
+  const competition = await getCompetition(season.id, slug);
+  // A season is running and has no such competition: a plain 404.
+  if (!competition) notFound();
 
   return (
     <PageContainer kind="data">

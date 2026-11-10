@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { gameweekText } from "./match-shape";
+import { gameweekText } from "./gameweek-text";
 
 describe("gameweekText", () => {
   it("uses the plain number when there is no name", () => {

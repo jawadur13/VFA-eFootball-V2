@@ -30,6 +30,7 @@ import { AUCTION_SEASON } from "@/features/auction/promo";
 import { HomeAuctionLink } from "@/components/public/home-auction-link";
 import { auctionSeasonNumber, offSeasonBody } from "@/lib/off-season";
 import { cn } from "@/lib/utils";
+import { gameweekText } from "@/lib/gameweek-text";
 
 /** A section's "All …" link: 44px tall on a touch screen, a text line elsewhere. */
 function SectionLink({
@@ -141,7 +142,7 @@ export default async function Home() {
             <>
               <Badge variant="secondary">{season.name}</Badge>
               {gameweek ? (
-                <Badge>{gameweek.name ?? `Gameweek ${gameweek.number}`}</Badge>
+                <Badge>{gameweekText(gameweek.number, gameweek.name)}</Badge>
               ) : null}
             </>
           }
@@ -186,7 +187,7 @@ export default async function Home() {
               <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
                 <div>
                   <h2 className="text-title font-display text-fg">
-                    {gameweek ? (gameweek.name ?? `Gameweek ${gameweek.number}`) : "Matches"}
+                    {gameweek ? gameweekText(gameweek.number, gameweek.name) : "Matches"}
                   </h2>
                   {gameweek ? (
                     <p className="text-small text-fg-muted">
