@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { PageContainer } from "@/components/ui/page-container";
-import { RemoteImage } from "@/components/public/remote-image";
+import { NewsCard } from "@/components/public/news-card";
 import Link from "next/link";
 import { getCurrentSeason } from "@/server/public/seasons";
 import { listCompetitions } from "@/server/public/competitions";
@@ -481,26 +481,7 @@ function NewsGrid({ articles }: { articles: NewsItem[] }) {
       </div>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         {articles.map((article) => (
-          <Link
-            key={article.id}
-            href={`/news/${article.slug}`}
-            className="flex flex-col gap-2 rounded-xl bg-bg-elev shadow-e1 p-4 transition-colors hover:bg-bg-hover"
-          >
-            {article.coverUrl ? (
-              <RemoteImage
-                src={article.coverUrl}
-                alt=""
-                width={600}
-                height={338}
-                sizes="(max-width: 640px) 100vw, 320px"
-                className="aspect-video w-full rounded-md object-cover"
-              />
-            ) : null}
-            <h3 className="text-subtitle font-display text-fg">{article.title}</h3>
-            {article.excerpt ? (
-              <p className="line-clamp-2 text-body text-fg-muted">{article.excerpt}</p>
-            ) : null}
-          </Link>
+          <NewsCard key={article.id} article={article} variant="tile" />
         ))}
       </div>
     </section>
