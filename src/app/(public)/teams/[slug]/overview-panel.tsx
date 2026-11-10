@@ -72,22 +72,15 @@ function PositionSparkline({ series }: { series: PositionPoint[] }) {
         preserveAspectRatio="none"
       >
         <title>{label}</title>
-        {points.length > 1 ? (
-          <path
-            d={path}
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={2}
-            strokeLinejoin="round"
-            strokeLinecap="round"
-            vectorEffect="non-scaling-stroke"
-          />
-        ) : null}
-        {points.map((p) => (
-          <circle key={p.seasonNumber} cx={p.x} cy={p.y} r={3.5} fill="currentColor">
-            <title>{`${p.seasonName}: ${ordinal(p.rank)}`}</title>
-          </circle>
-        ))}
+        <path
+          d={path}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={2}
+          strokeLinejoin="round"
+          strokeLinecap="round"
+          vectorEffect="non-scaling-stroke"
+        />
       </svg>
       <p className="text-small text-fg-muted">
         Latest {ordinal(latest.rank)} ({latest.seasonName}) · best {ordinal(best)}
@@ -147,7 +140,7 @@ export function OverviewPanel({
                 <li key={match.id}>
                   <Link
                     href={`/matches/${match.id}`}
-                    aria-label={`${s.home ? "Home" : "Away"} ${s.home ? "against" : "at"} ${s.opponent ?? "TBD"}, ${s.gf} ${s.ga}, ${result === "W" ? "won" : result === "L" ? "lost" : "drew"}`}
+                    aria-label={`${s.home ? "Home" : "Away"} ${s.home ? "against" : "at"} ${s.opponent ?? "TBD"}, ${s.gf} to ${s.ga}, ${result === "W" ? "won" : result === "L" ? "lost" : "drew"}`}
                     className={LINK_ROW}
                   >
                     <TeamCrest name={s.opponent ?? "TBD"} logoUrl={s.opponentLogo} size={28} />

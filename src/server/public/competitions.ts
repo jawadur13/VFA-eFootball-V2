@@ -7,7 +7,13 @@ import { TAG } from "@/server/cache";
 
 import { publicClient } from "@/server/db";
 import type { Database } from "@/lib/database.types";
-import { finalsByCompetition } from "@/lib/season-finals";
+import {
+  finalsByCompetition,
+  toFinalCandidate,
+  toSeasonFinal,
+  type RawFinalRow,
+  type SeasonFinal,
+} from "@/lib/season-finals";
 
 type Code = Database["public"]["Enums"]["competition_code"];
 type Format = Database["public"]["Enums"]["competition_format"];
@@ -114,24 +120,7 @@ export async function getStages(competitionId: string): Promise<Stage[]> {
   }));
 }
 
-export type SeasonFinal = {
-  competitionId: string;
-  matchId: string;
-  status: string;
-  homeName: string | null;
-  homeSlug: string | null;
-  homeLogo: string | null;
-  awayName: string | null;
-  awaySlug: string | null;
-  awayLogo: string | null;
-  homeScore: number | null;
-  awayScore: number | null;
-  homePens: number | null;
-  awayPens: number | null;
-  winnerTeamId: string | null;
-  homeTeamId: string | null;
-  awayTeamId: string | null;
-};
+export type { SeasonFinal } from "@/lib/season-finals";
 
 /**
  * The final of every knockout competition in a season, by competition id.
@@ -162,47 +151,11 @@ export async function getSeasonFinals(seasonId: string): Promise<Map<string, Sea
     .eq("competitions.season_id", seasonId)
     .eq("stages.type", "knockout"));
 
-  const candidates = (data ?? []).map((m) => ({
-    id: m.id,
-    competitionId: m.competition_id,
-    stageId: m.stages.id,
-    stageOrder: m.stages.order,
-    roundNumber: m.rounds?.number ?? null,
-    roundLabel: m.rounds?.label ?? null,
-    bracketSlot: m.bracket_slot,
-    nextMatchId: m.next_match_id,
-    isTwoLegged: m.is_two_legged,
-    tieId: m.tie_id,
-    leg: m.leg,
-    deciderMatchId: m.decider_match_id,
-    status: m.status,
-    homeTeamId: m.home_team_id,
-    awayTeamId: m.away_team_id,
-    winnerTeamId: m.winner_team_id,
-    raw: m,
-  }));
+  const candidates = ((data ?? []) as unknown as RawFinalRow[]).map(toFinalCandidate);
 
   const out = new Map<string, SeasonFinal>();
   for (const [competitionId, final] of finalsByCompetition(candidates)) {
-    const m = final.raw;
-    out.set(competitionId, {
-      competitionId,
-      matchId: m.id,
-      status: m.status,
-      homeName: m.home?.name ?? null,
-      homeSlug: m.home?.slug ?? null,
-      homeLogo: m.home?.logo_url ?? null,
-      awayName: m.away?.name ?? null,
-      awaySlug: m.away?.slug ?? null,
-      awayLogo: m.away?.logo_url ?? null,
-      homeScore: m.home_score,
-      awayScore: m.away_score,
-      homePens: m.home_pens,
-      awayPens: m.away_pens,
-      winnerTeamId: m.winner_team_id,
-      homeTeamId: m.home_team_id,
-      awayTeamId: m.away_team_id,
-    });
+    out.set(competitionId, toSeasonFinal(competitionId, final.raw));
   }
   return out;
 }

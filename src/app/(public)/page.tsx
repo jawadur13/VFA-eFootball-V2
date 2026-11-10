@@ -4,7 +4,7 @@ import { NewsCard } from "@/components/public/news-card";
 import Link from "next/link";
 import { getCurrentSeason, getSeasonBySlug } from "@/server/public/seasons";
 import { listCompetitions, getSeasonFinals } from "@/server/public/competitions";
-import { finalScoreLabel } from "@/lib/season-finals";
+import { finalFor, finalLinkLabel, finalScoreLabel } from "@/lib/season-finals";
 import { PlayerAvatar } from "@/components/public/player-avatar";
 import { getCurrentGameweek } from "@/server/public/gameweeks";
 import { getFixtures, getResults } from "@/server/public/matches";
@@ -503,7 +503,9 @@ async function LastSeasonShelf({ season }: { season: SeasonHonours }) {
         code: competition.competitionCode,
         champion: competition.champion!,
         runnerUp: competition.runnerUp,
-        final: final ?? null,
+        // Only a played final the champion won; see finalFor.
+        final: finalFor(final, competition.champion?.teamId ?? null),
+        league: competition.competitionCode === "VPL",
       };
     });
   const goldenBoot =
@@ -585,7 +587,7 @@ async function LastSeasonShelf({ season }: { season: SeasonHonours }) {
                   href={`/matches/${row.final.matchId}`}
                   className="inline-flex w-fit items-center py-2 text-small text-accent-blue hover:underline pointer-coarse:min-h-11"
                 >
-                  Final {score} →
+                  {finalLinkLabel(row.league)} {score} →
                 </Link>
               ) : null}
             </div>

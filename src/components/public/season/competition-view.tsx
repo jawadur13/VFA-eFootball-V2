@@ -116,6 +116,7 @@ export async function CompetitionView({
           topScorers={honours.topScorers}
           topAssisters={honours.topAssisters}
           final={finals.get(competition.id) ?? null}
+          league={competition.format === "round_robin"}
         />
       ) : null}
 
