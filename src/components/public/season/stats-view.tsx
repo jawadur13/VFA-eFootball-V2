@@ -10,6 +10,7 @@ import {
 import { TeamCrest } from "@/components/public/team-crest";
 import { EmptyState } from "@/components/public/empty-state";
 import { StatsFilters } from "@/components/public/season/stats-filters";
+import { goalsPerMatch } from "@/server/public/leaderboard-facts";
 import { ResponsiveTable, type Column } from "@/components/ui/responsive-table";
 import { matchesText } from "@/lib/filter";
 
@@ -60,9 +61,14 @@ export async function StatsView({
       priority: 1,
       align: "left",
       cell: (row) => (
-        <span className="flex min-w-0 flex-col">
-          <span className="font-medium whitespace-normal text-fg">{row.playerName}</span>
-          <span className="text-small whitespace-normal text-fg-muted @md:hidden">{row.teamName}</span>
+        <span className="flex min-w-0 items-center gap-2">
+          {/* The crest is on the row at every width; the club's name joins it
+              under the player from the point the Club column drops out. */}
+          <TeamCrest name={row.teamName} logoUrl={row.teamLogo} size={28} className="shrink-0" />
+          <span className="flex min-w-0 flex-col">
+            <span className="font-medium whitespace-normal text-fg">{row.playerName}</span>
+            <span className="text-small whitespace-normal text-fg-muted @md:hidden">{row.teamName}</span>
+          </span>
         </span>
       ),
     },
@@ -72,10 +78,7 @@ export async function StatsView({
       priority: 2,
       align: "left",
       cell: (row) => (
-        <span className="flex items-center gap-2 text-fg-muted">
-          <TeamCrest name={row.teamName} logoUrl={row.teamLogo} size={20} />
-          {row.teamName}
-        </span>
+        <span className="text-fg-muted">{row.teamName}</span>
       ),
     },
     {
@@ -89,8 +92,27 @@ export async function StatsView({
       ? [{ key: "goals", header: "G", srHeader: "Goals", priority: 1, align: "center", cell: (row: LeaderboardRow) => row.goals } satisfies Column<LeaderboardRow>]
       : []),
     ...(metric !== "assists"
-      ? [{ key: "assists", header: "A", srHeader: "Assists", priority: 1, align: "center", cell: (row: LeaderboardRow) => row.assists } satisfies Column<LeaderboardRow>]
+      ? [{ key: "assists", header: "A", srHeader: "Assists", priority: 2, align: "center", cell: (row: LeaderboardRow) => row.assists } satisfies Column<LeaderboardRow>]
       : []),
+    {
+      key: "gpm",
+      header: "G/M",
+      srHeader: "Goals per club match",
+      priority: 2,
+      align: "center",
+      cell: (row) => {
+        const value = goalsPerMatch(row);
+        return value === null ? <span className="text-fg-subtle">—</span> : value.toFixed(2);
+      },
+    },
+    {
+      key: "motm",
+      header: "MOTM",
+      srHeader: "Man of the match awards",
+      priority: 3,
+      align: "center",
+      cell: (row) => row.motm,
+    },
   ];
 
   return (

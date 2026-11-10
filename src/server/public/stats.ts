@@ -3,6 +3,8 @@ import "server-only";
 import { must } from "@/server/public/must";
 import { fetchAll } from "@/server/public/paged";
 import { aggregateLeaderboard, type StatRow } from "@/server/public/leaderboard-agg";
+import { attachMatchFacts, type MatchFactRow } from "@/server/public/leaderboard-facts";
+import { onlyGames } from "@/server/public/only-games";
 import { topScorerOf, type ScorerRow, type TopScorer } from "@/lib/club-overview";
 
 import { cacheLife, cacheTag } from "next/cache";
@@ -34,6 +36,11 @@ export type LeaderboardRow = {
   teamName: string;
   teamSlug: string | null;
   teamLogo: string | null;
+  teamId: string | null;
+  /** Times named man of the match in the same scope as the goals. */
+  motm: number;
+  /** Played games of the club listed, in the same scope; null when unknown. */
+  clubMatches: number | null;
   goals: number;
   assists: number;
   involvement: number;
@@ -71,7 +78,7 @@ export async function getLeaderboard(options: {
     let query = supabase
       .from("player_match_stats")
       .select(
-        "player_id, team_id, goals, assists, competitions!inner(season_id), players(name), teams(name, slug, logo_url), matches(created_at, gameweeks(number))",
+        "player_id, team_id, goals, assists, competitions!inner(season_id), players(name), teams(id, name, slug, logo_url), matches(created_at, gameweeks(number))",
       )
       .eq("competitions.season_id", seasonId);
     if (competitionId) query = query.eq("competition_id", competitionId);
@@ -79,7 +86,28 @@ export async function getLeaderboard(options: {
     return query.order("id", { ascending: true }).range(from, to);
   });
 
-  return aggregateLeaderboard(rows, metric, limit);
+  const ranked = aggregateLeaderboard(rows, metric, limit);
+  if (ranked.length === 0) return ranked;
+
+  /*
+    Man-of-the-match counts and each club's games, from the played matches of
+    the same scope. SELECT only, under the tags this read already carries
+    (matches and stats: a result or a stat edit expires both). Games, not
+    ties, so a two-legged pairing is not counted as a match of its own.
+  */
+  const matches = await fetchAll<MatchFactRow>((from, to) => {
+    let query = onlyGames(
+      supabase
+        .from("matches")
+        .select("home_team_id, away_team_id, motm_player_id, competitions!inner(season_id)"),
+    )
+      .eq("status", "played")
+      .eq("competitions.season_id", seasonId);
+    if (competitionId) query = query.eq("competition_id", competitionId);
+    return query.order("id", { ascending: true }).range(from, to);
+  });
+
+  return attachMatchFacts(ranked, matches);
 }
 
 /** A player's season totals, broken down per competition. */
