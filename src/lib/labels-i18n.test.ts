@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { offSeasonBody } from "./off-season";
-import { bnDigits, offSeasonLine, PAIRS, seasonName, tr } from "./labels-i18n";
+import { bnDigits, offSeasonLine, PAIRS, seasonName, tr, trLabel } from "./labels-i18n";
 
 const placeholders = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
 
@@ -32,6 +32,26 @@ describe("tr", () => {
   it("fills placeholders in both languages", () => {
     expect(tr("{season} archive", "en", { season: "Season 08" })).toBe("Season 08 archive");
     expect(tr("{season} archive", "bn", { season: "সিজন ০৮" })).toBe("সিজন ০৮ আর্কাইভ");
+  });
+});
+
+describe("trLabel (what <Tr> renders)", () => {
+  it("marks Bangla only when the Bangla text differs from the English", () => {
+    expect(trLabel("Fixtures", "bn")).toEqual({ text: "ফিকচার", bn: true });
+    expect(trLabel("Fixtures", "en")).toEqual({ text: "Fixtures", bn: false });
+  });
+  it("a data string with no Bangla entry (a club name, an article title) stays plain", () => {
+    expect(trLabel("Dhaka Dynamos FC", "bn")).toEqual({ text: "Dhaka Dynamos FC", bn: false });
+    expect(trLabel("Transfer window opens on Friday", "bn")).toEqual({
+      text: "Transfer window opens on Friday",
+      bn: false,
+    });
+  });
+  it("fills placeholders before comparing", () => {
+    expect(trLabel("{season} archive", "bn", { season: "সিজন ০৮" })).toEqual({
+      text: "সিজন ০৮ আর্কাইভ",
+      bn: true,
+    });
   });
 });
 

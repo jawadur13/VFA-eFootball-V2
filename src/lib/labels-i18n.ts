@@ -109,6 +109,21 @@ export function tr(en: string, lang: Lang, vars?: Record<string, string>): strin
   return vars ? text.replace(/\{(\w+)\}/g, (_, k: string) => vars[k] ?? "") : text;
 }
 
+/**
+ * What `<Tr>` renders: the text, and whether it is Bangla. Only text that
+ * actually changed in Bangla is marked, so a data string with no dictionary
+ * entry (a club name, an article title) is not tagged `lang="bn"` and keeps the
+ * Latin font and size.
+ */
+export function trLabel(
+  en: string,
+  lang: Lang,
+  vars?: Record<string, string>,
+): { text: string; bn: boolean } {
+  const text = tr(en, lang, vars);
+  return { text, bn: lang === "bn" && text !== tr(en, "en", vars) };
+}
+
 /** The off-season line: "Season 08 has finished · Season 09 starts after the auction". */
 export function offSeasonLine(finished: number | null, next: number | null, lang: Lang): string {
   const start =

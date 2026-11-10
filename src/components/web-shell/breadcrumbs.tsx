@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Tr } from "@/components/public/tr";
 import type { Crumb } from "./nav-model";
 
 /**
@@ -27,14 +28,14 @@ export function Breadcrumbs({ items, className }: { items: Crumb[]; className?: 
                   aria-current={last ? "page" : undefined}
                   className="block max-w-[16rem] truncate py-0.5 text-fg-muted sm:max-w-[32rem]"
                 >
-                  {crumb.label}
+                  {index === 0 ? <Tr en={crumb.label} /> : crumb.label}
                 </span>
               ) : (
                 <Link
                   href={crumb.href}
                   className="flex min-h-6 items-center rounded-sm transition-colors hover:text-fg hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring pointer-coarse:min-h-11"
                 >
-                  {crumb.label}
+                  {index === 0 ? <Tr en={crumb.label} /> : crumb.label}
                 </Link>
               )}
             </li>

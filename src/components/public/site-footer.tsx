@@ -7,7 +7,7 @@ import { PAGE_FRAME } from "@/components/ui/page-container";
 import { SITE_GROUPS } from "@/components/web-shell/nav-model";
 import { getSiteCompetitions } from "@/components/web-shell/site-data";
 import { LanguageToggle } from "@/components/public/language-toggle";
-import { Tr } from "@/components/public/tr";
+import { Tr, TrNav } from "@/components/public/tr";
 
 /**
  * The copyright year.
@@ -75,7 +75,7 @@ export async function SiteFooter() {
 
           <div className="flex flex-col divide-y divide-border border-y border-border wide:contents wide:divide-y-0">
             {SITE_GROUPS.map((group) => (
-              <nav key={group.heading} aria-label={group.heading}>
+              <TrNav key={group.heading} label={group.heading}>
                 <details className="group wide:hidden">
                   <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between text-small font-medium tracking-wide text-fg-muted uppercase focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
                     <Tr en={group.heading} />
@@ -108,14 +108,14 @@ export async function SiteFooter() {
                     ))}
                   </ul>
                 </div>
-              </nav>
+              </TrNav>
             ))}
           </div>
         </div>
 
         {competitions.length > 0 ? (
-          <nav
-            aria-label="Competitions"
+          <TrNav
+            label="Competitions"
             className="flex flex-col gap-2 wide:gap-3 wide:border-t wide:border-border wide:pt-6"
           >
             <span className="text-small font-medium tracking-wide text-fg-subtle uppercase">
@@ -156,7 +156,7 @@ export async function SiteFooter() {
                 );
               })}
             </ul>
-          </nav>
+          </TrNav>
         ) : null}
 
         <div className="flex flex-col gap-1 border-t border-border pt-3 text-small text-fg-subtle wide:flex-row wide:items-center wide:justify-between wide:pt-6">

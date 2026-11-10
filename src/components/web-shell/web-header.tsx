@@ -10,7 +10,7 @@ import { COMPETITION_META } from "@/lib/competitions";
 import { PAGE_FRAME } from "@/components/ui/page-container";
 import { ClubBadge } from "@/components/public/team-crest";
 import { LanguageToggle } from "@/components/public/language-toggle";
-import { Tr } from "@/components/public/tr";
+import { Tr, useTr } from "@/components/public/tr";
 import { AUCTION_PROMO } from "@/features/auction/promo";
 import { AuctionLink } from "./auction-link";
 import { AuctionFeed, useIsHydratedWeb, useWebAuction } from "./auction-state";
@@ -349,7 +349,7 @@ export function WebHeader({
             >
               <Tr en="Login" />
             </Link>
-            <LanguageToggle className="hidden lg:inline-flex" />
+            <LanguageToggle className="hidden md:inline-flex" />
             <button
               type="button"
               aria-label={open ? "Close menu" : "Open menu"}
@@ -488,11 +488,12 @@ function MegaPanel({
   label: string;
   children: React.ReactNode;
 }) {
+  const t = useTr();
   return (
     <div
       id={id}
       role="region"
-      aria-label={label}
+      aria-label={t(label)}
       className="absolute inset-x-0 top-full z-50 border-b border-border bg-bg-raised shadow-e3"
     >
       <div className={cn(PAGE_FRAME, "max-h-[calc(100dvh-5rem)] overflow-y-auto py-6")}>

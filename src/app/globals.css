@@ -443,6 +443,19 @@
   --offline-top: calc(var(--app-bar-h) + 1px);
 }
 /*
+  The website: the notice's default (4.5rem) clears the header. While the
+  auction's live strip is under the header, it clears the strip too: 36px
+  (44px on touch) plus its 1px rule, as in live-strip.tsx.
+*/
+html:not([data-shell="app"]):has([data-live-strip]) {
+  --offline-top: calc(4.5rem + 2.25rem + 1px);
+}
+@media (pointer: coarse) {
+  html:not([data-shell="app"]):has([data-live-strip]) {
+    --offline-top: calc(4.5rem + 2.75rem + 1px);
+  }
+}
+/*
   The bottom tab bar's footprint, for anything that has to clear it (page
   padding, the chat launcher and panel, the auction bid bar).
   --app-tabbar-h is the bar without the home indicator, --app-tabbar-offset

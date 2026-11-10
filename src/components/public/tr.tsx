@@ -1,6 +1,6 @@
 "use client";
 
-import { offSeasonLine, seasonName, tr } from "@/lib/labels-i18n";
+import { offSeasonLine, seasonName, tr, trLabel } from "@/lib/labels-i18n";
 import { useLang } from "@/lib/use-lang";
 
 /**
@@ -8,11 +8,34 @@ import { useLang } from "@/lib/use-lang";
  * in `lib/labels-i18n.ts`: the server HTML and the first client render are
  * English (so hydration matches), and after mounting it switches to the
  * remembered choice. Bangla text carries `lang="bn"` so the Bangla font and
- * its 14px floor apply (globals.css); English is plain text, no wrapper.
+ * its 14px floor apply (globals.css); English, and any string the dictionary
+ * has no Bangla for (a club name, an article title), is plain text, no wrapper.
  */
 export function Tr({ en, vars }: { en: string; vars?: Record<string, string> }) {
   const [lang] = useLang();
-  return lang === "bn" ? <span lang="bn">{tr(en, "bn", vars)}</span> : <>{tr(en, "en", vars)}</>;
+  const { text, bn } = trLabel(en, lang, vars);
+  return bn ? <span lang="bn">{text}</span> : <>{text}</>;
+}
+
+/**
+ * A `<nav>` whose accessible name follows the language, for server components
+ * that cannot call `useTr()` themselves (the footer).
+ */
+export function TrNav({
+  label,
+  className,
+  children,
+}: {
+  label: string;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  const t = useTr();
+  return (
+    <nav aria-label={t(label)} className={className}>
+      {children}
+    </nav>
+  );
 }
 
 /** The text only, for attributes (`aria-label`, `placeholder`). Client components. */

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Archive, Search } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn, slugify } from "@/lib/utils";
 import { LanguageToggle } from "@/components/public/language-toggle";
 import { SeasonTr, Tr } from "@/components/public/tr";
 import { AuctionLink } from "./auction-link";
@@ -69,9 +69,9 @@ export function MobileDrawer({
 
       <div className="flex flex-col gap-3">
         {SITE_GROUPS.map((group) => (
-          <section key={group.heading} aria-labelledby={`drawer-${group.heading}`}>
+          <section key={group.heading} aria-labelledby={`drawer-${slugify(group.heading)}`}>
             <h2
-              id={`drawer-${group.heading}`}
+              id={`drawer-${slugify(group.heading)}`}
               className="px-3 pb-1 text-small font-medium tracking-wide text-fg-subtle uppercase"
             >
               <Tr en={group.heading} />

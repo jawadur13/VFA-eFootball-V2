@@ -36,7 +36,7 @@ export function LiveStrip({ state }: { state: AuctionState }) {
   const tone = TONE[strip.tone];
 
   return (
-    <div className={cn(STRIP_BOX, "app:hidden", tone.box)}>
+    <div data-live-strip className={cn(STRIP_BOX, "app:hidden", tone.box)}>
       <Link
         href={AUCTION_LIVE_HREF}
         className={cn(
@@ -66,7 +66,7 @@ export function WebHeaderFallback() {
   return (
     <div className="app:hidden" aria-hidden="true">
       <div className="box-content h-16 border-b border-border bg-bg" />
-      {AUCTION_PROMO ? <div className={cn(STRIP_BOX, TONE.neutral.box)} /> : null}
+      {AUCTION_PROMO ? <div data-live-strip className={cn(STRIP_BOX, TONE.neutral.box)} /> : null}
     </div>
   );
 }
