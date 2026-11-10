@@ -55,6 +55,19 @@ describe("tableKey", () => {
 });
 
 describe("toStandingRow", () => {
+  it("uses the short name, and falls back to the full name when it is missing or empty", () => {
+    const form = new Map();
+    const short = (short_name: string | null | undefined) =>
+      toStandingRow(
+        query({ teams: { name: "Alpha FC", short_name, slug: "alpha", logo_url: null } }),
+        form,
+      ).teamShort;
+    expect(short("ALP")).toBe("ALP");
+    expect(short(null)).toBe("Alpha FC");
+    expect(short("")).toBe("Alpha FC");
+    expect(short(undefined)).toBe("Alpha FC");
+  });
+
   it("maps columns and attaches the club's form", () => {
     const row = toStandingRow(query(), new Map([["t1", ["W", "D"]]]));
     expect(row).toMatchObject({

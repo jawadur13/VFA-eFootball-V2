@@ -93,13 +93,13 @@ export function StandingsTable({
         <span
           className={cn(
             "flex items-center gap-2 font-medium text-fg",
-            highlight?.has(r.teamId) && "font-bold underline decoration-gold decoration-2 underline-offset-4",
+            highlight?.has(r.teamId) && "-mx-1.5 rounded-md bg-bg-hover px-1.5 py-1 font-bold underline decoration-gold decoration-2 underline-offset-4",
           )}
         >
           <TeamCrest name={r.teamName} logoUrl={r.teamLogo} size={22} />
-          {/* The short name where the table is narrow, so a name is never cut mid-word. */}
-          <span className="@sm:hidden">{r.teamShort}</span>
-          <span className="hidden max-w-[16rem] truncate @sm:inline">{r.teamName}</span>
+          {/* The full name only from a container wide enough to hold it whole; the short name below that. Never truncated. */}
+          <span className="@lg:hidden">{r.teamShort}</span>
+          <span className="hidden @lg:inline">{r.teamName}</span>
         </span>
       ),
     },

@@ -52,9 +52,11 @@ export default async function ArchivedSeasonLayout({
             {season.status === "active" ? "live" : "archived"}
           </Badge>
           {/* In the title row, not a row of its own; hidden by the switcher itself when there is only one season. */}
-          <div className="ml-auto w-full min-w-0 sm:w-auto">
-            <ArchiveSwitcher slug={slug} seasons={seasons} />
-          </div>
+          {seasons.length > 1 ? (
+            <div className="ml-auto w-full min-w-0 sm:w-auto">
+              <ArchiveSwitcher slug={slug} seasons={seasons} />
+            </div>
+          ) : null}
         </div>
         <p className="text-fg-muted">
           {season.status === "completed"

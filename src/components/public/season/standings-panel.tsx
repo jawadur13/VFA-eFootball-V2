@@ -36,7 +36,9 @@ export function StandingsPanel({ rows }: { rows: StandingRow[] }) {
               {facts.inForm.map((club) => (
                 <li key={club.teamId} className="flex flex-col gap-1">
                   <span className="text-body text-fg">{club.teamName}</span>
-                  <FormGuide results={club.form} compact />
+                  <div className="@container">
+                    <FormGuide results={club.form} compact />
+                  </div>
                 </li>
               ))}
             </ul>

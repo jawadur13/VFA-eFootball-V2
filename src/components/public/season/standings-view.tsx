@@ -3,7 +3,7 @@ import { listCompetitions } from "@/server/public/competitions";
 import { getCompetitionTables } from "@/server/public/standings";
 import { StandingsTable } from "@/components/public/standings-table";
 import { StandingsPanel } from "@/components/public/season/standings-panel";
-import { tablesGridClass } from "@/components/public/standings-table.logic";
+import { tableHighlights, tablesGridClass } from "@/components/public/standings-table.logic";
 import { cn } from "@/lib/utils";
 import { CompetitionBadge } from "@/components/public/competition-badge";
 import { EmptyState } from "@/components/public/empty-state";
@@ -112,7 +112,7 @@ export async function StandingsView({
             className={cn(
               "grid items-start gap-4",
               tablesGridClass(tables.length),
-              tables.length === 1 && "lg:grid-cols-[minmax(0,1fr)_16rem]",
+              tables.length === 1 && tableHighlights(tables[0].rows) && "lg:grid-cols-[minmax(0,1fr)_16rem]",
             )}
           >
             {tables.map((table) => (

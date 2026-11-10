@@ -61,8 +61,8 @@ export async function StatsView({
       align: "left",
       cell: (row) => (
         <span className="flex min-w-0 flex-col">
-          <span className="max-w-[14rem] truncate font-medium text-fg">{row.playerName}</span>
-          <span className="max-w-[14rem] truncate text-small text-fg-muted @md:hidden">{row.teamName}</span>
+          <span className="font-medium whitespace-normal text-fg">{row.playerName}</span>
+          <span className="text-small whitespace-normal text-fg-muted @md:hidden">{row.teamName}</span>
         </span>
       ),
     },
