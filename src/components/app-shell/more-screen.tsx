@@ -31,6 +31,8 @@ import { getActor, isAdmin } from "@/server/auth";
 import { logout } from "@/app/(auth)/actions";
 import { getCurrentSeason } from "@/server/public/seasons";
 import { listCompetitions } from "@/server/public/competitions";
+import { LanguageToggle } from "@/components/public/language-toggle";
+import { Tr } from "@/components/public/tr";
 import { AuctionBidRow } from "./auction-bid-row";
 
 /*
@@ -89,7 +91,7 @@ function Group({
         id={`more-${id}`}
         className="px-4 text-small font-medium tracking-wide text-fg-subtle uppercase"
       >
-        {heading}
+        <Tr en={heading} />
       </h2>
       <ul className="divide-y divide-border overflow-hidden rounded-xl bg-bg-elev">{children}</ul>
     </section>
@@ -116,7 +118,9 @@ function RowLink({
         <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-bg-raised text-fg-muted">
           {media ?? (Icon ? <Icon className="size-[18px]" aria-hidden="true" /> : null)}
         </span>
-        <span className="min-w-0 flex-1 truncate">{label}</span>
+        <span className="min-w-0 flex-1 truncate">
+          <Tr en={label} />
+        </span>
         <ChevronRight className="size-5 shrink-0 text-fg-subtle" aria-hidden="true" />
       </Link>
     </li>
@@ -206,7 +210,9 @@ function SignOutRow() {
           <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-bg-raised text-fg-muted">
             <LogOut className="size-[18px]" aria-hidden="true" />
           </span>
-          <span className="min-w-0 flex-1 truncate">Sign out</span>
+          <span className="min-w-0 flex-1 truncate">
+            <Tr en="Sign out" />
+          </span>
         </button>
       </form>
     </li>
@@ -236,6 +242,12 @@ export function MoreScreen() {
         ))}
       </Group>
 
+      <Group id="language" heading="Language">
+        <li>
+          <LanguageToggle variant="row" />
+        </li>
+      </Group>
+
       <Group id="account" heading="Account">
         <Suspense fallback={<RowLink {...LOGIN} />}>
           <AccountRows />
@@ -244,14 +256,14 @@ export function MoreScreen() {
 
       <section aria-labelledby="more-about" className="flex flex-col gap-2 px-4">
         <h2 id="more-about" className="text-small font-medium tracking-wide text-fg-subtle uppercase">
-          About
+          <Tr en="About" />
         </h2>
         <div className="flex items-center gap-2">
           <Image src="/logos/VFA_logo.webp" alt="" width={28} height={28} />
           <span className="text-subtitle font-display text-fg">Virtual Football Alliance</span>
         </div>
         <p className="text-small text-fg-muted">
-          A competitive eFootball organisation — leagues, cups and tournaments, run properly.
+          <Tr en="A competitive eFootball organisation — leagues, cups and tournaments, run properly." />
         </p>
       </section>
     </div>

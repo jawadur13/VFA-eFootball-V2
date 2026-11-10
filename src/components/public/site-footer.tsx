@@ -6,6 +6,8 @@ import { COMPETITION_META } from "@/lib/competitions";
 import { PAGE_FRAME } from "@/components/ui/page-container";
 import { SITE_GROUPS } from "@/components/web-shell/nav-model";
 import { getSiteCompetitions } from "@/components/web-shell/site-data";
+import { LanguageToggle } from "@/components/public/language-toggle";
+import { Tr } from "@/components/public/tr";
 
 /**
  * The copyright year.
@@ -67,8 +69,7 @@ export async function SiteFooter() {
               </span>
             </Link>
             <p className="max-w-xs text-small text-fg-muted">
-              A competitive eFootball organisation — leagues, cups and tournaments, run
-              properly.
+              <Tr en="A competitive eFootball organisation — leagues, cups and tournaments, run properly." />
             </p>
           </div>
 
@@ -77,7 +78,7 @@ export async function SiteFooter() {
               <nav key={group.heading} aria-label={group.heading}>
                 <details className="group wide:hidden">
                   <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between text-small font-medium tracking-wide text-fg-muted uppercase focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
-                    {group.heading}
+                    <Tr en={group.heading} />
                     <ChevronDown
                       className="size-4 transition-transform group-open:rotate-180 motion-reduce:transition-none"
                       aria-hidden="true"
@@ -87,7 +88,7 @@ export async function SiteFooter() {
                     {group.links.map((link) => (
                       <li key={link.href}>
                         <Link href={link.href} className={LINK}>
-                          {link.label}
+                          <Tr en={link.label} />
                         </Link>
                       </li>
                     ))}
@@ -95,13 +96,13 @@ export async function SiteFooter() {
                 </details>
                 <div className="flex flex-col gap-2 phone:hidden">
                   <span className="text-small font-medium tracking-wide text-fg-subtle uppercase">
-                    {group.heading}
+                    <Tr en={group.heading} />
                   </span>
                   <ul className="flex flex-col gap-1">
                     {group.links.map((link) => (
                       <li key={link.href}>
                         <Link href={link.href} className={LINK}>
-                          {link.label}
+                          <Tr en={link.label} />
                         </Link>
                       </li>
                     ))}
@@ -118,7 +119,7 @@ export async function SiteFooter() {
             className="flex flex-col gap-2 wide:gap-3 wide:border-t wide:border-border wide:pt-6"
           >
             <span className="text-small font-medium tracking-wide text-fg-subtle uppercase">
-              Competitions
+              <Tr en="Competitions" />
             </span>
             <ul className="grid grid-cols-4 gap-2">
               {competitions.map((competition) => {
@@ -169,10 +170,13 @@ export async function SiteFooter() {
                   href={link.href}
                   className="flex min-h-6 items-center transition-colors hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring pointer-coarse:min-h-11"
                 >
-                  {link.label}
+                  <Tr en={link.label} />
                 </Link>
               </li>
             ))}
+            <li>
+              <LanguageToggle className="min-h-6 border-0 px-0 text-small text-fg-subtle hover:bg-transparent hover:text-fg pointer-coarse:min-h-11" />
+            </li>
           </ul>
         </div>
       </div>

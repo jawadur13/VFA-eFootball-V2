@@ -2,6 +2,7 @@ import Image from "next/image";
 import { PageContainer } from "@/components/ui/page-container";
 import { NewsCard } from "@/components/public/news-card";
 import Link from "next/link";
+import { Tr } from "@/components/public/tr";
 import { getCurrentSeason, getSeasonBySlug } from "@/server/public/seasons";
 import { listCompetitions, getSeasonFinals } from "@/server/public/competitions";
 import { finalFor, finalLinkLabel, finalScoreLabel } from "@/lib/season-finals";
@@ -248,7 +249,7 @@ export default async function Home() {
               {scorers.length > 0 ? (
                 <section className="flex flex-col gap-3 rounded-xl bg-bg-elev p-5 shadow-e1">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h2 className="text-subtitle font-display text-fg">Golden Boot race</h2>
+                    <h2 className="text-subtitle font-display text-fg"><Tr en="Golden Boot race" /></h2>
                     <SectionLink href="/stats" className="text-small">
                       All scorers →
                     </SectionLink>
@@ -291,7 +292,7 @@ export default async function Home() {
               {hottest.length > 0 ? (
                 <section className="flex flex-col gap-3 rounded-xl bg-bg-elev p-5 shadow-e1">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h2 className="text-subtitle font-display text-fg">In form</h2>
+                    <h2 className="text-subtitle font-display text-fg"><Tr en="In form" /></h2>
                     <span className="text-small text-fg-subtle">
                       Across every competition
                     </span>
@@ -471,7 +472,7 @@ function NewsGrid({ articles }: { articles: NewsItem[] }) {
   return (
     <section className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-title font-display text-fg">Latest news</h2>
+        <h2 className="text-title font-display text-fg"><Tr en="Latest news" /></h2>
         <SectionLink href="/news">All news →</SectionLink>
       </div>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">

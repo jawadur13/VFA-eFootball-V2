@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { CalendarDays, Ellipsis, Gavel, House, ListOrdered, Shield, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useShell } from "@/lib/use-shell";
+import { Tr } from "@/components/public/tr";
 import { useOpenAuction } from "@/features/auction-live/client/use-open-auction";
 import { activeTab, appTabs, type TabId } from "./titles";
 
@@ -79,7 +80,9 @@ function TabList({ pathname, auctionOpen }: { pathname: string | null; auctionOp
                     />
                   ) : null}
                 </span>
-                <span>{tab.label}</span>
+                <span>
+                  <Tr en={tab.label} />
+                </span>
                 {tab.id === "auction" ? <span className="sr-only"> (open now)</span> : null}
               </Link>
             </li>

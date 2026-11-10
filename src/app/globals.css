@@ -371,10 +371,17 @@
 @layer base {
   [lang|="bn"] {
     line-height: 1.75;
+    /*
+      A label that is only a Bangla <span> (the shared language toggle) sits
+      inside a parent that sets the size, so the floor is stated on the span
+      itself: its parent's size, but never under 14 px.
+    */
+    font-size: max(1em, 0.875rem);
   }
 }
 @layer utilities {
-  :lang(bn) .text-small {
+  :lang(bn) .text-small,
+  .text-small:lang(bn) {
     font-size: 0.875rem;
   }
 }

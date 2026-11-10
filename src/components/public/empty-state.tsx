@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Surface } from "@/components/ui/surface";
 import { cn } from "@/lib/utils";
 
-type EmptyStateLink = { href: string; label: string };
+type EmptyStateLink = { href: string; label: React.ReactNode };
 
 /**
  * The one empty state, used across the public site and the admin console.
@@ -31,7 +31,7 @@ export function EmptyState({
   children?: React.ReactNode;
   className?: string;
   icon?: LucideIcon;
-  title?: string;
+  title?: React.ReactNode;
   action?: EmptyStateLink;
   secondary?: EmptyStateLink;
 }) {

@@ -9,6 +9,8 @@ import { cn } from "@/lib/utils";
 import { COMPETITION_META } from "@/lib/competitions";
 import { PAGE_FRAME } from "@/components/ui/page-container";
 import { ClubBadge } from "@/components/public/team-crest";
+import { LanguageToggle } from "@/components/public/language-toggle";
+import { Tr } from "@/components/public/tr";
 import { AUCTION_PROMO } from "@/features/auction/promo";
 import { AuctionLink } from "./auction-link";
 import { AuctionFeed, useIsHydratedWeb, useWebAuction } from "./auction-state";
@@ -179,14 +181,14 @@ export function WebHeader({
               aria-current={isActive(MATCHDAY.href) ? "page" : undefined}
               className={topItem(isActive(MATCHDAY.href))}
             >
-              {MATCHDAY.label}
+              <Tr en={MATCHDAY.label} />
             </Link>
             <Link
               href={NEWS.href}
               aria-current={isActive(NEWS.href) ? "page" : undefined}
               className={cn(topItem(isActive(NEWS.href)), "hidden lg:flex")}
             >
-              {NEWS.label}
+              <Tr en={NEWS.label} />
             </Link>
 
             {/* md–lg: the headings are plain links; lg+: mega menus. */}
@@ -195,14 +197,14 @@ export function WebHeader({
               aria-current={anyActive(MATCHES_LINKS) ? "page" : undefined}
               className={cn(topItem(anyActive(MATCHES_LINKS)), "lg:hidden")}
             >
-              Matches
+              <Tr en="Matches" />
             </Link>
             <Link
               href="/standings"
               aria-current={anyActive(TABLES_LINKS) ? "page" : undefined}
               className={cn(topItem(anyActive(TABLES_LINKS)), "lg:hidden")}
             >
-              Tables
+              <Tr en="Tables" />
             </Link>
 
             <Disclosure
@@ -242,7 +244,9 @@ export function WebHeader({
               <MegaPanel id="clubs-panel" label="Clubs">
                 <div className="grid gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,1fr)]">
                   <div className="flex flex-col gap-3">
-                    <PanelHeading>Clubs</PanelHeading>
+                    <PanelHeading>
+                      <Tr en="Clubs" />
+                    </PanelHeading>
                     <ul className="grid grid-cols-3 gap-1 xl:grid-cols-4">
                       {clubs.map((club) => {
                         const href = `/teams/${club.slug}`;
@@ -343,8 +347,9 @@ export function WebHeader({
               href="/login"
               className="hidden min-h-9 items-center rounded-md border border-input px-3 text-body text-fg-body hover:bg-bg-elev focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring pointer-coarse:min-h-11 sm:inline-flex"
             >
-              Login
+              <Tr en="Login" />
             </Link>
+            <LanguageToggle className="hidden lg:inline-flex" />
             <button
               type="button"
               aria-label={open ? "Close menu" : "Open menu"}
@@ -459,7 +464,7 @@ function Disclosure({
         }}
         className={topItem(active || isOpen)}
       >
-        {label}
+        <Tr en={label} />
         <ChevronDown
           className={cn(
             "size-4 transition-transform motion-reduce:transition-none",
@@ -522,7 +527,11 @@ function LinkList({
 }) {
   return (
     <div className="flex flex-col gap-2">
-      {heading ? <PanelHeading>{heading}</PanelHeading> : null}
+      {heading ? (
+        <PanelHeading>
+          <Tr en={heading} />
+        </PanelHeading>
+      ) : null}
       <ul className={cn("grid gap-0.5", columns && "sm:grid-cols-2")}>
         {links.map((link) => (
           <li key={link.href}>
@@ -534,7 +543,9 @@ function LinkList({
                 "flex min-h-11 flex-col justify-center gap-0.5 px-3 py-2",
               )}
             >
-              <span className="text-body font-medium">{link.label}</span>
+              <span className="text-body font-medium">
+                <Tr en={link.label} />
+              </span>
               {link.hint && !compact ? (
                 <span className="text-small text-fg-subtle">{link.hint}</span>
               ) : null}
@@ -556,7 +567,9 @@ function CompetitionTiles({
   if (competitions.length === 0) return null;
   return (
     <div className="flex flex-col gap-2">
-      <PanelHeading>{heading}</PanelHeading>
+      <PanelHeading>
+        <Tr en={heading} />
+      </PanelHeading>
       <ul className="grid grid-cols-2 gap-2">
         {competitions.map((competition) => {
           const meta = COMPETITION_META[competition.code];

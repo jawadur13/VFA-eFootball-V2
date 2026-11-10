@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { Archive, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { LanguageToggle } from "@/components/public/language-toggle";
+import { Tr } from "@/components/public/tr";
 import { AuctionLink } from "./auction-link";
 import { SITE_GROUPS, type auctionEntry } from "./nav-model";
 
@@ -66,7 +68,7 @@ export function MobileDrawer({
               id={`drawer-${group.heading}`}
               className="px-3 pb-1 text-small font-medium tracking-wide text-fg-subtle uppercase"
             >
-              {group.heading}
+              <Tr en={group.heading} />
             </h2>
             <ul className="grid grid-cols-2 gap-x-1">
               {group.links.map((link) => (
@@ -82,7 +84,7 @@ export function MobileDrawer({
                         : "text-fg-muted hover:bg-bg-elev hover:text-fg",
                     )}
                   >
-                    {link.label}
+                    <Tr en={link.label} />
                   </Link>
                 </li>
               ))}
@@ -95,8 +97,9 @@ export function MobileDrawer({
         href="/login"
         className="mt-4 flex min-h-11 items-center justify-center rounded-md border border-input px-3 text-body text-fg-body"
       >
-        Login
+        <Tr en="Login" />
       </Link>
+      <LanguageToggle className="mt-2 w-full justify-center" />
     </nav>
   );
 }

@@ -1,8 +1,8 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useLang } from "@/lib/use-lang";
 
-export type Lang = "en" | "bn";
-const KEY = "vfa-s9-lang"; // the explainer's key, so the choice carries across
+export type { Lang } from "@/lib/lang";
+import type { Lang } from "@/lib/lang";
 const BN = "০১২৩৪৫৬৭৮৯";
 export const digits = (s: string, lang: Lang) => (lang === "bn" ? s.replace(/\d/g, (d) => BN[+d]) : s);
 
@@ -51,22 +51,8 @@ export const L = {
     finishAction: "অকশন শেষ করুন", finishing: "শেষ হচ্ছে…" },
 } as const;
 
-export function useLiveLang(): [Lang, () => void] {
-  const [lang, setLang] = useState<Lang>("en");
-  useEffect(() => {
-    // Read after hydration (never during render); deferred so it is a callback, not a sync setState.
-    const t = setTimeout(() => {
-      try { if (localStorage.getItem(KEY) === "bn") setLang("bn"); } catch { /* storage off */ }
-    }, 0);
-    return () => clearTimeout(t);
-  }, []);
-  const toggle = () => {
-    const next: Lang = lang === "en" ? "bn" : "en";
-    setLang(next);
-    try { localStorage.setItem(KEY, next); } catch { /* storage off */ }
-  };
-  return [lang, toggle];
-}
+/** The language and its toggle: the site-wide one (`vfa-s9-lang`), shared with the explainer. */
+export const useLiveLang = (): [Lang, () => void] => useLang();
 
 /** Fills {name} placeholders in a dictionary string. */
 export const fill = (s: string, vars: Record<string, string>) => s.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? "");

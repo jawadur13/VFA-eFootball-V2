@@ -1,15 +1,11 @@
 import { CalendarClock } from "lucide-react";
 import { EmptyState } from "@/components/public/empty-state";
 import { PageContainer, type PageKind } from "@/components/ui/page-container";
+import { OffSeasonLine, SeasonTr, Tr } from "@/components/public/tr";
 import { PageHeader } from "@/components/ui/page-header";
 import { listSeasons } from "@/server/public/seasons";
 import { AUCTION_LIVE_HREF, AUCTION_SEASON } from "@/features/auction/promo";
-import {
-  auctionSeasonNumber,
-  offSeasonBody,
-  offSeasonRoute,
-  type OffSeasonRoute,
-} from "@/lib/off-season";
+import { auctionSeasonNumber, offSeasonRoute, type OffSeasonRoute } from "@/lib/off-season";
 
 /**
  * What a season page renders between seasons (spec E1): its own title, where
@@ -35,17 +31,29 @@ export async function OffSeason({
   return (
     <PageContainer kind={kind}>
       <div className="flex flex-col gap-6">
-        <PageHeader title={title} />
+        <PageHeader title={<Tr en={title} />} />
         <EmptyState
           icon={CalendarClock}
-          title="Between seasons"
+          title={<Tr en="Between seasons" />}
           action={{
             href: archiveHref,
-            label: latest ? `${latest.name} archive` : "Season archive",
+            label: latest ? (
+              <SeasonTr plain={`${latest.name} archive`} pattern="{season} archive" n={latest.number} />
+            ) : (
+              <Tr en="Season archive" />
+            ),
           }}
-          secondary={{ href: AUCTION_LIVE_HREF, label: `${AUCTION_SEASON} auction` }}
+          secondary={{
+            href: AUCTION_LIVE_HREF,
+            label:
+              next === null ? (
+                `${AUCTION_SEASON} auction`
+              ) : (
+                <SeasonTr plain={`${AUCTION_SEASON} auction`} pattern="{season} auction" n={next} />
+              ),
+          }}
         >
-          {offSeasonBody(latest?.number ?? null, next)}
+          <OffSeasonLine finished={latest?.number ?? null} next={next} />
         </EmptyState>
       </div>
     </PageContainer>
