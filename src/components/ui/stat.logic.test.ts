@@ -25,6 +25,7 @@ describe("leaderValueClass", () => {
     expect(leaderValueClass(1)).not.toContain("text-gold");
     expect(leaderValueClass(2)).not.toContain("text-gold");
     expect(leaderValueClass(1)).toContain("text-fg");
+    expect(leaderValueClass(2)).toContain("text-fg-body");
     expect(leaderValueClass(1)).toContain("tabular-nums");
   });
 });

@@ -31,7 +31,7 @@ export function CompetitionBadge({
         alt=""
         width={18}
         height={18}
-        className="mr-1 size-[18px] shrink-0"
+        className="mr-1 size-[18px] shrink-0 object-contain"
       />
       {code}
     </span>

@@ -15,6 +15,7 @@ export function AuctionBanner() {
   const { status } = useOpenAuction();
   if (!AUCTION_PROMO || (status !== "live" && status !== "paused" && status !== "setup")) return null;
 
+  // gold: auction = money
   return (
     <Link
       href="/dashboard/auction"

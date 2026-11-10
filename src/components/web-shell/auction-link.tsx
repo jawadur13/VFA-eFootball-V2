@@ -33,6 +33,7 @@ export function AuctionLink({
           className,
         )}
       >
+        {/* gold: auction = money */}
         <Gavel className="size-4 shrink-0 text-gold" aria-hidden="true" />
         <span className="text-body font-medium whitespace-nowrap">{AUCTION_SEASON} Auction</span>
         {entry.status ? <AuctionStatus entry={entry} /> : null}
@@ -60,6 +61,7 @@ export function AuctionLink({
   hovered row (scripts/contrast-check.mjs, "Auction pill").
 */
 function AuctionStatus({ entry }: { entry: Entry }) {
+  // gold: auction = money
   return (
     <span
       className={cn(

@@ -12,6 +12,7 @@ import { auctionStrip, type AuctionState, type StripTone } from "./nav-model";
 */
 const STRIP_BOX = "box-content h-9 border-b pointer-coarse:h-11";
 
+// gold: auction = money
 const TONE: Record<StripTone, { box: string; dot: string }> = {
   neutral: { box: "border-border bg-bg-elev", dot: "bg-fg-subtle" },
   soon: { box: "border-gold/25 bg-gold/10", dot: "bg-gold" },
