@@ -53,6 +53,15 @@ function PositionSparkline({ series }: { series: PositionPoint[] }) {
   const latest = series[series.length - 1];
   const best = Math.min(...series.map((p) => p.rank));
 
+  // One season is a fact, not a trend: a lone dot on an empty chart says less than a sentence.
+  if (series.length === 1) {
+    return (
+      <p className="text-fg-body">
+        {ordinal(latest.rank)} in the league, {latest.seasonName}.
+      </p>
+    );
+  }
+
   return (
     <div className="flex flex-col gap-2">
       <svg

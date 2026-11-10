@@ -47,7 +47,7 @@ export async function CompetitionsView({
             style={{ ["--comp" as string]: meta.accentVar }}
             className="comp-wash comp-edge relative flex items-center gap-4 overflow-hidden rounded-xl bg-bg-elev p-5 shadow-e1 transition-colors focus-within:bg-bg-raised hover:bg-bg-raised"
           >
-            <Image src={meta.logo} alt="" width={56} height={56} />
+            <Image src={meta.logo} alt="" width={56} height={56} className="shrink-0" />
             <div className="flex min-w-0 flex-col gap-1">
               <Link
                 href={`${basePath}/competitions/${competition.slug}`}
