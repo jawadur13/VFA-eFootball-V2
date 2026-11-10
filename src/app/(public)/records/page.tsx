@@ -396,7 +396,10 @@ export default async function RecordsPage({
         <section className="flex flex-col gap-4">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 className="text-title font-display text-fg">The roll of honour</h2>
-            <Link href="/honours" className="text-small text-fg-subtle hover:text-fg">
+            <Link
+              href="/honours"
+              className="inline-flex min-h-9 items-center text-small text-fg-subtle hover:text-fg pointer-coarse:min-h-11"
+            >
               Season by season →
             </Link>
           </div>
