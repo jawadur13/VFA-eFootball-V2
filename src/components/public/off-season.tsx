@@ -29,7 +29,8 @@ export async function OffSeason({
   const latest = seasons.find((season) => season.status === "completed") ?? null;
   const upcoming = seasons.find((season) => season.status === "upcoming") ?? null;
   const { title, archiveHref } = offSeasonRoute(route, latest?.slug ?? null);
-  const next = upcoming?.number ?? auctionSeasonNumber(AUCTION_SEASON);
+  // The season the auction button names, so the two never disagree.
+  const next = auctionSeasonNumber(AUCTION_SEASON) ?? upcoming?.number ?? null;
 
   return (
     <PageContainer kind={kind}>

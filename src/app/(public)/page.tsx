@@ -239,7 +239,13 @@ export default async function Home() {
 
           {/* Who is scoring, and who is on a run. */}
           {scorers.length > 0 || hottest.length > 0 ? (
-            <div className="flex min-w-0 flex-col gap-6 md:col-span-2 md:grid md:grid-cols-2 xl:col-span-1 xl:flex">
+            <div
+              className={cn(
+                "flex min-w-0 flex-col gap-6",
+                // Beside the table at md; the whole row if the table is not shown.
+                !(vplTop.length > 0 && vpl) && "md:col-span-2 xl:col-span-1",
+              )}
+            >
               {scorers.length > 0 ? (
                 <section className="flex flex-col gap-3 rounded-xl bg-bg-elev p-5 shadow-e1">
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -395,17 +401,10 @@ async function OffSeasonHome() {
 
       <AuctionHomeBanner />
 
-      {/* Three columns from xl: the finished season's honours take two, the news one. */}
-      <div className="grid grid-cols-1 gap-x-6 gap-y-10 xl:grid-cols-3 xl:items-start">
-        {lastSeason ? (
-          <div className="xl:col-span-2">
-            <LastSeasonShelf season={lastSeason} teams={teams} />
-          </div>
-        ) : null}
-        <div className={lastSeason ? "" : "xl:col-span-3"}>
-          <NewsGrid articles={moreNews} stacked={lastSeason !== null} />
-        </div>
-      </div>
+      {/* Two full-width rows at every width: the honours cards, then the news. */}
+      {lastSeason ? <LastSeasonShelf season={lastSeason} teams={teams} /> : null}
+
+      <NewsGrid articles={moreNews} />
     </div>
   );
 }
@@ -472,7 +471,7 @@ function HomeHero({
   );
 }
 
-function NewsGrid({ articles, stacked = false }: { articles: NewsItem[]; stacked?: boolean }) {
+function NewsGrid({ articles }: { articles: NewsItem[] }) {
   if (articles.length === 0) return null;
   return (
     <section className="flex flex-col gap-4">
@@ -480,13 +479,7 @@ function NewsGrid({ articles, stacked = false }: { articles: NewsItem[]; stacked
         <h2 className="text-title font-display text-fg">Latest news</h2>
         <SectionLink href="/news">All news →</SectionLink>
       </div>
-      <div
-        className={cn(
-          "grid grid-cols-1 gap-4",
-          // `stacked`: sitting in a third of the row, so one card wide from xl.
-          stacked ? "sm:grid-cols-3 xl:grid-cols-1" : "sm:grid-cols-3",
-        )}
-      >
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         {articles.map((article) => (
           <Link
             key={article.id}
@@ -550,7 +543,7 @@ function LastSeasonShelf({
         <SectionLink href="/honours">All honours →</SectionLink>
       </div>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-2 3xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {champions.map((row) => {
           const meta = row.code ? COMPETITION_META[row.code] : null;
           return (
