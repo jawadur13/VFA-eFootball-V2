@@ -106,9 +106,12 @@ export default async function PlayersPage({
         (row) => row.goals > 0,
       )
     : [];
+  // With no squads to group by, the default order is by name: "by club" would
+  // fall back to position order and open on a run of free-agent goalkeepers.
+  const order = view === "scorers" && !params.sort ? "name" : sort;
   const players = orderDirectory(
     matching,
-    sort as (typeof DIRECTORY_SORT)[number],
+    order as (typeof DIRECTORY_SORT)[number],
     ascending,
   );
 
@@ -120,13 +123,18 @@ export default async function PlayersPage({
 
   return (
     <PageContainer kind="data">
-      <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-4 sm:gap-6">
         <PageHeader
           title="Players"
           description={
-            filtered
-              ? `${players.length} of ${all.length} players.`
-              : `Every player in the association — ${all.length} of them.`
+            // Phones go straight to the list; the count is in the filter bar's sheet context.
+            <span className="max-sm:hidden">
+              {filtered
+                ? `${players.length} of ${all.length} players.`
+                : view === "squads"
+                  ? `${players.length} players on current squads. Search to include free agents.`
+                  : `Every player in the association — ${all.length} of them.`}
+            </span>
           }
         />
 

@@ -8,7 +8,7 @@ import {
 
 export default function Loading() {
   return (
-    <LoadingShell container="data" label="Loading teams…">
+    <LoadingShell container="data" label="Loading teams…" className="min-h-dvh">
       <PageHeaderSkeleton titleWidth="w-32" descriptionWidth="w-64" />
       <FilterBarSkeleton controls={["sm:w-72", "sm:w-52", "sm:w-52"]} />
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6">

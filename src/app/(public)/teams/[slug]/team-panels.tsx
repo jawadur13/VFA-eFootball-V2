@@ -263,20 +263,30 @@ export function HistoryPanel({ teamId, history, seasonSquads, searchedMatches, a
                 </div>
 
                 {section.matches.length > 0 ? (
-                  <details className="group" open={index === 0 || Boolean(q) || undefined}>
-                    <summary className={SUMMARY}>
-                      <Chevron />
-                      <span className="group-open:hidden">
-                        Show all matches ({section.matches.length})
-                      </span>
-                      <span className="hidden group-open:inline">
-                        Hide matches ({section.matches.length})
-                      </span>
-                    </summary>
-                    <div className="pt-3">
-                      <MatchList matches={section.matches} empty="" />
-                    </div>
-                  </details>
+                  <>
+                    {/* The newest season opens on its latest matches; the rest is one tap away. */}
+                    {index === 0 && !q ? (
+                      <div className="pt-2">
+                        <MatchList matches={section.matches.slice(0, LATEST_PREVIEW)} empty="" grouped={false} />
+                      </div>
+                    ) : null}
+                    {index === 0 && !q && section.matches.length <= LATEST_PREVIEW ? null : (
+                      <details className="group" open={Boolean(q) || undefined}>
+                        <summary className={SUMMARY}>
+                          <Chevron />
+                          <span className="group-open:hidden">
+                            Show all matches ({section.matches.length})
+                          </span>
+                          <span className="hidden group-open:inline">
+                            Hide matches ({section.matches.length})
+                          </span>
+                        </summary>
+                        <div className="pt-3">
+                          <MatchList matches={section.matches} empty="" />
+                        </div>
+                      </details>
+                    )}
+                  </>
                 ) : null}
 
                 {/*
@@ -322,6 +332,9 @@ export function HistoryPanel({ teamId, history, seasonSquads, searchedMatches, a
     </>
   );
 }
+
+/** Matches the newest season shows before "Show all". */
+const LATEST_PREVIEW = 6;
 
 const SUMMARY =
   "flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg text-body text-accent-blue focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden";

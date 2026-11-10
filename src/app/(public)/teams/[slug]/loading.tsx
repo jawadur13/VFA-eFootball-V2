@@ -8,7 +8,7 @@ import {
 
 export default function Loading() {
   return (
-    <LoadingShell container="dashboard" label="Loading team…">
+    <LoadingShell container="dashboard" label="Loading team…" className="min-h-dvh">
       <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[19rem_minmax(0,1fr)] lg:items-start lg:gap-8 xl:grid-cols-[22rem_minmax(0,1fr)]">
         <div>
           <EntityHeaderSkeleton />
