@@ -48,7 +48,7 @@ export function NewsCard({
         height={height}
         sizes={sizes}
         preload={priority}
-        className={cn("w-full object-cover object-bottom", box)}
+        className={cn("w-full object-cover object-center", box)}
       />
     ) : (
       <div aria-hidden="true" className={cn("w-full bg-bg-hover", box)} />
@@ -118,7 +118,7 @@ export function NewsCard({
           1200,
           514,
           "(max-width: 1024px) 100vw, 60vw",
-          "aspect-[5/2] sm:aspect-[3/1] lg:h-full lg:min-h-72",
+          "aspect-video lg:h-full lg:min-h-72",
         )}
       </div>
       <div className="flex flex-col gap-2 p-5 lg:justify-center lg:p-8">
