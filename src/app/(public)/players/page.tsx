@@ -2,7 +2,17 @@ import Link from "next/link";
 import { PageContainer } from "@/components/ui/page-container";
 import { listPlayers, listTeams } from "@/server/public/teams";
 import { TeamCrest } from "@/components/public/team-crest";
-import { ProfilePhoto } from "@/components/public/profile-photo";
+import { PlayerAvatar } from "@/components/public/player-avatar";
+import { LeaderRow } from "@/components/ui/stat";
+import { Surface } from "@/components/ui/surface";
+import { getCurrentSeason } from "@/server/public/seasons";
+import { getLeaderboard } from "@/server/public/stats";
+import {
+  FREE_AGENT_VALUE,
+  chooseDirectoryView,
+  onlyFreeAgents,
+  onlyWithClub,
+} from "./directory-view";
 import { EmptyState } from "@/components/public/empty-state";
 import { Badge } from "@/components/ui/badge";
 import { PageHeader } from "@/components/ui/page-header";
@@ -76,11 +86,26 @@ export default async function PlayersPage({
 
   const [all, clubs] = await Promise.all([listPlayers(), listTeams()]);
 
-  const matching = filterDirectory(all, {
+  const explicit = Boolean(q || params.club || params.position);
+  const view = chooseDirectoryView(all, explicit);
+
+  // Before anyone searches: the current squads. Free agents are a club filter
+  // away ("Free agents"), never the first thing on the page.
+  const freeOnly = params.club === FREE_AGENT_VALUE;
+  const pool = freeOnly ? onlyFreeAgents(all) : view === "squads" ? onlyWithClub(all) : all;
+  const matching = filterDirectory(pool, {
     q,
-    club: params.club,
+    club: freeOnly ? undefined : params.club,
     position: params.position,
   });
+
+  // No squads at all (between auctions): the season's top scorers lead instead.
+  const season = view === "scorers" ? await getCurrentSeason() : null;
+  const scorers = season
+    ? (await getLeaderboard({ seasonId: season.id, metric: "goals", limit: 10 })).filter(
+        (row) => row.goals > 0,
+      )
+    : [];
   const players = orderDirectory(
     matching,
     sort as (typeof DIRECTORY_SORT)[number],
@@ -91,7 +116,7 @@ export default async function PlayersPage({
   const shown = players.slice(from, from + PER_PAGE);
   const hasMore = players.length > from + PER_PAGE;
 
-  const filtered = Boolean(q || params.club || params.position);
+  const filtered = explicit;
 
   return (
     <PageContainer kind="data">
@@ -112,9 +137,12 @@ export default async function PlayersPage({
             label="Club"
             // Only clubs with a squad. The archive's inactive clubs have no
             // players on record, so offering them is offering an empty list.
-            options={clubs
-              .filter((club) => !club.retired)
-              .map((club) => ({ value: club.slug, label: club.name }))}
+            options={[
+              ...clubs
+                .filter((club) => !club.retired)
+                .map((club) => ({ value: club.slug, label: club.name })),
+              { value: FREE_AGENT_VALUE, label: "Free agents" },
+            ]}
             className="sm:w-56"
           />
           <FilterSelect
@@ -137,6 +165,29 @@ export default async function PlayersPage({
           />
         </FilterBar>
 
+        {scorers.length > 0 ? (
+          <section className="flex flex-col gap-3">
+            <h2 className="text-subtitle font-display text-fg">Top scorers</h2>
+            <Surface pad="sm">
+              <ul>
+                {scorers.map((row, index) => (
+                  <li key={row.playerId}>
+                    <LeaderRow
+                      rank={index + 1}
+                      name={row.playerName}
+                      club={{ name: row.teamName, logoUrl: row.teamLogo }}
+                      value={row.goals}
+                      valueLabel="goals"
+                      href={`/players/${row.playerId}`}
+                    />
+                  </li>
+                ))}
+              </ul>
+            </Surface>
+            <h2 className="text-subtitle font-display text-fg">Everyone</h2>
+          </section>
+        ) : null}
+
         {shown.length === 0 ? (
           <EmptyState>
             {page > 1
@@ -154,42 +205,39 @@ export default async function PlayersPage({
               </p>
             ) : null}
 
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {shown.map((player) => (
-                <Link
-                  key={player.id}
-                  data-slot="player-card"
-                  href={`/players/${player.id}`}
-                  className="flex items-center gap-3 rounded-xl bg-bg-elev p-4 shadow-e1 transition-colors hover:bg-bg-hover"
-                >
-                  <ProfilePhoto
-                    src={player.photoUrl}
-                    fallback={player.jerseyNo ?? player.name.charAt(0)}
-                    size={44}
-                  />
-                  <div className="flex min-w-0 flex-col">
-                    <span className="flex items-center gap-2 font-medium text-fg">
-                      <span className="truncate">{player.name}</span>
-                      <Badge variant="outline" className="shrink-0">
-                        {player.position}
-                      </Badge>
-                    </span>
-                    {player.clubName ? (
-                      <span className="flex min-w-0 items-center gap-1.5 text-body text-fg-muted">
-                        <TeamCrest
-                          name={player.clubName}
-                          logoUrl={player.clubLogo}
-                          size={18}
-                        />
-                        <span className="truncate">{player.clubName}</span>
+                <li key={player.id}>
+                  <Link
+                    data-slot="player-card"
+                    href={`/players/${player.id}`}
+                    className="flex min-h-16 items-center gap-3 rounded-xl bg-bg-elev p-3 pr-4 shadow-e1 transition-colors hover:bg-bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  >
+                    <PlayerAvatar
+                      name={player.name}
+                      photoUrl={player.photoUrl}
+                      jerseyNo={player.jerseyNo}
+                    />
+                    <div className="flex min-w-0 flex-col">
+                      <span className="flex items-center gap-2 font-medium text-fg">
+                        <span className="truncate">{player.name}</span>
+                        <Badge variant="outline" className="shrink-0">
+                          {player.position}
+                        </Badge>
                       </span>
-                    ) : (
-                      <span className="text-body text-fg-subtle">Free agent</span>
-                    )}
-                  </div>
-                </Link>
+                      {player.clubName ? (
+                        <span className="flex min-w-0 items-center gap-1.5 text-body text-fg-muted">
+                          <TeamCrest name={player.clubName} logoUrl={player.clubLogo} size={18} />
+                          <span className="truncate">{player.clubName}</span>
+                        </span>
+                      ) : (
+                        <span className="text-body text-fg-subtle">Free agent</span>
+                      )}
+                    </div>
+                  </Link>
+                </li>
               ))}
-            </div>
+            </ul>
           </>
         )}
 

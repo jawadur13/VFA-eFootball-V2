@@ -16,7 +16,9 @@ import { getCurrentSeason } from "@/server/public/seasons";
 import { StatTile } from "@/components/ui/stat";
 import { TeamCrest } from "@/components/public/team-crest";
 import { Badge } from "@/components/ui/badge";
-import { EntityHeader } from "@/components/ui/page-header";
+import { ProfileCard, ProfileLayout } from "@/components/public/profile-layout";
+import { initialsOf } from "@/components/public/player-avatar.logic";
+import { ScreenTitle } from "@/components/app-shell/screen-title";
 import { ProfilePhoto } from "@/components/public/profile-photo";
 import { SocialRow } from "@/components/public/social-row";
 import { DEFAULT_OG_IMAGE, OG_BASE } from "@/lib/og";
@@ -99,6 +101,7 @@ export default async function ManagerPage({
   return (
     <PageContainer kind="dashboard">
       <div className="flex flex-col gap-6">
+        <ScreenTitle title={manager.name} />
         <Breadcrumbs items={[{ label: "Managers", href: "/managers" }, { label: manager.name }]} />
         <JsonLd
           data={person({
@@ -109,48 +112,54 @@ export default async function ManagerPage({
             teamName: team?.name,
           })}
         />
-        <EntityHeader
-          media={
-            <ProfilePhoto
-              src={manager.photo_url}
-              fallback={manager.name.charAt(0)}
-            />
+        <ProfileLayout
+          aside={
+            <ProfileCard
+              media={
+                <ProfilePhoto
+                  src={manager.photo_url}
+                  fallback={initialsOf(manager.name)}
+                  size={80}
+                />
+              }
+              title={
+                <>
+                  {manager.name}
+                  {manager.nickname ? (
+                    <span className="ml-2 font-normal text-fg-muted">
+                      &ldquo;{manager.nickname}&rdquo;
+                    </span>
+                  ) : null}
+                </>
+              }
+              meta={
+                <>
+                  {team ? (
+                    <Link
+                      href={`/teams/${team.slug}`}
+                      className="flex items-center gap-2 text-accent-blue hover:underline"
+                    >
+                      <TeamCrest name={team.name} logoUrl={team.logo_url} size={20} />
+                      {team.name}
+                    </Link>
+                  ) : (
+                    <span>Not currently managing a club</span>
+                  )}
+                  {manager.status === "retired" ? <Badge variant="outline">Retired</Badge> : null}
+                </>
+              }
+              facts={[
+                { label: "Clubs run", value: clubs.length },
+                { label: "Seasons", value: clubs.reduce((n, c) => n + c.seasons.length, 0) },
+              ]}
+            >
+              <SocialRow socials={manager.socials} />
+            </ProfileCard>
           }
-          title={
-            <>
-              {manager.name}
-              {manager.nickname ? (
-                <span className="ml-2 font-normal text-fg-muted">
-                  &ldquo;{manager.nickname}&rdquo;
-                </span>
-              ) : null}
-            </>
-          }
-          meta={
-            <>
-              {team ? (
-                <Link
-                  href={`/teams/${team.slug}`}
-                  className="flex items-center gap-2 text-accent-blue hover:underline"
-                >
-                  <TeamCrest name={team.name} logoUrl={team.logo_url} size={20} />
-                  {team.name}
-                </Link>
-              ) : (
-                <span>Not currently managing a club</span>
-              )}
-              {manager.status === "retired" ? (
-                <Badge variant="outline">Retired</Badge>
-              ) : null}
-            </>
-          }
-        />
-
+        >
         {manager.bio ? (
           <p className="whitespace-pre-line text-fg-body">{manager.bio}</p>
         ) : null}
-
-        <SocialRow socials={manager.socials} />
 
         {past.length > 0 ? (
           <section className="flex flex-col gap-3">
@@ -225,6 +234,19 @@ export default async function ManagerPage({
             </p>
           </section>
         ) : null}
+        {/*
+          A slot for the manager's own record and honours. Nothing records a
+          manager's matches yet, so this says what is and is not here instead of
+          leaving a gap; the content arrives with the data.
+        */}
+        <section data-slot="manager-record" className="flex flex-col gap-2 rounded-xl bg-bg-elev p-4 shadow-e1 sm:p-5">
+          <h2 className="text-subtitle font-display text-fg">Record and honours</h2>
+          <p className="max-w-prose text-body text-fg-muted">
+            A manager&apos;s own record is not tracked yet. The clubs they have run are
+            listed above, and each club page carries its results and trophies.
+          </p>
+        </section>
+        </ProfileLayout>
       </div>
     </PageContainer>
   );

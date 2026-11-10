@@ -27,8 +27,9 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { EntityHeader } from "@/components/ui/page-header";
-import { ProfilePhoto } from "@/components/public/profile-photo";
+import { PlayerAvatar } from "@/components/public/player-avatar";
+import { ProfileCard, ProfileLayout } from "@/components/public/profile-layout";
+import { seasonLabel } from "@/lib/labels";
 import { StatTile } from "@/components/ui/stat";
 import { DEFAULT_OG_IMAGE, OG_BASE } from "@/lib/og";
 
@@ -79,6 +80,8 @@ export default async function PlayerPage({
   ]);
 
   const team = player.teams;
+  // No current club: the most recent spell on record (the career list is newest first).
+  const lastSpell = team ? null : (career.seasons[0] ?? null);
 
   return (
     <PageContainer kind="dashboard">
@@ -103,49 +106,72 @@ export default async function PlayerPage({
             teamName: team?.name,
           })}
         />
-        <EntityHeader
-          media={
-            <ProfilePhoto
-              src={player.photo_url}
-              fallback={player.jersey_no ?? player.name.charAt(0)}
+        <ProfileLayout
+          aside={
+            <ProfileCard
+              media={
+                <PlayerAvatar
+                  name={player.name}
+                  photoUrl={player.photo_url}
+                  jerseyNo={player.jersey_no}
+                  size={80}
+                />
+              }
+              title={player.name}
+              meta={
+                <>
+                  <Badge variant="outline">{player.position}</Badge>
+                  {team ? (
+                    <Link
+                      href={`/teams/${team.slug}`}
+                      className="flex items-center gap-2 text-accent-blue hover:underline"
+                    >
+                      <TeamCrest name={team.name} logoUrl={team.logo_url} size={18} />
+                      {team.name}
+                    </Link>
+                  ) : lastSpell ? (
+                    <span>
+                      Last club:{" "}
+                      {lastSpell.teamSlug ? (
+                        <Link
+                          href={`/teams/${lastSpell.teamSlug}`}
+                          className="text-accent-blue hover:underline"
+                        >
+                          {lastSpell.teamName}
+                        </Link>
+                      ) : (
+                        lastSpell.teamName
+                      )}{" "}
+                      (S{seasonLabel(lastSpell.seasonNumber).slice(-2)})
+                    </span>
+                  ) : (
+                    <span>No club — free agent</span>
+                  )}
+                </>
+              }
+              facts={[
+                { label: "Goals", value: stats.goals },
+                { label: "Assists", value: stats.assists },
+                { label: "MOTM", value: motm },
+              ]}
             />
           }
-          title={player.name}
-          meta={
-            <>
-              <Badge variant="outline">{player.position}</Badge>
-              {player.jersey_no ? <span>#{player.jersey_no}</span> : null}
-              {team ? (
-                <Link
-                  href={`/teams/${team.slug}`}
-                  className="flex items-center gap-2 text-accent-blue hover:underline"
-                >
-                  <TeamCrest name={team.name} logoUrl={team.logo_url} size={18} />
-                  {team.name}
-                </Link>
-              ) : (
-                <span>No club — free agent</span>
-              )}
-            </>
-          }
-        />
-
+        >
         <HonoursStrip honours={honours} />
 
         {/*
           Two on a phone, three from 640px. At 360px three tracks leave 69px of
-          content inside each tile, and "Involvement" is one unbreakable word
-          about 76px wide — a grid track cannot shrink below that, so the row
-          grew past the page and took the whole document sideways with it.
+          content inside each tile, and a long label is one unbreakable word
+          that a grid track cannot shrink below, which once took the whole
+          document sideways.
         */}
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           <StatTile label="Goals" value={stats.goals} />
           <StatTile label="Assists" value={stats.assists} />
-          <StatTile label="Involvement" value={stats.involvement} />
           {/*
-            The only figure here that is not this season's, so it says so. Three
-            season numbers beside a career total with nothing to tell them apart
-            would be worse than not showing it.
+            The only figure here that is not this season's, so it says so.
+            Appearances are not recorded anywhere (see getPlayerCareer), so this
+            is the third tile rather than an "involvement" that repeated the first two.
           */}
           <StatTile
             label="Man of the match"
@@ -166,10 +192,6 @@ export default async function PlayerPage({
           ) : null}
         </div>
 
-        {/*
-          Season by season, club by club — and a mid-season move is two rows in
-          one season, which is what happened and so what it says.
-        */}
         {career.seasons.length > 0 ? (
           <section className="flex flex-col gap-3">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -199,7 +221,7 @@ export default async function PlayerPage({
                 <TableBody>
                   {career.seasons.map((spell, index) => (
                     <TableRow key={`${spell.seasonId}-${spell.teamId}-${index}`}>
-                      <TableCell className="sticky left-0 z-10 bg-bg-elev text-fg">{spell.seasonName}</TableCell>
+                      <TableCell className="sticky left-0 z-10 bg-bg-elev text-fg">{seasonLabel(spell.seasonNumber)}</TableCell>
                       <TableCell>
                         {spell.teamSlug ? (
                           <Link
@@ -270,6 +292,7 @@ export default async function PlayerPage({
             </div>
           </section>
         ) : null}
+        </ProfileLayout>
       </div>
     </PageContainer>
   );

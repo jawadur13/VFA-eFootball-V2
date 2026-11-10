@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { PageHeader } from "@/components/ui/page-header";
 import { FilterBar, SearchInput, SortSelect } from "@/components/ui/filters";
 import { matchesText } from "@/lib/filter";
+import { initialsOf } from "@/components/public/player-avatar.logic";
 import { OG_BASE, DEFAULT_OG_IMAGE } from "@/lib/og";
 
 export const metadata = {
@@ -85,17 +86,17 @@ export default async function ManagersPage({
               : "No managers yet. They appear here as clubs are given one."}
           </EmptyState>
         ) : (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {managers.map((manager) => (
+              <li key={manager.id}>
               <Link
-                key={manager.id}
                 data-slot="manager-card"
                 href={`/managers/${manager.id}`}
-                className="flex items-center gap-3 rounded-xl bg-bg-elev p-4 shadow-e1 transition-colors hover:bg-bg-hover"
+                className="flex min-h-14 items-center gap-3 rounded-xl bg-bg-elev p-3 pr-4 shadow-e1 transition-colors hover:bg-bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
                 <ProfilePhoto
                   src={manager.photoUrl}
-                  fallback={manager.name.charAt(0)}
+                  fallback={initialsOf(manager.name)}
                   size={44}
                 />
                 <div className="flex min-w-0 flex-col">
@@ -121,8 +122,9 @@ export default async function ManagersPage({
                   )}
                 </div>
               </Link>
+              </li>
             ))}
-          </div>
+          </ul>
         )}
       </div>
     </PageContainer>
