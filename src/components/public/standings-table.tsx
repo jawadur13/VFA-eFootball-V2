@@ -12,13 +12,13 @@ export type { StandingRow };
  * Standings table: pos, team, P W D L GF GA GD Pts, and last-5 form.
  *
  * Columns drop by the table's own width (container queries), not the screen's:
- * a phone gets # · team · P · GD · Pts · form with no sideways scroll, a
+ * a phone gets # Â· team Â· P Â· GD Â· Pts Â· form with no sideways scroll, a
  * tablet adds W/D/L, and everything shows from a 36rem container. The rank and
  * team stay pinned if there is ever more to scroll to.
  *
  * The points column shows the **total**, which is what the table is ranked on.
  * Where an admin has docked or awarded points it carries an asterisk and the
- * ruling is spelled out under the table — a table whose points do not follow
+ * ruling is spelled out under the table â€” a table whose points do not follow
  * from its own W/D/L reads as a bug unless it says why.
  *
  * No zones (champion / qualification / relegation) are drawn: nothing in the
@@ -39,7 +39,7 @@ export function StandingsTable({
   /**
    * Clubs to mark, by id.
    *
-   * A search over a league table must not remove the other rows — a position
+   * A search over a league table must not remove the other rows â€” a position
    * with nothing above or below it is not a position. So the table stays
    * whole and the club you asked for is picked out of it.
    */
@@ -51,7 +51,7 @@ export function StandingsTable({
   if (rows.length === 0) {
     return (
       <EmptyState className="p-6">
-        No standings yet — they appear once matches are played.
+        No standings yet â€” they appear once matches are played.
       </EmptyState>
     );
   }
@@ -63,7 +63,7 @@ export function StandingsTable({
         <span
           aria-hidden
           className="text-warning"
-          title={`${r.adjustment > 0 ? "+" : ""}${r.adjustment} points — see below`}
+          title={`${r.adjustment > 0 ? "+" : ""}${r.adjustment} points â€” see below`}
         >
           *
         </span>
@@ -81,7 +81,7 @@ export function StandingsTable({
       sticky: true,
       width: "2.25rem",
       align: "center",
-      cell: (r) => <span className="text-rank text-fg-muted">{r.rank ?? "—"}</span>,
+      cell: (r) => <span className="text-rank text-fg-muted">{r.rank ?? "â€”"}</span>,
     },
     {
       key: "team",
@@ -159,7 +159,7 @@ export function StandingsTable({
                 {adjustment.points > 0 ? "+" : ""}
                 {adjustment.points}
               </span>{" "}
-              {Math.abs(adjustment.points) === 1 ? "point" : "points"} —{" "}
+              {Math.abs(adjustment.points) === 1 ? "point" : "points"} â€”{" "}
               {adjustment.reason}
             </li>
           ))}
