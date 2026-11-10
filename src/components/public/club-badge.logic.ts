@@ -7,6 +7,9 @@ export function badgeFontSize(size: number): number {
   return Math.max(8, Math.round(size * 0.34));
 }
 
+/** How long a crest on screen may take to load before the shield replaces it. */
+export const CREST_TIMEOUT_MS = 4000;
+
 /**
  * True for an <img> that has finished and has no pixels — a broken URL. Used on
  * hydration as well as in onError, because a crest can fail before React

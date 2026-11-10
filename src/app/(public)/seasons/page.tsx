@@ -57,7 +57,7 @@ export default async function SeasonsIndexPage() {
           title="Seasons"
           description={
             <>
-              {records.coverage.seasons} seasons of football on record —{" "}
+              {shown.length} seasons of football on record —{" "}
               {nf.format(records.coverage.matches)} matches and{" "}
               {nf.format(records.coverage.goals)} goals. The live season sits on the normal
               pages; closed ones keep their own permanent addresses here.

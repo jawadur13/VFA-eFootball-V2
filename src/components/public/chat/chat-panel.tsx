@@ -364,7 +364,7 @@ export function ChatPanel({
               type="button"
               onClick={() => onOpenChange(false)}
               aria-label="Close"
-              className="-mr-2 shrink-0 rounded-md p-2 text-fg-subtle hover:bg-bg-hover hover:text-fg"
+              className="-mr-2 grid size-9 shrink-0 place-items-center rounded-md text-fg-subtle hover:bg-bg-hover hover:text-fg focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:size-11"
             >
               <X className="size-5" aria-hidden />
             </button>
