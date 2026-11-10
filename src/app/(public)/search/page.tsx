@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { PageContainer } from "@/components/ui/page-container";
 import { search, type SearchHit, type SearchKind } from "@/server/public/search";
+import { Newspaper } from "lucide-react";
+import { PlayerAvatar } from "@/components/public/player-avatar";
 import { RemoteImage } from "@/components/public/remote-image";
 import { TeamCrest } from "@/components/public/team-crest";
 import { PageHeader } from "@/components/ui/page-header";
@@ -31,19 +33,33 @@ function Hit({ hit }: { hit: SearchHit }) {
         href={hit.href}
         className="flex min-h-14 items-center gap-3 rounded-xl bg-bg-elev p-3 shadow-e1 transition-colors hover:bg-bg-hover focus-visible:outline-2 focus-visible:outline-ring"
       >
-        {/* A club has a crest with an initials fallback; the rest have a photo
-            or nothing, and nothing is better than an empty grey square. */}
+        {/* A club has a crest with an initials fallback, a player or manager a
+            face (initials when there is none), an article its cover as a fixed
+            16:9 thumbnail or a neutral box of the same size, so rows keep their
+            height whether or not a picture exists. */}
         {hit.kind === "club" ? (
           <TeamCrest name={hit.title} logoUrl={hit.image} size={40} />
-        ) : hit.image ? (
-          <RemoteImage
-            src={hit.image}
-            alt=""
-            width={40}
-            height={40}
-            className="size-10 shrink-0 rounded-full object-cover"
-          />
-        ) : null}
+        ) : hit.kind === "article" ? (
+          hit.image ? (
+            <RemoteImage
+              src={hit.image}
+              alt=""
+              width={96}
+              height={54}
+              sizes="96px"
+              className="aspect-video w-16 shrink-0 rounded-md object-cover sm:w-20"
+            />
+          ) : (
+            <span
+              aria-hidden
+              className="flex aspect-video w-16 shrink-0 items-center justify-center rounded-md bg-bg-raised text-fg-subtle sm:w-20"
+            >
+              <Newspaper className="size-5" />
+            </span>
+          )
+        ) : (
+          <PlayerAvatar name={hit.title} photoUrl={hit.image} size={40} />
+        )}
 
         {/*
           `flex-1` as well as `min-w-0`. Permission to shrink is not the same as
@@ -57,6 +73,12 @@ function Hit({ hit }: { hit: SearchHit }) {
             <span className="truncate text-small text-fg-subtle">{hit.detail}</span>
           ) : null}
         </span>
+
+        {/* The club, as a crest, for a player or manager: its name is already in
+            the line above, so the crest is decoration. */}
+        {hit.club ? (
+          <TeamCrest name={hit.club.name} logoUrl={hit.club.logoUrl} size={28} className="shrink-0" />
+        ) : null}
       </Link>
     </li>
   );
