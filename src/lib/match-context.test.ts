@@ -59,6 +59,51 @@ describe("stagePath", () => {
     ).toBe("Semi Final → Final");
   });
 
+  it("gives the third-place game itself no arrow", () => {
+    const r = [
+      { number: 2, label: "Semi Final" },
+      { number: 3, label: "Third Place Playoff" },
+      { number: 4, label: "Final" },
+    ];
+    expect(stagePath({ roundNumber: 3, roundLabel: "Third Place Playoff", rounds: r, aggregate: null })).toBe(
+      "Third Place Playoff",
+    );
+  });
+
+  it("recognises the playoff by its bracket slot when the label does not say", () => {
+    const r = [
+      { number: 3, label: "Round 3" },
+      { number: 4, label: "Final" },
+    ];
+    expect(stagePath({ roundNumber: 3, roundLabel: null, bracketSlot: "3rd place", rounds: r, aggregate: null })).toBe(
+      "Round 3",
+    );
+  });
+
+  it("treats 3rd Place and Bronze labels as the playoff, as a current round and as a target", () => {
+    for (const label of ["3rd Place", "Bronze Final"]) {
+      const r = [
+        { number: 1, label: "Semi Final" },
+        { number: 2, label },
+        { number: 3, label: "Final" },
+      ];
+      expect(stagePath({ roundNumber: 1, roundLabel: "Semi Final", rounds: r, aggregate: null })).toBe(
+        "Semi Final → Final",
+      );
+      expect(stagePath({ roundNumber: 2, roundLabel: label, rounds: r, aggregate: null })).toBe(label);
+    }
+  });
+
+  it("quotes the settled tie's aggregate for a supermatch (round label of the tie it decided)", () => {
+    expect(
+      stagePath({ roundNumber: 2, roundLabel: "Semi Final", rounds, aggregate: { home: 6, away: 6 } }),
+    ).toBe("Semi Final · agg. 6–6 → Final");
+  });
+
+  it("still names the round when its number is not in the list, with no arrow", () => {
+    expect(stagePath({ roundNumber: 9, roundLabel: "Odd", rounds, aggregate: null })).toBe("Odd");
+  });
+
   it("skips gaps in round numbers", () => {
     expect(
       stagePath({

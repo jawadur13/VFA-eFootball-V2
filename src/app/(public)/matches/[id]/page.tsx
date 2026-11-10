@@ -198,9 +198,12 @@ export default async function MatchPage({
   const path = stagePath({
     roundNumber: match.roundNumber,
     roundLabel: match.decides?.roundLabel ?? match.roundLabel,
+    bracketSlot: match.bracketSlot,
     rounds: stage?.type === "knockout" ? stage.rounds : null,
     aggregate,
   });
+  // Worth a line only when it adds something the hero does not already say.
+  const showPath = path !== null && (aggregate !== null || path.includes("→"));
 
   const formRows = match.homeTeamId && match.awayTeamId
     ? formSides([
@@ -264,7 +267,7 @@ export default async function MatchPage({
                 {context ? <span className="text-fg-subtle"> · {context}</span> : null}
               </span>
             </span>
-            {path ? (
+            {showPath ? (
               <span data-slot="stage-path" className="text-small font-medium text-fg-body">
                 {path}
               </span>

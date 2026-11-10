@@ -59,6 +59,15 @@ describe("tenureRecord", () => {
     expect(out.runnersUp).toBe(1);
   });
 
+  it("counts only seasons that have history rows", () => {
+    const out = tenureRecord(
+      [{ teamId: "t1", name: "Alpha", seasons: [3, 4, 5], current: false }],
+      { t1: [season(3)] },
+      null,
+    );
+    expect(out.seasons).toBe(1);
+  });
+
   it("is empty for a manager with no history", () => {
     const out = tenureRecord([], {}, 8);
     expect(out.record.played).toBe(0);

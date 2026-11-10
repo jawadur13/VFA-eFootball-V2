@@ -32,7 +32,7 @@ export type TenureClub = {
 
 export type Tenure = {
   record: TenureRecord;
-  /** Distinct club-seasons counted. */
+  /** Distinct club-seasons that have history rows behind them. */
   seasons: number;
   trophies: { seasonNumber: number; competitionName: string; clubName: string }[];
   runnersUp: number;
@@ -51,10 +51,11 @@ export function tenureRecord(
   for (const club of clubs) {
     const held = new Set(club.seasons);
     if (club.current && currentSeasonNumber !== null) held.add(currentSeasonNumber);
-    seasons += held.size;
+    const counted = new Set<number>();
 
     for (const row of histories[club.teamId] ?? []) {
       if (!held.has(row.seasonNumber)) continue;
+      counted.add(row.seasonNumber);
       record.played += row.record.played;
       record.won += row.record.won;
       record.drawn += row.record.drawn;
@@ -71,6 +72,7 @@ export function tenureRecord(
         runnersUp += 1;
       }
     }
+    seasons += counted.size;
   }
 
   trophies.sort((a, b) => b.seasonNumber - a.seasonNumber);

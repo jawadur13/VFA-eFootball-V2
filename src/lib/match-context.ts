@@ -1,3 +1,5 @@
+import { THIRD_PLACE } from "@/lib/season-champion";
+
 /** Pure shaping for the match page's context lines. */
 
 export type KnockoutRound = { number: number; label: string | null };
@@ -14,17 +16,22 @@ const roundName = (r: KnockoutRound): string => r.label ?? `Round ${r.number}`;
 export function stagePath(input: {
   roundNumber: number | null;
   roundLabel: string | null;
+  /** The match's bracket slot, which can name the third-place game when the round does not. */
+  bracketSlot?: string | null;
   rounds: KnockoutRound[] | null;
   aggregate: { home: number; away: number } | null;
 }): string | null {
-  const { roundNumber, roundLabel, rounds, aggregate } = input;
+  const { roundNumber, roundLabel, bracketSlot, rounds, aggregate } = input;
   if (roundNumber === null || !rounds || rounds.length === 0) return null;
 
   const here = roundLabel ?? `Round ${roundNumber}`;
-  const next = rounds
-    // A third-place playoff is where the losers go, not the next step for the winner.
-    .filter((r) => r.number > roundNumber && !/third/i.test(r.label ?? ""))
-    .sort((a, b) => a.number - b.number)[0];
+  const isThird = THIRD_PLACE.test(bracketSlot ?? "") || THIRD_PLACE.test(roundLabel ?? "");
+  const next = isThird
+    ? undefined
+    : rounds
+        // A third-place round is where the losers go, not the next step for a winner.
+        .filter((r) => r.number > roundNumber && !THIRD_PLACE.test(r.label ?? ""))
+        .sort((a, b) => a.number - b.number)[0];
 
   const head = aggregate ? `${here} · agg. ${aggregate.home}–${aggregate.away}` : here;
   return next ? `${head} → ${roundName(next)}` : head;
