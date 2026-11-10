@@ -21,6 +21,8 @@ import { initialsOf } from "@/components/public/player-avatar.logic";
 import { ScreenTitle } from "@/components/app-shell/screen-title";
 import { ProfilePhoto } from "@/components/public/profile-photo";
 import { SocialRow } from "@/components/public/social-row";
+import { ordinal, seasonLabel } from "@/lib/labels";
+import { tenureRecord } from "@/lib/manager-tenure";
 import { DEFAULT_OG_IMAGE, OG_BASE } from "@/lib/og";
 
 export async function generateStaticParams() {
@@ -94,6 +96,15 @@ export default async function ManagerPage({
   */
   const past = clubs.some((c) => c.seasons.length > 0) ? clubs : [];
   const history = club ? await getClubHistory(club.id) : null;
+  /*
+    The manager's own figures: the club's record for each season they held it
+    (snapshots), plus the live season for the club they run now. Every club's
+    history is an existing cached read, so this is no new query.
+  */
+  const histories = await Promise.all(
+    clubs.map(async (c) => [c.teamId, (await getClubHistory(c.teamId)).seasons] as const),
+  );
+  const tenure = tenureRecord(clubs, Object.fromEntries(histories), season?.number ?? null);
   const thisSeason = (history?.seasons ?? []).filter(
     (row) => row.seasonNumber === (season?.number ?? -1),
   );
@@ -234,27 +245,52 @@ export default async function ManagerPage({
               </p>
             </section>
           ) : null}
-          {/*
-            A slot for the manager's own record and honours. Nothing records a
-            manager's matches yet, so this says what is and is not here instead of
-            leaving a gap; the content arrives with the data.
-          */}
-          <section data-slot="manager-record" className="flex flex-col gap-2 rounded-xl bg-bg-elev p-4 shadow-e1 sm:p-5">
+          <section data-slot="manager-record" className="flex flex-col gap-3 rounded-xl bg-bg-elev p-4 shadow-e1 sm:p-5">
             <h2 className="text-subtitle font-display text-fg">Record and honours</h2>
-            <p className="max-w-prose text-body text-fg-muted">
-              A manager&apos;s own record is not tracked yet. The clubs they have run are
-              listed above, and each club page carries its results and trophies.
-            </p>
+            {tenure.record.played > 0 || tenure.trophies.length > 0 ? (
+              <>
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                  <StatTile label="Played" value={tenure.record.played} />
+                  <StatTile label="Won" value={tenure.record.won} />
+                  <StatTile label="Drawn" value={tenure.record.drawn} />
+                  <StatTile label="Lost" value={tenure.record.lost} />
+                </div>
+                {tenure.trophies.length > 0 ? (
+                  <ul className="flex flex-col gap-1">
+                    {tenure.trophies.map((t) => (
+                      <li
+                        key={`${t.seasonNumber}-${t.competitionName}-${t.clubName}`}
+                        className="flex flex-wrap items-center gap-2 text-body text-fg-body"
+                      >
+                        <Badge>Champions</Badge>
+                        <span>
+                          {t.competitionName} · {seasonLabel(t.seasonNumber)} · {t.clubName}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-body text-fg-muted">No trophies yet.</p>
+                )}
+                {tenure.runnersUp > 0 ? (
+                  <p className="text-small text-fg-subtle">
+                    Runners-up {tenure.runnersUp} time{tenure.runnersUp === 1 ? "" : "s"}.
+                  </p>
+                ) : null}
+                <p className="max-w-prose text-small text-fg-subtle">
+                  Across {tenure.seasons} club season{tenure.seasons === 1 ? "" : "s"} held. This is the
+                  club&apos;s record for those seasons: a change of manager part-way through a season is not
+                  recorded, so it is not a count of matches in charge.
+                </p>
+              </>
+            ) : (
+              <p className="max-w-prose text-body text-fg-muted">
+                No matches are on record for the seasons this manager has held a club.
+              </p>
+            )}
           </section>
         </ProfileLayout>
       </div>
     </PageContainer>
   );
-}
-
-/** 1st, 2nd, 3rd, 4th — for a league position. */
-function ordinal(n: number): string {
-  const rest = n % 100;
-  if (rest >= 11 && rest <= 13) return `${n}th`;
-  return `${n}${["th", "st", "nd", "rd"][n % 10] ?? "th"}`;
 }
