@@ -39,7 +39,7 @@ function ClubRow({
 }) {
   const inner = (
     <>
-      <ClubBadge name={honour.subjectName} size={28} />
+      <ClubBadge name={honour.subjectName} logoUrl={honour.teamLogo} size={28} />
       <span className={cn("min-w-0 flex-1 truncate", strong ? "font-medium text-fg" : "text-fg-muted")}>
         {honour.subjectName}
       </span>
@@ -77,7 +77,7 @@ const TITLE_COLUMNS: Column<RankedTitle>[] = [
     sticky: true,
     cell: (row) => (
       <span className="flex min-w-0 items-center gap-2 font-medium text-fg">
-        <ClubBadge name={row.teamName} size={28} />
+        <ClubBadge name={row.teamName} logoUrl={row.teamLogo} size={28} />
         {row.teamName}
       </span>
     ),
@@ -231,7 +231,7 @@ export default async function HonoursPage({
                   renderCard={(row) => (
                     <Surface pad="sm" className="flex min-h-11 items-center gap-3">
                       <span className="tnum w-5 shrink-0 text-center text-fg-muted">{row.rank}</span>
-                      <ClubBadge name={row.teamName} size={40} />
+                      <ClubBadge name={row.teamName} logoUrl={row.teamLogo} size={40} />
                       <span className="flex min-w-0 flex-1 flex-col gap-1">
                         <span className="truncate font-medium text-fg">{row.teamName}</span>
                         <CodeBadges row={row} />

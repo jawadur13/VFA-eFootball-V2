@@ -7,6 +7,7 @@ import { TAG } from "@/server/cache";
 
 import { publicClient } from "@/server/db";
 import type { Database } from "@/lib/database.types";
+import { finalsByCompetition } from "@/lib/season-finals";
 
 type Code = Database["public"]["Enums"]["competition_code"];
 type Format = Database["public"]["Enums"]["competition_format"];
@@ -111,4 +112,97 @@ export async function getStages(competitionId: string): Promise<Stage[]> {
     order: s.order,
     groups: [...(s.groups ?? [])].sort((a, b) => a.order - b.order),
   }));
+}
+
+export type SeasonFinal = {
+  competitionId: string;
+  matchId: string;
+  status: string;
+  homeName: string | null;
+  homeSlug: string | null;
+  homeLogo: string | null;
+  awayName: string | null;
+  awaySlug: string | null;
+  awayLogo: string | null;
+  homeScore: number | null;
+  awayScore: number | null;
+  homePens: number | null;
+  awayPens: number | null;
+  winnerTeamId: string | null;
+  homeTeamId: string | null;
+  awayTeamId: string | null;
+};
+
+/**
+ * The final of every knockout competition in a season, by competition id.
+ *
+ * Found with the rule the close dialog proposes a champion by, so a "final"
+ * link and the crowned champion cannot disagree. A league has no final and a
+ * bracket the rule cannot read has none either; those simply have no entry.
+ * Reads the same rows `getCompetitionMatches` does, so it is tagged the same
+ * way: any match or competition write that moves a bracket expires it.
+ */
+export async function getSeasonFinals(seasonId: string): Promise<Map<string, SeasonFinal>> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(TAG.competitions, TAG.matches);
+  const supabase = publicClient();
+  const data = must(await supabase
+    .from("matches")
+    .select(
+      `id, competition_id, status, home_score, away_score, home_pens, away_pens, winner_team_id,
+       home_team_id, away_team_id, next_match_id, bracket_slot, is_two_legged,
+       tie_id, leg, decider_match_id,
+       competitions!inner(season_id),
+       stages!inner(id, order, type),
+       rounds(number, label),
+       home:home_team_id(name, slug, logo_url),
+       away:away_team_id(name, slug, logo_url)`,
+    )
+    .eq("competitions.season_id", seasonId)
+    .eq("stages.type", "knockout"));
+
+  const candidates = (data ?? []).map((m) => ({
+    id: m.id,
+    competitionId: m.competition_id,
+    stageId: m.stages.id,
+    stageOrder: m.stages.order,
+    roundNumber: m.rounds?.number ?? null,
+    roundLabel: m.rounds?.label ?? null,
+    bracketSlot: m.bracket_slot,
+    nextMatchId: m.next_match_id,
+    isTwoLegged: m.is_two_legged,
+    tieId: m.tie_id,
+    leg: m.leg,
+    deciderMatchId: m.decider_match_id,
+    status: m.status,
+    homeTeamId: m.home_team_id,
+    awayTeamId: m.away_team_id,
+    winnerTeamId: m.winner_team_id,
+    raw: m,
+  }));
+
+  const out = new Map<string, SeasonFinal>();
+  for (const [competitionId, final] of finalsByCompetition(candidates)) {
+    const m = final.raw;
+    out.set(competitionId, {
+      competitionId,
+      matchId: m.id,
+      status: m.status,
+      homeName: m.home?.name ?? null,
+      homeSlug: m.home?.slug ?? null,
+      homeLogo: m.home?.logo_url ?? null,
+      awayName: m.away?.name ?? null,
+      awaySlug: m.away?.slug ?? null,
+      awayLogo: m.away?.logo_url ?? null,
+      homeScore: m.home_score,
+      awayScore: m.away_score,
+      homePens: m.home_pens,
+      awayPens: m.away_pens,
+      winnerTeamId: m.winner_team_id,
+      homeTeamId: m.home_team_id,
+      awayTeamId: m.away_team_id,
+    });
+  }
+  return out;
 }

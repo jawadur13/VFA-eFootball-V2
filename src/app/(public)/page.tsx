@@ -2,8 +2,10 @@ import Image from "next/image";
 import { PageContainer } from "@/components/ui/page-container";
 import { NewsCard } from "@/components/public/news-card";
 import Link from "next/link";
-import { getCurrentSeason } from "@/server/public/seasons";
-import { listCompetitions } from "@/server/public/competitions";
+import { getCurrentSeason, getSeasonBySlug } from "@/server/public/seasons";
+import { listCompetitions, getSeasonFinals } from "@/server/public/competitions";
+import { finalScoreLabel } from "@/lib/season-finals";
+import { PlayerAvatar } from "@/components/public/player-avatar";
 import { getCurrentGameweek } from "@/server/public/gameweeks";
 import { getFixtures, getResults } from "@/server/public/matches";
 import { getCompetitionTables, getSeasonForm } from "@/server/public/standings";
@@ -25,7 +27,6 @@ import { formatLeague } from "@/lib/league-time";
 import { AuctionHomeBanner } from "@/features/auction/promo-links"; // Season 09 auction — temporary
 import { AUCTION_SEASON } from "@/features/auction/promo";
 import { HomeAuctionLink } from "@/components/public/home-auction-link";
-import { listTeams } from "@/server/public/teams";
 import { auctionSeasonNumber, offSeasonBody } from "@/lib/off-season";
 import { cn } from "@/lib/utils";
 
@@ -95,7 +96,6 @@ export default async function Home() {
     form,
     seasons,
     vplTables,
-    teams,
   ] = await Promise.all([
       competitionsPromise,
       getCurrentGameweek(season.id),
@@ -106,7 +106,6 @@ export default async function Home() {
       getSeasonForm(season.id),
       listSeasonHonours(),
       vplTablesPromise,
-      listTeams(),
     ]);
 
   // The lead article carries the hero when it has a cover; the rest are cards.
@@ -347,7 +346,7 @@ export default async function Home() {
 
         <NewsGrid articles={moreNews} />
 
-        {lastSeason ? <LastSeasonShelf season={lastSeason} teams={teams} /> : null}
+        {lastSeason ? <LastSeasonShelf season={lastSeason} /> : null}
       </div>
     </PageContainer>
   );
@@ -360,11 +359,7 @@ type NewsItem = Awaited<ReturnType<typeof listNews>>[number];
  * Everything here is archive or news, so it needs no season id.
  */
 async function OffSeasonHome() {
-  const [news, seasons, teams] = await Promise.all([
-    listNews(4),
-    listSeasonHonours(),
-    listTeams(),
-  ]);
+  const [news, seasons] = await Promise.all([listNews(4), listSeasonHonours()]);
   const [lead, ...moreNews] = news;
   const lastSeason = seasons[0] ?? null;
 
@@ -402,7 +397,7 @@ async function OffSeasonHome() {
       <AuctionHomeBanner />
 
       {/* Two full-width rows at every width: the honours cards, then the news. */}
-      {lastSeason ? <LastSeasonShelf season={lastSeason} teams={teams} /> : null}
+      {lastSeason ? <LastSeasonShelf season={lastSeason} /> : null}
 
       <NewsGrid articles={moreNews} />
     </div>
@@ -489,26 +484,28 @@ function NewsGrid({ articles }: { articles: NewsItem[] }) {
 }
 
 /**
- * How the last closed season finished: a card per champion, and the season's
- * Golden Boot (the combined award, which has no competition) beside them.
+ * How the last closed season finished: a card per champion with the runner-up
+ * and a link to the final, and the season's Golden Boot (the combined award,
+ * which has no competition) beside them.
  */
-function LastSeasonShelf({
-  season,
-  teams,
-}: {
-  season: SeasonHonours;
-  teams: Awaited<ReturnType<typeof listTeams>>;
-}) {
-  // Crests come from the club list the header already reads; no new query.
-  const logoBySlug = new Map(teams.map((team) => [team.slug, team.logoUrl]));
+async function LastSeasonShelf({ season }: { season: SeasonHonours }) {
+  // The final of each knockout competition. A league has none, so its card
+  // simply carries no final link; a season we cannot find degrades the same way.
+  const seasonRow = await getSeasonBySlug(season.seasonSlug);
+  const finals = seasonRow ? await getSeasonFinals(seasonRow.id) : new Map();
+
   const champions = season.competitions
-    .map((competition) => ({
-      competition: competition.competitionName,
-      code: competition.competitionCode,
-      champion: competition.champion?.subjectName ?? null,
-      slug: competition.champion?.teamSlug ?? null,
-    }))
-    .filter((row) => row.champion);
+    .filter((competition) => competition.champion)
+    .map((competition) => {
+      const final = competition.competitionId ? finals.get(competition.competitionId) : undefined;
+      return {
+        competition: competition.competitionName,
+        code: competition.competitionCode,
+        champion: competition.champion!,
+        runnerUp: competition.runnerUp,
+        final: final ?? null,
+      };
+    });
   const goldenBoot =
     season.competitions.find((competition) => competition.competitionId === null)
       ?.topScorers ?? [];
@@ -527,6 +524,9 @@ function LastSeasonShelf({
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {champions.map((row) => {
           const meta = row.code ? COMPETITION_META[row.code] : null;
+          const score = row.final
+            ? finalScoreLabel(row.final, row.champion.teamSlug)
+            : null;
           return (
             <div
               key={row.competition}
@@ -541,23 +541,53 @@ function LastSeasonShelf({
               </span>
               <span className="flex items-center gap-3">
                 <TeamCrest
-                  name={row.champion ?? ""}
-                  logoUrl={row.slug ? logoBySlug.get(row.slug) : null}
+                  name={row.champion.subjectName}
+                  logoUrl={row.champion.teamLogo}
                   size={40}
                 />
-                {row.slug ? (
+                {row.champion.teamSlug ? (
                   <Link
-                    href={`/teams/${row.slug}`}
+                    href={`/teams/${row.champion.teamSlug}`}
                     className="min-w-0 py-2 text-subtitle font-display text-fg hover:underline"
                   >
-                    {row.champion}
+                    {row.champion.subjectName}
                   </Link>
                 ) : (
                   <span className="min-w-0 text-subtitle font-display text-fg">
-                    {row.champion}
+                    {row.champion.subjectName}
                   </span>
                 )}
               </span>
+              {row.runnerUp ? (
+                <span className="flex items-center gap-2 text-small text-fg-muted">
+                  <TeamCrest
+                    name={row.runnerUp.subjectName}
+                    logoUrl={row.runnerUp.teamLogo}
+                    size={20}
+                  />
+                  <span className="min-w-0 truncate">
+                    Runner-up{" "}
+                    {row.runnerUp.teamSlug ? (
+                      <Link
+                        href={`/teams/${row.runnerUp.teamSlug}`}
+                        className="text-fg-body hover:underline"
+                      >
+                        {row.runnerUp.subjectName}
+                      </Link>
+                    ) : (
+                      row.runnerUp.subjectName
+                    )}
+                  </span>
+                </span>
+              ) : null}
+              {row.final && score ? (
+                <Link
+                  href={`/matches/${row.final.matchId}`}
+                  className="inline-flex w-fit items-center py-2 text-small text-accent-blue hover:underline pointer-coarse:min-h-11"
+                >
+                  Final {score} →
+                </Link>
+              ) : null}
             </div>
           );
         })}
@@ -567,20 +597,23 @@ function LastSeasonShelf({
               <Trophy className="size-4 shrink-0 text-gold" aria-hidden="true" />
               <span className="truncate text-small text-fg-subtle">Golden Boot</span>
             </span>
-            <span className="flex flex-wrap gap-x-2 text-subtitle font-display text-fg">
+            <ul className="flex flex-col gap-1">
               {goldenBoot.map((award, index) => (
-                <span key={`${award.subjectName}-${index}`}>
+                <li
+                  key={`${award.subjectName}-${index}`}
+                  className="flex items-center gap-3 text-subtitle font-display text-fg"
+                >
+                  <PlayerAvatar name={award.subjectName} photoUrl={award.playerPhoto} size={40} />
                   {award.playerId ? (
-                    <Link href={`/players/${award.playerId}`} className="py-2 hover:underline">
+                    <Link href={`/players/${award.playerId}`} className="min-w-0 py-2 hover:underline">
                       {award.subjectName}
                     </Link>
                   ) : (
-                    award.subjectName
+                    <span className="min-w-0">{award.subjectName}</span>
                   )}
-                  {index < goldenBoot.length - 1 ? " ·" : ""}
-                </span>
+                </li>
               ))}
-            </span>
+            </ul>
             {goldenBoot[0].value !== null ? (
               <span className="text-small text-fg-muted">{goldenBoot[0].value} goals</span>
             ) : null}
