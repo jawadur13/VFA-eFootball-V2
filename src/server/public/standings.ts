@@ -74,7 +74,7 @@ export async function getFormGuides(
 }
 
 const STANDING_COLUMNS =
-  "stage_id, group_id, team_id, rank, played, won, drawn, lost, goals_for, goals_against, goal_diff, points, adjustment, total_points, teams(name, slug, logo_url)";
+  "stage_id, group_id, team_id, rank, played, won, drawn, lost, goals_for, goals_against, goal_diff, points, adjustment, total_points, teams(name, short_name, slug, logo_url)";
 
 /**
  * Points an admin docked or awarded, keyed by stage and group.

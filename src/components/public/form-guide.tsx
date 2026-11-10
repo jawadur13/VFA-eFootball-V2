@@ -21,20 +21,28 @@ const STYLE: Record<Outcome, string> = {
 export function FormGuide({
   results,
   className,
+  compact = false,
 }: {
   results: Outcome[];
   className?: string;
+  /**
+   * Smaller dots in a narrow container (under 28rem) and the last five at most.
+   * For a table cell on a phone; it sizes by container, so the table must sit
+   * in an `@container`, as `ResponsiveTable` does.
+   */
+  compact?: boolean;
 }) {
+  if (compact) results = results.slice(-5);
   if (results.length === 0) {
     return <span className="text-small text-fg-subtle">—</span>;
   }
   const last = results.length - 1;
   return (
-    <div className={cn("flex gap-1.5", className)} aria-label={formLabel(results)} role="img">
+    <div className={cn(compact ? "flex gap-1 @md:gap-1.5" : "flex gap-1.5", className)} aria-label={formLabel(results)} role="img">
       {results.map((r, i) => (
         <span
           key={i}
-          className={`flex size-6 shrink-0 items-center justify-center rounded-md text-small font-bold leading-none ${STYLE[r]} ${
+          className={`flex ${compact ? "size-5 @md:size-6" : "size-6"} shrink-0 items-center justify-center rounded-md text-small font-bold leading-none ${STYLE[r]} ${
             i === last ? "ring-2 ring-fg/70" : ""
           }`}
         >

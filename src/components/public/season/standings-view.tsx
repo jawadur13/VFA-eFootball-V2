@@ -2,6 +2,9 @@ import Link from "next/link";
 import { listCompetitions } from "@/server/public/competitions";
 import { getCompetitionTables } from "@/server/public/standings";
 import { StandingsTable } from "@/components/public/standings-table";
+import { StandingsPanel } from "@/components/public/season/standings-panel";
+import { tablesGridClass } from "@/components/public/standings-table.logic";
+import { cn } from "@/lib/utils";
 import { CompetitionBadge } from "@/components/public/competition-badge";
 import { EmptyState } from "@/components/public/empty-state";
 import { FilterBar, FilterSelect, SearchInput } from "@/components/ui/filters";
@@ -95,27 +98,40 @@ export async function StandingsView({
         <section key={competition.id} className="flex flex-col gap-3">
           <div className="flex items-center gap-2">
             <CompetitionBadge code={competition.code} slug={competition.slug} />
-            <Link
-              href={`${basePath}/competitions/${competition.slug}`}
-              className="text-subtitle font-display text-fg hover:underline"
-            >
-              {competition.name}
-            </Link>
+            <h2 className="text-subtitle font-display text-fg">
+              <Link
+                href={`${basePath}/competitions/${competition.slug}`}
+                className="hover:underline"
+              >
+                {competition.name}
+              </Link>
+            </h2>
           </div>
-          {tables.map((table) => (
-            <div key={table.label} className="flex flex-col gap-2">
-              {tables.length > 1 ? (
-                <h3 className="font-display text-body font-bold text-fg-body">
-                  {table.label}
-                </h3>
-              ) : null}
-              <StandingsTable
-                rows={table.rows}
-                adjustments={table.adjustments}
-                highlight={highlight}
-              />
-            </div>
-          ))}
+          {/* One league table gets a side panel from 1024px; several (groups) go two-up from 1920px. */}
+          <div
+            className={cn(
+              "grid items-start gap-4",
+              tablesGridClass(tables.length),
+              tables.length === 1 && "lg:grid-cols-[minmax(0,1fr)_16rem]",
+            )}
+          >
+            {tables.map((table) => (
+              <div key={table.label} className="flex min-w-0 flex-col gap-2">
+                {tables.length > 1 ? (
+                  <h3 className="font-display text-body font-bold text-fg-body">
+                    {table.label}
+                  </h3>
+                ) : null}
+                <StandingsTable
+                  rows={table.rows}
+                  adjustments={table.adjustments}
+                  highlight={highlight}
+                  caption={`${competition.name} standings${tables.length > 1 ? `, ${table.label}` : ""}`}
+                />
+              </div>
+            ))}
+            {tables.length === 1 ? <StandingsPanel rows={tables[0].rows} /> : null}
+          </div>
         </section>
       ))}
     </>
