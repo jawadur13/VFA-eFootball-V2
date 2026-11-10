@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { PageContainer } from "@/components/ui/page-container";
 import { listTeams } from "@/server/public/teams";
-import { TeamCrest } from "@/components/public/team-crest";
+import { ClubBadge } from "@/components/public/team-crest";
 import { EmptyState } from "@/components/public/empty-state";
-import { Badge } from "@/components/ui/badge";
+import { ChevronRight } from "lucide-react";
+import type { TeamSummary } from "@/server/public/teams";
 import { PageHeader } from "@/components/ui/page-header";
 import {
   FilterBar,
@@ -37,6 +38,9 @@ export default async function TeamsPage({
         ? (a.managerName ?? "zzz").localeCompare(b.managerName ?? "zzz")
         : a.name.localeCompare(b.name),
     );
+
+  const active = teams.filter((team) => !team.retired);
+  const former = teams.filter((team) => team.retired);
 
   const filtered = Boolean(q || params.status);
 
@@ -85,33 +89,64 @@ export default async function TeamsPage({
             )}
           </EmptyState>
         ) : (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {teams.map((team) => (
-              <Link
-                key={team.id}
-                data-slot="team-card"
-                href={`/teams/${team.slug}`}
-                className="flex items-center gap-3 rounded-xl bg-bg-elev p-4 shadow-e1 transition-colors hover:bg-bg-hover"
+          <>
+            {active.length > 0 ? (
+              <ul className={CREST_GRID} aria-label="Active clubs">
+                {active.map((team) => (
+                  <li key={team.id}>
+                    <TeamTile team={team} />
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+
+            {former.length > 0 ? (
+              <details
+                className="group flex flex-col gap-4"
+                // Opened when there is nothing else to look at.
+                open={active.length === 0 || params.status === "retired" || undefined}
               >
-                <TeamCrest name={team.name} logoUrl={team.logoUrl} size={44} />
-                <div className="flex min-w-0 flex-col">
-                  <span className="flex items-center gap-2 font-medium text-fg">
-                    <span className="truncate">{team.name}</span>
-                    {team.retired ? (
-                      <Badge variant="outline" className="shrink-0">
-                        Inactive
-                      </Badge>
-                    ) : null}
-                  </span>
-                  <span className="truncate text-body text-fg-muted">
-                    {team.managerName ?? "No manager assigned"}
-                  </span>
-                </div>
-              </Link>
-            ))}
-          </div>
+                <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg text-subtitle font-display text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
+                  <ChevronRight
+                    aria-hidden="true"
+                    className="size-5 text-fg-subtle transition-transform group-open:rotate-90 motion-reduce:transition-none"
+                  />
+                  Former clubs
+                  <span className="text-body font-normal text-fg-subtle">({former.length})</span>
+                </summary>
+                <ul className={CREST_GRID} aria-label="Former clubs">
+                  {former.map((team) => (
+                    <li key={team.id}>
+                      <TeamTile team={team} />
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            ) : null}
+          </>
         )}
       </div>
     </PageContainer>
+  );
+}
+
+/** 2 across on a phone, 3-4 on a tablet, 6 from `xl`. */
+const CREST_GRID =
+  "grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6";
+
+/** One club: the crest large, the name, and who runs it. The whole tile is the link. */
+function TeamTile({ team }: { team: TeamSummary }) {
+  return (
+    <Link
+      data-slot="team-card"
+      href={`/teams/${team.slug}`}
+      className="flex h-full min-h-44 flex-col items-center justify-center gap-2 rounded-xl bg-bg-elev p-4 text-center shadow-e1 transition-colors hover:bg-bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
+    >
+      <ClubBadge name={team.name} logoUrl={team.logoUrl} size={64} />
+      <span className="line-clamp-2 font-medium text-fg">{team.name}</span>
+      <span className="line-clamp-1 text-small text-fg-muted">
+        {team.managerName ?? "No manager assigned"}
+      </span>
+    </Link>
   );
 }

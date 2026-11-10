@@ -36,8 +36,12 @@ import { TeamCrest } from "@/components/public/team-crest";
 import { SocialRow } from "@/components/public/social-row";
 import { MatchList } from "@/components/public/match-list";
 import { TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { EmptyState } from "@/components/public/empty-state";
+import { socialLinks } from "@/lib/socials";
 import { Badge } from "@/components/ui/badge";
-import { EntityHeader } from "@/components/ui/page-header";
+import { ProfileCard, ProfileLayout } from "@/components/public/profile-layout";
+import { Skeleton } from "@/components/ui/skeleton";
+import { defaultTeamTab, visibleTeamTabs } from "./history.logic";
 import { OG_BASE } from "@/lib/og";
 
 /** Every club is known at build time, so each profile prerenders. */
@@ -114,6 +118,9 @@ export default async function TeamProfilePage({
   */
   const formerManagers = manager ? [] : pastManagers;
 
+  const record = history.allTime;
+  const campaigns = history.seasons.length;
+
   return (
     <PageContainer kind="dashboard">
       <div className="flex flex-col gap-6">
@@ -128,69 +135,85 @@ export default async function TeamProfilePage({
             founded: team.founded,
           })}
         />
-        <EntityHeader
-          media={<TeamCrest name={team.name} logoUrl={team.logo_url} size={72} />}
-          title={team.name}
-          meta={
-            <>
-              <span>{team.short_name}</span>
-              {manager ? (
-                <Link
-                  href={`/managers/${manager.id}`}
-                  className="text-accent-blue hover:underline"
-                >
-                  {manager.name}
-                  {manager.nickname ? ` (${manager.nickname})` : ""}
-                </Link>
-              ) : null}
-              {formerManagers.map((past) =>
-                past.managerId ? (
-                  <Link
-                    key={past.managerId}
-                    href={`/managers/${past.managerId}`}
-                    className="text-accent-blue hover:underline"
-                  >
-                    {past.name}
-                  </Link>
-                ) : (
-                  <span key={past.name}>{past.name}</span>
-                ),
-              )}
-              {team.founded ? <span>Est. {team.founded}</span> : null}
-              {team.status === "retired" ? <Badge variant="outline">Inactive</Badge> : null}
-            </>
+        <ProfileLayout
+          aside={
+            <ProfileCard
+              media={<TeamCrest name={team.name} logoUrl={team.logo_url} size={72} />}
+              title={team.name}
+              meta={
+                <>
+                  <span>Code {team.short_name}</span>
+                  {manager ? (
+                    <Link
+                      href={`/managers/${manager.id}`}
+                      className="text-accent-blue hover:underline"
+                    >
+                      {manager.name}
+                      {manager.nickname ? ` (${manager.nickname})` : ""}
+                    </Link>
+                  ) : null}
+                  {formerManagers.map((past) =>
+                    past.managerId ? (
+                      <Link
+                        key={past.managerId}
+                        href={`/managers/${past.managerId}`}
+                        className="text-accent-blue hover:underline"
+                      >
+                        {past.name}
+                      </Link>
+                    ) : (
+                      <span key={past.name}>{past.name}</span>
+                    ),
+                  )}
+                  {team.founded ? <span>Est. {team.founded}</span> : null}
+                  {team.status === "retired" ? <Badge variant="outline">Inactive</Badge> : null}
+                </>
+              }
+              facts={
+                record.played > 0
+                  ? [
+                      { label: "Played", value: record.played },
+                      { label: "Won", value: record.won },
+                      { label: "Drawn", value: record.drawn },
+                      { label: "Lost", value: record.lost },
+                      { label: "Scored", value: record.goalsFor },
+                      { label: "Conceded", value: record.goalsAgainst },
+                      { label: "Win rate", value: `${record.winRate.toFixed(0)}%` },
+                    ]
+                  : undefined
+              }
+            />
           }
-        />
+        >
+          {/*
+            Counted from matches, not summed from tables — a knockout stage has no
+            table, so a sum of tables would lose every cup run the club ever had.
+            From `lg` the side card carries the same figures, so the tiles step aside.
+          */}
+          {record.played > 0 ? (
+            <section className="flex flex-col gap-2 lg:hidden">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h2 className="text-subtitle font-display text-fg">All-time record</h2>
+                <span className="text-small text-fg-subtle">
+                  {`All competitions, ${campaigns} campaign${campaigns === 1 ? "" : "s"}`}
+                </span>
+              </div>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                <StatTile label="Played" value={record.played} />
+                <StatTile label="Won" value={record.won} />
+                <StatTile label="Drawn" value={record.drawn} />
+                <StatTile label="Lost" value={record.lost} />
+                <StatTile label="Scored" value={record.goalsFor} />
+                <StatTile label="Conceded" value={record.goalsAgainst} />
+                <StatTile label="Win rate" value={`${record.winRate.toFixed(0)}%`} />
+              </div>
+            </section>
+          ) : null}
 
-        {/*
-          Counted from matches, not summed from tables — a knockout stage has no
-          table, so a sum of tables would lose every cup run the club ever had.
-        */}
-        {history.allTime.played > 0 ? (
-          <section className="flex flex-col gap-2">
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 className="text-subtitle font-display text-fg">All-time record</h2>
-              <span className="text-small text-fg-subtle">
-                {`All competitions, ${history.seasons.length} campaign${
-                  history.seasons.length === 1 ? "" : "s"
-                }`}
-              </span>
-            </div>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
-              <StatTile label="Played" value={history.allTime.played} />
-              <StatTile label="Won" value={history.allTime.won} />
-              <StatTile label="Drawn" value={history.allTime.drawn} />
-              <StatTile label="Lost" value={history.allTime.lost} />
-              <StatTile label="Scored" value={history.allTime.goalsFor} />
-              <StatTile label="Conceded" value={history.allTime.goalsAgainst} />
-              <StatTile label="Win rate" value={`${history.allTime.winRate.toFixed(0)}%`} />
-            </div>
-          </section>
-        ) : null}
-
-        <Suspense fallback={<ListSkeleton variant="rows" rows={6} />}>
-          <TeamTabs team={team} season={season} searchParams={searchParams} />
-        </Suspense>
+          <Suspense fallback={<ListSkeleton variant="rows" rows={6} />}>
+            <TeamTabs team={team} season={season} searchParams={searchParams} />
+          </Suspense>
+        </ProfileLayout>
       </div>
     </PageContainer>
   );
@@ -295,69 +318,93 @@ async function TeamTabs({
       return ascending ? by : -by;
     });
 
+  const visible = visibleTeamTabs({
+    squad: squad.length,
+    fixtures: fixtures.length,
+    hasHistory,
+    opponents: opponents.length,
+  });
+  const defaultTab = defaultTeamTab({ seasonMatches: matches.length, hasHistory });
+  const hasOverview = Boolean(honours.length > 0 || team.bio || socialLinks(team.socials).length > 0);
+
+  /*
+    Triggers are hidden when a tab is empty, but the panels are not: a link to
+    ?tab=squad still lands on a sentence rather than on nothing.
+  */
   return (
-    <UrlTabs defaultValue="overview">
-        <TabsList>
-          <TabsTrigger value="overview">Overview</TabsTrigger>
+    <UrlTabs defaultValue={defaultTab} className="group/tabs">
+      <TabsList>
+        <TabsTrigger value="overview">Overview</TabsTrigger>
+        {visible.includes("squad") ? (
           <TabsTrigger value="squad">Squad ({squad.length})</TabsTrigger>
-          <TabsTrigger value="fixtures">Fixtures</TabsTrigger>
-          <TabsTrigger value="results">This season</TabsTrigger>
-          {/*
-            A club whose every match is this season still has a history worth
-            opening once its squad is on record — which is the case for every
-            club in a league that re-drafts each year.
-          */}
-          {hasHistory ? (
-            <TabsTrigger value="history">
-              History{past.length > 0 ? ` (${past.length})` : ""}
-            </TabsTrigger>
-          ) : null}
-          {opponents.length > 0 ? (
-            <TabsTrigger value="opponents">Opponents ({opponents.length})</TabsTrigger>
-          ) : null}
-        </TabsList>
+        ) : null}
+        {visible.includes("fixtures") ? <TabsTrigger value="fixtures">Fixtures</TabsTrigger> : null}
+        <TabsTrigger value="results">This season</TabsTrigger>
+        {hasHistory ? (
+          <TabsTrigger value="history">
+            History{past.length > 0 ? ` (${past.length})` : ""}
+          </TabsTrigger>
+        ) : null}
+        {opponents.length > 0 ? (
+          <TabsTrigger value="opponents">Opponents ({opponents.length})</TabsTrigger>
+        ) : null}
+      </TabsList>
 
-        <TabsContent value="overview" className="flex flex-col gap-4">
-          <HonoursStrip honours={honours} />
-          {team.bio ? (
-            <p className="whitespace-pre-line text-fg-body">{team.bio}</p>
-          ) : (
-            <p className="text-fg-muted">No club bio yet.</p>
-          )}
-          <SocialRow socials={team.socials} />
-        </TabsContent>
+      {/* Shown the instant a tab is tapped, while the next one is fetched. */}
+      <div aria-hidden="true" className="hidden flex-col gap-2 group-aria-busy/tabs:flex">
+        {Array.from({ length: 6 }).map((_, index) => (
+          <Skeleton key={index} className="h-14 w-full rounded-xl" />
+        ))}
+      </div>
 
-        <TabsContent value="squad">
-          <SquadPanel squad={squad} shownSquad={shownSquad} squadQuery={squadQuery} />
-        </TabsContent>
+      <TabsContent value="overview" className="flex flex-col gap-4 group-aria-busy/tabs:hidden">
+        <HonoursStrip honours={honours} />
+        {team.bio ? <p className="max-w-prose whitespace-pre-line text-fg-body">{team.bio}</p> : null}
+        <SocialRow socials={team.socials} />
+        {!hasOverview ? (
+          <EmptyState>
+            Nothing to show here yet. Results and history are in the other tabs.
+          </EmptyState>
+        ) : null}
+      </TabsContent>
 
-        <TabsContent value="fixtures">
-          <MatchList matches={fixtures} empty="No upcoming fixtures." />
-        </TabsContent>
+      <TabsContent value="squad" className="group-aria-busy/tabs:hidden">
+        <SquadPanel squad={squad} shownSquad={shownSquad} squadQuery={squadQuery} />
+      </TabsContent>
 
-        <TabsContent value="results">
-          <MatchList
-            matches={results}
-            empty={
-              past.length > 0
-                ? "Nothing this season yet — the History tab has everything before it."
-                : "No results yet."
-            }
+      <TabsContent value="fixtures" className="group-aria-busy/tabs:hidden">
+        <MatchList matches={fixtures} empty="No upcoming fixtures." />
+      </TabsContent>
+
+      <TabsContent value="results" className="group-aria-busy/tabs:hidden">
+        <MatchList
+          matches={results}
+          empty={
+            past.length > 0
+              ? "Nothing this season yet — the History tab has everything before it."
+              : "No results yet."
+          }
+        />
+      </TabsContent>
+
+      {hasHistory ? (
+        <TabsContent value="history" className="flex flex-col gap-6 group-aria-busy/tabs:hidden">
+          <HistoryPanel
+            teamId={team.id}
+            history={history}
+            seasonSquads={seasonSquads}
+            searchedMatches={searchedMatches}
+            allMatches={allMatches}
+            q={q}
           />
         </TabsContent>
+      ) : null}
 
-        {hasHistory ? (
-          <TabsContent value="history" className="flex flex-col gap-6">
-            <HistoryPanel history={history} seasonSquads={seasonSquads} searchedMatches={searchedMatches} allMatches={allMatches} q={q} />
-          </TabsContent>
-        ) : null}
-
-        {opponents.length > 0 ? (
-          <TabsContent value="opponents" className="flex flex-col gap-3">
-            <OpponentsPanel team={team} searchedOpponents={searchedOpponents} />
-          </TabsContent>
-        ) : null}
-      </UrlTabs>
+      {opponents.length > 0 ? (
+        <TabsContent value="opponents" className="flex flex-col gap-3 group-aria-busy/tabs:hidden">
+          <OpponentsPanel team={team} searchedOpponents={searchedOpponents} />
+        </TabsContent>
+      ) : null}
+    </UrlTabs>
   );
 }
-
