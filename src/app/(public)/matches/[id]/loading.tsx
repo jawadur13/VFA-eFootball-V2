@@ -6,7 +6,7 @@ import {
 /** Same shape as the page: breadcrumb, a hero of the same height, then the two columns. */
 export default function Loading() {
   return (
-    <LoadingShell container="dashboard" label="Loading match…">
+    <LoadingShell container="dashboard" label="Loading match…" className="min-h-dvh">
       <Skeleton className="h-6 w-56 max-w-full app:hidden" />
       <div className="flex flex-col gap-4 overflow-hidden rounded-2xl bg-bg-elev p-4 shadow-e2 sm:gap-6 sm:p-8 wide:p-10">
         <div className="flex flex-col items-center gap-1">
