@@ -32,6 +32,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Local agent worktrees and their notes (git-excluded scratch).
+    ".claude/**",
+    ".superpowers/**",
   ]),
 ]);
 
