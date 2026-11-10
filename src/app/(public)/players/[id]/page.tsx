@@ -10,6 +10,7 @@ import { notFound } from "next/navigation";
 import { getCurrentSeason } from "@/server/public/seasons";
 import { getPlayer } from "@/server/public/teams";
 import {
+  getLeaderboard,
   getPlayerStats,
   getPlayerMotmCount,
   getPlayerCareer,
@@ -29,7 +30,8 @@ import {
 } from "@/components/ui/table";
 import { PlayerAvatar } from "@/components/public/player-avatar";
 import { ProfileCard, ProfileLayout } from "@/components/public/profile-layout";
-import { seasonLabel } from "@/lib/labels";
+import { ordinal, seasonLabel } from "@/lib/labels";
+import { leagueRank } from "@/lib/rank";
 import { StatTile } from "@/components/ui/stat";
 import { DEFAULT_OG_IMAGE, OG_BASE } from "@/lib/og";
 
@@ -69,7 +71,7 @@ export default async function PlayerPage({
   const [player, season] = await Promise.all([getPlayer(id), getCurrentSeason()]);
   if (!player) notFound();
 
-  const [stats, honours, motm, awards, career] = await Promise.all([
+  const [stats, honours, motm, awards, career, scorers, assisters] = await Promise.all([
     season
       ? getPlayerStats(player.id, season.id)
       : Promise.resolve({ goals: 0, assists: 0, involvement: 0, perCompetition: [] }),
@@ -77,7 +79,14 @@ export default async function PlayerPage({
     getPlayerMotmCount(player.id),
     getPlayerAwardCounts(player.id),
     getPlayerCareer(player.id),
+    // The season's boards, already cached for the Stats page; the player's place on them.
+    season ? getLeaderboard({ seasonId: season.id, metric: "goals", limit: 1000 }) : Promise.resolve([]),
+    season ? getLeaderboard({ seasonId: season.id, metric: "assists", limit: 1000 }) : Promise.resolve([]),
   ]);
+  const ranks = [
+    { label: "Goals", rank: leagueRank(scorers, player.id, "goals") },
+    { label: "Assists", rank: leagueRank(assisters, player.id, "assists") },
+  ].flatMap((row) => (row.rank ? [{ label: row.label, ...row.rank }] : []));
 
   const team = player.teams;
   // No current club: the most recent spell on record (the career list is newest first).
@@ -191,6 +200,25 @@ export default async function PlayerPage({
               />
             ) : null}
           </div>
+
+          {/* Place on this season's boards; only where the player has any. */}
+          {season && ranks.length > 0 ? (
+            <section data-slot="season-ranks" className="flex flex-col gap-3">
+              <h2 className="text-subtitle font-display text-fg">
+                {seasonLabel(season.number)} ranking
+              </h2>
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                {ranks.map((row) => (
+                  <StatTile
+                    key={row.label}
+                    label={`${row.label} rank`}
+                    value={`${row.tied ? "=" : ""}${ordinal(row.rank)}`}
+                    hint={`of ${row.of} ${row.label === "Goals" ? "scorers" : "assisters"}`}
+                  />
+                ))}
+              </div>
+            </section>
+          ) : null}
 
           {career.seasons.length > 0 ? (
             <section className="flex flex-col gap-3">
