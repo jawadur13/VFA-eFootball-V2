@@ -11,6 +11,7 @@ import { ClubTable } from "./ClubTable";
 import { BidHistory } from "./BidHistory";
 import { BidPanel } from "./BidPanel";
 import { ConfirmAction } from "@/components/ui/confirm-action";
+import { lastSaleOf, newerSaleSince, type SaleId } from "../lib/undo";
 
 /** The admin's live desk: pause/resume, pick, re-queue, undo, finish, settings, bid on behalf. */
 export function AdminDesk({ auctionId }: { auctionId: string }) {
@@ -20,6 +21,8 @@ export function AdminDesk({ auctionId }: { auctionId: string }) {
   const [onBehalf, setOnBehalf] = useState("");
   const [fields, setFields] = useState<{ timer: string; step: string; gap: string } | null>(null);
   const [saved, setSaved] = useState(false);
+  /** The sale the open "Undo last sale" dialog is about; null while it is closed. */
+  const [undoFor, setUndoFor] = useState<SaleId | null>(null);
   const router = useRouter();
   const status = snap?.auction.status;
 
@@ -75,6 +78,8 @@ export function AdminDesk({ auctionId }: { auctionId: string }) {
     return { error: r.error };
   };
   const nothingSold = !snap.lots.some((l) => l.status === "sold");
+  // A sale that landed while the undo dialog was open: Confirm would undo that one instead.
+  const newerSale = newerSaleSince(undoFor, lastSaleOf(snap.lots));
   const queued = snap.lots.filter((l) => l.status === "queued").sort((x, y) => x.order_no - y.order_no);
   const unsold = snap.lots.filter((l) => l.status === "unsold").sort((x, y) => x.order_no - y.order_no);
 
@@ -138,6 +143,9 @@ export function AdminDesk({ auctionId }: { auctionId: string }) {
           pendingLabel={L.en.undoing}
           onConfirm={() => confirmed("auction_undo_last")}
           successMessage={L.en.undoDone}
+          onOpenChange={(open) => setUndoFor(open ? lastSaleOf(snap.lots) : null)}
+          notice={newerSale ? L.en.undoNewer : undefined}
+          confirmDisabled={newerSale}
         />
         <ConfirmAction
           trigger={

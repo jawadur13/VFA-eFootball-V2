@@ -124,15 +124,21 @@ export function AuctionSetup({
   lots: SetupLot[];
   categories: SetupCategory[];
 }) {
-  const router = useRouter();
   const params = useSearchParams();
   const requested = params.get("tab") ?? "";
   const tab = TAB_IDS.includes(requested) ? requested : "clubs";
+  /*
+    Shallow: the tab is in the URL (shareable, survives a refresh) but switching
+    must not refetch the server page. Next integrates the native
+    `history.replaceState` with its router, so `useSearchParams` above updates
+    and `value={tab}` follows at once (guides/single-page-applications.md,
+    "Shallow routing"). `router.replace` would round-trip to the server first.
+  */
   return (
     <Tabs value={tab} onValueChange={(v) => {
         const next = new URLSearchParams(params.toString());
         next.set("tab", v);
-        router.replace(`?${next.toString()}`, { scroll: false });
+        window.history.replaceState(null, "", `?${next.toString()}`);
       }}>
       <TabsList>
         <TabsTrigger value="clubs">Clubs</TabsTrigger>

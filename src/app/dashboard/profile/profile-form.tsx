@@ -1,18 +1,14 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
-import { toast } from "sonner";
 import { updateOwnProfile } from "../actions";
 import type { ManagerProfile } from "@/server/manager";
-import type { ActionResult } from "@/server/admin/shared";
+import { useToastAction } from "@/components/admin/use-toast-action";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ImageUpload } from "@/components/admin/image-upload";
 import { BioField } from "@/components/dashboard/bio-field";
 import { SocialFields } from "@/components/dashboard/social-fields";
-
-const initial: ActionResult = { error: null };
 
 /**
  * A manager's own profile, edited by the manager.
@@ -27,16 +23,8 @@ const initial: ActionResult = { error: null };
  * nobody else's folder.
  */
 export function ProfileForm({ manager }: { manager: ManagerProfile }) {
-  const [state, action, pending] = useActionState(updateOwnProfile, initial);
-  const wasPending = useRef(false);
-
-  useEffect(() => {
-    if (wasPending.current && !pending) {
-      if (state.error) toast.error(state.error);
-      else toast.success("Profile saved.");
-    }
-    wasPending.current = pending;
-  }, [pending, state]);
+  // Toasts the outcome: the success line, or the error (the form has no inline error).
+  const [action, pending] = useToastAction(updateOwnProfile, "Profile saved.");
 
   const socials = manager.socials ?? {};
 

@@ -33,6 +33,12 @@ export type ConfirmActionProps = {
   onConfirm: () => Promise<Result>;
   successMessage?: string;
   undo?: { label?: string; run: () => Promise<Result> };
+  /** Told when the dialog opens or closes, e.g. to capture what it is about. */
+  onOpenChange?: (open: boolean) => void;
+  /** A line shown above the buttons (a warning that something changed). */
+  notice?: ReactNode;
+  /** Keeps Confirm disabled, on top of `phrase` and the pending state. */
+  confirmDisabled?: boolean;
 };
 
 /**
@@ -51,6 +57,9 @@ export function ConfirmAction({
   onConfirm,
   successMessage,
   undo,
+  onOpenChange: notifyOpenChange,
+  notice,
+  confirmDisabled = false,
 }: ConfirmActionProps) {
   const [open, setOpen] = useState(false);
   const [typed, setTyped] = useState("");
@@ -58,10 +67,11 @@ export function ConfirmAction({
   const [pending, startTransition] = useTransition();
   const inputId = useId();
   const errorId = useId();
-  const ok = phraseMatches(phrase, typed);
+  const ok = phraseMatches(phrase, typed) && !confirmDisabled;
 
   function reset(next: boolean) {
     setOpen(next);
+    notifyOpenChange?.(next);
     if (!next) {
       setTyped("");
       setError(null);
@@ -149,6 +159,11 @@ export function ConfirmAction({
                 aria-describedby={error ? errorId : undefined}
               />
             </div>
+          ) : null}
+          {notice ? (
+            <p className="text-body text-warning" role="alert">
+              {notice}
+            </p>
           ) : null}
           {error ? (
             <p id={errorId} className="text-body text-danger" role="alert">
