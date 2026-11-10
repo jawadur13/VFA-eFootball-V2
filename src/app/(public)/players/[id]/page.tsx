@@ -7,7 +7,7 @@ import { person } from "@/lib/structured-data";
 import { listPlayers } from "@/server/public/teams";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getCurrentSeason } from "@/server/public/seasons";
+import { getCurrentSeason, listSeasons } from "@/server/public/seasons";
 import { getPlayer } from "@/server/public/teams";
 import {
   getLeaderboard,
@@ -68,8 +68,14 @@ export default async function PlayerPage({
 }) {
   const { id } = await params;
   if (isNoParam(id)) notFound();
-  const [player, season] = await Promise.all([getPlayer(id), getCurrentSeason()]);
+  const [player, season, seasons] = await Promise.all([
+    getPlayer(id),
+    getCurrentSeason(),
+    listSeasons(),
+  ]);
   if (!player) notFound();
+  // Between seasons nothing is live; the ranking then speaks for the season just finished.
+  const rankSeason = season ?? seasons.find((s) => s.status === "completed") ?? null;
 
   const [stats, honours, motm, awards, career, scorers, assisters] = await Promise.all([
     season
@@ -80,8 +86,8 @@ export default async function PlayerPage({
     getPlayerAwardCounts(player.id),
     getPlayerCareer(player.id),
     // The season's boards, already cached for the Stats page; the player's place on them.
-    season ? getLeaderboard({ seasonId: season.id, metric: "goals", limit: 1000 }) : Promise.resolve([]),
-    season ? getLeaderboard({ seasonId: season.id, metric: "assists", limit: 1000 }) : Promise.resolve([]),
+    rankSeason ? getLeaderboard({ seasonId: rankSeason.id, metric: "goals", limit: 1000 }) : Promise.resolve([]),
+    rankSeason ? getLeaderboard({ seasonId: rankSeason.id, metric: "assists", limit: 1000 }) : Promise.resolve([]),
   ]);
   const ranks = [
     { label: "Goals", rank: leagueRank(scorers, player.id, "goals") },
@@ -202,10 +208,10 @@ export default async function PlayerPage({
           </div>
 
           {/* Place on this season's boards; only where the player has any. */}
-          {season && ranks.length > 0 ? (
+          {rankSeason && ranks.length > 0 ? (
             <section data-slot="season-ranks" className="flex flex-col gap-3">
               <h2 className="text-subtitle font-display text-fg">
-                {seasonLabel(season.number)} ranking
+                {seasonLabel(rankSeason.number)} ranking
               </h2>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                 {ranks.map((row) => (
