@@ -12,7 +12,7 @@ export default function Loading() {
       <FilterBarSkeleton controls={["sm:w-72"]} />
       <div className="flex flex-col gap-4">
         <div className="flex flex-col overflow-hidden rounded-xl bg-bg-elev shadow-e1 lg:flex-row">
-          <Skeleton className="aspect-video w-full rounded-none sm:aspect-[21/9] lg:h-auto lg:min-h-72 lg:w-3/5" />
+          <Skeleton className="aspect-[5/2] w-full rounded-none sm:aspect-[3/1] lg:h-auto lg:min-h-72 lg:w-3/5" />
           <div className="flex flex-col gap-3 p-5 lg:flex-1 lg:justify-center lg:p-8">
             <Skeleton className="h-4 w-24" />
             <Skeleton className="h-8 w-3/4" />

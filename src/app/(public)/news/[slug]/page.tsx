@@ -112,7 +112,7 @@ export default async function ArticlePage({
       {more.length > 0 ? (
         <aside
           aria-labelledby="more-news"
-          className="absolute inset-y-0 left-full ml-2 hidden w-60 xl:block"
+          className="absolute inset-y-0 left-full ml-2 hidden w-52 xl:block"
         >
           <div className="sticky top-24 flex flex-col gap-3">
             <h2 id="more-news" className="text-subtitle font-display text-fg">

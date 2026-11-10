@@ -14,7 +14,7 @@ type Article = {
 /**
  * One news story, three shapes (spec H2).
  *
- * - `featured`: the lead of /news. A wide cropped band, then the title.
+ * - `featured`: the lead of /news. A wide cropped band (anchored to the bottom, away from the headline most covers carry at the top), then the title.
  * - `row`: the compact list. A fixed 16:9 thumbnail on the left, text beside.
  * - `tile`: a card in a grid (the home page's "Latest news").
  *
@@ -48,7 +48,7 @@ export function NewsCard({
         height={height}
         sizes={sizes}
         preload={priority}
-        className={cn("w-full object-cover", box)}
+        className={cn("w-full object-cover object-bottom", box)}
       />
     ) : (
       <div aria-hidden="true" className={cn("w-full bg-bg-hover", box)} />
@@ -118,7 +118,7 @@ export function NewsCard({
           1200,
           514,
           "(max-width: 1024px) 100vw, 60vw",
-          "aspect-video sm:aspect-[21/9] lg:h-full lg:min-h-72",
+          "aspect-[5/2] sm:aspect-[3/1] lg:h-full lg:min-h-72",
         )}
       </div>
       <div className="flex flex-col gap-2 p-5 lg:justify-center lg:p-8">
