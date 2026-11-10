@@ -11,7 +11,7 @@ import { Markdown } from "@/components/markdown";
 import { notFound } from "next/navigation";
 import { getArticle } from "@/server/public/content";
 import { DEFAULT_OG_IMAGE, OG_BASE } from "@/lib/og";
-import { formatLeague } from "@/lib/league-time";
+import { formatDate } from "@/lib/labels";
 
 export async function generateStaticParams() {
   return atLeastOne((await listNews()).map((article) => ({ slug: article.slug })), "slug");
@@ -47,13 +47,19 @@ export default async function ArticlePage({
   const article = await getArticle(slug);
   if (!article) notFound();
 
+  // Recent stories for the side panel: the list is already loaded (and cached)
+  // for generateStaticParams, so this is no new read.
+  const more = (await listNews())
+    .filter((other) => other.slug !== slug)
+    .slice(0, 5);
+
   const publishedAt = article.published_at
-    ? formatLeague(article.published_at, "date")
+    ? formatDate(article.published_at)
     : null;
 
   return (
-    <PageContainer kind="reading">
-      <article className="mx-auto flex w-full max-w-3xl flex-col gap-6">
+    <PageContainer kind="reading" className="relative">
+      <article className="flex w-full flex-col gap-6">
         <ScreenTitle title={article.title} />
         <Breadcrumbs items={[{ label: "News", href: "/news" }, { label: article.title }]} />
         <JsonLd
@@ -90,7 +96,7 @@ export default async function ArticlePage({
             width={1200}
             height={675}
             preload
-            sizes="(max-width: 768px) 100vw, 768px"
+            sizes="(max-width: 720px) 100vw, 720px"
             className="aspect-video w-full rounded-xl object-cover"
           />
         ) : null}
@@ -100,6 +106,39 @@ export default async function ArticlePage({
             <script> is words. */}
         <Markdown source={article.body} rich className="gap-4 leading-relaxed" />
       </article>
+
+      {/* From xl there is room in the right margin of the 720px column: a
+          sticky list of other stories, out of the way of the text. */}
+      {more.length > 0 ? (
+        <aside
+          aria-labelledby="more-news"
+          className="absolute inset-y-0 left-full ml-2 hidden w-60 xl:block"
+        >
+          <div className="sticky top-24 flex flex-col gap-3">
+            <h2 id="more-news" className="text-subtitle font-display text-fg">
+              More news
+            </h2>
+            <ul className="flex flex-col gap-1">
+              {more.map((other) => (
+                <li key={other.id}>
+                  <Link
+                    href={`/news/${other.slug}`}
+                    className="flex flex-col gap-0.5 rounded-md p-2 transition-colors hover:bg-bg-hover"
+                  >
+                    <span className="text-small text-fg-subtle">
+                      {other.publishedAt ? formatDate(other.publishedAt) : ""}
+                    </span>
+                    <span className="line-clamp-3 text-body text-fg">{other.title}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <Link href="/news" className="px-2 text-body text-accent-blue hover:underline">
+              All news →
+            </Link>
+          </div>
+        </aside>
+      ) : null}
     </PageContainer>
   );
 }

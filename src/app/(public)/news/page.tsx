@@ -1,33 +1,36 @@
 import Link from "next/link";
 import { PageContainer } from "@/components/ui/page-container";
-import { RemoteImage } from "@/components/public/remote-image";
 import { listNews } from "@/server/public/content";
 import { EmptyState } from "@/components/public/empty-state";
+import { NewsCard } from "@/components/public/news-card";
+import { Pagination, parsePage } from "@/components/public/pagination";
 import { PageHeader } from "@/components/ui/page-header";
 import { FilterBar, SearchInput } from "@/components/ui/filters";
-import { matchesText } from "@/lib/filter";
-import { formatLeague } from "@/lib/league-time";
+import { carryParams } from "@/lib/list-params";
+import { filterNews, paginate, parseYear, yearOptions } from "@/lib/news-list";
+import { YearChips } from "./year-chips";
 
 export const metadata = { title: "News" };
-
-function formatDate(iso: string | null) {
-  if (!iso) return "";
-  return formatLeague(iso, "date");
-}
 
 export default async function NewsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string }>;
+  searchParams: Promise<{ q?: string; year?: string; page?: string }>;
 }) {
-  const q = ((await searchParams).q ?? "").trim();
+  const params = await searchParams;
+  const q = (params.q ?? "").trim();
   const all = await listNews();
 
-  // The standfirst as well as the headline — a headline is easy to forget.
-  const articles = all.filter((article) =>
-    matchesText([article.title, article.excerpt], q),
-  );
-  const [lead, ...rest] = articles;
+  const years = yearOptions(all);
+  const year = parseYear(params.year, years);
+
+  const matching = filterNews(all, { q, year });
+  const { items, page, pageCount, hasMore } = paginate(matching, parsePage(params.page));
+  const filtered = Boolean(q || year);
+
+  // Only the first page has a lead: from page 2 on, every story is a row.
+  const lead = page === 1 ? items[0] : undefined;
+  const rows = lead ? items.slice(1) : items;
 
   return (
     <PageContainer kind="data">
@@ -35,18 +38,21 @@ export default async function NewsPage({
         <PageHeader
           title="News"
           description={
-            q
-              ? `${articles.length} of ${all.length} articles.`
+            filtered
+              ? `${matching.length} of ${all.length} articles.`
               : "Announcements and reports from the VFA."
           }
         />
 
-        <FilterBar params={["q"]} search={<SearchInput placeholder="Search news" />} />
+        <div className="flex flex-col gap-3">
+          <FilterBar params={["q"]} search={<SearchInput placeholder="Search news" />} />
+          {years.length > 1 ? <YearChips years={years} current={year} /> : null}
+        </div>
 
-        {articles.length === 0 ? (
+        {matching.length === 0 ? (
           <EmptyState>
-            {q ? (
-              "No article matches that. Try a shorter search."
+            {filtered ? (
+              "No article matches that. Try a shorter search, or all years."
             ) : (
               <>
                 No articles published yet.{" "}
@@ -58,62 +64,23 @@ export default async function NewsPage({
             )}
           </EmptyState>
         ) : (
-          <div className="flex flex-col gap-6">
-            <Link
-              href={`/news/${lead.slug}`}
-              data-slot="news-card"
-              className="flex flex-col gap-3 rounded-xl bg-bg-elev shadow-e1 p-5 transition-colors hover:bg-bg-hover"
-            >
-              {lead.coverUrl ? (
-                <RemoteImage
-                  src={lead.coverUrl}
-                  alt=""
-                  width={1200}
-                  height={675}
-                  preload
-                  sizes="(max-width: 1024px) 100vw, 800px"
-                  className="aspect-video w-full rounded-lg object-cover"
-                />
-              ) : null}
-              <span className="text-small text-fg-subtle">
-                {formatDate(lead.publishedAt)}
-              </span>
-              <h2 className="text-title font-display text-fg">{lead.title}</h2>
-              {lead.excerpt ? <p className="text-fg-body">{lead.excerpt}</p> : null}
-            </Link>
-
-            {rest.length > 0 ? (
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {rest.map((article) => (
-                  <Link
-                    key={article.id}
-                    data-slot="news-card"
-                    href={`/news/${article.slug}`}
-                    className="flex flex-col gap-2 rounded-xl bg-bg-elev shadow-e1 p-4 transition-colors hover:bg-bg-hover"
-                  >
-                    {article.coverUrl ? (
-                      <RemoteImage
-                        src={article.coverUrl}
-                        alt=""
-                        width={600}
-                        height={338}
-                        sizes="(max-width: 640px) 100vw, 320px"
-                        className="aspect-video w-full rounded-md object-cover"
-                      />
-                    ) : null}
-                    <span className="text-small text-fg-subtle">
-                      {formatDate(article.publishedAt)}
-                    </span>
-                    <h3 className="text-subtitle font-display text-fg">{article.title}</h3>
-                    {article.excerpt ? (
-                      <p className="line-clamp-3 text-body text-fg-muted">
-                        {article.excerpt}
-                      </p>
-                    ) : null}
-                  </Link>
+          <div className="flex flex-col gap-4">
+            {lead ? <NewsCard article={lead} variant="featured" priority /> : null}
+            {rows.length > 0 ? (
+              <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 lg:gap-4">
+                {rows.map((article) => (
+                  <NewsCard key={article.id} article={article} variant="row" />
                 ))}
               </div>
             ) : null}
+            <Pagination
+              basePath="/news"
+              page={page}
+              hasMore={hasMore}
+              pages={pageCount}
+              params={carryParams(params, ["q", "year"])}
+              className="pt-2"
+            />
           </div>
         )}
       </div>
