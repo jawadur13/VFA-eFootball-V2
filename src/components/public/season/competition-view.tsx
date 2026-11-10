@@ -13,6 +13,9 @@ import { Bracket, type BracketMatch } from "@/components/public/bracket";
 import { EmptyState } from "@/components/public/empty-state";
 import { EntityHeader } from "@/components/ui/page-header";
 import { getCompetitionAward } from "@/server/public/awards";
+import { listSeasonHonours } from "@/server/public/honours";
+import { getSeasonFinals } from "@/server/public/competitions";
+import { CompetitionWinners } from "@/components/public/season/competition-winners";
 import { Star } from "lucide-react";
 
 /**
@@ -31,12 +34,18 @@ export async function CompetitionView({
   archived: boolean;
 }) {
   const meta = COMPETITION_META[competition.code];
-  const [stages, matches, tables, award] = await Promise.all([
+  const [stages, matches, tables, award, seasonHonours, finals] = await Promise.all([
     getStages(competition.id),
     getCompetitionMatches(competition.id),
     getCompetitionTables(competition.id),
     getCompetitionAward(competition.id),
+    listSeasonHonours(),
+    getSeasonFinals(competition.seasonId),
   ]);
+  const honours =
+    seasonHonours
+      .flatMap((season) => season.competitions)
+      .find((entry) => entry.competitionId === competition.id) ?? null;
 
   /*
     This is the one reader that fetches ties as well as games, because it draws
@@ -98,6 +107,17 @@ export async function CompetitionView({
           </>
         }
       />
+
+      {/* Written when the season closes, so a competition still in play has none of it. */}
+      {honours ? (
+        <CompetitionWinners
+          champion={honours.champion}
+          runnerUp={honours.runnerUp}
+          topScorers={honours.topScorers}
+          topAssisters={honours.topAssisters}
+          final={finals.get(competition.id) ?? null}
+        />
+      ) : null}
 
       {/* Once the tournament has one — the honours board carries it too. */}
       {award ? (
