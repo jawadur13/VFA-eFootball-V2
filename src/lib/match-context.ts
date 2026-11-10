@@ -22,7 +22,8 @@ export function stagePath(input: {
 
   const here = roundLabel ?? `Round ${roundNumber}`;
   const next = rounds
-    .filter((r) => r.number > roundNumber)
+    // A third-place playoff is where the losers go, not the next step for the winner.
+    .filter((r) => r.number > roundNumber && !/third/i.test(r.label ?? ""))
     .sort((a, b) => a.number - b.number)[0];
 
   const head = aggregate ? `${here} · agg. ${aggregate.home}–${aggregate.away}` : here;

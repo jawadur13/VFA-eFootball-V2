@@ -44,6 +44,21 @@ describe("stagePath", () => {
     expect(stagePath({ roundNumber: 1, roundLabel: "X", rounds: [], aggregate: null })).toBeNull();
   });
 
+  it("never points the winner at a third-place playoff", () => {
+    expect(
+      stagePath({
+        roundNumber: 2,
+        roundLabel: "Semi Final",
+        rounds: [
+          { number: 2, label: "Semi Final" },
+          { number: 3, label: "Third Place Playoff" },
+          { number: 4, label: "Final" },
+        ],
+        aggregate: null,
+      }),
+    ).toBe("Semi Final → Final");
+  });
+
   it("skips gaps in round numbers", () => {
     expect(
       stagePath({
