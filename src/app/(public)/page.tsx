@@ -23,6 +23,34 @@ import { Badge } from "@/components/ui/badge";
 import { DEFAULT_OG_IMAGE, OG_BASE } from "@/lib/og";
 import { formatLeague } from "@/lib/league-time";
 import { AuctionHomeBanner } from "@/features/auction/promo-links"; // Season 09 auction — temporary
+import { AUCTION_SEASON } from "@/features/auction/promo";
+import { HomeAuctionLink } from "@/components/public/home-auction-link";
+import { listTeams } from "@/server/public/teams";
+import { auctionSeasonNumber, offSeasonBody } from "@/lib/off-season";
+import { cn } from "@/lib/utils";
+
+/** A section's "All …" link: 44px tall on a touch screen, a text line elsewhere. */
+function SectionLink({
+  href,
+  className,
+  children,
+}: {
+  href: string;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <Link
+      href={href}
+      className={cn(
+        "inline-flex items-center rounded-md text-body text-accent-blue hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring pointer-coarse:min-h-11",
+        className,
+      )}
+    >
+      {children}
+    </Link>
+  );
+}
 
 /*
   The one page that has to name its own canonical URL.
@@ -67,6 +95,7 @@ export default async function Home() {
     form,
     seasons,
     vplTables,
+    teams,
   ] = await Promise.all([
       competitionsPromise,
       getCurrentGameweek(season.id),
@@ -77,6 +106,7 @@ export default async function Home() {
       getSeasonForm(season.id),
       listSeasonHonours(),
       vplTablesPromise,
+      listTeams(),
     ]);
 
   // The lead article carries the hero when it has a cover; the rest are cards.
@@ -144,145 +174,145 @@ export default async function Home() {
 
         <AuctionHomeBanner />
 
-        {/* What is happening now — the reason most people open the site. */}
-        {fixtures.length > 0 || results.length > 0 ? (
-          <section className="flex flex-col gap-4">
-            <div className="flex flex-wrap items-end justify-between gap-3">
-              <div>
-                <h2 className="text-title font-display text-fg">
-                  {gameweek ? (gameweek.name ?? `Gameweek ${gameweek.number}`) : "Matches"}
-                </h2>
-                {gameweek ? (
-                  <p className="text-small text-fg-muted">
-                    Deadline {formatDeadline(gameweek.deadline)}
-                  </p>
-                ) : null}
-              </div>
-              <div className="flex flex-wrap gap-4">
-                <Link
-                  href="/results"
-                  className="text-body text-accent-blue hover:underline"
-                >
-                  All results →
-                </Link>
-                <Link
-                  href="/fixtures"
-                  className="text-body text-accent-blue hover:underline"
-                >
-                  All fixtures →
-                </Link>
-                <Link
-                  href="/schedule"
-                  className="text-body text-accent-blue hover:underline"
-                >
-                  Schedule →
-                </Link>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-              <div className="flex flex-col gap-3">
-                <h3 className="text-small font-medium tracking-wide text-fg-subtle uppercase">
-                  Latest results
-                </h3>
-                {results.length > 0 ? (
-                  results.map((match) => <MatchCard key={match.id} match={match} />)
-                ) : (
-                  <EmptyState>No results yet.</EmptyState>
-                )}
-              </div>
-              <div className="flex flex-col gap-3">
-                <h3 className="text-small font-medium tracking-wide text-fg-subtle uppercase">
-                  Next up
-                </h3>
-                {fixtures.length > 0 ? (
-                  fixtures.map((match) => <MatchCard key={match.id} match={match} />)
-                ) : (
-                  <EmptyState>No fixtures published.</EmptyState>
-                )}
-              </div>
-            </div>
-          </section>
-        ) : null}
-
-        {/* Who is scoring, and who is on a run. */}
-        {scorers.length > 0 || hottest.length > 0 ? (
-          <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            {scorers.length > 0 ? (
-              <div className="flex flex-col gap-3 rounded-xl bg-bg-elev p-5 shadow-e1">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="text-subtitle font-display text-fg">Golden Boot race</h2>
-                  <Link
-                    href="/stats"
-                    className="text-small text-accent-blue hover:underline"
-                  >
-                    All scorers →
-                  </Link>
+        {/*
+          The three-column dashboard (spec §5.3): the round, the table, then who
+          is scoring. Two columns from md, one on a phone. Each panel is its own
+          section, so one with nothing to show just leaves the grid.
+        */}
+        <div className="grid grid-cols-1 gap-x-6 gap-y-10 md:grid-cols-2 xl:grid-cols-3 xl:items-start">
+          {/* What is happening now — the reason most people open the site. */}
+          {fixtures.length > 0 || results.length > 0 ? (
+            <section className="flex flex-col gap-4 md:col-span-2 xl:col-span-1">
+              <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
+                <div>
+                  <h2 className="text-title font-display text-fg">
+                    {gameweek ? (gameweek.name ?? `Gameweek ${gameweek.number}`) : "Matches"}
+                  </h2>
+                  {gameweek ? (
+                    <p className="text-small text-fg-muted">
+                      Deadline {formatDeadline(gameweek.deadline)}
+                    </p>
+                  ) : null}
                 </div>
+                <div className="flex flex-wrap gap-x-4">
+                  <SectionLink href="/results">All results →</SectionLink>
+                  <SectionLink href="/fixtures">All fixtures →</SectionLink>
+                  <SectionLink href="/schedule">Schedule →</SectionLink>
+                </div>
+              </div>
 
-                <ol className="flex flex-col gap-1">
-                  {scorers.map((row, index) => (
-                    <li key={row.playerId}>
-                      <Link
-                        href={`/players/${row.playerId}`}
-                        className="flex items-center gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-bg-hover"
-                      >
-                        {/* Gold for the leader only, so it still means something. */}
-                        <span
-                          className={
-                            index === 0
-                              ? "w-5 text-center text-rank text-gold"
-                              : "w-5 text-center text-rank text-fg-subtle"
-                          }
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-1">
+                <div className="flex flex-col gap-3">
+                  <h3 className="text-small font-medium tracking-wide text-fg-subtle uppercase">
+                    Latest results
+                  </h3>
+                  {results.length > 0 ? (
+                    results.map((match) => <MatchCard key={match.id} match={match} />)
+                  ) : (
+                    <EmptyState>No results yet.</EmptyState>
+                  )}
+                </div>
+                <div className="flex flex-col gap-3">
+                  <h3 className="text-small font-medium tracking-wide text-fg-subtle uppercase">
+                    Next up
+                  </h3>
+                  {fixtures.length > 0 ? (
+                    fixtures.map((match) => <MatchCard key={match.id} match={match} />)
+                  ) : (
+                    <EmptyState>No fixtures published.</EmptyState>
+                  )}
+                </div>
+              </div>
+            </section>
+          ) : null}
+
+          {/* League snapshot */}
+          {vplTop.length > 0 && vpl ? (
+            <section className="flex min-w-0 flex-col gap-4">
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="text-title font-display text-fg">{vpl.name}</h2>
+                <SectionLink href={`/competitions/${vpl.slug}`}>Full table →</SectionLink>
+              </div>
+              <StandingsTable rows={vplTop} showForm={false} />
+            </section>
+          ) : null}
+
+          {/* Who is scoring, and who is on a run. */}
+          {scorers.length > 0 || hottest.length > 0 ? (
+            <div className="flex min-w-0 flex-col gap-6 md:col-span-2 md:grid md:grid-cols-2 xl:col-span-1 xl:flex">
+              {scorers.length > 0 ? (
+                <section className="flex flex-col gap-3 rounded-xl bg-bg-elev p-5 shadow-e1">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h2 className="text-subtitle font-display text-fg">Golden Boot race</h2>
+                    <SectionLink href="/stats" className="text-small">
+                      All scorers →
+                    </SectionLink>
+                  </div>
+
+                  <ol className="flex flex-col gap-1">
+                    {scorers.map((row, index) => (
+                      <li key={row.playerId}>
+                        <Link
+                          href={`/players/${row.playerId}`}
+                          className="flex items-center gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-bg-hover pointer-coarse:min-h-11"
                         >
-                          {index + 1}
-                        </span>
-                        <TeamCrest name={row.teamName} logoUrl={row.teamLogo} size={28} />
-                        <span className="flex min-w-0 flex-1 flex-col">
-                          <span className="truncate text-body font-medium text-fg">
-                            {row.playerName}
+                          {/* Gold for the leader only, so it still means something. */}
+                          <span
+                            className={
+                              index === 0
+                                ? "w-5 text-center text-rank text-gold"
+                                : "w-5 text-center text-rank text-fg-subtle"
+                            }
+                          >
+                            {index + 1}
                           </span>
-                          <span className="truncate text-small text-fg-subtle">
+                          <TeamCrest name={row.teamName} logoUrl={row.teamLogo} size={28} />
+                          <span className="flex min-w-0 flex-1 flex-col">
+                            <span className="truncate text-body font-medium text-fg">
+                              {row.playerName}
+                            </span>
+                            <span className="truncate text-small text-fg-subtle">
+                              {row.teamName}
+                            </span>
+                          </span>
+                          <span className="text-stat font-display text-fg">{row.goals}</span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ol>
+                </section>
+              ) : null}
+
+              {hottest.length > 0 ? (
+                <section className="flex flex-col gap-3 rounded-xl bg-bg-elev p-5 shadow-e1">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h2 className="text-subtitle font-display text-fg">In form</h2>
+                    <span className="text-small text-fg-subtle">
+                      Across every competition
+                    </span>
+                  </div>
+
+                  <ul className="flex flex-col gap-1">
+                    {hottest.map((row) => (
+                      <li key={row.teamId}>
+                        <Link
+                          href={row.teamSlug ? `/teams/${row.teamSlug}` : "/teams"}
+                          className="flex items-center gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-bg-hover pointer-coarse:min-h-11"
+                        >
+                          <TeamCrest name={row.teamName} logoUrl={row.teamLogo} size={32} />
+                          <span className="min-w-0 flex-1 truncate text-body font-medium text-fg">
                             {row.teamName}
                           </span>
-                        </span>
-                        <span className="text-stat font-display text-fg">{row.goals}</span>
-                      </Link>
-                    </li>
-                  ))}
-                </ol>
-              </div>
-            ) : null}
-
-            {hottest.length > 0 ? (
-              <div className="flex flex-col gap-3 rounded-xl bg-bg-elev p-5 shadow-e1">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="text-subtitle font-display text-fg">In form</h2>
-                  <span className="text-small text-fg-subtle">
-                    Across every competition
-                  </span>
-                </div>
-
-                <ul className="flex flex-col gap-1">
-                  {hottest.map((row) => (
-                    <li key={row.teamId}>
-                      <Link
-                        href={row.teamSlug ? `/teams/${row.teamSlug}` : "/teams"}
-                        className="flex items-center gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-bg-hover"
-                      >
-                        <TeamCrest name={row.teamName} logoUrl={row.teamLogo} size={32} />
-                        <span className="min-w-0 flex-1 truncate text-body font-medium text-fg">
-                          {row.teamName}
-                        </span>
-                        <FormGuide results={row.form} />
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ) : null}
-          </section>
-        ) : null}
+                          <FormGuide results={row.form} />
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ) : null}
+            </div>
+          ) : null}
+        </div>
 
         {/* Competition tiles */}
         {competitions.length > 0 ? (
@@ -311,23 +341,7 @@ export default async function Home() {
 
         <NewsGrid articles={moreNews} />
 
-        {/* League snapshot */}
-        {vplTop.length > 0 && vpl ? (
-          <section className="flex flex-col gap-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-title font-display text-fg">{vpl.name}</h2>
-              <Link
-                href={`/competitions/${vpl.slug}`}
-                className="text-body text-accent-blue hover:underline"
-              >
-                Full table →
-              </Link>
-            </div>
-            <StandingsTable rows={vplTop} showForm={false} />
-          </section>
-        ) : null}
-
-        {lastSeason ? <LastSeasonShelf season={lastSeason} /> : null}
+        {lastSeason ? <LastSeasonShelf season={lastSeason} teams={teams} /> : null}
       </div>
     </PageContainer>
   );
@@ -340,7 +354,11 @@ type NewsItem = Awaited<ReturnType<typeof listNews>>[number];
  * Everything here is archive or news, so it needs no season id.
  */
 async function OffSeasonHome() {
-  const [news, seasons] = await Promise.all([listNews(4), listSeasonHonours()]);
+  const [news, seasons, teams] = await Promise.all([
+    listNews(4),
+    listSeasonHonours(),
+    listTeams(),
+  ]);
   const [lead, ...moreNews] = news;
   const lastSeason = seasons[0] ?? null;
 
@@ -355,17 +373,20 @@ async function OffSeasonHome() {
         }
         aside={
           <p className="max-w-xs text-body text-fg-muted">
-            The next season is being set up. Fixtures and tables appear here as
-            soon as it starts.
+            {offSeasonBody(lastSeason?.seasonNumber ?? null, auctionSeasonNumber(AUCTION_SEASON))}
           </p>
         }
         actions={
           <>
-            <Button asChild>
-              <Link href="/honours">Honours</Link>
+            {/* The auction leads: it is what is happening between seasons. */}
+            <HomeAuctionLink />
+            <Button asChild variant="secondary" className="h-11 px-5">
+              <Link href={lastSeason ? `/seasons/${lastSeason.seasonSlug}` : "/seasons"}>
+                {lastSeason ? `${lastSeason.seasonName} archive` : "Season archive"}
+              </Link>
             </Button>
-            <Button asChild variant="secondary">
-              <Link href="/seasons">Season archive</Link>
+            <Button asChild variant="ghost" className="h-11 px-5">
+              <Link href="/honours">Honours</Link>
             </Button>
           </>
         }
@@ -374,9 +395,17 @@ async function OffSeasonHome() {
 
       <AuctionHomeBanner />
 
-      {lastSeason ? <LastSeasonShelf season={lastSeason} /> : null}
-
-      <NewsGrid articles={moreNews} />
+      {/* Three columns from xl: the finished season's honours take two, the news one. */}
+      <div className="grid grid-cols-1 gap-x-6 gap-y-10 xl:grid-cols-3 xl:items-start">
+        {lastSeason ? (
+          <div className="xl:col-span-2">
+            <LastSeasonShelf season={lastSeason} teams={teams} />
+          </div>
+        ) : null}
+        <div className={lastSeason ? "" : "xl:col-span-3"}>
+          <NewsGrid articles={moreNews} stacked={lastSeason !== null} />
+        </div>
+      </div>
     </div>
   );
 }
@@ -443,17 +472,21 @@ function HomeHero({
   );
 }
 
-function NewsGrid({ articles }: { articles: NewsItem[] }) {
+function NewsGrid({ articles, stacked = false }: { articles: NewsItem[]; stacked?: boolean }) {
   if (articles.length === 0) return null;
   return (
     <section className="flex flex-col gap-4">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-3">
         <h2 className="text-title font-display text-fg">Latest news</h2>
-        <Link href="/news" className="text-body text-accent-blue hover:underline">
-          All news →
-        </Link>
+        <SectionLink href="/news">All news →</SectionLink>
       </div>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div
+        className={cn(
+          "grid grid-cols-1 gap-4",
+          // `stacked`: sitting in a third of the row, so one card wide from xl.
+          stacked ? "sm:grid-cols-3 xl:grid-cols-1" : "sm:grid-cols-3",
+        )}
+      >
         {articles.map((article) => (
           <Link
             key={article.id}
@@ -485,7 +518,15 @@ function NewsGrid({ articles }: { articles: NewsItem[] }) {
  * How the last closed season finished: a card per champion, and the season's
  * Golden Boot (the combined award, which has no competition) beside them.
  */
-function LastSeasonShelf({ season }: { season: SeasonHonours }) {
+function LastSeasonShelf({
+  season,
+  teams,
+}: {
+  season: SeasonHonours;
+  teams: Awaited<ReturnType<typeof listTeams>>;
+}) {
+  // Crests come from the club list the header already reads; no new query.
+  const logoBySlug = new Map(teams.map((team) => [team.slug, team.logoUrl]));
   const champions = season.competitions
     .map((competition) => ({
       competition: competition.competitionName,
@@ -506,12 +547,10 @@ function LastSeasonShelf({ season }: { season: SeasonHonours }) {
           <h2 className="text-title font-display text-fg">{season.seasonName}</h2>
           <p className="text-small text-fg-muted">How the last season finished.</p>
         </div>
-        <Link href="/honours" className="text-body text-accent-blue hover:underline">
-          All honours →
-        </Link>
+        <SectionLink href="/honours">All honours →</SectionLink>
       </div>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-2 3xl:grid-cols-3">
         {champions.map((row) => {
           const meta = row.code ? COMPETITION_META[row.code] : null;
           return (
@@ -526,16 +565,25 @@ function LastSeasonShelf({ season }: { season: SeasonHonours }) {
                 <Trophy className="size-4 shrink-0 text-gold" aria-hidden="true" />
                 <span className="truncate text-small text-fg-subtle">{row.competition}</span>
               </span>
-              {row.slug ? (
-                <Link
-                  href={`/teams/${row.slug}`}
-                  className="text-subtitle font-display text-fg hover:underline"
-                >
-                  {row.champion}
-                </Link>
-              ) : (
-                <span className="text-subtitle font-display text-fg">{row.champion}</span>
-              )}
+              <span className="flex items-center gap-3">
+                <TeamCrest
+                  name={row.champion ?? ""}
+                  logoUrl={row.slug ? logoBySlug.get(row.slug) : null}
+                  size={40}
+                />
+                {row.slug ? (
+                  <Link
+                    href={`/teams/${row.slug}`}
+                    className="min-w-0 py-2 text-subtitle font-display text-fg hover:underline"
+                  >
+                    {row.champion}
+                  </Link>
+                ) : (
+                  <span className="min-w-0 text-subtitle font-display text-fg">
+                    {row.champion}
+                  </span>
+                )}
+              </span>
             </div>
           );
         })}
@@ -545,8 +593,19 @@ function LastSeasonShelf({ season }: { season: SeasonHonours }) {
               <Trophy className="size-4 shrink-0 text-gold" aria-hidden="true" />
               <span className="truncate text-small text-fg-subtle">Golden Boot</span>
             </span>
-            <span className="text-subtitle font-display text-fg">
-              {goldenBoot.map((award) => award.subjectName).join(" · ")}
+            <span className="flex flex-wrap gap-x-2 text-subtitle font-display text-fg">
+              {goldenBoot.map((award, index) => (
+                <span key={`${award.subjectName}-${index}`}>
+                  {award.playerId ? (
+                    <Link href={`/players/${award.playerId}`} className="py-2 hover:underline">
+                      {award.subjectName}
+                    </Link>
+                  ) : (
+                    award.subjectName
+                  )}
+                  {index < goldenBoot.length - 1 ? " ·" : ""}
+                </span>
+              ))}
             </span>
             {goldenBoot[0].value !== null ? (
               <span className="text-small text-fg-muted">{goldenBoot[0].value} goals</span>
