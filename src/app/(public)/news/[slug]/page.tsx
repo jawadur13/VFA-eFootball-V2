@@ -4,15 +4,11 @@ import { Breadcrumbs } from "@/components/web-shell/breadcrumbs";
 import { atLeastOne } from "@/lib/static-params";
 import { JsonLd } from "@/components/json-ld";
 import { newsArticle } from "@/lib/structured-data";
-import { listNews, getNameIndex } from "@/server/public/content";
+import { listNews, getLinkedArticle } from "@/server/public/content";
 import Link from "next/link";
 import { RemoteImage } from "@/components/public/remote-image";
 import { MarkdownBlocks } from "@/components/markdown";
-import { parseMarkdown } from "@/lib/markdown";
-import { linkNames, scanNames } from "@/lib/name-links";
-import { latestSeasonCard } from "@/lib/club-season-card";
 import { ArticleClubCard } from "@/components/public/article-club-card";
-import { getClubHistory, listTeams } from "@/server/public/teams";
 import { notFound } from "next/navigation";
 import { getArticle } from "@/server/public/content";
 import { DEFAULT_OG_IMAGE, OG_BASE } from "@/lib/og";
@@ -49,38 +45,21 @@ export default async function ArticlePage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const article = await getArticle(slug);
-  if (!article) notFound();
+  /*
+    Names in the body become links while the article renders on the server, from
+    a cached index of players and clubs (getLinkedArticle, tagged for every
+    input). The page stays static, the links are in the HTML, and no names list
+    is sent to the browser.
+  */
+  const linked = await getLinkedArticle(slug);
+  if (!linked) notFound();
+  const { article, blocks, clubCard } = linked;
 
   // Recent stories for the side panel: the list is already loaded (and cached)
   // for generateStaticParams, so this is no new read.
   const more = (await listNews())
     .filter((other) => other.slug !== slug)
     .slice(0, 5);
-
-  /*
-    Names in the body become links while the article renders on the server, from
-    a cached index of players and clubs. That keeps the page static (nothing is
-    read per request) and puts the links in the HTML itself: no JavaScript, no
-    name list sent to the browser, and crawlers see them.
-  */
-  const names = await getNameIndex();
-  const { blocks, clubs: bodyClubs } = linkNames(parseMarkdown(article.body, true), names);
-
-  // "About one club": exactly one club is named across the headline and body.
-  const aboutClubs = new Map(bodyClubs.map((c) => [c.href, c]));
-  for (const hit of scanNames(article.title, names)) {
-    if (hit.entry.kind === "club") aboutClubs.set(hit.entry.href, hit.entry);
-  }
-  let clubCard: { club: { name: string; slug: string; logoUrl: string | null }; card: NonNullable<ReturnType<typeof latestSeasonCard>> } | null = null;
-  if (aboutClubs.size === 1) {
-    const [entry] = [...aboutClubs.values()];
-    const team = (await listTeams()).find((t) => `/teams/${t.slug}` === entry.href);
-    if (team) {
-      const card = latestSeasonCard((await getClubHistory(team.id)).seasons);
-      if (card) clubCard = { club: { name: team.name, slug: team.slug, logoUrl: team.logoUrl }, card };
-    }
-  }
 
   const publishedAt = article.published_at
     ? formatDate(article.published_at)

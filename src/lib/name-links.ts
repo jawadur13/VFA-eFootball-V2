@@ -59,19 +59,47 @@ function indexOf(entries: readonly NameEntry[]): Map<string, NameEntry[]> {
   return index;
 }
 
+/**
+ * Text with each run of whitespace collapsed to one space, and for every
+ * character of it the offset in the original. Matching happens on the
+ * collapsed text so "Real  Madrid" or a name broken across a newline still
+ * matches; the original text is what gets sliced, so nothing rendered changes.
+ */
+function collapse(text: string): { norm: string; at: number[]; end: number[] } {
+  let norm = "";
+  const at: number[] = [];
+  const end: number[] = [];
+  for (let i = 0; i < text.length; i++) {
+    if (/\s/.test(text[i])) {
+      let j = i;
+      while (j + 1 < text.length && /\s/.test(text[j + 1])) j++;
+      norm += " ";
+      at.push(i);
+      end.push(j + 1);
+      i = j;
+    } else {
+      norm += text[i];
+      at.push(i);
+      end.push(i + 1);
+    }
+  }
+  return { norm, at, end };
+}
+
 function scanWith(text: string, index: Map<string, NameEntry[]>): NameHit[] {
+  const { norm, at, end } = collapse(text);
   const hits: NameHit[] = [];
   let i = 0;
-  while (i < text.length) {
-    const candidates = index.get(text[i]);
-    if (candidates && !isWordChar(text[i - 1])) {
+  while (i < norm.length) {
+    const candidates = index.get(norm[i]);
+    if (candidates && !isWordChar(norm[i - 1])) {
       const found = candidates.find(
-        (entry) => text.startsWith(entry.name, i) && !isWordChar(text[i + entry.name.length]),
+        (entry) => norm.startsWith(entry.name, i) && !isWordChar(norm[i + entry.name.length]),
       );
       if (found) {
-        const end = i + found.name.length;
-        hits.push({ start: i, end, entry: found });
-        i = end;
+        const last = i + found.name.length - 1;
+        hits.push({ start: at[i], end: end[last], entry: found });
+        i = last + 1;
         continue;
       }
     }
@@ -186,4 +214,30 @@ export function linkNames(blocks: Block[], entries: readonly NameEntry[]): Linke
   });
 
   return { blocks: next, clubs: [...clubs.values()] };
+}
+
+/**
+ * The club an article is about, for its season card.
+ *
+ * A headline names its subject: if it names exactly one club, that is the one.
+ * If it names none, the body decides, but only when it names exactly one.
+ * Anything else (two clubs in the headline, or several in the body with none
+ * in the headline) is a match report or a round-up, not a club story: no card.
+ */
+export function pickArticleClub(
+  title: string,
+  bodyClubs: readonly NameEntry[],
+  names: readonly NameEntry[],
+): NameEntry | null {
+  const distinct = (list: readonly NameEntry[]) =>
+    [...new Map(list.map((e) => [e.href, e])).values()];
+  const inTitle = distinct(
+    scanNames(title, names)
+      .map((h) => h.entry)
+      .filter((e) => e.kind === "club"),
+  );
+  if (inTitle.length === 1) return inTitle[0];
+  if (inTitle.length > 1) return null;
+  const inBody = distinct(bodyClubs.filter((e) => e.kind === "club"));
+  return inBody.length === 1 ? inBody[0] : null;
 }

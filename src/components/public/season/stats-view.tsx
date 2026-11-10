@@ -96,7 +96,11 @@ export async function StatsView({
       : []),
     {
       key: "gpm",
-      header: "G/M",
+      header: (
+        <abbr title="Goals per club match">
+          G/M
+        </abbr>
+      ),
       srHeader: "Goals per club match",
       priority: 2,
       align: "center",

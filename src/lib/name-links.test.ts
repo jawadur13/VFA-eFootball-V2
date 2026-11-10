@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { linkNames, scanNames, type NameEntry } from "@/lib/name-links";
+import { linkNames, pickArticleClub, scanNames, type NameEntry } from "@/lib/name-links";
 import type { Block, Inline } from "@/lib/markdown";
 
 const player = (name: string, id = name.toLowerCase().replace(/\s+/g, "-")): NameEntry => ({
@@ -77,6 +77,22 @@ describe("scanNames", () => {
   it("does not drop an entry listed twice with the same target", () => {
     const entries = [club("Delta FC", "delta"), club("Delta FC", "delta")];
     expect(scanNames("Delta FC", entries)).toHaveLength(1);
+  });
+
+  it('links "Ali" inside "Ali-Khan" (documented: a hyphen is a word boundary)', () => {
+    const hits = scanNames("Ali-Khan scored", [player("Ali")]);
+    expect(hits.map((h) => [h.start, h.end])).toEqual([[0, 3]]);
+  });
+
+  it("matches across runs of whitespace and newlines, reporting original offsets", () => {
+    const text = "Real  Madrid and Real\nMadrid";
+    const hits = scanNames(text, [club("Real Madrid")]);
+    expect(hits.map((h) => text.slice(h.start, h.end))).toEqual(["Real  Madrid", "Real\nMadrid"]);
+  });
+
+  it("keeps the rendered text when linking across whitespace", () => {
+    const { blocks } = linkNames([para(text("See Real  Madrid now"))], [club("Real Madrid")]);
+    expect(firstPara(blocks)).toBe("See [Real  Madrid](/teams/real-madrid) now");
   });
 
   it("copes with regex characters in a name", () => {
@@ -168,5 +184,28 @@ describe("linkNames", () => {
   it("is a no-op with an empty index", () => {
     const input = [para(text("Messi"))];
     expect(linkNames(input, []).blocks).toEqual(input);
+  });
+});
+
+describe("pickArticleClub", () => {
+  const names = [club("Real Madrid"), club("Barca"), player("Messi")];
+  const body = (...c: NameEntry[]) => c;
+
+  it("uses the one club named in the title, even if the body names others", () => {
+    expect(pickArticleClub("Real Madrid win again", body(club("Barca"), club("Real Madrid")), names)?.name).toBe(
+      "Real Madrid",
+    );
+  });
+  it("shows no card when the title names two clubs", () => {
+    expect(pickArticleClub("Real Madrid beat Barca", body(club("Barca")), names)).toBeNull();
+  });
+  it("falls back to the body when the title names none and the body names one", () => {
+    expect(pickArticleClub("A big night", body(club("Barca")), names)?.name).toBe("Barca");
+  });
+  it("shows no card when the title names none and the body names several", () => {
+    expect(pickArticleClub("A big night", body(club("Barca"), club("Real Madrid")), names)).toBeNull();
+  });
+  it("shows no card when nobody is named, and ignores players", () => {
+    expect(pickArticleClub("Messi returns", [], names)).toBeNull();
   });
 });
