@@ -1,6 +1,7 @@
 import { MarkdownInline } from "@/components/markdown";
 import type { NumberedNode } from "@/lib/rulebook";
 import { cn } from "@/lib/utils";
+import { contentsLabel, ruleHeadingLevel } from "./rulebook-view.logic";
 
 /**
  * The rulebook as readers see it — used by `/rules` and by the admin preview,
@@ -13,6 +14,8 @@ import { cn } from "@/lib/utils";
 
 function Node({ node }: { node: NumberedNode }) {
   const marker = node.number ?? (node.style === "bullet" ? "•" : null);
+  // The page owns the h1: parts are h2, their rules h3, deeper rules h4.
+  const Heading = `h${ruleHeadingLevel(node.depth)}` as "h2" | "h3" | "h4";
 
   return (
     <li id={node.anchor} className="scroll-mt-24">
@@ -29,7 +32,7 @@ function Node({ node }: { node: NumberedNode }) {
         ) : null}
         <div className="flex min-w-0 flex-col gap-1">
           {node.heading ? (
-            <h3
+            <Heading
               className={cn(
                 "font-display text-fg",
                 // A rule 4 levels deep is not a heading in the same sense as a
@@ -43,7 +46,7 @@ function Node({ node }: { node: NumberedNode }) {
               )}
             >
               {node.heading}
-            </h3>
+            </Heading>
           ) : null}
           {node.body.trim().length > 0 ? (
             <p className="text-fg-body">
@@ -81,34 +84,6 @@ export function RulebookView({ tree }: { tree: NumberedNode[] }) {
   );
 }
 
-/**
- * The contents, folded away.
- *
- * On a phone the sticky sidebar is not sticky and not a sidebar — it is
- * eighteen links standing between the top of the page and rule one. Closed by
- * default there, and `<details>` rather than a component so it works with no
- * JavaScript at all.
- *
- * Only the *contents* fold. The rules themselves stay in the document, which
- * is what keeps find-in-page and every citation anchor working.
- */
-export function RulebookContentsFold({ tree }: { tree: NumberedNode[] }) {
-  if (tree.length === 0) return null;
-  return (
-    <details className="rounded-xl bg-bg-elev px-4 py-3 shadow-e1">
-      <summary className="cursor-pointer list-none text-body font-medium text-fg">
-        <span className="flex items-center justify-between gap-2">
-          Contents
-          <span className="text-small text-fg-subtle">{tree.length} parts</span>
-        </span>
-      </summary>
-      <div className="pt-3">
-        <RulebookContents tree={tree} />
-      </div>
-    </details>
-  );
-}
-
 /** Sticky contents from the top-level sections. */
 export function RulebookContents({ tree }: { tree: NumberedNode[] }) {
   if (tree.length === 0) return null;
@@ -117,17 +92,15 @@ export function RulebookContents({ tree }: { tree: NumberedNode[] }) {
       <span className="text-small font-medium tracking-wide text-fg-subtle uppercase">
         Contents
       </span>
-      <ol className="flex flex-col gap-1">
+      <ol className="flex max-h-[calc(100dvh-10rem)] flex-col overflow-y-auto">
         {tree.map((node) => (
           <li key={node.id}>
             <a
               href={`#${node.anchor}`}
-              className="flex gap-2 text-body text-fg-muted hover:text-fg hover:underline"
+              className="flex min-h-9 items-center gap-2 rounded-md px-2 py-1 text-body text-fg-muted hover:bg-bg-hover hover:text-fg focus-visible:outline-2 focus-visible:outline-ring"
             >
               {node.number ? <span className="tnum">{node.number}</span> : null}
-              <span className="truncate">
-                {node.heading ?? node.body.slice(0, 40) ?? "Section"}
-              </span>
+              <span className="truncate">{contentsLabel(node)}</span>
             </a>
           </li>
         ))}

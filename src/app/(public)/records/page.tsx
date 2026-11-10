@@ -10,16 +10,10 @@ import {
 import type { PublicMatch } from "@/server/public/matches";
 import { PageHeader } from "@/components/ui/page-header";
 import { StatTile } from "@/components/ui/stat";
-import { TeamCrest } from "@/components/public/team-crest";
+import { ClubBadge } from "@/components/public/team-crest";
 import { EmptyState } from "@/components/public/empty-state";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { ResponsiveTable, type Column } from "@/components/ui/responsive-table";
+import { Surface } from "@/components/ui/surface";
 import { FilterBar, SearchInput, SortHeader } from "@/components/ui/filters";
 import { matchesText } from "@/lib/filter";
 import { parseListParams } from "@/lib/list-params";
@@ -49,21 +43,24 @@ function pct(value: number) {
 /** A club with its crest; a departed club has no page to link to. */
 function Club({
   club,
-  size = 24,
+  size = 28,
+  linked = true,
 }: {
   club: Pick<ClubTotals, "name" | "slug" | "logo">;
-  size?: number;
+  size?: 20 | 28 | 40;
+  /** False inside a row that is itself the link. */
+  linked?: boolean;
 }) {
   const inner = (
     <>
-      <TeamCrest name={club.name} logoUrl={club.logo} size={size} />
+      <ClubBadge name={club.name} logoUrl={club.logo} size={size} />
       <span className="truncate">{club.name}</span>
     </>
   );
-  return club.slug ? (
+  return club.slug && linked ? (
     <Link
       href={`/teams/${club.slug}`}
-      className="flex min-w-0 items-center gap-2 font-medium text-fg hover:underline"
+      className="flex min-h-11 min-w-0 items-center gap-2 font-medium text-fg hover:underline focus-visible:outline-2 focus-visible:outline-ring"
     >
       {inner}
     </Link>
@@ -179,6 +176,73 @@ const SORTABLE = [
   "trophies",
 ] as const;
 
+function signed(value: number) {
+  return value > 0 ? `+${value}` : String(value);
+}
+
+type RankedClub = ClubTotals & { rank: number };
+
+function stat(
+  key: (typeof SORTABLE)[number],
+  header: string,
+  priority: 1 | 2 | 3,
+  cell: (club: RankedClub) => React.ReactNode,
+): Column<RankedClub> {
+  return {
+    key,
+    header: (
+      <SortHeader field={key} align="center">
+        {header}
+      </SortHeader>
+    ),
+    priority,
+    align: "center",
+    cell,
+  };
+}
+
+const allTimeColumns: Column<RankedClub>[] = [
+  {
+    key: "rank",
+    header: "#",
+    priority: 1,
+    sticky: true,
+    width: "2.5rem",
+    align: "center",
+    cell: (club) => <span className="text-rank text-fg-subtle">{club.rank}</span>,
+  },
+  {
+    key: "name",
+    header: <SortHeader field="name">Club</SortHeader>,
+    priority: 1,
+    sticky: true,
+    cell: (club) => <Club club={club} linked={false} />,
+  },
+  stat("played", "P", 1, (club) => club.played),
+  stat("won", "W", 1, (club) => club.won),
+  stat("drawn", "D", 2, (club) => club.drawn),
+  stat("lost", "L", 2, (club) => club.lost),
+  stat("goalsFor", "GF", 3, (club) => club.goalsFor),
+  stat("goalsAgainst", "GA", 3, (club) => club.goalsAgainst),
+  stat("goalDiff", "GD", 2, (club) => signed(club.goalDiff)),
+  stat("winRate", "Win %", 1, (club) => `${club.winRate.toFixed(0)}%`),
+  stat("trophies", "Titles", 2, (club) =>
+    club.trophies > 0 ? (
+      <span className="inline-flex items-center gap-1">
+        <Trophy className="size-3.5 text-comp-vpl" aria-hidden />
+        {club.trophies}
+      </span>
+    ) : club.runnerUps > 0 ? (
+      <span className="inline-flex items-center gap-1 text-fg-subtle">
+        <Medal className="size-3.5" aria-hidden />
+        {club.runnerUps}
+      </span>
+    ) : (
+      <span className="text-fg-subtle">—</span>
+    ),
+  ),
+];
+
 export default async function RecordsPage({
   searchParams,
 }: {
@@ -278,6 +342,7 @@ export default async function RecordsPage({
               (b[sort as keyof ClubTotals] as number) || a.played - b.played;
       return ascending ? by : -by;
     });
+  const ranked = table.map((club, index) => ({ ...club, rank: index + 1 }));
 
   return (
     <PageContainer kind="data">
@@ -286,7 +351,10 @@ export default async function RecordsPage({
           title="Records"
           description={
             <>
-              {coverage.seasons} seasons, {nf.format(coverage.matches)} matches and{" "}
+              {gaps.length > 0
+                ? `${coverage.seasons} of ${coverage.seasons + gaps.length} seasons`
+                : `${coverage.seasons} seasons`}
+              , {nf.format(coverage.matches)} matches and{" "}
               {nf.format(coverage.goals)} goals, counted from the match record itself —
               every competition, league and cup alike.
             </>
@@ -294,7 +362,7 @@ export default async function RecordsPage({
         />
 
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
-          <StatTile label="Seasons" value={coverage.seasons} />
+          <StatTile label="Seasons counted" value={coverage.seasons} />
           <StatTile label="Matches" value={nf.format(coverage.matches)} />
           <StatTile label="Goals" value={nf.format(coverage.goals)} />
           <StatTile label="Clubs" value={coverage.clubs} />
@@ -424,112 +492,40 @@ export default async function RecordsPage({
           {table.length === 0 ? (
             <EmptyState>No club matches that search.</EmptyState>
           ) : (
-            <div className="overflow-x-auto rounded-xl bg-bg-elev shadow-e1">
-              <Table className="min-w-[720px]">
-                <TableHeader>
-                  <TableRow>
-                    <TableHead className="sticky left-0 z-10 w-10 bg-bg-elev text-center">#</TableHead>
-                    <TableHead className="sticky left-10 z-10 bg-bg-elev">
-                      <SortHeader field="name">Club</SortHeader>
-                    </TableHead>
-                    <TableHead className="w-14 text-center">
-                      <SortHeader field="played" align="center">
-                        P
-                      </SortHeader>
-                    </TableHead>
-                    <TableHead className="w-14 text-center">
-                      <SortHeader field="won" align="center">
-                        W
-                      </SortHeader>
-                    </TableHead>
-                    <TableHead className="w-14 text-center">
-                      <SortHeader field="drawn" align="center">
-                        D
-                      </SortHeader>
-                    </TableHead>
-                    <TableHead className="w-14 text-center">
-                      <SortHeader field="lost" align="center">
-                        L
-                      </SortHeader>
-                    </TableHead>
-                    <TableHead className="w-14 text-center">
-                      <SortHeader field="goalsFor" align="center">
-                        GF
-                      </SortHeader>
-                    </TableHead>
-                    <TableHead className="w-14 text-center">
-                      <SortHeader field="goalsAgainst" align="center">
-                        GA
-                      </SortHeader>
-                    </TableHead>
-                    <TableHead className="w-14 text-center">
-                      <SortHeader field="goalDiff" align="center">
-                        GD
-                      </SortHeader>
-                    </TableHead>
-                    <TableHead className="w-20 text-center">
-                      <SortHeader field="winRate" align="center">
-                        Win %
-                      </SortHeader>
-                    </TableHead>
-                    <TableHead className="w-20 text-center">
-                      <SortHeader field="trophies" align="center">
-                        Titles
-                      </SortHeader>
-                    </TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {table.map((club, index) => (
-                    <TableRow key={club.teamId}>
-                      <TableCell className="sticky left-0 z-10 bg-bg-elev text-center text-rank tabular-nums text-fg-subtle">
-                        {index + 1}
-                      </TableCell>
-                      <TableCell className="sticky left-10 z-10 bg-bg-elev">
-                        <Club club={club} />
-                      </TableCell>
-                      <TableCell className="text-center tabular-nums">
-                        {club.played}
-                      </TableCell>
-                      <TableCell className="text-center tabular-nums">{club.won}</TableCell>
-                      <TableCell className="text-center tabular-nums">
-                        {club.drawn}
-                      </TableCell>
-                      <TableCell className="text-center tabular-nums">
-                        {club.lost}
-                      </TableCell>
-                      <TableCell className="text-center tabular-nums">
-                        {club.goalsFor}
-                      </TableCell>
-                      <TableCell className="text-center tabular-nums">
-                        {club.goalsAgainst}
-                      </TableCell>
-                      <TableCell className="text-center tabular-nums">
-                        {club.goalDiff > 0 ? `+${club.goalDiff}` : club.goalDiff}
-                      </TableCell>
-                      <TableCell className="text-center tabular-nums">
-                        {club.winRate.toFixed(0)}%
-                      </TableCell>
-                      <TableCell className="text-center">
-                        {club.trophies > 0 ? (
-                          <span className="inline-flex items-center gap-1 tabular-nums">
-                            <Trophy className="size-3.5 text-comp-vpl" aria-hidden />
-                            {club.trophies}
-                          </span>
-                        ) : club.runnerUps > 0 ? (
-                          <span className="inline-flex items-center gap-1 tabular-nums text-fg-subtle">
-                            <Medal className="size-3.5" aria-hidden />
-                            {club.runnerUps}
-                          </span>
-                        ) : (
-                          <span className="text-fg-subtle">—</span>
-                        )}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
+            <ResponsiveTable
+              caption="Every club, all-time"
+              columns={allTimeColumns}
+              rows={ranked}
+              rowKey={(club) => club.teamId}
+              rowHref={(club) => (club.slug ? `/teams/${club.slug}` : "")}
+              rowLabel={(club) => club.name}
+              sort={{ key: sort, dir: ascending ? "asc" : "desc" }}
+              renderCard={(club) => (
+                <Surface pad="sm" className="flex min-h-11 items-center gap-3">
+                  <span className="tnum w-6 shrink-0 text-center text-rank text-fg-subtle">
+                    {club.rank}
+                  </span>
+                  <ClubBadge name={club.name} logoUrl={club.logo} size={40} />
+                  <span className="flex min-w-0 flex-1 flex-col">
+                    <span className="truncate font-medium text-fg">{club.name}</span>
+                    <span className="tnum text-small text-fg-subtle">
+                      {club.played} played · {club.won}W {club.drawn}D {club.lost}L · GD{" "}
+                      {signed(club.goalDiff)}
+                    </span>
+                  </span>
+                  <span className="shrink-0 text-right">
+                    <span className="tnum block text-stat font-display leading-none text-fg">
+                      {club.winRate.toFixed(0)}%
+                    </span>
+                    <span className="block text-small text-fg-subtle">
+                      {club.trophies > 0
+                        ? `${club.trophies} title${club.trophies === 1 ? "" : "s"}`
+                        : "win rate"}
+                    </span>
+                  </span>
+                </Surface>
+              )}
+            />
           )}
           <p className="text-small text-fg-subtle">
             Counted from every match played, cup ties included — so a club&rsquo;s figures

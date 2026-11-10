@@ -3,12 +3,9 @@ import { PageContainer } from "@/components/ui/page-container";
 import { loadPublished } from "@/server/admin/rulebook";
 import { buildRulebook, countRules, filterRulebook } from "@/lib/rulebook";
 import { COMPETITION_META } from "@/lib/competitions";
-import {
-  RulebookView,
-  RulebookContents,
-  RulebookContentsFold,
-} from "@/components/public/rulebook-view";
-import { formatLeague } from "@/lib/league-time";
+import { RulebookView, RulebookContents } from "@/components/public/rulebook-view";
+import { BackToTop, RulebookContentsPill } from "@/components/public/rulebook-nav";
+import { formatDate } from "@/lib/labels";
 import { EmptyState } from "@/components/public/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { FilterBar, SearchInput } from "@/components/ui/filters";
@@ -44,7 +41,7 @@ export default async function RulesPage({
   const total = countRules(full);
 
   return (
-    <PageContainer kind="reading">
+    <PageContainer kind="data">
       <div className="flex flex-col gap-8">
         <PageHeader
           title="Rules &amp; Regulations"
@@ -55,7 +52,7 @@ export default async function RulesPage({
               <>
                 How VFA competitions are run, scored and decided.{" "}
                 {published.publishedAt
-                  ? ` Last updated ${formatLeague(published.publishedAt, "date")}.`
+                  ? ` Last updated ${formatDate(published.publishedAt)}.`
                   : ""}
               </>
             )
@@ -95,21 +92,18 @@ export default async function RulesPage({
               : "The rulebook has not been published yet. Competition formats are described on each competition page in the meantime."}
           </EmptyState>
         ) : (
-          <div className="flex flex-col gap-8 lg:flex-row lg:items-start">
+          <div className="flex flex-col xl:flex-row xl:items-start xl:gap-12">
             {/*
-              Two renderings of the same list: folded on a phone, where it would
-              otherwise push rule one below eighteen links, and a sticky column
-              from 1024px where there is room beside the text. Duplicating
-              eighteen links costs about a kilobyte and avoids fighting the
-              browser's own styling of <details> at one width and not the other.
+              The contents twice, for two kinds of screen: a sticky pill that
+              opens a sheet below `xl`, and a sticky side panel from `xl`,
+              where the 45rem text column leaves room beside it.
             */}
-            <div className="lg:hidden">
-              <RulebookContentsFold tree={tree} />
-            </div>
-            <aside className="hidden lg:sticky lg:top-20 lg:block lg:w-56 lg:shrink-0">
+            <RulebookContentsPill tree={tree} />
+            <aside className="hidden xl:sticky xl:top-24 xl:flex xl:w-64 xl:shrink-0 xl:flex-col xl:gap-3">
               <RulebookContents tree={tree} />
+              <BackToTop className="self-start" />
             </aside>
-            <div className="min-w-0 flex-1">
+            <div className="min-w-0 max-w-[45rem] flex-1">
               <RulebookView tree={tree} />
             </div>
           </div>

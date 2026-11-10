@@ -29,7 +29,7 @@ function Hit({ hit }: { hit: SearchHit }) {
       <Link
         data-slot="search-hit"
         href={hit.href}
-        className="flex items-center gap-3 rounded-xl bg-bg-elev p-3 shadow-e1 transition-colors hover:bg-bg-hover"
+        className="flex min-h-14 items-center gap-3 rounded-xl bg-bg-elev p-3 shadow-e1 transition-colors hover:bg-bg-hover focus-visible:outline-2 focus-visible:outline-ring"
       >
         {/* A club has a crest with an initials fallback; the rest have a photo
             or nothing, and nothing is better than an empty grey square. */}
@@ -114,12 +114,12 @@ export default async function SearchPage({
                   <h2 className="text-subtitle font-display text-fg">{group.heading}</h2>
                   <Link
                     href={group.all}
-                    className="text-small text-accent-blue hover:underline"
+                    className="inline-flex min-h-9 items-center text-small text-accent-blue hover:underline pointer-coarse:min-h-11"
                   >
                     {group.allLabel} →
                   </Link>
                 </div>
-                <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3">
                   {group.hits.map((hit) => (
                     <Hit key={`${hit.kind}-${hit.id}`} hit={hit} />
                   ))}
