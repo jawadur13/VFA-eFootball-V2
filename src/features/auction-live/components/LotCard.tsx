@@ -24,8 +24,8 @@ export function LotCard({ snap, serverNow, lang, showCountdownOnPhone = false, p
     const last = lastClosedLot(snap);
     const buyer = last?.status === "sold" ? snap.clubs.find((c) => c.team_id === last.sold_team_id)?.name : undefined;
     return (
-      <section className={`${shell} flex flex-col items-center justify-center gap-2 p-6 text-center`}>
-        {last?.status === "sold" ? <span className="sold-stamp">{t.sold}</span> : null}
+      <section className={`${shell} relative flex flex-col items-center justify-center gap-2 p-6 text-center`}>
+        {last?.status === "sold" ? <span aria-hidden="true" className="sold-stamp absolute right-3 top-3">{t.sold}</span> : null}
         {last ? (
           <p className={`min-w-0 break-words text-title font-display text-fg ${projector ? "min-[1920px]:text-[clamp(2.5rem,2.6vw,4.5rem)]" : ""}`}>
             {last.player_name} — {last.status === "sold"

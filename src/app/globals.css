@@ -643,14 +643,13 @@ html[data-nav-pending] [data-pending-region] {
 /* --- Season 09 auction explainer (remove with src/features/auction) --- */
 /*
   Everything the /auction-rule page needs, and nothing that reaches the rest
-  of the site: colours are `auc-*` utilities, every rule is under
+  of the site: colours are the core utilities (`bg-bg-elev`, `text-fg-muted`, ...), every rule is under
   `.auction-scope` (the page's wrapper), and keyframes are `auc-*`. Nothing is set on <html> or <body>.
   Colour jobs: blue (auction) = spendable budget, green (protect) = the
   protected 1 CR-per-slot reserve, gold = your bidding power, purple (keep) =
   the retention / direct-signing cut.
-  Every `auc` colour points at its core token so the page and the site share
-  one palette. Only protect (core success green) and keep (purple) are the
-  explainer's own.
+  The page uses the core tokens, so it and the site share one palette. Only
+  `auc-keep` (purple) is the explainer's own; protect is the core `success` green.
 */
 @theme inline {
   --color-auc-keep: #b79dfb;
@@ -703,7 +702,7 @@ html[data-nav-pending] [data-pending-region] {
 }
 /*
   White and tight leading are only defaults for display type. Layered, so a
-  `text-auc-*` or `leading-*` utility on the same element wins: unlayered,
+  `text-*` colour or `leading-*` utility on the same element wins: unlayered,
   these beat every one of them (the colour turned the dark bar labels and the
   coloured figures white).
   `--tw-leading` is what Tailwind's `text-*` sizes read before their own line
@@ -768,6 +767,10 @@ html[data-nav-pending] [data-pending-region] {
   font-weight: 800;
   letter-spacing: 0.18em;
   text-transform: uppercase;
+}
+.sold-stamp:lang(bn) {
+  letter-spacing: 0;
+  text-transform: none;
 }
 @media (prefers-reduced-motion: no-preference) {
   .sold-stamp {
