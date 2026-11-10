@@ -225,7 +225,25 @@ export function Markdown({
   internalOnly?: boolean;
   className?: string;
 }) {
-  const blocks = parseMarkdown(source, rich);
+  return (
+    <MarkdownBlocks
+      blocks={parseMarkdown(source, rich)}
+      internalOnly={internalOnly}
+      className={className}
+    />
+  );
+}
+
+/** Already-parsed blocks, for a caller that has transformed the tree (name links). */
+export function MarkdownBlocks({
+  blocks,
+  internalOnly = false,
+  className,
+}: {
+  blocks: Block[];
+  internalOnly?: boolean;
+  className?: string;
+}) {
   if (blocks.length === 0) return null;
 
   return (

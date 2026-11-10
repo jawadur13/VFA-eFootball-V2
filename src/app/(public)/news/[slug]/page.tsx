@@ -4,10 +4,15 @@ import { Breadcrumbs } from "@/components/web-shell/breadcrumbs";
 import { atLeastOne } from "@/lib/static-params";
 import { JsonLd } from "@/components/json-ld";
 import { newsArticle } from "@/lib/structured-data";
-import { listNews } from "@/server/public/content";
+import { listNews, getNameIndex } from "@/server/public/content";
 import Link from "next/link";
 import { RemoteImage } from "@/components/public/remote-image";
-import { Markdown } from "@/components/markdown";
+import { MarkdownBlocks } from "@/components/markdown";
+import { parseMarkdown } from "@/lib/markdown";
+import { linkNames, scanNames } from "@/lib/name-links";
+import { latestSeasonCard } from "@/lib/club-season-card";
+import { ArticleClubCard } from "@/components/public/article-club-card";
+import { getClubHistory, listTeams } from "@/server/public/teams";
 import { notFound } from "next/navigation";
 import { getArticle } from "@/server/public/content";
 import { DEFAULT_OG_IMAGE, OG_BASE } from "@/lib/og";
@@ -52,6 +57,30 @@ export default async function ArticlePage({
   const more = (await listNews())
     .filter((other) => other.slug !== slug)
     .slice(0, 5);
+
+  /*
+    Names in the body become links while the article renders on the server, from
+    a cached index of players and clubs. That keeps the page static (nothing is
+    read per request) and puts the links in the HTML itself: no JavaScript, no
+    name list sent to the browser, and crawlers see them.
+  */
+  const names = await getNameIndex();
+  const { blocks, clubs: bodyClubs } = linkNames(parseMarkdown(article.body, true), names);
+
+  // "About one club": exactly one club is named across the headline and body.
+  const aboutClubs = new Map(bodyClubs.map((c) => [c.href, c]));
+  for (const hit of scanNames(article.title, names)) {
+    if (hit.entry.kind === "club") aboutClubs.set(hit.entry.href, hit.entry);
+  }
+  let clubCard: { club: { name: string; slug: string; logoUrl: string | null }; card: NonNullable<ReturnType<typeof latestSeasonCard>> } | null = null;
+  if (aboutClubs.size === 1) {
+    const [entry] = [...aboutClubs.values()];
+    const team = (await listTeams()).find((t) => `/teams/${t.slug}` === entry.href);
+    if (team) {
+      const card = latestSeasonCard((await getClubHistory(team.id)).seasons);
+      if (card) clubCard = { club: { name: team.name, slug: team.slug, logoUrl: team.logoUrl }, card };
+    }
+  }
 
   const publishedAt = article.published_at
     ? formatDate(article.published_at)
@@ -104,7 +133,9 @@ export default async function ArticlePage({
         {/* Bodies are markdown (D25/D41), rendered by the same component the
             editor previews with — and with no HTML path at all, so a pasted
             <script> is words. */}
-        <Markdown source={article.body} rich className="gap-4 leading-relaxed" />
+        <MarkdownBlocks blocks={blocks} className="gap-4 leading-relaxed" />
+
+        {clubCard ? <ArticleClubCard club={clubCard.club} card={clubCard.card} /> : null}
       </article>
 
       {/* From xl there is room in the right margin of the 720px column: a

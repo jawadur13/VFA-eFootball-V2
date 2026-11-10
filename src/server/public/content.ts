@@ -6,6 +6,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { TAG } from "@/server/cache";
 
 import { publicClient } from "@/server/db";
+import type { NameEntry } from "@/lib/name-links";
 
 /** News and the published rulebook — the two content surfaces. */
 
@@ -87,4 +88,30 @@ export async function getPublishedRulebook(): Promise<{
     .maybeSingle());
 
   return data ? { content: data.content, publishedAt: data.published_at } : null;
+}
+
+/**
+ * Every player and club name, with the page it links to: the index an article
+ * is linked against.
+ *
+ * One small read (a few hundred short rows), cached under the tags an admin
+ * already expires when a player or club is added, renamed or retired. Retired
+ * players are kept: their profile page still exists, and an old article about
+ * them should still link. Matching and linking are pure (`@/lib/name-links`).
+ */
+export async function getNameIndex(): Promise<NameEntry[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(TAG.players, TAG.teams);
+  const supabase = publicClient();
+  const [playersRes, teamsRes] = await Promise.all([
+    supabase.from("players").select("id, name").order("name"),
+    supabase.from("teams").select("name, slug").order("name"),
+  ]);
+  const players = must(playersRes);
+  const teams = must(teamsRes);
+  return [
+    ...(teams ?? []).map((t): NameEntry => ({ name: t.name, href: `/teams/${t.slug}`, kind: "club" })),
+    ...(players ?? []).map((p): NameEntry => ({ name: p.name, href: `/players/${p.id}`, kind: "player" })),
+  ];
 }
