@@ -7,6 +7,7 @@ import { getGameweekMatches } from "@/server/public/matches";
 import { getSeasonGameweekAwards } from "@/server/public/awards";
 import { MatchCard } from "@/components/public/match-card";
 import { EmptyState } from "@/components/public/empty-state";
+import { OffSeason } from "@/components/public/off-season";
 import { Badge } from "@/components/ui/badge";
 import { PageHeader } from "@/components/ui/page-header";
 import { FilterBar, FilterSelect, SearchInput } from "@/components/ui/filters";
@@ -24,7 +25,7 @@ export default async function SchedulePage({
   const params = await searchParams;
   const season = await getCurrentSeason();
   if (!season) {
-    return <PageContainer kind="data"><EmptyState>No season is running yet.</EmptyState></PageContainer>;
+    return <OffSeason route="schedule" />;
   }
 
   const [gameweeks, all, competitions, awards] = await Promise.all([

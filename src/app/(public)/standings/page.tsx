@@ -2,7 +2,7 @@ import { getCurrentSeason, listSwitchableSeasons } from "@/server/public/seasons
 import { PageContainer } from "@/components/ui/page-container";
 import { StandingsView } from "@/components/public/season/standings-view";
 import { SeasonSwitcher } from "@/components/public/season/season-switcher";
-import { EmptyState } from "@/components/public/empty-state";
+import { OffSeason } from "@/components/public/off-season";
 import { PageHeader } from "@/components/ui/page-header";
 
 export const metadata = { title: "Standings" };
@@ -14,7 +14,7 @@ export default async function StandingsPage({
 }) {
   const season = await getCurrentSeason();
   if (!season) {
-    return <PageContainer kind="data"><EmptyState>No season is running yet.</EmptyState></PageContainer>;
+    return <OffSeason route="standings" />;
   }
 
   const [params, seasons] = await Promise.all([searchParams, listSwitchableSeasons()]);

@@ -7,7 +7,7 @@ import { getAllResults, getResults } from "@/server/public/matches";
 import { listSeasons } from "@/server/public/seasons";
 import { MatchList } from "@/components/public/match-list";
 import { SeasonSwitcher } from "@/components/public/season/season-switcher";
-import { EmptyState } from "@/components/public/empty-state";
+import { OffSeason } from "@/components/public/off-season";
 import { Pagination, parsePage } from "@/components/public/pagination";
 import { PageHeader } from "@/components/ui/page-header";
 import { FilterBar, FilterSelect, SearchInput } from "@/components/ui/filters";
@@ -29,7 +29,7 @@ type ResultsSearch = Promise<{
 export default async function ResultsPage({ searchParams }: { searchParams: ResultsSearch }) {
   const season = await getCurrentSeason();
   if (!season) {
-    return <PageContainer kind="data"><EmptyState>No season is running yet.</EmptyState></PageContainer>;
+    return <OffSeason route="results" />;
   }
   const seasons = await listSwitchableSeasons();
 

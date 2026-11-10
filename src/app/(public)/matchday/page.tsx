@@ -11,6 +11,7 @@ import { listCompetitions } from "@/server/public/competitions";
 import { MatchList } from "@/components/public/match-list";
 import { DeadlineCountdown } from "@/components/public/deadline-countdown";
 import { EmptyState } from "@/components/public/empty-state";
+import { OffSeason } from "@/components/public/off-season";
 import { PageHeader } from "@/components/ui/page-header";
 import { StatTile } from "@/components/ui/stat";
 import { FilterBar, FilterSelect, SearchInput } from "@/components/ui/filters";
@@ -38,7 +39,7 @@ type MatchdaySearch = Promise<{ q?: string; competition?: string }>;
 export default async function MatchdayPage({ searchParams }: { searchParams: MatchdaySearch }) {
   const season = await getCurrentSeason();
   if (!season) {
-    return <PageContainer kind="dashboard"><EmptyState>No season is running yet.</EmptyState></PageContainer>;
+    return <OffSeason route="matchday" kind="dashboard" />;
   }
 
   const gameweek = await getCurrentGameweek(season.id);
