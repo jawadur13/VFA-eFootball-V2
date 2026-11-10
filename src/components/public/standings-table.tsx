@@ -79,7 +79,7 @@ export function StandingsTable({
       srHeader: "Position",
       priority: 1,
       sticky: true,
-      width: "2.25rem",
+      width: "2rem",
       align: "center",
       cell: (r) => <span className="text-rank text-fg-muted">{r.rank ?? "—"}</span>,
     },
