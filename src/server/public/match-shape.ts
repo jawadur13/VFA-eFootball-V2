@@ -218,11 +218,7 @@ export function toPublicMatch(m: RawMatch): PublicMatch {
     roundLabel,
     gameweekNumber: m.gameweeks?.number ?? null,
     gameweekDate: m.gameweeks?.start_date ?? null,
-    gameweekLabel: m.gameweeks
-      ? m.gameweeks.name
-        ? `GW${m.gameweeks.number} · ${m.gameweeks.name}`
-        : `Gameweek ${m.gameweeks.number}`
-      : null,
+    gameweekLabel: m.gameweeks ? gameweekText(m.gameweeks.number, m.gameweeks.name) : null,
     bracketSlot: m.bracket_slot,
     isTwoLegged: m.is_two_legged,
     tieId: m.tie_id,
@@ -309,3 +305,14 @@ export function gameQuery() {
   return onlyGames(matchQuery());
 }
 
+
+/**
+ * "Gameweek 19", or "GW19 · Final week" when the Gameweek has a name of its own.
+ * A name that only repeats the number ("Gameweek 19", "GW 19") adds nothing, so it
+ * is dropped rather than shown as "GW19 · Gameweek 19".
+ */
+export function gameweekText(number: number, name: string | null | undefined): string {
+  const own = name?.trim();
+  const repeats = own ? new RegExp(`^(gameweek|gw)\\s*${number}$`, "i").test(own) : true;
+  return repeats ? `Gameweek ${number}` : `GW${number} · ${own}`;
+}
