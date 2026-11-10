@@ -9,6 +9,7 @@ import { MatchList } from "@/components/public/match-list";
 import { SeasonSwitcher } from "@/components/public/season/season-switcher";
 import { OffSeason } from "@/components/public/off-season";
 import { Pagination, parsePage } from "@/components/public/pagination";
+import { pageCount } from "@/components/public/pagination.logic";
 import { PageHeader } from "@/components/ui/page-header";
 import { FilterBar, FilterSelect, SearchInput } from "@/components/ui/filters";
 import { listCompetitions } from "@/server/public/competitions";
@@ -134,6 +135,7 @@ async function ResultList({
       </FilterBar>
 
       <MatchList
+        hideGameweek
         matches={results}
         empty={
           filtered ? (
@@ -152,6 +154,7 @@ async function ResultList({
       <Pagination
         basePath="/results"
         page={page}
+        pages={pageCount(matches.length, PER_PAGE)}
         hasMore={hasMore}
         params={{
           q: q || undefined,

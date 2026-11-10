@@ -8,7 +8,7 @@ import { SeasonBreadcrumbs } from "@/components/web-shell/season-breadcrumbs";
 import { getSeasonBySlug, listSwitchableSeasons } from "@/server/public/seasons";
 import { Badge } from "@/components/ui/badge";
 import { PageContainer } from "@/components/ui/page-container";
-import { ArchiveNav } from "./archive-nav";
+import { ArchiveNav, ArchiveSwitcher } from "./archive-nav";
 import { SeasonTitle } from "./season-title";
 
 export async function generateStaticParams() {
@@ -46,11 +46,15 @@ export default async function ArchivedSeasonLayout({
         <SeasonBreadcrumbs season={crumbSeason} competitions={competitions} />
       </Suspense>
       <div className="flex flex-col gap-1">
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <SeasonTitle name={season.name} />
           <Badge variant={season.status === "active" ? "default" : "outline"}>
             {season.status === "active" ? "live" : "archived"}
           </Badge>
+          {/* In the title row, not a row of its own; hidden by the switcher itself when there is only one season. */}
+          <div className="ml-auto w-full min-w-0 sm:w-auto">
+            <ArchiveSwitcher slug={slug} seasons={seasons} />
+          </div>
         </div>
         <p className="text-fg-muted">
           {season.status === "completed"
@@ -59,7 +63,7 @@ export default async function ArchivedSeasonLayout({
         </p>
       </div>
 
-      <ArchiveNav slug={slug} seasons={seasons} />
+      <ArchiveNav slug={slug} />
 
       {children}
     </PageContainer>

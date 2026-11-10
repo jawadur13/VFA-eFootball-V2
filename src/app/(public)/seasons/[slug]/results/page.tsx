@@ -7,6 +7,7 @@ import { getResults } from "@/server/public/matches";
 import { listCompetitions } from "@/server/public/competitions";
 import { MatchList } from "@/components/public/match-list";
 import { Pagination, parsePage } from "@/components/public/pagination";
+import { pageCount } from "@/components/public/pagination.logic";
 import { FilterBar, FilterSelect, SearchInput } from "@/components/ui/filters";
 import { matchesText } from "@/lib/filter";
 
@@ -99,6 +100,7 @@ async function ArchivedResultList({
       ) : null}
 
       <MatchList
+        hideGameweek
         matches={rows}
         empty={
           filtered
@@ -110,6 +112,7 @@ async function ArchivedResultList({
       <Pagination
         basePath={`/seasons/${slug}/results`}
         page={page}
+        pages={pageCount(matches.length, PER_PAGE)}
         hasMore={matches.length > page * PER_PAGE}
         params={{ q: q || undefined, competition: query.competition }}
       />

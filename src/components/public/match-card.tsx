@@ -65,7 +65,14 @@ function TeamRow({
  *     read as a semi-final somebody played three times
  *   * a BYE is rendered as a bye, not as "Team vs TBD" (defect B9)
  */
-export function MatchCard({ match }: { match: PublicMatch }) {
+export function MatchCard({
+  match,
+  hideGameweek = false,
+}: {
+  match: PublicMatch;
+  /** Under a Gameweek heading the label would repeat on every card. */
+  hideGameweek?: boolean;
+}) {
   const played = match.status === "played";
   const isBye = match.status === "bye";
 
@@ -117,7 +124,7 @@ export function MatchCard({ match }: { match: PublicMatch }) {
           ) : null}
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          {match.gameweekLabel ? (
+          {match.gameweekLabel && !hideGameweek ? (
             <span className="text-small text-fg-subtle">{match.gameweekLabel}</span>
           ) : null}
           <Badge variant={played ? "default" : "secondary"}>

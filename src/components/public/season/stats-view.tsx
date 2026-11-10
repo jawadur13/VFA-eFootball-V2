@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { listCompetitions } from "@/server/public/competitions";
 import { listTeams } from "@/server/public/teams";
 import {
@@ -6,20 +5,12 @@ import {
   parseMetric,
   seasonHasPlayerStats,
   METRIC_LABEL,
+  type LeaderboardRow,
 } from "@/server/public/stats";
 import { TeamCrest } from "@/components/public/team-crest";
 import { EmptyState } from "@/components/public/empty-state";
 import { StatsFilters } from "@/components/public/season/stats-filters";
-import { Surface } from "@/components/ui/surface";
-import {
-  Table,
-  TableBody,
-  TableCaption,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { ResponsiveTable, type Column } from "@/components/ui/responsive-table";
 import { matchesText } from "@/lib/filter";
 
 /** Leaderboards for one season — live or archived. */
@@ -47,6 +38,61 @@ export async function StatsView({
   const q = (params.q ?? "").trim();
   const rows = all.filter((row) => matchesText([row.playerName, row.teamName], q));
 
+  /*
+    The metric being ranked is its own column, so G and A appear only when they
+    are not that metric: a Goals column beside a "Goals" leaderboard said the
+    same number twice.
+  */
+  const rank = new Map(rows.map((row, i) => [row.playerId, i + 1]));
+  const columns: Column<LeaderboardRow>[] = [
+    {
+      key: "rank",
+      header: "#",
+      srHeader: "Position",
+      priority: 1,
+      align: "center",
+      width: "2.5rem",
+      cell: (row) => <span className="text-rank text-fg-muted">{rank.get(row.playerId)}</span>,
+    },
+    {
+      key: "player",
+      header: "Player",
+      priority: 1,
+      align: "left",
+      cell: (row) => (
+        <span className="flex min-w-0 flex-col">
+          <span className="max-w-[14rem] truncate font-medium text-fg">{row.playerName}</span>
+          <span className="max-w-[14rem] truncate text-small text-fg-muted @md:hidden">{row.teamName}</span>
+        </span>
+      ),
+    },
+    {
+      key: "club",
+      header: "Club",
+      priority: 2,
+      align: "left",
+      cell: (row) => (
+        <span className="flex items-center gap-2 text-fg-muted">
+          <TeamCrest name={row.teamName} logoUrl={row.teamLogo} size={20} />
+          {row.teamName}
+        </span>
+      ),
+    },
+    {
+      key: "metric",
+      header: METRIC_LABEL[metric],
+      priority: 1,
+      align: "center",
+      cell: (row) => <span className="font-semibold text-fg">{row[metric]}</span>,
+    },
+    ...(metric !== "goals"
+      ? [{ key: "goals", header: "G", srHeader: "Goals", priority: 1, align: "center", cell: (row: LeaderboardRow) => row.goals } satisfies Column<LeaderboardRow>]
+      : []),
+    ...(metric !== "assists"
+      ? [{ key: "assists", header: "A", srHeader: "Assists", priority: 1, align: "center", cell: (row: LeaderboardRow) => row.assists } satisfies Column<LeaderboardRow>]
+      : []),
+  ];
+
   return (
     <>
       <StatsFilters
@@ -71,63 +117,14 @@ export async function StatsView({
                 "Goals and assists were not recorded for this season, so there is no leaderboard for it. The results and the final tables are complete."}
         </EmptyState>
       ) : (
-        <Surface pad="none" className="overflow-x-auto">
-          <Table>
-            <TableCaption className="sr-only">
-              Player leaderboard: {METRIC_LABEL[metric].toLowerCase()}
-            </TableCaption>
-            <TableHeader>
-              <TableRow>
-                <TableHead className="w-10">#</TableHead>
-                <TableHead>Player</TableHead>
-                <TableHead className="hidden sm:table-cell">Club</TableHead>
-                <TableHead className="text-center">{METRIC_LABEL[metric]}</TableHead>
-                <TableHead className="text-center">G</TableHead>
-                <TableHead className="text-center">A</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {rows.map((row, index) => (
-                <TableRow key={row.playerId}>
-                  <TableCell className="tnum text-fg-muted">{index + 1}</TableCell>
-                  <TableCell>
-                    <Link
-                      href={`/players/${row.playerId}`}
-                      className="font-medium text-fg hover:underline"
-                    >
-                      {row.playerName}
-                    </Link>
-                    <span className="block text-small text-fg-muted sm:hidden">
-                      {row.teamName}
-                    </span>
-                  </TableCell>
-                  <TableCell className="hidden sm:table-cell">
-                    {row.teamSlug ? (
-                      <Link
-                        href={`/teams/${row.teamSlug}`}
-                        className="flex items-center gap-2 text-fg-muted hover:underline"
-                      >
-                        <TeamCrest name={row.teamName} logoUrl={row.teamLogo} size={18} />
-                        {row.teamName}
-                      </Link>
-                    ) : (
-                      <span className="text-fg-muted">{row.teamName}</span>
-                    )}
-                  </TableCell>
-                  <TableCell className="tnum text-center font-semibold text-fg">
-                    {row[metric]}
-                  </TableCell>
-                  <TableCell className="tnum text-center text-fg-muted">
-                    {row.goals}
-                  </TableCell>
-                  <TableCell className="tnum text-center text-fg-muted">
-                    {row.assists}
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </Surface>
+        <ResponsiveTable
+          caption={`Player leaderboard: ${METRIC_LABEL[metric].toLowerCase()}`}
+          rows={rows}
+          rowKey={(row) => row.playerId}
+          rowHref={(row) => `/players/${row.playerId}`}
+          rowLabel={(row) => `${row.playerName}, ${row.teamName}`}
+          columns={columns}
+        />
       )}
     </>
   );

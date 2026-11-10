@@ -10,11 +10,14 @@ export function MatchList({
   matches,
   empty,
   grouped = true,
+  hideGameweek = false,
 }: {
   matches: PublicMatch[];
   /** What to say when there is nothing — a sentence, or one with a way out of it. */
   empty: React.ReactNode;
   grouped?: boolean;
+  /** Drop the per-card Gameweek label; the group heading already says it. */
+  hideGameweek?: boolean;
 }) {
   if (matches.length === 0) return <EmptyState>{empty}</EmptyState>;
 
@@ -43,7 +46,7 @@ export function MatchList({
           <h2 className="sticky top-14 z-10 bg-bg/90 py-1 text-subtitle font-display text-fg-body backdrop-blur">{label}</h2>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {list.map((m) => (
-              <MatchCard key={m.id} match={m} />
+              <MatchCard key={m.id} match={m} hideGameweek={hideGameweek && grouped} />
             ))}
           </div>
         </section>

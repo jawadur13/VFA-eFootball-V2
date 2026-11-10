@@ -24,21 +24,25 @@ const SECTIONS = [
  * page — going from Season 09's standings to Season 10's standings, not back to
  * an overview.
  */
-export function ArchiveNav({
-  slug,
-  seasons,
-}: {
-  slug: string;
-  seasons: SeasonOption[];
-}) {
+function useSection(slug: string): string {
   const pathname = usePathname();
   const base = `/seasons/${slug}`;
   const rest = pathname.startsWith(base) ? pathname.slice(base.length) : "";
-  const current = rest.replace(/^\//, "").split("/")[0] ?? "";
+  return rest.replace(/^\//, "").split("/")[0] ?? "";
+}
+
+/** The season switcher, which lives in the title row and keeps you on the same section. */
+export function ArchiveSwitcher({ slug, seasons }: { slug: string; seasons: SeasonOption[] }) {
+  return <SeasonSwitcher seasons={seasons} current={slug} section={useSection(slug)} />;
+}
+
+export function ArchiveNav({ slug }: { slug: string }) {
+  const base = `/seasons/${slug}`;
+  const current = useSection(slug);
   const { ref: navRef, fade, measure } = useScrollRow<HTMLElement>('[aria-current="page"]');
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
+    <div className="border-b border-border pb-3">
       {/*
         The same three presentations as TabsList: a wrapping row on the wide
         website, one scrolling line on a phone, a segmented control in the app.
@@ -75,7 +79,6 @@ export function ArchiveNav({
           );
         })}
       </nav>
-      <SeasonSwitcher seasons={seasons} current={slug} section={current} />
     </div>
   );
 }

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { pageLabel } from "./pagination.logic";
 
 /**
  * Prev/next links, not a page-number strip.
@@ -15,6 +16,7 @@ export function Pagination({
   basePath,
   page,
   hasMore,
+  pages,
   params,
   className,
 }: {
@@ -22,6 +24,8 @@ export function Pagination({
   /** 1-based. */
   page: number;
   hasMore: boolean;
+  /** Total pages, when the caller knows it, for "Page x of y". */
+  pages?: number;
   /** Filters to carry across, so paging never drops them. */
   params?: Record<string, string | undefined>;
   className?: string;
@@ -54,7 +58,7 @@ export function Pagination({
         <span />
       )}
 
-      <span className="text-body whitespace-nowrap text-fg-subtle">Page {page}</span>
+      <span className="text-body whitespace-nowrap text-fg-subtle">{pageLabel(page, pages)}</span>
 
       {hasMore ? (
         <Button asChild variant="outline" className="gap-1 text-fg-body">
