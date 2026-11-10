@@ -93,7 +93,7 @@ export function StandingsTable({
         <span
           className={cn(
             "flex items-center gap-2 font-medium text-fg",
-            highlight?.has(r.teamId) && "-mx-1.5 rounded-md bg-bg-hover px-1.5 py-1 font-bold underline decoration-gold decoration-2 underline-offset-4",
+            highlight?.has(r.teamId) && "-mx-1.5 rounded-md bg-bg-hover px-1.5 py-1 font-bold underline decoration-accent-blue decoration-2 underline-offset-4",
           )}
         >
           <TeamCrest name={r.teamName} logoUrl={r.teamLogo} size={22} />

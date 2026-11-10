@@ -65,7 +65,7 @@ function TabList({ pathname, auctionOpen }: { pathname: string | null; auctionOp
                   <span
                     aria-hidden="true"
                     className={cn(
-                      "absolute top-0 left-1/2 h-0.5 w-8 -translate-x-1/2 rounded-full bg-gold",
+                      "absolute top-0 left-1/2 h-0.5 w-8 -translate-x-1/2 rounded-full bg-accent-blue",
                       "app:lg:landscape:top-1/2 app:lg:landscape:left-0 app:lg:landscape:h-8 app:lg:landscape:w-0.5 app:lg:landscape:translate-x-0 app:lg:landscape:-translate-y-1/2",
                     )}
                   />

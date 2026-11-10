@@ -9,7 +9,7 @@ export type ChipOption<T extends string> = { value: T; label: ReactNode; count?:
  * when a text colour follows it, so these never go through cn().
  */
 const CHIP = "min-h-11 shrink-0 whitespace-nowrap rounded-md border px-3 text-small";
-const ON = `${CHIP} border-gold bg-bg-hover text-fg`;
+const ON = `${CHIP} border-accent-blue bg-bg-hover text-fg`;
 const OFF = `${CHIP} border-border text-fg-muted`;
 
 /**

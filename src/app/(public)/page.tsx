@@ -261,11 +261,11 @@ export default async function Home() {
                           href={`/players/${row.playerId}`}
                           className="flex items-center gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-bg-hover pointer-coarse:min-h-11"
                         >
-                          {/* Gold for the leader only, so it still means something. */}
+                          {/* Gold is for honours; the leader is only brighter. */}
                           <span
                             className={
                               index === 0
-                                ? "w-5 text-center text-rank text-gold"
+                                ? "w-5 text-center text-rank text-fg"
                                 : "w-5 text-center text-rank text-fg-subtle"
                             }
                           >

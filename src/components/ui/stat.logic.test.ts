@@ -21,9 +21,10 @@ describe("statValueClass", () => {
 });
 
 describe("leaderValueClass", () => {
-  it("is gold for the leader only", () => {
-    expect(leaderValueClass(1)).toContain("text-gold");
+  it("never uses gold: a leader is not an honour", () => {
+    expect(leaderValueClass(1)).not.toContain("text-gold");
     expect(leaderValueClass(2)).not.toContain("text-gold");
-    expect(leaderValueClass(2)).toContain("text-fg");
+    expect(leaderValueClass(1)).toContain("text-fg");
+    expect(leaderValueClass(1)).toContain("tabular-nums");
   });
 });

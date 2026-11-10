@@ -366,7 +366,7 @@ function Kit() {
               { label: "Played", value: 18 },
               { label: "Goals for", value: 52 },
               { label: "Goals against", value: 21 },
-              { label: "Points", value: 45, tone: "gold" },
+              { label: "Points", value: 45 },
             ]}
           />
           <Surface pad="sm" className="max-w-md">

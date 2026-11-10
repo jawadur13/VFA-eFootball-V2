@@ -557,6 +557,7 @@
   .text-score,
   .text-stat,
   .text-rank {
+    font-family: var(--font-display);
     font-feature-settings: "tnum";
     font-variant-numeric: tabular-nums;
   }

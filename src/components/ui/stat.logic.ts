@@ -16,7 +16,7 @@ export function statValueClass(tone: StatTone = "default"): string {
   return `font-display text-stat tabular-nums ${TONE[tone]}`;
 }
 
-/** The leader's value is gold; everyone else's is plain. */
+/** Gold is for honours; a leader is only a leader, so the first value is just brighter. */
 export function leaderValueClass(rank: number): string {
-  return `font-display text-rank tabular-nums ${rank === 1 ? "text-gold" : "text-fg"}`;
+  return `font-display text-rank tabular-nums ${rank === 1 ? "text-fg" : "text-fg-body"}`;
 }

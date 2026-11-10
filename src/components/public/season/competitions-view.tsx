@@ -4,6 +4,7 @@ import { listCompetitions } from "@/server/public/competitions";
 import { COMPETITION_META, FORMAT_LABEL } from "@/lib/competitions";
 import { EmptyState } from "@/components/public/empty-state";
 import { Badge } from "@/components/ui/badge";
+import { CompetitionSurface } from "@/components/ui/surface";
 import { TeamCrest } from "@/components/public/team-crest";
 import { listSeasonHonours } from "@/server/public/honours";
 
@@ -42,10 +43,10 @@ export async function CompetitionsView({
         return (
           // The title is the card's link (stretched over it); the clubs are their own
           // links above that, so no link sits inside another.
-          <div
+          <CompetitionSurface
             key={competition.id}
-            style={{ ["--comp" as string]: meta.accentVar }}
-            className="comp-wash comp-edge relative flex items-center gap-4 overflow-hidden rounded-xl bg-bg-elev p-5 shadow-e1 transition-colors focus-within:bg-bg-raised hover:bg-bg-raised"
+            accent={meta.accentVar}
+            className="relative flex items-center gap-4 p-5 transition-colors focus-within:bg-bg-raised hover:bg-bg-raised"
           >
             <Image src={meta.logo} alt="" width={56} height={56} className="shrink-0" />
             <div className="flex min-w-0 flex-col gap-1">
@@ -89,7 +90,7 @@ export async function CompetitionsView({
                 </ul>
               ) : null}
             </div>
-          </div>
+          </CompetitionSurface>
         );
       })}
     </div>
