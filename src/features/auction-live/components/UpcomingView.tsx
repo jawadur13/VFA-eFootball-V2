@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useDeferredValue, useMemo, useRef, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { formatCR, type Position } from "../lib/engine";
 import type { Snapshot } from "../lib/snapshot";
@@ -9,6 +9,8 @@ import { usePrevSeasonStats } from "../client/prev-stats";
 import { ChipGroup } from "@/components/ui/toggle-chip";
 import { AuctionPartnerBar } from "./PartnerBar";
 import { sponsorShown } from "@/lib/sponsor";
+import { matchesPlayer } from "../lib/pool";
+import { NoPoolMatch, PoolSearch } from "./PoolSearch";
 
 const POSITIONS: Position[] = ["GK", "DF", "MF", "FW"];
 const OTHER = "__other__";
@@ -43,6 +45,9 @@ export function UpcomingView({ snap, lang, highlight }: { snap: Snapshot; lang: 
   // null = every category; OTHER = players with no category.
   const [cat, setCat] = useState<string | null>(null);
   const [q, setQ] = useState("");
+  // Typing stays instant; the 489-row list catches up a frame later on a slow phone.
+  const query = useDeferredValue(q);
+  const searchRef = useRef<HTMLInputElement>(null);
   const prevStats = usePrevSeasonStats(snap.auction.season_id);
 
   const club = (id: string | null) => snap.clubs.find((c) => c.team_id === id)?.name ?? "";
@@ -54,10 +59,9 @@ export function UpcomingView({ snap, lang, highlight }: { snap: Snapshot; lang: 
     [snap.lots],
   );
   const counts = Object.fromEntries(POSITIONS.map((p) => [p, pool.filter((l) => l.position === p).length])) as Record<Position, number>;
-  const needle = q.trim().toLowerCase();
   const inCat = (id: string | null) => (l: (typeof pool)[number]) => (id === OTHER ? !l.category_id : l.category_id === id);
   const shown = pool.filter((l) =>
-    (!cat || inCat(cat)(l)) && (!pos || l.position === pos) && (!needle || (l.player_name ?? "").toLowerCase().includes(needle)));
+    (!cat || inCat(cat)(l)) && (!pos || l.position === pos) && matchesPlayer(l.player_name, query));
   const others = pool.filter(inCat(OTHER)).length;
   // Headings only when there are categories to group by.
   const groups = snap.categories.length === 0
@@ -97,6 +101,7 @@ export function UpcomingView({ snap, lang, highlight }: { snap: Snapshot; lang: 
 
       <section className="flex flex-col gap-3">
         <h3 className="text-subtitle font-display text-fg">{t.pool}</h3>
+        <PoolSearch value={q} onChange={setQ} shown={shown.length} total={pool.length} lang={lang} inputRef={searchRef} />
         {snap.categories.length > 0 ? (
           <ChipGroup
             scroll label={t.category} value={cat} onChange={setCat} allLabel={t.all} formatCount={fmt}
@@ -110,11 +115,11 @@ export function UpcomingView({ snap, lang, highlight }: { snap: Snapshot; lang: 
           scroll label="GK DF MF FW" value={pos} onChange={setPos} allLabel={t.all} allCount={pool.length} formatCount={fmt}
           options={POSITIONS.map((p) => ({ value: p, label: p, count: counts[p] }))}
         />
-        <input
-          type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t.search} aria-label={t.search}
-          className="min-h-11 w-full rounded-md border border-border bg-bg-elev px-3 text-body text-fg sm:max-w-sm"
-        />
-        {shown.length === 0 ? <p className="text-small text-fg-muted">{t.noMatch}</p> : groups.map((g, gi) => {
+        {shown.length === 0 ? (
+          query.trim()
+            ? <NoPoolMatch query={query} lang={lang} onClear={() => { setQ(""); searchRef.current?.focus(); }} />
+            : <p className="text-small text-fg-muted">{t.noMatch}</p>
+        ) : groups.map((g, gi) => {
           const list = (
             <ul className="grid gap-x-6 gap-y-1 rounded-xl bg-bg-elev p-4 text-small shadow-e1 sm:grid-cols-2 lg:grid-cols-3">
               {g.lots.map((l) => {
