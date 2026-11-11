@@ -10,6 +10,7 @@ import { BidPanel } from "@/features/auction-live/components/BidPanel";
 import { ClubTable } from "@/features/auction-live/components/ClubTable";
 import { UpcomingSkeleton, UpcomingView } from "@/features/auction-live/components/UpcomingView";
 import { PoolBrowser } from "@/features/auction-live/components/PoolBrowser";
+import { NextUp } from "@/features/auction-live/components/NextUp";
 import { useShortlist } from "@/features/auction-live/client/use-shortlist";
 import { currentLot } from "@/features/auction-live/lib/snapshot";
 
@@ -109,7 +110,10 @@ export function ManagerLive({ snap, serverNow, teamId, lang }: {
         <LotCard snap={snap} serverNow={serverNow} lang={lang} starred={!!lot && starred.includes(lot.player_id)} />
         <BidPanel snap={snap} teamId={teamId} lang={lang} serverNow={serverNow} />
       </div>
-      <div className="min-w-0 phone:short:hidden">
+      {/* Next up comes after the bid bar on a phone, so it never pushes the bar down. */}
+      <div className="flex min-w-0 flex-col gap-4 phone:short:hidden">
+        <NextUp snap={snap} lang={lang} layout="row" className="wide:hidden" />
+        <NextUp snap={snap} lang={lang} layout="list" className="phone:hidden" />
         <ClubTable clubs={snap.clubs} highlight={teamId} lang={lang} />
       </div>
       <details className="hidden phone:short:col-span-2 phone:short:block">
@@ -117,7 +121,8 @@ export function ManagerLive({ snap, serverNow, teamId, lang }: {
         <ClubTable clubs={snap.clubs} highlight={teamId} lang={lang} />
       </details>
       {/* The pool and the shortlist, under everything (and so never between the player and the bid bar). */}
-      <div className="min-w-0 wide:col-span-2 phone:short:col-span-2">
+      <div className="flex min-w-0 flex-col gap-4 wide:col-span-2 phone:short:col-span-2">
+        <NextUp snap={snap} lang={lang} layout="row" className="hidden phone:short:block" />
         <PoolBrowser snap={snap} lang={lang} />
       </div>
     </div>

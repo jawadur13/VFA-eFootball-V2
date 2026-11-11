@@ -26,6 +26,9 @@ export function queueOrder(s: Snapshot): LotRow[] {
   return [...(pick ? [pick] : []), ...after, ...before];
 }
 
+/** The next few players to come up (a forecast, like queueOrder). */
+export const nextUp = (s: Snapshot, count = 5): LotRow[] => queueOrder(s).slice(0, count);
+
 /** For each player still to come: how many players come up before them (the one on sale counts). */
 export function aheadOf(s: Snapshot): Map<string, number> {
   const live = s.lots.some((l) => l.id === s.auction.current_lot_id && l.status === "live") ? 1 : 0;

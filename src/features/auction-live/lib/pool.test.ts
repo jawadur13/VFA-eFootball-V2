@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { aheadOf, matchesPlayer, queueOrder, shortlistLots } from "./pool";
+import { aheadOf, matchesPlayer, nextUp, queueOrder, shortlistLots } from "./pool";
 import type { LotRow, Snapshot } from "./snapshot";
 
 describe("matchesPlayer", () => {
@@ -88,5 +88,17 @@ describe("shortlistLots", () => {
   });
   it("is empty with nothing starred", () => {
     expect(shortlistLots(snap([lot("a", 1)]), [])).toEqual([]);
+  });
+});
+
+describe("nextUp", () => {
+  it("is the first few players still to come, in the order they come up", () => {
+    const lots = [lot("l", 1, "live"), ...[2, 3, 4, 5, 6, 7, 8].map((n) => lot(`q${n}`, n))];
+    const s = snap(lots, { current_lot_id: "l", serial_cursor: 1 });
+    expect(nextUp(s).map((l) => l.id)).toEqual(["q2", "q3", "q4", "q5", "q6"]);
+    expect(nextUp(s, 3).map((l) => l.id)).toEqual(["q2", "q3", "q4"]);
+  });
+  it("is empty at the end of the queue", () => {
+    expect(nextUp(snap([lot("s", 1, "sold")], { serial_cursor: 1 }))).toEqual([]);
   });
 });

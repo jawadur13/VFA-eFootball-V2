@@ -41,7 +41,9 @@ export const L = {
     shortlistEmpty: "No one on your shortlist yet. Tap ★ next to a player to add them.",
     shortlistDevice: "Saved on this device only.", upNext: "Up next", comesUpIn: "Comes up in about {n} players",
     comesUpIn1: "Comes up in about 1 player", onSale: "On sale now", withdrawn: "Withdrawn", keptBy: "Kept by {club}",
-    onShortlist: "On your shortlist", orderLater: "The selling order shows here once the auction starts." },
+    onShortlist: "On your shortlist", orderLater: "The selling order shows here once the auction starts.",
+    // Coming up next (U1c).
+    nextUp: "Next up", queueEmpty: "No more players in the queue." },
   bn: { live: "লাইভ", paused: "বিরতি", sold: "বিক্রি", unsold: "আনসোল্ড", noAuction: "এখন কোনো অকশন চলছে না।",
     current: "বর্তমান বিড", leading: "এগিয়ে", noBids: "এখনো কোনো বিড নেই", prev: "গত সিজন", didntPlay: "গত সিজনে খেলেননি",
     clubs: "ক্লাব", money: "বাকি টাকা", maxBid: "সর্বোচ্চ বিড", squad: "স্কোয়াড", gk: "GK", bids: "সাম্প্রতিক বিড",
@@ -73,7 +75,8 @@ export const L = {
     shortlistEmpty: "শর্টলিস্টে এখনো কেউ নেই। প্লেয়ারের পাশের ★ চাপলে এখানে যোগ হবে।",
     shortlistDevice: "শুধু এই ডিভাইসে রাখা থাকে।", upNext: "এরপরেই আসবে", comesUpIn: "আর প্রায় {n} জন প্লেয়ারের পর আসবে",
     comesUpIn1: "আর প্রায় ১ জন প্লেয়ারের পর আসবে", onSale: "এখন বিক্রির জন্য উঠেছে", withdrawn: "সরিয়ে নেওয়া হয়েছে", keptBy: "{club} রেখে দিয়েছে",
-    onShortlist: "আপনার শর্টলিস্টে", orderLater: "অকশন শুরু হলে এখানে বিক্রির ক্রম দেখা যাবে।" },
+    onShortlist: "আপনার শর্টলিস্টে", orderLater: "অকশন শুরু হলে এখানে বিক্রির ক্রম দেখা যাবে।",
+    nextUp: "এরপর যাঁরা আসছেন", queueEmpty: "কিউতে আর কোনো প্লেয়ার নেই।" },
 } as const;
 
 /** The language and its toggle: the site-wide one (`vfa-s9-lang`), shared with the explainer. */
