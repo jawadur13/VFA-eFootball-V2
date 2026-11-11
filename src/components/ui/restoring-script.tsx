@@ -1,10 +1,12 @@
 import { restoringScript } from "@/lib/filter-memory";
 
 /**
- * Before the list paints on a full page load: marks <html> when remembered
- * filters are about to be restored, so the list waits for them (see
- * `RememberFilters`). Render it before the `data-filter-results` block.
+ * Before the first paint of a full page load: marks <html> when remembered
+ * filters are about to be restored on this path, so the list waits for them
+ * (see `RememberFilters`). Rendered once, in the root layout's <head>, like
+ * `ShellScript`: the root layout never re-renders, so a client navigation
+ * never adds a second, inert copy — `RememberFilters` covers those itself.
  */
-export function RestoringScript({ id }: { id: string }) {
-  return <script dangerouslySetInnerHTML={{ __html: restoringScript(id) }} />;
+export function RestoringScript() {
+  return <script dangerouslySetInnerHTML={{ __html: restoringScript() }} />;
 }

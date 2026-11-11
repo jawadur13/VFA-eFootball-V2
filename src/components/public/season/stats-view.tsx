@@ -1,6 +1,5 @@
 import { listCompetitions } from "@/server/public/competitions";
 import { RememberFilters } from "@/components/ui/remember-filters";
-import { RestoringScript } from "@/components/ui/restoring-script";
 import { FloatingBackToTop } from "@/components/ui/back-to-top";
 import { listTeams } from "@/server/public/teams";
 import {
@@ -127,7 +126,6 @@ export async function StatsView({
 
   return (
     <>
-      <RestoringScript id={memoryId} />
       <StatsFilters
         competitions={competitions.map((c) => ({
           value: c.id,

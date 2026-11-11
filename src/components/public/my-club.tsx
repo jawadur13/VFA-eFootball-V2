@@ -57,7 +57,8 @@ function jumpTo(scopeId: string, clubId: string) {
  * Its slot is rendered for everyone, from the server, already the button's
  * size on a phone (an icon button there, the label is for screen readers), so
  * the button arriving after hydration never moves or wraps anything. From
- * `sm` the row has room for the label; put the slot in a toolbar row of
+ * `sm` the slot is the labelled button's measured width (149px in English,
+ * 9.5rem), so nothing beside it reflows either; put the slot in a toolbar row of
  * `MY_CLUB_SLOT` height (lib/my-club.ts) so the row's height does not change either.
  */
 export function JumpToMyClub({
@@ -72,7 +73,7 @@ export function JumpToMyClub({
 }) {
   const mine = useMyClub();
   return (
-    <span className={cn("flex shrink-0 justify-end max-sm:w-8 max-sm:pointer-coarse:w-11", className)}>
+    <span className={cn("flex shrink-0 justify-end max-sm:w-8 max-sm:pointer-coarse:w-11 sm:min-w-[9.5rem]", className)}>
       {mine && includesClub(clubs, mine) ? (
         <button
           type="button"

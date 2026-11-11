@@ -91,6 +91,8 @@ export type FilterMemory = {
   /** The query this page view restored, while the note is due; else null. */
   restored(id: string): string | null;
   markRestored(id: string, query: string): void;
+  /** The note is no longer due: the filters moved on, or the page was left. */
+  clearRestored(id: string): void;
 };
 
 export function createFilterMemory(env: { storage: () => StorageLike | null }): FilterMemory {
@@ -146,24 +148,48 @@ export function createFilterMemory(env: { storage: () => StorageLike | null }): 
       restored.set(id, query);
       emit();
     },
+    clearRestored(id) {
+      if (!restored.has(id)) return;
+      restored.delete(id);
+      emit();
+    },
   };
 }
 
 /**
- * Inline, before the list paints on a full page load: if a restore is coming
- * (no params of its own, something saved), mark <html> so the list waits for
- * it instead of flashing the unfiltered one first. CSS lets go after 3 s
- * whatever happens, so a failed script can never leave the list hidden.
+ * Which remembered list a path is, or null. The one table of pages that
+ * remember their filters; each page passes the same id to `RememberFilters`.
+ * An archived season's leaderboard has its own memory: competition ids are
+ * per season.
  */
-export function restoringScript(id: string): string {
-  // JSON.stringify, then `<` escaped: nothing in the id can close the tag.
-  const k = JSON.stringify(`${FILTER_PREFIX}${id}`).replace(/</g, "\\u003c");
+export function memoryIdForPath(pathname: string): string | null {
+  const path = pathname.replace(/\/+$/, "") || "/";
+  if (path === "/players") return "players";
+  if (path === "/news") return "news";
+  if (path === "/stats") return "stats";
+  const season = /^\/seasons\/([^/]+)\/stats$/.exec(path);
+  return season ? `stats:${season[1]}` : null;
+}
+
+/**
+ * The root layout's inline <head> script (once per full page load, never on
+ * a client navigation — the root layout does not re-render): if this path
+ * remembers filters and a restore is coming (no params of its own, something
+ * saved), mark <html> so the list waits for it instead of flashing the
+ * unfiltered one first. CSS lets go after 3 s whatever happens, so a failed
+ * script can never leave the list hidden. Mirrors `memoryIdForPath`.
+ */
+export function restoringScript(): string {
+  const prefix = JSON.stringify(FILTER_PREFIX);
   const attr = JSON.stringify(RESTORING_ATTR);
   return (
     "(function(){try{" +
     "var p=new URLSearchParams(location.search);p.delete('shell');" +
     "if(p.toString())return;" +
-    "if(localStorage.getItem(" + k + "))document.documentElement.setAttribute(" + attr + ",'')" +
+    "var path=location.pathname.replace(/\\/+$/,'')||'/',id=null,m;" +
+    "if(path==='/players')id='players';else if(path==='/news')id='news';else if(path==='/stats')id='stats';" +
+    "else if((m=/^\\/seasons\\/([^/]+)\\/stats$/.exec(path)))id='stats:'+m[1];" +
+    "if(id&&localStorage.getItem(" + prefix + "+id))document.documentElement.setAttribute(" + attr + ",'')" +
     "}catch(e){}})()"
   );
 }

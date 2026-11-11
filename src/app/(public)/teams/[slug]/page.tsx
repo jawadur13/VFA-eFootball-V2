@@ -213,7 +213,7 @@ export default async function TeamProfilePage({
             </section>
           ) : null}
 
-          <Suspense fallback={<div className="min-h-[70dvh]"><ListSkeleton variant="rows" rows={6} /></div>}>
+          <Suspense fallback={<div className="min-h-[70dvh] web:min-h-dvh"><ListSkeleton variant="rows" rows={6} /></div>}>
             <TeamTabs team={team} season={season} searchParams={searchParams} />
           </Suspense>
         </ProfileLayout>

@@ -13,7 +13,8 @@ const reduceMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)")
  * look and scroll row, but links, not toggles — they move you, they do not
  * filter). Each is a real `#anchor`, so it works without script and opens in
  * a new tab; with script the page scrolls (instantly under reduced motion),
- * any `<details>` in the target opens when `openDetails`, and keyboard focus
+ * the target's `<details data-jump-open>` opens when `openDetails` (and no
+ * other — a club season's squad stays shut), and keyboard focus
  * moves to the target's heading, so the next Tab continues from there.
  *
  * Targets need `scroll-margin-top` clear of the sticky header (`JUMP_TARGET`,
@@ -41,7 +42,7 @@ export function JumpChips({
     if (!target || event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
     event.preventDefault();
     if (openDetails) {
-      const details = target.querySelector("details");
+      const details = target.querySelector<HTMLDetailsElement>("details[data-jump-open]");
       if (details) details.open = true;
     }
     target.scrollIntoView({ block: "start", behavior: reduceMotion() ? "auto" : "smooth" });

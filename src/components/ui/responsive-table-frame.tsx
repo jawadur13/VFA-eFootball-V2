@@ -38,11 +38,17 @@ export function ResponsiveTableFrame({
   className,
   tableClassName,
   head,
+  columnsKey,
+  fadeClassName,
   children,
 }: {
   label: string;
   className?: string;
   tableClassName: string;
+  /** The visible column set (keys); the copy is measured again whenever it changes. */
+  columnsKey: string;
+  /** The right-edge fade, shared by the scroller and the copy (it keys off `data-more`). */
+  fadeClassName: string;
   /** The header `<tr>`; drawn in the table and in the sticky copy. */
   head: ReactNode;
   /** The `<tbody>`. */
@@ -101,7 +107,8 @@ export function ResponsiveTableFrame({
     ro.observe(table);
     head.querySelectorAll("th").forEach((th) => ro.observe(th));
     return () => ro.disconnect();
-  }, []);
+    // A new column set (a different leaderboard) means new <th>s to observe and measure.
+  }, [columnsKey]);
 
   // Stuck or not: checked on scroll, and only while the table is on screen.
   useEffect(() => {
@@ -162,14 +169,19 @@ export function ResponsiveTableFrame({
         data-rt-sticky-head=""
         className="invisible sticky top-(--sticky-top) z-30 h-0 data-[stuck=true]:visible"
       >
-        <div
-          ref={copyScrollRef}
-          data-scrolled={edge.scrolled}
-          className="group/rt overflow-hidden bg-bg-elev shadow-e2"
-        >
-          <table ref={copyTableRef} className={`${tableClassName} table-fixed`}>
-            <thead>{head}</thead>
-          </table>
+        {/* Opaque behind, faded in front: the copy's right edge fades into the
+            header's own colour exactly as the rows fade into the table's. */}
+        <div className="bg-bg-elev shadow-e2">
+          <div
+            ref={copyScrollRef}
+            data-scrolled={edge.scrolled}
+            data-more={edge.more}
+            className={`group/rt overflow-hidden ${fadeClassName}`}
+          >
+            <table ref={copyTableRef} className={`${tableClassName} table-fixed`}>
+              <thead>{head}</thead>
+            </table>
+          </div>
         </div>
       </div>
       <div
@@ -181,7 +193,7 @@ export function ResponsiveTableFrame({
         tabIndex={scrollable ? 0 : undefined}
         data-scrolled={edge.scrolled}
         data-more={edge.more}
-        className={className}
+        className={`${className ?? ""} ${fadeClassName}`}
       >
         <table ref={tableRef} className={tableClassName}>
           <caption className="sr-only">{label}</caption>

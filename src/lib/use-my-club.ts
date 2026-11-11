@@ -30,6 +30,7 @@ async function loadMyClub(): Promise<MyClub | null> {
 const store = createMyClubStore({
   cookie: () => (typeof document === "undefined" ? null : document.cookie),
   load: loadMyClub,
+  target: () => (typeof document === "undefined" ? null : document),
 });
 
 /**

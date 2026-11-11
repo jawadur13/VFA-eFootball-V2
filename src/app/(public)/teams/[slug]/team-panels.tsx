@@ -290,7 +290,7 @@ export function HistoryPanel({ teamId, history, seasonSquads, searchedMatches, a
                       </div>
                     ) : null}
                     {section.key === previewKey && !q && section.matches.length <= LATEST_PREVIEW ? null : (
-                      <details className="group" open={Boolean(q) || undefined}>
+                      <details data-jump-open="" className="group" open={Boolean(q) || undefined}>
                         <summary className={SUMMARY}>
                           <Chevron />
                           <span className="group-open:hidden">

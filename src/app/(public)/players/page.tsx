@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { RememberFilters } from "@/components/ui/remember-filters";
-import { RestoringScript } from "@/components/ui/restoring-script";
 import { FloatingBackToTop } from "@/components/ui/back-to-top";
 import { PageContainer } from "@/components/ui/page-container";
 import { listPlayers, listTeams } from "@/server/public/teams";
@@ -134,7 +133,6 @@ export default async function PlayersPage({
           }
         />
 
-        <RestoringScript id="players" />
         <FilterBar params={["q", "club", "position", "sort", "dir"]} search={<SearchInput placeholder="Search players or clubs" />}>
           <FilterSelect
             param="club"

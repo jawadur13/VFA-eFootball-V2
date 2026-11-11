@@ -179,7 +179,9 @@ export function ResponsiveTable<R>({
                 ))}
               </tr>
           }
-          className="group/rt overflow-x-auto data-[more=true]:[mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)]"
+          columnsKey={columns.map((col) => col.key).join("|")}
+          className="group/rt overflow-x-auto"
+          fadeClassName="data-[more=true]:[mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)]"
         >
             <tbody>
               {rows.map((row) => {

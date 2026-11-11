@@ -43,7 +43,8 @@ export default async function RulesPage({
 
   return (
     <PageContainer kind="data">
-      <div className="flex flex-col gap-8">
+      {/* As tall as the loading screen (web:min-h-dvh), so the footer does not jump when the rulebook streams in. */}
+      <div className="flex flex-col gap-8 web:min-h-dvh">
         <PageHeader
           title="Rules &amp; Regulations"
           description={

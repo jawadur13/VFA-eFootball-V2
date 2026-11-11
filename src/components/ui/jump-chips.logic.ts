@@ -20,5 +20,10 @@ export function gameweekChip(label: string): string {
   return season ? `S${season[1]} GW${gw[1]}` : `GW${gw[1]}`;
 }
 
-/** A jump target's class: clear of the sticky site header / app bar when scrolled to. */
-export const JUMP_TARGET = "scroll-mt-[calc(var(--sticky-top)+0.75rem)]";
+/**
+ * A jump target's class: lands 0.75rem under the sticky site header / app bar.
+ * <html> already pads every scroll target by `--sticky-top` + 3rem (room for a
+ * stuck table header, globals.css), so this takes 2.25rem of it back rather
+ * than adding the bar's height a second time.
+ */
+export const JUMP_TARGET = "scroll-mt-[-2.25rem]";

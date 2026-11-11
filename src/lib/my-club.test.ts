@@ -1,7 +1,14 @@
 import { describe, expect, it, vi } from "vitest";
-import { createMyClubStore, hasAuthCookie, includesClub } from "./my-club";
+import { authKey, createMyClubStore, hasAuthCookie, includesClub } from "./my-club";
 
 const COOKIE = "theme=dark; sb-abcd-auth-token=base64-xyz";
+/** A cookie as @supabase/ssr writes it: `base64-` + base64url(JSON session). */
+const sessionCookie = (uid: string, token = "t1") =>
+  "sb-abcd-auth-token=base64-" +
+  Buffer.from(JSON.stringify({ access_token: token, user: { id: uid } })).toString("base64url");
+const flush = async () => {
+  for (let i = 0; i < 5; i++) await Promise.resolve();
+};
 
 describe("hasAuthCookie", () => {
   it("finds the Supabase auth cookie, whole or split into chunks", () => {
@@ -59,6 +66,95 @@ describe("createMyClubStore", () => {
     const store = createMyClubStore({ cookie: () => COOKIE, load: () => Promise.reject(new Error("x")) });
     store.subscribe(() => {});
     await Promise.resolve();
+    expect(store.getSnapshot()).toBe(null);
+  });
+});
+
+describe("authKey", () => {
+  it("is the session's user, whole or in chunks, and survives a token refresh", () => {
+    expect(authKey(sessionCookie("u1", "t1"))).toBe("user:u1");
+    expect(authKey(sessionCookie("u1", "t2"))).toBe("user:u1");
+    const whole = sessionCookie("u2").split("=")[1];
+    const chunked = `sb-abcd-auth-token.1=${whole.slice(20)}; sb-abcd-auth-token.0=${whole.slice(0, 20)}`;
+    expect(authKey(chunked)).toBe("user:u2");
+  });
+  it("falls back to the raw cookie, and is null with none", () => {
+    expect(authKey(COOKIE)).toBe("base64-xyz");
+    expect(authKey("theme=dark")).toBe(null);
+    expect(authKey(null)).toBe(null);
+  });
+});
+
+describe("createMyClubStore follows the login", () => {
+  it("a visitor who then signs in gets their club looked up", async () => {
+    let cookie = "";
+    const load = vi.fn(async () => ({ id: "t1", slug: null }));
+    const store = createMyClubStore({ cookie: () => cookie, load });
+    const listener = vi.fn();
+    store.subscribe(listener);
+    expect(load).not.toHaveBeenCalled();
+    cookie = sessionCookie("u1");
+    // the next read notices, and so does the next mount (navigation)
+    expect(store.getSnapshot()).toBe(null);
+    await flush();
+    expect(load).toHaveBeenCalledTimes(1);
+    expect(store.getSnapshot()).toEqual({ id: "t1", slug: null });
+    expect(listener).toHaveBeenCalled();
+  });
+
+  it("a different login drops the old club at once and loads the new one", async () => {
+    let cookie = sessionCookie("u1");
+    const clubs: Record<string, { id: string; slug: null }> = { u1: { id: "t1", slug: null }, u2: { id: "t2", slug: null } };
+    let who = "u1";
+    const load = vi.fn(async () => clubs[who]);
+    const store = createMyClubStore({ cookie: () => cookie, load });
+    store.subscribe(() => {});
+    await flush();
+    expect(store.getSnapshot()?.id).toBe("t1");
+    who = "u2";
+    cookie = sessionCookie("u2");
+    expect(store.getSnapshot()).toBe(null);
+    await flush();
+    expect(load).toHaveBeenCalledTimes(2);
+    expect(store.getSnapshot()?.id).toBe("t2");
+  });
+
+  it("a token refresh for the same manager does not reload or blink", async () => {
+    let cookie = sessionCookie("u1", "a");
+    const load = vi.fn(async () => ({ id: "t1", slug: null }));
+    const store = createMyClubStore({ cookie: () => cookie, load });
+    store.subscribe(() => {});
+    await flush();
+    cookie = sessionCookie("u1", "b");
+    expect(store.getSnapshot()?.id).toBe("t1");
+    store.subscribe(() => {});
+    await flush();
+    expect(load).toHaveBeenCalledTimes(1);
+  });
+
+  it("signing out clears the club and tells listeners", async () => {
+    let cookie = sessionCookie("u1");
+    const store = createMyClubStore({ cookie: () => cookie, load: async () => ({ id: "t1", slug: null }) });
+    const listener = vi.fn();
+    store.subscribe(listener);
+    await flush();
+    listener.mockClear();
+    cookie = "";
+    expect(store.getSnapshot()).toBe(null);
+    await flush();
+    expect(listener).toHaveBeenCalledTimes(1);
+    expect(store.getSnapshot()).toBe(null);
+  });
+
+  it("ignores a lookup that finishes after the login changed", async () => {
+    let cookie = sessionCookie("u1");
+    let resolve!: (v: { id: string; slug: null }) => void;
+    const store = createMyClubStore({ cookie: () => cookie, load: () => new Promise((r) => (resolve = r)) });
+    store.subscribe(() => {});
+    cookie = "";
+    store.subscribe(() => {});
+    resolve({ id: "t1", slug: null });
+    await flush();
     expect(store.getSnapshot()).toBe(null);
   });
 });

@@ -15,7 +15,9 @@ import { cn } from "@/lib/utils";
  *
  * Put it at the top of the results, inside the element marked
  * `data-filter-results`: while a restore is on its way that element is hidden
- * (`RestoringScript` marks it before the first paint on a full load, this
+ * (`RestoringScript`, in the root layout's head, marks it before the first
+ * paint on a full load — its path table is `memoryIdForPath`, so `id` must be
+ * that path's id — and this
  * component before paint on a client navigation), so the unfiltered list never
  * flashes and swapping it for the filtered one shifts nothing on screen. The
  * note arrives with the filtered list, inside the same hidden block.
@@ -56,8 +58,22 @@ export function RememberFilters({
       return;
     }
     html.removeAttribute(RESTORING_ATTR);
+    // The note is for the restored filters only: gone once they change (or on a link with its own).
+    if (action.type === "keep" || action.query !== filterMemory.restored(id)) filterMemory.clearRestored(id);
     if (action.type === "save") filterMemory.save(id, action.query);
   }, [search, id, keyList, pathname, router]);
+
+  // Leaving the page ends the note, so it never greets a later visit by a link.
+  // Leaving also re-arms the restore: Next keeps a visited route's tree alive
+  // (hidden) and shows it again on the way back, refs and all, re-running only
+  // its effects — so "first" has to be set again here, not just at mount.
+  useLayoutEffect(
+    () => () => {
+      first.current = true;
+      filterMemory.clearRestored(id);
+    },
+    [id],
+  );
 
   if (restored === null || pickFilters(search, keys) !== restored) return null;
 

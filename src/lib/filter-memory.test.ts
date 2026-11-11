@@ -4,6 +4,7 @@ import {
   createFilterMemory,
   filterStep,
   hasOwnParams,
+  memoryIdForPath,
   pickFilters,
   restoringScript,
 } from "./filter-memory";
@@ -125,6 +126,17 @@ describe("createFilterMemory", () => {
     off();
   });
 
+  it("clears the note on request, telling listeners once", () => {
+    const m = createFilterMemory({ storage: () => fakeStorage() });
+    let calls = 0;
+    m.subscribe(() => calls++);
+    m.markRestored("news", "year=2025");
+    m.clearRestored("news");
+    m.clearRestored("news");
+    expect(m.restored("news")).toBe(null);
+    expect(calls).toBe(2);
+  });
+
   it("never throws when storage is blocked, and keeps working in memory", () => {
     const blocked = {
       getItem: () => {
@@ -151,10 +163,51 @@ describe("createFilterMemory", () => {
   });
 });
 
+describe("memoryIdForPath", () => {
+  it("names the lists that remember their filters", () => {
+    expect(memoryIdForPath("/players")).toBe("players");
+    expect(memoryIdForPath("/news/")).toBe("news");
+    expect(memoryIdForPath("/stats")).toBe("stats");
+    expect(memoryIdForPath("/seasons/season-08/stats")).toBe("stats:season-08");
+    expect(memoryIdForPath("/players/abc")).toBe(null);
+    expect(memoryIdForPath("/seasons/season-08/results")).toBe(null);
+  });
+});
+
 describe("restoringScript", () => {
-  it("is a self-contained script that cannot be broken out of", () => {
-    const src = restoringScript("x</script><script>alert(1)");
-    expect(src).not.toContain("</script>");
-    expect(src.startsWith("(function(){try{")).toBe(true);
+  const runScript = (pathname: string, search: string, saved: Record<string, string>) => {
+    const attrs: Record<string, string> = {};
+    const env = {
+      location: { pathname, search },
+      localStorage: { getItem: (k: string) => saved[k] ?? null },
+      document: { documentElement: { setAttribute: (k: string, v: string) => void (attrs[k] = v) } },
+    };
+    new Function("location", "localStorage", "document", "URLSearchParams", restoringScript())(
+      env.location,
+      env.localStorage,
+      env.document,
+      URLSearchParams,
+    );
+    return "data-filters-restoring" in attrs;
+  };
+  it("marks <html> only for a remembering page opened bare with something saved", () => {
+    expect(runScript("/players", "", { [`${FILTER_PREFIX}players`]: "club=a" })).toBe(true);
+    expect(runScript("/players", "?shell=app", { [`${FILTER_PREFIX}players`]: "club=a" })).toBe(true);
+    expect(runScript("/seasons/season-08/stats", "", { [`${FILTER_PREFIX}stats:season-08`]: "metric=assists" })).toBe(true);
+  });
+  it("never for a link with params, an unsaved page, or a page that does not remember", () => {
+    expect(runScript("/players", "?position=GK", { [`${FILTER_PREFIX}players`]: "club=a" })).toBe(false);
+    expect(runScript("/news", "", { [`${FILTER_PREFIX}players`]: "club=a" })).toBe(false);
+    expect(runScript("/results", "", { [`${FILTER_PREFIX}results`]: "x=1" })).toBe(false);
+  });
+  it("matches memoryIdForPath", () => {
+    for (const path of ["/players", "/news", "/stats", "/seasons/s-1/stats"]) {
+      const id = memoryIdForPath(path)!;
+      expect(runScript(path, "", { [`${FILTER_PREFIX}${id}`]: "a=1" })).toBe(true);
+    }
+  });
+  it("is self-contained", () => {
+    expect(restoringScript()).not.toContain("</script>");
+    expect(restoringScript().startsWith("(function(){try{")).toBe(true);
   });
 });

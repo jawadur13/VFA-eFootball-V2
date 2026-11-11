@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { RememberFilters } from "@/components/ui/remember-filters";
-import { RestoringScript } from "@/components/ui/restoring-script";
 import { FloatingBackToTop } from "@/components/ui/back-to-top";
 import { PageContainer } from "@/components/ui/page-container";
 import { listNews } from "@/server/public/content";
@@ -47,7 +46,6 @@ export default async function NewsPage({
           }
         />
 
-        <RestoringScript id="news" />
         <div className="flex flex-col gap-3">
           <FilterBar params={["q"]} search={<SearchInput placeholder="Search news" />} />
           {years.length > 1 ? <YearChips years={years} current={year} /> : null}
