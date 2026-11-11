@@ -1,6 +1,6 @@
 "use client";
 import { memo, useDeferredValue, useMemo, useRef, useState } from "react";
-import { ChevronDown, Star } from "lucide-react";
+import { ChevronDown, RotateCcw, Star } from "lucide-react";
 import type { Position } from "../lib/engine";
 import type { LotRow, Snapshot } from "../lib/snapshot";
 import { digits, fill, L, type Lang } from "../lib/i18n";
@@ -8,6 +8,8 @@ import { lotLine } from "../lib/line";
 import { aheadOf, inStatus, matchesPlayer, shortlistLots, type StatusFilter } from "../lib/pool";
 import { usePrevSeasonStats } from "../client/prev-stats";
 import { useShortlist } from "../client/use-shortlist";
+import { usePoolFilters } from "../client/use-pool-filters";
+import { anyPoolFilter } from "../lib/pool-filters";
 import { ChipGroup } from "@/components/ui/toggle-chip";
 import { NoPoolMatch, PoolSearch } from "./PoolSearch";
 
@@ -80,10 +82,16 @@ export function PoolBrowser({ snap, lang, collapsePool = false }: { snap: Snapsh
   const fmt = (v: number) => digits(String(v), lang);
   const setup = snap.auction.status === "setup";
   const [view, setView] = useState<View>("pool");
-  const [pos, setPos] = useState<Position | null>(null);
-  // null = every category; OTHER = players with no category.
-  const [cat, setCat] = useState<string | null>(null);
-  const [status, setStatus] = useState<StatusFilter | null>(null);
+  // The chips are remembered on this device (never the search): null = all; OTHER = players with no category.
+  const catIds = useMemo(() => [...snap.categories.map((c) => c.id), OTHER], [snap.categories]);
+  const [chips, setChips, resetChips] = usePoolFilters(snap.auction.id, { categories: catIds, statusAllowed: !setup });
+  const { pos, cat, status } = chips;
+  // "Filters restored" until the visitor touches a chip on this visit.
+  const [touched, setTouched] = useState(false);
+  const setPos = (v: Position | null) => { setTouched(true); setChips({ pos: v }); };
+  const setCat = (v: string | null) => { setTouched(true); setChips({ cat: v }); };
+  const setStatus = (v: StatusFilter | null) => { setTouched(true); setChips({ status: v }); };
+  const restoredNote = !touched && anyPoolFilter(chips);
   const [q, setQ] = useState("");
   const [poolOpen, setPoolOpen] = useState(false);
   // Typing stays instant; the list of a few hundred catches up a frame later on a slow phone.
@@ -166,6 +174,16 @@ export function PoolBrowser({ snap, lang, collapsePool = false }: { snap: Snapsh
       ) : view === "shortlist" ? shortlistBlock : (
         <>
           <PoolSearch value={q} onChange={setQ} shown={shown.length} total={pool.length} lang={lang} inputRef={searchRef} />
+          {restoredNote ? (
+            <p role="status" className="flex flex-wrap items-center gap-x-2 text-small text-fg-muted">
+              {t.filtersRestored}
+              <span aria-hidden>·</span>
+              <button type="button" onClick={() => { setTouched(true); resetChips(); }}
+                className="inline-flex min-h-8 items-center gap-1 rounded-md font-medium text-accent-blue hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring pointer-coarse:min-h-11">
+                <RotateCcw aria-hidden className="size-3.5" />{t.resetFilters}
+              </button>
+            </p>
+          ) : null}
           {setup ? null : (
             <ChipGroup<StatusFilter>
               scroll label={t.outcome} value={status} onChange={setStatus} allLabel={t.all} allCount={pool.length} formatCount={fmt}

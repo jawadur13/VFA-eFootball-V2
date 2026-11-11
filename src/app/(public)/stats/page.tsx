@@ -39,7 +39,7 @@ export default async function StatsPage({
           }
         />
 
-        <StatsView seasonId={season.id} params={params} />
+        <StatsView seasonId={season.id} memoryId="stats" params={params} />
       </div>
     </PageContainer>
   );

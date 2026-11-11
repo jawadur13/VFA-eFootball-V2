@@ -49,8 +49,8 @@ export const L = {
     squadHint: "Tap a club to see its squad.", noSquad: "No players yet.", keptTag: "Kept",
     // U1 review fixes.
     notSold: "Not sold", showPool: "Show the pool ({n})", hidePool: "Hide the pool",
-    // My club (U4).
-    yourClub: "Your club" },
+    // My club; remembered pool chips (U4).
+    yourClub: "Your club", filtersRestored: "Filters restored", resetFilters: "Reset" },
   bn: { live: "লাইভ", paused: "বিরতি", sold: "বিক্রি", unsold: "আনসোল্ড", noAuction: "এখন কোনো অকশন চলছে না।",
     current: "বর্তমান বিড", leading: "এগিয়ে", noBids: "এখনো কোনো বিড নেই", prev: "গত সিজন", didntPlay: "গত সিজনে খেলেননি",
     clubs: "ক্লাব", money: "বাকি টাকা", maxBid: "সর্বোচ্চ বিড", squad: "স্কোয়াড", gk: "GK", bids: "সাম্প্রতিক বিড",
@@ -87,7 +87,7 @@ export const L = {
     outcome: "ফলাফল", squadTitle: "{club} স্কোয়াড", openSquad: "{club}-এর স্কোয়াড দেখুন",
     squadHint: "স্কোয়াড দেখতে কোনো ক্লাবে চাপুন।", noSquad: "এখনো কোনো প্লেয়ার নেই।", keptTag: "রেখে দেওয়া",
     notSold: "বিক্রি হননি", showPool: "পুরো পুল দেখুন ({n})", hidePool: "পুল লুকান",
-    yourClub: "আপনার ক্লাব" },
+    yourClub: "আপনার ক্লাব", filtersRestored: "ফিল্টার ফিরিয়ে আনা হয়েছে", resetFilters: "রিসেট" },
 } as const;
 
 /** The language and its toggle: the site-wide one (`vfa-s9-lang`), shared with the explainer. */

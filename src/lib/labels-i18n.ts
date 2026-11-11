@@ -111,6 +111,8 @@ export const PAIRS = [
   ["Jump to season", "সিজনে যান"],
   ["Position", "পজিশন"],
   ["All positions", "সব পজিশন"],
+  ["Filters restored", "ফিল্টার ফিরিয়ে আনা হয়েছে"],
+  ["Reset", "রিসেট"],
   // Off-season empty state
   ["Between seasons", "দুই সিজনের মাঝখানে"],
   ["{season} has finished", "{season} শেষ হয়েছে"],

@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { RememberFilters } from "@/components/ui/remember-filters";
+import { RestoringScript } from "@/components/ui/restoring-script";
 import { FloatingBackToTop } from "@/components/ui/back-to-top";
 import { PageContainer } from "@/components/ui/page-container";
 import { listNews } from "@/server/public/content";
@@ -45,45 +47,50 @@ export default async function NewsPage({
           }
         />
 
+        <RestoringScript id="news" />
         <div className="flex flex-col gap-3">
           <FilterBar params={["q"]} search={<SearchInput placeholder="Search news" />} />
           {years.length > 1 ? <YearChips years={years} current={year} /> : null}
         </div>
 
-        {matching.length === 0 ? (
-          <EmptyState>
-            {filtered ? (
-              "No article matches that. Try a shorter search, or all years."
-            ) : (
-              <>
-                No articles published yet.{" "}
-                <Link href="/results" className="text-accent-blue hover:underline">
-                  The latest results
-                </Link>{" "}
-                are the story for now.
-              </>
-            )}
-          </EmptyState>
-        ) : (
-          <div className="flex flex-col gap-4">
-            {lead ? <NewsCard article={lead} variant="featured" priority /> : null}
-            {rows.length > 0 ? (
-              <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 lg:gap-4">
-                {rows.map((article) => (
-                  <NewsCard key={article.id} article={article} variant="row" />
-                ))}
-              </div>
-            ) : null}
-            <Pagination
-              basePath="/news"
-              page={page}
-              hasMore={hasMore}
-              pages={pageCount}
-              params={carryParams(params, ["q", "year"])}
-              className="pt-2"
-            />
-          </div>
-        )}
+        {/* Hidden while a remembered year is being put back (RememberFilters). */}
+        <div data-filter-results="" className="flex flex-col gap-4">
+          <RememberFilters id="news" keys={["year"]} />
+          {matching.length === 0 ? (
+            <EmptyState>
+              {filtered ? (
+                "No article matches that. Try a shorter search, or all years."
+              ) : (
+                <>
+                  No articles published yet.{" "}
+                  <Link href="/results" className="text-accent-blue hover:underline">
+                    The latest results
+                  </Link>{" "}
+                  are the story for now.
+                </>
+              )}
+            </EmptyState>
+          ) : (
+            <div className="flex flex-col gap-4">
+              {lead ? <NewsCard article={lead} variant="featured" priority /> : null}
+              {rows.length > 0 ? (
+                <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 lg:gap-4">
+                  {rows.map((article) => (
+                    <NewsCard key={article.id} article={article} variant="row" />
+                  ))}
+                </div>
+              ) : null}
+              <Pagination
+                basePath="/news"
+                page={page}
+                hasMore={hasMore}
+                pages={pageCount}
+                params={carryParams(params, ["q", "year"])}
+                className="pt-2"
+              />
+            </div>
+          )}
+        </div>
       </div>
       <FloatingBackToTop />
     </PageContainer>

@@ -1,4 +1,6 @@
 import { listCompetitions } from "@/server/public/competitions";
+import { RememberFilters } from "@/components/ui/remember-filters";
+import { RestoringScript } from "@/components/ui/restoring-script";
 import { FloatingBackToTop } from "@/components/ui/back-to-top";
 import { listTeams } from "@/server/public/teams";
 import {
@@ -18,9 +20,12 @@ import { matchesText } from "@/lib/filter";
 /** Leaderboards for one season — live or archived. */
 export async function StatsView({
   seasonId,
+  memoryId,
   params,
 }: {
   seasonId: string;
+  /** Where this leaderboard's filters are remembered: one per season's page. */
+  memoryId: string;
   params: { competition?: string; metric?: string; team?: string; q?: string };
 }) {
   const metric = parseMetric(params.metric);
@@ -122,6 +127,7 @@ export async function StatsView({
 
   return (
     <>
+      <RestoringScript id={memoryId} />
       <StatsFilters
         competitions={competitions.map((c) => ({
           value: c.id,
@@ -130,29 +136,33 @@ export async function StatsView({
         teams={teams.map((t) => ({ value: t.id, label: t.name }))}
       />
 
-      {rows.length === 0 ? (
-        <EmptyState>
-          {q
-            ? `No player on this leaderboard matches "${q}".`
-            : hasPlayerStats
-              ? `No ${METRIC_LABEL[metric].toLowerCase()} recorded yet.`
-              : /*
-                  An older season, run before goals and assists were kept per
-                  match. "No goals recorded yet" would say the season had none
-                  in it, which is a lie about a season that was played.
-                */
-                "Goals and assists were not recorded for this season, so there is no leaderboard for it. The results and the final tables are complete."}
-        </EmptyState>
-      ) : (
-        <ResponsiveTable
-          caption={`Player leaderboard: ${METRIC_LABEL[metric].toLowerCase()}`}
-          rows={rows}
-          rowKey={(row) => row.playerId}
-          rowHref={(row) => `/players/${row.playerId}`}
-          rowLabel={(row) => `${row.playerName}, ${row.teamName}`}
-          columns={columns}
-        />
-      )}
+      {/* Hidden while remembered filters are being put back (RememberFilters). */}
+      <div data-filter-results="" className="flex flex-col gap-4">
+        <RememberFilters id={memoryId} keys={["competition", "team", "metric"]} />
+        {rows.length === 0 ? (
+          <EmptyState>
+            {q
+              ? `No player on this leaderboard matches "${q}".`
+              : hasPlayerStats
+                ? `No ${METRIC_LABEL[metric].toLowerCase()} recorded yet.`
+                : /*
+                    An older season, run before goals and assists were kept per
+                    match. "No goals recorded yet" would say the season had none
+                    in it, which is a lie about a season that was played.
+                  */
+                  "Goals and assists were not recorded for this season, so there is no leaderboard for it. The results and the final tables are complete."}
+          </EmptyState>
+        ) : (
+          <ResponsiveTable
+            caption={`Player leaderboard: ${METRIC_LABEL[metric].toLowerCase()}`}
+            rows={rows}
+            rowKey={(row) => row.playerId}
+            rowHref={(row) => `/players/${row.playerId}`}
+            rowLabel={(row) => `${row.playerName}, ${row.teamName}`}
+            columns={columns}
+          />
+        )}
+      </div>
       <FloatingBackToTop />
     </>
   );

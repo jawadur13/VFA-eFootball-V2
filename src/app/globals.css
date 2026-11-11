@@ -748,6 +748,22 @@ li[data-club-row]:has([data-my-club])::before {
   outline-offset: 0;
 }
 
+/*
+  Remembered filters (src/components/ui/remember-filters.tsx). While a
+  restore is on its way the list waits, hidden, so the unfiltered one never
+  flashes and the swap shifts nothing on screen. Whatever happens, it shows
+  again after 3s: a script that fails can never leave a page blank.
+*/
+html[data-filters-restoring] [data-filter-results] {
+  visibility: hidden;
+  animation: filters-restoring-timeout 0s linear 3s forwards;
+}
+@keyframes filters-restoring-timeout {
+  to {
+    visibility: visible;
+  }
+}
+
 /* --- Season 09 auction explainer (remove with src/features/auction) --- */
 /*
   Everything the /auction-rule page needs, and nothing that reaches the rest
