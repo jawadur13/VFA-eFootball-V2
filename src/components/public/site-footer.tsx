@@ -63,7 +63,7 @@ export async function SiteFooter() {
         {sponsorShown("footer") ? (
           <div className="border-b border-border pb-5 wide:pb-8">
             <PartnerLink className="flex w-fit flex-wrap items-center gap-x-5 gap-y-1 rounded-lg">
-              <PartnerLockup animate />
+              <PartnerLockup animate />{" "}
               <span className="text-body text-fg-muted">
                 <Tr en={SPONSOR.line} />
               </span>

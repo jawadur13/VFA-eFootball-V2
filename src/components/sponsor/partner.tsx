@@ -29,6 +29,7 @@ export function PartnerLink({
   newTab,
   ownFocus = false,
   ref,
+  ...rest
 }: {
   className?: string;
   children: React.ReactNode;
@@ -36,10 +37,11 @@ export function PartnerLink({
   /** The caller draws its own focus indicator (an inset ring in a list row). */
   ownFocus?: boolean;
   ref?: React.Ref<HTMLAnchorElement>;
-}) {
+} & Pick<React.AnchorHTMLAttributes<HTMLAnchorElement>, "tabIndex" | "aria-hidden">) {
   const t = useTr();
   return (
     <a
+      {...rest}
       ref={ref}
       href={SPONSOR.url}
       target="_blank"
@@ -84,11 +86,11 @@ export function PartnerLockup({
       <span className="flex min-w-0 flex-col">
         <span className={cn("font-medium tracking-wide text-fg-subtle uppercase", s.label)}>
           {label ?? <Tr en={SPONSOR.label} />}
-        </span>
+        </span>{" "}
         <span className={cn("font-semibold tracking-tight text-fg leading-tight", s.name)}>
           {SPONSOR.name}
         </span>
-        {extra}
+        {extra ? <> {extra}</> : null}
       </span>
     </span>
   );
@@ -139,17 +141,20 @@ export function PartnerCard({
       <CashlyMark animate className="size-12 sm:size-14" />
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="text-small font-medium tracking-wide text-fg-subtle uppercase">
-          <Tr en={SPONSOR.label} /> · {SPONSOR.name}
-        </span>
+          <Tr en={SPONSOR.label} /> · <span className="normal-case">{SPONSOR.name}</span>
+        </span>{" "}
         <span className="text-subtitle font-display text-fg">
           <Tr en={tagline} vars={vars} />
         </span>
         {pitch ? (
-          <span className="text-body text-fg-muted">
-            <Tr en={pitch} vars={vars} />
-          </span>
+          <>
+            {" "}
+            <span className="text-body text-fg-muted">
+              <Tr en={pitch} vars={vars} />
+            </span>
+          </>
         ) : null}
-      </span>
+      </span>{" "}
       <span className="inline-flex shrink-0 items-center gap-1 text-body font-medium text-accent-blue group-hover:underline">
         <Tr en={cta} vars={vars} />
       </span>

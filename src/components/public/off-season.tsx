@@ -6,6 +6,8 @@ import { PageHeader } from "@/components/ui/page-header";
 import { listSeasons } from "@/server/public/seasons";
 import { AUCTION_LIVE_HREF, AUCTION_SEASON } from "@/features/auction/promo";
 import { auctionSeasonNumber, offSeasonRoute, type OffSeasonRoute } from "@/lib/off-season";
+import { SeasonPartnerLine } from "@/components/sponsor/partner";
+import { offSeasonPartnerShown } from "@/lib/sponsor";
 
 /**
  * What a season page renders between seasons (spec E1): its own title, where
@@ -31,7 +33,13 @@ export async function OffSeason({
   return (
     <PageContainer kind={kind}>
       <div className="flex flex-col gap-6">
-        <PageHeader title={<Tr en={title} />} />
+        <PageHeader
+          title={<Tr en={title} />}
+          // Only when the season coming next is the sponsored one (lib/sponsor.ts).
+          description={
+            next !== null && offSeasonPartnerShown(next) ? <SeasonPartnerLine n={next} /> : undefined
+          }
+        />
         <EmptyState
           icon={CalendarClock}
           title={<Tr en="Between seasons" />}

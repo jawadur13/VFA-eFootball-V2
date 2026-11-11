@@ -212,7 +212,7 @@ function PartnerRow() {
         className="flex min-h-14 items-center gap-3 px-4 py-2 text-body text-fg transition-colors hover:bg-bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset">
         <CashlyMark animate className="size-8 rounded-lg" />
         <span className="flex min-w-0 flex-1 flex-col">
-          <span className="truncate font-semibold tracking-tight">{SPONSOR.name}</span>
+          <span className="truncate font-semibold tracking-tight">{SPONSOR.name}</span>{" "}
           <span className="truncate text-small text-fg-muted">
             <Tr en="Official partner · Your money, beautifully clear" />
           </span>
