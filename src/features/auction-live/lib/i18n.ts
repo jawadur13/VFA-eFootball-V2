@@ -48,7 +48,9 @@ export const L = {
     outcome: "Outcome", squadTitle: "{club} squad", openSquad: "Open {club} squad",
     squadHint: "Tap a club to see its squad.", noSquad: "No players yet.", keptTag: "Kept",
     // U1 review fixes.
-    notSold: "Not sold", showPool: "Show the pool ({n})", hidePool: "Hide the pool" },
+    notSold: "Not sold", showPool: "Show the pool ({n})", hidePool: "Hide the pool",
+    // My club (U4).
+    yourClub: "Your club" },
   bn: { live: "লাইভ", paused: "বিরতি", sold: "বিক্রি", unsold: "আনসোল্ড", noAuction: "এখন কোনো অকশন চলছে না।",
     current: "বর্তমান বিড", leading: "এগিয়ে", noBids: "এখনো কোনো বিড নেই", prev: "গত সিজন", didntPlay: "গত সিজনে খেলেননি",
     clubs: "ক্লাব", money: "বাকি টাকা", maxBid: "সর্বোচ্চ বিড", squad: "স্কোয়াড", gk: "GK", bids: "সাম্প্রতিক বিড",
@@ -84,7 +86,8 @@ export const L = {
     nextUp: "এরপর যাঁরা আসছেন", queueEmpty: "কিউতে আর কোনো প্লেয়ার নেই।",
     outcome: "ফলাফল", squadTitle: "{club} স্কোয়াড", openSquad: "{club}-এর স্কোয়াড দেখুন",
     squadHint: "স্কোয়াড দেখতে কোনো ক্লাবে চাপুন।", noSquad: "এখনো কোনো প্লেয়ার নেই।", keptTag: "রেখে দেওয়া",
-    notSold: "বিক্রি হননি", showPool: "পুরো পুল দেখুন ({n})", hidePool: "পুল লুকান" },
+    notSold: "বিক্রি হননি", showPool: "পুরো পুল দেখুন ({n})", hidePool: "পুল লুকান",
+    yourClub: "আপনার ক্লাব" },
 } as const;
 
 /** The language and its toggle: the site-wide one (`vfa-s9-lang`), shared with the explainer. */

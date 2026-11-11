@@ -102,6 +102,10 @@ export const PAIRS = [
   ["Language", "ভাষা"],
   ["বাংলা", "English"],
   ["Switch to English", "English-এ দেখুন"],
+  // Long pages and lists (U4): my club, back to top, jump-to chips, remembered filters
+  ["Your club", "আপনার ক্লাব"],
+  ["Your club's match", "আপনার ক্লাবের ম্যাচ"],
+  ["Jump to my club", "আমার ক্লাবে যান"],
   // Off-season empty state
   ["Between seasons", "দুই সিজনের মাঝখানে"],
   ["{season} has finished", "{season} শেষ হয়েছে"],

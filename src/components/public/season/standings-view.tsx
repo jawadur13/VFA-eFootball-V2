@@ -9,6 +9,8 @@ import { CompetitionBadge } from "@/components/public/competition-badge";
 import { EmptyState } from "@/components/public/empty-state";
 import { FilterBar, FilterSelect, SearchInput } from "@/components/ui/filters";
 import { matchesText } from "@/lib/filter";
+import { JumpToMyClub } from "@/components/public/my-club";
+import { MY_CLUB_SLOT } from "@/lib/my-club";
 
 /**
  * Standings for one season.
@@ -95,10 +97,11 @@ export async function StandingsView({
       ) : null}
 
       {shown.map(({ competition, tables }) => (
-        <section key={competition.id} className="flex flex-col gap-3">
-          <div className="flex items-center gap-2">
+        <section key={competition.id} id={`standings-${competition.slug}`} className="flex flex-col gap-3">
+          {/* Always as tall as the "Jump to my club" button, so it arriving moves nothing. */}
+          <div className={cn("flex items-center gap-2", MY_CLUB_SLOT)}>
             <CompetitionBadge code={competition.code} slug={competition.slug} />
-            <h2 className="text-subtitle font-display text-fg">
+            <h2 className="min-w-0 text-subtitle font-display text-fg">
               <Link
                 href={`${basePath}/competitions/${competition.slug}`}
                 className="hover:underline"
@@ -106,6 +109,11 @@ export async function StandingsView({
                 {competition.name}
               </Link>
             </h2>
+            <JumpToMyClub
+              className="ml-auto"
+              scopeId={`standings-${competition.slug}`}
+              clubs={tables.flatMap((table) => table.rows.map((row) => row.teamId))}
+            />
           </div>
           {/* One league table gets a side panel from 1024px; several (groups) go two-up from 1920px. */}
           <div

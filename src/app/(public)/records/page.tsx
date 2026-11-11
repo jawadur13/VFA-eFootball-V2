@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { JumpToMyClub } from "@/components/public/my-club";
+import { MY_CLUB_SLOT } from "@/lib/my-club";
 import { PageContainer } from "@/components/ui/page-container";
 import { Trophy, Medal, Swords, Flame, CalendarRange } from "lucide-react";
 import {
@@ -480,14 +482,16 @@ export default async function RecordsPage({
           </div>
         </section>
 
-        <section className="flex flex-col gap-4">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="text-title font-display text-fg">Every club, all-time</h2>
-            <span className="text-small text-fg-subtle">
+        <section id="all-time" className="flex flex-col gap-4">
+          {/* As tall as "Jump to my club" from the start, so it arriving moves nothing. */}
+          <div className={`flex items-center gap-2 ${MY_CLUB_SLOT}`}>
+            <h2 className="min-w-0 flex-1 text-title font-display text-fg">Every club, all-time</h2>
+            <span className="shrink-0 text-small text-fg-subtle">
               {table.length === clubs.length
                 ? `${clubs.length} clubs`
                 : `${table.length} of ${clubs.length} clubs`}
             </span>
+            <JumpToMyClub scopeId="all-time" clubs={ranked.map((club) => club.teamId)} />
           </div>
 
           <FilterBar params={["q", "sort", "dir"]} search={<SearchInput placeholder="Search clubs" />} />
@@ -502,6 +506,7 @@ export default async function RecordsPage({
               rowKey={(club) => club.teamId}
               rowHref={(club) => (club.slug ? `/teams/${club.slug}` : "")}
               rowLabel={(club) => club.name}
+              rowClub={(club) => club.teamId}
               sort={{ key: sort, dir: ascending ? "asc" : "desc" }}
               renderCard={(club) => (
                 <Surface pad="sm" className="flex min-h-11 items-center gap-3">

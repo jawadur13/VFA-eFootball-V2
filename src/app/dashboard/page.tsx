@@ -136,7 +136,7 @@ export default async function DashboardPage() {
         {fixtures.length > 0 ? (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {fixtures.map((match) => (
-              <MatchCard key={match.id} match={match} />
+              <MatchCard key={match.id} match={match} contextClub={team.id} />
             ))}
           </div>
         ) : (
@@ -158,7 +158,7 @@ export default async function DashboardPage() {
         {results.length > 0 ? (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {results.map((match) => (
-              <MatchCard key={match.id} match={match} />
+              <MatchCard key={match.id} match={match} contextClub={team.id} />
             ))}
           </div>
         ) : (

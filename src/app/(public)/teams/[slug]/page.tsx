@@ -390,12 +390,13 @@ async function TeamTabs({
       </TabsContent>
 
       <TabsContent value="fixtures" className="group-aria-busy/tabs:hidden">
-        <MatchList matches={fixtures} empty="No upcoming fixtures." />
+        <MatchList matches={fixtures} empty="No upcoming fixtures." contextClub={team.id} />
       </TabsContent>
 
       <TabsContent value="results" className="group-aria-busy/tabs:hidden">
         <MatchList
           matches={results}
+          contextClub={team.id}
           empty={
             past.length > 0
               ? "Nothing this season yet — the History tab has everything before it."

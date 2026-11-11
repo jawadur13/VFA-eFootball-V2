@@ -6,6 +6,7 @@ import { Surface } from "@/components/ui/surface";
 import { COMPETITION_META } from "@/lib/competitions";
 import { aggregateSummary, roundWithLeg, showsAggregate } from "@/lib/tie";
 import type { PublicMatch } from "@/server/public/matches";
+import { MyClubTag } from "./my-club";
 
 const STATUS_LABEL: Record<PublicMatch["status"], string> = {
   scheduled: "Scheduled",
@@ -68,10 +69,16 @@ function TeamRow({
 export function MatchCard({
   match,
   hideGameweek = false,
+  contextClub,
 }: {
   match: PublicMatch;
   /** Under a Gameweek heading the label would repeat on every card. */
   hideGameweek?: boolean;
+  /**
+   * The club whose page this is. A manager's own club's matches are ringed
+   * everywhere else, but not on their own club's page, where every match is one.
+   */
+  contextClub?: string;
 }) {
   const played = match.status === "played";
   const isBye = match.status === "bye";
@@ -219,6 +226,7 @@ export function MatchCard({
           Penalties {match.homePens}–{match.awayPens}
         </p>
       ) : null}
+      <MyClubTag clubs={[match.homeTeamId, match.awayTeamId]} label="Your club's match" except={contextClub} />
     </Surface>
   );
 }

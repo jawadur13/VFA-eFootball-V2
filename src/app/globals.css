@@ -684,6 +684,43 @@ html[data-nav-pending] [data-pending-region] {
   pointer-events: none;
 }
 
+/*
+  My club (src/components/public/my-club.tsx). A signed-in manager's own club
+  is found in the browser after the page has painted, so the highlight must not
+  take up space: an accent edge painted as a background (Chrome does not paint
+  a cell's box-shadow in a border-collapse table) and a light wash. `MyClubTag`
+  puts `data-my-club` in the row; nothing matches for anyone else.
+  The row's own hover still wins (`:not(:hover)`).
+*/
+tr[data-club-row]:has([data-my-club]):not(:hover) {
+  --rt-sticky-bg: color-mix(in srgb, var(--brand-accent-blue) 10%, var(--bg-elev));
+  background-color: var(--rt-sticky-bg);
+}
+tr[data-club-row]:has([data-my-club]) > :first-child {
+  background-image: linear-gradient(var(--brand-accent-blue), var(--brand-accent-blue));
+  background-size: 3px 100%;
+  background-repeat: no-repeat;
+}
+li[data-club-row]:has([data-my-club]) {
+  position: relative;
+}
+li[data-club-row]:has([data-my-club])::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  z-index: 1;
+  width: 3px;
+  border-radius: 9999px;
+  background: var(--brand-accent-blue);
+  pointer-events: none;
+}
+/* A match card already has its competition's colour on its left edge: the whole card is ringed instead. */
+[data-slot="match-card"]:has([data-my-club]) {
+  outline: 2px solid var(--brand-accent-blue);
+  outline-offset: 0;
+}
+
 /* --- Season 09 auction explainer (remove with src/features/auction) --- */
 /*
   Everything the /auction-rule page needs, and nothing that reaches the rest

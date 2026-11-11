@@ -269,7 +269,7 @@ export function HistoryPanel({ teamId, history, seasonSquads, searchedMatches, a
                     {/* The newest season opens on its latest matches; the rest is one tap away. */}
                     {section.key === previewKey && !q ? (
                       <div className="pt-2">
-                        <MatchList matches={section.matches.slice(0, LATEST_PREVIEW)} empty="" grouped={false} />
+                        <MatchList matches={section.matches.slice(0, LATEST_PREVIEW)} empty="" grouped={false} contextClub={teamId} />
                       </div>
                     ) : null}
                     {section.key === previewKey && !q && section.matches.length <= LATEST_PREVIEW ? null : (
@@ -284,7 +284,7 @@ export function HistoryPanel({ teamId, history, seasonSquads, searchedMatches, a
                           </span>
                         </summary>
                         <div className="pt-3">
-                          <MatchList matches={section.matches} empty="" />
+                          <MatchList matches={section.matches} empty="" contextClub={teamId} />
                         </div>
                       </details>
                     )}
