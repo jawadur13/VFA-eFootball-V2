@@ -17,6 +17,8 @@ import { StatTile } from "@/components/ui/stat";
 import { FilterBar, FilterSelect, SearchInput } from "@/components/ui/filters";
 import { matchesText } from "@/lib/filter";
 import { OG_BASE } from "@/lib/og";
+import { SeasonPartnerLine } from "@/components/sponsor/partner";
+import { seasonPartnerShown } from "@/lib/sponsor";
 
 export const metadata = {
   title: "Matchday",
@@ -50,7 +52,14 @@ export default async function MatchdayPage({ searchParams }: { searchParams: Mat
         <div className="flex flex-col gap-6">
           <PageHeader
             title="Matchday"
-            description={<>{season.name} — the Gameweek being played right now.</>}
+            description={
+              <>
+                {season.name} — the Gameweek being played right now.
+                {seasonPartnerShown(season) ? (
+                  <SeasonPartnerLine n={season.number} className="mt-1 flex" />
+                ) : null}
+              </>
+            }
           />
           <EmptyState>
             No Gameweek is running at the moment. The{" "}
@@ -93,6 +102,9 @@ export default async function MatchdayPage({ searchParams }: { searchParams: Mat
           description={
             <>
               {name} — {season.name}
+              {seasonPartnerShown(season) ? (
+                <SeasonPartnerLine n={season.number} className="mt-1 flex" />
+              ) : null}
             </>
           }
           action={

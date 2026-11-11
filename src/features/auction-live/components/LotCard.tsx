@@ -3,7 +3,9 @@ import { ClubBadge } from "@/components/public/team-crest";
 import { RemoteImage } from "@/components/public/remote-image";
 import { currentLot, type Snapshot } from "../lib/snapshot";
 import { formatCR } from "../lib/engine";
-import { digits, L, soldLine, type Lang } from "../lib/i18n";
+import { digits, fill, L, soldLine, type Lang } from "../lib/i18n";
+import { SPONSOR, sponsorShown } from "@/lib/sponsor";
+import { CashlyMark } from "@/components/sponsor/cashly-mark";
 import { Countdown } from "./Countdown";
 import { lastClosedLot } from "../lib/closed";
 
@@ -25,7 +27,20 @@ export function LotCard({ snap, serverNow, lang, showCountdownOnPhone = false, p
     const buyer = last?.status === "sold" ? snap.clubs.find((c) => c.team_id === last.sold_team_id)?.name : undefined;
     return (
       <section className={`${shell} relative flex flex-col items-center justify-center gap-2 p-6 text-center`}>
-        {last?.status === "sold" ? <span aria-hidden="true" className="sold-stamp absolute right-3 top-3">{t.sold}</span> : null}
+        {last?.status === "sold" ? (
+          // The stamp, and under it the partner line: decorative like the stamp, and out of the flow
+          // with it, so neither moves anything. The line is left off the phone layout, where the card is
+          // narrow enough for it to run into the sold line.
+          <span aria-hidden="true" className="absolute right-3 top-3 flex flex-col items-end gap-1.5">
+            <span className="sold-stamp">{t.sold}</span>
+            {sponsorShown("soldStamp") ? (
+              <span className="inline-flex items-center gap-1 text-small text-fg-muted phone:hidden">
+                <CashlyMark className="size-3.5" />
+                {fill(t.partnerSold, { name: SPONSOR.name })}
+              </span>
+            ) : null}
+          </span>
+        ) : null}
         {last ? (
           <p className={`min-w-0 break-words text-title font-display text-fg ${projector ? "min-[1920px]:text-[clamp(2.5rem,2.6vw,4.5rem)]" : ""}`}>
             {last.player_name} — {last.status === "sold"

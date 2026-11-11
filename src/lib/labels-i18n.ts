@@ -85,6 +85,31 @@ export const PAIRS = [
   ["The next season starts after the auction", "পরের সিজন শুরু হবে অকশনের পর"],
   ["{season} archive", "{season} আর্কাইভ"],
   ["{season} auction", "{season} অকশন"],
+  // The partner (src/lib/sponsor.ts). Brand names and the URL stay in Latin.
+  ["Official partner", "অফিসিয়াল পার্টনার"],
+  ["Official partner: {name}", "অফিসিয়াল পার্টনার: {name}"],
+  ["Our partner", "আমাদের পার্টনার"],
+  [
+    "Official partner · Your money, beautifully clear",
+    "অফিসিয়াল পার্টনার · আপনার টাকার হিসাব, একদম পরিষ্কার",
+  ],
+  ["Your money, beautifully clear.", "আপনার টাকার হিসাব, একদম পরিষ্কার।"],
+  ["Personal finance, made calm", "ব্যক্তিগত অর্থের হিসাব, নিশ্চিন্তে"],
+  ["Free, private, and set up in under a minute.", "ফ্রি, প্রাইভেট, আর চালু করতে এক মিনিটও লাগে না।"],
+  [
+    "{name} is free, private and set up in under a minute.",
+    "{name} ফ্রি, প্রাইভেট, আর চালু করতে এক মিনিটও লাগে না।",
+  ],
+  ["Try {name}", "{name} ব্যবহার করে দেখুন"],
+  ["Keep your own budget as sharp as your squad's.", "স্কোয়াডের মতো নিজের বাজেটও রাখুন নিখুঁত।"],
+  ["Try {name}, free.", "{name} ব্যবহার করুন, একদম ফ্রি।"],
+  [
+    "VFA is supported by {name} — personal finance, made calm.",
+    "VFA-এর পাশে আছে {name} — ব্যক্তিগত অর্থের হিসাব, নিশ্চিন্তে।",
+  ],
+  ["Visit {name} →", "{name} দেখুন →"],
+  ["(opens in a new tab)", "(নতুন ট্যাবে খুলবে)"],
+  ["{season} · Official partner: {name}", "{season} · অফিসিয়াল পার্টনার: {name}"],
 ] as const satisfies ReadonlyArray<readonly [string, string]>;
 
 const BN = new Map<string, string>(PAIRS);

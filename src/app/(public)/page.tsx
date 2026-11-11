@@ -31,6 +31,20 @@ import { HomeAuctionLink } from "@/components/public/home-auction-link";
 import { auctionSeasonNumber, offSeasonBody } from "@/lib/off-season";
 import { cn } from "@/lib/utils";
 import { gameweekText } from "@/lib/gameweek-text";
+import { PartnerCard } from "@/components/sponsor/partner";
+import { sponsorShown } from "@/lib/sponsor";
+
+/** The partner, as a full-width row between sections (never a grid cell). */
+function HomePartner() {
+  if (!sponsorShown("home")) return null;
+  return (
+    <PartnerCard
+      tagline="Your money, beautifully clear."
+      pitch="{name} is free, private and set up in under a minute."
+      cta="Try {name}"
+    />
+  );
+}
 
 /** A section's "All …" link: 44px tall on a touch screen, a text line elsewhere. */
 function SectionLink({
@@ -346,6 +360,8 @@ export default async function Home() {
           </section>
         ) : null}
 
+        <HomePartner />
+
         <NewsGrid articles={moreNews} />
 
         {lastSeason ? <LastSeasonShelf season={lastSeason} /> : null}
@@ -400,6 +416,8 @@ async function OffSeasonHome() {
 
       {/* Two full-width rows at every width: the honours cards, then the news. */}
       {lastSeason ? <LastSeasonShelf season={lastSeason} /> : null}
+
+      <HomePartner />
 
       <NewsGrid articles={moreNews} />
     </div>

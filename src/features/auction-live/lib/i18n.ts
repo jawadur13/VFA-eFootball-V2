@@ -28,7 +28,11 @@ export const L = {
     undoNewer: "A newer sale came in — close and check before undoing.",
     undoTitle: "Undo last sale?", undoAction: "Undo sale", undoing: "Undoing…", undoDone: "Sale undone. The player comes up again.",
     finishTitle: "Finish the auction?", finishBody: "Bidding stops for everyone. Until the squads are confirmed, you can reopen it from the review.",
-    finishAction: "Finish auction", finishing: "Finishing…" },
+    finishAction: "Finish auction", finishing: "Finishing…",
+    // The partner (src/lib/sponsor.ts). {name} is the brand, always in Latin.
+    partnerBar: "Season 09 Auction · Official partner:", partnerCta: "Manage your money with {name} →",
+    partnerLabel: "Official partner", partnerLegend: "Budgets tracked with {name} · Official partner",
+    partnerSold: "Official partner · {name}", newTab: "(opens in a new tab)" },
   bn: { live: "লাইভ", paused: "বিরতি", sold: "বিক্রি", unsold: "আনসোল্ড", noAuction: "এখন কোনো অকশন চলছে না।",
     current: "বর্তমান বিড", leading: "এগিয়ে", noBids: "এখনো কোনো বিড নেই", prev: "গত সিজন", didntPlay: "গত সিজনে খেলেননি",
     clubs: "ক্লাব", money: "বাকি টাকা", maxBid: "সর্বোচ্চ বিড", squad: "স্কোয়াড", gk: "GK", bids: "সাম্প্রতিক বিড",
@@ -50,7 +54,10 @@ export const L = {
     undoNewer: "নতুন একটি বিক্রি হয়েছে — বন্ধ করে দেখে নিন, তারপর বাতিল করুন।",
     undoTitle: "শেষ বিক্রি বাতিল করবেন?", undoAction: "বিক্রি বাতিল করুন", undoing: "বাতিল হচ্ছে…", undoDone: "বিক্রি বাতিল হয়েছে। প্লেয়ার আবার আসবে।",
     finishTitle: "অকশন শেষ করবেন?", finishBody: "সবার জন্য বিডিং বন্ধ হবে। স্কোয়াড নিশ্চিত করার আগে পর্যন্ত রিভিউ থেকে আবার খোলা যাবে।",
-    finishAction: "অকশন শেষ করুন", finishing: "শেষ হচ্ছে…" },
+    finishAction: "অকশন শেষ করুন", finishing: "শেষ হচ্ছে…",
+    partnerBar: "সিজন ০৯ অকশন · অফিসিয়াল পার্টনার:", partnerCta: "{name} দিয়ে নিজের টাকার হিসাব রাখুন →",
+    partnerLabel: "অফিসিয়াল পার্টনার", partnerLegend: "বাজেটের হিসাব রাখা হয় {name}-এ · অফিসিয়াল পার্টনার",
+    partnerSold: "অফিসিয়াল পার্টনার · {name}", newTab: "(নতুন ট্যাবে খুলবে)" },
 } as const;
 
 /** The language and its toggle: the site-wide one (`vfa-s9-lang`), shared with the explainer. */

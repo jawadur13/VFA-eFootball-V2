@@ -11,6 +11,8 @@ import { Badge } from "@/components/ui/badge";
 import { PageContainer } from "@/components/ui/page-container";
 import { ArchiveNav, ArchiveSwitcher } from "./archive-nav";
 import { SeasonTitle } from "./season-title";
+import { SeasonPartnerLine } from "@/components/sponsor/partner";
+import { seasonPartnerShown } from "@/lib/sponsor";
 
 export async function generateStaticParams() {
   return atLeastOne(
@@ -59,6 +61,8 @@ export default async function ArchivedSeasonLayout({
             </div>
           ) : null}
         </div>
+        {/* Running or upcoming sponsored season only — never an archive (lib/sponsor.ts). */}
+        {seasonPartnerShown(season) ? <SeasonPartnerLine n={season.number} /> : null}
         <p className="text-fg-muted">
           {season.status === "completed"
             ? `Closed${season.ended_on ? ` on ${formatDate(season.ended_on)}` : ""} — nothing here changes any more.`

@@ -273,6 +273,39 @@ for (const [label, surface] of ROW_SURFACES) {
   });
 }
 
+// The partner's mark (Cashly). The gold "C" is what identifies it, so it is
+// held to 1.4.11's 3:1 against the navy tile it is drawn on and against every
+// surface the mark is placed on (the tile's own edge is close to the navy
+// surfaces by design; the arc is the figure). The coin sits on the tile.
+for (const tile of ["--cashly-navy-from", "--cashly-navy-to"]) {
+  CHECKS.push({ what: `Cashly arc --cashly-gold on tile ${tile}`, fg: "--cashly-gold", bg: tile, min: 3 });
+  CHECKS.push({ what: `Cashly coin --cashly-coin on tile ${tile}`, fg: "--cashly-coin", bg: tile, min: 3 });
+}
+for (const surface of SURFACES) {
+  CHECKS.push({
+    what: `Cashly arc --cashly-gold against ${surface}`,
+    fg: "--cashly-gold",
+    bg: surface,
+    min: 3,
+  });
+}
+// Partner text: the brand name in --fg, the label in --fg-subtle and the
+// lines in --fg-muted are already measured on every surface above. The live
+// strip puts the partner phase on the strip's tints:
+for (const [name, tone, alpha] of [
+  ["soon", "--brand-gold", 0.1],
+  ["live", "--danger", 0.1],
+]) {
+  for (const text of ["--fg", "--fg-muted"]) {
+    CHECKS.push({
+      what: `Live strip ${name}: ${text} on ${tone}/${alpha * 100} over --bg`,
+      fg: text,
+      bg: mix(tone, alpha, "--bg"),
+      min: 4.5,
+    });
+  }
+}
+
 let failed = 0;
 const rows = [];
 for (const check of CHECKS) {

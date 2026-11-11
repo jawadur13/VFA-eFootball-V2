@@ -1,4 +1,5 @@
 import type { Database } from "@/lib/database.types";
+import { SPONSOR, sponsorShown } from "@/lib/sponsor";
 
 type Code = Database["public"]["Enums"]["competition_code"];
 
@@ -85,3 +86,24 @@ export function ogInitials(name: string): string {
     .map((word) => word[0]?.toUpperCase() ?? "")
     .join("");
 }
+
+/**
+ * The partner's corner line on every generated card ("Official partner:
+ * Cashly" beside its mark), or null when the placement is off. The mark is
+ * public/sponsors/cashly-mark.svg's geometry, inlined as a data URI because a
+ * card has no stylesheet and must not fetch anything.
+ */
+const CASHLY_MARK_SVG =
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">' +
+  '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
+  '<stop offset="0" stop-color="#0F172A"/><stop offset="1" stop-color="#1E3A8A"/></linearGradient></defs>' +
+  '<rect width="64" height="64" rx="16" fill="url(#g)"/>' +
+  '<path d="M42.6 21.4A15 15 0 1 0 42.6 42.6" fill="none" stroke="#D4B483" stroke-width="7" stroke-linecap="round"/>' +
+  '<circle cx="44.5" cy="32" r="3.6" fill="#F1F5F9"/></svg>';
+
+export const OG_PARTNER: { text: string; markSrc: string } | null = sponsorShown("og")
+  ? {
+      text: `${SPONSOR.label}: ${SPONSOR.name}`,
+      markSrc: `data:image/svg+xml;base64,${btoa(CASHLY_MARK_SVG)}`,
+    }
+  : null;

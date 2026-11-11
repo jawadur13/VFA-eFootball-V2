@@ -10,6 +10,8 @@ import { Badge } from "@/components/ui/badge";
 import { AuctionBanner } from "./auction-banner";
 import { NoClub } from "./no-club";
 import { HonoursStrip } from "@/components/public/honours-strip";
+import { PartnerCard } from "@/components/sponsor/partner";
+import { sponsorShown } from "@/lib/sponsor";
 
 export const metadata = { title: { absolute: "Dashboard — VFA Manager" } };
 
@@ -163,6 +165,13 @@ export default async function DashboardPage() {
           <EmptyState>No results yet.</EmptyState>
         )}
       </section>
+
+      {sponsorShown("dashboard") ? (
+        <PartnerCard
+          tagline="Keep your own budget as sharp as your squad's."
+          pitch="Try {name}, free."
+        />
+      ) : null}
     </div>
   );
 }

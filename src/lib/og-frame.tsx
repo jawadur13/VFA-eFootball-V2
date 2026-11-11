@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { OG_COLOUR, OG_SIZE } from "@/lib/og";
+import { OG_COLOUR, OG_PARTNER, OG_SIZE } from "@/lib/og";
 
 /**
  * The frame every generated share card is drawn in.
@@ -151,7 +151,25 @@ export function Frame({
           }}
         >
           <span>{footer ?? ""}</span>
-          <span>Virtual Football Alliance</span>
+          {/* The partner's corner line sits over the site name (src/lib/sponsor.ts). */}
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end" }}>
+            {OG_PARTNER ? (
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  marginBottom: 8,
+                  fontSize: 18,
+                  color: OG_COLOUR.muted,
+                }}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={OG_PARTNER.markSrc} width={26} height={26} alt="" />
+                <span style={{ marginLeft: 8 }}>{OG_PARTNER.text}</span>
+              </div>
+            ) : null}
+            <span>Virtual Football Alliance</span>
+          </div>
         </div>
       </div>
     </div>
