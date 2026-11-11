@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FloatingBackToTop } from "@/components/ui/back-to-top";
 import { PageContainer } from "@/components/ui/page-container";
 import { Star } from "lucide-react";
 import { getCurrentSeason } from "@/server/public/seasons";
@@ -152,6 +153,7 @@ export default async function SchedulePage({
           </div>
         )}
       </div>
+      <FloatingBackToTop />
     </PageContainer>
   );
 }

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FloatingBackToTop } from "@/components/ui/back-to-top";
 import { PageContainer } from "@/components/ui/page-container";
 import { listPlayers, listTeams } from "@/server/public/teams";
 import { TeamCrest } from "@/components/public/team-crest";
@@ -262,6 +263,7 @@ export default async function PlayersPage({
           }}
         />
       </div>
+      <FloatingBackToTop />
     </PageContainer>
   );
 }

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FloatingBackToTop } from "@/components/ui/back-to-top";
 import { PageContainer } from "@/components/ui/page-container";
 import { Suspense } from "react";
 import { ListSkeleton } from "@/components/public/list-skeleton";
@@ -48,6 +49,7 @@ export default async function ResultsPage({ searchParams }: { searchParams: Resu
           <ResultList season={season} searchParams={searchParams} />
         </Suspense>
       </div>
+      <FloatingBackToTop />
     </PageContainer>
   );
 }

@@ -1,4 +1,5 @@
 import { listCompetitions } from "@/server/public/competitions";
+import { FloatingBackToTop } from "@/components/ui/back-to-top";
 import { listTeams } from "@/server/public/teams";
 import {
   getLeaderboard,
@@ -152,6 +153,7 @@ export async function StatsView({
           columns={columns}
         />
       )}
+      <FloatingBackToTop />
     </>
   );
 }

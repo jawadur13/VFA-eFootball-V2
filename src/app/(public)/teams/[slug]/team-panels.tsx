@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FloatingBackToTop } from "@/components/ui/back-to-top";
 import { ChevronRight } from "lucide-react";
 import { getTeamBySlug, getClubHistory, type SquadPlayer, getClubSeasonSquads } from "@/server/public/teams";
 import { getTeamMatchesAllTime } from "@/server/public/matches";
@@ -331,6 +332,7 @@ export function HistoryPanel({ teamId, history, seasonSquads, searchedMatches, a
           </div>
         )}
       </section>
+      <FloatingBackToTop />
     </>
   );
 }

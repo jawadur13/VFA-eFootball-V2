@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { ArrowUp, ListTree } from "lucide-react";
+import { ListTree } from "lucide-react";
 import {
   Sheet,
   SheetContent,
@@ -10,15 +10,10 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { contentsLabel } from "./rulebook-view.logic";
-import { cn } from "@/lib/utils";
+import { BackToTop } from "@/components/ui/back-to-top";
 
 /** The parts of a rule the contents needs; a NumberedNode satisfies it. */
 type Part = { id: string; anchor: string; number?: string | null; heading: string | null; body: string };
-
-function scrollToTop() {
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
-}
 
 /** Moves keyboard focus to a rule, so the next Tab continues from there. */
 function focusRule(anchor: string | null) {
@@ -39,23 +34,6 @@ export function ContentsLink({
     <a href={`#${anchor}`} onClick={() => focusRule(anchor)} className={className}>
       {children}
     </a>
-  );
-}
-
-/** Scrolls to the top of the page. A button: it moves the view, not the address. */
-export function BackToTop({ className }: { className?: string }) {
-  return (
-    <button
-      type="button"
-      onClick={scrollToTop}
-      className={cn(
-        "inline-flex min-h-9 items-center gap-1.5 rounded-full bg-bg-elev px-3 text-small font-medium text-fg-muted shadow-e1 transition-colors hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring pointer-coarse:min-h-11",
-        className,
-      )}
-    >
-      <ArrowUp className="size-4" aria-hidden />
-      Back to top
-    </button>
   );
 }
 

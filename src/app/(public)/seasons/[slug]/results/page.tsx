@@ -1,4 +1,5 @@
 import { archiveCanonical } from "@/lib/season-canonical";
+import { FloatingBackToTop } from "@/components/ui/back-to-top";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ListSkeleton } from "@/components/public/list-skeleton";
@@ -121,6 +122,7 @@ async function ArchivedResultList({
         hasMore={hasMore}
         params={{ q: q || undefined, competition: query.competition }}
       />
+      <FloatingBackToTop />
     </div>
   );
 }

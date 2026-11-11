@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FloatingBackToTop } from "@/components/ui/back-to-top";
 import { JumpToMyClub } from "@/components/public/my-club";
 import { MY_CLUB_SLOT } from "@/lib/my-club";
 import { PageContainer } from "@/components/ui/page-container";
@@ -542,6 +543,7 @@ export default async function RecordsPage({
           </p>
         </section>
       </div>
+      <FloatingBackToTop />
     </PageContainer>
   );
 }

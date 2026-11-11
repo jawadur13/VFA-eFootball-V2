@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FloatingBackToTop } from "@/components/ui/back-to-top";
 import { PageContainer } from "@/components/ui/page-container";
 import { listNews } from "@/server/public/content";
 import { EmptyState } from "@/components/public/empty-state";
@@ -84,6 +85,7 @@ export default async function NewsPage({
           </div>
         )}
       </div>
+      <FloatingBackToTop />
     </PageContainer>
   );
 }
