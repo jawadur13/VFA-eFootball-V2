@@ -10,6 +10,8 @@ import { ClubTable } from "./ClubTable";
 import { BidHistory } from "./BidHistory";
 import { UpcomingSkeleton, UpcomingView } from "./UpcomingView";
 import { AuctionPartnerBar, ProjectorPartner } from "./PartnerBar";
+import { PoolBrowser } from "./PoolBrowser";
+import { useShortlist } from "../client/use-shortlist";
 
 export function LiveView() {
   const [lang, toggle] = useLiveLang();
@@ -67,15 +69,18 @@ export function LiveView() {
  */
 export function LiveLayout({ snap, serverNow, lang }: { snap: Snapshot; serverNow: () => number; lang: Lang }) {
   const lot = currentLot(snap);
+  const [starred] = useShortlist(snap.auction.id);
   return (
     <>
-      <LotCard snap={snap} serverNow={serverNow} lang={lang} showCountdownOnPhone projector />
+      <LotCard snap={snap} serverNow={serverNow} lang={lang} showCountdownOnPhone projector
+        starred={!!lot && starred.includes(lot.player_id)} />
       <AuctionPartnerBar lang={lang} />
       <div className="grid gap-4 lg:grid-cols-[2fr_1fr] min-[1920px]:gap-6 min-[1920px]:[&_ol]:text-body min-[1920px]:[&_table]:text-body">
         <ClubTable clubs={snap.clubs} highlight={lot?.top_team_id ?? undefined} lang={lang} />
         <BidHistory snap={snap} lang={lang} />
       </div>
       <ProjectorPartner lang={lang} />
+      <PoolBrowser snap={snap} lang={lang} />
     </>
   );
 }

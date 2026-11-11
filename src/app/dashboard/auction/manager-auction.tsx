@@ -9,6 +9,9 @@ import { LotCard } from "@/features/auction-live/components/LotCard";
 import { BidPanel } from "@/features/auction-live/components/BidPanel";
 import { ClubTable } from "@/features/auction-live/components/ClubTable";
 import { UpcomingSkeleton, UpcomingView } from "@/features/auction-live/components/UpcomingView";
+import { PoolBrowser } from "@/features/auction-live/components/PoolBrowser";
+import { useShortlist } from "@/features/auction-live/client/use-shortlist";
+import { currentLot } from "@/features/auction-live/lib/snapshot";
 
 function Failure({ message, lang, onRetry }: { message: string; lang: Lang; onRetry: () => void }) {
   return (
@@ -98,10 +101,12 @@ export function ManagerAuction({ teamId }: { teamId: string }) {
 export function ManagerLive({ snap, serverNow, teamId, lang }: {
   snap: Snapshot; serverNow: () => number; teamId: string; lang: Lang;
 }) {
+  const lot = currentLot(snap);
+  const [starred] = useShortlist(snap.auction.id);
   return (
     <div className="flex flex-col gap-4 wide:grid wide:grid-cols-[minmax(0,1fr)_minmax(23rem,1fr)] wide:items-start lg:wide:grid-cols-[minmax(0,3fr)_minmax(23rem,2fr)] phone:short:grid phone:short:grid-cols-2 phone:short:gap-3">
       <div className="flex min-w-0 flex-col gap-4 phone:contents">
-        <LotCard snap={snap} serverNow={serverNow} lang={lang} />
+        <LotCard snap={snap} serverNow={serverNow} lang={lang} starred={!!lot && starred.includes(lot.player_id)} />
         <BidPanel snap={snap} teamId={teamId} lang={lang} serverNow={serverNow} />
       </div>
       <div className="min-w-0 phone:short:hidden">
@@ -111,6 +116,10 @@ export function ManagerLive({ snap, serverNow, teamId, lang }: {
         <summary className="flex min-h-11 cursor-pointer items-center text-body font-medium text-fg">{L[lang].clubs}</summary>
         <ClubTable clubs={snap.clubs} highlight={teamId} lang={lang} />
       </details>
+      {/* The pool and the shortlist, under everything (and so never between the player and the bid bar). */}
+      <div className="min-w-0 wide:col-span-2 phone:short:col-span-2">
+        <PoolBrowser snap={snap} lang={lang} />
+      </div>
     </div>
   );
 }

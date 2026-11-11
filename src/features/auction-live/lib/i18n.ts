@@ -35,7 +35,13 @@ export const L = {
     partnerSold: "Official partner · {name}", newTab: "(opens in a new tab)",
     // Pool search (U1a). {shown}/{total} go through digits().
     searchCount: "{shown} of {total}", noMatchFor: "No players match “{q}”. Try fewer letters or check spelling.",
-    clear: "Clear" },
+    clear: "Clear",
+    // My shortlist (U1b). Saved per device; {name} is the player, {n} goes through digits().
+    star: "Add {name} to my shortlist", shortlist: "My shortlist", view: "Show", allPlayers: "All players",
+    shortlistEmpty: "No one on your shortlist yet. Tap ★ next to a player to add them.",
+    shortlistDevice: "Saved on this device only.", upNext: "Up next", comesUpIn: "Comes up in about {n} players",
+    comesUpIn1: "Comes up in about 1 player", onSale: "On sale now", withdrawn: "Withdrawn", keptBy: "Kept by {club}",
+    onShortlist: "On your shortlist", orderLater: "The selling order shows here once the auction starts." },
   bn: { live: "লাইভ", paused: "বিরতি", sold: "বিক্রি", unsold: "আনসোল্ড", noAuction: "এখন কোনো অকশন চলছে না।",
     current: "বর্তমান বিড", leading: "এগিয়ে", noBids: "এখনো কোনো বিড নেই", prev: "গত সিজন", didntPlay: "গত সিজনে খেলেননি",
     clubs: "ক্লাব", money: "বাকি টাকা", maxBid: "সর্বোচ্চ বিড", squad: "স্কোয়াড", gk: "GK", bids: "সাম্প্রতিক বিড",
@@ -62,7 +68,12 @@ export const L = {
     partnerLabel: "অফিসিয়াল পার্টনার", partnerLegend: "বাজেটের হিসাব রাখা হয় {name}-এ · অফিসিয়াল পার্টনার",
     partnerSold: "অফিসিয়াল পার্টনার · {name}", newTab: "(নতুন ট্যাবে খুলবে)",
     searchCount: "{total} জনের মধ্যে {shown} জন", noMatchFor: "“{q}”-এর সঙ্গে কোনো প্লেয়ার মেলেনি। কম অক্ষর লিখে দেখুন বা বানান মিলিয়ে নিন।",
-    clear: "মুছুন" },
+    clear: "মুছুন",
+    star: "{name}-কে আমার শর্টলিস্টে রাখুন", shortlist: "আমার শর্টলিস্ট", view: "দেখান", allPlayers: "সব প্লেয়ার",
+    shortlistEmpty: "শর্টলিস্টে এখনো কেউ নেই। প্লেয়ারের পাশের ★ চাপলে এখানে যোগ হবে।",
+    shortlistDevice: "শুধু এই ডিভাইসে রাখা থাকে।", upNext: "এরপরেই আসবে", comesUpIn: "আর প্রায় {n} জন প্লেয়ারের পর আসবে",
+    comesUpIn1: "আর প্রায় ১ জন প্লেয়ারের পর আসবে", onSale: "এখন বিক্রির জন্য উঠেছে", withdrawn: "সরিয়ে নেওয়া হয়েছে", keptBy: "{club} রেখে দিয়েছে",
+    onShortlist: "আপনার শর্টলিস্টে", orderLater: "অকশন শুরু হলে এখানে বিক্রির ক্রম দেখা যাবে।" },
 } as const;
 
 /** The language and its toggle: the site-wide one (`vfa-s9-lang`), shared with the explainer. */

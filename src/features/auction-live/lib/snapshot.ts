@@ -7,6 +7,8 @@ export type AuctionRow = {
   id: string; season_id: string; status: AuctionStatus; timer_seconds: number; step_tenths: number;
   gap_seconds: number; current_lot_id: string | null; next_lot_id: string | null;
   next_lot_at: string | null; paused_remaining_ms: number | null;
+  /** The fixed order's position (0051 auction__advance); read for "comes up in about N" only. */
+  serial_cursor?: number;
 };
 export type LotRow = {
   id: string; auction_id: string; player_id: string; position: Position; prev_club_name: string | null;
