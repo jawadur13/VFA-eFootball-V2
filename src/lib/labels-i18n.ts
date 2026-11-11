@@ -145,6 +145,22 @@ export const PAIRS = [
   ["Visit {name} →", "{name} দেখুন →"],
   ["(opens in a new tab)", "(নতুন ট্যাবে খুলবে)"],
   ["{season} · Official partner: {name}", "{season} · অফিসিয়াল পার্টনার: {name}"],
+  // The one "no matches" message on every search box (lib/no-matches.ts).
+  // The query stays exactly as typed; only the words around it change.
+  ["Nothing matches “{q}”.", "“{q}”-এর সঙ্গে কিছুই মেলেনি।"],
+  ["No players match “{q}”.", "“{q}”-এর সঙ্গে কোনো প্লেয়ার মেলেনি।"],
+  ["No clubs match “{q}”.", "“{q}”-এর সঙ্গে কোনো ক্লাব মেলেনি।"],
+  ["No managers match “{q}”.", "“{q}”-এর সঙ্গে কোনো ম্যানেজার মেলেনি।"],
+  ["No articles match “{q}”.", "“{q}”-এর সঙ্গে কোনো খবর মেলেনি।"],
+  ["No matches found for “{q}”.", "“{q}”-এর সঙ্গে কোনো ম্যাচ মেলেনি।"],
+  ["No admins match “{q}”.", "“{q}”-এর সঙ্গে কোনো অ্যাডমিন মেলেনি।"],
+  ["No rules match “{q}”.", "“{q}”-এর সঙ্গে কোনো নিয়ম মেলেনি।"],
+  ["Try fewer letters or check spelling.", "কম অক্ষর লিখে দেখুন বা বানান মিলিয়ে নিন।"],
+  ["Other filters are still on.", "অন্য ফিল্টারগুলোও চালু আছে।"],
+  ["Clear search", "সার্চ মুছুন"],
+  ["Search the pool", "পুলে প্লেয়ার খুঁজুন"],
+  // Search counts ("3 of 489")
+  ["{shown} of {total}", "{total}টির মধ্যে {shown}টি"],
 ] as const satisfies ReadonlyArray<readonly [string, string]>;
 
 const BN = new Map<string, string>(PAIRS);
