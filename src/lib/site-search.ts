@@ -96,6 +96,35 @@ export function suggest(index: readonly SuggestEntry[], query: string, limit = 8
   return ranked.slice(0, limit).map((r) => r.entry);
 }
 
+/** How many suggestions the box shows. */
+export const SUGGEST_LIMIT = 8;
+
+/**
+ * What the up and down arrows do in the search box. The suggestions trail the
+ * typing by a beat; an arrow pressed inside that beat first catches them up
+ * (`term` becomes `value`), so it never lands on a suggestion for text no
+ * longer in the box. A move onto a fresh list starts at the first (down) or
+ * last (up) option; otherwise it steps and wraps. `null` when there is
+ * nothing to move to.
+ */
+export function arrowMove(input: {
+  index: readonly SuggestEntry[];
+  value: string;
+  term: string;
+  /** Whether the list is showing now. */
+  open: boolean;
+  /** The highlighted option for `term`, or -1. */
+  active: number;
+  down: boolean;
+}): { term: string; active: number } | null {
+  const { index, value, term, open, active, down } = input;
+  const n = suggest(index, value, SUGGEST_LIMIT).length;
+  if (n === 0) return null;
+  const fresh = term !== value || !open || active < 0;
+  const next = fresh ? (down ? 0 : n - 1) : down ? (active + 1) % n : (active - 1 + n) % n;
+  return { term: value, active: next };
+}
+
 // ---------------------------------------------------------------------------
 // Recent searches: the last few, on this device only.
 

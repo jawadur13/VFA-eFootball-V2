@@ -1,6 +1,6 @@
 import "server-only";
 
-import { must } from "@/server/public/must";
+import { loadSearchable } from "@/server/public/search-rows";
 
 import { cacheLife, cacheTag } from "next/cache";
 import { TAG } from "@/server/cache";
@@ -52,33 +52,13 @@ export const PER_KIND = 6;
 
 const NO_TOTALS: Record<SearchKind, number> = { club: 0, player: 0, manager: 0, article: 0 };
 
-/** Every row the search can find, as the four reads return them. */
+/** Every row the search can find (paged in full: `search-rows.ts`), cached as one entry. */
 async function searchable() {
   "use cache";
   cacheLife("minutes");
   cacheTag(TAG.teams, TAG.players, TAG.managers, TAG.news);
 
-  const supabase = publicClient();
-  const [teamsRes, playersRes, managersRes, newsRes] = await Promise.all([
-    supabase.from("teams").select("id, name, short_name, slug, logo_url, managers(name)").order("name"),
-    supabase
-      .from("players")
-      .select("id, name, position, photo_url, teams(name, logo_url)")
-      .eq("status", "active")
-      .order("name"),
-    supabase.from("managers").select("id, name, nickname, photo_url, teams(name, logo_url)").order("name"),
-    supabase
-      .from("news")
-      .select("id, title, slug, excerpt, cover_url, published_at")
-      .eq("status", "published")
-      .order("published_at", { ascending: false }),
-  ]);
-  return {
-    teams: must(teamsRes),
-    players: must(playersRes),
-    managers: must(managersRes),
-    news: must(newsRes),
-  };
+  return loadSearchable(publicClient());
 }
 
 export async function search(query: string): Promise<SearchResults> {
@@ -151,6 +131,11 @@ export async function search(query: string): Promise<SearchResults> {
  * managers, each with where it goes and a line to tell two of a name apart.
  * Sent to the browser once with the page (its layout), then matched there, so
  * a suggestion costs no request.
+ *
+ * Size: about 60–90 bytes of JSON per name (a uuid href, the name, a club line),
+ * so today's ~600 names are ~40 KB raw, ~12 KB gzipped. Fine for a league; if
+ * the roster ever grows past a few thousand names, cap this (e.g. players with
+ * a club only) or move suggestions to a request per query.
  */
 export async function getSuggestIndex(): Promise<SuggestEntry[]> {
   "use cache";

@@ -9,6 +9,8 @@
 
 export type ShortcutKey = {
   key: string;
+  /** The physical key (`KeyK`), whatever the layout makes of it. */
+  code?: string;
   ctrlKey: boolean;
   metaKey: boolean;
   altKey: boolean;
@@ -37,10 +39,18 @@ export type ShortcutContext = {
 const TEXT_TAGS = new Set(["INPUT", "TEXTAREA", "SELECT"]);
 const TEXT_ROLES = new Set(["textbox", "searchbox", "combobox", "spinbutton"]);
 
-/** `/` (Shift allowed: some layouts need it), or Ctrl+K / ⌘K with nothing else held. */
+/**
+ * `/` (Shift allowed, and AltGr, which arrives as Ctrl+Alt, since some layouts
+ * need it to type a slash), or Ctrl+K / ⌘K with nothing else held. K is also
+ * known by its physical key (`code`), so it works on a non-Latin layout, where
+ * `key` is another letter.
+ */
 export function isSearchShortcut(e: ShortcutKey): boolean {
-  if (e.key === "/") return !e.ctrlKey && !e.metaKey && !e.altKey;
-  if (e.key === "k" || e.key === "K") {
+  if (e.key === "/") {
+    const altGr = e.ctrlKey && e.altKey && !e.metaKey;
+    return altGr || (!e.ctrlKey && !e.metaKey && !e.altKey);
+  }
+  if (e.key === "k" || e.key === "K" || e.code === "KeyK") {
     return (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey;
   }
   return false;

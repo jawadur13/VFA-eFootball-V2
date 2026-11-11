@@ -30,6 +30,17 @@ describe("isSearchShortcut", () => {
     expect(isSearchShortcut(key("K", { ctrlKey: true, shiftKey: true }))).toBe(false);
     expect(isSearchShortcut(key("k", { ctrlKey: true, altKey: true }))).toBe(false);
   });
+  it("knows Ctrl+K by its physical key on a non-Latin layout", () => {
+    expect(isSearchShortcut({ ...key("л", { ctrlKey: true }), code: "KeyK" })).toBe(true);
+    expect(isSearchShortcut({ ...key("л", { metaKey: true }), code: "KeyK" })).toBe(true);
+    expect(isSearchShortcut({ ...key("л"), code: "KeyK" })).toBe(false);
+    expect(isSearchShortcut({ ...key("л", { ctrlKey: true, altKey: true }), code: "KeyK" })).toBe(false);
+  });
+  it("accepts / typed with AltGr (Ctrl+Alt)", () => {
+    expect(isSearchShortcut(key("/", { ctrlKey: true, altKey: true }))).toBe(true);
+    expect(isSearchShortcut(key("/", { ctrlKey: true, altKey: true, shiftKey: true }))).toBe(true);
+    expect(isSearchShortcut(key("/", { ctrlKey: true, altKey: true, metaKey: true }))).toBe(false);
+  });
   it("ignores plain k and other keys", () => {
     expect(isSearchShortcut(key("k"))).toBe(false);
     expect(isSearchShortcut(key("?"))).toBe(false);

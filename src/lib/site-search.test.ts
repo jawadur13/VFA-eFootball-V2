@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   MIN_QUERY,
   addRecent,
+  arrowMove,
   cleanQuery,
   createRecentStore,
   matchRank,
@@ -73,6 +74,47 @@ describe("suggest", () => {
   });
   it("finds nothing for a misspelling", () => {
     expect(suggest(index, "haland")).toEqual([]);
+  });
+});
+
+describe("arrowMove", () => {
+  const index: SuggestEntry[] = [
+    { k: "club", n: "Aguero United", h: "/teams/aguero", d: null },
+    { k: "player", n: "Sergio Agüero", h: "/players/1", d: null },
+    { k: "player", n: "Agustín Giay", h: "/players/2", d: null },
+  ];
+  const base = { index, open: true, active: -1, down: true };
+
+  it("catches the suggestions up with the box before moving", () => {
+    // "aguero" typed, but the list is still the one for "ag" (debounce pending).
+    expect(arrowMove({ ...base, value: "aguero", term: "ag", active: 2 })).toEqual({
+      term: "aguero",
+      active: 0,
+    });
+  });
+  it("starts at the first option going down and the last going up", () => {
+    expect(arrowMove({ ...base, value: "agu", term: "agu" })).toEqual({ term: "agu", active: 0 });
+    expect(arrowMove({ ...base, value: "agu", term: "agu", down: false })).toEqual({
+      term: "agu",
+      active: 2,
+    });
+  });
+  it("steps and wraps within an open list", () => {
+    expect(arrowMove({ ...base, value: "agu", term: "agu", active: 0 })).toEqual({ term: "agu", active: 1 });
+    expect(arrowMove({ ...base, value: "agu", term: "agu", active: 2 })).toEqual({ term: "agu", active: 0 });
+    expect(arrowMove({ ...base, value: "agu", term: "agu", active: 0, down: false })).toEqual({
+      term: "agu",
+      active: 2,
+    });
+  });
+  it("reopens a closed list at its first option", () => {
+    expect(arrowMove({ ...base, value: "agu", term: "agu", open: false, active: 1 })).toEqual({
+      term: "agu",
+      active: 0,
+    });
+  });
+  it("does nothing when there is nothing to suggest", () => {
+    expect(arrowMove({ ...base, value: "haland", term: "ag" })).toBeNull();
   });
 });
 

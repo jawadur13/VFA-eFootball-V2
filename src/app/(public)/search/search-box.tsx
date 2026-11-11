@@ -8,7 +8,14 @@ import { Tr, useTr } from "@/components/public/tr";
 import { SEARCH_INPUT_ATTR } from "@/components/public/search-shortcut";
 import { sentSearch, syncSearch, type SearchSync } from "@/components/ui/filters.logic";
 import { bnDigits } from "@/lib/labels-i18n";
-import { cleanQuery, suggest, type SuggestEntry, type SuggestKind } from "@/lib/site-search";
+import {
+  arrowMove,
+  cleanQuery,
+  suggest,
+  SUGGEST_LIMIT,
+  type SuggestEntry,
+  type SuggestKind,
+} from "@/lib/site-search";
 import { useLang } from "@/lib/use-lang";
 import { useNavigate } from "@/lib/use-navigate";
 import { recentSearches } from "@/lib/use-recent-searches";
@@ -80,7 +87,7 @@ export function SearchBox() {
     }
   }
 
-  const suggestions = React.useMemo(() => suggest(index, term, 8), [index, term]);
+  const suggestions = React.useMemo(() => suggest(index, term, SUGGEST_LIMIT), [index, term]);
   const activeIndex = active.term === term ? active.index : -1;
   const showList = open && suggestions.length > 0;
 
@@ -135,18 +142,28 @@ export function SearchBox() {
   };
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
-    const n = suggestions.length;
     switch (event.key) {
       case "ArrowDown":
       case "ArrowUp": {
-        if (n === 0) return;
+        // Catches the suggestions up with the box first (`arrowMove`), so an
+        // arrow pressed inside the debounce never picks a stale option.
+        const move = arrowMove({
+          index,
+          value,
+          term,
+          open: showList,
+          active: activeIndex,
+          down: event.key === "ArrowDown",
+        });
+        if (!move) return;
         event.preventDefault();
-        const down = event.key === "ArrowDown";
-        let next: number;
-        if (!showList || activeIndex < 0) next = down ? 0 : n - 1;
-        else next = down ? (activeIndex + 1) % n : (activeIndex - 1 + n) % n;
+        if (move.term !== term) {
+          if (termTimer.current) clearTimeout(termTimer.current);
+          termTimer.current = null;
+          setTerm(move.term);
+        }
         setOpen(true);
-        setActive({ term, index: next });
+        setActive({ term: move.term, index: move.active });
         return;
       }
       case "Enter":
@@ -238,6 +255,10 @@ export function SearchBox() {
           }, PUSH_MS);
         }}
         onKeyDown={onKeyDown}
+        // Back in the box with a search in it: show its suggestions again.
+        onFocus={() => {
+          if (value.length >= 2) setOpen(true);
+        }}
         onBlur={() => setOpen(false)}
         className={cn(
           "h-11 w-full min-w-0 rounded-lg border border-input bg-bg-elev pr-11 pl-10 text-base text-fg shadow-e1 transition-colors",
@@ -262,6 +283,9 @@ export function SearchBox() {
         role="listbox"
         aria-label={t("Suggestions")}
         hidden={!showList}
+        // Pressing anywhere in the list, its scrollbar included, must not take
+        // focus from the box: the blur would close the list mid-drag.
+        onMouseDown={(event) => event.preventDefault()}
         className="absolute inset-x-0 top-full z-30 mt-1.5 max-h-[min(24rem,55dvh)] overflow-y-auto overscroll-contain rounded-xl border border-border bg-bg-raised p-1 shadow-e3"
       >
         {showList
