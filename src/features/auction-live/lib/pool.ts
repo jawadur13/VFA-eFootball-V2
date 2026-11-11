@@ -1,5 +1,5 @@
 import { matchesText } from "@/lib/filter";
-import type { LotRow, LotStatus, Snapshot } from "./snapshot";
+import type { ClubRow, LotRow, LotStatus, Snapshot } from "./snapshot";
 
 /**
  * Pool search: the site's own matcher (`@/lib/filter`), so accents and case never
@@ -54,4 +54,24 @@ export function shortlistLots(s: Snapshot, playerIds: readonly string[]): LotRow
     .sort((a, b) => (REST_RANK[a.status] ?? 3) - (REST_RANK[b.status] ?? 3) || closedAt(b) - closedAt(a)
       || (b.sale_seq ?? 0) - (a.sale_seq ?? 0) || a.order_no - b.order_no);
   return [...live, ...coming, ...rest];
+}
+
+/** The pool's outcome chips once the auction runs: null = All (kept and withdrawn too, labelled). */
+export type StatusFilter = "sold" | "unsold";
+export const inStatus = (l: LotRow, f: StatusFilter | null) => f === null || l.status === f;
+
+/** One club's squad from the snapshot: kept players by keep rank, then those bought, in sale order. */
+export function squadOf(s: Snapshot, teamId: string): LotRow[] {
+  const kept = s.lots.filter((l) => l.status === "kept" && l.kept_team_id === teamId)
+    .sort((a, b) => (a.keep_rank ?? 0) - (b.keep_rank ?? 0));
+  const bought = s.lots.filter((l) => l.status === "sold" && l.sold_team_id === teamId)
+    .sort((a, b) => (a.sale_seq ?? 0) - (b.sale_seq ?? 0) || a.order_no - b.order_no);
+  return [...kept, ...bought];
+}
+
+/** The manager's own club first, the rest in their usual order. */
+export function mineFirst(clubs: ClubRow[], mine: string | undefined): ClubRow[] {
+  if (!mine) return clubs;
+  const own = clubs.find((c) => c.team_id === mine);
+  return own ? [own, ...clubs.filter((c) => c !== own)] : clubs;
 }

@@ -2,7 +2,7 @@
 import { formatCR } from "../lib/engine";
 import type { Snapshot } from "../lib/snapshot";
 import { digits, L, type Lang } from "../lib/i18n";
-import { ClubTable } from "./ClubTable";
+import { ClubSquads } from "./ClubSquads";
 import { AuctionPartnerBar } from "./PartnerBar";
 import { sponsorShown } from "@/lib/sponsor";
 import { PoolBrowser } from "./PoolBrowser";
@@ -52,7 +52,7 @@ export function UpcomingView({ snap, lang, highlight }: { snap: Snapshot; lang: 
       <AuctionPartnerBar lang={lang} />
 
       <div className="grid gap-4 lg:grid-cols-[2fr_1fr]">
-        <ClubTable clubs={snap.clubs} highlight={highlight} lang={lang} />
+        <ClubSquads snap={snap} highlight={highlight} mine={highlight} lang={lang} />
         <section className="flex flex-col gap-2 rounded-xl bg-bg-elev p-4 shadow-e1">
           <h3 className="text-subtitle font-display text-fg">{t.kept}</h3>
           {kept.length === 0 ? <p className="text-small text-fg-muted">{t.noKept}</p> : (

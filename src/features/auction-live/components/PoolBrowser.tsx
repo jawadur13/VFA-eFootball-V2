@@ -4,7 +4,7 @@ import { ChevronDown, Star } from "lucide-react";
 import { formatCR, type Position } from "../lib/engine";
 import type { LotRow, Snapshot } from "../lib/snapshot";
 import { digits, fill, L, soldLine, type Lang } from "../lib/i18n";
-import { aheadOf, matchesPlayer, shortlistLots } from "../lib/pool";
+import { aheadOf, inStatus, matchesPlayer, shortlistLots, type StatusFilter } from "../lib/pool";
 import { usePrevSeasonStats } from "../client/prev-stats";
 import { useShortlist } from "../client/use-shortlist";
 import { ChipGroup } from "@/components/ui/toggle-chip";
@@ -85,7 +85,8 @@ const LIST = "grid gap-x-6 rounded-xl bg-bg-elev px-4 py-2 text-small shadow-e1 
 /**
  * The player pool: search, category and position chips, a ★ on every player and
  * "My shortlist" (this device only). In setup the pool is the players still to be
- * sold, by name; once the auction runs it also shows where each one ended up.
+ * sold, by name. Once the auction runs it is everyone, kept and withdrawn players
+ * included and labelled, with All / Unsold / Sold chips and where each one ended up.
  */
 export function PoolBrowser({ snap, lang }: { snap: Snapshot; lang: Lang }) {
   const t = L[lang];
@@ -95,6 +96,7 @@ export function PoolBrowser({ snap, lang }: { snap: Snapshot; lang: Lang }) {
   const [pos, setPos] = useState<Position | null>(null);
   // null = every category; OTHER = players with no category.
   const [cat, setCat] = useState<string | null>(null);
+  const [status, setStatus] = useState<StatusFilter | null>(null);
   const [q, setQ] = useState("");
   // Typing stays instant; the list of a few hundred catches up a frame later on a slow phone.
   const query = useDeferredValue(q);
@@ -107,7 +109,7 @@ export function PoolBrowser({ snap, lang }: { snap: Snapshot; lang: Lang }) {
   const ahead = useMemo(() => (revealOrder ? aheadOf(snap) : new Map<string, number>()), [revealOrder, snap]);
   const pool = useMemo(
     () => snap.lots
-      .filter((l) => (setup ? l.status === "queued" : l.status !== "kept" && l.status !== "withdrawn"))
+      .filter((l) => !setup || l.status === "queued")
       .sort((a, b) => (a.player_name ?? "").localeCompare(b.player_name ?? "")),
     [snap.lots, setup],
   );
@@ -119,7 +121,7 @@ export function PoolBrowser({ snap, lang }: { snap: Snapshot; lang: Lang }) {
   const counts = Object.fromEntries(POSITIONS.map((p) => [p, pool.filter((l) => l.position === p).length])) as Record<Position, number>;
   const inCat = (id: string | null) => (l: LotRow) => (id === OTHER ? !l.category_id : l.category_id === id);
   const shown = pool.filter((l) =>
-    (!cat || inCat(cat)(l)) && (!pos || l.position === pos) && matchesPlayer(l.player_name, query));
+    inStatus(l, setup ? null : status) && (!cat || inCat(cat)(l)) && (!pos || l.position === pos) && matchesPlayer(l.player_name, query));
   const others = pool.filter(inCat(OTHER)).length;
   // Headings only when there are categories to group by.
   const groups = snap.categories.length === 0
@@ -154,6 +156,15 @@ export function PoolBrowser({ snap, lang }: { snap: Snapshot; lang: Lang }) {
       ) : (
         <>
           <PoolSearch value={q} onChange={setQ} shown={shown.length} total={pool.length} lang={lang} inputRef={searchRef} />
+          {setup ? null : (
+            <ChipGroup<StatusFilter>
+              scroll label={t.outcome} value={status} onChange={setStatus} allLabel={t.all} allCount={pool.length} formatCount={fmt}
+              options={[
+                { value: "unsold", label: t.unsold, count: pool.filter((l) => l.status === "unsold").length },
+                { value: "sold", label: t.sold, count: pool.filter((l) => l.status === "sold").length },
+              ]}
+            />
+          )}
           {snap.categories.length > 0 ? (
             <ChipGroup
               scroll label={t.category} value={cat} onChange={setCat} allLabel={t.all} formatCount={fmt}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { aheadOf, matchesPlayer, nextUp, queueOrder, shortlistLots } from "./pool";
+import { aheadOf, inStatus, matchesPlayer, mineFirst, nextUp, queueOrder, shortlistLots, squadOf } from "./pool";
 import type { LotRow, Snapshot } from "./snapshot";
 
 describe("matchesPlayer", () => {
@@ -100,5 +100,40 @@ describe("nextUp", () => {
   });
   it("is empty at the end of the queue", () => {
     expect(nextUp(snap([lot("s", 1, "sold")], { serial_cursor: 1 }))).toEqual([]);
+  });
+});
+
+describe("inStatus", () => {
+  it("All lets everyone through; Sold and Unsold only their own", () => {
+    for (const st of ["queued", "live", "sold", "unsold", "kept", "withdrawn"] as const) {
+      expect(inStatus(lot("x", 1, st), null)).toBe(true);
+      expect(inStatus(lot("x", 1, st), "sold")).toBe(st === "sold");
+      expect(inStatus(lot("x", 1, st), "unsold")).toBe(st === "unsold");
+    }
+  });
+});
+
+describe("squadOf", () => {
+  it("is the kept players (by keep rank) then the bought ones (in sale order), nobody else's", () => {
+    const s = snap([
+      lot("b2", 1, "sold", { sold_team_id: "t1", sale_seq: 5, sold_price_tenths: 30 }),
+      lot("k2", 2, "kept", { kept_team_id: "t1", keep_rank: 2 }),
+      lot("b1", 3, "sold", { sold_team_id: "t1", sale_seq: 2, sold_price_tenths: 120 }),
+      lot("k1", 4, "kept", { kept_team_id: "t1", keep_rank: 1 }),
+      lot("other", 5, "sold", { sold_team_id: "t2", sale_seq: 3 }),
+      lot("q", 6), lot("u", 7, "unsold"),
+    ]);
+    expect(squadOf(s, "t1").map((l) => l.id)).toEqual(["k1", "k2", "b1", "b2"]);
+    expect(squadOf(s, "t3")).toEqual([]);
+  });
+});
+
+describe("mineFirst", () => {
+  const club = (team_id: string) => ({ team_id, name: team_id }) as Snapshot["clubs"][number];
+  it("moves the manager's club to the top and keeps the rest in order", () => {
+    const clubs = [club("a"), club("b"), club("c")];
+    expect(mineFirst(clubs, "c").map((c) => c.team_id)).toEqual(["c", "a", "b"]);
+    expect(mineFirst(clubs, undefined)).toBe(clubs);
+    expect(mineFirst(clubs, "zzz").map((c) => c.team_id)).toEqual(["a", "b", "c"]);
   });
 });

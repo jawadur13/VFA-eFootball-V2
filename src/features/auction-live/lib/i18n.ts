@@ -43,7 +43,10 @@ export const L = {
     comesUpIn1: "Comes up in about 1 player", onSale: "On sale now", withdrawn: "Withdrawn", keptBy: "Kept by {club}",
     onShortlist: "On your shortlist", orderLater: "The selling order shows here once the auction starts.",
     // Coming up next (U1c).
-    nextUp: "Next up", queueEmpty: "No more players in the queue." },
+    nextUp: "Next up", queueEmpty: "No more players in the queue.",
+    // Outcome chips and club squads (U1e).
+    outcome: "Outcome", squadTitle: "{club} squad", openSquad: "Open {club} squad",
+    squadHint: "Tap a club to see its squad.", noSquad: "No players yet.", keptTag: "Kept" },
   bn: { live: "লাইভ", paused: "বিরতি", sold: "বিক্রি", unsold: "আনসোল্ড", noAuction: "এখন কোনো অকশন চলছে না।",
     current: "বর্তমান বিড", leading: "এগিয়ে", noBids: "এখনো কোনো বিড নেই", prev: "গত সিজন", didntPlay: "গত সিজনে খেলেননি",
     clubs: "ক্লাব", money: "বাকি টাকা", maxBid: "সর্বোচ্চ বিড", squad: "স্কোয়াড", gk: "GK", bids: "সাম্প্রতিক বিড",
@@ -76,7 +79,9 @@ export const L = {
     shortlistDevice: "শুধু এই ডিভাইসে রাখা থাকে।", upNext: "এরপরেই আসবে", comesUpIn: "আর প্রায় {n} জন প্লেয়ারের পর আসবে",
     comesUpIn1: "আর প্রায় ১ জন প্লেয়ারের পর আসবে", onSale: "এখন বিক্রির জন্য উঠেছে", withdrawn: "সরিয়ে নেওয়া হয়েছে", keptBy: "{club} রেখে দিয়েছে",
     onShortlist: "আপনার শর্টলিস্টে", orderLater: "অকশন শুরু হলে এখানে বিক্রির ক্রম দেখা যাবে।",
-    nextUp: "এরপর যাঁরা আসছেন", queueEmpty: "কিউতে আর কোনো প্লেয়ার নেই।" },
+    nextUp: "এরপর যাঁরা আসছেন", queueEmpty: "কিউতে আর কোনো প্লেয়ার নেই।",
+    outcome: "ফলাফল", squadTitle: "{club} স্কোয়াড", openSquad: "{club}-এর স্কোয়াড দেখুন",
+    squadHint: "স্কোয়াড দেখতে কোনো ক্লাবে চাপুন।", noSquad: "এখনো কোনো প্লেয়ার নেই।", keptTag: "রেখে দেওয়া" },
 } as const;
 
 /** The language and its toggle: the site-wide one (`vfa-s9-lang`), shared with the explainer. */

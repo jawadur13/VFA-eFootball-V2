@@ -5,10 +5,18 @@ import type { ClubRow } from "../lib/snapshot";
 import { digits, fill, L, type Lang } from "../lib/i18n";
 import { SPONSOR, sponsorShown } from "@/lib/sponsor";
 import { CashlyMark } from "@/components/sponsor/cashly-mark";
+import { mineFirst } from "../lib/pool";
 import { PartnerLink } from "@/components/sponsor/partner";
 
-export function ClubTable({ clubs, highlight, lang }: { clubs: ClubRow[]; highlight?: string; lang: Lang }) {
+/**
+ * `onOpen` makes each row open that club's squad (the whole row is the button's hit area).
+ * `mine` puts the manager's own club first.
+ */
+export function ClubTable({ clubs, highlight, lang, mine, onOpen }: {
+  clubs: ClubRow[]; highlight?: string; lang: Lang; mine?: string; onOpen?: (teamId: string) => void;
+}) {
   const t = L[lang];
+  const rows = mineFirst(clubs, mine);
   const n = (v: string) => digits(v, lang);
   const partner = sponsorShown("clubTable");
   return (
@@ -22,9 +30,19 @@ export function ClubTable({ clubs, highlight, lang }: { clubs: ClubRow[]; highli
           </th>
           <th scope="col" className="px-2 text-right">{t.maxBid}</th><th scope="col" className="px-2 text-right">{t.squad}</th><th scope="col" className="px-4 text-right">{t.gk}</th>
         </tr></thead>
-        <tbody>{clubs.map((c) => (
-          <tr key={c.team_id} className={`border-t border-border tabular-nums ${c.team_id === highlight ? "bg-bg-hover" : ""}`}>
-            <td className="px-4 py-2 font-medium text-fg"><span className="flex min-w-0 items-center gap-2"><ClubBadge name={c.name} logoUrl={c.logo_url} size={20} className="shrink-0" /><span className="min-w-0 break-words">{c.name}</span></span></td>
+        <tbody>{rows.map((c) => (
+          <tr key={c.team_id} className={`border-t border-border tabular-nums ${c.team_id === highlight ? "bg-bg-hover" : onOpen ? "hover:bg-bg-hover/50" : ""} ${onOpen ? "relative cursor-pointer" : ""}`}>
+            <td className="px-4 py-2 font-medium text-fg">
+              {onOpen ? (
+                // The ::after stretches the button over the whole row, so a tap anywhere on it opens the squad.
+                <button type="button" onClick={() => onOpen(c.team_id)} aria-haspopup="dialog" aria-label={fill(t.openSquad, { club: c.name })}
+                  className="flex min-w-0 items-center gap-2 rounded-sm text-left after:absolute after:inset-0 pointer-coarse:min-h-11">
+                  <ClubBadge name={c.name} logoUrl={c.logo_url} size={20} className="shrink-0" /><span className="min-w-0 break-words">{c.name}</span>
+                </button>
+              ) : (
+                <span className="flex min-w-0 items-center gap-2"><ClubBadge name={c.name} logoUrl={c.logo_url} size={20} className="shrink-0" /><span className="min-w-0 break-words">{c.name}</span></span>
+              )}
+            </td>
             <td className="px-2 text-right">{n(formatCR(c.start_tenths - c.spent_tenths))}</td>
             <td className="px-2 text-right text-gold">{n(formatCR(c.max_bid_tenths))}</td>
             <td className="px-2 text-right">{n(`${c.signed}/24`)}</td>
@@ -42,7 +60,7 @@ export function ClubTable({ clubs, highlight, lang }: { clubs: ClubRow[]; highli
           </tr>))}
         </tbody>
       </table>
-      <p className="px-4 pb-3 text-small text-fg-subtle">{t.legend}</p>
+      <p className="px-4 pb-3 text-small text-fg-subtle">{t.legend}{onOpen ? <><br />{t.squadHint}</> : null}</p>
       {partner ? (
         <PartnerLink
           newTab={t.newTab}

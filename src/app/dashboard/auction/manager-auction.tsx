@@ -7,7 +7,7 @@ import { announcement } from "@/features/auction-live/lib/announce";
 import type { Snapshot } from "@/features/auction-live/lib/snapshot";
 import { LotCard } from "@/features/auction-live/components/LotCard";
 import { BidPanel } from "@/features/auction-live/components/BidPanel";
-import { ClubTable } from "@/features/auction-live/components/ClubTable";
+import { ClubSquads } from "@/features/auction-live/components/ClubSquads";
 import { UpcomingSkeleton, UpcomingView } from "@/features/auction-live/components/UpcomingView";
 import { PoolBrowser } from "@/features/auction-live/components/PoolBrowser";
 import { NextUp } from "@/features/auction-live/components/NextUp";
@@ -114,11 +114,11 @@ export function ManagerLive({ snap, serverNow, teamId, lang }: {
       <div className="flex min-w-0 flex-col gap-4 phone:short:hidden">
         <NextUp snap={snap} lang={lang} layout="row" className="wide:hidden" />
         <NextUp snap={snap} lang={lang} layout="list" className="phone:hidden" />
-        <ClubTable clubs={snap.clubs} highlight={teamId} lang={lang} />
+        <ClubSquads snap={snap} highlight={teamId} mine={teamId} lang={lang} />
       </div>
       <details className="hidden phone:short:col-span-2 phone:short:block">
         <summary className="flex min-h-11 cursor-pointer items-center text-body font-medium text-fg">{L[lang].clubs}</summary>
-        <ClubTable clubs={snap.clubs} highlight={teamId} lang={lang} />
+        <ClubSquads snap={snap} highlight={teamId} mine={teamId} lang={lang} />
       </details>
       {/* The pool and the shortlist, under everything (and so never between the player and the bid bar). */}
       <div className="flex min-w-0 flex-col gap-4 wide:col-span-2 phone:short:col-span-2">
