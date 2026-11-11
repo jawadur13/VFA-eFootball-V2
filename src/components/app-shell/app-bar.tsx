@@ -7,6 +7,7 @@ import { ChevronLeft, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useScreenBack, useScreenTitle } from "./screen-title";
 import { Tr } from "@/components/public/tr";
+import { focusSiteSearch } from "@/components/public/search-shortcut";
 import { parentPath, titleForPath } from "./titles";
 import {
   HISTORY_STACK_KEY,
@@ -157,6 +158,11 @@ export function AppBar() {
           href="/search"
           aria-label="Search"
           aria-current={pathname === "/search" ? "page" : undefined}
+          onClick={(event) => {
+            // Already on /search: put the cursor in its box rather than
+            // reloading the page and losing the results.
+            if (pathname === "/search" && focusSiteSearch()) event.preventDefault();
+          }}
           className="grid size-11 shrink-0 place-items-center rounded-full text-fg-muted transition-colors hover:bg-bg-elev hover:text-fg focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
           <Search className="size-5" aria-hidden="true" />

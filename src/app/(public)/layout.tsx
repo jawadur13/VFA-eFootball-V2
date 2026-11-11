@@ -10,6 +10,7 @@ import { ScreenTitleProvider } from "@/components/app-shell/screen-title";
 import { AppBar, AppBarFallback } from "@/components/app-shell/app-bar";
 import { TabBar, TabBarFallback } from "@/components/app-shell/tab-bar";
 import { ScreenTransition } from "@/components/app-shell/screen-transition";
+import { SearchShortcut } from "@/components/public/search-shortcut";
 
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -71,6 +72,8 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
         <Suspense fallback={<TabBarFallback />}>
           <TabBar />
         </Suspense>
+        {/* `/` and Ctrl+K open search, on a desktop. Renders nothing. */}
+        <SearchShortcut />
         {/* App shell only: slides / fades #main between screens. Reads the pathname. */}
         <Suspense fallback={null}>
           <ScreenTransition />

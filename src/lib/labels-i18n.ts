@@ -51,6 +51,7 @@ export const PAIRS = [
   // App-bar titles (generic ones; club and player names are never translated)
   ["Seasons", "সিজন"],
   ["Search", "খুঁজুন"],
+  ["Search the site", "সাইটে খুঁজুন"],
   ["Club", "ক্লাব"],
   ["Player", "প্লেয়ার"],
   ["Manager", "ম্যানেজার"],

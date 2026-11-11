@@ -11,6 +11,7 @@ import { PAGE_FRAME } from "@/components/ui/page-container";
 import { ClubBadge } from "@/components/public/team-crest";
 import { LanguageToggle } from "@/components/public/language-toggle";
 import { Tr, useTr } from "@/components/public/tr";
+import { SEARCH_INPUT_ATTR } from "@/components/public/search-shortcut";
 import { AUCTION_PROMO } from "@/features/auction/promo";
 import { AuctionLink } from "./auction-link";
 import { AuctionFeed, useIsHydratedWeb, useWebAuction } from "./auction-state";
@@ -71,6 +72,7 @@ export function WebHeader({
   archive: { href: string; label: string } | null;
 }) {
   const pathname = usePathname();
+  const t = useTr();
   // The auction subscription runs only in the website shell, after hydration.
   const feed = useIsHydratedWeb();
   const auctionState = useWebAuction();
@@ -330,10 +332,22 @@ export function WebHeader({
               <input
                 type="search"
                 name="q"
-                placeholder="Search"
-                aria-label="Search the site"
-                className="h-9 w-40 rounded-md border border-input bg-transparent pl-8 text-body text-fg placeholder:text-fg-subtle focus-visible:border-ring pointer-coarse:h-11 xl:w-52"
+                placeholder={t("Search")}
+                aria-label={t("Search the site")}
+                // `/` and Ctrl+K focus this box (components/public/search-shortcut.tsx).
+                {...{ [SEARCH_INPUT_ATTR]: "header" }}
+                aria-keyshortcuts="/ Control+K Meta+K"
+                className="peer h-9 w-40 rounded-md border border-input bg-transparent pr-8 pl-8 text-body text-fg placeholder:text-fg-subtle focus-visible:border-ring pointer-coarse:h-11 xl:w-52"
               />
+              {/* The shortcut, shown only where it works: this box is lg and up,
+                  and a touch screen has no keyboard to press it on. Hidden
+                  while the box is in use. */}
+              <kbd
+                aria-hidden="true"
+                className="pointer-events-none absolute top-1/2 right-2 grid h-5 min-w-5 -translate-y-1/2 place-items-center rounded border border-border px-1 font-sans text-small leading-none text-fg-muted peer-focus:hidden peer-[:not(:placeholder-shown)]:hidden pointer-coarse:hidden"
+              >
+                /
+              </kbd>
             </form>
             <Link
               href="/search"
