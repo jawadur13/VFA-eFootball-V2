@@ -64,7 +64,11 @@ export function sponsorShown(placement: SponsorPlacement, config: SponsorConfig 
   return config.on && config.placements[placement] === true;
 }
 
-/** The season the partnership names ("Season 09 · Official partner: Cashly"). */
+/**
+ * The season the partnership names ("Season 09 · Official partner: Cashly").
+ * When this changes, also update `partnerBar` ("Season 09 Auction …", en and bn)
+ * in src/features/auction-live/lib/i18n.ts — that line names the season in text.
+ */
 export const SPONSOR_SEASON = 9;
 
 /**

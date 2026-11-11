@@ -121,8 +121,10 @@ export function LiveStrip({ state }: { state: AuctionState }) {
     <div
       data-live-strip
       className={cn(STRIP_BOX, "app:hidden", tone.box)}
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
+      // Hover pauses for a real mouse only: a tap fires synthetic mouse events
+      // that would otherwise freeze the rotation until the next tap elsewhere.
+      onPointerEnter={(e) => { if (e.pointerType === "mouse") setPaused(true); }}
+      onPointerLeave={(e) => { if (e.pointerType === "mouse") setPaused(false); }}
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
     >
