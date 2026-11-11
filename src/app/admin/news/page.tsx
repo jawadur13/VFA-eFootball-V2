@@ -41,7 +41,13 @@ export default async function AdminNewsPage({
     query = query.eq("status", raw.status);
   }
 
-  const { data: articles } = await query.order(sort, { ascending, nullsFirst: false });
+  // `all`: every article, unfiltered, so an empty search result can tell
+  // "nothing matched" from "there is nothing yet".
+  const [{ data: articles }, { count: all }] = await Promise.all([
+    query.order(sort, { ascending, nullsFirst: false }),
+    supabase.from("news").select("id", { count: "exact", head: true }),
+  ]);
+  const hasAny = (all ?? 0) > 0;
   const filtered = Boolean(q || raw.status);
 
   return (
@@ -69,12 +75,12 @@ export default async function AdminNewsPage({
         />
       </FilterBar>
 
-      {q && (articles ?? []).length === 0 ? (
+      {q && hasAny && (articles ?? []).length === 0 ? (
         <SearchNoMatches query={q} noun="articles" filtered={Boolean(raw.status)} />
       ) : (
         <NewsTable
           articles={articles ?? []}
-          filtered={filtered}
+          filtered={filtered && hasAny}
           sort={{ key: sort, dir: ascending ? "asc" : "desc" }}
         />
       )}

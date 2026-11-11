@@ -39,7 +39,13 @@ export default async function AdminTeamsPage({
     query = query.eq("status", raw.status);
   }
 
-  const { data: teams } = await query.order(sort, { ascending });
+  // `all`: every club, unfiltered, so an empty search result can tell
+  // "nothing matched" from "there is nothing yet".
+  const [{ data: teams }, { count: all }] = await Promise.all([
+    query.order(sort, { ascending }),
+    supabase.from("teams").select("id", { count: "exact", head: true }),
+  ]);
+  const hasAny = (all ?? 0) > 0;
   const filtered = Boolean(q || raw.status);
 
   return (
@@ -67,12 +73,12 @@ export default async function AdminTeamsPage({
         />
       </FilterBar>
 
-      {q && (teams ?? []).length === 0 ? (
+      {q && hasAny && (teams ?? []).length === 0 ? (
         <SearchNoMatches query={q} noun="clubs" filtered={Boolean(raw.status)} />
       ) : (
         <TeamsTable
           teams={teams ?? []}
-          filtered={filtered}
+          filtered={filtered && hasAny}
           sort={{ key: sort, dir: ascending ? "asc" : "desc" }}
         />
       )}

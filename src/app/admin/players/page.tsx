@@ -51,13 +51,17 @@ export default async function AdminPlayersPage({
 
   // Two counts and a list of likely duplicates: what the draft needs to know
   // before it starts, and the repair for what a previous one left behind.
-  const [{ count: signed }, duplicates] = await Promise.all([
+  // `everyone`: every player, free agents and retired included, so an empty
+  // search result can tell "nothing matched" from "there is nothing yet".
+  const [{ count: signed }, duplicates, { count: everyone }] = await Promise.all([
     supabase
       .from("players")
       .select("id", { count: "exact", head: true })
       .not("team_id", "is", null),
     suggestDuplicates(8),
+    supabase.from("players").select("id", { count: "exact", head: true }),
   ]);
+  const hasAny = (everyone ?? 0) > 0;
 
   /*
     Everyone, by default.
@@ -190,13 +194,13 @@ export default async function AdminPlayersPage({
         <p className="rounded-xl bg-bg-elev shadow-e1 p-6 text-body text-fg-muted">
           Create a team first — players must belong to a team.
         </p>
-      ) : q && players.length === 0 && page === 1 ? (
+      ) : q && hasAny && players.length === 0 && page === 1 ? (
         <SearchNoMatches query={q} noun="players" filtered={Boolean(teamFilter || position || squad)} />
       ) : (
         <PlayersTable
           players={players}
           teams={teamOptions}
-          filtered={filtered}
+          filtered={filtered && hasAny}
           sort={{ key: sort, dir: ascending ? "asc" : "desc" }}
         />
       )}

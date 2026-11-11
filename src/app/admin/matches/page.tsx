@@ -89,7 +89,9 @@ export default async function AdminMatchesPage({
     );
   }
 
-  const [{ data: competitions }, { data: gameweeks }] = await Promise.all([
+  // `inSeason`: every match this season, unfiltered, so an empty search
+  // result can tell "nothing matched" from "there is nothing yet".
+  const [{ data: competitions }, { data: gameweeks }, { count: inSeason }] = await Promise.all([
     supabase
       .from("competitions")
       .select("id, code, name")
@@ -99,7 +101,12 @@ export default async function AdminMatchesPage({
       .select("id, number, name")
       .eq("season_id", season.id)
       .order("number"),
+    supabase
+      .from("matches")
+      .select("id, competitions!inner(season_id)", { count: "exact", head: true })
+      .eq("competitions.season_id", season.id),
   ]);
+  const hasAny = (inSeason ?? 0) > 0;
 
   let query = supabase
     .from("matches")
@@ -254,7 +261,7 @@ export default async function AdminMatchesPage({
         }))}
       />
 
-      {search && rows.length === 0 ? (
+      {search && hasAny && rows.length === 0 ? (
         <SearchNoMatches
           query={search}
           noun="matches"
@@ -316,7 +323,7 @@ export default async function AdminMatchesPage({
                 <EmptyState>
                   {page > 1
                     ? "Nothing on this page. Go back to the first one."
-                    : filtered
+                    : filtered && hasAny
                       ? "No match for those filters. Clear them to see the whole season."
                       : "No matches in this season yet."}
                 </EmptyState>
@@ -420,7 +427,7 @@ export default async function AdminMatchesPage({
                       <EmptyState>
                         {page > 1
                           ? "Nothing on this page. Go back to the first one."
-                          : filtered
+                          : filtered && hasAny
                             ? "No match for those filters. Clear them to see the whole season."
                             : "No matches in this season yet."}
                       </EmptyState>
