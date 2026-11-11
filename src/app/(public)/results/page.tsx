@@ -144,6 +144,7 @@ async function ResultList({
 
       <MatchList
         hideGameweek
+        jumpChips
         matches={results}
         empty={
           filtered ? (

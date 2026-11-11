@@ -107,6 +107,10 @@ export const PAIRS = [
   ["Your club's match", "আপনার ক্লাবের ম্যাচ"],
   ["Jump to my club", "আমার ক্লাবে যান"],
   ["Back to top", "উপরে ফিরে যান"],
+  ["Jump to gameweek", "গেমউইকে যান"],
+  ["Jump to season", "সিজনে যান"],
+  ["Position", "পজিশন"],
+  ["All positions", "সব পজিশন"],
   // Off-season empty state
   ["Between seasons", "দুই সিজনের মাঝখানে"],
   ["{season} has finished", "{season} শেষ হয়েছে"],

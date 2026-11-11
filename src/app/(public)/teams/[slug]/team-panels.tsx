@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { FloatingBackToTop } from "@/components/ui/back-to-top";
+import { JumpChips } from "@/components/ui/jump-chips";
+import { JUMP_TARGET, jumpId } from "@/components/ui/jump-chips.logic";
 import { ChevronRight } from "lucide-react";
 import { getTeamBySlug, getClubHistory, type SquadPlayer, getClubSeasonSquads } from "@/server/public/teams";
 import { getTeamMatchesAllTime } from "@/server/public/matches";
@@ -247,12 +249,26 @@ export function HistoryPanel({ teamId, history, seasonSquads, searchedMatches, a
         {/* Season as well as club: "season 06" is a way through 123 matches. */}
         <FilterBar params={["q"]} search={<SearchInput placeholder="Search by club or season" />} />
 
+        {/* Straight to a season: scrolls to it and opens its matches. */}
+        <JumpChips
+          label="Jump to season"
+          openDetails
+          targets={sections.map((section) => ({
+            id: jumpId("season", section.key),
+            label: section.seasonNumber === null ? section.seasonName : seasonLabel(section.seasonNumber),
+          }))}
+        />
+
         {sections.length === 0 ? (
           <EmptyState>{q ? "No match matches that search." : "No matches on record."}</EmptyState>
         ) : (
           <div className="flex flex-col gap-3">
             {sections.map((section) => (
-              <div key={section.key} className="flex flex-col gap-1 rounded-xl bg-bg-elev p-4 shadow-e1">
+              <div
+                key={section.key}
+                id={jumpId("season", section.key)}
+                className={`flex flex-col gap-1 rounded-xl bg-bg-elev p-4 shadow-e1 ${JUMP_TARGET}`}
+              >
                 <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                   <h3 className="text-body font-medium text-fg">
                     {section.seasonNumber === null ? section.seasonName : seasonLabel(section.seasonNumber)}

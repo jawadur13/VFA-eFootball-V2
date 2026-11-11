@@ -2,6 +2,8 @@ import { MatchCard } from "./match-card";
 import { EmptyState } from "./empty-state";
 import type { PublicMatch } from "@/server/public/matches";
 import { groupByGameweek } from "@/lib/match-groups";
+import { JumpChips } from "@/components/ui/jump-chips";
+import { JUMP_TARGET, gameweekChip, jumpId } from "@/components/ui/jump-chips.logic";
 
 /**
  * Matches grouped by Gameweek — the season's only unit of time (D1), so this is
@@ -14,6 +16,7 @@ export function MatchList({
   grouped = true,
   hideGameweek = false,
   contextClub,
+  jumpChips = false,
 }: {
   matches: PublicMatch[];
   /** What to say when there is nothing — a sentence, or one with a way out of it. */
@@ -23,6 +26,8 @@ export function MatchList({
   hideGameweek?: boolean;
   /** The club whose page lists these, passed on to `MatchCard`. */
   contextClub?: string;
+  /** A row of "GW1 … GW19" chips over the groups that scroll to each (one list per page). */
+  jumpChips?: boolean;
 }) {
   if (matches.length === 0) return <EmptyState>{empty}</EmptyState>;
 
@@ -38,10 +43,19 @@ export function MatchList({
 
   const groups = groupByGameweek(matches);
 
+  const anchor = (key: string) => (jumpChips ? jumpId("gw", key) : undefined);
+
   return (
     <div className="flex flex-col gap-8">
+      {jumpChips ? (
+        <JumpChips
+          label="Jump to gameweek"
+          className="-mb-4"
+          targets={groups.map(({ key, label }) => ({ id: jumpId("gw", key), label: gameweekChip(label) }))}
+        />
+      ) : null}
       {groups.map(({ key, label, matches: list }) => (
-        <section key={key} className="flex flex-col gap-3">
+        <section key={key} id={anchor(key)} className={`flex flex-col gap-3 ${jumpChips ? JUMP_TARGET : ""}`}>
           <h2 className="sticky top-(--sticky-top) z-10 bg-bg/90 py-1 text-subtitle font-display text-fg-body backdrop-blur">{label}</h2>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {list.map((m) => (

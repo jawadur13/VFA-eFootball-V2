@@ -107,6 +107,7 @@ async function ArchivedResultList({
 
       <MatchList
         hideGameweek
+        jumpChips
         matches={rows}
         empty={
           filtered

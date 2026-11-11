@@ -30,7 +30,7 @@ import {
   filterDirectory,
   orderDirectory,
 } from "@/lib/directory";
-import { POSITIONS } from "@/lib/squad-order";
+import { PositionChips } from "./position-chips";
 import { OG_BASE, DEFAULT_OG_IMAGE } from "@/lib/og";
 
 export const metadata = {
@@ -46,13 +46,6 @@ export const metadata = {
 
 /** 338 players in Season 8. Fifty is a screen you can read to the bottom of. */
 const PER_PAGE = 50;
-
-const POSITION_LABEL: Record<string, string> = {
-  GK: "Goalkeeper",
-  DF: "Defender",
-  MF: "Midfielder",
-  FW: "Forward",
-};
 
 /**
  * The player directory.
@@ -154,16 +147,6 @@ export default async function PlayersPage({
             ]}
             className="sm:w-56"
           />
-          <FilterSelect
-            param="position"
-            allLabel="Any position"
-            label="Position"
-            options={POSITIONS.map((p) => ({
-              value: p,
-              label: POSITION_LABEL[p] ?? p,
-            }))}
-            className="sm:w-44"
-          />
           <SortSelect
             options={[
               { value: "club", label: "By club" },
@@ -173,6 +156,7 @@ export default async function PlayersPage({
             ]}
           />
         </FilterBar>
+        <PositionChips current={params.position ?? null} />
 
         {scorers.length > 0 && page === 1 ? (
           <section className="flex flex-col gap-3">
