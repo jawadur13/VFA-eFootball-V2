@@ -22,7 +22,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
         --app-tabbar-h / --app-tabbar-offset, set on <html> in globals.css
         while the bar is on the page.
       */}
-      <div className="flex min-h-dvh flex-col app:lg:landscape:pl-20">
+      <div data-public-shell="" className="flex min-h-dvh flex-col app:lg:landscape:pl-20">
         <JsonLd data={organization()} />
         <JsonLd data={website()} />
         {/* The whole navigation stands between the top of the page and its

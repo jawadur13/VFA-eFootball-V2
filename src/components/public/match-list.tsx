@@ -42,7 +42,7 @@ export function MatchList({
     <div className="flex flex-col gap-8">
       {groups.map(({ key, label, matches: list }) => (
         <section key={key} className="flex flex-col gap-3">
-          <h2 className="sticky top-14 z-10 bg-bg/90 py-1 text-subtitle font-display text-fg-body backdrop-blur">{label}</h2>
+          <h2 className="sticky top-(--sticky-top) z-10 bg-bg/90 py-1 text-subtitle font-display text-fg-body backdrop-blur">{label}</h2>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {list.map((m) => (
               <MatchCard key={m.id} match={m} hideGameweek={hideGameweek && grouped} contextClub={contextClub} />

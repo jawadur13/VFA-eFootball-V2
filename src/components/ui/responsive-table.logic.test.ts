@@ -5,6 +5,7 @@ import {
   cardToggleClasses,
   cellClasses,
   edgeState,
+  headStuck,
   isSticky,
   lastStickyKey,
   linkCellClass,
@@ -211,5 +212,22 @@ describe("edgeState", () => {
       scrolled: false,
       more: false,
     });
+  });
+});
+
+describe("headStuck", () => {
+  const base = { headHeight: 40 };
+  it("is not stuck while the copy sits on the real header", () => {
+    expect(headStuck({ ...base, copyTop: 300, headTop: 300, tableBottom: 900 })).toBe(false);
+  });
+  it("is stuck once the real header has scrolled under the site header", () => {
+    expect(headStuck({ ...base, copyTop: 65, headTop: -120, tableBottom: 600 })).toBe(true);
+  });
+  it("lets go when less than two headers of table are left under it", () => {
+    expect(headStuck({ ...base, copyTop: 65, headTop: -800, tableBottom: 140 })).toBe(false);
+    expect(headStuck({ ...base, copyTop: 65, headTop: -800, tableBottom: 146 })).toBe(true);
+  });
+  it("is never stuck before it has been measured, or when hidden", () => {
+    expect(headStuck({ copyTop: 65, headTop: -120, tableBottom: 600, headHeight: 0 })).toBe(false);
   });
 });

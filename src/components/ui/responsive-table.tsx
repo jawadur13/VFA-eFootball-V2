@@ -145,14 +145,16 @@ export function ResponsiveTable<R>({
         </ul>
       ) : null}
 
-      <Surface pad="none" className={cn("overflow-hidden", toggle?.table)}>
+      {/*
+        `overflow-clip`, not `hidden`: a hidden box is a scroll container, and
+        the sticky header copy inside (ResponsiveTableFrame) would stick to it
+        instead of the page. Clip keeps the rounded corners without that.
+      */}
+      <Surface pad="none" className={cn("overflow-clip", toggle?.table)}>
         <ResponsiveTableFrame
           label={caption}
-          className="group/rt overflow-x-auto data-[more=true]:[mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)]"
-        >
-          <table className="tnum w-full border-collapse text-body">
-            <caption className="sr-only">{caption}</caption>
-            <thead>
+          tableClassName="tnum w-full border-collapse text-body"
+          head={
               <tr className="h-10 border-b border-border [--rt-sticky-bg:var(--bg-elev)]">
                 {columns.map((col) => (
                   <th
@@ -176,7 +178,9 @@ export function ResponsiveTable<R>({
                   </th>
                 ))}
               </tr>
-            </thead>
+          }
+          className="group/rt overflow-x-auto data-[more=true]:[mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)]"
+        >
             <tbody>
               {rows.map((row) => {
                 const href = rowHref?.(row);
@@ -211,7 +215,6 @@ export function ResponsiveTable<R>({
                 );
               })}
             </tbody>
-          </table>
         </ResponsiveTableFrame>
       </Surface>
     </div>

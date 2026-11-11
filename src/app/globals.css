@@ -470,6 +470,33 @@ html:not([data-shell="app"]):has([data-live-strip]) {
   }
 }
 /*
+  --sticky-top: where something that sticks to the top of the page (a table's
+  header row, a Gameweek heading) stops, so it sits under the shell's own
+  sticky bar instead of behind it. The website header is 4rem plus its 1px
+  rule (the live strip under it is not sticky); the app bar is --app-bar-h
+  plus its rule; both add the status-bar inset. The consoles: the dashboard's
+  header is not sticky on the website, the admin's is sticky only in the app
+  and only below lg. Inside a dialog or sheet, the dialog is the scroller, so 0.
+*/
+:root {
+  --sticky-top: 0px;
+}
+html:not([data-shell="app"]):has([data-public-shell]) {
+  --sticky-top: calc(4rem + 1px + env(safe-area-inset-top));
+}
+[data-shell="app"]:is(:has([data-public-shell]), :has([data-console-header])) {
+  --sticky-top: calc(var(--app-bar-h) + 1px + env(safe-area-inset-top));
+}
+@media (width >= 64rem) {
+  [data-shell="app"]:has([data-console-header="admin"]) {
+    --sticky-top: 0px;
+  }
+}
+:is([role="dialog"], [data-slot="sheet-content"]) {
+  --sticky-top: 0px;
+}
+
+/*
   The bottom tab bar's footprint, for anything that has to clear it (page
   padding, the chat launcher and panel, the auction bid bar).
   --app-tabbar-h is the bar without the home indicator, --app-tabbar-offset
