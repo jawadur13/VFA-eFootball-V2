@@ -67,7 +67,7 @@ export default async function AdminAdminsPage({
 
       <FilterBar params={["q"]} search={<SearchInput placeholder="Search admins" />} />
 
-      {admins.length === 0 && q ? <SearchNoMatches query={q} noun="admins" /> : null}
+      {admins.length === 0 && q && (profiles ?? []).length > 0 ? <SearchNoMatches query={q} noun="admins" /> : null}
 
       <div className="flex flex-col gap-4">
         {admins.map((admin) => {

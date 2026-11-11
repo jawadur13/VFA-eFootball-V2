@@ -197,7 +197,7 @@ export default async function PlayersPage({
             <EmptyState>
               {page > 1
                 ? "Nothing on this page. Go back to the first one."
-                : filtered
+                : params.club || params.position
                   ? "No player matches those filters."
                   : "No players yet. They appear here as squads are built."}
             </EmptyState>

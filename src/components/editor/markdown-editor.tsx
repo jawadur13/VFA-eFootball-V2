@@ -353,7 +353,7 @@ function LinkDialog({
               autoComplete="off"
             />
             <div className="flex max-h-56 flex-col gap-1 overflow-y-auto">
-              {pending && results.length === 0 ? (
+              {pending && results.length === 0 && query.trim().length >= 2 ? (
                 <p className="text-body text-fg-subtle">Searching…</p>
               ) : null}
               {!pending && query.trim().length >= 2 && results.length === 0 ? (

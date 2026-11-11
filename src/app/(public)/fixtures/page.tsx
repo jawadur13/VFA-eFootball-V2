@@ -72,7 +72,6 @@ async function FixtureList({
 
   const fixtures = matches.slice((page - 1) * PER_PAGE, page * PER_PAGE);
   const hasMore = matches.length > page * PER_PAGE;
-  const filtered = Boolean(q || params.competition);
 
   return (
     <div className="flex flex-col gap-6">
@@ -96,7 +95,7 @@ async function FixtureList({
           ) : undefined
         }
         empty={
-          filtered ? (
+          params.competition ? (
             "No fixture matches those filters."
           ) : (
             <>

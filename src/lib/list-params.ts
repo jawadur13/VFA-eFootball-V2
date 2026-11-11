@@ -91,3 +91,21 @@ export function carryParams(
   }
   return out;
 }
+
+/**
+ * The same list, back on page 1: every param kept except `page`. For the
+ * "Nothing on this page" message a hand-edited `?page=9` lands on.
+ */
+export function firstPageHref(
+  path: string,
+  input: Record<string, string | string[] | undefined>,
+): string {
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(input)) {
+    const v = one(value);
+    if (key === "page" || !v) continue;
+    query.set(key, v);
+  }
+  const s = query.toString();
+  return s ? `${path}?${s}` : path;
+}

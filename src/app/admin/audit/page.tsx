@@ -18,6 +18,8 @@ import { Badge } from "@/components/ui/badge";
 import { DateRange } from "./date-range";
 import { ChangesTable } from "./changes-table";
 import { SearchNoMatches } from "@/components/ui/no-matches";
+import Link from "next/link";
+import { firstPageHref } from "@/lib/list-params";
 
 export const metadata = { title: "Activity log" };
 
@@ -65,13 +67,9 @@ export default async function AdminAuditPage({
   // Depends on the rows, so it cannot join the pair above.
   const names = await resolveNames(rows);
 
-  const filtered = Boolean(
-    params.q ||
-    params.actor ||
-    params.action ||
-    params.entity ||
-    params.from ||
-    params.to,
+  // The filters other than the search: what an empty list is blamed on.
+  const narrowed = Boolean(
+    params.actor || params.action || params.entity || params.from || params.to,
   );
 
   return (
@@ -119,14 +117,19 @@ export default async function AdminAuditPage({
         </p>
       ) : null}
 
-      {rows.length === 0 && params.q?.trim() && page === 1 ? (
-        <SearchNoMatches
-          query={params.q}
-          filtered={Boolean(params.actor || params.action || params.entity || params.from || params.to)}
-        />
+      {rows.length === 0 && page > 1 ? (
+        <EmptyState>
+          Nothing on this page.{" "}
+          <Link href={firstPageHref("/admin/audit", params)} className="text-accent-blue hover:underline">
+            Back to the first page
+          </Link>
+          .
+        </EmptyState>
+      ) : rows.length === 0 && params.q?.trim() && facets.actors.length > 0 ? (
+        <SearchNoMatches query={params.q} filtered={narrowed} />
       ) : rows.length === 0 ? (
         <EmptyState>
-          {filtered
+          {narrowed
             ? "Nothing in the log matches those filters."
             : "Nothing has been recorded yet. Entries appear here as admins make changes."}
         </EmptyState>

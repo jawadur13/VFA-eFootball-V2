@@ -116,7 +116,7 @@ async function ArchivedResultList({
           ) : undefined
         }
         empty={
-          filtered
+          query.competition
             ? "No match in this season matches those filters."
             : "No results were recorded."
         }

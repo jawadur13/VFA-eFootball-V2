@@ -652,7 +652,9 @@ function KeptTab({
         shown={queued.length}
         total={allQueued.length}
       />
-      {queued.length === 0 && pool.query.trim() ? <PoolNoMatches pool={pool} compact /> : null}
+      {queued.length === 0 && pool.query.trim() && allQueued.length > 0 ? (
+        <PoolNoMatches pool={pool} compact />
+      ) : null}
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
         {clubs.map((club) => {
           const kept = lots

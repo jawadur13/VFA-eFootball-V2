@@ -106,7 +106,6 @@ async function ResultList({
     pageCount: pages,
     hasMore,
   } = paginate(matches, requested, PER_PAGE);
-  const filtered = Boolean(q || params.competition || params.season);
 
   return (
     <div className="flex flex-col gap-6">
@@ -157,7 +156,7 @@ async function ResultList({
           ) : undefined
         }
         empty={
-          filtered ? (
+          params.competition || params.season ? (
             "No result matches those filters."
           ) : (
             <>

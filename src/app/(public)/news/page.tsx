@@ -59,7 +59,8 @@ export default async function NewsPage({
             <SearchNoMatches query={q} noun="articles" filtered={Boolean(year)} />
           ) : matching.length === 0 ? (
             <EmptyState>
-              {filtered ? (
+              {/* Only the year can be on here: a search with no articles to search falls through. */}
+              {year ? (
                 "No article in that year."
               ) : (
                 <>

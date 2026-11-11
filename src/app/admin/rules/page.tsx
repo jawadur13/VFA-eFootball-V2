@@ -113,7 +113,7 @@ export default async function AdminRulesPage({
         </TabsList>
 
         <TabsContent value="edit" className="flex flex-col gap-4">
-          {tree.length === 0 && q ? (
+          {tree.length === 0 && q && full.length > 0 ? (
             <SearchNoMatches query={q} noun="rules" />
           ) : tree.length === 0 ? (
             <EmptyState>The rulebook is empty. Add a section to begin — it becomes point 1.</EmptyState>
@@ -145,7 +145,7 @@ export default async function AdminRulesPage({
         </TabsContent>
 
         <TabsContent value="preview">
-          {tree.length === 0 && q ? (
+          {tree.length === 0 && q && full.length > 0 ? (
             <SearchNoMatches query={q} noun="rules" />
           ) : tree.length === 0 ? (
             <EmptyState>Nothing to preview yet.</EmptyState>

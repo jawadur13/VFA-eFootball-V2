@@ -84,7 +84,7 @@ export default async function SchedulePage({
           <SearchNoMatches query={q} noun="matches" filtered={Boolean(params.competition)} />
         ) : gameweeks.length === 0 || (filtered && matches.length === 0) ? (
           <EmptyState>
-            {filtered ? (
+            {params.competition ? (
               "No match in the calendar matches those filters."
             ) : (
               <>
