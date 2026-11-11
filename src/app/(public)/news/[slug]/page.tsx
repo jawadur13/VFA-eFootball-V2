@@ -13,6 +13,8 @@ import { notFound } from "next/navigation";
 import { getArticle } from "@/server/public/content";
 import { DEFAULT_OG_IMAGE, OG_BASE } from "@/lib/og";
 import { formatDate } from "@/lib/labels";
+import { PartnerCard } from "@/components/sponsor/partner";
+import { sponsorShown } from "@/lib/sponsor";
 
 export async function generateStaticParams() {
   return atLeastOne((await listNews()).map((article) => ({ slug: article.slug })), "slug");
@@ -115,6 +117,10 @@ export default async function ArticlePage({
         <MarkdownBlocks blocks={blocks} className="gap-4 leading-relaxed" />
 
         {clubCard ? <ArticleClubCard club={clubCard.club} card={clubCard.card} /> : null}
+
+        {sponsorShown("news") ? (
+          <PartnerCard tagline="VFA is supported by {name} — personal finance, made calm." />
+        ) : null}
       </article>
 
       {/* From xl there is room in the right margin of the 720px column: a
