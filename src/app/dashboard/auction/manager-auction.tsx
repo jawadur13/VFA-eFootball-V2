@@ -123,7 +123,9 @@ export function ManagerLive({ snap, serverNow, teamId, lang }: {
       {/* The pool and the shortlist, under everything (and so never between the player and the bid bar). */}
       <div className="flex min-w-0 flex-col gap-4 wide:col-span-2 phone:short:col-span-2">
         <NextUp snap={snap} lang={lang} layout="row" className="hidden phone:short:block" />
-        <PoolBrowser snap={snap} lang={lang} />
+        {/* While the auction runs the long pool starts folded, so the player and the bid bar stay in reach. */}
+        <PoolBrowser snap={snap} lang={lang}
+          collapsePool={snap.auction.status === "live" || snap.auction.status === "paused"} />
       </div>
     </div>
   );

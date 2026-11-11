@@ -31,12 +31,16 @@ export function ClubTable({ clubs, highlight, lang, mine, onOpen }: {
           <th scope="col" className="px-2 text-right">{t.maxBid}</th><th scope="col" className="px-2 text-right">{t.squad}</th><th scope="col" className="px-4 text-right">{t.gk}</th>
         </tr></thead>
         <tbody>{rows.map((c) => (
-          <tr key={c.team_id} className={`border-t border-border tabular-nums ${c.team_id === highlight ? "bg-bg-hover" : onOpen ? "hover:bg-bg-hover/50" : ""} ${onOpen ? "relative cursor-pointer" : ""}`}>
+          // A tap anywhere on the row opens the squad: the row's click is delegated to the button in its first
+          // cell, which is what a keyboard or screen reader uses (its own Enter/Space click bubbles up here once).
+          // No positioned <tr> and no overlay, which old iOS Safari does not lay out.
+          <tr key={c.team_id}
+            onClick={onOpen ? (e) => { const b = e.currentTarget.querySelector("button"); if (b) onOpen(c.team_id, b); } : undefined}
+            className={`border-t border-border tabular-nums ${c.team_id === highlight ? "bg-bg-hover" : onOpen ? "hover:bg-bg-hover/50" : ""} ${onOpen ? "cursor-pointer" : ""}`}>
             <td className="px-4 py-2 font-medium text-fg">
               {onOpen ? (
-                // The ::after stretches the button over the whole row, so a tap anywhere on it opens the squad.
-                <button type="button" onClick={(e) => onOpen(c.team_id, e.currentTarget)} aria-haspopup="dialog" aria-label={fill(t.openSquad, { club: c.name })}
-                  className="flex min-w-0 items-center gap-2 rounded-sm text-left after:absolute after:inset-0 pointer-coarse:min-h-11">
+                <button type="button" aria-haspopup="dialog" aria-label={fill(t.openSquad, { club: c.name })}
+                  className="flex min-w-0 items-center gap-2 rounded-sm text-left pointer-coarse:min-h-11">
                   <ClubBadge name={c.name} logoUrl={c.logo_url} size={20} className="shrink-0" /><span className="min-w-0 break-words">{c.name}</span>
                 </button>
               ) : (

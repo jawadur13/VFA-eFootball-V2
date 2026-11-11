@@ -1,9 +1,10 @@
 "use client";
 import { memo, useDeferredValue, useMemo, useRef, useState } from "react";
 import { ChevronDown, Star } from "lucide-react";
-import { formatCR, type Position } from "../lib/engine";
+import type { Position } from "../lib/engine";
 import type { LotRow, Snapshot } from "../lib/snapshot";
-import { digits, fill, L, soldLine, type Lang } from "../lib/i18n";
+import { digits, fill, L, type Lang } from "../lib/i18n";
+import { lotLine } from "../lib/line";
 import { aheadOf, inStatus, matchesPlayer, shortlistLots, type StatusFilter } from "../lib/pool";
 import { usePrevSeasonStats } from "../client/prev-stats";
 import { useShortlist } from "../client/use-shortlist";
@@ -22,25 +23,6 @@ type Stat = { goals: number; assists: number };
  * reshuffled). From Start the order is forecast from the queue.
  */
 const REVEAL_ORDER_IN_SETUP = false;
-
-/** One line on where a player stands, or null for a player simply waiting in the pool. */
-export function lotLine(snap: Snapshot, lot: LotRow, ahead: number | undefined, lang: Lang): string | null {
-  const t = L[lang];
-  const club = (id: string | null) => snap.clubs.find((c) => c.team_id === id)?.name ?? "";
-  switch (lot.status) {
-    case "live": return t.onSale;
-    case "sold":
-      return lot.sold_price_tenths !== null
-        ? soldLine(lang, club(lot.sold_team_id), digits(formatCR(lot.sold_price_tenths), lang)) : t.sold;
-    case "unsold": return t.unsold;
-    case "kept": return fill(t.keptBy, { club: club(lot.kept_team_id) });
-    case "withdrawn": return t.withdrawn;
-    case "queued":
-      if (ahead === undefined) return null;
-      if (ahead === 0) return t.upNext;
-      return ahead === 1 ? t.comesUpIn1 : fill(t.comesUpIn, { n: digits(String(ahead), lang) });
-  }
-}
 
 /** The ★ toggle: 44 px, a pressed state, and the player's name in its label. */
 export function StarButton({ name, on, onToggle, lang }: { name: string; on: boolean; onToggle: () => void; lang: Lang }) {
@@ -88,8 +70,12 @@ const LIST = "grid gap-x-6 rounded-xl bg-bg-elev px-4 py-2 text-small shadow-e1 
  * "My shortlist" (this device only). In setup the pool is the players still to be
  * sold, by name. Once the auction runs it is everyone, kept and withdrawn players
  * included and labelled, with All / Unsold / Sold chips and where each one ended up.
+ *
+ * `collapsePool` (the manager's live view while the auction runs) starts the long list folded
+ * behind a "Show the pool (n)" toggle, so the player and the bid bar stay in reach; the
+ * shortlist stays on show above it.
  */
-export function PoolBrowser({ snap, lang }: { snap: Snapshot; lang: Lang }) {
+export function PoolBrowser({ snap, lang, collapsePool = false }: { snap: Snapshot; lang: Lang; collapsePool?: boolean }) {
   const t = L[lang];
   const fmt = (v: number) => digits(String(v), lang);
   const setup = snap.auction.status === "setup";
@@ -99,6 +85,7 @@ export function PoolBrowser({ snap, lang }: { snap: Snapshot; lang: Lang }) {
   const [cat, setCat] = useState<string | null>(null);
   const [status, setStatus] = useState<StatusFilter | null>(null);
   const [q, setQ] = useState("");
+  const [poolOpen, setPoolOpen] = useState(false);
   // Typing stays instant; the list of a few hundred catches up a frame later on a slow phone.
   const query = useDeferredValue(q);
   const searchRef = useRef<HTMLInputElement>(null);
@@ -106,7 +93,10 @@ export function PoolBrowser({ snap, lang }: { snap: Snapshot; lang: Lang }) {
   const [starred, toggle] = useShortlist(snap.auction.id);
   const starSet = useMemo(() => new Set(starred), [starred]);
 
-  const revealOrder = !setup || REVEAL_ORDER_IN_SETUP;
+  const as = snap.auction.status;
+  const running = as === "live" || as === "paused";
+  // The forecast only while it can still come true: not in setup (unless chosen), not once finished.
+  const revealOrder = running || (setup && REVEAL_ORDER_IN_SETUP);
   const ahead = useMemo(() => (revealOrder ? aheadOf(snap) : new Map<string, number>()), [revealOrder, snap]);
   const pool = useMemo(
     () => snap.lots
@@ -130,31 +120,50 @@ export function PoolBrowser({ snap, lang }: { snap: Snapshot; lang: Lang }) {
     : [...snap.categories.map((c) => ({ id: c.id, name: c.name, lots: shown.filter(inCat(c.id)) })),
        { id: OTHER, name: t.otherCat, lots: shown.filter(inCat(OTHER)) }].filter((g) => g.lots.length > 0);
 
-  const row = (l: LotRow) => (
-    <PoolRow key={l.id} lot={l} line={lotLine(snap, l, ahead.get(l.id), lang)} on={starSet.has(l.player_id)}
+  // "Comes up in about N" only where it is wanted: starred players, and every row of the shortlist.
+  const row = (l: LotRow, inShortlist = false) => (
+    <PoolRow key={l.id} lot={l}
+      line={lotLine(snap, l, inShortlist || starSet.has(l.player_id) ? ahead.get(l.id) : undefined, lang)} on={starSet.has(l.player_id)}
       onToggle={toggle} stat={l.player_id ? prevStats?.get(l.player_id) : undefined} lang={lang} />
   );
+
+  const collapsed = collapsePool && !poolOpen;
+  const shortlistBlock = (
+    <div className="flex flex-col gap-2">
+      {collapsed ? <p className="flex items-center gap-1 text-body font-medium text-fg"><Star aria-hidden className="size-4 text-gold" />{t.shortlist} <span className="text-small text-fg-subtle">· {fmt(mine.length)}</span></p> : null}
+      {mine.length === 0 ? (
+        <p className="rounded-xl bg-bg-elev p-4 text-body text-fg-muted shadow-e1">{t.shortlistEmpty}</p>
+      ) : (
+        <ol className={LIST}>{mine.map((l) => row(l, true))}</ol>
+      )}
+      <p className="text-small text-fg-subtle">{revealOrder ? t.shortlistDevice : `${t.orderLater} ${t.shortlistDevice}`}</p>
+    </div>
+  );
+  const toggleButton = collapsePool ? (
+    <button type="button" aria-expanded={poolOpen} onClick={() => setPoolOpen((o) => !o)}
+      className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-md border border-border px-4 text-body text-fg sm:w-fit">
+      {poolOpen ? t.hidePool : fill(t.showPool, { n: fmt(pool.length) })}
+      <ChevronDown aria-hidden className={`size-4 shrink-0 text-fg-subtle transition-transform motion-reduce:transition-none ${poolOpen ? "rotate-180" : ""}`} />
+    </button>
+  ) : null;
 
   return (
     <section className="flex flex-col gap-3">
       <h3 className="text-subtitle font-display text-fg">{t.pool}</h3>
-      <ChipGroup<View>
+      {collapsePool && poolOpen ? toggleButton : null}
+      {collapsed ? null : <ChipGroup<View>
         label={t.view} value={view} onChange={(v) => setView(v ?? "pool")} formatCount={fmt}
         options={[
           { value: "pool", label: t.allPlayers, count: pool.length },
           { value: "shortlist", label: <><Star aria-hidden className="mr-1 inline size-4 align-[-3px] text-gold" />{t.shortlist}</>, count: mine.length },
         ]}
-      />
-      {view === "shortlist" ? (
-        <div className="flex flex-col gap-2">
-          {mine.length === 0 ? (
-            <p className="rounded-xl bg-bg-elev p-4 text-body text-fg-muted shadow-e1">{t.shortlistEmpty}</p>
-          ) : (
-            <ol className={LIST}>{mine.map(row)}</ol>
-          )}
-          <p className="text-small text-fg-subtle">{revealOrder ? t.shortlistDevice : `${t.orderLater} ${t.shortlistDevice}`}</p>
-        </div>
-      ) : (
+      />}
+      {collapsed ? (
+        <>
+          {shortlistBlock}
+          {toggleButton}
+        </>
+      ) : view === "shortlist" ? shortlistBlock : (
         <>
           <PoolSearch value={q} onChange={setQ} shown={shown.length} total={pool.length} lang={lang} inputRef={searchRef} />
           {setup ? null : (
@@ -184,7 +193,7 @@ export function PoolBrowser({ snap, lang }: { snap: Snapshot; lang: Lang }) {
               ? <NoPoolMatch query={query} lang={lang} onClear={() => { setQ(""); searchRef.current?.focus(); }} />
               : <p className="text-small text-fg-muted">{t.noMatch}</p>
           ) : groups.map((g, gi) => {
-            const list = <ul className={LIST}>{g.lots.map(row)}</ul>;
+            const list = <ul className={LIST}>{g.lots.map((l) => row(l))}</ul>;
             if (!g.name) return <div key={g.id}>{list}</div>;
             return (
               <details key={g.id} open={cat !== null || gi === 0} className="group flex flex-col gap-2">

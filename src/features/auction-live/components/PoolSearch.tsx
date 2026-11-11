@@ -1,12 +1,13 @@
 "use client";
-import { useId, type Ref } from "react";
+import { useEffect, useId, useState, type Ref } from "react";
 import { Search } from "lucide-react";
 import { digits, fill, L, type Lang } from "../lib/i18n";
 
 /**
  * The pool's search box and its count ("3 of 489"). Full width on a phone, a
- * comfortable column from sm. The count is a polite live region, so a screen
- * reader hears how many are left after typing pauses.
+ * comfortable column from sm. The visible count follows every keystroke; a separate
+ * polite live region repeats it 500 ms after the last change, so a screen reader hears
+ * one count when typing pauses rather than one per letter.
  */
 export function PoolSearch({ value, onChange, shown, total, lang, inputRef }: {
   value: string; onChange: (q: string) => void; shown: number; total: number; lang: Lang; inputRef?: Ref<HTMLInputElement>;
@@ -14,6 +15,14 @@ export function PoolSearch({ value, onChange, shown, total, lang, inputRef }: {
   const t = L[lang];
   const id = useId();
   const filtered = shown !== total;
+  const text = filtered
+    ? fill(t.searchCount, { shown: digits(String(shown), lang), total: digits(String(total), lang) })
+    : `${digits(String(total), lang)} ${t.players}`;
+  const [spoken, setSpoken] = useState(text);
+  useEffect(() => {
+    const h = setTimeout(() => setSpoken(text), 500);
+    return () => clearTimeout(h);
+  }, [text]);
   return (
     <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3">
       <label htmlFor={id} className="sr-only">{t.search}</label>
@@ -25,11 +34,8 @@ export function PoolSearch({ value, onChange, shown, total, lang, inputRef }: {
           className="min-h-11 w-full rounded-md border border-border bg-bg-elev pl-9 pr-3 text-body text-fg placeholder:text-fg-subtle"
         />
       </div>
-      <p id={`${id}-count`} role="status" aria-live="polite" className="text-small text-fg-muted tabular-nums">
-        {filtered
-          ? fill(t.searchCount, { shown: digits(String(shown), lang), total: digits(String(total), lang) })
-          : `${digits(String(total), lang)} ${t.players}`}
-      </p>
+      <p id={`${id}-count`} className="text-small text-fg-muted tabular-nums">{text}</p>
+      <p role="status" aria-live="polite" className="sr-only">{spoken}</p>
     </div>
   );
 }

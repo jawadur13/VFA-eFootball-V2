@@ -52,7 +52,7 @@ export function NextUp({ snap, lang, layout, className }: {
                   <span className="min-w-0 truncate font-medium text-fg">{l.player_name}</span>
                   {on ? <><Star aria-hidden className="size-3.5 shrink-0 fill-current text-gold" /><span className="sr-only">({t.onShortlist})</span></> : null}
                 </span>
-                <span className={`truncate text-fg-muted ${row ? "" : "shrink-0 text-right"}`}>
+                <span className={`truncate text-fg-muted ${row ? "" : "min-w-0 max-w-[45%] text-right"}`}>
                   {l.position}{cat ? ` · ${cat}` : ""}
                 </span>
               </li>
