@@ -6,8 +6,12 @@ import { PlayerAvatar } from "@/components/public/player-avatar";
 import { RemoteImage } from "@/components/public/remote-image";
 import { TeamCrest } from "@/components/public/team-crest";
 import { PageHeader } from "@/components/ui/page-header";
-import { FilterBar, SearchInput } from "@/components/ui/filters";
 import { EmptyState } from "@/components/public/empty-state";
+import { Tr } from "@/components/public/tr";
+import { SearchBox } from "./search-box";
+import { RecentSearches } from "./recent-searches";
+import { RememberOnOpen } from "./remember-on-open";
+import { CountText } from "./count-text";
 
 export const metadata = {
   title: "Search",
@@ -17,8 +21,8 @@ export const metadata = {
 
 const GROUPS: { kind: SearchKind; heading: string; all: string; allLabel: string }[] = [
   { kind: "club", heading: "Clubs", all: "/teams", allLabel: "All clubs" },
-  { kind: "player", heading: "Players", all: "/stats", allLabel: "Leaderboards" },
-  { kind: "manager", heading: "Managers", all: "/teams", allLabel: "All clubs" },
+  { kind: "player", heading: "Players", all: "/players", allLabel: "All players" },
+  { kind: "manager", heading: "Managers", all: "/managers", allLabel: "All managers" },
   { kind: "article", heading: "News", all: "/news", allLabel: "All news" },
 ];
 
@@ -89,7 +93,9 @@ function Hit({ hit }: { hit: SearchHit }) {
  *
  * A page rather than a dropdown, and the dropdown in the header submits to it.
  * Results that vanish when you look away are hard to use on a phone and
- * impossible to share; this way a search is an address.
+ * impossible to share; this way a search is an address. The box suggests
+ * names as you type (`search-box.tsx`); the results are grouped by kind, each
+ * with its full count; with nothing typed, the device's recent searches.
  */
 export default async function SearchPage({
   searchParams,
@@ -97,65 +103,104 @@ export default async function SearchPage({
   searchParams: Promise<{ q?: string }>;
 }) {
   const q = ((await searchParams).q ?? "").trim();
-  const { hits, truncated } = await search(q);
+  const { hits, totals } = await search(q);
 
   const groups = GROUPS.map((group) => ({
     ...group,
     hits: hits.filter((hit) => hit.kind === group.kind),
+    total: totals[group.kind],
   })).filter((group) => group.hits.length > 0);
+  const total = groups.reduce((sum, group) => sum + group.total, 0);
 
   return (
     <PageContainer kind="data">
-      <div className="flex flex-col gap-6">
+      {/*
+        At least a screen tall on the website, like loading.tsx: the page streams in after its
+        skeleton, and a result list or a one-line hint of a different height
+        would otherwise drag the website footer up or down the screen (CLS).
+        With the footer always below the fold, nothing visible moves.
+      */}
+      <div className="flex flex-col gap-6 web:min-h-dvh">
         <PageHeader
-          title="Search"
+          title={<Tr en="Search" />}
           description={
-            q
-              ? `${hits.length} result${hits.length === 1 ? "" : "s"} for “${q}”.`
-              : "Clubs, players, managers and news — all at once."
+            q ? (
+              <CountText
+                en="{n} results for “{q}”."
+                one="{n} result for “{q}”."
+                n={total}
+                vars={{ q }}
+              />
+            ) : (
+              <Tr en="Clubs, players, managers and news — all at once." />
+            )
           }
         />
 
-        <FilterBar params={["q"]} search={<SearchInput placeholder="Search the site" className="sm:w-96" />} />
+        <SearchBox />
 
         {q.length === 0 ? (
-          <EmptyState>Type a name to search.</EmptyState>
+          <>
+            <EmptyState>
+              <Tr en="Type a name to search." />
+            </EmptyState>
+            <RecentSearches />
+          </>
         ) : q.length < 2 ? (
           <EmptyState>
-            A single letter matches almost everything — try two or more.
+            <Tr en="A single letter matches almost everything — try two or more." />
           </EmptyState>
         ) : groups.length === 0 ? (
           <EmptyState>
             Nothing matches “{q}”. Check the spelling, or try part of a name.
           </EmptyState>
         ) : (
-          <div className="flex flex-col gap-8">
-            {groups.map((group) => (
-              <section key={group.kind} className="flex flex-col gap-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="text-subtitle font-display text-fg">{group.heading}</h2>
-                  <Link
-                    href={group.all}
-                    className="inline-flex min-h-9 items-center text-small text-accent-blue hover:underline pointer-coarse:min-h-11"
-                  >
-                    {group.allLabel} →
-                  </Link>
-                </div>
-                <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3">
-                  {group.hits.map((hit) => (
-                    <Hit key={`${hit.kind}-${hit.id}`} hit={hit} />
-                  ))}
-                </ul>
-              </section>
-            ))}
-
-            {truncated ? (
-              <p className="text-small text-fg-subtle">
-                Showing the first five of each kind. Narrow the search, or open a full list
-                above.
-              </p>
-            ) : null}
-          </div>
+          <RememberOnOpen query={q}>
+            {groups.map((group) => {
+              const more = group.total > group.hits.length;
+              return (
+                <section
+                  key={group.kind}
+                  aria-labelledby={`results-${group.kind}`}
+                  className="flex flex-col gap-3"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+                    <h2
+                      id={`results-${group.kind}`}
+                      className="flex items-center gap-2 text-subtitle font-display text-fg"
+                    >
+                      <Tr en={group.heading} />
+                      <span
+                        aria-hidden="true"
+                        className="rounded-full bg-bg-raised px-2 py-0.5 font-sans text-small text-fg-muted tabular-nums"
+                      >
+                        <CountText en="{n}" n={group.total} />
+                      </span>
+                      <span className="sr-only">
+                        <CountText en="{n} results" one="{n} result" n={group.total} />
+                      </span>
+                    </h2>
+                    <Link
+                      href={more ? `${group.all}?q=${encodeURIComponent(q)}` : group.all}
+                      className="inline-flex min-h-9 items-center gap-1 text-small text-accent-blue hover:underline focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:min-h-11"
+                    >
+                      {more ? (
+                        <CountText en="See all {n}" n={group.total} />
+                      ) : (
+                        <Tr en={group.allLabel} />
+                      )}
+                      <span aria-hidden="true">→</span>
+                    </Link>
+                  </div>
+                  <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3">
+                    {group.hits.map((hit) => (
+                      <Hit key={`${hit.kind}-${hit.id}`} hit={hit} />
+                    ))}
+                  </ul>
+                </section>
+              );
+            })}
+          </RememberOnOpen>
         )}
       </div>
     </PageContainer>

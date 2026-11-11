@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { ChevronDown, Menu, Search, X } from "lucide-react";
+import { rememberSubmittedSearch } from "@/lib/use-recent-searches";
 import { cn } from "@/lib/utils";
 import { COMPETITION_META } from "@/lib/competitions";
 import { PAGE_FRAME } from "@/components/ui/page-container";
@@ -324,7 +325,7 @@ export function WebHeader({
           </nav>
 
           <div className="flex items-center gap-2">
-            <form action="/search" role="search" className="relative hidden lg:block">
+            <form action="/search" role="search" onSubmit={rememberSubmittedSearch} className="relative hidden lg:block">
               <Search
                 className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-fg-subtle"
                 aria-hidden="true"

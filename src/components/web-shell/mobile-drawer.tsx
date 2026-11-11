@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Archive, Search } from "lucide-react";
+import { rememberSubmittedSearch } from "@/lib/use-recent-searches";
 import { cn, slugify } from "@/lib/utils";
 import { LanguageToggle } from "@/components/public/language-toggle";
 import { SeasonTr, Tr } from "@/components/public/tr";
@@ -34,7 +35,7 @@ export function MobileDrawer({
       aria-label="Main"
       className="max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-t border-border bg-bg px-4 pt-3 pb-6 md:hidden"
     >
-      <form action="/search" role="search" className="relative mb-3">
+      <form action="/search" role="search" onSubmit={rememberSubmittedSearch} className="relative mb-3">
         <Search
           className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-fg-subtle"
           aria-hidden="true"
