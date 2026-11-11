@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Check } from "lucide-react";
 import { ClubBadge } from "@/components/public/team-crest";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -32,20 +32,23 @@ export function ClubSquads({ snap, lang, highlight, mine }: { snap: Snapshot; la
   const [open, setOpen] = useState(false);
   // Kept after closing, so the sheet keeps its content while it slides away.
   const [teamId, setTeamId] = useState<string | null>(null);
+  // The row's button that opened it: focus goes back there on close (there is no Radix trigger).
+  const opener = useRef<HTMLElement | null>(null);
   const club = snap.clubs.find((c) => c.team_id === teamId);
   const squad = teamId ? squadOf(snap, teamId) : [];
 
   return (
     <>
       <ClubTable clubs={snap.clubs} highlight={highlight} lang={lang} mine={mine}
-        onOpen={(id) => { setTeamId(id); setOpen(true); }} />
+        onOpen={(id, el) => { opener.current = el; setTeamId(id); setOpen(true); }} />
       <Sheet open={open && !!club} onOpenChange={setOpen}>
-        <SheetContent className={PANEL} lang={lang}>
+        <SheetContent className={PANEL} lang={lang}
+          onCloseAutoFocus={(e) => { if (opener.current?.isConnected) { e.preventDefault(); opener.current.focus(); } }}>
           {club ? (
             <>
               <SheetHeader>
                 <SheetTitle className="flex min-w-0 items-center gap-2">
-                  <ClubBadge name={club.name} logoUrl={club.logo_url} size={28} className="shrink-0" />
+                  <span aria-hidden className="shrink-0"><ClubBadge name={club.name} logoUrl={club.logo_url} size={28} /></span>
                   <span className="min-w-0 break-words">{fill(t.squadTitle, { club: club.name })}</span>
                 </SheetTitle>
                 <SheetDescription className="text-small tabular-nums">

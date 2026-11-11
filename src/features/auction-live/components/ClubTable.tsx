@@ -13,7 +13,7 @@ import { PartnerLink } from "@/components/sponsor/partner";
  * `mine` puts the manager's own club first.
  */
 export function ClubTable({ clubs, highlight, lang, mine, onOpen }: {
-  clubs: ClubRow[]; highlight?: string; lang: Lang; mine?: string; onOpen?: (teamId: string) => void;
+  clubs: ClubRow[]; highlight?: string; lang: Lang; mine?: string; onOpen?: (teamId: string, opener: HTMLElement) => void;
 }) {
   const t = L[lang];
   const rows = mineFirst(clubs, mine);
@@ -35,7 +35,7 @@ export function ClubTable({ clubs, highlight, lang, mine, onOpen }: {
             <td className="px-4 py-2 font-medium text-fg">
               {onOpen ? (
                 // The ::after stretches the button over the whole row, so a tap anywhere on it opens the squad.
-                <button type="button" onClick={() => onOpen(c.team_id)} aria-haspopup="dialog" aria-label={fill(t.openSquad, { club: c.name })}
+                <button type="button" onClick={(e) => onOpen(c.team_id, e.currentTarget)} aria-haspopup="dialog" aria-label={fill(t.openSquad, { club: c.name })}
                   className="flex min-w-0 items-center gap-2 rounded-sm text-left after:absolute after:inset-0 pointer-coarse:min-h-11">
                   <ClubBadge name={c.name} logoUrl={c.logo_url} size={20} className="shrink-0" /><span className="min-w-0 break-words">{c.name}</span>
                 </button>

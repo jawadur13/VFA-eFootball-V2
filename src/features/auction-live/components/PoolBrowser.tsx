@@ -69,9 +69,10 @@ const PoolRow = memo(function PoolRow({ lot, line, on, onToggle, stat, lang }: {
       <StarButton name={name} on={on} onToggle={() => onToggle(lot.player_id)} lang={lang} />
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="truncate text-fg">{name}</span>
-        {line ? <span className={`truncate ${lot.status === "live" ? "font-medium text-gold" : "text-fg-muted"}`}>{line}</span> : null}
+        {/* Wraps rather than truncates: "Comes up in about 6 players" is the point of the row. */}
+        {line ? <span className={`break-words ${lot.status === "live" ? "font-medium text-gold" : "text-fg-muted"}`}>{line}</span> : null}
       </span>
-      <span className="flex min-w-0 max-w-[50%] flex-col items-end text-right text-fg-subtle">
+      <span className={`flex min-w-0 flex-col items-end text-right text-fg-subtle ${line ? "max-w-[42%]" : "max-w-[50%]"}`}>
         <span className="max-w-full truncate">{lot.position} · {lot.prev_club_name ? `${t.was} ${lot.prev_club_name}` : t.didntPlay}</span>
         {/* Always two lines, so rows keep their height when last season's stats arrive. */}
         <span className="tabular-nums" aria-hidden={stat ? undefined : true}>{stat ? `G ${n(stat.goals)} · A ${n(stat.assists)}` : " "}</span>
