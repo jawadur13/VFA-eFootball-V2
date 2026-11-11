@@ -91,7 +91,7 @@ async function FixtureList({
       <MatchList
         matches={fixtures}
         noMatches={
-          q && matches.length === 0 ? (
+          q && all.length > 0 && matches.length === 0 ? (
             <SearchNoMatches query={q} noun="matches" filtered={Boolean(params.competition)} />
           ) : undefined
         }

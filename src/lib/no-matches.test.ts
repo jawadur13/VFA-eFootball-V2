@@ -49,7 +49,7 @@ describe("noMatchesCopy", () => {
     const copy = noMatchesCopy({ noun: "players", query: "haland", lang: "bn", filtered: true });
     expect(copy.title).toBe("“haland”-এর সঙ্গে কোনো প্লেয়ার মেলেনি।");
     expect(copy.hint).toBe("কম অক্ষর লিখে দেখুন বা বানান মিলিয়ে নিন। অন্য ফিল্টারগুলোও চালু আছে।");
-    expect(copy.clear).toBe("সার্চ মুছুন");
+    expect(copy.clear).toBe("খোঁজ মুছুন");
   });
 
   it("has Bangla for every noun", () => {

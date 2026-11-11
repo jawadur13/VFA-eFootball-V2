@@ -201,7 +201,7 @@ async function MatchdayLists({
         the results are the record of what has already been answered.
         A search that found nothing at all says so once, not once per list.
       */}
-      {q && matches.length === 0 ? (
+      {q && all.length > 0 && matches.length === 0 ? (
         <SearchNoMatches query={q} noun="matches" filtered={Boolean(params.competition)} />
       ) : (
         <>

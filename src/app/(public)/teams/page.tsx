@@ -75,7 +75,7 @@ export default async function TeamsPage({
           />
         </FilterBar>
 
-        {teams.length === 0 && q ? (
+        {teams.length === 0 && q && all.length > 0 ? (
           <SearchNoMatches query={q} noun="clubs" filtered={Boolean(params.status)} />
         ) : teams.length === 0 ? (
           <EmptyState>

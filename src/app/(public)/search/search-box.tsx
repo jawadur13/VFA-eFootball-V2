@@ -232,6 +232,8 @@ export function SearchBox() {
         aria-activedescendant={showList && activeIndex >= 0 ? optionId(activeIndex) : undefined}
         aria-keyshortcuts="/ Control+K Meta+K"
         {...{ [SEARCH_INPUT_ATTR]: "page" }}
+        // The shared no-matches Clear finds the box by this and puts focus back.
+        data-search-param="q"
         placeholder={t("Clubs, players, managers, news")}
         autoComplete="off"
         autoCorrect="off"

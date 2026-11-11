@@ -160,7 +160,7 @@ export function SearchInput({
           setValue(event.target.value);
           push(event.target.value);
         }}
-        className="pr-9 pl-9 pointer-coarse:pr-11"
+        className="pr-9 pl-9 pointer-coarse:pr-11 [&::-webkit-search-cancel-button]:hidden"
       />
       {value ? (
         <button

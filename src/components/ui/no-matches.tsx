@@ -6,6 +6,7 @@ import { Surface } from "@/components/ui/surface";
 import { useFilterParams } from "@/components/ui/filters";
 import { noMatchesCopy, type NoMatchNoun } from "@/lib/no-matches";
 import { useLang } from "@/lib/use-lang";
+import type { Lang } from "@/lib/lang";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -21,6 +22,8 @@ type Props = {
    */
   compact?: boolean;
   className?: string;
+  /** A screen with its own language switch (the auction) passes it; otherwise the site's. */
+  lang?: Lang;
 };
 
 /**
@@ -46,8 +49,10 @@ export function NoMatches({
   className,
   onClear,
   pending = false,
+  lang: forced,
 }: Props & { onClear: () => void; pending?: boolean }) {
-  const [lang] = useLang();
+  const [siteLang] = useLang();
+  const lang = forced ?? siteLang;
   const copy = noMatchesCopy({ noun, query, lang, filtered });
   const bn = lang === "bn" ? "bn" : undefined;
 

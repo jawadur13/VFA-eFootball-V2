@@ -157,7 +157,6 @@ export const PAIRS = [
   ["No rules match “{q}”.", "“{q}”-এর সঙ্গে কোনো নিয়ম মেলেনি।"],
   ["Try fewer letters or check spelling.", "কম অক্ষর লিখে দেখুন বা বানান মিলিয়ে নিন।"],
   ["Other filters are still on.", "অন্য ফিল্টারগুলোও চালু আছে।"],
-  ["Clear search", "সার্চ মুছুন"],
   ["Search the pool", "পুলে প্লেয়ার খুঁজুন"],
   // Search counts ("3 of 489")
   ["{shown} of {total}", "{total}টির মধ্যে {shown}টি"],

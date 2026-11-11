@@ -287,11 +287,16 @@ function LinkDialog({
   const [href, setHref] = useState("");
   const [text, setText] = useState(initialText);
   const [pending, startTransition] = useTransition();
+  // Only the newest search may land: Clear and close bump it, so an answer
+  // still in flight never refills a list that was just emptied.
+  const latest = useRef(0);
 
   function search(next: string) {
     setQuery(next);
+    const ticket = ++latest.current;
     startTransition(async () => {
-      setResults(await searchInternalPages(next));
+      const found = await searchInternalPages(next);
+      if (ticket === latest.current) setResults(found);
     });
   }
 
@@ -301,6 +306,7 @@ function LinkDialog({
   }
 
   function close() {
+    latest.current += 1;
     onOpenChange(false);
     setQuery("");
     setResults([]);
@@ -355,6 +361,7 @@ function LinkDialog({
                   query={query}
                   compact
                   onClear={() => {
+                    latest.current += 1;
                     setQuery("");
                     setResults([]);
                     document.getElementById("link-search")?.focus();

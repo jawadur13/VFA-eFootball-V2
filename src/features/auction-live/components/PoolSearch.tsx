@@ -2,6 +2,7 @@
 import { useEffect, useId, useState, type Ref } from "react";
 import { Search } from "lucide-react";
 import { digits, fill, L, type Lang } from "../lib/i18n";
+import { NoMatches } from "@/components/ui/no-matches";
 
 /**
  * The pool's search box and its count ("3 of 489"). Full width on a phone, a
@@ -40,15 +41,10 @@ export function PoolSearch({ value, onChange, shown, total, lang, inputRef }: {
   );
 }
 
-/** Nothing matched the typed search: say so in the visitor's words and offer to start again. */
+/**
+ * Nothing matched the typed search: the site's one "no matches" help (U2), in
+ * the auction's language, with Clear search. The caller puts focus back in the box.
+ */
 export function NoPoolMatch({ query, onClear, lang }: { query: string; onClear: () => void; lang: Lang }) {
-  const t = L[lang];
-  return (
-    <div className="flex flex-col items-start gap-3 rounded-xl bg-bg-elev p-4 shadow-e1">
-      <p className="min-w-0 break-words text-body text-fg-muted">{fill(t.noMatchFor, { q: query.trim() })}</p>
-      <button type="button" onClick={onClear} className="min-h-11 rounded-md border border-border px-4 text-small text-fg">
-        {t.clear}
-      </button>
-    </div>
-  );
+  return <NoMatches query={query} noun="players" lang={lang} onClear={onClear} />;
 }

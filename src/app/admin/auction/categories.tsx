@@ -7,7 +7,7 @@ import { ArrowDown, ArrowUp, ListOrdered, Trash2 } from "lucide-react";
 import { auctionAction } from "./actions";
 import type { SetupCategory, SetupLot } from "./setup";
 import { PoolNoMatches, PoolSearchBox, type PoolQuery } from "./pool-search-box";
-import { hiddenPicked, searchPool, visiblePicked } from "./pool-search";
+import { hiddenPicked, hiddenPickedNote, searchPool, visiblePicked } from "./pool-search";
 import type { ActionResult } from "@/server/admin/shared";
 import type { Position } from "@/lib/squad-list";
 import { Button } from "@/components/ui/button";
@@ -92,7 +92,7 @@ export function CategoriesTab({
   const allShownPicked = shown.length > 0 && shown.every((l) => picked.has(l.id));
   // Move acts on what is ticked *and* on screen; ticks the search hides wait.
   const toMove = visiblePicked(picked, shown);
-  const waiting = hiddenPicked(picked, shown);
+  const waiting = hiddenPickedNote(hiddenPicked(picked, inPool, filtered, shown));
 
   function togglePick(id: string) {
     setPicked((cur) => {
@@ -294,35 +294,38 @@ export function CategoriesTab({
               Clear
             </Button>
           ) : null}
-          {waiting > 0 ? (
-            <span className="basis-full text-small text-fg-muted">
-              {waiting} more ticked but hidden by the search. Only the ticked players shown are moved.
-            </span>
-          ) : null}
+          {waiting ? <span className="basis-full text-small text-fg-muted">{waiting}</span> : null}
         </div>
 
-        {shown.length === 0 && pool.query.trim() ? (
+        {shown.length === 0 && pool.query.trim() && filtered.length > 0 ? (
           <PoolNoMatches pool={pool} filtered={filterCat !== ALL || filterPos !== null} />
-        ) : null}
-        <label className="flex items-center gap-2 px-3 text-small text-fg-muted pointer-coarse:min-h-11">
-          <input type="checkbox" checked={allShownPicked} onChange={toggleAllShown} className="size-4" />
-          Select all {shown.length} shown
-        </label>
-        <ul className="flex max-h-[32rem] flex-col gap-1 overflow-y-auto">
-          {shown.map((l) => (
-            <li key={l.id}>
-              <label className="flex items-center gap-3 rounded-lg bg-bg-raised px-3 py-2 pointer-coarse:min-h-11">
-                <input type="checkbox" checked={picked.has(l.id)} onChange={() => togglePick(l.id)} className="size-4" />
-                <span className="min-w-0 flex-1 truncate text-body text-fg">{l.name}</span>
-                {l.status === "kept" ? <Badge variant="secondary">kept</Badge> : null}
-                <Badge variant="outline">{l.position}</Badge>
-                <span className="w-28 shrink-0 truncate text-right text-small text-fg-muted">
-                  {l.categoryId ? nameOf.get(l.categoryId) : "—"}
-                </span>
-              </label>
-            </li>
-          ))}
-        </ul>
+        ) : shown.length === 0 ? (
+          <p className="rounded-lg bg-bg-raised px-3 py-2 text-body text-fg-muted">
+            No player in the pool matches those filters.
+          </p>
+        ) : (
+          <>
+          <label className="flex items-center gap-2 px-3 text-small text-fg-muted pointer-coarse:min-h-11">
+            <input type="checkbox" checked={allShownPicked} onChange={toggleAllShown} className="size-4" />
+            Select all {shown.length} shown
+          </label>
+          <ul className="flex max-h-[32rem] flex-col gap-1 overflow-y-auto">
+            {shown.map((l) => (
+              <li key={l.id}>
+                <label className="flex items-center gap-3 rounded-lg bg-bg-raised px-3 py-2 pointer-coarse:min-h-11">
+                  <input type="checkbox" checked={picked.has(l.id)} onChange={() => togglePick(l.id)} className="size-4" />
+                  <span className="min-w-0 flex-1 truncate text-body text-fg">{l.name}</span>
+                  {l.status === "kept" ? <Badge variant="secondary">kept</Badge> : null}
+                  <Badge variant="outline">{l.position}</Badge>
+                  <span className="w-28 shrink-0 truncate text-right text-small text-fg-muted">
+                    {l.categoryId ? nameOf.get(l.categoryId) : "—"}
+                  </span>
+                </label>
+              </li>
+            ))}
+          </ul>
+          </>
+        )}
       </section>
 
       {error ? (

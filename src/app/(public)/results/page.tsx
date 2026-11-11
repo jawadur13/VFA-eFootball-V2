@@ -148,7 +148,7 @@ async function ResultList({
         jumpChips
         matches={results}
         noMatches={
-          q && matches.length === 0 ? (
+          q && all.length > 0 && matches.length === 0 ? (
             <SearchNoMatches
               query={q}
               noun="matches"

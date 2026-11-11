@@ -80,7 +80,7 @@ export default async function ManagersPage({
           />
         </FilterBar>
 
-        {managers.length === 0 && q ? (
+        {managers.length === 0 && q && all.length > 0 ? (
           <SearchNoMatches query={q} noun="managers" />
         ) : managers.length === 0 ? (
           <EmptyState>No managers yet. They appear here as clubs are given one.</EmptyState>

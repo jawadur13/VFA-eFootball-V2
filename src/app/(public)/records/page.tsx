@@ -498,7 +498,7 @@ export default async function RecordsPage({
 
           <FilterBar params={["q", "sort", "dir"]} search={<SearchInput placeholder="Search clubs" />} />
 
-          {table.length === 0 && q ? (
+          {table.length === 0 && q && clubs.length > 0 ? (
             <SearchNoMatches query={q} noun="clubs" />
           ) : table.length === 0 ? (
             <EmptyState>No clubs on record yet.</EmptyState>

@@ -111,7 +111,7 @@ async function ArchivedResultList({
         jumpChips
         matches={rows}
         noMatches={
-          q && matches.length === 0 ? (
+          q && all.length > 0 && matches.length === 0 ? (
             <SearchNoMatches query={q} noun="matches" filtered={Boolean(query.competition)} />
           ) : undefined
         }

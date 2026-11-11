@@ -88,7 +88,7 @@ export default async function RulesPage({
           </div>
         )}
 
-        {tree.length === 0 && q ? (
+        {tree.length === 0 && q && full.length > 0 ? (
           <SearchNoMatches query={q} noun="rules" />
         ) : tree.length === 0 ? (
           <EmptyState>

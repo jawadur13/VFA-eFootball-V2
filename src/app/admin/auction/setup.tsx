@@ -451,7 +451,14 @@ function PoolTab({
         )}
         <ErrorLine error={error} />
       </div>
-      {lots.length > 0 ? <PoolList lots={lots} categories={categories} pool={pool} /> : null}
+      {/* The same set as the count above: withdrawn players are not in the pool. */}
+      {count > 0 ? (
+        <PoolList
+          lots={lots.filter((l) => l.status !== "withdrawn")}
+          categories={categories}
+          pool={pool}
+        />
+      ) : null}
     </div>
   );
 }
@@ -487,21 +494,14 @@ function PoolList({
       ) : (
         <ul className="flex max-h-[32rem] flex-col gap-1 overflow-y-auto overscroll-y-contain">
           {shown.map((lot) => (
-            <li
-              key={lot.id}
-              className={`flex items-center gap-3 rounded-lg bg-bg-raised px-3 py-2 ${
-                lot.status === "withdrawn" ? "opacity-60" : ""
-              }`}
-            >
+            <li key={lot.id} className="flex items-center gap-3 rounded-lg bg-bg-raised px-3 py-2">
               <span className="min-w-0 flex-1 truncate text-body text-fg">{lot.name}</span>
               {lot.categoryId ? (
                 <span className="hidden max-w-32 truncate text-small text-fg-muted sm:block">
                   {categoryName.get(lot.categoryId)}
                 </span>
               ) : null}
-              {lot.status === "kept" || lot.status === "withdrawn" ? (
-                <Badge variant={lot.status === "kept" ? "secondary" : "outline"}>{lot.status}</Badge>
-              ) : null}
+              {lot.status === "kept" ? <Badge variant="secondary">kept</Badge> : null}
               <Badge variant="outline">{lot.position}</Badge>
             </li>
           ))}
@@ -538,14 +538,20 @@ function OrderTab({
   if (lots.length === 0)
     return <p className="text-body text-fg-muted">The pool is empty. Add players on the Pool tab.</p>;
 
-  // The search hides rows; the number, and the moves, stay the full order's.
+  // The search hides rows; the number stays the full order's. Moving is off
+  // while searching: "up one" would swap with a neighbour you cannot see.
   const place = new Map(lots.map((lot, index) => [lot.id, index]));
   const shown = searchPool(lots, pool.query);
+  const searching = pool.query.trim() !== "";
 
   return (
     <div className="flex flex-col gap-3">
       <PoolSearchBox query={pool.query} onQuery={pool.setQuery} shown={shown.length} total={lots.length} />
-      {shown.length === 0 ? <PoolNoMatches pool={pool} /> : null}
+      {shown.length === 0 ? (
+        <PoolNoMatches pool={pool} />
+      ) : searching ? (
+        <p className="text-small text-fg-muted">Clear the search to reorder. Remove still works.</p>
+      ) : null}
       <ol className="flex flex-col gap-1">
         {shown.map((lot) => {
           const index = place.get(lot.id) ?? 0;
@@ -570,7 +576,7 @@ function OrderTab({
               <Button
                 size="sm"
                 variant="ghost"
-                disabled={pending || index === 0}
+                disabled={pending || searching || index === 0}
                 onClick={() => move(index, -1)}
                 aria-label={`Move ${lot.name} up`}
               >
@@ -579,7 +585,7 @@ function OrderTab({
               <Button
                 size="sm"
                 variant="ghost"
-                disabled={pending || index === lots.length - 1}
+                disabled={pending || searching || index === lots.length - 1}
                 onClick={() => move(index, 1)}
                 aria-label={`Move ${lot.name} down`}
               >
