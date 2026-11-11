@@ -14,6 +14,7 @@ import {
 import { PageHeader } from "@/components/ui/page-header";
 import { EmptyState } from "@/components/public/empty-state";
 import { matchesText } from "@/lib/filter";
+import { SearchNoMatches } from "@/components/ui/no-matches";
 
 export const metadata = { title: "Leaderboards" };
 
@@ -63,50 +64,52 @@ export default async function AdminStatsPage({
         }))}
       />
 
-      <div className="overflow-x-auto rounded-xl bg-bg-elev shadow-e1">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead className="w-10">#</TableHead>
-              <TableHead>Player</TableHead>
-              <TableHead>Club</TableHead>
-              <TableHead className="text-center">{METRIC_LABEL[metric]}</TableHead>
-              <TableHead className="text-center">G</TableHead>
-              <TableHead className="text-center">A</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {rows.length > 0 ? (
-              rows.map((row, index) => (
-                <TableRow key={row.playerId}>
-                  <TableCell className="tnum text-fg-muted">{index + 1}</TableCell>
-                  <TableCell className="font-medium text-fg">{row.playerName}</TableCell>
-                  <TableCell className="text-fg-muted">{row.teamName}</TableCell>
-                  <TableCell className="tnum text-center font-semibold text-fg">
-                    {row[metric]}
-                  </TableCell>
-                  <TableCell className="tnum text-center text-fg-muted">
-                    {row.goals}
-                  </TableCell>
-                  <TableCell className="tnum text-center text-fg-muted">
-                    {row.assists}
+      {q && rows.length === 0 && all.length > 0 ? (
+        <SearchNoMatches query={q} noun="players" filtered={Boolean(competitionId)} />
+      ) : (
+        <div className="overflow-x-auto rounded-xl bg-bg-elev shadow-e1">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead className="w-10">#</TableHead>
+                <TableHead>Player</TableHead>
+                <TableHead>Club</TableHead>
+                <TableHead className="text-center">{METRIC_LABEL[metric]}</TableHead>
+                <TableHead className="text-center">G</TableHead>
+                <TableHead className="text-center">A</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {rows.length > 0 ? (
+                rows.map((row, index) => (
+                  <TableRow key={row.playerId}>
+                    <TableCell className="tnum text-fg-muted">{index + 1}</TableCell>
+                    <TableCell className="font-medium text-fg">{row.playerName}</TableCell>
+                    <TableCell className="text-fg-muted">{row.teamName}</TableCell>
+                    <TableCell className="tnum text-center font-semibold text-fg">
+                      {row[metric]}
+                    </TableCell>
+                    <TableCell className="tnum text-center text-fg-muted">
+                      {row.goals}
+                    </TableCell>
+                    <TableCell className="tnum text-center text-fg-muted">
+                      {row.assists}
+                    </TableCell>
+                  </TableRow>
+                ))
+              ) : (
+                <TableRow>
+                  <TableCell colSpan={6} className="p-0">
+                    <EmptyState>
+                      No {METRIC_LABEL[metric].toLowerCase()} recorded yet.
+                    </EmptyState>
                   </TableCell>
                 </TableRow>
-              ))
-            ) : (
-              <TableRow>
-                <TableCell colSpan={6} className="p-0">
-                  <EmptyState>
-                    {q
-                      ? `No player on this leaderboard matches "${q}".`
-                      : `No ${METRIC_LABEL[metric].toLowerCase()} recorded yet.`}
-                  </EmptyState>
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
-      </div>
+              )}
+            </TableBody>
+          </Table>
+        </div>
+      )}
     </div>
   );
 }

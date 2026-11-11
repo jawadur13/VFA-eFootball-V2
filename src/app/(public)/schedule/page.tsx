@@ -15,6 +15,7 @@ import { FilterBar, FilterSelect, SearchInput } from "@/components/ui/filters";
 import { listCompetitions } from "@/server/public/competitions";
 import { matchesText } from "@/lib/filter";
 import { formatLeague } from "@/lib/league-time";
+import { SearchNoMatches } from "@/components/ui/no-matches";
 
 export const metadata = { title: "Gameweeks" };
 
@@ -79,10 +80,12 @@ export default async function SchedulePage({
           />
         </FilterBar>
 
-        {gameweeks.length === 0 || (filtered && matches.length === 0) ? (
+        {gameweeks.length > 0 && q && matches.length === 0 ? (
+          <SearchNoMatches query={q} noun="matches" filtered={Boolean(params.competition)} />
+        ) : gameweeks.length === 0 || (filtered && matches.length === 0) ? (
           <EmptyState>
             {filtered ? (
-              "No match in the calendar matches that. Try a shorter search, or clear the filters."
+              "No match in the calendar matches those filters."
             ) : (
               <>
                 No Gameweeks scheduled yet.{" "}

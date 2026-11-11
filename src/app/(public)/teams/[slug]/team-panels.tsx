@@ -19,13 +19,16 @@ import { PlayerAvatar } from "@/components/public/player-avatar";
 import { seasonLabel } from "@/lib/labels";
 import { gameweekSpan, groupMatchesBySeason, previewSectionKey, seasonSections } from "./history.logic";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { SearchNoMatches } from "@/components/ui/no-matches";
 
 type Team = NonNullable<Awaited<ReturnType<typeof getTeamBySlug>>>;
 
-export function SquadPanel({ squad, shownSquad, squadQuery }: {
+export function SquadPanel({ squad, shownSquad, squadQuery, position }: {
   squad: SquadPlayer[];
   shownSquad: SquadPlayer[];
   squadQuery: string;
+  /** The position filter, if one is on. */
+  position?: string;
 }) {
   return (
     <>
@@ -50,12 +53,10 @@ export function SquadPanel({ squad, shownSquad, squadQuery }: {
             />
           </FilterBar>
 
-          {shownSquad.length === 0 ? (
-            <EmptyState>
-              {squadQuery
-                ? `No player matches "${squadQuery}".`
-                : "No player in that position."}
-            </EmptyState>
+          {shownSquad.length === 0 && squadQuery ? (
+            <SearchNoMatches query={squadQuery} noun="players" param="sq" filtered={Boolean(position)} />
+          ) : shownSquad.length === 0 ? (
+            <EmptyState>No player in that position.</EmptyState>
           ) : (
             <>
             {/* Phones get a card list; the table is for tablets and up. */}
@@ -259,8 +260,10 @@ export function HistoryPanel({ teamId, history, seasonSquads, searchedMatches, a
           }))}
         />
 
-        {sections.length === 0 ? (
-          <EmptyState>{q ? "No match matches that search." : "No matches on record."}</EmptyState>
+        {sections.length === 0 && q && allMatches.length > 0 ? (
+          <SearchNoMatches query={q} noun="matches" />
+        ) : sections.length === 0 ? (
+          <EmptyState>No matches on record.</EmptyState>
         ) : (
           <div className="flex flex-col gap-3">
             {sections.map((section) => (
@@ -368,9 +371,12 @@ function Chevron() {
   );
 }
 
-export function OpponentsPanel({ team, searchedOpponents }: {
+export function OpponentsPanel({ team, searchedOpponents, total, q }: {
   team: Team;
   searchedOpponents: ReturnType<typeof byOpponent>;
+  /** Every opponent before the search, so "nothing yet" is never called a failed search. */
+  total: number;
+  q: string;
 }) {
   return (
     <>
@@ -381,8 +387,10 @@ export function OpponentsPanel({ team, searchedOpponents }: {
 
       <FilterBar params={["q", "sort", "dir"]} search={<SearchInput placeholder="Search opponents" />} />
 
-      {searchedOpponents.length === 0 ? (
-        <EmptyState>No opponent matches that search.</EmptyState>
+      {searchedOpponents.length === 0 && q && total > 0 ? (
+        <SearchNoMatches query={q} noun="clubs" />
+      ) : searchedOpponents.length === 0 ? (
+        <EmptyState>No opponents on record.</EmptyState>
       ) : (
         <div className="overflow-x-auto rounded-xl bg-bg-elev shadow-e1">
           <Table className="min-w-[560px]">

@@ -12,6 +12,7 @@ import { SearchBox } from "./search-box";
 import { RecentSearches } from "./recent-searches";
 import { RememberOnOpen } from "./remember-on-open";
 import { CountText } from "./count-text";
+import { SearchNoMatches } from "@/components/ui/no-matches";
 
 export const metadata = {
   title: "Search",
@@ -151,9 +152,7 @@ export default async function SearchPage({
             <Tr en="A single letter matches almost everything — try two or more." />
           </EmptyState>
         ) : groups.length === 0 ? (
-          <EmptyState>
-            Nothing matches “{q}”. Check the spelling, or try part of a name.
-          </EmptyState>
+          <SearchNoMatches query={q} />
         ) : (
           <RememberOnOpen query={q}>
             {groups.map((group) => {

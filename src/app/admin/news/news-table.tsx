@@ -109,7 +109,7 @@ export function NewsTable({
       cardBreakpoint="md"
       emptyText={
         filtered
-          ? "No article matches that. Try a shorter search, or clear the filters."
+          ? "No article matches those filters."
           : "No articles yet. Publish one to feature it on the site."
       }
       renderCard={(article) => (

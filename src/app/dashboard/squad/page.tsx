@@ -6,6 +6,7 @@ import { matchesText } from "@/lib/filter";
 import { jerseyWarning, sharedNumbers } from "@/lib/squad-warnings";
 import { NoClub } from "../no-club";
 import { SquadEditor, SquadLegend } from "./squad-editor";
+import { SearchNoMatches } from "@/components/ui/no-matches";
 
 export const metadata = { title: "Squad" };
 
@@ -68,7 +69,7 @@ export default async function DashboardSquadPage({
         <EmptyState>No players on your roster yet.</EmptyState>
       ) : (
         <>
-          {squad.length === 0 ? <EmptyState>No player matches &ldquo;{q}&rdquo;.</EmptyState> : null}
+          {squad.length === 0 && q ? <SearchNoMatches query={q} noun="players" /> : null}
           {/*
             Mounted even when the search hides every row, and given the whole
             squad: an unsaved edit survives a search, and the search only

@@ -11,6 +11,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { FilterBar, FilterSelect, SearchInput } from "@/components/ui/filters";
 import { listCompetitions } from "@/server/public/competitions";
 import { matchesText } from "@/lib/filter";
+import { SearchNoMatches } from "@/components/ui/no-matches";
 
 export const metadata = { title: "Fixtures" };
 
@@ -89,9 +90,14 @@ async function FixtureList({
 
       <MatchList
         matches={fixtures}
+        noMatches={
+          q && matches.length === 0 ? (
+            <SearchNoMatches query={q} noun="matches" filtered={Boolean(params.competition)} />
+          ) : undefined
+        }
         empty={
           filtered ? (
-            "No fixture matches that. Try a shorter search, or clear the filters."
+            "No fixture matches those filters."
           ) : (
             <>
               No fixtures published yet — they appear here once a match is assigned to a

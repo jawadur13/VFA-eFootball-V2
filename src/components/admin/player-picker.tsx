@@ -5,6 +5,7 @@ import { Search, UserPlus, TriangleAlert } from "lucide-react";
 import { searchPlayers, type SearchResult } from "@/app/admin/players/search-actions";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { NoMatches } from "@/components/ui/no-matches";
 
 /**
  * Find a player, and only then offer to create one.
@@ -39,6 +40,7 @@ export function PlayerPicker({
   id?: string;
 }) {
   const [term, setTerm] = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
   const [answer, setResults] = useState<{ term: string; rows: SearchResult[] }>({
     term: "",
     rows: [],
@@ -95,6 +97,7 @@ export function PlayerPicker({
           aria-hidden="true"
         />
         <Input
+          ref={inputRef}
           value={term}
           autoFocus={autoFocus}
           onChange={(event) => {
@@ -148,9 +151,16 @@ export function PlayerPicker({
       {typed.length >= 2 && !confirming ? (
         <div className="flex flex-col overflow-hidden rounded-lg bg-bg-raised">
           {results.length === 0 && !pending ? (
-            <span className="px-3 py-2 text-small text-fg-subtle">
-              Nobody in the pool matches that.
-            </span>
+            <NoMatches
+              query={typed}
+              noun="players"
+              compact
+              className="rounded-none bg-transparent"
+              onClear={() => {
+                setTerm("");
+                inputRef.current?.focus();
+              }}
+            />
           ) : null}
 
           {results.map((player) => {

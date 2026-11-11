@@ -10,6 +10,7 @@ import { formatDate } from "@/lib/labels";
 import { EmptyState } from "@/components/public/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { FilterBar, SearchInput } from "@/components/ui/filters";
+import { SearchNoMatches } from "@/components/ui/no-matches";
 
 export const metadata = {
   title: "Rules & Regulations",
@@ -87,11 +88,12 @@ export default async function RulesPage({
           </div>
         )}
 
-        {tree.length === 0 ? (
+        {tree.length === 0 && q ? (
+          <SearchNoMatches query={q} noun="rules" />
+        ) : tree.length === 0 ? (
           <EmptyState>
-            {q
-              ? `No rule mentions "${q}". Try one word rather than a phrase — the search wants every word to appear.`
-              : "The rulebook has not been published yet. Competition formats are described on each competition page in the meantime."}
+            The rulebook has not been published yet. Competition formats are described on each
+            competition page in the meantime.
           </EmptyState>
         ) : (
           <div className="flex flex-col xl:flex-row xl:items-start xl:gap-12">

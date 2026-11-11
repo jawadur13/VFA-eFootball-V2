@@ -6,6 +6,7 @@ import { ManagersTable } from "./managers-table";
 import { PageHeader } from "@/components/ui/page-header";
 import { FilterBar, FilterSelect, SearchInput } from "@/components/ui/filters";
 import { likePattern, parseListParams } from "@/lib/list-params";
+import { SearchNoMatches } from "@/components/ui/no-matches";
 
 export const metadata = { title: "Managers" };
 
@@ -69,20 +70,24 @@ export default async function AdminManagersPage({
         />
       </FilterBar>
 
-      <ManagersTable
-        teams={teamOptions}
-        filtered={filtered}
-        sort={{ key: sort, dir: ascending ? "asc" : "desc" }}
-        managers={(managers ?? []).map((manager) => ({
-          id: manager.id,
-          name: manager.name,
-          nickname: manager.nickname,
-          bio: manager.bio,
-          status: manager.status,
-          photo_url: manager.photo_url,
-          team: (Array.isArray(manager.teams) ? manager.teams[0] : manager.teams) ?? null,
-        }))}
-      />
+      {q && (managers ?? []).length === 0 ? (
+        <SearchNoMatches query={q} noun="managers" filtered={Boolean(raw.status)} />
+      ) : (
+        <ManagersTable
+          teams={teamOptions}
+          filtered={filtered}
+          sort={{ key: sort, dir: ascending ? "asc" : "desc" }}
+          managers={(managers ?? []).map((manager) => ({
+            id: manager.id,
+            name: manager.name,
+            nickname: manager.nickname,
+            bio: manager.bio,
+            status: manager.status,
+            photo_url: manager.photo_url,
+            team: (Array.isArray(manager.teams) ? manager.teams[0] : manager.teams) ?? null,
+          }))}
+        />
+      )}
     </div>
   );
 }

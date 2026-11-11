@@ -15,8 +15,8 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
 import { FilterBar, SearchInput } from "@/components/ui/filters";
-import { EmptyState } from "@/components/public/empty-state";
 import { matchesText } from "@/lib/filter";
+import { SearchNoMatches } from "@/components/ui/no-matches";
 
 export const metadata = { title: "Admins" };
 
@@ -67,7 +67,7 @@ export default async function AdminAdminsPage({
 
       <FilterBar params={["q"]} search={<SearchInput placeholder="Search admins" />} />
 
-      {admins.length === 0 ? <EmptyState>No admin matches “{q}”.</EmptyState> : null}
+      {admins.length === 0 && q ? <SearchNoMatches query={q} noun="admins" /> : null}
 
       <div className="flex flex-col gap-4">
         {admins.map((admin) => {

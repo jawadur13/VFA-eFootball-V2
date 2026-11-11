@@ -9,6 +9,7 @@ import { Pagination, parsePage } from "@/components/public/pagination";
 import { Badge } from "@/components/ui/badge";
 import { formatLeague } from "@/lib/league-time";
 import { carryParams } from "@/lib/list-params";
+import { SearchNoMatches } from "@/components/ui/no-matches";
 
 export const metadata = { title: "Assistant" };
 
@@ -87,10 +88,12 @@ export default async function AdminChatPage({
         />
       </FilterBar>
 
-      {rows.length === 0 ? (
+      {rows.length === 0 && params.q?.trim() && page === 1 ? (
+        <SearchNoMatches query={params.q} filtered={Boolean(params.outcome)} />
+      ) : rows.length === 0 ? (
         <EmptyState>
           {filtered
-            ? "Nothing matches that."
+            ? "Nothing matches that outcome."
             : "Nobody has asked the assistant anything yet."}
         </EmptyState>
       ) : (

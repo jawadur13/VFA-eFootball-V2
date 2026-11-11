@@ -17,6 +17,7 @@ import { Pagination, parsePage } from "@/components/public/pagination";
 import { Badge } from "@/components/ui/badge";
 import { DateRange } from "./date-range";
 import { ChangesTable } from "./changes-table";
+import { SearchNoMatches } from "@/components/ui/no-matches";
 
 export const metadata = { title: "Activity log" };
 
@@ -118,7 +119,12 @@ export default async function AdminAuditPage({
         </p>
       ) : null}
 
-      {rows.length === 0 ? (
+      {rows.length === 0 && params.q?.trim() && page === 1 ? (
+        <SearchNoMatches
+          query={params.q}
+          filtered={Boolean(params.actor || params.action || params.entity || params.from || params.to)}
+        />
+      ) : rows.length === 0 ? (
         <EmptyState>
           {filtered
             ? "Nothing in the log matches those filters."

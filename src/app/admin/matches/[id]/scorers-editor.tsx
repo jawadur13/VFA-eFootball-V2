@@ -23,6 +23,7 @@ import {
   type SquadPlayer,
   type StatLine,
 } from "./scorers";
+import { NoMatches } from "@/components/ui/no-matches";
 
 const NO_OTHERS: SquadPlayer[] = [];
 
@@ -250,7 +251,15 @@ function SquadColumn({
       {players.length === 0 ? (
         <p className="text-small text-fg-subtle">No players in this squad.</p>
       ) : shown.length === 0 ? (
-        <p className="text-small text-fg-subtle">Nobody called “{query.trim()}”.</p>
+        <NoMatches
+          query={query}
+          noun="players"
+          compact
+          onClear={() => {
+            setQuery("");
+            document.getElementById(`${uid}-search`)?.focus();
+          }}
+        />
       ) : (
         <ul className="flex flex-col divide-y divide-border rounded-md bg-bg-raised">
           {shown.map((player) => {

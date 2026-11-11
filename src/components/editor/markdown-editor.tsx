@@ -30,6 +30,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { NoMatches } from "@/components/ui/no-matches";
 
 /**
  * The one editor, shared by the rulebook and news (D25).
@@ -350,7 +351,15 @@ function LinkDialog({
                 <p className="text-body text-fg-subtle">Searching…</p>
               ) : null}
               {!pending && query.trim().length >= 2 && results.length === 0 ? (
-                <p className="text-body text-fg-subtle">Nothing matched.</p>
+                <NoMatches
+                  query={query}
+                  compact
+                  onClear={() => {
+                    setQuery("");
+                    setResults([]);
+                    document.getElementById("link-search")?.focus();
+                  }}
+                />
               ) : null}
               {results.map((suggestion) => (
                 <button

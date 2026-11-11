@@ -151,6 +151,8 @@ export function SearchInput({
       )}
       <Input
         type="search"
+        // NoMatches' Clear finds the box by this, to put focus back in it.
+        data-search-param={param}
         aria-label={placeholder}
         placeholder={placeholder}
         value={value}
@@ -158,7 +160,7 @@ export function SearchInput({
           setValue(event.target.value);
           push(event.target.value);
         }}
-        className="pr-9 pl-9"
+        className="pr-9 pl-9 pointer-coarse:pr-11"
       />
       {value ? (
         <button
@@ -171,7 +173,8 @@ export function SearchInput({
             setSeen((cur) => sentSearch(cur, ""));
             setParams({ [param]: null });
           }}
-          className="absolute inset-y-0 right-0 flex w-9 items-center justify-center text-fg-subtle transition-colors hover:text-fg"
+          // 44px wide on touch, like every other control (the box is 44 tall there).
+          className="absolute inset-y-0 right-0 flex w-9 items-center justify-center rounded-md text-fg-subtle transition-colors hover:text-fg pointer-coarse:w-11"
         >
           <X className="size-4" aria-hidden="true" />
         </button>

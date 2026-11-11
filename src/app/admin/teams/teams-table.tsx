@@ -104,7 +104,7 @@ export function TeamsTable({
       cardBreakpoint="md"
       emptyText={
         filtered
-          ? "No club matches that. Try a shorter search, or clear the filters."
+          ? "No club matches those filters."
           : "No teams yet. Create your first team to get started."
       }
       renderCard={(team) => (

@@ -11,6 +11,7 @@ import { FilterBar, FilterSelect, SearchInput } from "@/components/ui/filters";
 import { matchesText } from "@/lib/filter";
 import { JumpToMyClub } from "@/components/public/my-club";
 import { MY_CLUB_SLOT } from "@/lib/my-club";
+import { SearchNoMatches } from "@/components/ui/no-matches";
 
 /**
  * Standings for one season.
@@ -85,7 +86,9 @@ export async function StandingsView({
         />
       </FilterBar>
 
-      {shown.length === 0 ? (
+      {shown.length === 0 && q && blocks.length > 0 ? (
+        <SearchNoMatches query={q} noun="clubs" filtered={Boolean(params.competition)} />
+      ) : shown.length === 0 ? (
         <EmptyState>No table matches those filters.</EmptyState>
       ) : null}
 

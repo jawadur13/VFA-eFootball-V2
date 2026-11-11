@@ -6,6 +6,7 @@ import { NewsTable } from "./news-table";
 import { PageHeader } from "@/components/ui/page-header";
 import { FilterBar, FilterSelect, SearchInput } from "@/components/ui/filters";
 import { likePattern, parseListParams } from "@/lib/list-params";
+import { SearchNoMatches } from "@/components/ui/no-matches";
 
 export const metadata = { title: "News" };
 
@@ -68,11 +69,15 @@ export default async function AdminNewsPage({
         />
       </FilterBar>
 
-      <NewsTable
-        articles={articles ?? []}
-        filtered={filtered}
-        sort={{ key: sort, dir: ascending ? "asc" : "desc" }}
-      />
+      {q && (articles ?? []).length === 0 ? (
+        <SearchNoMatches query={q} noun="articles" filtered={Boolean(raw.status)} />
+      ) : (
+        <NewsTable
+          articles={articles ?? []}
+          filtered={filtered}
+          sort={{ key: sort, dir: ascending ? "asc" : "desc" }}
+        />
+      )}
     </div>
   );
 }

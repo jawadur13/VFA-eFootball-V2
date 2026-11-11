@@ -386,7 +386,7 @@ async function TeamTabs({
       </TabsContent>
 
       <TabsContent value="squad" className="group-aria-busy/tabs:hidden">
-        <SquadPanel squad={squad} shownSquad={shownSquad} squadQuery={squadQuery} />
+        <SquadPanel squad={squad} shownSquad={shownSquad} squadQuery={squadQuery} position={position} />
       </TabsContent>
 
       <TabsContent value="fixtures" className="group-aria-busy/tabs:hidden">
@@ -420,7 +420,7 @@ async function TeamTabs({
 
       {opponents.length > 0 ? (
         <TabsContent value="opponents" className="flex flex-col gap-3 group-aria-busy/tabs:hidden">
-          <OpponentsPanel team={team} searchedOpponents={searchedOpponents} />
+          <OpponentsPanel team={team} searchedOpponents={searchedOpponents} total={opponents.length} q={q} />
         </TabsContent>
       ) : null}
     </UrlTabs>

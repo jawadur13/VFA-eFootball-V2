@@ -33,6 +33,7 @@ import {
 } from "@/lib/directory";
 import { PositionChips } from "./position-chips";
 import { OG_BASE, DEFAULT_OG_IMAGE } from "@/lib/og";
+import { SearchNoMatches } from "@/components/ui/no-matches";
 
 export const metadata = {
   title: "Players",
@@ -186,12 +187,18 @@ export default async function PlayersPage({
             </section>
           ) : null}
 
-          {shown.length === 0 ? (
+          {players.length === 0 && q && all.length > 0 ? (
+            <SearchNoMatches
+              query={q}
+              noun="players"
+              filtered={Boolean(params.club || params.position)}
+            />
+          ) : shown.length === 0 ? (
             <EmptyState>
               {page > 1
                 ? "Nothing on this page. Go back to the first one."
                 : filtered
-                  ? "No player matches that. Try a shorter search, or clear the filters."
+                  ? "No player matches those filters."
                   : "No players yet. They appear here as squads are built."}
             </EmptyState>
           ) : (

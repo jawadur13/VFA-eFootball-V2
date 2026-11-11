@@ -15,6 +15,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { RuleTree } from "./rule-tree";
 import { PublishButton } from "./publish-controls";
 import { FilterBar, FilterSelect, SearchInput } from "@/components/ui/filters";
+import { SearchNoMatches } from "@/components/ui/no-matches";
 
 export const metadata = { title: "Rulebook" };
 
@@ -112,12 +113,10 @@ export default async function AdminRulesPage({
         </TabsList>
 
         <TabsContent value="edit" className="flex flex-col gap-4">
-          {tree.length === 0 ? (
-            <EmptyState>
-              {q
-                ? `No point in the draft mentions "${q}".`
-                : "The rulebook is empty. Add a section to begin — it becomes point 1."}
-            </EmptyState>
+          {tree.length === 0 && q ? (
+            <SearchNoMatches query={q} noun="rules" />
+          ) : tree.length === 0 ? (
+            <EmptyState>The rulebook is empty. Add a section to begin — it becomes point 1.</EmptyState>
           ) : null}
 
           {/*
@@ -146,7 +145,9 @@ export default async function AdminRulesPage({
         </TabsContent>
 
         <TabsContent value="preview">
-          {tree.length === 0 ? (
+          {tree.length === 0 && q ? (
+            <SearchNoMatches query={q} noun="rules" />
+          ) : tree.length === 0 ? (
             <EmptyState>Nothing to preview yet.</EmptyState>
           ) : (
             <div className="rounded-xl bg-bg-elev shadow-e1 p-4 sm:p-6">

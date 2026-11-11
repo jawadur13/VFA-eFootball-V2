@@ -11,6 +11,7 @@ import { FilterBar, SearchInput } from "@/components/ui/filters";
 import { carryParams } from "@/lib/list-params";
 import { filterNews, paginate, parseYear, yearOptions } from "@/lib/news-list";
 import { YearChips } from "./year-chips";
+import { SearchNoMatches } from "@/components/ui/no-matches";
 
 export const metadata = { title: "News" };
 
@@ -54,10 +55,12 @@ export default async function NewsPage({
         {/* Hidden while a remembered year is being put back (RememberFilters). */}
         <div data-filter-results="" className="flex flex-col gap-4">
           <RememberFilters id="news" keys={["year"]} />
-          {matching.length === 0 ? (
+          {matching.length === 0 && q && all.length > 0 ? (
+            <SearchNoMatches query={q} noun="articles" filtered={Boolean(year)} />
+          ) : matching.length === 0 ? (
             <EmptyState>
               {filtered ? (
-                "No article matches that. Try a shorter search, or all years."
+                "No article in that year."
               ) : (
                 <>
                   No articles published yet.{" "}

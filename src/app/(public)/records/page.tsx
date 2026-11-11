@@ -21,6 +21,7 @@ import { FilterBar, SearchInput, SortHeader } from "@/components/ui/filters";
 import { matchesText } from "@/lib/filter";
 import { parseListParams } from "@/lib/list-params";
 import { COMPETITION_META } from "@/lib/competitions";
+import { SearchNoMatches } from "@/components/ui/no-matches";
 
 export const metadata = {
   title: "Records",
@@ -497,8 +498,10 @@ export default async function RecordsPage({
 
           <FilterBar params={["q", "sort", "dir"]} search={<SearchInput placeholder="Search clubs" />} />
 
-          {table.length === 0 ? (
-            <EmptyState>No club matches that search.</EmptyState>
+          {table.length === 0 && q ? (
+            <SearchNoMatches query={q} noun="clubs" />
+          ) : table.length === 0 ? (
+            <EmptyState>No clubs on record yet.</EmptyState>
           ) : (
             <ResponsiveTable
               caption="Every club, all-time"

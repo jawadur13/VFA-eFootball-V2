@@ -15,6 +15,7 @@ import { StatsFilters } from "@/components/public/season/stats-filters";
 import { goalsPerMatch } from "@/server/public/leaderboard-facts";
 import { ResponsiveTable, type Column } from "@/components/ui/responsive-table";
 import { matchesText } from "@/lib/filter";
+import { SearchNoMatches } from "@/components/ui/no-matches";
 
 /** Leaderboards for one season — live or archived. */
 export async function StatsView({
@@ -137,11 +138,11 @@ export async function StatsView({
       {/* Hidden while remembered filters are being put back (RememberFilters). */}
       <div data-filter-results="" className="flex flex-col gap-4">
         <RememberFilters id={memoryId} keys={["competition", "team", "metric"]} />
-        {rows.length === 0 ? (
+        {rows.length === 0 && q && all.length > 0 ? (
+          <SearchNoMatches query={q} noun="players" filtered={Boolean(competitionId || teamId)} />
+        ) : rows.length === 0 ? (
           <EmptyState>
-            {q
-              ? `No player on this leaderboard matches "${q}".`
-              : hasPlayerStats
+            {hasPlayerStats
                 ? `No ${METRIC_LABEL[metric].toLowerCase()} recorded yet.`
                 : /*
                     An older season, run before goals and assists were kept per

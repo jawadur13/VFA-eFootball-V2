@@ -15,6 +15,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { FilterBar, FilterSelect, SearchInput } from "@/components/ui/filters";
 import { listCompetitions } from "@/server/public/competitions";
 import { matchesText } from "@/lib/filter";
+import { SearchNoMatches } from "@/components/ui/no-matches";
 
 export const metadata = { title: "Results" };
 
@@ -146,9 +147,18 @@ async function ResultList({
         hideGameweek
         jumpChips
         matches={results}
+        noMatches={
+          q && matches.length === 0 ? (
+            <SearchNoMatches
+              query={q}
+              noun="matches"
+              filtered={Boolean(params.competition || params.season)}
+            />
+          ) : undefined
+        }
         empty={
           filtered ? (
-            "No result matches that. Try a shorter search, or clear the filters."
+            "No result matches those filters."
           ) : (
             <>
               No results recorded yet.{" "}

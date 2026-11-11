@@ -19,6 +19,7 @@ import { matchesText } from "@/lib/filter";
 import { OG_BASE } from "@/lib/og";
 import { SeasonPartnerLine } from "@/components/sponsor/partner";
 import { seasonPartnerShown } from "@/lib/sponsor";
+import { SearchNoMatches } from "@/components/ui/no-matches";
 
 export const metadata = {
   title: "Matchday",
@@ -198,42 +199,49 @@ async function MatchdayLists({
       {/*
         Still to play first: on a matchday the question is what is left, and
         the results are the record of what has already been answered.
+        A search that found nothing at all says so once, not once per list.
       */}
-      <section className="flex flex-col gap-3">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-subtitle font-display text-fg">Still to play</h2>
-          <span className="text-small text-fg-subtle">
-            {toPlay.length} {toPlay.length === 1 ? "match" : "matches"}
-          </span>
-        </div>
-        <MatchList
-          matches={toPlay}
-          grouped={false}
-          empty={
-            filtered
-              ? "No unplayed match matches those filters."
-              : "Every match in this Gameweek has been played."
-          }
-        />
-      </section>
+      {q && matches.length === 0 ? (
+        <SearchNoMatches query={q} noun="matches" filtered={Boolean(params.competition)} />
+      ) : (
+        <>
+          <section className="flex flex-col gap-3">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h2 className="text-subtitle font-display text-fg">Still to play</h2>
+              <span className="text-small text-fg-subtle">
+                {toPlay.length} {toPlay.length === 1 ? "match" : "matches"}
+              </span>
+            </div>
+            <MatchList
+              matches={toPlay}
+              grouped={false}
+              empty={
+                filtered
+                  ? "No unplayed match matches those filters."
+                  : "Every match in this Gameweek has been played."
+              }
+            />
+          </section>
 
-      <section className="flex flex-col gap-3">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-subtitle font-display text-fg">Played</h2>
-          <span className="text-small text-fg-subtle">
-            {played.length} {played.length === 1 ? "result" : "results"}
-          </span>
-        </div>
-        <MatchList
-          matches={played}
-          grouped={false}
-          empty={
-            filtered
-              ? "No result matches those filters."
-              : "Nothing has been played yet in this Gameweek."
-          }
-        />
-      </section>
+          <section className="flex flex-col gap-3">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h2 className="text-subtitle font-display text-fg">Played</h2>
+              <span className="text-small text-fg-subtle">
+                {played.length} {played.length === 1 ? "result" : "results"}
+              </span>
+            </div>
+            <MatchList
+              matches={played}
+              grouped={false}
+              empty={
+                filtered
+                  ? "No result matches those filters."
+                  : "Nothing has been played yet in this Gameweek."
+              }
+            />
+          </section>
+        </>
+      )}
     </div>
   );
 }

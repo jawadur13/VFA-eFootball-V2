@@ -13,6 +13,7 @@ import { JUMP_TARGET, gameweekChip, jumpId } from "@/components/ui/jump-chips.lo
 export function MatchList({
   matches,
   empty,
+  noMatches,
   grouped = true,
   hideGameweek = false,
   contextClub,
@@ -21,6 +22,8 @@ export function MatchList({
   matches: PublicMatch[];
   /** What to say when there is nothing — a sentence, or one with a way out of it. */
   empty: React.ReactNode;
+  /** Shown instead of `empty` when a search found nothing: the shared `SearchNoMatches`. */
+  noMatches?: React.ReactNode;
   grouped?: boolean;
   /** Drop the per-card Gameweek label; the group heading already says it. */
   hideGameweek?: boolean;
@@ -29,7 +32,7 @@ export function MatchList({
   /** A row of "GW1 … GW19" chips over the groups that scroll to each (one list per page). */
   jumpChips?: boolean;
 }) {
-  if (matches.length === 0) return <EmptyState>{empty}</EmptyState>;
+  if (matches.length === 0) return noMatches ?? <EmptyState>{empty}</EmptyState>;
 
   if (!grouped) {
     return (

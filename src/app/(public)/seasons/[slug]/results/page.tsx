@@ -11,6 +11,7 @@ import { Pagination, parsePage } from "@/components/public/pagination";
 import { paginate } from "@/lib/news-list";
 import { FilterBar, FilterSelect, SearchInput } from "@/components/ui/filters";
 import { matchesText } from "@/lib/filter";
+import { SearchNoMatches } from "@/components/ui/no-matches";
 
 const PER_PAGE = 40;
 
@@ -109,6 +110,11 @@ async function ArchivedResultList({
         hideGameweek
         jumpChips
         matches={rows}
+        noMatches={
+          q && matches.length === 0 ? (
+            <SearchNoMatches query={q} noun="matches" filtered={Boolean(query.competition)} />
+          ) : undefined
+        }
         empty={
           filtered
             ? "No match in this season matches those filters."
