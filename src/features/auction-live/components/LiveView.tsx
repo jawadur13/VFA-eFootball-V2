@@ -9,6 +9,7 @@ import { LotCard } from "./LotCard";
 import { ClubTable } from "./ClubTable";
 import { BidHistory } from "./BidHistory";
 import { UpcomingSkeleton, UpcomingView } from "./UpcomingView";
+import { AuctionPartnerBar, ProjectorPartner } from "./PartnerBar";
 
 export function LiveView() {
   const [lang, toggle] = useLiveLang();
@@ -69,10 +70,12 @@ export function LiveLayout({ snap, serverNow, lang }: { snap: Snapshot; serverNo
   return (
     <>
       <LotCard snap={snap} serverNow={serverNow} lang={lang} showCountdownOnPhone projector />
+      <AuctionPartnerBar lang={lang} />
       <div className="grid gap-4 lg:grid-cols-[2fr_1fr] min-[1920px]:gap-6 min-[1920px]:[&_ol]:text-body min-[1920px]:[&_table]:text-body">
         <ClubTable clubs={snap.clubs} highlight={lot?.top_team_id ?? undefined} lang={lang} />
         <BidHistory snap={snap} lang={lang} />
       </div>
+      <ProjectorPartner lang={lang} />
     </>
   );
 }

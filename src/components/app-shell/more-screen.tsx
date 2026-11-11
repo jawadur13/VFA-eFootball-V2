@@ -10,6 +10,7 @@ import {
   CalendarDays,
   ChartColumn,
   ChevronRight,
+  ExternalLink,
   Gavel,
   LayoutDashboard,
   ListOrdered,
@@ -34,6 +35,9 @@ import { listCompetitions } from "@/server/public/competitions";
 import { LanguageToggle } from "@/components/public/language-toggle";
 import { Tr } from "@/components/public/tr";
 import { AuctionBidRow } from "./auction-bid-row";
+import { CashlyMark } from "@/components/sponsor/cashly-mark";
+import { PartnerLink } from "@/components/sponsor/partner";
+import { SPONSOR, sponsorShown } from "@/lib/sponsor";
 
 /*
   The More screen (spec §4.3): in the app there is no footer, so everything the
@@ -199,6 +203,26 @@ async function AccountRows() {
   );
 }
 
+/** The partner: one row, to Cashly in a new tab (src/lib/sponsor.ts). */
+function PartnerRow() {
+  return (
+    <li>
+      <PartnerLink
+        ownFocus
+        className="flex min-h-14 items-center gap-3 px-4 py-2 text-body text-fg transition-colors hover:bg-bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset">
+        <CashlyMark animate className="size-8 rounded-lg" />
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="truncate font-semibold tracking-tight">{SPONSOR.name}</span>
+          <span className="truncate text-small text-fg-muted">
+            <Tr en="Official partner · Your money, beautifully clear" />
+          </span>
+        </span>
+        <ExternalLink className="size-5 shrink-0 text-fg-subtle" aria-hidden="true" />
+      </PartnerLink>
+    </li>
+  );
+}
+
 function SignOutRow() {
   return (
     <li>
@@ -253,6 +277,12 @@ export function MoreScreen() {
           <AccountRows />
         </Suspense>
       </Group>
+
+      {sponsorShown("moreScreen") ? (
+        <Group id="partner" heading="Our partner">
+          <PartnerRow />
+        </Group>
+      ) : null}
 
       <section aria-labelledby="more-about" className="flex flex-col gap-2 px-4">
         <h2 id="more-about" className="text-small font-medium tracking-wide text-fg-subtle uppercase">

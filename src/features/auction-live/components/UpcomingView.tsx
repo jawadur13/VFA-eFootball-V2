@@ -7,6 +7,8 @@ import { digits, L, type Lang } from "../lib/i18n";
 import { ClubTable } from "./ClubTable";
 import { usePrevSeasonStats } from "../client/prev-stats";
 import { ChipGroup } from "@/components/ui/toggle-chip";
+import { AuctionPartnerBar } from "./PartnerBar";
+import { sponsorShown } from "@/lib/sponsor";
 
 const POSITIONS: Position[] = ["GK", "DF", "MF", "FW"];
 const OTHER = "__other__";
@@ -21,6 +23,8 @@ export function UpcomingSkeleton({ lang }: { lang: Lang }) {
     <div className="flex min-h-svh flex-col gap-6">
       <p role="status" className="sr-only">{L[lang].loading}</p>
       <div aria-hidden className="h-[160px] animate-pulse rounded-2xl bg-bg-elev motion-reduce:animate-none" />
+      {/* The partner bar's place (PartnerBar.tsx), so it does not push the table down when it arrives. */}
+      {sponsorShown("auctionBar") ? <div aria-hidden className="h-14 rounded-xl bg-bg-elev" /> : null}
       <div aria-hidden className="h-[640px] animate-pulse rounded-xl bg-bg-elev motion-reduce:animate-none" />
     </div>
   );
@@ -71,6 +75,8 @@ export function UpcomingView({ snap, lang, highlight }: { snap: Snapshot; lang: 
           · {n(String(pool.length))} {t.players}
         </p>
       </section>
+
+      <AuctionPartnerBar lang={lang} />
 
       <div className="grid gap-4 lg:grid-cols-[2fr_1fr]">
         <ClubTable clubs={snap.clubs} highlight={highlight} lang={lang} />

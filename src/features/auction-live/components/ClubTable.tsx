@@ -2,17 +2,24 @@ import { Check } from "lucide-react";
 import { ClubBadge } from "@/components/public/team-crest";
 import { formatCR } from "../lib/engine";
 import type { ClubRow } from "../lib/snapshot";
-import { digits, L, type Lang } from "../lib/i18n";
+import { digits, fill, L, type Lang } from "../lib/i18n";
+import { SPONSOR, sponsorShown } from "@/lib/sponsor";
+import { CashlyMark } from "@/components/sponsor/cashly-mark";
+import { PartnerLink } from "@/components/sponsor/partner";
 
 export function ClubTable({ clubs, highlight, lang }: { clubs: ClubRow[]; highlight?: string; lang: Lang }) {
   const t = L[lang];
   const n = (v: string) => digits(v, lang);
+  const partner = sponsorShown("clubTable");
   return (
     <div className="overflow-x-auto rounded-xl bg-bg-elev shadow-e1">
       <table className="w-full text-small">
         <caption className="sr-only">{t.clubs}</caption>
         <thead className="text-fg-subtle"><tr>
-          <th scope="col" className="px-4 py-2 text-left">{t.clubs}</th><th scope="col" className="px-2 text-right">{t.money}</th>
+          <th scope="col" className="px-4 py-2 text-left">{t.clubs}</th><th scope="col" className="px-2 text-right">
+            {/* From sm only: at 360 the mark would widen the column, so a phone has it in the legend line alone. */}
+            {partner ? <CashlyMark className="mr-1 hidden size-3.5 align-[-2px] sm:inline-block" /> : null}{t.money}
+          </th>
           <th scope="col" className="px-2 text-right">{t.maxBid}</th><th scope="col" className="px-2 text-right">{t.squad}</th><th scope="col" className="px-4 text-right">{t.gk}</th>
         </tr></thead>
         <tbody>{clubs.map((c) => (
@@ -36,6 +43,15 @@ export function ClubTable({ clubs, highlight, lang }: { clubs: ClubRow[]; highli
         </tbody>
       </table>
       <p className="px-4 pb-3 text-small text-fg-subtle">{t.legend}</p>
+      {partner ? (
+        <PartnerLink
+          newTab={t.newTab}
+          className="mx-4 mb-3 flex w-fit items-center gap-1.5 rounded-md text-small text-fg-subtle transition-colors hover:text-fg"
+        >
+          <CashlyMark className="size-4" />
+          {fill(t.partnerLegend, { name: SPONSOR.name })}
+        </PartnerLink>
+      ) : null}
     </div>
   );
 }

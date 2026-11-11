@@ -8,6 +8,8 @@ import { SITE_GROUPS } from "@/components/web-shell/nav-model";
 import { getSiteCompetitions } from "@/components/web-shell/site-data";
 import { LanguageToggle } from "@/components/public/language-toggle";
 import { Tr, TrNav } from "@/components/public/tr";
+import { PartnerLink, PartnerLockup } from "@/components/sponsor/partner";
+import { SPONSOR, sponsorShown } from "@/lib/sponsor";
 
 /**
  * The copyright year.
@@ -57,6 +59,18 @@ export async function SiteFooter() {
   return (
     <footer className="mt-8 border-t border-border bg-bg-elev pb-24 sm:pb-0 app:hidden">
       <div className={`${PAGE_FRAME} flex flex-col gap-5 py-5 wide:gap-8 wide:py-10`}>
+        {/* The partner, above the link groups (src/lib/sponsor.ts). */}
+        {sponsorShown("footer") ? (
+          <div className="border-b border-border pb-5 wide:pb-8">
+            <PartnerLink className="flex w-fit flex-wrap items-center gap-x-5 gap-y-1 rounded-lg">
+              <PartnerLockup animate />
+              <span className="text-body text-fg-muted">
+                <Tr en={SPONSOR.line} />
+              </span>
+            </PartnerLink>
+          </div>
+        ) : null}
+
         <div className="grid grid-cols-1 gap-4 wide:grid-cols-2 wide:gap-8 wide:lg:grid-cols-4">
           <div className="flex flex-col gap-1 wide:gap-3">
             <Link

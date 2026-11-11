@@ -61,6 +61,18 @@
   --brand-gold: #f4c542;
 
   /*
+    The partner's mark (Cashly, src/lib/sponsor.ts), copied from its own brand
+    file: a navy tile, a gold "C" and a white coin. Used by the mark only, and
+    the gold as an accent edge on partner cards — never as VFA text colour.
+    The gold arc holds 3:1 against the tile and every surface the mark sits on
+    (scripts/contrast-check.mjs).
+  */
+  --cashly-navy-from: #0f172a;
+  --cashly-navy-to: #1e3a8a;
+  --cashly-gold: #d4b483;
+  --cashly-coin: #f1f5f9;
+
+  /*
     Surfaces — a three-step ramp, each step ~1.26 lighter than the one below.
 
     Wide enough that a card is visible because it is lighter than the page,
@@ -211,6 +223,8 @@
   --color-brand-2: var(--brand-primary-2);
   --color-accent-blue: var(--brand-accent-blue);
   --color-gold: var(--brand-gold);
+  --color-cashly-gold: var(--cashly-gold);
+  --color-cashly-coin: var(--cashly-coin);
 
   --color-bg: var(--bg);
   --color-bg-elev: var(--bg-elev);
@@ -972,3 +986,86 @@ html[data-nav-pending] [data-pending-region] {
   /* Animations and transitions are already stopped site-wide (above). */
 }
 /* --- end Season 09 auction explainer --- */
+
+/*
+  The partner (Cashly). The mark draws itself once when it scrolls into view —
+  the gold arc, then the coin dropping into the C's opening — and a partner
+  card catches one soft shine on entering view, and again on hover with a
+  mouse. `data-in` is set once by an IntersectionObserver (cashly-mark.tsx);
+  nothing loops. Under reduced motion none of it runs: the mark is static and
+  the shine stays off-card.
+*/
+.partner-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.partner-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    105deg,
+    transparent 30%,
+    color-mix(in srgb, var(--cashly-gold) 14%, transparent) 50%,
+    transparent 70%
+  );
+  transform: translateX(-100%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cashly-mark[data-in] .cashly-arc {
+    stroke-dasharray: 100 110;
+    animation: cashly-arc-draw 600ms cubic-bezier(0.2, 0, 0, 1) both;
+  }
+  .cashly-mark[data-in] .cashly-coin {
+    animation: cashly-coin-drop 250ms cubic-bezier(0.34, 1.56, 0.64, 1) 600ms both;
+  }
+  /* `backwards`, not `both`: once swept, the shine is back off-card for the hover. */
+  .partner-card[data-in]::after {
+    animation: cashly-shine 900ms ease-out 200ms backwards;
+  }
+  /* Hover sweeps across; leaving snaps it back off-card unseen (no transition out). */
+  @media (hover: hover) and (pointer: fine) {
+    .partner-card:hover::after {
+      transform: translateX(100%);
+      transition: transform 900ms ease-out;
+    }
+  }
+}
+@keyframes cashly-arc-draw {
+  0% {
+    stroke-dashoffset: 101;
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+@keyframes cashly-coin-drop {
+  0% {
+    transform: translateY(-10px);
+    opacity: 0;
+  }
+  70% {
+    transform: translateY(1.5px);
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes cashly-shine {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
