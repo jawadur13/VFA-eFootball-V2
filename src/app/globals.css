@@ -549,13 +549,22 @@ html:not([data-shell="app"]):has([data-live-strip]) {
 }
 
 /*
-  Scroll chaining. A sheet or a sideways row that reaches its end stops
-  there instead of dragging the page (or, sideways, the browser's back
-  gesture) along with it.
+  Scroll chaining. A sheet that reaches its end stops there instead of
+  dragging the page along with it.
 */
-[data-shell="app"] :is([data-slot="sheet-content"], [role="dialog"]) :is(.overflow-y-auto, .overflow-auto),
-[data-shell="app"] :is(.overflow-x-auto, .overflow-x-scroll) {
+[data-shell="app"] :is([data-slot="sheet-content"], [role="dialog"]) :is(.overflow-y-auto, .overflow-auto) {
   overscroll-behavior: contain;
+}
+
+/*
+  A sideways row (wide tables, chip rows) contains only the sideways axis, so
+  reaching its end never triggers the browser's back gesture. It must not
+  contain the vertical axis: such a row is still a scroll container, and with
+  `overscroll-behavior-y: contain` a vertical swipe that starts on it is kept
+  from reaching the page, so the page cannot be scrolled from a table.
+*/
+[data-shell="app"] :is(.overflow-x-auto, .overflow-x-scroll) {
+  overscroll-behavior-x: contain;
 }
 
 /*
