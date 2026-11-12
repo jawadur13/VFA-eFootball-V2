@@ -6,6 +6,7 @@ import { PressFeedback } from "@/components/app-shell/press-feedback";
 import { PullToRefresh } from "@/components/app-shell/pull-to-refresh";
 import { NavigationProgress } from "@/components/navigation-progress";
 import { ShellScript } from "@/components/shell-script";
+import { RestoringScript } from "@/components/ui/restoring-script";
 import { Toaster } from "@/components/ui/sonner";
 import { SITE_URL } from "@/lib/site-url";
 import { DEFAULT_OG_IMAGE, OG_BASE } from "@/lib/og";
@@ -164,6 +165,8 @@ export default function RootLayout({
       <head>
         {/* Installed app or browser tab, decided before first paint (spec §4.1). */}
         <ShellScript />
+        {/* Remembered filters on their way (lib/filter-memory.ts): the list waits instead of flashing. */}
+        <RestoringScript />
       </head>
       <body className="min-h-full flex flex-col bg-bg text-fg-body">
         {/*

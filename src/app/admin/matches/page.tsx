@@ -22,6 +22,7 @@ import { legLabel } from "@/lib/tie";
 import { Pagination, parsePage } from "@/components/public/pagination";
 import { MatchSortHeaders } from "./match-sort-headers";
 import { listHref, withFrom } from "./match-nav";
+import { SearchNoMatches } from "@/components/ui/no-matches";
 
 export const metadata = { title: "Matches" };
 
@@ -88,7 +89,9 @@ export default async function AdminMatchesPage({
     );
   }
 
-  const [{ data: competitions }, { data: gameweeks }] = await Promise.all([
+  // `inSeason`: every match this season, unfiltered, so an empty search
+  // result can tell "nothing matched" from "there is nothing yet".
+  const [{ data: competitions }, { data: gameweeks }, { count: inSeason }] = await Promise.all([
     supabase
       .from("competitions")
       .select("id, code, name")
@@ -98,7 +101,12 @@ export default async function AdminMatchesPage({
       .select("id, number, name")
       .eq("season_id", season.id)
       .order("number"),
+    supabase
+      .from("matches")
+      .select("id, competitions!inner(season_id)", { count: "exact", head: true })
+      .eq("competitions.season_id", season.id),
   ]);
+  const hasAny = (inSeason ?? 0) > 0;
 
   let query = supabase
     .from("matches")
@@ -253,136 +261,36 @@ export default async function AdminMatchesPage({
         }))}
       />
 
-      {/* Phones get a card per match with one big button; the table starts at sm. */}
-      <ul className="flex flex-col gap-3 sm:hidden">
-        {pageRows.length > 0 ? (
-          pageRows.map((match) => {
-            const cardContext = [
-              match.competitions?.code,
-              match.gameweeks ? `GW${match.gameweeks.number}` : null,
-              match.stages?.name,
-              legLabel(match),
-            ]
-              .filter(Boolean)
-              .join(" · ");
-            const canScore = canEnterResults && !match.is_two_legged;
-            return (
-              <li
-                key={match.id}
-                className="flex flex-col gap-3 rounded-xl bg-bg-elev p-4 shadow-e1"
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <p className="min-w-0 break-words font-medium text-fg">
-                    {match.home?.name ?? "TBD"} vs {match.away?.name ?? "TBD"}
-                  </p>
-                  <Badge
-                    variant={
-                      match.status === "played" ? "default" : "secondary"
-                    }
-                  >
-                    {statusLabel(match.status)}
-                  </Badge>
-                </div>
-                <p className="text-small text-fg-muted">
-                  {cardContext || "—"}
-                  {match.status === "played"
-                    ? ` · ${match.home_score ?? "–"}–${match.away_score ?? "–"}`
-                    : ""}
-                  {match.is_two_legged ? " · tie, scored on its legs" : ""}
-                </p>
-                <Button asChild className="w-full" variant={canScore ? "default" : "outline"}>
-                  <Link href={matchHref(match.id)}>
-                    {canScore
-                      ? match.status === "played"
-                        ? "Edit result"
-                        : "Enter result"
-                      : "Open"}
-                  </Link>
-                </Button>
-              </li>
-            );
-          })
-        ) : (
-          <li className="rounded-xl bg-bg-elev shadow-e1">
-            <EmptyState>
-              {page > 1
-                ? "Nothing on this page. Go back to the first one."
-                : filtered
-                  ? "No match for those filters. Clear them to see the whole season."
-                  : "No matches in this season yet."}
-            </EmptyState>
-          </li>
-        )}
-      </ul>
-
-      <div className="hidden overflow-x-auto rounded-xl bg-bg-elev shadow-e1 sm:block">
-        <Table>
-          <TableHeader>
-            <MatchSortHeaders />
-          </TableHeader>
-          <TableBody>
+      {search && hasAny && rows.length === 0 ? (
+        <SearchNoMatches
+          query={search}
+          noun="matches"
+          filtered={Boolean(params.competition || params.status || params.gameweek)}
+        />
+      ) : (
+        <>
+          {/* Phones get a card per match with one big button; the table starts at sm. */}
+          <ul className="flex flex-col gap-3 sm:hidden">
             {pageRows.length > 0 ? (
               pageRows.map((match) => {
-                const round = match.rounds
-                  ? (match.rounds.label ?? `Round ${match.rounds.number}`)
-                  : null;
-                const context = [
+                const cardContext = [
+                  match.competitions?.code,
+                  match.gameweeks ? `GW${match.gameweeks.number}` : null,
                   match.stages?.name,
-                  round,
                   legLabel(match),
-                  match.groups?.name,
                 ]
                   .filter(Boolean)
                   .join(" · ");
+                const canScore = canEnterResults && !match.is_two_legged;
                 return (
-                  <TableRow key={match.id}>
-                    <TableCell>
-                      <Badge variant="outline">
-                        {match.competitions?.code}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>
-                      <Link
-                        href={matchHref(match.id)}
-                        className="font-medium text-fg hover:underline"
-                      >
-                        {match.home?.name ?? "TBD"} vs{" "}
-                        {match.away?.name ?? "TBD"}
-                      </Link>
-                      {/*
-                        A tie is a bracket node, not a game. Saying so here is
-                        what stops an admin opening it expecting a score box —
-                        the scores are on the two legs, which are rows of their
-                        own further down the list.
-                      */}
-                      {match.is_two_legged ? (
-                        <span className="ml-2 text-small text-fg-subtle">
-                          tie · scored on its legs
-                        </span>
-                      ) : null}
-                      {deciders.has(match.id) ? (
-                        <span className="ml-2 text-small text-fg-subtle">
-                          supermatch
-                        </span>
-                      ) : null}
-                    </TableCell>
-                    <TableCell className="text-fg-muted">
-                      {context || "—"}
-                    </TableCell>
-                    <TableCell className="text-fg-muted">
-                      {match.gameweeks ? `GW${match.gameweeks.number}` : "—"}
-                    </TableCell>
-                    <TableCell className="tnum text-center text-fg">
-                      {match.status === "played"
-                        ? `${match.home_score ?? "–"}–${match.away_score ?? "–"}`
-                        : "—"}
-                      {match.is_two_legged && match.status === "played" ? (
-                        <span className="block text-small text-fg-subtle">
-                          agg{match.decider_match_id ? ", supermatch" : ""}
-                        </span>
-                      ) : null}
-                    </TableCell>
-                    <TableCell>
+                  <li
+                    key={match.id}
+                    className="flex flex-col gap-3 rounded-xl bg-bg-elev p-4 shadow-e1"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <p className="min-w-0 break-words font-medium text-fg">
+                        {match.home?.name ?? "TBD"} vs {match.away?.name ?? "TBD"}
+                      </p>
                       <Badge
                         variant={
                           match.status === "played" ? "default" : "secondary"
@@ -390,37 +298,147 @@ export default async function AdminMatchesPage({
                       >
                         {statusLabel(match.status)}
                       </Badge>
-                    </TableCell>
-                    <TableCell className={ACTION_CELL}>
-                      <Button asChild variant="ghost" size="sm">
-                        <Link href={matchHref(match.id)}>
-                          {canEnterResults && !match.is_two_legged
-                            ? match.status === "played"
-                              ? "Edit result"
-                              : "Enter result"
-                            : "Open"}
-                        </Link>
-                      </Button>
-                    </TableCell>
-                  </TableRow>
+                    </div>
+                    <p className="text-small text-fg-muted">
+                      {cardContext || "—"}
+                      {match.status === "played"
+                        ? ` · ${match.home_score ?? "–"}–${match.away_score ?? "–"}`
+                        : ""}
+                      {match.is_two_legged ? " · tie, scored on its legs" : ""}
+                    </p>
+                    <Button asChild className="w-full" variant={canScore ? "default" : "outline"}>
+                      <Link href={matchHref(match.id)}>
+                        {canScore
+                          ? match.status === "played"
+                            ? "Edit result"
+                            : "Enter result"
+                          : "Open"}
+                      </Link>
+                    </Button>
+                  </li>
                 );
               })
             ) : (
-              <TableRow>
-                <TableCell colSpan={7} className="p-0">
-                  <EmptyState>
-                    {page > 1
-                      ? "Nothing on this page. Go back to the first one."
-                      : filtered
-                        ? "No match for those filters. Clear them to see the whole season."
-                        : "No matches in this season yet."}
-                  </EmptyState>
-                </TableCell>
-              </TableRow>
+              <li className="rounded-xl bg-bg-elev shadow-e1">
+                <EmptyState>
+                  {page > 1
+                    ? "Nothing on this page. Go back to the first one."
+                    : filtered && hasAny
+                      ? "No match for those filters. Clear them to see the whole season."
+                      : "No matches in this season yet."}
+                </EmptyState>
+              </li>
             )}
-          </TableBody>
-        </Table>
-      </div>
+          </ul>
+
+          <div className="hidden overflow-x-auto rounded-xl bg-bg-elev shadow-e1 sm:block">
+            <Table>
+              <TableHeader>
+                <MatchSortHeaders />
+              </TableHeader>
+              <TableBody>
+                {pageRows.length > 0 ? (
+                  pageRows.map((match) => {
+                    const round = match.rounds
+                      ? (match.rounds.label ?? `Round ${match.rounds.number}`)
+                      : null;
+                    const context = [
+                      match.stages?.name,
+                      round,
+                      legLabel(match),
+                      match.groups?.name,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ");
+                    return (
+                      <TableRow key={match.id}>
+                        <TableCell>
+                          <Badge variant="outline">
+                            {match.competitions?.code}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>
+                          <Link
+                            href={matchHref(match.id)}
+                            className="font-medium text-fg hover:underline"
+                          >
+                            {match.home?.name ?? "TBD"} vs{" "}
+                            {match.away?.name ?? "TBD"}
+                          </Link>
+                          {/*
+                            A tie is a bracket node, not a game. Saying so here is
+                            what stops an admin opening it expecting a score box —
+                            the scores are on the two legs, which are rows of their
+                            own further down the list.
+                          */}
+                          {match.is_two_legged ? (
+                            <span className="ml-2 text-small text-fg-subtle">
+                              tie · scored on its legs
+                            </span>
+                          ) : null}
+                          {deciders.has(match.id) ? (
+                            <span className="ml-2 text-small text-fg-subtle">
+                              supermatch
+                            </span>
+                          ) : null}
+                        </TableCell>
+                        <TableCell className="text-fg-muted">
+                          {context || "—"}
+                        </TableCell>
+                        <TableCell className="text-fg-muted">
+                          {match.gameweeks ? `GW${match.gameweeks.number}` : "—"}
+                        </TableCell>
+                        <TableCell className="tnum text-center text-fg">
+                          {match.status === "played"
+                            ? `${match.home_score ?? "–"}–${match.away_score ?? "–"}`
+                            : "—"}
+                          {match.is_two_legged && match.status === "played" ? (
+                            <span className="block text-small text-fg-subtle">
+                              agg{match.decider_match_id ? ", supermatch" : ""}
+                            </span>
+                          ) : null}
+                        </TableCell>
+                        <TableCell>
+                          <Badge
+                            variant={
+                              match.status === "played" ? "default" : "secondary"
+                            }
+                          >
+                            {statusLabel(match.status)}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className={ACTION_CELL}>
+                          <Button asChild variant="ghost" size="sm">
+                            <Link href={matchHref(match.id)}>
+                              {canEnterResults && !match.is_two_legged
+                                ? match.status === "played"
+                                  ? "Edit result"
+                                  : "Enter result"
+                                : "Open"}
+                            </Link>
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })
+                ) : (
+                  <TableRow>
+                    <TableCell colSpan={7} className="p-0">
+                      <EmptyState>
+                        {page > 1
+                          ? "Nothing on this page. Go back to the first one."
+                          : filtered && hasAny
+                            ? "No match for those filters. Clear them to see the whole season."
+                            : "No matches in this season yet."}
+                      </EmptyState>
+                    </TableCell>
+                  </TableRow>
+                )}
+              </TableBody>
+            </Table>
+          </div>
+        </>
+      )}
 
       {/* Every filter carried across, so paging never quietly widens the list. */}
       <Pagination

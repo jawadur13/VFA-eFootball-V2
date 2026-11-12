@@ -51,6 +51,7 @@ export const PAIRS = [
   // App-bar titles (generic ones; club and player names are never translated)
   ["Seasons", "সিজন"],
   ["Search", "খুঁজুন"],
+  ["Search the site", "সাইটে খুঁজুন"],
   ["Club", "ক্লাব"],
   ["Player", "প্লেয়ার"],
   ["Manager", "ম্যানেজার"],
@@ -74,10 +75,44 @@ export const PAIRS = [
     "A competitive eFootball organisation — leagues, cups and tournaments, run properly.",
     "একটি প্রতিযোগিতামূলক eFootball সংগঠন — লিগ, কাপ ও টুর্নামেন্ট, গুছিয়ে পরিচালিত।",
   ],
+  // Site search (/search, the header box)
+  ["Clubs, players, managers, news", "ক্লাব, প্লেয়ার, ম্যানেজার, খবর"],
+  ["Clubs, players, managers and news — all at once.", "ক্লাব, প্লেয়ার, ম্যানেজার আর খবর — একসাথে।"],
+  ["Clear search", "খোঁজ মুছুন"],
+  ["Suggestions", "পরামর্শ"],
+  ["1 suggestion", "১টি পরামর্শ"],
+  ["{n} suggestions", "{n}টি পরামর্শ"],
+  ["Recent searches", "সাম্প্রতিক খোঁজ"],
+  ["Clear all", "সব মুছুন"],
+  ["Remove “{q}” from recent searches", "সাম্প্রতিক খোঁজ থেকে “{q}” সরান"],
+  ["Type a name to search.", "খুঁজতে একটি নাম লিখুন।"],
+  [
+    "A single letter matches almost everything — try two or more.",
+    "একটি অক্ষরে প্রায় সবই মিলে যায় — দুই বা তার বেশি অক্ষর লিখুন।",
+  ],
+  ["{n} results for “{q}”.", "“{q}”-এর জন্য {n}টি ফলাফল।"],
+  ["{n} result for “{q}”.", "“{q}”-এর জন্য {n}টি ফলাফল।"],
+  ["{n} results", "{n}টি ফলাফল"],
+  ["{n} result", "{n}টি ফলাফল"],
+  ["See all {n}", "সব {n}টি দেখুন"],
+  ["All players", "সব প্লেয়ার"],
+  ["All managers", "সব ম্যানেজার"],
+  ["All news", "সব খবর"],
   // Language toggle
   ["Language", "ভাষা"],
   ["বাংলা", "English"],
   ["Switch to English", "English-এ দেখুন"],
+  // Long pages and lists (U4): my club, back to top, jump-to chips, remembered filters
+  ["Your club", "আপনার ক্লাব"],
+  ["Your club's match", "আপনার ক্লাবের ম্যাচ"],
+  ["Jump to my club", "আমার ক্লাবে যান"],
+  ["Back to top", "উপরে ফিরে যান"],
+  ["Jump to gameweek", "গেমউইকে যান"],
+  ["Jump to season", "সিজনে যান"],
+  ["Position", "পজিশন"],
+  ["All positions", "সব পজিশন"],
+  ["Filters restored", "ফিল্টার ফিরিয়ে আনা হয়েছে"],
+  ["Reset", "রিসেট"],
   // Off-season empty state
   ["Between seasons", "দুই সিজনের মাঝখানে"],
   ["{season} has finished", "{season} শেষ হয়েছে"],
@@ -110,6 +145,21 @@ export const PAIRS = [
   ["Visit {name} →", "{name} দেখুন →"],
   ["(opens in a new tab)", "(নতুন ট্যাবে খুলবে)"],
   ["{season} · Official partner: {name}", "{season} · অফিসিয়াল পার্টনার: {name}"],
+  // The one "no matches" message on every search box (lib/no-matches.ts).
+  // The query stays exactly as typed; only the words around it change.
+  ["Nothing matches “{q}”.", "“{q}”-এর সঙ্গে কিছুই মেলেনি।"],
+  ["No players match “{q}”.", "“{q}”-এর সঙ্গে কোনো প্লেয়ার মেলেনি।"],
+  ["No clubs match “{q}”.", "“{q}”-এর সঙ্গে কোনো ক্লাব মেলেনি।"],
+  ["No managers match “{q}”.", "“{q}”-এর সঙ্গে কোনো ম্যানেজার মেলেনি।"],
+  ["No articles match “{q}”.", "“{q}”-এর সঙ্গে কোনো খবর মেলেনি।"],
+  ["No matches found for “{q}”.", "“{q}”-এর সঙ্গে কোনো ম্যাচ মেলেনি।"],
+  ["No admins match “{q}”.", "“{q}”-এর সঙ্গে কোনো অ্যাডমিন মেলেনি।"],
+  ["No rules match “{q}”.", "“{q}”-এর সঙ্গে কোনো নিয়ম মেলেনি।"],
+  ["Try fewer letters or check spelling.", "কম অক্ষর লিখে দেখুন বা বানান মিলিয়ে নিন।"],
+  ["Other filters are still on.", "অন্য ফিল্টারগুলোও চালু আছে।"],
+  ["Search the pool", "পুলে প্লেয়ার খুঁজুন"],
+  // Search counts ("3 of 489")
+  ["{shown} of {total}", "{total}টির মধ্যে {shown}টি"],
 ] as const satisfies ReadonlyArray<readonly [string, string]>;
 
 const BN = new Map<string, string>(PAIRS);

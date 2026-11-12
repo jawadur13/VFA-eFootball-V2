@@ -29,7 +29,7 @@ export default async function ArchivedStatsPage({
 
   return (
     <div className="flex flex-col gap-6">
-      <StatsView seasonId={season.id} params={query} />
+      <StatsView seasonId={season.id} memoryId={`stats:${slug}`} params={query} />
     </div>
   );
 }

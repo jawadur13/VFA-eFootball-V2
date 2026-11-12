@@ -8,7 +8,9 @@ import { EmptyState } from "@/components/public/empty-state";
 import { Pagination, parsePage } from "@/components/public/pagination";
 import { Badge } from "@/components/ui/badge";
 import { formatLeague } from "@/lib/league-time";
-import { carryParams } from "@/lib/list-params";
+import { carryParams, firstPageHref } from "@/lib/list-params";
+import { SearchNoMatches } from "@/components/ui/no-matches";
+import Link from "next/link";
 
 export const metadata = { title: "Assistant" };
 
@@ -47,7 +49,6 @@ export default async function AdminChatPage({
     chatSummary(),
   ]);
 
-  const filtered = Boolean(params.q || params.outcome);
 
   return (
     <div className="flex flex-col gap-6">
@@ -87,10 +88,20 @@ export default async function AdminChatPage({
         />
       </FilterBar>
 
-      {rows.length === 0 ? (
+      {rows.length === 0 && page > 1 ? (
         <EmptyState>
-          {filtered
-            ? "Nothing matches that."
+          Nothing on this page.{" "}
+          <Link href={firstPageHref("/admin/chat", params)} className="text-accent-blue hover:underline">
+            Back to the first page
+          </Link>
+          .
+        </EmptyState>
+      ) : rows.length === 0 && params.q?.trim() && summary.total > 0 ? (
+        <SearchNoMatches query={params.q} filtered={Boolean(params.outcome)} />
+      ) : rows.length === 0 ? (
+        <EmptyState>
+          {params.outcome
+            ? "Nothing matches that outcome."
             : "Nobody has asked the assistant anything yet."}
         </EmptyState>
       ) : (

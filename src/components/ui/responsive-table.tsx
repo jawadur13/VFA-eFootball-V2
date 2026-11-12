@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { EmptyState } from "@/components/public/empty-state";
+import { MyClubTag } from "@/components/public/my-club";
 import { cn } from "@/lib/utils";
 import { ResponsiveTableFrame } from "./responsive-table-frame";
 import { Surface } from "./surface";
@@ -68,6 +69,7 @@ export function ResponsiveTable<R>({
   rowLabel,
   emptyText = "Nothing to show yet.",
   sort,
+  rowClub,
   className,
 }: {
   columns: Column<R>[];
@@ -82,6 +84,12 @@ export function ResponsiveTable<R>({
   rowLabel?: (row: R) => string;
   emptyText?: ReactNode;
   sort?: SortState;
+  /**
+   * The club a row belongs to. The signed-in manager's own club is then
+   * picked out (an accent edge and an sr-only "Your club", see `MyClubTag`),
+   * and `JumpToMyClub` can find the row.
+   */
+  rowClub?: (row: R) => string | null | undefined;
   className?: string;
 }) {
   if (rows.length === 0) {
@@ -116,8 +124,9 @@ export function ResponsiveTable<R>({
         <ul aria-label={caption} className={cn("flex flex-col gap-2", toggle?.cards)}>
           {rows.map((row) => {
             const href = rowHref?.(row);
+            const club = rowClub?.(row) ?? undefined;
             return (
-              <li key={rowKey(row)}>
+              <li key={rowKey(row)} data-club-row={club}>
                 {href ? (
                   <Link
                     href={href}
@@ -129,20 +138,23 @@ export function ResponsiveTable<R>({
                 ) : (
                   renderCard(row)
                 )}
+                {club ? <MyClubTag clubs={[club]} /> : null}
               </li>
             );
           })}
         </ul>
       ) : null}
 
-      <Surface pad="none" className={cn("overflow-hidden", toggle?.table)}>
+      {/*
+        `overflow-clip`, not `hidden`: a hidden box is a scroll container, and
+        the sticky header copy inside (ResponsiveTableFrame) would stick to it
+        instead of the page. Clip keeps the rounded corners without that.
+      */}
+      <Surface pad="none" className={cn("overflow-clip", toggle?.table)}>
         <ResponsiveTableFrame
           label={caption}
-          className="group/rt overflow-x-auto data-[more=true]:[mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)]"
-        >
-          <table className="tnum w-full border-collapse text-body">
-            <caption className="sr-only">{caption}</caption>
-            <thead>
+          tableClassName="tnum w-full border-collapse text-body"
+          head={
               <tr className="h-10 border-b border-border [--rt-sticky-bg:var(--bg-elev)]">
                 {columns.map((col) => (
                   <th
@@ -166,12 +178,17 @@ export function ResponsiveTable<R>({
                   </th>
                 ))}
               </tr>
-            </thead>
+          }
+          columnsKey={columns.map((col) => col.key).join("|")}
+          className="group/rt overflow-x-auto"
+          fadeClassName="data-[more=true]:[mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)]"
+        >
             <tbody>
               {rows.map((row) => {
                 const href = rowHref?.(row);
+                const club = rowClub?.(row) ?? undefined;
                 return (
-                  <tr key={rowKey(row)} className={rowClasses(Boolean(href))}>
+                  <tr key={rowKey(row)} data-club-row={club} className={rowClasses(Boolean(href))}>
                     {columns.map((col, i) => (
                       <td
                         key={col.key}
@@ -193,13 +210,13 @@ export function ResponsiveTable<R>({
                         ) : (
                           col.cell(row)
                         )}
+                        {club && i === 0 ? <MyClubTag clubs={[club]} /> : null}
                       </td>
                     ))}
                   </tr>
                 );
               })}
             </tbody>
-          </table>
         </ResponsiveTableFrame>
       </Surface>
     </div>

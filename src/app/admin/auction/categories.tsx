@@ -6,6 +6,8 @@ import { toast } from "sonner";
 import { ArrowDown, ArrowUp, ListOrdered, Trash2 } from "lucide-react";
 import { auctionAction } from "./actions";
 import type { SetupCategory, SetupLot } from "./setup";
+import { PoolNoMatches, PoolSearchBox, type PoolQuery } from "./pool-search-box";
+import { hiddenPicked, hiddenPickedNote, searchPool, visiblePicked } from "./pool-search";
 import type { ActionResult } from "@/server/admin/shared";
 import type { Position } from "@/lib/squad-list";
 import { Button } from "@/components/ui/button";
@@ -62,31 +64,35 @@ export function CategoriesTab({
   auctionId,
   lots,
   categories,
+  pool,
 }: {
   auctionId: string;
   lots: SetupLot[];
   categories: SetupCategory[];
+  /** The setup's shared pool search. */
+  pool: PoolQuery;
 }) {
   const { run, call, pending, error } = useRunner();
   const [newName, setNewName] = useState("");
   const [names, setNames] = useState<Record<string, string>>({});
   const [filterCat, setFilterCat] = useState<string>(ALL);
   const [filterPos, setFilterPos] = useState<Position | null>(null);
-  const [q, setQ] = useState("");
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [target, setTarget] = useState<string>("");
 
-  const pool = lots.filter((l) => l.status !== "withdrawn");
-  const countIn = (id: string | null) => pool.filter((l) => l.categoryId === id).length;
+  const inPool = lots.filter((l) => l.status !== "withdrawn");
+  const countIn = (id: string | null) => inPool.filter((l) => l.categoryId === id).length;
   const nameOf = new Map(categories.map((c) => [c.id, c.name]));
 
-  const needle = q.trim().toLowerCase();
-  const shown = pool
+  const filtered = inPool
     .filter((l) => filterCat === ALL || (filterCat === NONE ? l.categoryId === null : l.categoryId === filterCat))
     .filter((l) => !filterPos || l.position === filterPos)
-    .filter((l) => !needle || l.name.toLowerCase().includes(needle))
     .sort((a, b) => a.name.localeCompare(b.name));
+  const shown = searchPool(filtered, pool.query);
   const allShownPicked = shown.length > 0 && shown.every((l) => picked.has(l.id));
+  // Move acts on what is ticked *and* on screen; ticks the search hides wait.
+  const toMove = visiblePicked(picked, shown);
+  const waiting = hiddenPickedNote(hiddenPicked(picked, inPool, filtered, shown));
 
   function togglePick(id: string) {
     setPicked((cur) => {
@@ -114,14 +120,20 @@ export function CategoriesTab({
     run(() => auctionAction("auction_category_reorder", { p_auction: auctionId, p_ids: ids }));
   }
   function move() {
-    if (!target || picked.size === 0) return;
+    if (!target || toMove.length === 0) return;
     const category = target === NONE ? null : target;
     const label = category ? nameOf.get(category) : "no category";
-    const n = picked.size;
+    const ids = toMove;
+    const n = ids.length;
     run(
-      () => auctionAction("auction_set_category", { p_auction: auctionId, p_lots: [...picked], p_category: category }),
+      () => auctionAction("auction_set_category", { p_auction: auctionId, p_lots: ids, p_category: category }),
       `${n} ${n === 1 ? "player" : "players"} moved to ${label}.`,
-      () => setPicked(new Set()),
+      () =>
+        setPicked((cur) => {
+          const next = new Set(cur);
+          for (const id of ids) next.delete(id);
+          return next;
+        }),
     );
   }
 
@@ -258,11 +270,11 @@ export function CategoriesTab({
               ))}
             </SelectContent>
           </Select>
-          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search players" aria-label="Search players" className="w-56" />
         </div>
+        <PoolSearchBox query={pool.query} onQuery={pool.setQuery} shown={shown.length} total={filtered.length} />
 
         <div className="flex flex-wrap items-center gap-2 rounded-lg bg-bg-elev p-3">
-          <span className="text-body text-fg">{picked.size} selected</span>
+          <span className="text-body text-fg">{toMove.length} selected</span>
           <Select value={target} onValueChange={setTarget}>
             <SelectTrigger className="w-48" aria-label="Move selected to">
               <SelectValue placeholder="Move to…" />
@@ -274,7 +286,7 @@ export function CategoriesTab({
               <SelectItem value={NONE}>No category</SelectItem>
             </SelectContent>
           </Select>
-          <Button disabled={pending || picked.size === 0 || !target} onClick={move}>
+          <Button disabled={pending || toMove.length === 0 || !target} onClick={move}>
             Move
           </Button>
           {picked.size > 0 ? (
@@ -282,27 +294,38 @@ export function CategoriesTab({
               Clear
             </Button>
           ) : null}
+          {waiting ? <span className="basis-full text-small text-fg-muted">{waiting}</span> : null}
         </div>
 
-        <label className="flex items-center gap-2 px-3 text-small text-fg-muted">
-          <input type="checkbox" checked={allShownPicked} onChange={toggleAllShown} className="size-4" />
-          Select all {shown.length} shown
-        </label>
-        <ul className="flex max-h-[32rem] flex-col gap-1 overflow-y-auto">
-          {shown.map((l) => (
-            <li key={l.id}>
-              <label className="flex items-center gap-3 rounded-lg bg-bg-raised px-3 py-2">
-                <input type="checkbox" checked={picked.has(l.id)} onChange={() => togglePick(l.id)} className="size-4" />
-                <span className="min-w-0 flex-1 truncate text-body text-fg">{l.name}</span>
-                {l.status === "kept" ? <Badge variant="secondary">kept</Badge> : null}
-                <Badge variant="outline">{l.position}</Badge>
-                <span className="w-28 shrink-0 truncate text-right text-small text-fg-muted">
-                  {l.categoryId ? nameOf.get(l.categoryId) : "—"}
-                </span>
-              </label>
-            </li>
-          ))}
-        </ul>
+        {shown.length === 0 && pool.query.trim() && filtered.length > 0 ? (
+          <PoolNoMatches pool={pool} filtered={filterCat !== ALL || filterPos !== null} />
+        ) : shown.length === 0 ? (
+          <p className="rounded-lg bg-bg-raised px-3 py-2 text-body text-fg-muted">
+            No player in the pool matches those filters.
+          </p>
+        ) : (
+          <>
+          <label className="flex items-center gap-2 px-3 text-small text-fg-muted pointer-coarse:min-h-11">
+            <input type="checkbox" checked={allShownPicked} onChange={toggleAllShown} className="size-4" />
+            Select all {shown.length} shown
+          </label>
+          <ul className="flex max-h-[32rem] flex-col gap-1 overflow-y-auto">
+            {shown.map((l) => (
+              <li key={l.id}>
+                <label className="flex items-center gap-3 rounded-lg bg-bg-raised px-3 py-2 pointer-coarse:min-h-11">
+                  <input type="checkbox" checked={picked.has(l.id)} onChange={() => togglePick(l.id)} className="size-4" />
+                  <span className="min-w-0 flex-1 truncate text-body text-fg">{l.name}</span>
+                  {l.status === "kept" ? <Badge variant="secondary">kept</Badge> : null}
+                  <Badge variant="outline">{l.position}</Badge>
+                  <span className="w-28 shrink-0 truncate text-right text-small text-fg-muted">
+                    {l.categoryId ? nameOf.get(l.categoryId) : "—"}
+                  </span>
+                </label>
+              </li>
+            ))}
+          </ul>
+          </>
+        )}
       </section>
 
       {error ? (

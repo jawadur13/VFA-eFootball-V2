@@ -10,6 +10,7 @@ import { FilterBar, SearchInput, SortSelect } from "@/components/ui/filters";
 import { matchesText } from "@/lib/filter";
 import { initialsOf } from "@/components/public/player-avatar.logic";
 import { OG_BASE, DEFAULT_OG_IMAGE } from "@/lib/og";
+import { SearchNoMatches } from "@/components/ui/no-matches";
 
 export const metadata = {
   title: "Managers",
@@ -79,12 +80,10 @@ export default async function ManagersPage({
           />
         </FilterBar>
 
-        {managers.length === 0 ? (
-          <EmptyState>
-            {filtered
-              ? "No manager matches that. Try a shorter search, or clear the filters."
-              : "No managers yet. They appear here as clubs are given one."}
-          </EmptyState>
+        {managers.length === 0 && q && all.length > 0 ? (
+          <SearchNoMatches query={q} noun="managers" />
+        ) : managers.length === 0 ? (
+          <EmptyState>No managers yet. They appear here as clubs are given one.</EmptyState>
         ) : (
           <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {managers.map((manager) => (

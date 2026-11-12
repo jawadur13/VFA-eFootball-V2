@@ -1,4 +1,5 @@
 import { archiveCanonical } from "@/lib/season-canonical";
+import { FloatingBackToTop } from "@/components/ui/back-to-top";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ListSkeleton } from "@/components/public/list-skeleton";
@@ -10,6 +11,7 @@ import { Pagination, parsePage } from "@/components/public/pagination";
 import { paginate } from "@/lib/news-list";
 import { FilterBar, FilterSelect, SearchInput } from "@/components/ui/filters";
 import { matchesText } from "@/lib/filter";
+import { SearchNoMatches } from "@/components/ui/no-matches";
 
 const PER_PAGE = 40;
 
@@ -106,9 +108,15 @@ async function ArchivedResultList({
 
       <MatchList
         hideGameweek
+        jumpChips
         matches={rows}
+        noMatches={
+          q && all.length > 0 && matches.length === 0 ? (
+            <SearchNoMatches query={q} noun="matches" filtered={Boolean(query.competition)} />
+          ) : undefined
+        }
         empty={
-          filtered
+          query.competition
             ? "No match in this season matches those filters."
             : "No results were recorded."
         }
@@ -121,6 +129,7 @@ async function ArchivedResultList({
         hasMore={hasMore}
         params={{ q: q || undefined, competition: query.competition }}
       />
+      <FloatingBackToTop />
     </div>
   );
 }

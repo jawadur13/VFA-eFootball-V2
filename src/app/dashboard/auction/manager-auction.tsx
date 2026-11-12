@@ -7,8 +7,12 @@ import { announcement } from "@/features/auction-live/lib/announce";
 import type { Snapshot } from "@/features/auction-live/lib/snapshot";
 import { LotCard } from "@/features/auction-live/components/LotCard";
 import { BidPanel } from "@/features/auction-live/components/BidPanel";
-import { ClubTable } from "@/features/auction-live/components/ClubTable";
+import { ClubSquads } from "@/features/auction-live/components/ClubSquads";
 import { UpcomingSkeleton, UpcomingView } from "@/features/auction-live/components/UpcomingView";
+import { PoolBrowser } from "@/features/auction-live/components/PoolBrowser";
+import { NextUp } from "@/features/auction-live/components/NextUp";
+import { useShortlist } from "@/features/auction-live/client/use-shortlist";
+import { currentLot } from "@/features/auction-live/lib/snapshot";
 
 function Failure({ message, lang, onRetry }: { message: string; lang: Lang; onRetry: () => void }) {
   return (
@@ -98,19 +102,31 @@ export function ManagerAuction({ teamId }: { teamId: string }) {
 export function ManagerLive({ snap, serverNow, teamId, lang }: {
   snap: Snapshot; serverNow: () => number; teamId: string; lang: Lang;
 }) {
+  const lot = currentLot(snap);
+  const [starred] = useShortlist(snap.auction.id);
   return (
     <div className="flex flex-col gap-4 wide:grid wide:grid-cols-[minmax(0,1fr)_minmax(23rem,1fr)] wide:items-start lg:wide:grid-cols-[minmax(0,3fr)_minmax(23rem,2fr)] phone:short:grid phone:short:grid-cols-2 phone:short:gap-3">
       <div className="flex min-w-0 flex-col gap-4 phone:contents">
-        <LotCard snap={snap} serverNow={serverNow} lang={lang} />
+        <LotCard snap={snap} serverNow={serverNow} lang={lang} starred={!!lot && starred.includes(lot.player_id)} />
         <BidPanel snap={snap} teamId={teamId} lang={lang} serverNow={serverNow} />
       </div>
-      <div className="min-w-0 phone:short:hidden">
-        <ClubTable clubs={snap.clubs} highlight={teamId} lang={lang} />
+      {/* Next up comes after the bid bar on a phone, so it never pushes the bar down. */}
+      <div className="flex min-w-0 flex-col gap-4 phone:short:hidden">
+        <NextUp snap={snap} lang={lang} layout="row" className="wide:hidden" />
+        <NextUp snap={snap} lang={lang} layout="list" className="phone:hidden" />
+        <ClubSquads snap={snap} highlight={teamId} mine={teamId} lang={lang} />
       </div>
       <details className="hidden phone:short:col-span-2 phone:short:block">
         <summary className="flex min-h-11 cursor-pointer items-center text-body font-medium text-fg">{L[lang].clubs}</summary>
-        <ClubTable clubs={snap.clubs} highlight={teamId} lang={lang} />
+        <ClubSquads snap={snap} highlight={teamId} mine={teamId} lang={lang} />
       </details>
+      {/* The pool and the shortlist, under everything (and so never between the player and the bid bar). */}
+      <div className="flex min-w-0 flex-col gap-4 wide:col-span-2 phone:short:col-span-2">
+        <NextUp snap={snap} lang={lang} layout="row" className="hidden phone:short:block" />
+        {/* While the auction runs the long pool starts folded, so the player and the bid bar stay in reach. */}
+        <PoolBrowser snap={snap} lang={lang}
+          collapsePool={snap.auction.status === "live" || snap.auction.status === "paused"} />
+      </div>
     </div>
   );
 }

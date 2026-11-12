@@ -10,6 +10,7 @@ import { ScreenTitleProvider } from "@/components/app-shell/screen-title";
 import { AppBar, AppBarFallback } from "@/components/app-shell/app-bar";
 import { TabBar, TabBarFallback } from "@/components/app-shell/tab-bar";
 import { ScreenTransition } from "@/components/app-shell/screen-transition";
+import { SearchShortcut } from "@/components/public/search-shortcut";
 
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -21,7 +22,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
         --app-tabbar-h / --app-tabbar-offset, set on <html> in globals.css
         while the bar is on the page.
       */}
-      <div className="flex min-h-dvh flex-col app:lg:landscape:pl-20">
+      <div data-public-shell="" className="flex min-h-dvh flex-col app:lg:landscape:pl-20">
         <JsonLd data={organization()} />
         <JsonLd data={website()} />
         {/* The whole navigation stands between the top of the page and its
@@ -71,6 +72,8 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
         <Suspense fallback={<TabBarFallback />}>
           <TabBar />
         </Suspense>
+        {/* `/` and Ctrl+K open search, on a desktop. Renders nothing. */}
+        <SearchShortcut />
         {/* App shell only: slides / fades #main between screens. Reads the pathname. */}
         <Suspense fallback={null}>
           <ScreenTransition />

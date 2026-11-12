@@ -6,10 +6,13 @@ import { announcement } from "../lib/announce";
 import { currentLot, type Snapshot } from "../lib/snapshot";
 import { L, useLiveLang, type Lang } from "../lib/i18n";
 import { LotCard } from "./LotCard";
-import { ClubTable } from "./ClubTable";
+import { ClubSquads } from "./ClubSquads";
 import { BidHistory } from "./BidHistory";
 import { UpcomingSkeleton, UpcomingView } from "./UpcomingView";
 import { AuctionPartnerBar, ProjectorPartner } from "./PartnerBar";
+import { PoolBrowser } from "./PoolBrowser";
+import { NextUp } from "./NextUp";
+import { useShortlist } from "../client/use-shortlist";
 
 export function LiveView() {
   const [lang, toggle] = useLiveLang();
@@ -67,15 +70,23 @@ export function LiveView() {
  */
 export function LiveLayout({ snap, serverNow, lang }: { snap: Snapshot; serverNow: () => number; lang: Lang }) {
   const lot = currentLot(snap);
+  const [starred] = useShortlist(snap.auction.id);
   return (
     <>
-      <LotCard snap={snap} serverNow={serverNow} lang={lang} showCountdownOnPhone projector />
+      <LotCard snap={snap} serverNow={serverNow} lang={lang} showCountdownOnPhone projector
+        starred={!!lot && starred.includes(lot.player_id)} />
+      {/* Phone and tablet: a sideways row under the player. From lg it sits beside the clubs instead. */}
+      <NextUp snap={snap} lang={lang} layout="row" className="lg:hidden" />
       <AuctionPartnerBar lang={lang} />
       <div className="grid gap-4 lg:grid-cols-[2fr_1fr] min-[1920px]:gap-6 min-[1920px]:[&_ol]:text-body min-[1920px]:[&_table]:text-body">
-        <ClubTable clubs={snap.clubs} highlight={lot?.top_team_id ?? undefined} lang={lang} />
-        <BidHistory snap={snap} lang={lang} />
+        <ClubSquads snap={snap} highlight={lot?.top_team_id ?? undefined} lang={lang} />
+        <div className="flex min-w-0 flex-col gap-4 min-[1920px]:gap-6">
+          <NextUp snap={snap} lang={lang} layout="list" className="hidden lg:block" />
+          <BidHistory snap={snap} lang={lang} />
+        </div>
       </div>
       <ProjectorPartner lang={lang} />
+      <PoolBrowser snap={snap} lang={lang} />
     </>
   );
 }

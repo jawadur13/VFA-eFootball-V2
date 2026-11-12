@@ -11,6 +11,8 @@ export type ChipOption<T extends string> = { value: T; label: ReactNode; count?:
 const CHIP = "min-h-11 shrink-0 whitespace-nowrap rounded-md border px-3 text-small";
 const ON = `${CHIP} border-accent-blue bg-bg-hover text-fg`;
 const OFF = `${CHIP} border-border text-fg-muted`;
+/** An unpressed chip's look, for chip-shaped links (JumpChips). */
+export const CHIP_OFF = OFF;
 
 /**
  * A single-choice filter row of toggle chips (aria-pressed buttons in a

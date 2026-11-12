@@ -8,6 +8,8 @@ import { previewSquadList, type ImportRow } from "../teams/[id]/squad/import-act
 import { auctionAction } from "./actions";
 import { applyPool, type PoolDecision } from "./pool-actions";
 import { CategoriesTab } from "./categories";
+import { PoolNoMatches, PoolSearchBox, type PoolQuery } from "./pool-search-box";
+import { searchPool } from "./pool-search";
 import type { ActionResult } from "@/server/admin/shared";
 import type { Position } from "@/lib/squad-list";
 import { Button } from "@/components/ui/button";
@@ -125,6 +127,8 @@ export function AuctionSetup({
   categories: SetupCategory[];
 }) {
   const params = useSearchParams();
+  const [query, setQuery] = useState("");
+  const pool: PoolQuery = { query, setQuery };
   const requested = params.get("tab") ?? "";
   const tab = TAB_IDS.includes(requested) ? requested : "clubs";
   /*
@@ -152,16 +156,16 @@ export function AuctionSetup({
         <ClubsTab auctionId={auction.id} teams={teams} clubIds={clubIds} />
       </TabsContent>
       <TabsContent value="pool">
-        <PoolTab auctionId={auction.id} count={lots.filter((l) => l.status !== "withdrawn").length} />
+        <PoolTab auctionId={auction.id} lots={lots} categories={categories} pool={pool} />
       </TabsContent>
       <TabsContent value="categories">
-        <CategoriesTab auctionId={auction.id} lots={lots} categories={categories} />
+        <CategoriesTab auctionId={auction.id} lots={lots} categories={categories} pool={pool} />
       </TabsContent>
       <TabsContent value="order">
-        <OrderTab lots={lots} auctionId={auction.id} categories={categories} />
+        <OrderTab lots={lots} auctionId={auction.id} categories={categories} pool={pool} />
       </TabsContent>
       <TabsContent value="kept">
-        <KeptTab teams={teams} clubIds={clubIds} lots={lots} />
+        <KeptTab teams={teams} clubIds={clubIds} lots={lots} pool={pool} />
       </TabsContent>
       <TabsContent value="settings">
         <SettingsTab auction={auction} teams={teams} clubIds={clubIds} lots={lots} />
@@ -236,7 +240,18 @@ type Choice =
   | { action: "create" }
   | { action: "skip" };
 
-function PoolTab({ auctionId, count }: { auctionId: string; count: number }) {
+function PoolTab({
+  auctionId,
+  lots,
+  categories,
+  pool,
+}: {
+  auctionId: string;
+  lots: SetupLot[];
+  categories: SetupCategory[];
+  pool: PoolQuery;
+}) {
+  const count = lots.filter((l) => l.status !== "withdrawn").length;
   const { run, pending, error, setError } = useRunner();
   const [text, setText] = useState("");
   const [rows, setRows] = useState<ImportRow[] | null>(null);
@@ -301,140 +316,198 @@ function PoolTab({ auctionId, count }: { auctionId: string; count: number }) {
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <p className="text-body text-fg-muted">
-        {count} {count === 1 ? "player" : "players"} in the pool. Paste more, one per line, with a
-        position (GK, DF, MF or FW) on each.
-      </p>
+    <div className="flex flex-col gap-8">
+      <div className="flex flex-col gap-4">
+        <p className="text-body text-fg-muted">
+          {count} {count === 1 ? "player" : "players"} in the pool. Paste more, one per line, with a
+          position (GK, DF, MF or FW) on each.
+        </p>
 
-      {!rows ? (
-        <>
-          <textarea
-            value={text}
-            onChange={(event) => setText(event.target.value)}
-            rows={10}
-            placeholder="Paste here…"
-            aria-label="The pool list"
-            className="w-full rounded-lg border border-input bg-transparent p-3 font-mono text-small text-fg placeholder:text-fg-subtle focus-visible:border-ring focus-visible:outline-none"
-          />
-          <div className="flex items-center gap-3">
-            <Button onClick={preview} disabled={reading || !text.trim()}>
-              Read the list
-            </Button>
-            <span className="text-small text-fg-subtle">
-              Nothing is saved until you have seen what it found.
-            </span>
-          </div>
-        </>
-      ) : (
-        <>
-          <div className="flex flex-wrap gap-2">
-            <Badge>{rows.filter((r) => r.verdict === "matched").length} matched</Badge>
-            <Badge variant="secondary">
-              {rows.filter((r) => r.verdict === "ambiguous").length} to check
-            </Badge>
-            <Badge variant="outline">{rows.filter((r) => r.verdict === "new").length} new</Badge>
-          </div>
+        {!rows ? (
+          <>
+            <textarea
+              value={text}
+              onChange={(event) => setText(event.target.value)}
+              rows={10}
+              placeholder="Paste here…"
+              aria-label="The pool list"
+              className="w-full rounded-lg border border-input bg-transparent p-3 font-mono text-small text-fg placeholder:text-fg-subtle focus-visible:border-ring focus-visible:outline-none"
+            />
+            <div className="flex items-center gap-3">
+              <Button onClick={preview} disabled={reading || !text.trim()}>
+                Read the list
+              </Button>
+              <span className="text-small text-fg-subtle">
+                Nothing is saved until you have seen what it found.
+              </span>
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="flex flex-wrap gap-2">
+              <Badge>{rows.filter((r) => r.verdict === "matched").length} matched</Badge>
+              <Badge variant="secondary">
+                {rows.filter((r) => r.verdict === "ambiguous").length} to check
+              </Badge>
+              <Badge variant="outline">{rows.filter((r) => r.verdict === "new").length} new</Badge>
+            </div>
 
-          <ul className="flex flex-col gap-1">
-            {rows.map((row, index) => {
-              const choice = choices[index] ?? { action: "skip" };
-              const position = positions[index] ?? null;
-              const needsPosition = choice.action !== "skip" && !position;
-              return (
-                <li
-                  key={`${row.source}-${index}`}
-                  className="flex flex-wrap items-center gap-3 rounded-lg bg-bg-raised px-3 py-2"
-                >
-                  <span className="min-w-0 flex-1">
-                    <span className="text-body text-fg">{row.name}</span>
-                    {row.warning ? (
-                      <span className="block text-small text-warning">{row.warning}</span>
-                    ) : null}
-                  </span>
-
-                  <Select
-                    value={
-                      choice.action === "assign"
-                        ? choice.playerId
-                        : choice.action === "create"
-                          ? "__create__"
-                          : "__skip__"
-                    }
-                    onValueChange={(value) =>
-                      setChoices((current) => ({
-                        ...current,
-                        [index]:
-                          value === "__create__"
-                            ? { action: "create" }
-                            : value === "__skip__"
-                              ? { action: "skip" }
-                              : { action: "assign", playerId: value },
-                      }))
-                    }
+            <ul className="flex flex-col gap-1">
+              {rows.map((row, index) => {
+                const choice = choices[index] ?? { action: "skip" };
+                const position = positions[index] ?? null;
+                const needsPosition = choice.action !== "skip" && !position;
+                return (
+                  <li
+                    key={`${row.source}-${index}`}
+                    className="flex flex-wrap items-center gap-3 rounded-lg bg-bg-raised px-3 py-2"
                   >
-                    <SelectTrigger className="w-full sm:w-72" aria-label={`What to do with ${row.name}`}>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {row.candidates.map((candidate) => (
-                        <SelectItem key={candidate.id} value={candidate.id}>
-                          {candidate.name} — {candidate.description}
-                        </SelectItem>
-                      ))}
-                      <SelectItem value="__create__">Create a new player: {row.name}</SelectItem>
-                      <SelectItem value="__skip__">Skip this line</SelectItem>
-                    </SelectContent>
-                  </Select>
+                    <span className="min-w-0 flex-1">
+                      <span className="text-body text-fg">{row.name}</span>
+                      {row.warning ? (
+                        <span className="block text-small text-warning">{row.warning}</span>
+                      ) : null}
+                    </span>
 
-                  <Select
-                    value={position ?? "__none__"}
-                    onValueChange={(value) =>
-                      setPositions((current) => ({
-                        ...current,
-                        [index]: value === "__none__" ? null : (value as Position),
-                      }))
-                    }
-                  >
-                    <SelectTrigger
-                      className={`w-24 ${needsPosition ? "border-danger" : ""}`}
-                      aria-label={`Position for ${row.name}`}
+                    <Select
+                      value={
+                        choice.action === "assign"
+                          ? choice.playerId
+                          : choice.action === "create"
+                            ? "__create__"
+                            : "__skip__"
+                      }
+                      onValueChange={(value) =>
+                        setChoices((current) => ({
+                          ...current,
+                          [index]:
+                            value === "__create__"
+                              ? { action: "create" }
+                              : value === "__skip__"
+                                ? { action: "skip" }
+                                : { action: "assign", playerId: value },
+                        }))
+                      }
                     >
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="__none__">Position</SelectItem>
-                      {POSITIONS.map((p) => (
-                        <SelectItem key={p} value={p}>
-                          {p}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </li>
-              );
-            })}
-          </ul>
+                      <SelectTrigger className="w-full sm:w-72" aria-label={`What to do with ${row.name}`}>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {row.candidates.map((candidate) => (
+                          <SelectItem key={candidate.id} value={candidate.id}>
+                            {candidate.name} — {candidate.description}
+                          </SelectItem>
+                        ))}
+                        <SelectItem value="__create__">Create a new player: {row.name}</SelectItem>
+                        <SelectItem value="__skip__">Skip this line</SelectItem>
+                      </SelectContent>
+                    </Select>
 
-          {missing.length > 0 ? (
-            <p className="text-small text-warning">
-              {missing.length} {missing.length === 1 ? "player needs" : "players need"} a position
-              before this can be applied.
-            </p>
-          ) : null}
+                    <Select
+                      value={position ?? "__none__"}
+                      onValueChange={(value) =>
+                        setPositions((current) => ({
+                          ...current,
+                          [index]: value === "__none__" ? null : (value as Position),
+                        }))
+                      }
+                    >
+                      <SelectTrigger
+                        className={`w-24 ${needsPosition ? "border-danger" : ""}`}
+                        aria-label={`Position for ${row.name}`}
+                      >
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="__none__">Position</SelectItem>
+                        {POSITIONS.map((p) => (
+                          <SelectItem key={p} value={p}>
+                            {p}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </li>
+                );
+              })}
+            </ul>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <Button onClick={apply} disabled={pending || active.length === 0 || missing.length > 0}>
-              Add {active.length} to the pool
-            </Button>
-            <Button variant="ghost" onClick={() => setRows(null)}>
-              Back to the list
-            </Button>
-          </div>
-        </>
-      )}
-      <ErrorLine error={error} />
+            {missing.length > 0 ? (
+              <p className="text-small text-warning">
+                {missing.length} {missing.length === 1 ? "player needs" : "players need"} a position
+                before this can be applied.
+              </p>
+            ) : null}
+
+            <div className="flex flex-wrap items-center gap-3">
+              <Button onClick={apply} disabled={pending || active.length === 0 || missing.length > 0}>
+                Add {active.length} to the pool
+              </Button>
+              <Button variant="ghost" onClick={() => setRows(null)}>
+                Back to the list
+              </Button>
+            </div>
+          </>
+        )}
+        <ErrorLine error={error} />
+      </div>
+      {/* The same set as the count above: withdrawn players are not in the pool. */}
+      {count > 0 ? (
+        <PoolList
+          lots={lots.filter((l) => l.status !== "withdrawn")}
+          categories={categories}
+          pool={pool}
+        />
+      ) : null}
     </div>
+  );
+}
+
+/**
+ * Who is in the pool, searchable: the place to check a name before pasting
+ * it again, and to find a player before removing, keeping or grouping them
+ * on the other tabs (the search carries over).
+ */
+function PoolList({
+  lots,
+  categories,
+  pool,
+}: {
+  lots: SetupLot[];
+  categories: SetupCategory[];
+  pool: PoolQuery;
+}) {
+  const categoryName = new Map(categories.map((c) => [c.id, c.name]));
+  const shown = searchPool(lots, pool.query);
+  return (
+    <section aria-labelledby="pool-list-heading" className="flex flex-col gap-3">
+      <h2 id="pool-list-heading" className="font-medium text-fg">
+        In the pool
+      </h2>
+      <p className="text-small text-fg-muted">
+        Remove players on the Order tab, keep them on the Kept tab and group them on the
+        Categories tab. Your search stays as you switch tabs.
+      </p>
+      <PoolSearchBox query={pool.query} onQuery={pool.setQuery} shown={shown.length} total={lots.length} />
+      {shown.length === 0 ? (
+        <PoolNoMatches pool={pool} />
+      ) : (
+        <ul className="flex max-h-[32rem] flex-col gap-1 overflow-y-auto overscroll-y-contain">
+          {shown.map((lot) => (
+            <li key={lot.id} className="flex items-center gap-3 rounded-lg bg-bg-raised px-3 py-2">
+              <span className="min-w-0 flex-1 truncate text-body text-fg">{lot.name}</span>
+              {lot.categoryId ? (
+                <span className="hidden max-w-32 truncate text-small text-fg-muted sm:block">
+                  {categoryName.get(lot.categoryId)}
+                </span>
+              ) : null}
+              {lot.status === "kept" ? <Badge variant="secondary">kept</Badge> : null}
+              <Badge variant="outline">{lot.position}</Badge>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }
 
@@ -444,10 +517,12 @@ function OrderTab({
   lots,
   auctionId,
   categories,
+  pool,
 }: {
   lots: SetupLot[];
   auctionId: string;
   categories: SetupCategory[];
+  pool: PoolQuery;
 }) {
   const { run, call, pending, error } = useRunner();
   const categoryName = new Map(categories.map((c) => [c.id, c.name]));
@@ -463,10 +538,23 @@ function OrderTab({
   if (lots.length === 0)
     return <p className="text-body text-fg-muted">The pool is empty. Add players on the Pool tab.</p>;
 
+  // The search hides rows; the number stays the full order's. Moving is off
+  // while searching: "up one" would swap with a neighbour you cannot see.
+  const place = new Map(lots.map((lot, index) => [lot.id, index]));
+  const shown = searchPool(lots, pool.query);
+  const searching = pool.query.trim() !== "";
+
   return (
     <div className="flex flex-col gap-3">
+      <PoolSearchBox query={pool.query} onQuery={pool.setQuery} shown={shown.length} total={lots.length} />
+      {shown.length === 0 ? (
+        <PoolNoMatches pool={pool} />
+      ) : searching ? (
+        <p className="text-small text-fg-muted">Clear the search to reorder. Remove still works.</p>
+      ) : null}
       <ol className="flex flex-col gap-1">
-        {lots.map((lot, index) => {
+        {shown.map((lot) => {
+          const index = place.get(lot.id) ?? 0;
           const withdrawn = lot.status === "withdrawn";
           return (
             <li
@@ -488,7 +576,7 @@ function OrderTab({
               <Button
                 size="sm"
                 variant="ghost"
-                disabled={pending || index === 0}
+                disabled={pending || searching || index === 0}
                 onClick={() => move(index, -1)}
                 aria-label={`Move ${lot.name} up`}
               >
@@ -497,7 +585,7 @@ function OrderTab({
               <Button
                 size="sm"
                 variant="ghost"
-                disabled={pending || index === lots.length - 1}
+                disabled={pending || searching || index === lots.length - 1}
                 onClick={() => move(index, 1)}
                 aria-label={`Move ${lot.name} down`}
               >
@@ -536,14 +624,18 @@ function KeptTab({
   teams,
   clubIds,
   lots,
+  pool,
 }: {
   teams: SetupTeam[];
   clubIds: string[];
   lots: SetupLot[];
+  pool: PoolQuery;
 }) {
   const { run, call, pending, error } = useRunner();
   const clubs = teams.filter((t) => clubIds.includes(t.id));
-  const queued = lots.filter((l) => l.status === "queued");
+  const allQueued = lots.filter((l) => l.status === "queued");
+  // The search narrows every "Keep a player…" list, so one of 489 is findable.
+  const queued = searchPool(allQueued, pool.query);
 
   if (clubs.length === 0)
     return <p className="text-body text-fg-muted">Choose the clubs first, on the Clubs tab.</p>;
@@ -554,6 +646,15 @@ function KeptTab({
         Each club may keep up to two players. Start budget: 100 with none kept, 94 with one, 82 with
         two.
       </p>
+      <PoolSearchBox
+        query={pool.query}
+        onQuery={pool.setQuery}
+        shown={queued.length}
+        total={allQueued.length}
+      />
+      {queued.length === 0 && pool.query.trim() && allQueued.length > 0 ? (
+        <PoolNoMatches pool={pool} compact />
+      ) : null}
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
         {clubs.map((club) => {
           const kept = lots
@@ -596,7 +697,7 @@ function KeptTab({
                   onValueChange={(value) =>
                     run(() => auctionAction("auction_keep", { p_lot: value, p_team: club.id }))
                   }
-                  disabled={pending}
+                  disabled={pending || queued.length === 0}
                 >
                   <SelectTrigger className="w-full" aria-label={`Keep a player for ${club.name}`}>
                     <SelectValue placeholder="Keep a player…" />

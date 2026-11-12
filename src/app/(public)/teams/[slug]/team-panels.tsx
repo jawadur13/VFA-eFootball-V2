@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { FloatingBackToTop } from "@/components/ui/back-to-top";
+import { JumpChips } from "@/components/ui/jump-chips";
+import { JUMP_TARGET, jumpId } from "@/components/ui/jump-chips.logic";
 import { ChevronRight } from "lucide-react";
 import { getTeamBySlug, getClubHistory, type SquadPlayer, getClubSeasonSquads } from "@/server/public/teams";
 import { getTeamMatchesAllTime } from "@/server/public/matches";
@@ -16,13 +19,16 @@ import { PlayerAvatar } from "@/components/public/player-avatar";
 import { seasonLabel } from "@/lib/labels";
 import { gameweekSpan, groupMatchesBySeason, previewSectionKey, seasonSections } from "./history.logic";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { SearchNoMatches } from "@/components/ui/no-matches";
 
 type Team = NonNullable<Awaited<ReturnType<typeof getTeamBySlug>>>;
 
-export function SquadPanel({ squad, shownSquad, squadQuery }: {
+export function SquadPanel({ squad, shownSquad, squadQuery, position }: {
   squad: SquadPlayer[];
   shownSquad: SquadPlayer[];
   squadQuery: string;
+  /** The position filter, if one is on. */
+  position?: string;
 }) {
   return (
     <>
@@ -47,12 +53,10 @@ export function SquadPanel({ squad, shownSquad, squadQuery }: {
             />
           </FilterBar>
 
-          {shownSquad.length === 0 ? (
-            <EmptyState>
-              {squadQuery
-                ? `No player matches "${squadQuery}".`
-                : "No player in that position."}
-            </EmptyState>
+          {shownSquad.length === 0 && squadQuery ? (
+            <SearchNoMatches query={squadQuery} noun="players" param="sq" filtered={Boolean(position)} />
+          ) : shownSquad.length === 0 ? (
+            <EmptyState>No player in that position.</EmptyState>
           ) : (
             <>
             {/* Phones get a card list; the table is for tablets and up. */}
@@ -246,12 +250,28 @@ export function HistoryPanel({ teamId, history, seasonSquads, searchedMatches, a
         {/* Season as well as club: "season 06" is a way through 123 matches. */}
         <FilterBar params={["q"]} search={<SearchInput placeholder="Search by club or season" />} />
 
-        {sections.length === 0 ? (
-          <EmptyState>{q ? "No match matches that search." : "No matches on record."}</EmptyState>
+        {/* Straight to a season: scrolls to it and opens its matches. */}
+        <JumpChips
+          label="Jump to season"
+          openDetails
+          targets={sections.map((section) => ({
+            id: jumpId("season", section.key),
+            label: section.seasonNumber === null ? section.seasonName : seasonLabel(section.seasonNumber),
+          }))}
+        />
+
+        {sections.length === 0 && q && allMatches.length > 0 ? (
+          <SearchNoMatches query={q} noun="matches" />
+        ) : sections.length === 0 ? (
+          <EmptyState>No matches on record.</EmptyState>
         ) : (
           <div className="flex flex-col gap-3">
             {sections.map((section) => (
-              <div key={section.key} className="flex flex-col gap-1 rounded-xl bg-bg-elev p-4 shadow-e1">
+              <div
+                key={section.key}
+                id={jumpId("season", section.key)}
+                className={`flex flex-col gap-1 rounded-xl bg-bg-elev p-4 shadow-e1 ${JUMP_TARGET}`}
+              >
                 <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                   <h3 className="text-body font-medium text-fg">
                     {section.seasonNumber === null ? section.seasonName : seasonLabel(section.seasonNumber)}
@@ -269,11 +289,11 @@ export function HistoryPanel({ teamId, history, seasonSquads, searchedMatches, a
                     {/* The newest season opens on its latest matches; the rest is one tap away. */}
                     {section.key === previewKey && !q ? (
                       <div className="pt-2">
-                        <MatchList matches={section.matches.slice(0, LATEST_PREVIEW)} empty="" grouped={false} />
+                        <MatchList matches={section.matches.slice(0, LATEST_PREVIEW)} empty="" grouped={false} contextClub={teamId} />
                       </div>
                     ) : null}
                     {section.key === previewKey && !q && section.matches.length <= LATEST_PREVIEW ? null : (
-                      <details className="group" open={Boolean(q) || undefined}>
+                      <details data-jump-open="" className="group" open={Boolean(q) || undefined}>
                         <summary className={SUMMARY}>
                           <Chevron />
                           <span className="group-open:hidden">
@@ -284,7 +304,7 @@ export function HistoryPanel({ teamId, history, seasonSquads, searchedMatches, a
                           </span>
                         </summary>
                         <div className="pt-3">
-                          <MatchList matches={section.matches} empty="" />
+                          <MatchList matches={section.matches} empty="" contextClub={teamId} />
                         </div>
                       </details>
                     )}
@@ -331,6 +351,7 @@ export function HistoryPanel({ teamId, history, seasonSquads, searchedMatches, a
           </div>
         )}
       </section>
+      <FloatingBackToTop />
     </>
   );
 }
@@ -350,9 +371,12 @@ function Chevron() {
   );
 }
 
-export function OpponentsPanel({ team, searchedOpponents }: {
+export function OpponentsPanel({ team, searchedOpponents, total, q }: {
   team: Team;
   searchedOpponents: ReturnType<typeof byOpponent>;
+  /** Every opponent before the search, so "nothing yet" is never called a failed search. */
+  total: number;
+  q: string;
 }) {
   return (
     <>
@@ -363,8 +387,10 @@ export function OpponentsPanel({ team, searchedOpponents }: {
 
       <FilterBar params={["q", "sort", "dir"]} search={<SearchInput placeholder="Search opponents" />} />
 
-      {searchedOpponents.length === 0 ? (
-        <EmptyState>No opponent matches that search.</EmptyState>
+      {searchedOpponents.length === 0 && q && total > 0 ? (
+        <SearchNoMatches query={q} noun="clubs" />
+      ) : searchedOpponents.length === 0 ? (
+        <EmptyState>No opponents on record.</EmptyState>
       ) : (
         <div className="overflow-x-auto rounded-xl bg-bg-elev shadow-e1">
           <Table className="min-w-[560px]">

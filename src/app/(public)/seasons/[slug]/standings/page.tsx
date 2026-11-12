@@ -28,7 +28,8 @@ export default async function ArchivedStandingsPage({
   if (!season) notFound();
 
   return (
-    <div className="flex flex-col gap-8">
+    // As tall as the loading screen (web:min-h-dvh), so the footer does not jump when the tables stream in.
+    <div className="flex flex-col gap-8 web:min-h-dvh">
       <StandingsView seasonId={season.id} basePath={`/seasons/${slug}`} params={query} />
     </div>
   );

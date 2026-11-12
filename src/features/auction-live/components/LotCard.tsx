@@ -1,4 +1,5 @@
 "use client";
+import { Star } from "lucide-react";
 import { ClubBadge } from "@/components/public/team-crest";
 import { RemoteImage } from "@/components/public/remote-image";
 import { currentLot, type Snapshot } from "../lib/snapshot";
@@ -16,8 +17,10 @@ import { lastClosedLot } from "../lib/closed";
  * `projector` scales the numerals up from 1920 px (the public view on a big screen); those sizes
  * are marked important because the container-query sizes come later in the stylesheet.
  */
-export function LotCard({ snap, serverNow, lang, showCountdownOnPhone = false, projector = false }: {
+export function LotCard({ snap, serverNow, lang, showCountdownOnPhone = false, projector = false, starred = false }: {
   snap: Snapshot; serverNow: () => number; lang: Lang; showCountdownOnPhone?: boolean; projector?: boolean;
+  /** The player on sale is on this visitor's shortlist: a ★ badge and a gold ring, both out of the flow. */
+  starred?: boolean;
 }) {
   const t = L[lang];
   const lot = currentLot(snap);
@@ -56,7 +59,15 @@ export function LotCard({ snap, serverNow, lang, showCountdownOnPhone = false, p
   const category = snap.categories.find((c) => c.id === lot.category_id)?.name;
   return (
     <div className="@container min-w-0">
-      <section className={`${shell} grid content-center gap-3 p-4 @lg:grid-cols-[auto_1fr_auto] @lg:items-center @lg:gap-6 @lg:p-6`}>
+      <section className={`${shell} relative grid content-center gap-3 p-4 @lg:grid-cols-[auto_1fr_auto] @lg:items-center @lg:gap-6 @lg:p-6 ${starred ? "ring-1 ring-gold/60" : ""}`}>
+        {starred ? (
+          // Absolute, so it never moves the card's content (or the bid bar under it). Just the star in a
+          // narrow card, where the photo sits centred at the top; the words from @lg.
+          <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full border border-gold/50 px-2 py-0.5 text-small font-medium text-gold">
+            <Star aria-hidden className="size-3.5 fill-current" />
+            <span className="sr-only @lg:not-sr-only">{t.onShortlist}</span>
+          </span>
+        ) : null}
         <div className={`mx-auto size-16 overflow-hidden rounded-2xl bg-bg-hover @lg:mx-0 @lg:size-28 ${projector ? "min-[1920px]:size-44!" : ""}`}>
           {lot.photo_url ? <RemoteImage src={lot.photo_url} alt="" width={projector ? 176 : 112} height={projector ? 176 : 112} className="size-full object-cover" /> : null}
         </div>

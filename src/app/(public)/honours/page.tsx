@@ -17,6 +17,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { FilterBar, SearchInput } from "@/components/ui/filters";
 import { matchesText } from "@/lib/filter";
 import { cn } from "@/lib/utils";
+import { SearchNoMatches } from "@/components/ui/no-matches";
 
 export const metadata = {
   title: "Honours",
@@ -209,11 +210,11 @@ export default async function HonoursPage({
 
         <FilterBar params={["q"]} search={<SearchInput placeholder="Search a club or a player" />} />
 
-        {seasons.length === 0 ? (
+        {seasons.length === 0 && q && allSeasons.length > 0 ? (
+          <SearchNoMatches query={q} />
+        ) : seasons.length === 0 ? (
           <EmptyState>
-            {q
-              ? `Nothing in the honours mentions "${q}".`
-              : "No season has been closed yet. Honours appear here the moment the first one is."}
+            No season has been closed yet. Honours appear here the moment the first one is.
           </EmptyState>
         ) : (
           <>

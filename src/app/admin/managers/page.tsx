@@ -6,6 +6,7 @@ import { ManagersTable } from "./managers-table";
 import { PageHeader } from "@/components/ui/page-header";
 import { FilterBar, FilterSelect, SearchInput } from "@/components/ui/filters";
 import { likePattern, parseListParams } from "@/lib/list-params";
+import { SearchNoMatches } from "@/components/ui/no-matches";
 
 export const metadata = { title: "Managers" };
 
@@ -36,10 +37,14 @@ export default async function AdminManagersPage({
     query = query.eq("status", raw.status);
   }
 
-  const [{ data: managers }, { data: teams }] = await Promise.all([
+  // `all`: every manager, unfiltered, so an empty search result can tell
+  // "nothing matched" from "there is nothing yet".
+  const [{ data: managers }, { data: teams }, { count: all }] = await Promise.all([
     query.order(sort, { ascending, nullsFirst: false }),
     supabase.from("teams").select("id, name, status").order("name"),
+    supabase.from("managers").select("id", { count: "exact", head: true }),
   ]);
+  const hasAny = (all ?? 0) > 0;
 
   const teamOptions = teams ?? [];
   const filtered = Boolean(q || raw.status);
@@ -69,20 +74,24 @@ export default async function AdminManagersPage({
         />
       </FilterBar>
 
-      <ManagersTable
-        teams={teamOptions}
-        filtered={filtered}
-        sort={{ key: sort, dir: ascending ? "asc" : "desc" }}
-        managers={(managers ?? []).map((manager) => ({
-          id: manager.id,
-          name: manager.name,
-          nickname: manager.nickname,
-          bio: manager.bio,
-          status: manager.status,
-          photo_url: manager.photo_url,
-          team: (Array.isArray(manager.teams) ? manager.teams[0] : manager.teams) ?? null,
-        }))}
-      />
+      {q && hasAny && (managers ?? []).length === 0 ? (
+        <SearchNoMatches query={q} noun="managers" filtered={Boolean(raw.status)} />
+      ) : (
+        <ManagersTable
+          teams={teamOptions}
+          filtered={filtered && hasAny}
+          sort={{ key: sort, dir: ascending ? "asc" : "desc" }}
+          managers={(managers ?? []).map((manager) => ({
+            id: manager.id,
+            name: manager.name,
+            nickname: manager.nickname,
+            bio: manager.bio,
+            status: manager.status,
+            photo_url: manager.photo_url,
+            team: (Array.isArray(manager.teams) ? manager.teams[0] : manager.teams) ?? null,
+          }))}
+        />
+      )}
     </div>
   );
 }

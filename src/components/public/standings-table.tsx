@@ -145,6 +145,7 @@ export function StandingsTable({
         caption={caption}
         rowHref={(r) => (r.teamSlug ? `/teams/${r.teamSlug}` : "")}
         rowLabel={(r) => `${r.teamName}, position ${r.rank ?? "unranked"}`}
+        rowClub={(r) => r.teamId}
       />
 
       {adjustments.length > 0 ? (

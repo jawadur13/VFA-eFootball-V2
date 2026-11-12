@@ -30,6 +30,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { NoMatches } from "@/components/ui/no-matches";
 
 /**
  * The one editor, shared by the rulebook and news (D25).
@@ -286,11 +287,16 @@ function LinkDialog({
   const [href, setHref] = useState("");
   const [text, setText] = useState(initialText);
   const [pending, startTransition] = useTransition();
+  // Only the newest search may land: Clear and close bump it, so an answer
+  // still in flight never refills a list that was just emptied.
+  const latest = useRef(0);
 
   function search(next: string) {
     setQuery(next);
+    const ticket = ++latest.current;
     startTransition(async () => {
-      setResults(await searchInternalPages(next));
+      const found = await searchInternalPages(next);
+      if (ticket === latest.current) setResults(found);
     });
   }
 
@@ -300,6 +306,7 @@ function LinkDialog({
   }
 
   function close() {
+    latest.current += 1;
     onOpenChange(false);
     setQuery("");
     setResults([]);
@@ -346,11 +353,20 @@ function LinkDialog({
               autoComplete="off"
             />
             <div className="flex max-h-56 flex-col gap-1 overflow-y-auto">
-              {pending && results.length === 0 ? (
+              {pending && results.length === 0 && query.trim().length >= 2 ? (
                 <p className="text-body text-fg-subtle">Searching…</p>
               ) : null}
               {!pending && query.trim().length >= 2 && results.length === 0 ? (
-                <p className="text-body text-fg-subtle">Nothing matched.</p>
+                <NoMatches
+                  query={query}
+                  compact
+                  onClear={() => {
+                    latest.current += 1;
+                    setQuery("");
+                    setResults([]);
+                    document.getElementById("link-search")?.focus();
+                  }}
+                />
               ) : null}
               {results.map((suggestion) => (
                 <button

@@ -8,7 +8,7 @@ import {
 
 export default function Loading() {
   return (
-    <LoadingShell container="reading" label="Loading the rulebook…" className="gap-8">
+    <LoadingShell container="reading" label="Loading the rulebook…" className="gap-8 web:min-h-dvh">
       <PageHeaderSkeleton titleWidth="w-72" descriptionWidth="w-full max-w-2xl" />
       <FilterBarSkeleton controls={["sm:w-96"]} />
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">

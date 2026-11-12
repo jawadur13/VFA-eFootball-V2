@@ -105,7 +105,7 @@ export function ManagersTable({
       cardBreakpoint="md"
       emptyText={
         filtered
-          ? "No manager matches that. Try a shorter search, or clear the filters."
+          ? "No manager matches those filters."
           : "No managers yet. Create one to give a team owner a login."
       }
       renderCard={(manager) => (

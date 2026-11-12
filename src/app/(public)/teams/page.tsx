@@ -13,6 +13,7 @@ import {
   SortSelect,
 } from "@/components/ui/filters";
 import { matchesText } from "@/lib/filter";
+import { SearchNoMatches } from "@/components/ui/no-matches";
 
 export const metadata = { title: "Teams" };
 
@@ -74,10 +75,12 @@ export default async function TeamsPage({
           />
         </FilterBar>
 
-        {teams.length === 0 ? (
+        {teams.length === 0 && q && all.length > 0 ? (
+          <SearchNoMatches query={q} noun="clubs" filtered={Boolean(params.status)} />
+        ) : teams.length === 0 ? (
           <EmptyState>
-            {filtered ? (
-              "No club matches that. Try a shorter search, or clear the filters."
+            {params.status ? (
+              "No club matches those filters."
             ) : (
               <>
                 No clubs registered yet. They appear here as the season is set up —{" "}

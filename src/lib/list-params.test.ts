@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { carryParams, likePattern, parseListParams } from "./list-params";
+import { carryParams, firstPageHref, likePattern, parseListParams } from "./list-params";
 
 const SORTABLE = ["name", "created_at", "status"] as const;
 
@@ -130,5 +130,21 @@ describe("carryParams", () => {
 
   it("ignores keys it was not asked to carry, such as page", () => {
     expect(carryParams({ page: "3", q: "x" }, KEYS)).toEqual({ q: "x" });
+  });
+});
+
+describe("firstPageHref", () => {
+  it("drops the page and keeps every other filter", () => {
+    expect(firstPageHref("/admin/audit", { q: "goal", actor: "Rafid", page: "9" })).toBe(
+      "/admin/audit?q=goal&actor=Rafid",
+    );
+  });
+
+  it("is the bare path when only the page was set", () => {
+    expect(firstPageHref("/admin/chat", { page: "3" })).toBe("/admin/chat");
+  });
+
+  it("skips empty params and takes the first of a repeated one", () => {
+    expect(firstPageHref("/x", { q: "", outcome: ["refused", "error"] })).toBe("/x?outcome=refused");
   });
 });

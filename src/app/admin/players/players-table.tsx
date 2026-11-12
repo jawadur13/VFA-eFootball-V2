@@ -128,7 +128,7 @@ export function PlayersTable({
       cardBreakpoint="md"
       emptyText={
         filtered
-          ? "No player matches those filters. Try a shorter search, or clear them."
+          ? "No player matches those filters."
           : "No players yet."
       }
       renderCard={(player) => (

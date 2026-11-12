@@ -213,7 +213,7 @@ export default async function TeamProfilePage({
             </section>
           ) : null}
 
-          <Suspense fallback={<div className="min-h-[70dvh]"><ListSkeleton variant="rows" rows={6} /></div>}>
+          <Suspense fallback={<div className="min-h-[70dvh] web:min-h-dvh"><ListSkeleton variant="rows" rows={6} /></div>}>
             <TeamTabs team={team} season={season} searchParams={searchParams} />
           </Suspense>
         </ProfileLayout>
@@ -386,16 +386,17 @@ async function TeamTabs({
       </TabsContent>
 
       <TabsContent value="squad" className="group-aria-busy/tabs:hidden">
-        <SquadPanel squad={squad} shownSquad={shownSquad} squadQuery={squadQuery} />
+        <SquadPanel squad={squad} shownSquad={shownSquad} squadQuery={squadQuery} position={position} />
       </TabsContent>
 
       <TabsContent value="fixtures" className="group-aria-busy/tabs:hidden">
-        <MatchList matches={fixtures} empty="No upcoming fixtures." />
+        <MatchList matches={fixtures} empty="No upcoming fixtures." contextClub={team.id} />
       </TabsContent>
 
       <TabsContent value="results" className="group-aria-busy/tabs:hidden">
         <MatchList
           matches={results}
+          contextClub={team.id}
           empty={
             past.length > 0
               ? "Nothing this season yet — the History tab has everything before it."
@@ -419,7 +420,7 @@ async function TeamTabs({
 
       {opponents.length > 0 ? (
         <TabsContent value="opponents" className="flex flex-col gap-3 group-aria-busy/tabs:hidden">
-          <OpponentsPanel team={team} searchedOpponents={searchedOpponents} />
+          <OpponentsPanel team={team} searchedOpponents={searchedOpponents} total={opponents.length} q={q} />
         </TabsContent>
       ) : null}
     </UrlTabs>

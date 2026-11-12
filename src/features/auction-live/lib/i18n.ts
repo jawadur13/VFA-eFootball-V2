@@ -32,7 +32,24 @@ export const L = {
     // The partner (src/lib/sponsor.ts). {name} is the brand, always in Latin.
     partnerBar: "Season 09 Auction · Official partner:", partnerCta: "Manage your money with {name} →",
     partnerLabel: "Official partner", partnerLegend: "Budgets tracked with {name} · Official partner",
-    partnerSold: "Official partner · {name}", newTab: "(opens in a new tab)" },
+    partnerSold: "Official partner · {name}", newTab: "(opens in a new tab)",
+    // Pool search (U1a). {shown}/{total} go through digits().
+    searchCount: "{shown} of {total}",
+    // My shortlist (U1b). Saved per device; {name} is the player, {n} goes through digits().
+    star: "Add {name} to my shortlist", shortlist: "My shortlist", view: "Show", allPlayers: "All players",
+    shortlistEmpty: "No one on your shortlist yet. Tap ★ next to a player to add them.",
+    shortlistDevice: "Saved on this device only.", upNext: "Up next", comesUpIn: "Comes up in about {n} players",
+    comesUpIn1: "Comes up in about 1 player", onSale: "On sale now", withdrawn: "Withdrawn", keptBy: "Kept by {club}",
+    onShortlist: "On your shortlist", orderLater: "The selling order shows here once the auction starts.",
+    // Coming up next (U1c).
+    nextUp: "Next up", queueEmpty: "No more players in the queue.",
+    // Outcome chips and club squads (U1e).
+    outcome: "Outcome", squadTitle: "{club} squad", openSquad: "Open {club} squad",
+    squadHint: "Tap a club to see its squad.", noSquad: "No players yet.", keptTag: "Kept",
+    // U1 review fixes.
+    notSold: "Not sold", showPool: "Show the pool ({n})", hidePool: "Hide the pool",
+    // My club; remembered pool chips (U4).
+    yourClub: "Your club", filtersRestored: "Filters restored", resetFilters: "Reset" },
   bn: { live: "লাইভ", paused: "বিরতি", sold: "বিক্রি", unsold: "আনসোল্ড", noAuction: "এখন কোনো অকশন চলছে না।",
     current: "বর্তমান বিড", leading: "এগিয়ে", noBids: "এখনো কোনো বিড নেই", prev: "গত সিজন", didntPlay: "গত সিজনে খেলেননি",
     clubs: "ক্লাব", money: "বাকি টাকা", maxBid: "সর্বোচ্চ বিড", squad: "স্কোয়াড", gk: "GK", bids: "সাম্প্রতিক বিড",
@@ -57,7 +74,18 @@ export const L = {
     finishAction: "অকশন শেষ করুন", finishing: "শেষ হচ্ছে…",
     partnerBar: "সিজন ০৯ অকশন · অফিসিয়াল পার্টনার:", partnerCta: "{name} দিয়ে নিজের টাকার হিসাব রাখুন →",
     partnerLabel: "অফিসিয়াল পার্টনার", partnerLegend: "বাজেটের হিসাব রাখা হয় {name}-এ · অফিসিয়াল পার্টনার",
-    partnerSold: "অফিসিয়াল পার্টনার · {name}", newTab: "(নতুন ট্যাবে খুলবে)" },
+    partnerSold: "অফিসিয়াল পার্টনার · {name}", newTab: "(নতুন ট্যাবে খুলবে)",
+    searchCount: "{total} জনের মধ্যে {shown} জন",
+    star: "{name}-কে আমার শর্টলিস্টে রাখুন", shortlist: "আমার শর্টলিস্ট", view: "দেখান", allPlayers: "সব প্লেয়ার",
+    shortlistEmpty: "শর্টলিস্টে এখনো কেউ নেই। প্লেয়ারের পাশের ★ চাপলে এখানে যোগ হবে।",
+    shortlistDevice: "শুধু এই ডিভাইসে রাখা থাকে।", upNext: "এরপরেই আসবে", comesUpIn: "আর প্রায় {n} জন প্লেয়ারের পর আসবে",
+    comesUpIn1: "আর প্রায় ১ জন প্লেয়ারের পর আসবে", onSale: "এখন বিক্রির জন্য উঠেছে", withdrawn: "সরিয়ে নেওয়া হয়েছে", keptBy: "{club} রেখে দিয়েছে",
+    onShortlist: "আপনার শর্টলিস্টে", orderLater: "অকশন শুরু হলে এখানে বিক্রির ক্রম দেখা যাবে।",
+    nextUp: "এরপর যাঁরা আসছেন", queueEmpty: "কিউতে আর কোনো প্লেয়ার নেই।",
+    outcome: "ফলাফল", squadTitle: "{club} স্কোয়াড", openSquad: "{club}-এর স্কোয়াড দেখুন",
+    squadHint: "স্কোয়াড দেখতে কোনো ক্লাবে চাপুন।", noSquad: "এখনো কোনো প্লেয়ার নেই।", keptTag: "রেখে দেওয়া",
+    notSold: "বিক্রি হননি", showPool: "পুরো পুল দেখুন ({n})", hidePool: "পুল লুকান",
+    yourClub: "আপনার ক্লাব", filtersRestored: "ফিল্টার ফিরিয়ে আনা হয়েছে", resetFilters: "রিসেট" },
 } as const;
 
 /** The language and its toggle: the site-wide one (`vfa-s9-lang`), shared with the explainer. */

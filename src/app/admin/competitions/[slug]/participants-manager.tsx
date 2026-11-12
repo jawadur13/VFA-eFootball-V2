@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useMemo, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Check, Search, X } from "lucide-react";
 import { setParticipants } from "./actions";
@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { matchesText } from "@/lib/filter";
 import { cn } from "@/lib/utils";
+import { NoMatches } from "@/components/ui/no-matches";
 
 type Team = { id: string; name: string; status: string };
 type Participant = { id: string; team_id: string; team_name: string };
@@ -49,6 +50,7 @@ export function ParticipantsManager({
 
   const [selected, setSelected] = useState<Set<string>>(() => new Set(enrolled));
   const [query, setQuery] = useState("");
+  const searchRef = useRef<HTMLInputElement>(null);
   const [pending, startTransition] = useTransition();
 
   const visible = candidates.filter((team) => matchesText([team.name], query));
@@ -93,6 +95,7 @@ export function ParticipantsManager({
             aria-hidden="true"
           />
           <Input
+            ref={searchRef}
             type="search"
             aria-label="Search clubs"
             placeholder="Search clubs"
@@ -144,13 +147,21 @@ export function ParticipantsManager({
         </p>
       ) : null}
 
-      {visible.length === 0 ? (
+      {visible.length === 0 && candidates.length > 0 ? (
+        <NoMatches
+          query={query}
+          noun="clubs"
+          compact
+          onClear={() => {
+            setQuery("");
+            searchRef.current?.focus();
+          }}
+        />
+      ) : visible.length === 0 ? (
         <p className="rounded-md bg-bg-raised p-4 text-body text-fg-muted">
-          {candidates.length === 0
-            ? hiddenCount === 0
-              ? "No clubs exist yet. Create one under Teams first."
-              : "Every club is inactive. Make one active under Clubs to enter it."
-            : `No club matches “${query}”.`}
+          {hiddenCount === 0
+            ? "No clubs exist yet. Create one under Teams first."
+            : "Every club is inactive. Make one active under Clubs to enter it."}
         </p>
       ) : (
         <ul className="grid grid-cols-1 gap-1 sm:grid-cols-2 lg:grid-cols-3">

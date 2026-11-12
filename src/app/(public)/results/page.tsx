@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FloatingBackToTop } from "@/components/ui/back-to-top";
 import { PageContainer } from "@/components/ui/page-container";
 import { Suspense } from "react";
 import { ListSkeleton } from "@/components/public/list-skeleton";
@@ -14,6 +15,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { FilterBar, FilterSelect, SearchInput } from "@/components/ui/filters";
 import { listCompetitions } from "@/server/public/competitions";
 import { matchesText } from "@/lib/filter";
+import { SearchNoMatches } from "@/components/ui/no-matches";
 
 export const metadata = { title: "Results" };
 
@@ -48,6 +50,7 @@ export default async function ResultsPage({ searchParams }: { searchParams: Resu
           <ResultList season={season} searchParams={searchParams} />
         </Suspense>
       </div>
+      <FloatingBackToTop />
     </PageContainer>
   );
 }
@@ -103,7 +106,6 @@ async function ResultList({
     pageCount: pages,
     hasMore,
   } = paginate(matches, requested, PER_PAGE);
-  const filtered = Boolean(q || params.competition || params.season);
 
   return (
     <div className="flex flex-col gap-6">
@@ -142,10 +144,20 @@ async function ResultList({
 
       <MatchList
         hideGameweek
+        jumpChips
         matches={results}
+        noMatches={
+          q && all.length > 0 && matches.length === 0 ? (
+            <SearchNoMatches
+              query={q}
+              noun="matches"
+              filtered={Boolean(params.competition || params.season)}
+            />
+          ) : undefined
+        }
         empty={
-          filtered ? (
-            "No result matches that. Try a shorter search, or clear the filters."
+          params.competition || params.season ? (
+            "No result matches those filters."
           ) : (
             <>
               No results recorded yet.{" "}

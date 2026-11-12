@@ -183,3 +183,28 @@ export function edgeState(el: {
     more: el.scrollLeft + el.clientWidth < el.scrollWidth - 1,
   };
 }
+
+/**
+ * Whether the header copy that sticks under the site's header is showing.
+ *
+ * The copy sits exactly over the real header row until the page scrolls the
+ * table under the site header; from then on CSS `sticky` holds it at the top
+ * while the real row moves on. So "stuck" is simply "the copy has parted from
+ * the real row" — no need to know how tall the site header is. It lets go
+ * once less than two headers' height of table is left beneath it, so the
+ * copy never hangs past the table's end or sits over the last row alone.
+ */
+export function headStuck({
+  copyTop,
+  headTop,
+  tableBottom,
+  headHeight,
+}: {
+  copyTop: number;
+  headTop: number;
+  tableBottom: number;
+  headHeight: number;
+}): boolean {
+  if (headHeight <= 0) return false;
+  return copyTop - headTop > 0.5 && tableBottom - copyTop > headHeight * 2;
+}
