@@ -58,6 +58,23 @@ describe("shortlist store", () => {
     expect(store.get("a1")).toEqual(["p1"]);
   });
 
+  it("clears one auction's list (moved to the account), leaving the others", () => {
+    const storage = { ...memoryStorage({ [shortlistKey("a1")]: '["p1"]', [shortlistKey("a2")]: '["p2"]' }), removeItem: vi.fn() };
+    storage.removeItem.mockImplementation((k: string) => { storage.data.delete(k); });
+    const store = createShortlistStore({ storage: () => storage });
+    const listener = vi.fn();
+    store.subscribe(listener);
+    store.clear("a1");
+    expect(store.get("a1")).toEqual([]);
+    expect(store.get("a2")).toEqual(["p2"]);
+    expect(listener).toHaveBeenCalledTimes(1);
+    // Kept only in memory (storage blocked): cleared too.
+    const blocked = createShortlistStore({ storage: () => null });
+    blocked.toggle("a1", "p1");
+    blocked.clear("a1");
+    expect(blocked.get("a1")).toEqual([]);
+  });
+
   it("works with no storage at all", () => {
     const store = createShortlistStore({ storage: () => null });
     store.toggle("a1", "p1");

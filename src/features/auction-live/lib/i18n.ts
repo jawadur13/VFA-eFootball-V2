@@ -49,7 +49,10 @@ export const L = {
     // U1 review fixes.
     notSold: "Not sold", showPool: "Show the pool ({n})", hidePool: "Hide the pool",
     // My club; remembered pool chips (U4).
-    yourClub: "Your club", filtersRestored: "Filters restored", resetFilters: "Reset" },
+    yourClub: "Your club", filtersRestored: "Filters restored", resetFilters: "Reset",
+    // My shortlist saved to a manager's account (0054). {name} is the player.
+    shortlistAccount: "Saved to your account — the same on every device.", notSaved: "Not saved — try again",
+    notSavedFor: "{name}: not saved — try again" },
   bn: { live: "লাইভ", paused: "বিরতি", sold: "বিক্রি", unsold: "আনসোল্ড", noAuction: "এখন কোনো অকশন চলছে না।",
     current: "বর্তমান বিড", leading: "এগিয়ে", noBids: "এখনো কোনো বিড নেই", prev: "গত সিজন", didntPlay: "গত সিজনে খেলেননি",
     clubs: "ক্লাব", money: "বাকি টাকা", maxBid: "সর্বোচ্চ বিড", squad: "স্কোয়াড", gk: "GK", bids: "সাম্প্রতিক বিড",
@@ -85,7 +88,9 @@ export const L = {
     outcome: "ফলাফল", squadTitle: "{club} স্কোয়াড", openSquad: "{club}-এর স্কোয়াড দেখুন",
     squadHint: "স্কোয়াড দেখতে কোনো ক্লাবে চাপুন।", noSquad: "এখনো কোনো প্লেয়ার নেই।", keptTag: "রেখে দেওয়া",
     notSold: "বিক্রি হননি", showPool: "পুরো পুল দেখুন ({n})", hidePool: "পুল লুকান",
-    yourClub: "আপনার ক্লাব", filtersRestored: "ফিল্টার ফিরিয়ে আনা হয়েছে", resetFilters: "রিসেট" },
+    yourClub: "আপনার ক্লাব", filtersRestored: "ফিল্টার ফিরিয়ে আনা হয়েছে", resetFilters: "রিসেট",
+    shortlistAccount: "আপনার অ্যাকাউন্টে রাখা থাকে — সব ডিভাইসে একই।", notSaved: "সেভ হয়নি — আবার চেষ্টা করুন",
+    notSavedFor: "{name}: সেভ হয়নি — আবার চেষ্টা করুন" },
 } as const;
 
 /** The language and its toggle: the site-wide one (`vfa-s9-lang`), shared with the explainer. */
