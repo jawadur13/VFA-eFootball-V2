@@ -70,7 +70,7 @@ export function LiveView() {
  */
 export function LiveLayout({ snap, serverNow, lang }: { snap: Snapshot; serverNow: () => number; lang: Lang }) {
   const lot = currentLot(snap);
-  const [starred] = useShortlist(snap.auction.id);
+  const [starred] = useShortlist(snap.auction.id, snap.auction.status);
   return (
     <>
       <LotCard snap={snap} serverNow={serverNow} lang={lang} showCountdownOnPhone projector

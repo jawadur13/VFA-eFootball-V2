@@ -7,7 +7,7 @@ import { digits, fill, L, type Lang } from "../lib/i18n";
 import { lotLine } from "../lib/line";
 import { aheadOf, inStatus, matchesPlayer, shortlistLots, type StatusFilter } from "../lib/pool";
 import { usePrevSeasonStats } from "../client/prev-stats";
-import { useShortlist } from "../client/use-shortlist";
+import { useShortlist, useShortlistStatus } from "../client/use-shortlist";
 import { usePoolFilters } from "../client/use-pool-filters";
 import { anyPoolFilter } from "../lib/pool-filters";
 import { ChipGroup } from "@/components/ui/toggle-chip";
@@ -42,8 +42,10 @@ export function StarButton({ name, on, onToggle, lang }: { name: string; on: boo
  * One pool row. Memoised: during bidding only the player on sale changes, so the
  * other few hundred rows skip re-rendering on every bid.
  */
-const PoolRow = memo(function PoolRow({ lot, line, on, onToggle, stat, lang }: {
+const PoolRow = memo(function PoolRow({ lot, line, on, onToggle, stat, lang, failed = false }: {
   lot: LotRow; line: string | null; on: boolean; onToggle: (playerId: string) => void; stat: Stat | undefined; lang: Lang;
+  /** This row's last ★ change did not save (a manager's account list). Shown here; the pool's status line announces it. */
+  failed?: boolean;
 }) {
   const t = L[lang];
   const n = (v: number) => digits(String(v), lang);
@@ -55,6 +57,7 @@ const PoolRow = memo(function PoolRow({ lot, line, on, onToggle, stat, lang }: {
         <span className="truncate text-fg">{name}</span>
         {/* Wraps rather than truncates: "Comes up in about 6 players" is the point of the row. */}
         {line ? <span className={`break-words ${lot.status === "live" ? "font-medium text-gold" : "text-fg-muted"}`}>{line}</span> : null}
+        {failed ? <span aria-hidden className="break-words font-medium text-danger">{t.notSaved}</span> : null}
       </span>
       <span className={`flex min-w-0 flex-col items-end text-right text-fg-subtle ${line ? "max-w-[42%]" : "max-w-[50%]"}`}>
         <span className="max-w-full truncate">{lot.position} · {lot.prev_club_name ? `${t.was} ${lot.prev_club_name}` : t.didntPlay}</span>
@@ -69,7 +72,7 @@ const LIST = "grid gap-x-6 rounded-xl bg-bg-elev px-4 py-2 text-small shadow-e1 
 
 /**
  * The player pool: search, category and position chips, a ★ on every player and
- * "My shortlist" (this device only). In setup the pool is the players still to be
+ * "My shortlist" (a visitor's on this device; a signed-in manager's in their account). In setup the pool is the players still to be
  * sold, by name. Once the auction runs it is everyone, kept and withdrawn players
  * included and labelled, with All / Unsold / Sold chips and where each one ended up.
  *
@@ -98,7 +101,10 @@ export function PoolBrowser({ snap, lang, collapsePool = false }: { snap: Snapsh
   const query = useDeferredValue(q);
   const searchRef = useRef<HTMLInputElement>(null);
   const prevStats = usePrevSeasonStats(snap.auction.season_id);
-  const [starred, toggle] = useShortlist(snap.auction.id);
+  const [starred, toggle] = useShortlist(snap.auction.id, snap.auction.status);
+  const saved = useShortlistStatus(snap.auction.id, snap.auction.status);
+  const savedNote = saved.account ? t.shortlistAccount : t.shortlistDevice;
+  const failedName = saved.failed ? snap.lots.find((l) => l.player_id === saved.failed)?.player_name ?? "" : "";
   const starSet = useMemo(() => new Set(starred), [starred]);
 
   const as = snap.auction.status;
@@ -132,7 +138,7 @@ export function PoolBrowser({ snap, lang, collapsePool = false }: { snap: Snapsh
   const row = (l: LotRow, inShortlist = false) => (
     <PoolRow key={l.id} lot={l}
       line={lotLine(snap, l, inShortlist || starSet.has(l.player_id) ? ahead.get(l.id) : undefined, lang)} on={starSet.has(l.player_id)}
-      onToggle={toggle} stat={l.player_id ? prevStats?.get(l.player_id) : undefined} lang={lang} />
+      onToggle={toggle} stat={l.player_id ? prevStats?.get(l.player_id) : undefined} lang={lang} failed={saved.failed === l.player_id} />
   );
 
   const collapsed = collapsePool && !poolOpen;
@@ -144,7 +150,7 @@ export function PoolBrowser({ snap, lang, collapsePool = false }: { snap: Snapsh
       ) : (
         <ol className={LIST}>{mine.map((l) => row(l, true))}</ol>
       )}
-      <p className="text-small text-fg-subtle">{revealOrder ? t.shortlistDevice : `${t.orderLater} ${t.shortlistDevice}`}</p>
+      <p className="text-small text-fg-subtle">{revealOrder ? savedNote : `${t.orderLater} ${savedNote}`}</p>
     </div>
   );
   const toggleButton = collapsePool ? (
@@ -158,6 +164,8 @@ export function PoolBrowser({ snap, lang, collapsePool = false }: { snap: Snapsh
   return (
     <section className="flex flex-col gap-3">
       <h3 className="text-subtitle font-display text-fg">{t.pool}</h3>
+      {/* Always here (empty), so a failed ★ save is announced politely; the row shows it on screen. */}
+      <p role="status" className="sr-only">{saved.failed ? fill(t.notSavedFor, { name: failedName }) : ""}</p>
       {collapsePool && poolOpen ? toggleButton : null}
       {collapsed ? null : <ChipGroup<View>
         label={t.view} value={view} onChange={(v) => setView(v ?? "pool")} formatCount={fmt}

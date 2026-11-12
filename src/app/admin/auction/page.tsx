@@ -9,6 +9,25 @@ import { AuctionSetup, CreateAuction, type SetupLot } from "./setup";
 
 export const metadata = { title: "Auction" };
 
+/**
+ * How many clubs starred each player ("★ N"), through the admin-only summary
+ * (migration 0054): counts per player, never who. Read with the admin's own
+ * session. Optional: an error, or the function not being there yet, leaves
+ * the map empty and the setup shows no badges, never an error.
+ */
+async function shortlistSummary(
+  supabase: Awaited<ReturnType<typeof authedClient>>,
+  auctionId: string,
+): Promise<Map<string, number>> {
+  try {
+    const { data, error } = await supabase.rpc("auction_shortlist_summary", { p_auction: auctionId });
+    if (error || !data) return new Map();
+    return new Map(data.filter((r) => r.clubs > 0).map((r) => [r.player_id, r.clubs]));
+  } catch {
+    return new Map();
+  }
+}
+
 export default async function AdminAuctionPage() {
   const actor = await requireAdmin();
   if (!can(actor, "auction.run")) return <NoAccess capability="auction.run" />;
@@ -172,12 +191,12 @@ export default async function AdminAuctionPage() {
     }
   }
 
-  const [{ data: teams }, { data: clubs }, { data: lots }, { data: categories }] = await Promise.all([
+  const [{ data: teams }, { data: clubs }, { data: lots }, { data: categories }, shortlisted] = await Promise.all([
     supabase.from("teams").select("id, name, manager_id").eq("status", "active").order("name"),
     supabase.from("auction_clubs").select("team_id").eq("auction_id", auction.id),
     supabase
       .from("auction_lots")
-      .select("id, position, order_no, status, kept_team_id, keep_rank, category_id, players(name)")
+      .select("id, player_id, position, order_no, status, kept_team_id, keep_rank, category_id, players(name)")
       .eq("auction_id", auction.id)
       .order("order_no"),
     supabase
@@ -185,6 +204,7 @@ export default async function AdminAuctionPage() {
       .select("id, name, sort_no")
       .eq("auction_id", auction.id)
       .order("sort_no"),
+    shortlistSummary(supabase, auction.id),
   ]);
 
   const setupLots: SetupLot[] = (lots ?? []).map((l) => ({
@@ -195,6 +215,7 @@ export default async function AdminAuctionPage() {
     keptTeamId: l.kept_team_id,
     keepRank: l.keep_rank,
     categoryId: l.category_id,
+    shortlisted: shortlisted.get(l.player_id) ?? 0,
   }));
 
   return (

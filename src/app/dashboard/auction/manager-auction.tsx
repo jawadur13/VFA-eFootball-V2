@@ -103,7 +103,7 @@ export function ManagerLive({ snap, serverNow, teamId, lang }: {
   snap: Snapshot; serverNow: () => number; teamId: string; lang: Lang;
 }) {
   const lot = currentLot(snap);
-  const [starred] = useShortlist(snap.auction.id);
+  const [starred] = useShortlist(snap.auction.id, snap.auction.status);
   return (
     <div className="flex flex-col gap-4 wide:grid wide:grid-cols-[minmax(0,1fr)_minmax(23rem,1fr)] wide:items-start lg:wide:grid-cols-[minmax(0,3fr)_minmax(23rem,2fr)] phone:short:grid phone:short:grid-cols-2 phone:short:gap-3">
       <div className="flex min-w-0 flex-col gap-4 phone:contents">

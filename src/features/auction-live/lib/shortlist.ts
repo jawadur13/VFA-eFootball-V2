@@ -1,13 +1,14 @@
 /**
  * "My shortlist": the players a visitor starred, on this device only, one list per
  * auction (keyed by the auction id). Player ids, not lot ids, so a player removed and
- * re-added to the pool during setup keeps their star.
+ * re-added to the pool during setup keeps their star. A signed-in manager's list is
+ * kept in their account instead (`account-shortlist.ts`), which moves this one there.
  *
  * Pure and injectable like `src/lib/lang.ts`; `client/use-shortlist.ts` binds it to
  * `window`. Every storage access is guarded: blocked storage keeps the list in memory
  * for this page view, and nothing ever throws into the render.
  */
-type StorageLike = Pick<Storage, "getItem" | "setItem">;
+type StorageLike = Pick<Storage, "getItem" | "setItem"> & Partial<Pick<Storage, "removeItem">>;
 type StorageEventLike = { key: string | null };
 type EventTargetLike = {
   addEventListener(type: "storage", fn: (e: StorageEventLike) => void): void;
@@ -36,6 +37,8 @@ export type ShortlistStore = {
   get(auctionId: string): readonly string[];
   getServerSnapshot(): readonly string[];
   toggle(auctionId: string, playerId: string): void;
+  /** Forgets this device's list for one auction (once it has moved to the manager's account). */
+  clear(auctionId: string): void;
 };
 
 export function createShortlistStore(env: {
@@ -99,6 +102,18 @@ export function createShortlistStore(env: {
       }
       if (written) memory.delete(key);
       else memory.set(key, next);
+      emit();
+    },
+    clear(auctionId) {
+      const key = shortlistKey(auctionId);
+      memory.delete(key);
+      try {
+        const s = env.storage();
+        if (s?.removeItem) s.removeItem(key);
+        else s?.setItem(key, "[]");
+      } catch {
+        /* storage blocked: nothing was saved there */
+      }
       emit();
     },
   };

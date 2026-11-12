@@ -20,7 +20,7 @@ export function NextUp({ snap, lang, layout, className }: {
 }) {
   const t = L[lang];
   const id = useId();
-  const [starred] = useShortlist(snap.auction.id);
+  const [starred] = useShortlist(snap.auction.id, snap.auction.status);
   if (snap.auction.status !== "live" && snap.auction.status !== "paused") return null;
   const lots = nextUp(snap, 5);
   const row = layout === "row";

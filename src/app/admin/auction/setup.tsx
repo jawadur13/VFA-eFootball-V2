@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
-import { ArrowDown, ArrowUp, Check, Circle, Play } from "lucide-react";
+import { ArrowDown, ArrowUp, Check, Circle, Play, Star } from "lucide-react";
 import { previewSquadList, type ImportRow } from "../teams/[id]/squad/import-actions";
 import { auctionAction } from "./actions";
 import { applyPool, type PoolDecision } from "./pool-actions";
@@ -18,6 +18,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ChipGroup } from "@/components/ui/toggle-chip";
 import {
   Select,
   SelectContent,
@@ -34,6 +35,12 @@ export type SetupLot = {
   keptTeamId: string | null;
   keepRank: number | null;
   categoryId: string | null;
+  /**
+   * How many clubs have this player on their shortlist (the admin summary,
+   * migration 0054): a count only, never which clubs. 0 when none, or when the
+   * summary could not be read.
+   */
+  shortlisted: number;
 };
 
 export type SetupCategory = { id: string; name: string };
@@ -52,6 +59,24 @@ const TAB_IDS = ["clubs", "pool", "categories", "order", "kept", "settings"];
 const POSITIONS: Position[] = ["GK", "DF", "MF", "FW"];
 /** A club's start budget by how many players it keeps. */
 const START_BUDGET = [100, 94, 82];
+
+/**
+ * "★ N": how many clubs shortlisted a player. Nothing at 0. The star and the
+ * number are for the eye; a screen reader hears "Shortlisted by N clubs".
+ */
+function ShortlistBadge({ clubs }: { clubs: number }) {
+  if (clubs <= 0) return null;
+  const label = `Shortlisted by ${clubs} ${clubs === 1 ? "club" : "clubs"}`;
+  return (
+    <span title={label} className="tnum inline-flex shrink-0 items-center gap-0.5 text-small font-medium text-gold">
+      <Star className="size-3.5 fill-current" aria-hidden="true" />
+      <span aria-hidden="true">{clubs}</span>
+      <span className="sr-only">{label}</span>
+    </span>
+  );
+}
+
+type PoolSort = "order" | "shortlisted";
 
 /** Runs an action, shows its error inline, refreshes the page on success. */
 function useRunner() {
@@ -478,7 +503,13 @@ function PoolList({
   pool: PoolQuery;
 }) {
   const categoryName = new Map(categories.map((c) => [c.id, c.name]));
-  const shown = searchPool(lots, pool.query);
+  const [sort, setSort] = useState<PoolSort>("order");
+  // The sort is offered only when some club has shortlisted someone.
+  const anyShortlisted = lots.some((l) => l.shortlisted > 0);
+  const byShortlist = anyShortlisted && sort === "shortlisted";
+  const found = searchPool(lots, pool.query);
+  // Stable: players starred by as many clubs keep their selling order.
+  const shown = byShortlist ? [...found].sort((a, b) => b.shortlisted - a.shortlisted) : found;
   return (
     <section aria-labelledby="pool-list-heading" className="flex flex-col gap-3">
       <h2 id="pool-list-heading" className="font-medium text-fg">
@@ -489,6 +520,17 @@ function PoolList({
         Categories tab. Your search stays as you switch tabs.
       </p>
       <PoolSearchBox query={pool.query} onQuery={pool.setQuery} shown={shown.length} total={lots.length} />
+      {anyShortlisted ? (
+        <ChipGroup<PoolSort>
+          label="Sort the pool"
+          value={sort}
+          onChange={(v) => setSort(v ?? "order")}
+          options={[
+            { value: "order", label: "Selling order" },
+            { value: "shortlisted", label: <><Star className="mr-1 inline size-4 align-[-3px] text-gold" aria-hidden="true" />Most shortlisted</> },
+          ]}
+        />
+      ) : null}
       {shown.length === 0 ? (
         <PoolNoMatches pool={pool} />
       ) : (
@@ -496,6 +538,7 @@ function PoolList({
           {shown.map((lot) => (
             <li key={lot.id} className="flex items-center gap-3 rounded-lg bg-bg-raised px-3 py-2">
               <span className="min-w-0 flex-1 truncate text-body text-fg">{lot.name}</span>
+              <ShortlistBadge clubs={lot.shortlisted} />
               {lot.categoryId ? (
                 <span className="hidden max-w-32 truncate text-small text-fg-muted sm:block">
                   {categoryName.get(lot.categoryId)}
@@ -559,56 +602,70 @@ function OrderTab({
           return (
             <li
               key={lot.id}
-              className={`flex items-center gap-3 rounded-lg bg-bg-raised px-3 py-2 ${
+              // Wraps instead of clipping: the player and their badges on one line, and the
+              // controls beside them while they fit, else on their own line, aligned right.
+              className={`flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg bg-bg-raised px-3 py-2 ${
                 withdrawn ? "opacity-50" : ""
               }`}
             >
-              <span className="tnum w-8 text-small text-fg-subtle">{index + 1}</span>
-              <span className={`flex-1 text-body text-fg ${withdrawn ? "line-through" : ""}`}>
-                {lot.name}
-              </span>
-              {lot.categoryId ? (
-                <Badge variant="secondary">{categoryName.get(lot.categoryId)}</Badge>
-              ) : null}
-              <Badge variant="outline">{lot.position}</Badge>
-              {lot.status === "kept" ? <Badge variant="secondary">kept</Badge> : null}
-              {withdrawn ? <Badge variant="outline">withdrawn</Badge> : null}
-              <Button
-                size="sm"
-                variant="ghost"
-                disabled={pending || searching || index === 0}
-                onClick={() => move(index, -1)}
-                aria-label={`Move ${lot.name} up`}
-              >
-                <ArrowUp className="size-4" />
-              </Button>
-              <Button
-                size="sm"
-                variant="ghost"
-                disabled={pending || searching || index === lots.length - 1}
-                onClick={() => move(index, 1)}
-                aria-label={`Move ${lot.name} down`}
-              >
-                <ArrowDown className="size-4" />
-              </Button>
-              <ConfirmAction
-                trigger={
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    disabled={pending || lot.status !== "queued"}
-                    aria-label={`Remove ${lot.name} from the pool`}
-                  >
-                    Remove
-                  </Button>
-                }
-                title={`Remove ${lot.name} from the pool?`}
-                body="They are withdrawn from this auction and will not come up for sale. This cannot be undone from setup."
-                confirmLabel="Remove"
-                pendingLabel="Removing…"
-                onConfirm={() => call(() => auctionAction("auction_withdraw", { p_lot: lot.id }))}
-                successMessage={`${lot.name} removed.`}
-              />
+              {/* The badges sit beside the name while there is room, else wrap under it; the name never shrinks below 8rem. */}
+              <div className="flex min-w-0 flex-[1_1_14rem] flex-wrap items-center gap-x-2 gap-y-1">
+                <span className="flex min-w-0 flex-[1_1_8rem] items-baseline gap-2">
+                  <span className="tnum w-8 shrink-0 text-small text-fg-subtle">{index + 1}</span>
+                  <span className={`min-w-0 flex-1 break-words text-body text-fg ${withdrawn ? "line-through" : ""}`}>
+                    {lot.name}
+                  </span>
+                </span>
+                <span className="ml-auto flex min-w-0 max-w-full flex-wrap items-center justify-end gap-1.5">
+                  <ShortlistBadge clubs={lot.shortlisted} />
+                  {lot.categoryId ? (
+                    <Badge variant="secondary" className="max-w-36 justify-start" title={categoryName.get(lot.categoryId)}>
+                      <span className="min-w-0 truncate">{categoryName.get(lot.categoryId)}</span>
+                    </Badge>
+                  ) : null}
+                  <Badge variant="outline">{lot.position}</Badge>
+                  {lot.status === "kept" ? <Badge variant="secondary">kept</Badge> : null}
+                  {withdrawn ? <Badge variant="outline">withdrawn</Badge> : null}
+                </span>
+              </div>
+              <div className="ml-auto flex shrink-0 items-center gap-1">
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  disabled={pending || searching || index === 0}
+                  onClick={() => move(index, -1)}
+                  aria-label={`Move ${lot.name} up`}
+                >
+                  <ArrowUp className="size-4" />
+                </Button>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  disabled={pending || searching || index === lots.length - 1}
+                  onClick={() => move(index, 1)}
+                  aria-label={`Move ${lot.name} down`}
+                >
+                  <ArrowDown className="size-4" />
+                </Button>
+                <ConfirmAction
+                  trigger={
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      disabled={pending || lot.status !== "queued"}
+                      aria-label={`Remove ${lot.name} from the pool`}
+                    >
+                      Remove
+                    </Button>
+                  }
+                  title={`Remove ${lot.name} from the pool?`}
+                  body="They are withdrawn from this auction and will not come up for sale. This cannot be undone from setup."
+                  confirmLabel="Remove"
+                  pendingLabel="Removing…"
+                  onConfirm={() => call(() => auctionAction("auction_withdraw", { p_lot: lot.id }))}
+                  successMessage={`${lot.name} removed.`}
+                />
+              </div>
             </li>
           );
         })}
@@ -668,7 +725,7 @@ function KeptTab({
               </div>
               {kept.map((lot) => (
                 <div key={lot.id} className="flex items-center gap-2">
-                  <span className="flex-1 text-body text-fg-body">
+                  <span className="min-w-0 flex-1 break-words text-body text-fg-body">
                     {lot.name} <span className="text-small text-fg-subtle">{lot.position}</span>
                   </span>
                   <ConfirmAction
