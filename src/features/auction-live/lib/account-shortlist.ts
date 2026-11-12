@@ -6,10 +6,13 @@
  * - **Optimistic.** A ★ flips at once and is saved in the background. If the save
  *   fails the star goes back to what the account last confirmed and `failed`
  *   names the player for a few seconds ("Not saved — try again").
- * - **One device list, moved once.** The first time this login loads an auction,
- *   any stars kept on this device are added to the account (adding ignores ones
- *   already there), then the device list is cleared. Run again it finds nothing
- *   to move, so it is idempotent across reloads and devices.
+ * - **One device list, moved once.** The first time this login loads an auction
+ *   that can still take stars (setup, live, paused), any stars kept on this device
+ *   are added to the account (adding ignores ones already there), then the device
+ *   list is cleared. Run again it finds nothing to move, so it is idempotent across
+ *   reloads and devices. A refused move keeps the device list and still loads the
+ *   account's list. Once the auction is over the move is never tried, and the
+ *   device list stays on show.
  * - **Other devices.** The list is read again when the tab comes back (focus or
  *   `visibilitychange`); no Realtime.
  * - **Degrades to the device.** Until the account list has loaded, or if it
@@ -51,9 +54,11 @@ export type AccountShortlistStore = {
   subscribe(listener: () => void): () => void;
   /**
    * Keeps one auction's list loaded for `owner` (who is signed in: their club id)
-   * while watched. A different owner drops every list at once. Returns the unwatch.
+   * while watched. A different owner drops every list at once. `open`: the auction
+   * is in setup, live or paused, so device stars may still be moved into the
+   * account. Returns the unwatch.
    */
-  watch(auctionId: string, owner: string): () => void;
+  watch(auctionId: string, owner: string, open: boolean): () => void;
   /** The account list (stable until it changes), or null: not loaded, or unavailable. */
   get(auctionId: string): readonly string[] | null;
   status(auctionId: string): SaveStatus;
@@ -76,6 +81,8 @@ type Entry = {
   loading: boolean;
   lastLoad: number;
   watchers: number;
+  /** The auction can still take stars (setup, live, paused): the device list may be moved. */
+  open: boolean;
 };
 
 const NOT_YET: SaveStatus = Object.freeze({ account: false, failed: null });
@@ -108,7 +115,7 @@ export function createAccountShortlistStore(env: {
     let e = entries.get(auctionId);
     if (!e) {
       e = { list: null, confirmed: new Set(), pending: new Map(), chains: new Map(), failed: null, failTimer: null,
-        status: NOT_YET, loading: false, lastLoad: 0, watchers: 0 };
+        status: NOT_YET, loading: false, lastLoad: 0, watchers: 0, open: false };
       entries.set(auctionId, e);
     }
     return e;
@@ -145,14 +152,30 @@ export function createAccountShortlistStore(env: {
       user = uid;
       const key = `${uid}:${auctionId}`;
       const local = merged.has(key) ? [] : env.device.get(auctionId);
-      if (local.length > 0) await api.add(auctionId, uid, local);
+      // Once the auction is over the account refuses new stars, so the move is never
+      // tried: the device list stays on show (read from this device, labelled so) and
+      // no request is made, on this load or any return to the tab.
+      if (local.length > 0 && !e.open) return;
+      let moved = false;
+      if (local.length > 0) {
+        try {
+          await api.add(auctionId, uid, local);
+          moved = true;
+        } catch (err) {
+          // A refused move (offline, or a starred player no longer in the pool) never
+          // blocks the account list: the device list is kept, untouched, and the move
+          // is tried again on the next page load, not on every return to the tab.
+          if (err instanceof ShortlistUnavailable) throw err;
+        }
+      }
       merged.add(key);
       const ids = await api.list(auctionId, uid);
       if (at !== epoch) return;
       e.confirmed = new Set(ids);
       show(e, ids);
-      // Cleared only now the account list is on screen, so no star blinks off in between.
-      if (local.length > 0) env.device.clear(auctionId);
+      // Cleared only after a move that went through, and only now the account list is
+      // on screen, so no star blinks off in between.
+      if (moved) env.device.clear(auctionId);
     } catch (err) {
       // Nothing changes on screen: the account list stays as it was (or the device one is used).
       if (err instanceof ShortlistUnavailable) unavailable = true;
@@ -174,7 +197,7 @@ export function createAccountShortlistStore(env: {
       listeners.add(listener);
       return () => listeners.delete(listener);
     },
-    watch(auctionId, who) {
+    watch(auctionId, who, open) {
       if (who !== owner) {
         // A different login: nothing from the last one may show for a moment.
         owner = who;
@@ -187,6 +210,7 @@ export function createAccountShortlistStore(env: {
         emit();
       }
       const e = entry(auctionId);
+      e.open = open;
       e.watchers += 1;
       watching += 1;
       if (watching === 1) unlisten = env.onReturn?.(onReturn) ?? null;

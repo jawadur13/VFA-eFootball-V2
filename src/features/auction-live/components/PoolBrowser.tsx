@@ -101,8 +101,8 @@ export function PoolBrowser({ snap, lang, collapsePool = false }: { snap: Snapsh
   const query = useDeferredValue(q);
   const searchRef = useRef<HTMLInputElement>(null);
   const prevStats = usePrevSeasonStats(snap.auction.season_id);
-  const [starred, toggle] = useShortlist(snap.auction.id);
-  const saved = useShortlistStatus(snap.auction.id);
+  const [starred, toggle] = useShortlist(snap.auction.id, snap.auction.status);
+  const saved = useShortlistStatus(snap.auction.id, snap.auction.status);
   const savedNote = saved.account ? t.shortlistAccount : t.shortlistDevice;
   const failedName = saved.failed ? snap.lots.find((l) => l.player_id === saved.failed)?.player_name ?? "" : "";
   const starSet = useMemo(() => new Set(starred), [starred]);

@@ -602,57 +602,70 @@ function OrderTab({
           return (
             <li
               key={lot.id}
-              className={`flex items-center gap-3 rounded-lg bg-bg-raised px-3 py-2 ${
+              // Wraps instead of clipping: the player and their badges on one line, and the
+              // controls beside them while they fit, else on their own line, aligned right.
+              className={`flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg bg-bg-raised px-3 py-2 ${
                 withdrawn ? "opacity-50" : ""
               }`}
             >
-              <span className="tnum w-8 text-small text-fg-subtle">{index + 1}</span>
-              <span className={`flex-1 text-body text-fg ${withdrawn ? "line-through" : ""}`}>
-                {lot.name}
-              </span>
-              <ShortlistBadge clubs={lot.shortlisted} />
-              {lot.categoryId ? (
-                <Badge variant="secondary">{categoryName.get(lot.categoryId)}</Badge>
-              ) : null}
-              <Badge variant="outline">{lot.position}</Badge>
-              {lot.status === "kept" ? <Badge variant="secondary">kept</Badge> : null}
-              {withdrawn ? <Badge variant="outline">withdrawn</Badge> : null}
-              <Button
-                size="sm"
-                variant="ghost"
-                disabled={pending || searching || index === 0}
-                onClick={() => move(index, -1)}
-                aria-label={`Move ${lot.name} up`}
-              >
-                <ArrowUp className="size-4" />
-              </Button>
-              <Button
-                size="sm"
-                variant="ghost"
-                disabled={pending || searching || index === lots.length - 1}
-                onClick={() => move(index, 1)}
-                aria-label={`Move ${lot.name} down`}
-              >
-                <ArrowDown className="size-4" />
-              </Button>
-              <ConfirmAction
-                trigger={
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    disabled={pending || lot.status !== "queued"}
-                    aria-label={`Remove ${lot.name} from the pool`}
-                  >
-                    Remove
-                  </Button>
-                }
-                title={`Remove ${lot.name} from the pool?`}
-                body="They are withdrawn from this auction and will not come up for sale. This cannot be undone from setup."
-                confirmLabel="Remove"
-                pendingLabel="Removing…"
-                onConfirm={() => call(() => auctionAction("auction_withdraw", { p_lot: lot.id }))}
-                successMessage={`${lot.name} removed.`}
-              />
+              {/* The badges sit beside the name while there is room, else wrap under it; the name never shrinks below 8rem. */}
+              <div className="flex min-w-0 flex-[1_1_14rem] flex-wrap items-center gap-x-2 gap-y-1">
+                <span className="flex min-w-0 flex-[1_1_8rem] items-baseline gap-2">
+                  <span className="tnum w-8 shrink-0 text-small text-fg-subtle">{index + 1}</span>
+                  <span className={`min-w-0 flex-1 break-words text-body text-fg ${withdrawn ? "line-through" : ""}`}>
+                    {lot.name}
+                  </span>
+                </span>
+                <span className="ml-auto flex min-w-0 max-w-full flex-wrap items-center justify-end gap-1.5">
+                  <ShortlistBadge clubs={lot.shortlisted} />
+                  {lot.categoryId ? (
+                    <Badge variant="secondary" className="max-w-36 justify-start" title={categoryName.get(lot.categoryId)}>
+                      <span className="min-w-0 truncate">{categoryName.get(lot.categoryId)}</span>
+                    </Badge>
+                  ) : null}
+                  <Badge variant="outline">{lot.position}</Badge>
+                  {lot.status === "kept" ? <Badge variant="secondary">kept</Badge> : null}
+                  {withdrawn ? <Badge variant="outline">withdrawn</Badge> : null}
+                </span>
+              </div>
+              <div className="ml-auto flex shrink-0 items-center gap-1">
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  disabled={pending || searching || index === 0}
+                  onClick={() => move(index, -1)}
+                  aria-label={`Move ${lot.name} up`}
+                >
+                  <ArrowUp className="size-4" />
+                </Button>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  disabled={pending || searching || index === lots.length - 1}
+                  onClick={() => move(index, 1)}
+                  aria-label={`Move ${lot.name} down`}
+                >
+                  <ArrowDown className="size-4" />
+                </Button>
+                <ConfirmAction
+                  trigger={
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      disabled={pending || lot.status !== "queued"}
+                      aria-label={`Remove ${lot.name} from the pool`}
+                    >
+                      Remove
+                    </Button>
+                  }
+                  title={`Remove ${lot.name} from the pool?`}
+                  body="They are withdrawn from this auction and will not come up for sale. This cannot be undone from setup."
+                  confirmLabel="Remove"
+                  pendingLabel="Removing…"
+                  onConfirm={() => call(() => auctionAction("auction_withdraw", { p_lot: lot.id }))}
+                  successMessage={`${lot.name} removed.`}
+                />
+              </div>
             </li>
           );
         })}
@@ -712,7 +725,7 @@ function KeptTab({
               </div>
               {kept.map((lot) => (
                 <div key={lot.id} className="flex items-center gap-2">
-                  <span className="flex-1 text-body text-fg-body">
+                  <span className="min-w-0 flex-1 break-words text-body text-fg-body">
                     {lot.name} <span className="text-small text-fg-subtle">{lot.position}</span>
                   </span>
                   <ConfirmAction

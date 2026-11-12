@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useSyncExternalStore } from "react";
 import { useMyClub } from "@/lib/use-my-club";
 import { createShortlistStore } from "../lib/shortlist";
+import type { AuctionStatus } from "../lib/snapshot";
 import {
   createAccountShortlistStore, isMissingTable, ShortlistUnavailable, type SaveStatus, type ShortlistApi,
 } from "../lib/account-shortlist";
@@ -35,9 +36,10 @@ async function loadApi(): Promise<ShortlistApi> {
       check(error);
       return (data ?? []).map((r) => r.player_id);
     },
-    async add(auctionId, userId, playerIds) {
+    // profile_id is left to the column default (auth.uid()); RLS still checks it.
+    async add(auctionId, _userId, playerIds) {
       const { error } = await sb.from("auction_shortlists").upsert(
-        playerIds.map((p) => ({ auction_id: auctionId, profile_id: userId, player_id: p })),
+        playerIds.map((p) => ({ auction_id: auctionId, player_id: p })),
         { onConflict: "auction_id,profile_id,player_id", ignoreDuplicates: true },
       );
       check(error);
@@ -77,10 +79,12 @@ const serverStatus = () => DEVICE;
  * account's list once it has loaded; a visitor, or a manager whose account list
  * is not there (yet), uses this device's.
  */
-function useOwner(auctionId: string): string | null {
+function useOwner(auctionId: string, status: AuctionStatus): string | null {
   const club = useMyClub();
   const owner = club?.id ?? null;
-  useEffect(() => (owner ? account.watch(auctionId, owner) : undefined), [auctionId, owner]);
+  // Device stars move into the account only while the auction can still take stars.
+  const open = status === "setup" || status === "live" || status === "paused";
+  useEffect(() => (owner ? account.watch(auctionId, owner, open) : undefined), [auctionId, owner, open]);
   return owner;
 }
 
@@ -91,8 +95,8 @@ function useOwner(auctionId: string): string | null {
  * device's and follows other tabs; a manager's is their account's, the same on
  * every device, and is read again when they come back to the tab.
  */
-export function useShortlist(auctionId: string): [readonly string[], (playerId: string) => void] {
-  const owner = useOwner(auctionId);
+export function useShortlist(auctionId: string, status: AuctionStatus): [readonly string[], (playerId: string) => void] {
+  const owner = useOwner(auctionId, status);
   const get = useCallback(
     () => (owner ? account.get(auctionId) : null) ?? device.get(auctionId),
     [owner, auctionId],
@@ -106,8 +110,8 @@ export function useShortlist(auctionId: string): [readonly string[], (playerId: 
 }
 
 /** Where the list is saved, and the player whose last ★ change did not save. */
-export function useShortlistStatus(auctionId: string): SaveStatus {
-  const owner = useOwner(auctionId);
+export function useShortlistStatus(auctionId: string, status: AuctionStatus): SaveStatus {
+  const owner = useOwner(auctionId, status);
   const get = useCallback(() => (owner ? account.status(auctionId) : DEVICE), [owner, auctionId]);
   return useSyncExternalStore(subscribe, get, serverStatus);
 }
