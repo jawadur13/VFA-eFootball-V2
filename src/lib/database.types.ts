@@ -352,7 +352,7 @@ export type Database = {
         }
         Insert: {
           auction_id: string
-          profile_id: string
+          profile_id?: string
           player_id: string
           created_at?: string
         }

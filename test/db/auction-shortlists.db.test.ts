@@ -47,8 +47,21 @@ async function allRows() {
     "select auction_id, profile_id, player_id from auction_shortlists order by profile_id, player_id",
   )).rows;
 }
-const star = (sub: string, a: string, p: string) =>
-  asUser(sub, "insert into auction_shortlists (auction_id, profile_id, player_id) values ($1, $2, $3)", [a, sub, p]);
+/** Puts a player in an auction's pool (as the superuser), if that auction exists. */
+async function pool(a: string, p: string) {
+  await db.query(
+    `insert into auction_lots (auction_id, player_id, position, order_no)
+     select $1, $2, 'MF', coalesce((select max(order_no) from auction_lots where auction_id = $1), 0) + 1
+      where exists (select 1 from auctions where id = $1)
+     on conflict (auction_id, player_id) do nothing`,
+    [a, p],
+  );
+}
+/** Stars a pool player as `sub` (the player is put in the pool first). */
+const star = async (sub: string, a: string, p: string) => {
+  await pool(a, p);
+  return asUser(sub, "insert into auction_shortlists (auction_id, profile_id, player_id) values ($1, $2, $3)", [a, sub, p]);
+};
 
 describe("a manager's own shortlist", () => {
   it("can add, read and remove their own stars", async () => {
@@ -73,8 +86,39 @@ describe("a manager's own shortlist", () => {
     await star(m, a, p);
     await expect(star(m, a, p)).rejects.toThrow(/duplicate key/);
     // The client's merge uses on conflict do nothing, which stays idempotent.
-    await asUser(m, "insert into auction_shortlists (auction_id, profile_id, player_id) values ($1, $2, $3) on conflict do nothing", [a, m, p]);
+    await asUser(m, "insert into auction_shortlists (auction_id, player_id) values ($1, $2) on conflict (auction_id, profile_id, player_id) do nothing", [a, p]);
     expect(await allRows()).toHaveLength(1);
+  });
+
+  it("fills profile_id from the session when the client leaves it out", async () => {
+    const a = await auction();
+    const m = await makeProfile(db, { role: "manager" });
+    const p = await player();
+    await pool(a, p);
+    await asUser(m, "insert into auction_shortlists (auction_id, player_id) values ($1, $2)", [a, p]);
+    expect(await allRows()).toEqual([{ auction_id: a, profile_id: m, player_id: p }]);
+  });
+
+  it("cannot star a player who is not in that auction's pool", async () => {
+    const a = await auction();
+    const other = await auction();
+    const m = await makeProfile(db, { role: "manager" });
+    const outside = await player();
+    await expect(
+      asUser(m, "insert into auction_shortlists (auction_id, player_id) values ($1, $2)", [a, outside]),
+    ).rejects.toThrow(/row-level security/);
+    // In another auction's pool is not enough either.
+    await pool(other, outside);
+    await expect(
+      asUser(m, "insert into auction_shortlists (auction_id, player_id) values ($1, $2)", [a, outside]),
+    ).rejects.toThrow(/row-level security/);
+    // One refused row refuses the whole batch (the client then keeps its device list).
+    const inside = await player();
+    await pool(a, inside);
+    await expect(
+      asUser(m, "insert into auction_shortlists (auction_id, player_id) values ($1, $2), ($1, $3)", [a, inside, outside]),
+    ).rejects.toThrow(/row-level security/);
+    expect(await allRows()).toHaveLength(0);
   });
 
   it("can be edited only by adding and removing (no update)", async () => {
@@ -200,6 +244,15 @@ describe("admins: the summary only", () => {
     const other = await makeProfile(db, { role: "admin" });
     await grantCapability(db, other, "players.manage");
     await expect(asUser(other, "select * from auction_shortlist_summary($1)", [a])).rejects.toThrow(/auction\.run/);
+  });
+});
+
+describe("an auction with no stars", () => {
+  it("the summary returns an empty list", async () => {
+    const a = await auction();
+    const adm = await makeProfile(db, { role: "admin", isSuperAdmin: true });
+    const res = await asUser(adm, "select * from auction_shortlist_summary($1)", [a]);
+    expect(res.rows).toEqual([]);
   });
 });
 

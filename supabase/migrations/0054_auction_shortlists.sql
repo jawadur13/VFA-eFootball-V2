@@ -9,15 +9,23 @@
 -- Admins see a count per player only ("★ N clubs have shortlisted him"),
 -- through auction_shortlist_summary below, which never returns who starred him.
 
+-- Fail fast rather than queue: the foreign keys below take locks on auctions,
+-- profiles and players, and during a live auction those rows are written every
+-- few seconds. Waiting behind them would also hold up every bid queued behind
+-- this migration, so give up after 5 s and re-run it between players instead.
+set local lock_timeout = '5s';
+
 create table auction_shortlists (
   auction_id uuid not null references auctions (id) on delete cascade,
-  profile_id uuid not null references profiles (id) on delete cascade,
+  -- Filled from the session; RLS still checks it, so it can only ever be the caller.
+  profile_id uuid not null default auth.uid() references profiles (id) on delete cascade,
   player_id  uuid not null references players (id) on delete cascade,
   created_at timestamptz not null default now(),
   primary key (auction_id, profile_id, player_id)
 );
--- The admin summary groups one auction by player.
-create index auction_shortlists_player on auction_shortlists (auction_id, player_id);
+-- The admin summary groups one auction by player and counts profiles: covered by this
+-- index alone, without reading the table.
+create index auction_shortlists_player on auction_shortlists (auction_id, player_id, profile_id);
 
 /*
   RLS: a signed-in manager sees, adds and removes only their own rows
@@ -26,8 +34,8 @@ create index auction_shortlists_player on auction_shortlists (auction_id, player
     - no select policy for admins (they get the summary only),
     - no update policy (a star is added or removed, never edited).
   A star can be added only while the pool can still change (setup, live,
-  paused); removing one is allowed in any status, so a manager can tidy up
-  after the auction too.
+  paused), and only for a player who is in that auction's pool; removing one
+  is allowed in any status, so a manager can tidy up after the auction too.
 */
 alter table auction_shortlists enable row level security;
 
@@ -43,6 +51,11 @@ create policy auction_shortlists_own_add on auction_shortlists
     and exists (
       select 1 from auctions a
        where a.id = auction_shortlists.auction_id and a.status in ('setup', 'live', 'paused')
+    )
+    and exists (
+      select 1 from auction_lots l
+       where l.auction_id = auction_shortlists.auction_id
+         and l.player_id = auction_shortlists.player_id
     )
   );
 
