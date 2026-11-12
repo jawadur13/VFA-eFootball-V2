@@ -343,6 +343,49 @@ export type Database = {
           },
         ]
       }
+      auction_shortlists: {
+        Row: {
+          auction_id: string
+          profile_id: string
+          player_id: string
+          created_at: string
+        }
+        Insert: {
+          auction_id: string
+          profile_id: string
+          player_id: string
+          created_at?: string
+        }
+        Update: {
+          auction_id?: string
+          profile_id?: string
+          player_id?: string
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "auction_shortlists_auction_id_fkey"
+            columns: ["auction_id"]
+            isOneToOne: false
+            referencedRelation: "auctions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "auction_shortlists_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "auction_shortlists_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       auctions: {
         Row: {
           id: string
@@ -2012,6 +2055,10 @@ export type Database = {
       auction_settings: {
         Args: { p_auction: string; p_timer: number; p_step: number; p_gap: number }
         Returns: undefined
+      }
+      auction_shortlist_summary: {
+        Args: { p_auction: string }
+        Returns: { player_id: string; clubs: number }[]
       }
       auction_start: {
         Args: { p_auction: string }
