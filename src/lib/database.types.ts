@@ -245,6 +245,7 @@ export type Database = {
           status: Database["public"]["Enums"]["auction_lot_status"]
           kept_team_id: string | null
           keep_rank: number | null
+          late_bids: number
           timer_seconds: number | null
           live_started_at: string | null
           ends_at: string | null
@@ -266,6 +267,7 @@ export type Database = {
           status?: Database["public"]["Enums"]["auction_lot_status"]
           kept_team_id?: string | null
           keep_rank?: number | null
+          late_bids?: number
           timer_seconds?: number | null
           live_started_at?: string | null
           ends_at?: string | null
@@ -287,6 +289,7 @@ export type Database = {
           status?: Database["public"]["Enums"]["auction_lot_status"]
           kept_team_id?: string | null
           keep_rank?: number | null
+          late_bids?: number
           timer_seconds?: number | null
           live_started_at?: string | null
           ends_at?: string | null

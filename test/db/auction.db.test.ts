@@ -180,17 +180,72 @@ describe("auction_place_bid (§2.3)", () => {
     await expect(bid(x.mgr.a, x.lots[0], 10, x.clubs.b)).rejects.toThrow(/Only an admin/);
   });
 
-  it("resets the clock to T/2 for a bid with T/2 or less left, and leaves it otherwise", async () => {
+  // The owner's timer rule (0055), T = 20 s.
+  const leftNow = async (id: string) => (+(await lotRow(id)).ends_at - Date.now()) / 1000;
+  const late = async (id: string) => (await one<{ late_bids: number }>("select late_bids from auction_lots where id = $1", [id])).late_bids;
+  const setLeft = (id: string, secs: number) =>
+    db.query(`update auction_lots set ends_at = clock_timestamp() + interval '${secs} seconds' where id = $1`, [id]);
+
+  it("resets the clock to T for a bid with more than T/2 left", async () => {
     const x = await live();
-    await db.query("update auction_lots set ends_at = clock_timestamp() + interval '15 seconds' where id = $1", [x.lots[0]]);
+    await setLeft(x.lots[0], 15);
     await bid(x.mgr.a, x.lots[0], 10);
-    let left = (+(await lotRow(x.lots[0])).ends_at - Date.now()) / 1000;
-    expect(left).toBeGreaterThan(13); // unchanged
-    await db.query("update auction_lots set ends_at = clock_timestamp() + interval '4 seconds' where id = $1", [x.lots[0]]);
-    await bid(x.mgr.b, x.lots[0], 12);
-    left = (+(await lotRow(x.lots[0])).ends_at - Date.now()) / 1000;
+    const left = await leftNow(x.lots[0]);
+    expect(left).toBeGreaterThan(19);
+    expect(left).toBeLessThan(20.5);
+    expect(await late(x.lots[0])).toBe(0);
+  });
+
+  it("resets the clock to T/2 for a bid with T/2 or less left", async () => {
+    const x = await live();
+    await setLeft(x.lots[0], 4);
+    await bid(x.mgr.a, x.lots[0], 10);
+    const left = await leftNow(x.lots[0]);
     expect(left).toBeGreaterThan(9);
     expect(left).toBeLessThan(10.5);
+    expect(await late(x.lots[0])).toBe(1);
+  });
+
+  it("the 5th late bid in a row resets the clock to T, and the count starts again", async () => {
+    const x = await live();
+    const who = [x.mgr.a, x.mgr.b];
+    for (let i = 0; i < 6; i++) {
+      await setLeft(x.lots[0], 4);
+      await bid(who[i % 2], x.lots[0], 10 + i * 2);
+      const left = await leftNow(x.lots[0]);
+      if (i === 4) {
+        expect(left).toBeGreaterThan(19);
+        expect(await late(x.lots[0])).toBe(0);
+      } else {
+        expect(left).toBeLessThan(10.5);
+        expect(await late(x.lots[0])).toBe(i < 4 ? i + 1 : 1);
+      }
+    }
+  });
+
+  it("a bid with more than T/2 left breaks the run of late bids", async () => {
+    const x = await live();
+    await setLeft(x.lots[0], 4);
+    await bid(x.mgr.a, x.lots[0], 10);
+    await setLeft(x.lots[0], 4);
+    await bid(x.mgr.b, x.lots[0], 12);
+    expect(await late(x.lots[0])).toBe(2);
+    await setLeft(x.lots[0], 15);
+    await bid(x.mgr.a, x.lots[0], 14);
+    expect(await late(x.lots[0])).toBe(0);
+    expect(await leftNow(x.lots[0])).toBeGreaterThan(19);
+  });
+
+  it("the next player comes up with no late bids", async () => {
+    const x = await live();
+    await setLeft(x.lots[0], 4);
+    await bid(x.mgr.a, x.lots[0], 10);
+    await db.query("update auction_lots set late_bids = 3 where id = $1", [x.lots[1]]);
+    await expire(x.lots[0]);
+    await tick(x.auction); // sells lot 0
+    await tick(x.auction); // gap 0: lot 1 comes up
+    expect((await lotRow(x.lots[1])).status).toBe("live");
+    expect(await late(x.lots[1])).toBe(0);
   });
 
   it("refuses a bid once time is up, or while paused", async () => {

@@ -51,7 +51,8 @@ export const liveEn: LiveDict = {
       title: "The timer",
       points: [
         "Each player has a countdown. The admin sets how long it is.",
-        "A bid placed in the second half of the countdown resets it to half, so nobody wins by sniping in the last second.",
+        "A bid with more than half the countdown left sends it back to the full time.",
+        "A bid in the second half sends it back to half, so nobody wins by sniping in the last second. After 5 such late bids in a row, it goes back to the full time instead.",
         "When time runs out, the highest bid wins and the player joins that club straight away.",
         "If nobody bids, the player is unsold. The admin can bring unsold players back at any point, or at the end.",
       ],
@@ -86,8 +87,10 @@ export const liveEn: LiveDict = {
     title: "The timer, with a 20-second countdown",
     steps: [
       "The player comes up: 20 seconds.",
-      "A bid with 14 seconds left: no change, more than half remains.",
+      "A bid with 14 seconds left: back to 20, as more than half remained.",
       "A bid with 7 seconds left: back to 10.",
+      "Four more bids, each with 10 seconds or less left: back to 10 each time.",
+      "That was the 5th late bid in a row: back to 20, and the count starts again.",
       "No more bids: at 0 the highest bid wins.",
     ],
   },
@@ -129,7 +132,8 @@ export const liveBn: LiveDict = {
       title: "টাইমার",
       points: [
         "প্রতিটি প্লেয়ারের জন্য কাউন্টডাউন চলবে। কতক্ষণ, তা অ্যাডমিন ঠিক করবেন।",
-        "কাউন্টডাউনের শেষ অর্ধেকে বিড হলে সময় আবার অর্ধেকে ফিরে যাবে, তাই শেষ সেকেন্ডে ছিনিয়ে নেওয়ার সুযোগ নেই।",
+        "কাউন্টডাউনের অর্ধেকের বেশি সময় বাকি থাকতে বিড হলে সময় আবার পুরো হয়ে যাবে।",
+        "শেষ অর্ধেকে বিড হলে সময় আবার অর্ধেকে ফিরে যাবে, তাই শেষ সেকেন্ডে ছিনিয়ে নেওয়ার সুযোগ নেই। এভাবে পরপর ৫টি বিড হলে সময় আবার পুরো হয়ে যাবে।",
         "সময় শেষ হলে সর্বোচ্চ বিড জিতবে, আর প্লেয়ার সঙ্গে সঙ্গে সেই ক্লাবে যোগ দেবে।",
         "কেউ বিড না করলে প্লেয়ার আনসোল্ড। অ্যাডমিন যেকোনো সময়, বা শেষে, আনসোল্ড প্লেয়ারদের আবার আনতে পারবেন।",
       ],
@@ -164,8 +168,10 @@ export const liveBn: LiveDict = {
     title: "২০ সেকেন্ডের টাইমারে উদাহরণ",
     steps: [
       "প্লেয়ার এলো: ২০ সেকেন্ড।",
-      "১৪ সেকেন্ড বাকি থাকতে বিড: কোনো পরিবর্তন নেই, অর্ধেকের বেশি সময় বাকি।",
+      "১৪ সেকেন্ড বাকি থাকতে বিড: আবার ২০ সেকেন্ড, কারণ অর্ধেকের বেশি সময় বাকি ছিল।",
       "৭ সেকেন্ড বাকি থাকতে বিড: আবার ১০ সেকেন্ড।",
+      "আরও ৪টি বিড, প্রতিটি ১০ সেকেন্ড বা কম বাকি থাকতে: প্রতিবার আবার ১০ সেকেন্ড।",
+      "এটি পরপর ৫ম শেষ-অর্ধেকের বিড: আবার ২০ সেকেন্ড, আর গোনা নতুন করে শুরু।",
       "আর কোনো বিড নেই: ০ হলে সর্বোচ্চ বিড জিতবে।",
     ],
   },

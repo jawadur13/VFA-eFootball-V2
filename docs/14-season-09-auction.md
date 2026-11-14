@@ -37,7 +37,7 @@ paused once in November 2026 for using more server time than the plan allows.
 | D4 | The **admin assigns** retained and directly signed players from the pool before the auction. Managers send their picks outside the app. At most 2 per club, costing 6 CR and 12 CR. |
 | D5 | The **admin selects the clubs** taking part, from the clubs already in the system. |
 | D6 | **The timer closes each sale automatically.** The admin can pause at any time. |
-| D7 | Timer rule: each player gets **T** seconds, set by the admin. A bid with **T/2 or less** left resets the timer to **T/2**. |
+| D7 | Timer rule: each player gets **T** seconds, set by the admin. A bid with **more than T/2** left resets the timer to **T**; a bid with **T/2 or less** left resets it to **T/2**; the **5th such late bid in a row** resets it to **T** and the count starts again (owner decision 2026-11-15, migration 0055). |
 | D8 | Bids: one main **Bid** button adds the **step** (default **0.2 CR**, editable by the admin). Three quick buttons add **+1, +2, +5**. The opening bid is 1.0 CR. |
 | D9 | If the timer runs out with no bid, the player is **unsold**. The admin can bring an unsold player back at any time. |
 | D10 | Players come up in a **fixed order**. While paused, the admin can bring up any player out of order. The auction then carries on in the fixed order from where it left off. |
@@ -119,8 +119,10 @@ The step is the main button's increment. Quick buttons always beat it, since +1 
 
 - The admin sets **T**, for example 20 seconds, and can change it between players.
 - When a player comes up: `ends_at = now + T`.
-- On an accepted bid: if `ends_at − now ≤ T/2`, then `ends_at = now + T/2`. Otherwise it stays
-  unchanged.
+- On an accepted bid (migration 0055): if `ends_at − now > T/2`, then `ends_at = now + T` and the
+  run of late bids is cleared. Otherwise the bid is late: `ends_at = now + T/2` and the run goes up
+  by one, except that the **5th late bid in a row** sets `ends_at = now + T` and clears the run.
+  The run (`late_bids`) is cleared whenever a player comes up.
 - **Pause:** saves the time left and stops the clock. **Resume:** `ends_at = now + time left`.
 - **Close:** at `now ≥ ends_at`, the highest bid wins (**sold**). With no bids, the player is
   **unsold**.
@@ -366,7 +368,7 @@ There's no server process running the clock:
 | A manager loses connection mid-sale | The sale carries on. On reconnect they see the current state. The admin can pause, or bid on their behalf. |
 | The admin loses connection | Managers' screens still close sales (§6.2). The auction keeps running until the admin pauses it. |
 | Two clubs bid the same amount at once | The first saved is the top bid. The second fails with *"outbid: 12.4 by Star Vipers CF"*. |
-| A bid with T/2 or less left | The timer resets to T/2 (§2.4). |
+| A bid with T/2 or less left | The timer resets to T/2; the 5th in a row resets it to T (§2.4). |
 | A club can't afford even 1.0 | Can't happen while S > 0: the reserve guarantees 1.0 per open slot. At S = 0 its max bid may be 0, and its buttons are disabled. |
 | The goalkeeper rule blocks a club | The button says why. The club can still bid on goalkeepers. |
 | A player both kept and in the queue | Impossible: a kept player's status is `kept`, and the pool holds each player once. |

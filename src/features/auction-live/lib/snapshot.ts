@@ -16,6 +16,8 @@ export type LotRow = {
   timer_seconds: number | null; ends_at: string | null; top_bid_tenths: number | null; top_team_id: string | null;
   sold_team_id: string | null; sold_price_tenths: number | null; sale_seq: number | null;
   category_id?: string | null;
+  /** Late bids in a row on this player (0055); the clock goes back to T on the 5th. */
+  late_bids?: number;
   /** Joined from players on load; Realtime payloads do not carry it. */
   player_name?: string; photo_url?: string | null;
 };
