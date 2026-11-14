@@ -8,6 +8,7 @@ import { previewSquadList, type ImportRow } from "../teams/[id]/squad/import-act
 import { auctionAction } from "./actions";
 import { applyPool, type PoolDecision } from "./pool-actions";
 import { CategoriesTab } from "./categories";
+import { demandByCategory } from "./shortlist-demand";
 import { PoolNoMatches, PoolSearchBox, type PoolQuery } from "./pool-search-box";
 import { searchPool } from "./pool-search";
 import type { ActionResult } from "@/server/admin/shared";
@@ -77,6 +78,41 @@ function ShortlistBadge({ clubs }: { clubs: number }) {
 }
 
 type PoolSort = "order" | "shortlisted";
+
+/**
+ * Demand by category: how many players in each group some club has starred, and
+ * the stars across it, as a bar against the busiest group. Counts only, from the
+ * summary; shown only when some club has shortlisted someone.
+ */
+function ShortlistDemand({ lots, categories }: { lots: SetupLot[]; categories: SetupCategory[] }) {
+  const rows = demandByCategory(lots, categories);
+  const top = Math.max(1, ...rows.map((r) => r.stars));
+  if (!rows.some((r) => r.stars > 0)) return null;
+  return (
+    <section aria-labelledby="shortlist-demand-heading" className="flex flex-col gap-2 rounded-xl bg-bg-raised p-4">
+      <h3 id="shortlist-demand-heading" className="flex items-center gap-1.5 font-medium text-fg">
+        <Star className="size-4 fill-current text-gold" aria-hidden="true" />
+        Shortlist demand by category
+      </h3>
+      <p className="text-small text-fg-muted">
+        From the clubs&apos; shortlists, as counts only. Use it when you set the categories and the selling order.
+      </p>
+      <ul className="flex flex-col gap-2">
+        {rows.map((r) => (
+          <li key={r.id ?? "none"} className="grid grid-cols-[minmax(0,7rem)_1fr] items-center gap-x-3 gap-y-0.5 text-small sm:grid-cols-[minmax(0,9rem)_1fr_auto]">
+            <span className="truncate text-fg">{r.name}</span>
+            <span aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-bg-hover">
+              <span className="block h-full rounded-full bg-gold" style={{ width: `${(r.stars / top) * 100}%` }} />
+            </span>
+            <span className="tnum col-span-2 text-fg-muted sm:col-span-1 sm:text-right">
+              {r.starredPlayers} of {r.players} {r.players === 1 ? "player" : "players"} starred · {r.stars} {r.stars === 1 ? "star" : "stars"}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
 
 /** Runs an action, shows its error inline, refreshes the page on success. */
 function useRunner() {
@@ -519,6 +555,7 @@ function PoolList({
         Remove players on the Order tab, keep them on the Kept tab and group them on the
         Categories tab. Your search stays as you switch tabs.
       </p>
+      {anyShortlisted ? <ShortlistDemand lots={lots} categories={categories} /> : null}
       <PoolSearchBox query={pool.query} onQuery={pool.setQuery} shown={shown.length} total={lots.length} />
       {anyShortlisted ? (
         <ChipGroup<PoolSort>
