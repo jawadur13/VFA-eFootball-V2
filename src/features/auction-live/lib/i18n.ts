@@ -60,7 +60,8 @@ export const L = {
     tallyKept: "{n} kept", stillToBuy: "Still to buy", gkGapClub: "Your club still needs {n} goalkeeper(s); your shortlist has {m} still to come.",
     gkGapAny: "Every squad needs 2 goalkeepers; your shortlist has {m} still to come.",
     recapTitle: "Your shortlist, after the auction", recapMine: "You signed {n} of the {m} players you shortlisted.",
-    recapAll: "You shortlisted {m} players." },
+    recapAll: "You shortlisted {m} players.",
+    syncing: "Syncing the clock…" },
   bn: { live: "লাইভ", paused: "বিরতি", sold: "বিক্রি", unsold: "আনসোল্ড", noAuction: "এখন কোনো অকশন চলছে না।",
     current: "বর্তমান বিড", leading: "এগিয়ে", noBids: "এখনো কোনো বিড নেই", prev: "গত সিজন", didntPlay: "গত সিজনে খেলেননি",
     clubs: "ক্লাব", money: "বাকি টাকা", maxBid: "সর্বোচ্চ বিড", squad: "স্কোয়াড", gk: "GK", bids: "সাম্প্রতিক বিড",
@@ -105,7 +106,8 @@ export const L = {
     tallyKept: "{n} জন রেখে দেওয়া", stillToBuy: "এখনো কেনা যাবে", gkGapClub: "আপনার ক্লাবের আরও {n} জন গোলকিপার দরকার; শর্টলিস্টে বাকি আছে {m} জন।",
     gkGapAny: "প্রতিটি স্কোয়াডে ২ জন গোলকিপার লাগে; আপনার শর্টলিস্টে বাকি আছে {m} জন।",
     recapTitle: "অকশনের পর আপনার শর্টলিস্ট", recapMine: "শর্টলিস্টের {m} জনের মধ্যে আপনি {n} জনকে কিনেছেন।",
-    recapAll: "আপনি {m} জন প্লেয়ারকে শর্টলিস্ট করেছিলেন।" },
+    recapAll: "আপনি {m} জন প্লেয়ারকে শর্টলিস্ট করেছিলেন।",
+    syncing: "ঘড়ি মেলানো হচ্ছে…" },
 } as const;
 
 /** The language and its toggle: the site-wide one (`vfa-s9-lang`), shared with the explainer. */

@@ -36,7 +36,7 @@ export function ManagerAuction({ teamId }: { teamId: string }) {
     );
     return () => { dead = true; };
   }, [attempt]);
-  const { snap, serverNow, error, reload } = useAuction(id ?? null);
+  const { snap, serverNow, error, reload } = useAuction(id ?? null, { kind: "manager" });
   const t = L[lang];
 
   const header = (
