@@ -1,6 +1,6 @@
 "use client";
 import { memo, useDeferredValue, useMemo, useRef, useState } from "react";
-import { ChevronDown, RotateCcw, Star } from "lucide-react";
+import { ChevronDown, RotateCcw, Star, Trophy } from "lucide-react";
 import type { Position } from "../lib/engine";
 import type { LotRow, Snapshot } from "../lib/snapshot";
 import { digits, fill, L, type Lang } from "../lib/i18n";
@@ -11,6 +11,10 @@ import { useShortlist, useShortlistStatus } from "../client/use-shortlist";
 import { usePoolFilters } from "../client/use-pool-filters";
 import { anyPoolFilter } from "../lib/pool-filters";
 import { ChipGroup } from "@/components/ui/toggle-chip";
+import { useMyClub } from "@/lib/use-my-club";
+import {
+  goalkeeperGap, inShortlistFilter, positionCoverage, shortlistTally, type ShortlistFilter,
+} from "../lib/shortlist-insights";
 import { NoPoolMatch, PoolSearch } from "./PoolSearch";
 
 const POSITIONS: Position[] = ["GK", "DF", "MF", "FW"];
@@ -68,6 +72,62 @@ const PoolRow = memo(function PoolRow({ lot, line, on, onToggle, stat, lang, fai
   );
 });
 
+/**
+ * What the shortlist adds up to: where its players went (the tally, with "to your club"
+ * for a manager), the players still to buy by position, a goalkeeper hint, and after the
+ * auction a recap. All from the snapshot; nothing here reads or writes.
+ */
+function ShortlistInsights({ snap, starred, lang }: { snap: Snapshot; starred: readonly string[]; lang: Lang }) {
+  const t = L[lang];
+  const n = (v: number) => digits(String(v), lang);
+  const club = useMyClub();
+  const mine = club ? snap.clubs.find((c) => c.team_id === club.id) : undefined;
+  const as = snap.auction.status;
+  const over = as === "finished" || as === "confirmed";
+  const tally = shortlistTally(snap, starred, mine?.team_id);
+  if (tally.total === 0) return null;
+  const cover = positionCoverage(snap, starred);
+  const gap = goalkeeperGap(snap, starred, mine ? mine.gk_needed : null);
+  const parts = [
+    !over && tally.toCome + tally.onSale > 0 ? fill(t.tallyToCome, { n: n(tally.toCome + tally.onSale) }) : null,
+    tally.sold > 0 ? fill(t.tallySold, { n: n(tally.sold) }) + (mine && tally.toMe > 0 ? ` (${fill(t.tallyToMe, { n: n(tally.toMe) })})` : "") : null,
+    tally.unsold > 0 ? fill(t.tallyUnsold, { n: n(tally.unsold) }) : null,
+    tally.kept > 0 ? fill(t.tallyKept, { n: n(tally.kept) }) : null,
+  ].filter(Boolean);
+  return (
+    <div className="flex flex-col gap-2">
+      {over ? (
+        <div className="flex items-start gap-3 rounded-xl border border-gold/40 bg-bg-elev p-4 shadow-e1">
+          <Trophy aria-hidden className="mt-0.5 size-5 shrink-0 text-gold" />
+          <div className="flex min-w-0 flex-col gap-1">
+            <p className="text-body font-medium text-fg">{t.recapTitle}</p>
+            <p className="text-body text-fg-muted">
+              {mine ? fill(t.recapMine, { n: n(tally.toMe), m: n(tally.total) }) : fill(t.recapAll, { m: n(tally.total) })}
+            </p>
+            {parts.length > 0 ? <p className="text-small text-fg-subtle">{parts.join(" · ")}</p> : null}
+          </div>
+        </div>
+      ) : (
+        <>
+          {/* In setup every starred player is still to come, so the tally waits for Start. */}
+          {as !== "setup" && parts.length > 0 ? <p className="text-small text-fg-muted">{parts.join(" · ")}</p> : null}
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-small text-fg-muted">
+            <span className="text-fg-subtle">{t.stillToBuy}:</span>
+            {POSITIONS.map((p) => (
+              <span key={p} className={`tabular-nums ${cover[p] === 0 ? "text-fg-subtle" : "text-fg"}`}>{p} {n(cover[p])}</span>
+            ))}
+          </p>
+          {gap > 0 ? (
+            <p className="text-small text-warning">
+              {mine ? fill(t.gkGapClub, { n: n(mine.gk_needed), m: n(cover.GK) }) : fill(t.gkGapAny, { m: n(cover.GK) })}
+            </p>
+          ) : null}
+        </>
+      )}
+    </div>
+  );
+}
+
 const LIST = "grid gap-x-6 rounded-xl bg-bg-elev px-4 py-2 text-small shadow-e1 sm:grid-cols-2 lg:grid-cols-3";
 
 /**
@@ -97,6 +157,7 @@ export function PoolBrowser({ snap, lang, collapsePool = false }: { snap: Snapsh
   const restoredNote = !touched && anyPoolFilter(chips);
   const [q, setQ] = useState("");
   const [poolOpen, setPoolOpen] = useState(false);
+  const [listFilter, setListFilter] = useState<ShortlistFilter | null>(null);
   // Typing stays instant; the list of a few hundred catches up a frame later on a slow phone.
   const query = useDeferredValue(q);
   const searchRef = useRef<HTMLInputElement>(null);
@@ -142,15 +203,35 @@ export function PoolBrowser({ snap, lang, collapsePool = false }: { snap: Snapsh
   );
 
   const collapsed = collapsePool && !poolOpen;
+  // Outcome chips on the shortlist, once there are outcomes to tell apart.
+  const listChips = !setup && mine.length > 0;
+  const over = as === "finished" || as === "confirmed";
+  // "To come" goes away once the auction is over; a chip left on it falls back to All.
+  const listFilterNow = over && listFilter === "toCome" ? null : listFilter;
+  const mineShown = listChips ? mine.filter((l) => inShortlistFilter(snap, l, listFilterNow)) : mine;
   const shortlistBlock = (
     <div className="flex flex-col gap-2">
       {collapsed ? <p className="flex items-center gap-1 text-body font-medium text-fg"><Star aria-hidden className="size-4 text-gold" />{t.shortlist} <span className="text-small text-fg-subtle">· {fmt(mine.length)}</span></p> : null}
+      <ShortlistInsights snap={snap} starred={starred} lang={lang} />
+      {listChips ? (
+        <ChipGroup<ShortlistFilter>
+          scroll label={t.outcome} value={listFilterNow} onChange={setListFilter} allLabel={t.all} allCount={mine.length} formatCount={fmt}
+          options={[
+            ...(over ? [] : [{ value: "toCome" as const, label: t.toCome, count: mine.filter((l) => inShortlistFilter(snap, l, "toCome")).length }]),
+            { value: "sold", label: t.sold, count: mine.filter((l) => inShortlistFilter(snap, l, "sold")).length },
+            { value: "unsold", label: t.notSold, count: mine.filter((l) => inShortlistFilter(snap, l, "unsold")).length },
+          ]}
+        />
+      ) : null}
       {mine.length === 0 ? (
         <p className="rounded-xl bg-bg-elev p-4 text-body text-fg-muted shadow-e1">{t.shortlistEmpty}</p>
+      ) : mineShown.length === 0 ? (
+        <p className="text-small text-fg-muted">{t.noMatch}</p>
       ) : (
-        <ol className={LIST}>{mine.map((l) => row(l, true))}</ol>
+        <ol className={LIST}>{mineShown.map((l) => row(l, true))}</ol>
       )}
-      <p className="text-small text-fg-subtle">{revealOrder ? savedNote : `${t.orderLater} ${savedNote}`}</p>
+      {/* "The order shows once it starts" only before Start; after the auction there is no order to wait for. */}
+      <p className="text-small text-fg-subtle">{setup && !revealOrder ? `${t.orderLater} ${savedNote}` : savedNote}</p>
     </div>
   );
   const toggleButton = collapsePool ? (

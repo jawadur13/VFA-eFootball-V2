@@ -52,7 +52,15 @@ export const L = {
     yourClub: "Your club", filtersRestored: "Filters restored", resetFilters: "Reset",
     // My shortlist saved to a manager's account (0054). {name} is the player.
     shortlistAccount: "Saved to your account — the same on every device.", notSaved: "Not saved — try again",
-    notSavedFor: "{name}: not saved — try again" },
+    notSavedFor: "{name}: not saved — try again",
+    // Shortlist insights: the heads-up, the outcome tally and chips, position cover, the recap. {n}/{m} go through digits().
+    nearestStarred: "From your shortlist: {name}, in about {n} players", nearestStarred1: "From your shortlist: {name}, in about 1 player",
+    nearestNext: "From your shortlist: {name} is up next", starredLive: "{name} from your shortlist is on sale now",
+    toCome: "To come", tallyToCome: "{n} to come", tallySold: "{n} sold", tallyToMe: "{n} to your club", tallyUnsold: "{n} not sold",
+    tallyKept: "{n} kept", stillToBuy: "Still to buy", gkGapClub: "Your club still needs {n} goalkeeper(s); your shortlist has {m} still to come.",
+    gkGapAny: "Every squad needs 2 goalkeepers; your shortlist has {m} still to come.",
+    recapTitle: "Your shortlist, after the auction", recapMine: "You signed {n} of the {m} players you shortlisted.",
+    recapAll: "You shortlisted {m} players." },
   bn: { live: "লাইভ", paused: "বিরতি", sold: "বিক্রি", unsold: "আনসোল্ড", noAuction: "এখন কোনো অকশন চলছে না।",
     current: "বর্তমান বিড", leading: "এগিয়ে", noBids: "এখনো কোনো বিড নেই", prev: "গত সিজন", didntPlay: "গত সিজনে খেলেননি",
     clubs: "ক্লাব", money: "বাকি টাকা", maxBid: "সর্বোচ্চ বিড", squad: "স্কোয়াড", gk: "GK", bids: "সাম্প্রতিক বিড",
@@ -90,7 +98,14 @@ export const L = {
     notSold: "বিক্রি হননি", showPool: "পুরো পুল দেখুন ({n})", hidePool: "পুল লুকান",
     yourClub: "আপনার ক্লাব", filtersRestored: "ফিল্টার ফিরিয়ে আনা হয়েছে", resetFilters: "রিসেট",
     shortlistAccount: "আপনার অ্যাকাউন্টে রাখা থাকে — সব ডিভাইসে একই।", notSaved: "সেভ হয়নি — আবার চেষ্টা করুন",
-    notSavedFor: "{name}: সেভ হয়নি — আবার চেষ্টা করুন" },
+    notSavedFor: "{name}: সেভ হয়নি — আবার চেষ্টা করুন",
+    nearestStarred: "আপনার শর্টলিস্ট থেকে: {name}, আর প্রায় {n} জন পর", nearestStarred1: "আপনার শর্টলিস্ট থেকে: {name}, আর প্রায় ১ জন পর",
+    nearestNext: "আপনার শর্টলিস্ট থেকে: {name} এরপরেই আসবে", starredLive: "আপনার শর্টলিস্টের {name} এখন বিক্রির জন্য উঠেছে",
+    toCome: "বাকি আছে", tallyToCome: "{n} জন বাকি", tallySold: "{n} জন বিক্রি", tallyToMe: "{n} জন আপনার ক্লাবে", tallyUnsold: "{n} জন বিক্রি হননি",
+    tallyKept: "{n} জন রেখে দেওয়া", stillToBuy: "এখনো কেনা যাবে", gkGapClub: "আপনার ক্লাবের আরও {n} জন গোলকিপার দরকার; শর্টলিস্টে বাকি আছে {m} জন।",
+    gkGapAny: "প্রতিটি স্কোয়াডে ২ জন গোলকিপার লাগে; আপনার শর্টলিস্টে বাকি আছে {m} জন।",
+    recapTitle: "অকশনের পর আপনার শর্টলিস্ট", recapMine: "শর্টলিস্টের {m} জনের মধ্যে আপনি {n} জনকে কিনেছেন।",
+    recapAll: "আপনি {m} জন প্লেয়ারকে শর্টলিস্ট করেছিলেন।" },
 } as const;
 
 /** The language and its toggle: the site-wide one (`vfa-s9-lang`), shared with the explainer. */
