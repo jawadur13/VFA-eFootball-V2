@@ -3,43 +3,42 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { browserClient } from "@/lib/supabase-browser";
 import { applyChange, currentLot, remainingMs, type Change, type Snapshot } from "../lib/snapshot";
 import { loadClubs, loadSnapshot } from "./load";
+import { clockState, onClockChange, serverNowMs, startServerClock } from "./server-clock";
+import type { DeviceReport } from "../lib/clock";
 
 const UNAVAILABLE = "Live updates are unavailable — refreshing every few seconds.";
 
 type Payload = { eventType: string; new: unknown; old: unknown };
+
+/** One open page, for the admin's clock check (Realtime presence; nothing is stored). */
+type Device = DeviceReport;
+type DeviceKind = DeviceReport["kind"];
 
 /**
  * One auction, live. Loads a snapshot, applies Realtime changes on top, reloads
  * everything after a reconnect, measures the server clock, and pokes
  * auction_tick when a countdown or the gap between players runs out (§6.2).
  */
-export function useAuction(id: string | null, opts: { tickJitterMs?: number } = {}) {
+export function useAuction(id: string | null, opts: { tickJitterMs?: number; kind?: DeviceKind; watchDevices?: boolean } = {}) {
   const [snap, setSnap] = useState<Snapshot | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const offset = useRef(0);
+  const [devices, setDevices] = useState<Device[]>([]);
+  const kind = opts.kind ?? "viewer";
+  const watchDevices = opts.watchDevices ?? false;
   const snapRef = useRef<Snapshot | null>(null);
   const reloadFn = useRef<() => void>(() => {});
-  const serverNow = useCallback(() => Date.now() + offset.current, []);
+  // The database's clock (server-clock.ts): every countdown on every device counts from it.
+  const serverNow = useCallback(() => serverNowMs(), []);
 
   // Everything that changes the snapshot goes through here so snapRef is always current.
   const commit = useCallback((next: Snapshot | null) => { snapRef.current = next; setSnap(next); }, []);
 
   const reload = useCallback(() => { reloadFn.current(); }, []);
 
-  // Server clock offset, now and every minute.
+  // Sample the server clock while this page is open (shared by every countdown on it).
   useEffect(() => {
     const sb = browserClient();
-    const sync = async () => {
-      try {
-        const t0 = Date.now();
-        const { data, error: e } = await sb.rpc("auction_now");
-        const t1 = Date.now();
-        if (!e && data) offset.current = Date.parse(data as string) - (t0 + t1) / 2;
-      } catch { /* keep the previous offset */ }
-    };
-    void sync();
-    const t = setInterval(sync, 60_000);
-    return () => clearInterval(t);
+    return startServerClock(() => sb.rpc("auction_now"));
   }, []);
 
   // Snapshot + Realtime. Deltas that arrive while a load is in flight are buffered
@@ -125,21 +124,50 @@ export function useAuction(id: string | null, opts: { tickJitterMs?: number } = 
     const setupPoll = setInterval(() => {
       if (snapRef.current?.auction.status === "setup") load();
     }, 30_000);
-    const channel = sb.channel(`auction:${id}`)
+    // Each page tells the admin's clock check how well its clock is synced (presence only, never stored).
+    const channel = sb.channel(`auction:${id}`, { config: { presence: { key: crypto.randomUUID() } } })
       .on("postgres_changes", { event: "*", schema: "public", table: "auctions", filter: `id=eq.${id}` }, onChange("auctions"))
       .on("postgres_changes", { event: "*", schema: "public", table: "auction_lots", filter: `auction_id=eq.${id}` }, onChange("auction_lots"))
       .on("postgres_changes", { event: "*", schema: "public", table: "auction_bids", filter: `auction_id=eq.${id}` }, onChange("auction_bids"))
       .on("postgres_changes", { event: "*", schema: "public", table: "auction_categories", filter: `auction_id=eq.${id}` }, onChange("auction_categories"))
+      .on("presence", { event: "sync" }, () => {
+        if (!watchDevices || dead) return;
+        const all = Object.values(channel.presenceState<Device>()).flat();
+        setDevices(all.map((d) => ({ kind: d.kind, ready: d.ready, approx: d.approx, rttMs: d.rttMs })));
+      })
       .subscribe((status) => {
         if (dead) return;
-        if (status === "SUBSCRIBED") { stopPoll(); load(); }
+        if (status === "SUBSCRIBED") { stopPoll(); load(); report(); }
         else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
           setError(UNAVAILABLE);
           if (!poll) poll = setInterval(load, 5000);
         }
       });
+    // The clock's quality, re-sent when it changes (at most every few seconds).
+    let lastReport = "";
+    const report = () => {
+      const c = clockState();
+      const me: Device = { kind, ready: c.ready, approx: c.approx, rttMs: c.rttMs === null ? null : Math.round(c.rttMs) };
+      const key = JSON.stringify(me);
+      if (key === lastReport) return;
+      lastReport = key;
+      void channel.track(me).catch(() => { lastReport = ""; });
+    };
+    const offClock = onClockChange(report);
+
+    // Back to the tab after a while: the phone may have slept through bids, so read everything again.
+    let hiddenAt = 0;
+    const onVisible = () => {
+      if (document.visibilityState === "hidden") { hiddenAt = Date.now(); return; }
+      if (hiddenAt && Date.now() - hiddenAt > 2000) load();
+      hiddenAt = 0;
+    };
+    document.addEventListener("visibilitychange", onVisible);
+
     return () => {
       dead = true;
+      offClock();
+      document.removeEventListener("visibilitychange", onVisible);
       commit(null);
       setError(null);
       if (refreshTimer) clearTimeout(refreshTimer);
@@ -148,7 +176,7 @@ export function useAuction(id: string | null, opts: { tickJitterMs?: number } = 
       stopPoll();
       void sb.removeChannel(channel);
     };
-  }, [id, commit]);
+  }, [id, commit, kind, watchDevices]);
 
   // Tick when a countdown or the gap ends; idempotent server-side, throttled here.
   useEffect(() => {
@@ -175,5 +203,5 @@ export function useAuction(id: string | null, opts: { tickJitterMs?: number } = 
     return () => { clearInterval(t); timers.forEach(clearTimeout); timers.clear(); };
   }, [id, serverNow, opts.tickJitterMs]);
 
-  return { snap, serverNow, error, reload };
+  return { snap, serverNow, error, reload, devices };
 }

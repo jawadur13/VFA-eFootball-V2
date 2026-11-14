@@ -49,12 +49,17 @@ describe("bidOptions (D8)", () => {
   it("after 12.4 with step 0.2", () => expect(bidOptions(124, 2)).toEqual({ main: 126, plus1: 134, plus2: 144, plus5: 174 }));
 });
 
-describe("timer (D7)", () => {
-  it("leaves the clock when more than T/2 is left", () => expect(extendedEndsAt(15_000, 0, 20)).toBe(15_000));
-  it("resets to T/2 at or under T/2", () => {
-    expect(extendedEndsAt(7_000, 0, 20)).toBe(10_000);
-    expect(extendedEndsAt(10_000, 0, 20)).toBe(10_000);
+describe("timer (0055)", () => {
+  it("goes back to T when more than T/2 is left, and clears the run", () =>
+    expect(extendedEndsAt(15_000, 0, 20, 3)).toEqual({ endsAt: 20_000, lateBids: 0 }));
+  it("goes back to T/2 at or under T/2, and adds to the run", () => {
+    expect(extendedEndsAt(7_000, 0, 20, 0)).toEqual({ endsAt: 10_000, lateBids: 1 });
+    expect(extendedEndsAt(10_000, 0, 20, 2)).toEqual({ endsAt: 10_000, lateBids: 3 });
   });
+  it("goes back to T on the 5th late bid in a row", () =>
+    expect(extendedEndsAt(3_000, 0, 20, 4)).toEqual({ endsAt: 20_000, lateBids: 0 }));
+  it("follows the player's own timer", () =>
+    expect(extendedEndsAt(20_000, 0, 30, 0)).toEqual({ endsAt: 30_000, lateBids: 0 }));
 });
 
 it("formats tenths with one decimal", () => {

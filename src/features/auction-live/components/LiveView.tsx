@@ -12,6 +12,7 @@ import { UpcomingSkeleton, UpcomingView } from "./UpcomingView";
 import { AuctionPartnerBar, ProjectorPartner } from "./PartnerBar";
 import { PoolBrowser } from "./PoolBrowser";
 import { NextUp } from "./NextUp";
+import { SalesFeed } from "./SalesFeed";
 import { useShortlist } from "../client/use-shortlist";
 
 export function LiveView() {
@@ -83,6 +84,7 @@ export function LiveLayout({ snap, serverNow, lang }: { snap: Snapshot; serverNo
         <div className="flex min-w-0 flex-col gap-4 min-[1920px]:gap-6">
           <NextUp snap={snap} lang={lang} layout="list" className="hidden lg:block" />
           <BidHistory snap={snap} lang={lang} />
+          <SalesFeed snap={snap} lang={lang} />
         </div>
       </div>
       <ProjectorPartner lang={lang} />

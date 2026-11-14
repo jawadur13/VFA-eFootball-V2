@@ -61,10 +61,20 @@ export function bidOptions(top: number | null, step: number): BidOptions {
   return { main: top === null ? OPENING_BID : top + step, plus1: at(10), plus2: at(20), plus5: at(50) };
 }
 
-/** D7: a bid with T/2 or less left resets the clock to T/2. */
-export function extendedEndsAt(endsAtMs: number, nowMs: number, timerSeconds: number): number {
-  const half = (timerSeconds * 1000) / 2;
-  return endsAtMs - nowMs <= half ? nowMs + half : endsAtMs;
+/** The run of late bids that sends the clock back to T (migration 0055). */
+export const LATE_BID_LIMIT = 5;
+
+/**
+ * The timer rule (owner decision, migration 0055), T = the player's timer:
+ * more than T/2 left -> back to T; T/2 or less -> back to T/2; the 5th late bid
+ * in a row -> back to T. Returns the new end and the new run of late bids.
+ */
+export function extendedEndsAt(endsAtMs: number, nowMs: number, timerSeconds: number, lateBids: number): { endsAt: number; lateBids: number } {
+  const full = timerSeconds * 1000;
+  const half = full / 2;
+  if (endsAtMs - nowMs > half) return { endsAt: nowMs + full, lateBids: 0 };
+  if (lateBids + 1 >= LATE_BID_LIMIT) return { endsAt: nowMs + full, lateBids: 0 };
+  return { endsAt: nowMs + half, lateBids: lateBids + 1 };
 }
 
 export const formatCR = (tenths: number) => (tenths / 10).toFixed(1);

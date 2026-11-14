@@ -60,7 +60,14 @@ export const L = {
     tallyKept: "{n} kept", stillToBuy: "Still to buy", gkGapClub: "Your club still needs {n} goalkeeper(s); your shortlist has {m} still to come.",
     gkGapAny: "Every squad needs 2 goalkeepers; your shortlist has {m} still to come.",
     recapTitle: "Your shortlist, after the auction", recapMine: "You signed {n} of the {m} players you shortlisted.",
-    recapAll: "You shortlisted {m} players." },
+    recapAll: "You shortlisted {m} players.",
+    syncing: "Syncing the clock…",
+    // All squads, the richer squad sheet and the sales feed. {n}/{amount} go through digits().
+    clubsView: "Clubs", allSquads: "All squads", squadsView: "Clubs or squads", spent: "Spent", placesLeft: "Places left",
+    byPosition: "By position", gkStill: "{n} goalkeeper(s) still needed",
+    soldSoFar: "Sold so far", noSales: "No player sold yet.", statSold: "{n} sold", statUnsold: "{n} unsold",
+    statSpent: "{amount} CR spent", topPrice: "Top price: {player}, {amount} CR to {club}",
+    showAllSales: "Show all {n}", showFewerSales: "Show the latest only" },
   bn: { live: "লাইভ", paused: "বিরতি", sold: "বিক্রি", unsold: "আনসোল্ড", noAuction: "এখন কোনো অকশন চলছে না।",
     current: "বর্তমান বিড", leading: "এগিয়ে", noBids: "এখনো কোনো বিড নেই", prev: "গত সিজন", didntPlay: "গত সিজনে খেলেননি",
     clubs: "ক্লাব", money: "বাকি টাকা", maxBid: "সর্বোচ্চ বিড", squad: "স্কোয়াড", gk: "GK", bids: "সাম্প্রতিক বিড",
@@ -105,7 +112,13 @@ export const L = {
     tallyKept: "{n} জন রেখে দেওয়া", stillToBuy: "এখনো কেনা যাবে", gkGapClub: "আপনার ক্লাবের আরও {n} জন গোলকিপার দরকার; শর্টলিস্টে বাকি আছে {m} জন।",
     gkGapAny: "প্রতিটি স্কোয়াডে ২ জন গোলকিপার লাগে; আপনার শর্টলিস্টে বাকি আছে {m} জন।",
     recapTitle: "অকশনের পর আপনার শর্টলিস্ট", recapMine: "শর্টলিস্টের {m} জনের মধ্যে আপনি {n} জনকে কিনেছেন।",
-    recapAll: "আপনি {m} জন প্লেয়ারকে শর্টলিস্ট করেছিলেন।" },
+    recapAll: "আপনি {m} জন প্লেয়ারকে শর্টলিস্ট করেছিলেন।",
+    syncing: "ঘড়ি মেলানো হচ্ছে…",
+    clubsView: "ক্লাব", allSquads: "সব স্কোয়াড", squadsView: "ক্লাব না স্কোয়াড", spent: "খরচ", placesLeft: "বাকি জায়গা",
+    byPosition: "পজিশন অনুযায়ী", gkStill: "আরও {n} জন গোলকিপার দরকার",
+    soldSoFar: "এখন পর্যন্ত বিক্রি", noSales: "এখনো কোনো প্লেয়ার বিক্রি হয়নি।", statSold: "{n} জন বিক্রি", statUnsold: "{n} জন আনসোল্ড",
+    statSpent: "{amount} CR খরচ", topPrice: "সর্বোচ্চ দাম: {player}, {club} কিনেছে {amount} CR-এ",
+    showAllSales: "সব {n}টি দেখুন", showFewerSales: "শুধু সাম্প্রতিকগুলো দেখুন" },
 } as const;
 
 /** The language and its toggle: the site-wide one (`vfa-s9-lang`), shared with the explainer. */

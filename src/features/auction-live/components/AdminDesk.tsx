@@ -7,15 +7,52 @@ import { useAuction } from "../client/use-auction";
 import { L, fill } from "../lib/i18n";
 import { formatCR } from "../lib/engine";
 import { LotCard } from "./LotCard";
-import { ClubTable } from "./ClubTable";
+import { ClubSquads } from "./ClubSquads";
+import { SalesFeed } from "./SalesFeed";
+import { EventLog } from "./EventLog";
 import { BidHistory } from "./BidHistory";
 import { BidPanel } from "./BidPanel";
 import { ConfirmAction } from "@/components/ui/confirm-action";
 import { lastSaleOf, newerSaleSince, type SaleId } from "../lib/undo";
+import { clockCheck, FLAG_MS, type DeviceReport } from "../lib/clock";
+import { useServerClock } from "../client/server-clock";
+
+/**
+ * Clock check: every page open on the auction reports, through Realtime presence (nothing
+ * stored), whether its clock is synced to the server and how tightly. The worst synced page
+ * can be off by half its round trip; pages not synced, or possibly over 0.5 s off, are flagged.
+ */
+function ClockCheck({ devices }: { devices: DeviceReport[] }) {
+  const mine = useServerClock();
+  const c = clockCheck(devices);
+  const s = (ms: number) => `${(ms / 1000).toFixed(1)} s`;
+  return (
+    <section aria-labelledby="clock-check-heading" className="rounded-xl bg-bg-elev p-4 shadow-e1">
+      <h3 id="clock-check-heading" className="text-subtitle font-display">Clock check</h3>
+      {c.total === 0 ? (
+        <p className="mt-1 text-small text-fg-muted">Waiting for the open pages to report…</p>
+      ) : (
+        <>
+          <p className="mt-1 text-small text-fg tabular-nums">
+            {c.total} {c.total === 1 ? "page" : "pages"} open · {c.manager} {c.manager === 1 ? "manager" : "managers"} · {c.viewer} watching · {c.admin} admin
+          </p>
+          <p className={`text-small tabular-nums ${c.flagged ? "text-warning" : "text-fg-muted"}`}>
+            {c.flagged === 0
+              ? `All in step: the furthest is within ±${s(c.worstMs)} of the server.`
+              : `${c.flagged} ${c.flagged === 1 ? "page is" : "pages are"} not in step (over ±${s(FLAG_MS)} or not synced)${c.managersFlagged ? `, ${c.managersFlagged} of them ${c.managersFlagged === 1 ? "a manager" : "managers"}` : ""}. Others within ±${s(c.worstMs)}. Ask them to reload.`}
+          </p>
+        </>
+      )}
+      <p className="mt-1 text-small text-fg-subtle tabular-nums">
+        This page: {!mine.ready ? "syncing…" : mine.approx ? "using its own clock" : `within ±${s((mine.rttMs ?? 0) / 2)}`}
+      </p>
+    </section>
+  );
+}
 
 /** The admin's live desk: pause/resume, pick, re-queue, undo, finish, settings, bid on behalf. */
 export function AdminDesk({ auctionId }: { auctionId: string }) {
-  const { snap, serverNow, error: loadError, reload } = useAuction(auctionId);
+  const { snap, serverNow, error: loadError, reload, devices } = useAuction(auctionId, { kind: "admin", watchDevices: true });
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [onBehalf, setOnBehalf] = useState("");
@@ -174,6 +211,7 @@ export function AdminDesk({ auctionId }: { auctionId: string }) {
           </ul>
         </section>
         <div className="flex flex-col gap-4">
+          <ClockCheck devices={devices} />
           <BidHistory snap={snap} lang="en" />
           <section className="rounded-xl bg-bg-elev p-4 shadow-e1">
             <h3 className="text-subtitle font-display">Bid on behalf</h3>
@@ -208,7 +246,11 @@ export function AdminDesk({ auctionId }: { auctionId: string }) {
           </form>
         </div>
       </div>
-      <ClubTable clubs={snap.clubs} lang="en" />
+      <ClubSquads snap={snap} lang="en" />
+      <div className="grid gap-4 lg:grid-cols-2">
+        <SalesFeed snap={snap} lang="en" />
+        <EventLog snap={snap} />
+      </div>
     </div>
   );
 }
