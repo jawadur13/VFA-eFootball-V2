@@ -7,7 +7,9 @@ import { useAuction } from "../client/use-auction";
 import { L, fill } from "../lib/i18n";
 import { formatCR } from "../lib/engine";
 import { LotCard } from "./LotCard";
-import { ClubTable } from "./ClubTable";
+import { ClubSquads } from "./ClubSquads";
+import { SalesFeed } from "./SalesFeed";
+import { EventLog } from "./EventLog";
 import { BidHistory } from "./BidHistory";
 import { BidPanel } from "./BidPanel";
 import { ConfirmAction } from "@/components/ui/confirm-action";
@@ -244,7 +246,11 @@ export function AdminDesk({ auctionId }: { auctionId: string }) {
           </form>
         </div>
       </div>
-      <ClubTable clubs={snap.clubs} lang="en" />
+      <ClubSquads snap={snap} lang="en" />
+      <div className="grid gap-4 lg:grid-cols-2">
+        <SalesFeed snap={snap} lang="en" />
+        <EventLog snap={snap} />
+      </div>
     </div>
   );
 }

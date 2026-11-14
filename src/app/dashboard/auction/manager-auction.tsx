@@ -11,6 +11,7 @@ import { ClubSquads } from "@/features/auction-live/components/ClubSquads";
 import { UpcomingSkeleton, UpcomingView } from "@/features/auction-live/components/UpcomingView";
 import { PoolBrowser } from "@/features/auction-live/components/PoolBrowser";
 import { NextUp } from "@/features/auction-live/components/NextUp";
+import { SalesFeed } from "@/features/auction-live/components/SalesFeed";
 import { useShortlist } from "@/features/auction-live/client/use-shortlist";
 import { currentLot } from "@/features/auction-live/lib/snapshot";
 
@@ -115,6 +116,7 @@ export function ManagerLive({ snap, serverNow, teamId, lang }: {
         <NextUp snap={snap} lang={lang} layout="row" className="wide:hidden" />
         <NextUp snap={snap} lang={lang} layout="list" className="phone:hidden" />
         <ClubSquads snap={snap} highlight={teamId} mine={teamId} lang={lang} />
+        <SalesFeed snap={snap} lang={lang} />
       </div>
       <details className="hidden phone:short:col-span-2 phone:short:block">
         <summary className="flex min-h-11 cursor-pointer items-center text-body font-medium text-fg">{L[lang].clubs}</summary>
