@@ -11,7 +11,8 @@ import { AuctionBanner } from "./auction-banner";
 import { NoClub } from "./no-club";
 import { HonoursStrip } from "@/components/public/honours-strip";
 import { PartnerCard } from "@/components/sponsor/partner";
-import { sponsorShown } from "@/lib/sponsor";
+import { StoreCard } from "@/components/sponsor/store";
+import { sponsorShown, storeShown } from "@/lib/sponsor";
 
 export const metadata = { title: { absolute: "Dashboard — VFA Manager" } };
 
@@ -172,6 +173,7 @@ export default async function DashboardPage() {
           pitch="Try {name}, free."
         />
       ) : null}
+      {storeShown("dashboard") ? <StoreCard /> : null}
     </div>
   );
 }
