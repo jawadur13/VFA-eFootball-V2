@@ -37,7 +37,8 @@ import { Tr } from "@/components/public/tr";
 import { AuctionBidRow } from "./auction-bid-row";
 import { CashlyMark } from "@/components/sponsor/cashly-mark";
 import { PartnerLink } from "@/components/sponsor/partner";
-import { SPONSOR, sponsorShown } from "@/lib/sponsor";
+import { StoreLink, StoreMark } from "@/components/sponsor/store";
+import { SPONSOR, STORE, sponsorShown, storeShown } from "@/lib/sponsor";
 
 /*
   The More screen (spec §4.3): in the app there is no footer, so everything the
@@ -223,6 +224,26 @@ function PartnerRow() {
   );
 }
 
+/** The store partner: one row under Cashly's, to the shop in a new tab. */
+function StoreRow() {
+  return (
+    <li>
+      <StoreLink
+        ownFocus
+        className="flex min-h-14 items-center gap-3 px-4 py-2 text-body text-fg transition-colors hover:bg-bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset">
+        <StoreMark className="size-8 rounded-lg" />
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="truncate font-semibold tracking-tight">{STORE.name}</span>{" "}
+          <span className="truncate text-small text-fg-muted">
+            <Tr en={STORE.label} />
+          </span>
+        </span>
+        <ExternalLink className="size-5 shrink-0 text-fg-subtle" aria-hidden="true" />
+      </StoreLink>
+    </li>
+  );
+}
+
 function SignOutRow() {
   return (
     <li>
@@ -278,9 +299,13 @@ export function MoreScreen() {
         </Suspense>
       </Group>
 
-      {sponsorShown("moreScreen") ? (
-        <Group id="partner" heading="Our partner">
-          <PartnerRow />
+      {sponsorShown("moreScreen") || storeShown("moreScreen") ? (
+        <Group
+          id="partner"
+          heading={sponsorShown("moreScreen") && storeShown("moreScreen") ? "Our partners" : "Our partner"}
+        >
+          {sponsorShown("moreScreen") ? <PartnerRow /> : null}
+          {storeShown("moreScreen") ? <StoreRow /> : null}
         </Group>
       ) : null}
 

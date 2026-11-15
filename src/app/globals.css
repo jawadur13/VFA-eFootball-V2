@@ -72,6 +72,10 @@
   --cashly-gold: #d4b483;
   --cashly-coin: #f1f5f9;
 
+  /* The store sponsor's tile (shop.jawadurrafid): its banner's deep navy. */
+  --store-navy-from: #070b1f;
+  --store-navy-to: #141a4a;
+
   /*
     Surfaces — a three-step ramp, each step ~1.26 lighter than the one below.
 
@@ -225,6 +229,10 @@
   --color-gold: var(--brand-gold);
   --color-cashly-gold: var(--cashly-gold);
   --color-cashly-coin: var(--cashly-coin);
+  --color-cashly-navy-from: var(--cashly-navy-from);
+  --color-cashly-navy-to: var(--cashly-navy-to);
+  --color-store-navy-from: var(--store-navy-from);
+  --color-store-navy-to: var(--store-navy-to);
 
   --color-bg: var(--bg);
   --color-bg-elev: var(--bg-elev);

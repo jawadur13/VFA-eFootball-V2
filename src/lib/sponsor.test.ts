@@ -6,10 +6,14 @@ import {
   SPONSOR_PLACEMENTS,
   SPONSOR_REL,
   SPONSOR_SEASON,
+  STORE,
+  STORE_PLACEMENT_KEYS,
+  STORE_PLACEMENTS,
   STRIP_ROTATION_MS,
   offSeasonPartnerShown,
   seasonPartnerShown,
   sponsorShown,
+  storeShown,
   stripPhaseAt,
   stripPhases,
   type SponsorPlacement,
@@ -65,6 +69,34 @@ describe("season naming", () => {
     expect(offSeasonPartnerShown(SPONSOR_SEASON, on)).toBe(true);
     expect(offSeasonPartnerShown(10, on)).toBe(false);
     expect(offSeasonPartnerShown(null, on)).toBe(false);
+  });
+});
+
+describe("STORE (the second sponsor)", () => {
+  it("links to the shop with no tracking tags, as the Official Store Partner", () => {
+    expect(STORE.url).toBe("https://shop.jawadurrafid.com/");
+    expect(STORE.url).not.toMatch(/[?#]/);
+    expect(STORE.label).toBe("Official Store Partner");
+    expect(STORE.markSrc.startsWith("/sponsors/")).toBe(true);
+  });
+  it("has a switch for every placement, and none on the auction screens", () => {
+    expect(Object.keys(STORE_PLACEMENTS).sort()).toEqual([...STORE_PLACEMENT_KEYS].sort());
+    for (const k of ["auctionBar", "projector", "clubTable", "soldStamp"]) {
+      expect(STORE_PLACEMENT_KEYS as readonly string[]).not.toContain(k);
+    }
+  });
+  it("needs both its master switch and the placement switch", () => {
+    const every = Object.fromEntries(STORE_PLACEMENT_KEYS.map((k) => [k, true])) as typeof STORE_PLACEMENTS;
+    expect(storeShown("footer", { on: true, placements: every })).toBe(true);
+    expect(storeShown("footer", { on: false, placements: every })).toBe(false);
+    expect(storeShown("footer", { on: true, placements: { ...every, footer: false } })).toBe(false);
+    for (const k of STORE_PLACEMENT_KEYS) expect(storeShown(k)).toBe(true);
+  });
+  it("has every store string in the Bangla dictionary", () => {
+    const keys = new Set<string>(PAIRS.map(([en]) => en));
+    for (const en of [STORE.label, STORE.tagline, STORE.line, "Visit the shop", "Our partners"]) {
+      expect(keys.has(en), en).toBe(true);
+    }
   });
 });
 

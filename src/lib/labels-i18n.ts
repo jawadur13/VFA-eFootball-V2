@@ -145,6 +145,12 @@ export const PAIRS = [
   ["Visit {name} →", "{name} দেখুন →"],
   ["(opens in a new tab)", "(নতুন ট্যাবে খুলবে)"],
   ["{season} · Official partner: {name}", "{season} · অফিসিয়াল পার্টনার: {name}"],
+  ["Our partners", "আমাদের পার্টনাররা"],
+  // The store sponsor (STORE in src/lib/sponsor.ts).
+  ["Official Store Partner", "অফিসিয়াল স্টোর পার্টনার"],
+  ["Everything Digital. One Place.", "সব ডিজিটাল, এক জায়গায়।"],
+  ["eFootball coins, boosters and subscriptions", "eFootball কয়েন, বুস্টার আর সাবস্ক্রিপশন"],
+  ["Visit the shop", "শপে যান"],
   // The one "no matches" message on every search box (lib/no-matches.ts).
   // The query stays exactly as typed; only the words around it change.
   ["Nothing matches “{q}”.", "“{q}”-এর সঙ্গে কিছুই মেলেনি।"],

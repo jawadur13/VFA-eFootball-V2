@@ -57,6 +57,7 @@ export function PartnerLink({
 const LOCKUP = {
   sm: { mark: "size-7", label: "text-small", name: "text-body", gap: "gap-2" },
   md: { mark: "size-10", label: "text-small", name: "text-subtitle", gap: "gap-3" },
+  feature: { mark: "size-14", label: "text-small", name: "text-title", gap: "gap-4" },
   lg: { mark: "size-20", label: "text-subtitle", name: "text-display", gap: "gap-5" },
 } as const;
 
@@ -157,6 +158,54 @@ export function PartnerCard({
       </span>{" "}
       <span className="inline-flex shrink-0 items-center gap-1 text-body font-medium text-accent-blue group-hover:underline">
         <Tr en={cta} vars={vars} />
+      </span>
+    </PartnerLink>
+  );
+}
+
+/**
+ * The headline partner card (the home page): Cashly's own navy, a large mark,
+ * the gold label, the tagline at heading size, the pitch, and a gold button.
+ * The button sits under the words, not at the card's right edge, where the
+ * floating chat button would cover it. One link, like PartnerCard, with the
+ * same one-time shine.
+ */
+export function PartnerFeature({
+  tagline = SPONSOR.tagline,
+  pitch = "{name} is free, private and set up in under a minute.",
+  cta = "Try {name}",
+  className,
+}: {
+  tagline?: string;
+  pitch?: string;
+  cta?: string;
+  className?: string;
+}) {
+  const ref = useRef<HTMLAnchorElement>(null);
+  useRevealOnce(ref, true, 0.4);
+  const vars = { name: SPONSOR.name };
+  return (
+    <PartnerLink
+      ref={ref}
+      className={cn(
+        "partner-card group flex flex-col gap-4 rounded-card bg-linear-to-br from-cashly-navy-from to-cashly-navy-to p-5 shadow-e2 ring-1 ring-cashly-gold/30 sm:flex-row sm:items-center sm:gap-6 sm:p-6",
+        className,
+      )}
+    >
+      <CashlyMark animate className="size-16 rounded-2xl ring-1 ring-cashly-gold/40 sm:size-20" />
+      <span className="flex min-w-0 flex-1 flex-col items-start gap-1">
+        <span className="text-small font-semibold tracking-wide text-cashly-gold uppercase">
+          <Tr en={SPONSOR.label} /> · <span className="normal-case">{SPONSOR.name}</span>
+        </span>{" "}
+        <span className="text-title font-display text-fg">
+          <Tr en={tagline} vars={vars} />
+        </span>{" "}
+        <span className="text-body text-fg">
+          <Tr en={pitch} vars={vars} />
+        </span>{" "}
+        <span className="mt-2 inline-flex min-h-11 items-center rounded-full bg-cashly-gold px-5 text-body font-semibold text-cashly-navy-from transition group-hover:brightness-110">
+          <Tr en={cta} vars={vars} /> →
+        </span>
       </span>
     </PartnerLink>
   );

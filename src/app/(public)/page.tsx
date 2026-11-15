@@ -31,19 +31,23 @@ import { HomeAuctionLink } from "@/components/public/home-auction-link";
 import { auctionSeasonNumber, offSeasonBody } from "@/lib/off-season";
 import { cn } from "@/lib/utils";
 import { gameweekText } from "@/lib/gameweek-text";
-import { PartnerCard } from "@/components/sponsor/partner";
-import { sponsorShown } from "@/lib/sponsor";
+import { PartnerFeature } from "@/components/sponsor/partner";
+import { StoreCard } from "@/components/sponsor/store";
+import { sponsorShown, storeShown } from "@/lib/sponsor";
 
-/** The partner, as a full-width row between sections (never a grid cell). */
+/**
+ * The headline partner, Cashly: a full-width row right under the hero (and the
+ * auction banner), so it is seen without scrolling far. Never a grid cell.
+ */
 function HomePartner() {
   if (!sponsorShown("home")) return null;
-  return (
-    <PartnerCard
-      tagline="Your money, beautifully clear."
-      pitch="{name} is free, private and set up in under a minute."
-      cta="Try {name}"
-    />
-  );
+  return <PartnerFeature />;
+}
+
+/** The store partner: a smaller row further down, where Cashly's card used to sit. */
+function HomeStore() {
+  if (!storeShown("home")) return null;
+  return <StoreCard />;
 }
 
 /** A section's "All …" link: 44px tall on a touch screen, a text line elsewhere. */
@@ -188,6 +192,8 @@ export default async function Home() {
         />
 
         <AuctionHomeBanner />
+
+        <HomePartner />
 
         {/*
           The three-column dashboard (spec §5.3): the round, the table, then who
@@ -360,7 +366,7 @@ export default async function Home() {
           </section>
         ) : null}
 
-        <HomePartner />
+        <HomeStore />
 
         <NewsGrid articles={moreNews} />
 
@@ -414,10 +420,12 @@ async function OffSeasonHome() {
 
       <AuctionHomeBanner />
 
+      <HomePartner />
+
       {/* Two full-width rows at every width: the honours cards, then the news. */}
       {lastSeason ? <LastSeasonShelf season={lastSeason} /> : null}
 
-      <HomePartner />
+      <HomeStore />
 
       <NewsGrid articles={moreNews} />
     </div>

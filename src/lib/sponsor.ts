@@ -64,6 +64,45 @@ export function sponsorShown(placement: SponsorPlacement, config: SponsorConfig 
   return config.on && config.placements[placement] === true;
 }
 
+/*
+  The second sponsor: shop.jawadurrafid, "Official Store Partner". It sits a
+  step below Cashly everywhere — smaller, after it, never in Cashly's place —
+  and is left out of the auction screens, which stay Cashly's.
+*/
+export const STORE = {
+  name: "shop.jawadurrafid",
+  url: "https://shop.jawadurrafid.com/",
+  label: "Official Store Partner",
+  tagline: "Everything Digital. One Place.",
+  line: "eFootball coins, boosters and subscriptions",
+  /** Its own mark, keyed out of the shop's banner onto transparency. */
+  markSrc: "/sponsors/shop-mark.png",
+} as const;
+
+/** The store's master switch. */
+export const STORE_ON = true;
+
+export const STORE_PLACEMENT_KEYS = ["home", "footer", "moreScreen", "dashboard"] as const;
+
+export type StorePlacement = (typeof STORE_PLACEMENT_KEYS)[number];
+
+/** One switch per placement. */
+export const STORE_PLACEMENTS: Record<StorePlacement, boolean> = {
+  home: true,
+  footer: true,
+  moreScreen: true,
+  dashboard: true,
+};
+
+type StoreConfig = { on: boolean; placements: Record<StorePlacement, boolean> };
+
+const STORE_CONFIG: StoreConfig = { on: STORE_ON, placements: STORE_PLACEMENTS };
+
+/** Whether the store shows in a placement: its master switch and the placement's both on. */
+export function storeShown(placement: StorePlacement, config: StoreConfig = STORE_CONFIG): boolean {
+  return config.on && config.placements[placement] === true;
+}
+
 /**
  * The season the partnership names ("Season 09 · Official partner: Cashly").
  * When this changes, also update `partnerBar` ("Season 09 Auction …", en and bn)
