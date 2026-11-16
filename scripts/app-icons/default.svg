@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- VFA app icon, "default" theme: the crest's blue hexagon and VFA, inside the maskable safe circle. -->
+  <defs>
+    <linearGradient id="navy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#152a5a"/><stop offset="1" stop-color="#050d1a"/></linearGradient>
+    <linearGradient id="silver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#b9c7e0"/></linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <rect width="512" height="512" fill="url(#navy)"/>
+  <polygon points="256,68 419,162 419,350 256,444 93,350 93,162" fill="none" stroke="#5aa5ff" stroke-width="16" stroke-linejoin="round" filter="url(#glow)"/>
+  <g transform="translate(256 256) skewX(-8) scale(0.66) translate(-210 -70)" fill="url(#silver)">
+    <path fill-rule="evenodd" d="M0 0H40L70 95L100 0H140L90 140H50Z M155 0H265V32H195V55H250V85H195V140H155Z M330 0H370L420 140H380L372 115H328L320 140H280Z M338 85H362L350 48Z"/>
+  </g>
+</svg>

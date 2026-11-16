@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Android 13+ themed icon for "default": white on transparent. -->
+  <polygon points="256,68 419,162 419,350 256,444 93,350 93,162" fill="none" stroke="#fff" stroke-width="16" stroke-linejoin="round"/>
+  <g transform="translate(256 256) skewX(-8) scale(0.66) translate(-210 -70)" fill="#fff">
+    <path fill-rule="evenodd" d="M0 0H40L70 95L100 0H140L90 140H50Z M155 0H265V32H195V55H250V85H195V140H155Z M330 0H370L420 140H380L372 115H328L320 140H280Z M338 85H362L350 48Z"/>
+  </g>
+</svg>

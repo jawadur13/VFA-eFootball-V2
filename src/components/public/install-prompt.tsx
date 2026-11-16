@@ -5,6 +5,7 @@ import Image from "next/image";
 import { X, Share, Plus, Download, MoreVertical } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { shouldAsk, DWELL_MS } from "@/lib/install-prompt";
+import { appIcon } from "@/lib/app-icon";
 
 /**
  * "Install the app" — the nudge, and the rules about when not to give it.
@@ -203,7 +204,7 @@ export function InstallPrompt() {
         <div className="flex items-start gap-3">
           {/* 22% approximates the app-icon squircle; deliberately outside the radius roles. */}
           <Image
-            src="/icon-192.png"
+            src={appIcon("icon-192.png")}
             alt=""
             width={64}
             height={64}

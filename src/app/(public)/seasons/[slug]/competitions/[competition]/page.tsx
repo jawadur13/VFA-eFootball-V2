@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getSeasonBySlug } from "@/server/public/seasons";
 import { getCompetition } from "@/server/public/competitions";
 import { CompetitionView } from "@/components/public/season/competition-view";
+import { appIcon } from "@/lib/app-icon";
 
 export async function generateMetadata({
   params,
@@ -14,7 +15,7 @@ export async function generateMetadata({
   const found = season ? await getCompetition(season.id, competition) : null;
   return {
     title: `${found?.name ?? "Competition"} — ${season?.name ?? "Season"}`,
-    icons: { icon: found ? `/icons/${found.slug}.png` : "/icon.png" },
+    icons: { icon: found ? `/icons/${found.slug}.png` : appIcon("icon.png") },
     alternates: archiveCanonical(season?.status, `/competitions/${competition}`),
   };
 }
