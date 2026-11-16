@@ -45,6 +45,7 @@ import { ProfileCard, ProfileLayout } from "@/components/public/profile-layout";
 import { Skeleton } from "@/components/ui/skeleton";
 import { defaultTeamTab, resolveTeamTab, visibleTeamTabs } from "./history.logic";
 import { OG_BASE } from "@/lib/og";
+import { appIcon } from "@/lib/app-icon";
 
 /** Every club is known at build time, so each profile prerenders. */
 export async function generateStaticParams() {
@@ -62,7 +63,7 @@ export async function generateMetadata({
     title: `${team?.name ?? "Team"}`,
     description: team?.bio ?? undefined,
     // The crest becomes the tab icon; clubs without one fall back to the VFA mark.
-    icons: { icon: team?.logo_url ?? "/icon.png" },
+    icons: { icon: team?.logo_url ?? appIcon("icon.png") },
     /*
       No `images` key here, deliberately. `opengraph-image.tsx` in this folder
       draws the club's card, and Next skips a file-based image whenever the

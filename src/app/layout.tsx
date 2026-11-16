@@ -11,6 +11,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { SITE_URL } from "@/lib/site-url";
 import { DEFAULT_OG_IMAGE, OG_BASE } from "@/lib/og";
 import "./globals.css";
+import { appIcon } from "@/lib/app-icon";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -62,8 +63,9 @@ export const metadata: Metadata = {
   // Declared here rather than as an app/icon file so a route can replace it —
   // a club page shows that club's crest in the tab.
   icons: {
-    icon: [{ url: "/favicon.ico", sizes: "32x32" }, { url: "/icon.png" }],
-    apple: "/apple-icon.png",
+    // The icon theme in use (src/lib/app-icon.ts).
+    icon: [{ url: appIcon("favicon.ico"), sizes: "16x16 32x32 48x48" }, { url: appIcon("icon.png") }],
+    apple: appIcon("apple-icon.png"),
   },
   title: { template: "%s — VFA", default: "VFA — Virtual Football Alliance" },
   description,

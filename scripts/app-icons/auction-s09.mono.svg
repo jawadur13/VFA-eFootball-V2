@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Android 13+ themed icon: only the alpha counts. White on transparent; the digits cut out of the pill. -->
+  <defs>
+    <mask id="pill"><rect width="512" height="512" fill="#fff"/>
+      <g fill="none" stroke="#000" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M238 320H224Q218 320 218 326V327Q218 333 224 333H232Q238 333 238 339V340Q238 346 232 346H218"/>
+        <rect x="246" y="320" width="20" height="26" rx="7"/>
+        <rect x="274" y="320" width="20" height="13" rx="6"/>
+        <path d="M294 326V340Q294 346 288 346H276"/>
+      </g>
+    </mask>
+  </defs>
+  <polygon points="256,68 419,162 419,350 256,444 93,350 93,162" fill="none" stroke="#fff" stroke-width="16" stroke-linejoin="round"/>
+  <g transform="translate(256 226) skewX(-8) scale(0.62) translate(-210 -70)" fill="#fff">
+    <path fill-rule="evenodd" d="M0 0H40L70 95L100 0H140L90 140H50Z M155 0H265V32H195V55H250V85H195V140H155Z M330 0H370L420 140H380L372 115H328L320 140H280Z M338 85H362L350 48Z"/>
+  </g>
+  <rect x="181" y="304" width="150" height="56" rx="28" fill="#fff" mask="url(#pill)"/>
+</svg>

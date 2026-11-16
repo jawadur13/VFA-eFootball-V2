@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { appIcon } from "@/lib/app-icon";
 
 /**
  * What the phone installs.
@@ -48,22 +49,24 @@ export default function manifest(): MetadataRoute.Manifest {
     lang: "en",
     dir: "ltr",
     icons: [
-      { src: "/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
-      { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+      { src: appIcon("icon-192.png"), sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: appIcon("icon-512.png"), sizes: "512x512", type: "image/png", purpose: "any" },
       /*
         The launcher crops every icon to whatever shape the phone uses. A
-        maskable icon is the mark on a filled tile with a wide margin, so the
-        crop takes background rather than the badge. Without one, Android
-        letterboxes the icon inside a white circle. The badge sits at 62% of the
-        tile — inside the 80% safe circle — on the logo's own navy, so no seam.
+        maskable icon is the full square with the mark inside the 80% safe
+        circle, so the crop takes background rather than the mark. Without one,
+        Android letterboxes the icon inside a white circle.
+
+        Every file comes from the icon theme in use (src/lib/app-icon.ts), so an
+        event can change them all in one line. `id` above never changes.
       */
-      { src: "/icons/maskable-192.png", sizes: "192x192", type: "image/png", purpose: "maskable" },
-      { src: "/icons/maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+      { src: appIcon("maskable-192.png"), sizes: "192x192", type: "image/png", purpose: "maskable" },
+      { src: appIcon("maskable-512.png"), sizes: "512x512", type: "image/png", purpose: "maskable" },
       /*
         Themed icons (Android 13+) read only the alpha channel and tint it to
-        the wallpaper. A white mark on transparent, traced from the badge.
+        the wallpaper. A white mark on transparent.
       */
-      { src: "/icons/monochrome-512.png", sizes: "512x512", type: "image/png", purpose: "monochrome" },
+      { src: appIcon("monochrome-512.png"), sizes: "512x512", type: "image/png", purpose: "monochrome" },
     ],
     /*
       Chrome's richer install sheet shows these, and without any it warns

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- VFA app icon, "auction-s09" theme: gold hexagon, a faint gavel behind, an S09 tag.
+       Everything sits inside the maskable safe circle (radius 204.8 around the centre). -->
+  <defs>
+    <linearGradient id="navy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#152a5a"/><stop offset="1" stop-color="#050d1a"/></linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#e0a82e"/></linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#navy)"/>
+  <polygon points="256,68 419,162 419,350 256,444 93,350 93,162" fill="none" stroke="url(#gold)" stroke-width="16" stroke-linejoin="round"/>
+  <!-- The gavel, faint, behind the letters. -->
+  <g transform="translate(262 250) scale(2)" fill="#5aa5ff" opacity="0.3">
+    <g transform="rotate(-45)">
+      <rect x="-34" y="-16" width="68" height="32" rx="7"/>
+      <rect x="-42" y="-20" width="10" height="40" rx="4"/><rect x="32" y="-20" width="10" height="40" rx="4"/>
+      <rect x="-6" y="14" width="12" height="62" rx="6"/>
+    </g>
+    <rect x="-58" y="40" width="56" height="14" rx="5"/>
+  </g>
+  <!-- VFA, slanted like the crest. -->
+  <g transform="translate(256 226) skewX(-8) scale(0.62) translate(-210 -70)" fill="#ffffff">
+    <path fill-rule="evenodd" d="M0 0H40L70 95L100 0H140L90 140H50Z M155 0H265V32H195V55H250V85H195V140H155Z M330 0H370L420 140H380L372 115H328L320 140H280Z M338 85H362L350 48Z"/>
+  </g>
+  <!-- The S09 tag: a gold pill, the digits drawn as strokes so no font is needed. -->
+  <rect x="181" y="304" width="150" height="56" rx="28" fill="url(#gold)"/>
+  <g fill="none" stroke="#0d1b3d" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M238 320H224Q218 320 218 326V327Q218 333 224 333H232Q238 333 238 339V340Q238 346 232 346H218"/>
+    <rect x="246" y="320" width="20" height="26" rx="7"/>
+    <rect x="274" y="320" width="20" height="13" rx="6"/>
+    <path d="M294 326V340Q294 346 288 346H276"/>
+  </g>
+</svg>
