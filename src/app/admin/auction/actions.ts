@@ -9,7 +9,7 @@ export type AuctionRpc =
   | "auction_create" | "auction_set_clubs" | "auction_set_order" | "auction_keep" | "auction_unkeep"
   | "auction_withdraw" | "auction_settings" | "auction_start" | "auction_pause" | "auction_resume"
   | "auction_pick" | "auction_requeue" | "auction_undo_last" | "auction_finish" | "auction_reopen"
-  | "auction_confirm" | "auction_place_bid"
+  | "auction_place_bid"
   | "auction_category_add" | "auction_category_rename" | "auction_category_delete"
   | "auction_category_reorder" | "auction_set_category" | "auction_order_by_category";
 
@@ -17,7 +17,7 @@ const ALLOWED: ReadonlySet<string> = new Set<AuctionRpc>([
   "auction_create", "auction_set_clubs", "auction_set_order", "auction_keep", "auction_unkeep",
   "auction_withdraw", "auction_settings", "auction_start", "auction_pause", "auction_resume",
   "auction_pick", "auction_requeue", "auction_undo_last", "auction_finish", "auction_reopen",
-  "auction_confirm", "auction_place_bid",
+  "auction_place_bid",
   "auction_category_add", "auction_category_rename", "auction_category_delete",
   "auction_category_reorder", "auction_set_category", "auction_order_by_category",
 ]);
@@ -26,7 +26,12 @@ const ALLOWED: ReadonlySet<string> = new Set<AuctionRpc>([
 const message = (e: { code?: string; message: string }) =>
   e.code === "P0001" ? e.message : "That did not work. Nothing was changed.";
 
-/** One gate for every admin auction RPC: capability, call, audit row. */
+/**
+ * One gate for every admin auction RPC: capability, call, audit row.
+ *
+ * Not `auction_confirm`: it writes players and squads, which public pages
+ * cache for a day, so it goes through review-actions.ts, which expires them.
+ */
 export async function auctionAction(
   name: AuctionRpc,
   args: Record<string, unknown>,

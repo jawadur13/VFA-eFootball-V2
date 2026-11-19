@@ -17,7 +17,7 @@ export type Gameweek = Database["public"]["Tables"]["gameweeks"]["Row"];
  */
 export async function listGameweeks(seasonId: string): Promise<Gameweek[]> {
   "use cache";
-  cacheLife("hours");
+  cacheLife("days");
   cacheTag(TAG.gameweeks);
   const supabase = publicClient();
   const data = must(await supabase
@@ -34,7 +34,7 @@ export async function listGameweeks(seasonId: string): Promise<Gameweek[]> {
  */
 export async function getCurrentGameweek(seasonId: string): Promise<Gameweek | null> {
   "use cache";
-  cacheLife("hours");
+  cacheLife("days");
   cacheTag(TAG.gameweeks);
   const supabase = publicClient();
   const data = mustMaybe(await supabase

@@ -11,7 +11,15 @@
  * over-expiring a tag is one extra query.
  *
  * Correctness rule: if an action writes a table, it must expire every tag whose
- * reads touch that table. `TAGS_FOR_TABLE` below is the map to keep honest.
+ * reads touch that table. `TAGS_FOR_TABLE` below is the map to keep honest. *
+ * Lifetime: every public read is `cacheLife("days")` (fresh for a day, gone
+ * after a week unread). The tags do the real work — an edit expires them at
+ * once — so a short lifetime buys nothing but rebuilds. On Vercel each rebuild
+ * of a page is ISR "Write Units", capped at 200,000 a month on Hobby: with
+ * "minutes"/"hours" every page rebuilt itself hourly and a crawler visiting
+ * pages idle for an hour rebuilt each one, which spent the allowance (Nov
+ * 2026). The cost is the rule above: a write that skips `invalidate` (a hand
+ * edit in the database, a script) shows up to a day late. Redeploy to clear.
  */
 export const TAG = {
   seasons: "seasons",

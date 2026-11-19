@@ -24,7 +24,7 @@ export type NewsSummary = {
 
 export async function listNews(limit?: number): Promise<NewsSummary[]> {
   "use cache";
-  cacheLife("hours");
+  cacheLife("days");
   cacheTag(TAG.news, TAG.rules);
   const supabase = publicClient();
   let query = supabase
@@ -47,7 +47,7 @@ export async function listNews(limit?: number): Promise<NewsSummary[]> {
 
 export async function getArticle(slug: string) {
   "use cache";
-  cacheLife("hours");
+  cacheLife("days");
   cacheTag(TAG.news, TAG.rules);
   const supabase = publicClient();
   const data = mustMaybe(await supabase
@@ -80,7 +80,7 @@ export async function getPublishedRulebook(): Promise<{
   publishedAt: string;
 } | null> {
   "use cache";
-  cacheLife("hours");
+  cacheLife("days");
   cacheTag(TAG.rules);
   const supabase = publicClient();
   const data = mustMaybe(await supabase
@@ -104,7 +104,7 @@ export async function getPublishedRulebook(): Promise<{
  */
 export async function getNameIndex(): Promise<NameEntry[]> {
   "use cache";
-  cacheLife("hours");
+  cacheLife("days");
   cacheTag(TAG.players, TAG.teams);
   const supabase = publicClient();
   const [playersRes, teamsRes] = await Promise.all([
@@ -146,7 +146,7 @@ export type LinkedArticle = {
  */
 export async function getLinkedArticle(slug: string): Promise<LinkedArticle | null> {
   "use cache";
-  cacheLife("hours");
+  cacheLife("days");
   cacheTag(TAG.news, TAG.rules, TAG.players, TAG.teams, TAG.matches, TAG.standings, TAG.honours);
 
   const article = await getArticle(slug);

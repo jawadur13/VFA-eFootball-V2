@@ -69,7 +69,7 @@ const COMPETITION_COLUMNS =
 
 export async function listCompetitions(seasonId: string): Promise<Competition[]> {
   "use cache";
-  cacheLife("hours");
+  cacheLife("days");
   cacheTag(TAG.competitions);
   const supabase = publicClient();
   const data = must(await supabase
@@ -88,7 +88,7 @@ export async function getCompetition(
   slug: string,
 ): Promise<Competition | null> {
   "use cache";
-  cacheLife("hours");
+  cacheLife("days");
   cacheTag(TAG.competitions);
   const supabase = publicClient();
   const data = mustMaybe(await supabase
@@ -102,7 +102,7 @@ export async function getCompetition(
 
 export async function getStages(competitionId: string): Promise<Stage[]> {
   "use cache";
-  cacheLife("hours");
+  cacheLife("days");
   cacheTag(TAG.competitions);
   const supabase = publicClient();
   const data = must(await supabase
@@ -133,7 +133,7 @@ export type { SeasonFinal } from "@/lib/season-finals";
  */
 export async function getSeasonFinals(seasonId: string): Promise<Map<string, SeasonFinal>> {
   "use cache";
-  cacheLife("hours");
+  cacheLife("days");
   cacheTag(TAG.competitions, TAG.matches);
   const supabase = publicClient();
   const data = must(await supabase
@@ -170,7 +170,7 @@ export async function getStageRounds(
   stageId: string,
 ): Promise<{ type: StageType | null; rounds: { number: number; label: string | null }[] }> {
   "use cache";
-  cacheLife("hours");
+  cacheLife("days");
   cacheTag(TAG.competitions, TAG.matches);
   const supabase = publicClient();
   const [stageRes, roundsRes] = await Promise.all([

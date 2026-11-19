@@ -41,7 +41,7 @@ export type ManagedClub = {
  */
 export async function getManagedClubs(managerId: string): Promise<ManagedClub[]> {
   "use cache";
-  cacheLife("hours");
+  cacheLife("days");
   cacheTag(TAG.managers, TAG.teams, TAG.seasons);
   const supabase = publicClient();
 
@@ -111,7 +111,7 @@ export type PastManager = {
  */
 export async function getClubManagers(teamId: string): Promise<PastManager[]> {
   "use cache";
-  cacheLife("hours");
+  cacheLife("days");
   cacheTag(TAG.managers, TAG.teams, TAG.seasons);
   const supabase = publicClient();
 
@@ -200,7 +200,7 @@ export async function getClubHistory(teamId: string): Promise<{
   seasons: ClubSeason[];
 }> {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("days");
   cacheTag(TAG.matches, TAG.teams, TAG.honours, TAG.standings);
 
   const supabase = publicClient();
@@ -356,7 +356,7 @@ export type SeasonSquad = {
  */
 export async function getClubSeasonSquads(teamId: string): Promise<SeasonSquad[]> {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("days");
   cacheTag(TAG.teams, TAG.players);
 
   const supabase = publicClient();

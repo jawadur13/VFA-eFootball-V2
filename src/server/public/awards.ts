@@ -51,7 +51,7 @@ const SELECT = "player_id, subject_name, team_id, club_name, note, teams(name, s
 /** The award for one Gameweek, if one has been given. */
 export async function getGameweekAward(gameweekId: string): Promise<PlayerAward | null> {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("days");
   cacheTag(TAG.gameweeks, TAG.honours);
 
   const data = mustMaybe(await publicClient()
@@ -73,7 +73,7 @@ export async function getSeasonGameweekAwards(
   seasonId: string,
 ): Promise<Map<string, PlayerAward>> {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("days");
   cacheTag(TAG.gameweeks, TAG.honours);
 
   const data = must(await publicClient()
@@ -93,7 +93,7 @@ export async function getCompetitionAward(
   competitionId: string,
 ): Promise<PlayerAward | null> {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("days");
   cacheTag(TAG.competitions, TAG.honours);
 
   const data = mustMaybe(await publicClient()
@@ -113,7 +113,7 @@ export async function getCompetitionAward(
  */
 export async function getAllCompetitionAwards(): Promise<Map<string, PlayerAward>> {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("days");
   cacheTag(TAG.competitions, TAG.honours);
 
   const data = must(await publicClient()
@@ -133,7 +133,7 @@ export async function getPlayerAwardCounts(
   playerId: string,
 ): Promise<{ week: number; tournament: number }> {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("days");
   cacheTag(TAG.honours, TAG.players);
 
   const data = must(await publicClient()

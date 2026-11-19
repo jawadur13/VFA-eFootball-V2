@@ -39,7 +39,7 @@ export type { PublicMatch, TieSummary } from "@/server/public/match-shape";
  */
 export async function getTieLegs(tieId: string): Promise<PublicMatch[]> {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("days");
   cacheTag(TAG.matches);
 
   const data = must(await matchQuery().eq("tie_id", tieId));
@@ -56,7 +56,7 @@ export async function getTieLegs(tieId: string): Promise<PublicMatch[]> {
  */
 export async function getFixtures(seasonId: string, limit?: number, offset = 0) {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("days");
   cacheTag(TAG.matches);
   const base = () =>
     gameQuery()
@@ -86,7 +86,7 @@ export async function getFixtures(seasonId: string, limit?: number, offset = 0) 
 /** Played matches. Always visible, assigned to a Gameweek or not (D36). */
 export async function getResults(seasonId: string, limit?: number, offset = 0) {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("days");
   cacheTag(TAG.matches);
   const data = await fetchAll((from, to) =>
     gameQuery()
@@ -102,7 +102,7 @@ export async function getResults(seasonId: string, limit?: number, offset = 0) {
 /** Everything in one competition — the hub needs fixtures, results and bracket. */
 export async function getCompetitionMatches(competitionId: string) {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("days");
   cacheTag(TAG.matches);
   // Not `gameQuery`: the hub draws the bracket, which is made of ties. The
   // view splits them — `games()` for the fixture and result tabs.
@@ -113,7 +113,7 @@ export async function getCompetitionMatches(competitionId: string) {
 /** A club's season: fixtures and results, both directions. */
 export async function getTeamMatches(teamId: string, seasonId: string) {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("days");
   cacheTag(TAG.matches);
   const data = must(await gameQuery()
     .eq("competitions.season_id", seasonId)
@@ -124,7 +124,7 @@ export async function getTeamMatches(teamId: string, seasonId: string) {
 /** Matches assigned to Gameweeks, for the public schedule. */
 export async function getGameweekMatches(seasonId: string) {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("days");
   cacheTag(TAG.matches);
   const data = await fetchAll((from, to) =>
     gameQuery()
@@ -143,7 +143,7 @@ export async function getGameweekMatches(seasonId: string) {
  */
 export async function getMatchesInGameweek(gameweekId: string) {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("days");
   cacheTag(TAG.matches);
   const data = must(await gameQuery().eq("gameweek_id", gameweekId));
   return mapRows(data);
@@ -165,7 +165,7 @@ export type MatchScorer = {
  */
 export async function getMatch(id: string): Promise<PublicMatch | null> {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("days");
   cacheTag(TAG.matches);
 
   // A tie has a page of its own — the aggregate, and both legs under it — so
@@ -196,7 +196,7 @@ export type MatchAward = {
  */
 export async function getMatchAward(matchId: string): Promise<MatchAward | null> {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("days");
   cacheTag(TAG.matches, TAG.players);
 
   const data = mustMaybe(await publicClient()
@@ -227,7 +227,7 @@ export async function getMatchAward(matchId: string): Promise<MatchAward | null>
  */
 export async function getMatchScorers(matchId: string): Promise<MatchScorer[]> {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("days");
   cacheTag(TAG.matches, TAG.stats);
 
   const data = must(await publicClient()
@@ -260,7 +260,7 @@ export async function getMatchScorers(matchId: string): Promise<MatchScorer[]> {
  */
 export async function getMeetings(teamA: string, teamB: string) {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("days");
   cacheTag(TAG.matches);
 
   const data = must(await gameQuery()
@@ -285,7 +285,7 @@ export async function getMeetings(teamA: string, teamB: string) {
  */
 export async function getTeamMatchesAllTime(teamId: string) {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("days");
   cacheTag(TAG.matches);
 
   const data = await fetchAll((from, to) =>
@@ -313,7 +313,7 @@ export async function getTeamMatchesAllTime(teamId: string) {
  */
 export async function getAllResults() {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("days");
   cacheTag(TAG.matches);
 
   const data = await fetchAll((from, to) =>

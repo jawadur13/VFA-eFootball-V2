@@ -17,7 +17,7 @@ export type Season = Database["public"]["Tables"]["seasons"]["Row"];
  */
 export async function getCurrentSeason(): Promise<Season | null> {
   "use cache";
-  cacheLife("hours");
+  cacheLife("days");
   cacheTag(TAG.seasons);
   const supabase = publicClient();
   const data = mustMaybe(await supabase
@@ -30,7 +30,7 @@ export async function getCurrentSeason(): Promise<Season | null> {
 
 export async function getSeasonBySlug(slug: string): Promise<Season | null> {
   "use cache";
-  cacheLife("hours");
+  cacheLife("days");
   cacheTag(TAG.seasons);
   const supabase = publicClient();
   const data = mustMaybe(await supabase
@@ -44,7 +44,7 @@ export async function getSeasonBySlug(slug: string): Promise<Season | null> {
 /** Newest first — the archive index. */
 export async function listSeasons(): Promise<Season[]> {
   "use cache";
-  cacheLife("hours");
+  cacheLife("days");
   cacheTag(TAG.seasons);
   const supabase = publicClient();
   const data = must(await supabase
