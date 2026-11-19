@@ -60,7 +60,7 @@ export async function getLeaderboard(options: {
   limit?: number;
 }): Promise<LeaderboardRow[]> {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("days");
   cacheTag(TAG.stats, TAG.matches);
   const supabase = publicClient();
   const { seasonId, competitionId, teamId, metric, limit = 50 } = options;
@@ -120,7 +120,7 @@ export async function getLeaderboard(options: {
  */
 export async function getPlayerMotmCount(playerId: string): Promise<number> {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("days");
   cacheTag(TAG.matches, TAG.players);
   const { count, error: countError } = await publicClient()
     .from("matches")
@@ -132,7 +132,7 @@ export async function getPlayerMotmCount(playerId: string): Promise<number> {
 
 export async function getPlayerStats(playerId: string, seasonId: string) {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("days");
   cacheTag(TAG.stats, TAG.matches);
   const supabase = publicClient();
   const data = must(await supabase
@@ -188,7 +188,7 @@ export async function getPlayerStats(playerId: string, seasonId: string) {
  */
 export async function seasonHasPlayerStats(seasonId: string): Promise<boolean> {
   "use cache";
-  cacheLife("hours");
+  cacheLife("days");
   cacheTag(TAG.stats);
 
   const supabase = publicClient();
@@ -241,7 +241,7 @@ export type PlayerCareer = {
  */
 export async function getPlayerCareer(playerId: string): Promise<PlayerCareer> {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("days");
   cacheTag(TAG.stats, TAG.players, TAG.teams, TAG.matches);
 
   const supabase = publicClient();
@@ -319,7 +319,7 @@ export async function getPlayerCareer(playerId: string): Promise<PlayerCareer> {
  */
 export async function getClubTopScorer(teamId: string): Promise<TopScorer | null> {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("days");
   cacheTag(TAG.stats, TAG.matches, TAG.players);
   const supabase = publicClient();
 

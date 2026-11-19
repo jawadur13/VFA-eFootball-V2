@@ -56,7 +56,7 @@ export function sortSquad(players: SquadPlayer[]): SquadPlayer[] {
 /** The club directory. Retired clubs stay listed but are marked (D30). */
 export async function listTeams(): Promise<TeamSummary[]> {
   "use cache";
-  cacheLife("hours");
+  cacheLife("days");
   cacheTag(TAG.teams, TAG.players);
   const supabase = publicClient();
   const data = must(await supabase
@@ -89,7 +89,7 @@ export async function listTeams(): Promise<TeamSummary[]> {
  */
 export async function listPlayers(): Promise<DirectoryEntry[]> {
   "use cache";
-  cacheLife("hours");
+  cacheLife("days");
   cacheTag(TAG.players, TAG.teams);
   const supabase = publicClient();
   const data = must(await supabase
@@ -132,7 +132,7 @@ export type ManagerSummary = {
  */
 export async function listManagers(): Promise<ManagerSummary[]> {
   "use cache";
-  cacheLife("hours");
+  cacheLife("days");
   cacheTag(TAG.managers, TAG.teams);
   const supabase = publicClient();
 
@@ -162,7 +162,7 @@ export async function listManagers(): Promise<ManagerSummary[]> {
 
 export async function getTeamBySlug(slug: string) {
   "use cache";
-  cacheLife("hours");
+  cacheLife("days");
   cacheTag(TAG.teams, TAG.players);
   const supabase = publicClient();
   const data = mustMaybe(await supabase
@@ -178,7 +178,7 @@ export async function getTeamBySlug(slug: string) {
 /** The current squad. Retired players are unassigned, so they drop out here. */
 export async function getSquad(teamId: string): Promise<SquadPlayer[]> {
   "use cache";
-  cacheLife("hours");
+  cacheLife("days");
   cacheTag(TAG.teams, TAG.players);
   const supabase = publicClient();
   const data = must(await supabase
@@ -201,7 +201,7 @@ export async function getSquad(teamId: string): Promise<SquadPlayer[]> {
 
 export async function getPlayer(id: string) {
   "use cache";
-  cacheLife("hours");
+  cacheLife("days");
   cacheTag(TAG.teams, TAG.players);
   const supabase = publicClient();
   const data = mustMaybe(await supabase
@@ -216,7 +216,7 @@ export async function getPlayer(id: string) {
 
 export async function getManager(id: string) {
   "use cache";
-  cacheLife("hours");
+  cacheLife("days");
   cacheTag(TAG.teams, TAG.players);
   const supabase = publicClient();
   const data = mustMaybe(await supabase

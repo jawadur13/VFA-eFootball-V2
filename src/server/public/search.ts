@@ -55,7 +55,7 @@ const NO_TOTALS: Record<SearchKind, number> = { club: 0, player: 0, manager: 0, 
 /** Every row the search can find (paged in full: `search-rows.ts`), cached as one entry. */
 async function searchable() {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("days");
   cacheTag(TAG.teams, TAG.players, TAG.managers, TAG.news);
 
   return loadSearchable(publicClient());
@@ -63,7 +63,7 @@ async function searchable() {
 
 export async function search(query: string): Promise<SearchResults> {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("days");
   cacheTag(TAG.teams, TAG.players, TAG.managers, TAG.news);
 
   const q = cleanQuery(query);
@@ -139,7 +139,7 @@ export async function search(query: string): Promise<SearchResults> {
  */
 export async function getSuggestIndex(): Promise<SuggestEntry[]> {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("days");
   cacheTag(TAG.teams, TAG.players, TAG.managers);
 
   const rows = await searchable();

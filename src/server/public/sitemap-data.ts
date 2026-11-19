@@ -25,7 +25,7 @@ export type SitemapData = {
  */
 export async function getSitemapData(liveSeasonId: string | null): Promise<SitemapData> {
   "use cache";
-  cacheLife("hours");
+  cacheLife("days");
   cacheTag(
     TAG.matches,
     TAG.teams,

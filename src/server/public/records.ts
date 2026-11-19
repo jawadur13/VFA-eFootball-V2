@@ -83,7 +83,7 @@ type AwardRow = { kind: string; team_id: string | null };
 
 export async function getRecords(): Promise<Records> {
   "use cache";
-  cacheLife("hours");
+  cacheLife("days");
   cacheTag(TAG.matches, TAG.teams, TAG.honours, TAG.seasons);
 
   const supabase = publicClient();

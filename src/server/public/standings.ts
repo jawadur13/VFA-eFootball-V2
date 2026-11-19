@@ -36,7 +36,7 @@ export async function getFormGuides(
   competitionId: string,
 ): Promise<Map<string, Outcome[]>> {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("days");
   cacheTag(TAG.standings);
   const supabase = publicClient();
   // A tie is a bracket node, not a game: its aggregate would count as a
@@ -104,7 +104,7 @@ export async function getCompetitionTables(
   competitionId: string,
 ): Promise<StandingTable[]> {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("days");
   cacheTag(TAG.standings);
   const supabase = publicClient();
   const stages = must(await supabase
@@ -154,7 +154,7 @@ export async function getCompetitionTables(
  */
 export async function getSeasonForm(seasonId: string): Promise<SeasonForm[]> {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("days");
   cacheTag(TAG.standings, TAG.matches);
   const supabase = publicClient();
 
@@ -212,7 +212,7 @@ export async function getSidePositions(
   awayTeamId: string,
 ): Promise<Record<string, number>> {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("days");
   cacheTag(TAG.standings);
   const data = must(await publicClient()
     .from("standings")
