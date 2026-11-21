@@ -25,6 +25,13 @@ describe("auctionStrip", () => {
     expect(auctionStrip(known("setup"), true)).toEqual({ label: "S09 Auction · Starting soon", tone: "soon" });
     expect(auctionStrip(known("setup"), false)).toEqual({ label: "S09 Auction · Starting soon", tone: "soon" });
   });
+  it("names the start while it is ahead", () => {
+    expect(auctionStrip(known("setup"), true, "Sun 22 Nov, 9 PM")).toEqual({
+      label: "S09 Auction · Sun 22 Nov, 9 PM",
+      tone: "soon",
+    });
+    expect(auctionStrip(known("live"), true, "Sun 22 Nov, 9 PM")).toEqual({ label: "Auction LIVE", tone: "live" });
+  });
   it("says LIVE while live or paused", () => {
     expect(auctionStrip(known("live"), true)).toEqual({ label: "Auction LIVE", tone: "live" });
     expect(auctionStrip(known("paused"), false)).toEqual({ label: "Auction LIVE", tone: "live" });

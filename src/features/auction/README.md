@@ -76,3 +76,17 @@ for anyone with the link.
      squads, events); dropping them loses it.
 7. `npm run typecheck && npm run lint && npm test` — the test count drops by the explainer's tests and by the `src/features/auction-live` test files too; just run `npm test` and expect it to pass.
 8. Harmless leftovers: the `auction.run` capability (migrations/permissions) and the auction comment in `supabase-browser.ts`.
+
+## The start-time announcement and the how-to-join guide (Season 09)
+
+- **When:** `AUCTION_STARTS_AT` in `promo.ts` (Sunday 22 November 2026, 9:00 PM, Bangladesh time).
+  - These read it: the home card (`announcement.tsx`), the strip under the header (`live-strip.tsx` via `auctionStrip(..., when)`), the live page's "Starting soon" card (`UpcomingView.tsx`) and the manager dashboard banner (`src/app/dashboard/auction-banner.tsx`).
+  - Words and countdown come from `lib/start.ts`.
+- **Guide:** `/auction/guide` (`guide.tsx`, page in `src/app/(public)/auction/guide/`), in English and Bangla.
+- **Demo video:** set `AUCTION_GUIDE_VIDEO` in `promo.ts`.
+  - A YouTube link: `{ kind: "youtube", url: "https://youtu.be/…" }`.
+  - Or an mp4 in `public/videos/`: `{ kind: "file", src: "/videos/auction-guide.mp4" }`.
+  - `null` shows "coming soon".
+  - The CSP already allows `www.youtube-nocookie.com` frames and `media-src 'self'`.
+- **To remove:** delete `announcement.tsx`, `guide.tsx`, `lib/start.ts` and its test, `hooks/use-now.ts`, the guide route and its sitemap line.
+  - Then drop the `when` argument where `auctionStrip` is called.

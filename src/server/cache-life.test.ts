@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
   rebuild spends ISR Write Units (200,000 a month on Hobby).
 */
 describe("public read cache lifetime", () => {
-  const dir = "src/server/public";
+  const dir = "src/server/public"; // read from outside it: cache.test.ts counts every file in there
   const files = readdirSync(dir).filter((f) => f.endsWith(".ts") && !f.endsWith(".test.ts"));
 
   it("no public read caches for minutes or hours", () => {

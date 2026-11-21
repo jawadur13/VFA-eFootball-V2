@@ -9,6 +9,7 @@ describe("security headers", () => {
     expect(csp).toContain(`img-src 'self' data: blob: ${URL_}`);
     expect(csp).toContain(`connect-src 'self' ${URL_} wss://codumhpwmlmweptbessv.supabase.co`);
     expect(csp).toContain("frame-ancestors 'none'");
+    expect(csp).toContain("frame-src https://www.youtube-nocookie.com");
   });
   it("survives a missing Supabase URL", () => {
     expect(buildCsp(undefined)).toContain("img-src 'self' data: blob:");

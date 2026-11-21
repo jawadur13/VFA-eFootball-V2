@@ -31,6 +31,7 @@ import { HomeAuctionLink } from "@/components/public/home-auction-link";
 import { auctionSeasonNumber, offSeasonBody } from "@/lib/off-season";
 import { cn } from "@/lib/utils";
 import { gameweekText } from "@/lib/gameweek-text";
+import { AuctionAnnouncement } from "@/features/auction/announcement";
 import { PartnerFeature } from "@/components/sponsor/partner";
 import { StoreCard } from "@/components/sponsor/store";
 import { sponsorShown, storeShown } from "@/lib/sponsor";
@@ -190,6 +191,8 @@ export default async function Home() {
           }
           lead={lead}
         />
+
+        <AuctionAnnouncement />
 
         <AuctionHomeBanner />
 
@@ -417,6 +420,8 @@ async function OffSeasonHome() {
         }
         lead={lead}
       />
+
+      <AuctionAnnouncement />
 
       <AuctionHomeBanner />
 

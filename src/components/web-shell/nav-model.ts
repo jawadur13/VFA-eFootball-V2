@@ -92,9 +92,11 @@ export type StripTone = "neutral" | "soon" | "live";
 export function auctionStrip(
   state: AuctionState,
   promo: boolean,
+  /** The start, in words ("Sun 22 Nov, 9 PM"), while it is still ahead. */
+  when?: string,
 ): { label: string; tone: StripTone } | null {
   if (!state.known) return promo ? { label: `${AUCTION_SEASON} Auction`, tone: "neutral" } : null;
-  if (state.status === "setup") return { label: `${AUCTION_SEASON} Auction · Starting soon`, tone: "soon" };
+  if (state.status === "setup") return { label: `${AUCTION_SEASON} Auction · ${when ?? "Starting soon"}`, tone: "soon" };
   if (state.status === "live" || state.status === "paused") return { label: "Auction LIVE", tone: "live" };
   return null;
 }
