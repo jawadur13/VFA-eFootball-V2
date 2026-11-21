@@ -10,6 +10,8 @@ import { STRIP_ROTATION_MS, SPONSOR, sponsorShown, stripPhaseAt, stripPhases } f
 import { PartnerBadge, PartnerLink } from "@/components/sponsor/partner";
 import { Tr } from "@/components/public/tr";
 import { auctionStrip, type AuctionState, type StripTone } from "./nav-model";
+import { hasStarted, startText } from "@/features/auction/lib/start";
+import { useNow } from "@/features/auction/hooks/use-now";
 
 /*
   One height for the strip and its placeholder, so neither the status arriving
@@ -63,7 +65,13 @@ const HIDDEN = "pointer-events-none opacity-0";
  * beside it from `sm`, where it fits. The height never changes either way.
  */
 export function LiveStrip({ state }: { state: AuctionState }) {
-  const strip = auctionStrip(state, AUCTION_PROMO);
+  // The start time while it is ahead (assumed ahead until the clock is read, so the label does not flip).
+  const now = useNow(60_000);
+  const strip = auctionStrip(
+    state,
+    AUCTION_PROMO,
+    now === null || !hasStarted(now) ? startText("en", { short: true }) : undefined,
+  );
   const reduceMotion = useSyncExternalStore(subscribeReduce, reduceNow, reduceOnServer);
   const partner = sponsorShown("liveStrip");
   const phases = stripPhases({ reduceMotion, partner });

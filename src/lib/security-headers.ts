@@ -21,6 +21,9 @@ export function buildCsp(supabaseUrl: string | undefined): string {
     "script-src 'self' 'unsafe-inline'",
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' https://fonts.gstatic.com",
+    // The auction guide's demo video: a YouTube embed (no-cookie domain) or a file.
+    "frame-src https://www.youtube-nocookie.com",
+    `media-src 'self' ${supabase}`.trim(),
     "frame-ancestors 'none'",
     "base-uri 'self'",
     "form-action 'self'",
