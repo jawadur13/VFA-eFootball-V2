@@ -1,7 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { lastSaleOf, newerSaleSince } from "./undo";
+import { lastSaleOf, MAX_UNDO, newerSaleSince, undoableSales } from "./undo";
 
 const lot = (id: string, status: string, sale_seq: number | null) => ({ id, status, sale_seq });
+
+describe("undoableSales", () => {
+  it("is the sold lots above the floor, newest first", () => {
+    const lots = [lot("a", "sold", 1), lot("b", "queued", null), lot("c", "sold", 3), lot("d", "sold", 2), lot("e", "unsold", null)];
+    expect(undoableSales(lots).map((l) => l.id)).toEqual(["c", "d", "a"]);
+    expect(undoableSales(lots, 1).map((l) => l.id)).toEqual(["c", "d"]);
+    expect(undoableSales(lots, 3)).toEqual([]);
+  });
+  it("is at most five", () => {
+    const lots = Array.from({ length: 8 }, (_, i) => lot(`l${i}`, "sold", i + 1));
+    expect(MAX_UNDO).toBe(5);
+    expect(undoableSales(lots).map((l) => l.id)).toEqual(["l7", "l6", "l5", "l4", "l3"]);
+  });
+});
 
 describe("lastSaleOf", () => {
   it("is the sold lot with the highest sale_seq", () => {

@@ -39,6 +39,8 @@ export type ConfirmActionProps = {
   notice?: ReactNode;
   /** Keeps Confirm disabled, on top of `phrase` and the pending state. */
   confirmDisabled?: boolean;
+  /** Extra controls inside the dialog's form, above the notice (e.g. a choice). */
+  children?: ReactNode;
 };
 
 /**
@@ -60,6 +62,7 @@ export function ConfirmAction({
   onOpenChange: notifyOpenChange,
   notice,
   confirmDisabled = false,
+  children,
 }: ConfirmActionProps) {
   const [open, setOpen] = useState(false);
   const [typed, setTyped] = useState("");
@@ -160,6 +163,7 @@ export function ConfirmAction({
               />
             </div>
           ) : null}
+          {children}
           {notice ? (
             <p className="text-body text-warning" role="alert">
               {notice}

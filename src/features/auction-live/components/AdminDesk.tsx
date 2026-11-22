@@ -13,7 +13,8 @@ import { EventLog } from "./EventLog";
 import { BidHistory } from "./BidHistory";
 import { BidPanel } from "./BidPanel";
 import { ConfirmAction } from "@/components/ui/confirm-action";
-import { lastSaleOf, newerSaleSince, type SaleId } from "../lib/undo";
+import { lastSaleOf, newerSaleSince, undoableSales, type SaleId } from "../lib/undo";
+import { UndoSalesChoice } from "./UndoSalesChoice";
 import { clockCheck, FLAG_MS, type DeviceReport } from "../lib/clock";
 import { useServerClock } from "../client/server-clock";
 
@@ -60,6 +61,8 @@ export function AdminDesk({ auctionId }: { auctionId: string }) {
   const [saved, setSaved] = useState(false);
   /** The sale the open "Undo last sale" dialog is about; null while it is closed. */
   const [undoFor, setUndoFor] = useState<SaleId | null>(null);
+  /** How many of the latest sales the open undo dialog will undo (1 to MAX_UNDO). */
+  const [undoCount, setUndoCount] = useState(1);
   const router = useRouter();
   const status = snap?.auction.status;
 
@@ -98,23 +101,28 @@ export function AdminDesk({ auctionId }: { auctionId: string }) {
       setBusy(false);
     }
   };
-  const lastSale = snap.lots.filter((l) => l.status === "sold").sort((x, y) => (y.sale_seq ?? 0) - (x.sale_seq ?? 0))[0];
-  const undoMessage = fill(L.en.undoConfirm, {
-    player: lastSale?.player_name ?? "the player",
-    club: snap.clubs.find((c) => c.team_id === lastSale?.sold_team_id)?.name ?? "the club",
-    amount: formatCR(lastSale?.sold_price_tenths ?? 0),
-  });
+  // The sales that can still be undone, newest first (earlier ones are final), at most MAX_UNDO.
+  const undoable = undoableSales(snap.lots, a.undo_floor ?? 0);
+  const undoN = Math.max(1, Math.min(undoCount, undoable.length));
+  const toUndo = undoable.slice(0, undoN);
+  const clubName = (id: string | null) => snap.clubs.find((c) => c.team_id === id)?.name ?? "the club";
+  const undoMessage = undoN === 1
+    ? fill(L.en.undoConfirm, {
+        player: toUndo[0]?.player_name ?? "the player",
+        club: clubName(toUndo[0]?.sold_team_id ?? null),
+        amount: formatCR(toUndo[0]?.sold_price_tenths ?? 0),
+      })
+    : "The players go back to the queue and come up again next, in the order they were sold. Their bids are cancelled and the clubs get the money back.";
   // Undo and Finish go through ConfirmAction (spec X2): the error shows in the
   // dialog that asked, and the desk refreshes only when it worked.
-  const confirmed = async (name: AuctionRpc) => {
-    const r = await auctionAction(name, { p_auction: a.id });
+  const confirmed = async (name: AuctionRpc, extra: Record<string, unknown> = {}) => {
+    const r = await auctionAction(name, { p_auction: a.id, ...extra });
     if (!r.error) {
       setError(null);
       router.refresh();
     }
     return { error: r.error };
   };
-  const nothingSold = !snap.lots.some((l) => l.status === "sold");
   // A sale that landed while the undo dialog was open: Confirm would undo that one instead.
   const newerSale = newerSaleSince(undoFor, lastSaleOf(snap.lots));
   const queued = snap.lots.filter((l) => l.status === "queued").sort((x, y) => x.order_no - y.order_no);
@@ -171,19 +179,24 @@ export function AdminDesk({ auctionId }: { auctionId: string }) {
         )}
         <ConfirmAction
           trigger={
-            <button type="button" disabled={busy || nothingSold}
-              className="min-h-11 rounded-xl bg-bg-hover px-4 disabled:opacity-50">Undo last sale</button>
+            <button type="button" disabled={busy || undoable.length === 0}
+              className="min-h-11 rounded-xl bg-bg-hover px-4 disabled:opacity-50">Undo sales</button>
           }
-          title={L.en.undoTitle}
+          title={undoN === 1 ? L.en.undoTitle : `Undo the last ${undoN} sales?`}
           body={undoMessage}
-          confirmLabel={L.en.undoAction}
+          confirmLabel={undoN === 1 ? L.en.undoAction : `Undo ${undoN} sales`}
           pendingLabel={L.en.undoing}
-          onConfirm={() => confirmed("auction_undo_last")}
-          successMessage={L.en.undoDone}
-          onOpenChange={(open) => setUndoFor(open ? lastSaleOf(snap.lots) : null)}
+          onConfirm={() => (undoN === 1 ? confirmed("auction_undo_last") : confirmed("auction_undo_sales", { p_count: undoN }))}
+          successMessage={undoN === 1 ? L.en.undoDone : `${undoN} sales undone. The players come up again, in the order they were sold.`}
+          onOpenChange={(open) => {
+            setUndoFor(open ? lastSaleOf(snap.lots) : null);
+            if (open) setUndoCount(1);
+          }}
           notice={newerSale ? L.en.undoNewer : undefined}
           confirmDisabled={newerSale}
-        />
+        >
+          <UndoSalesChoice undoable={undoable} count={undoN} onCount={setUndoCount} clubName={clubName} />
+        </ConfirmAction>
         <ConfirmAction
           trigger={
             <button type="button" disabled={busy}
