@@ -188,7 +188,7 @@ export function PartnerFeature({
     <PartnerLink
       ref={ref}
       className={cn(
-        "partner-card group flex flex-col gap-4 rounded-card bg-linear-to-br from-cashly-navy-from to-cashly-navy-to p-5 shadow-e2 ring-1 ring-cashly-gold/30 sm:flex-row sm:items-center sm:gap-6 sm:p-6",
+        "keep-dark partner-card group flex flex-col gap-4 rounded-card bg-linear-to-br from-cashly-navy-from to-cashly-navy-to p-5 shadow-e2 ring-1 ring-cashly-gold/30 sm:flex-row sm:items-center sm:gap-6 sm:p-6",
         className,
       )}
     >

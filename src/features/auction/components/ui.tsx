@@ -142,7 +142,7 @@ export function BudgetBar({
             aria-hidden
             className="absolute inset-0"
             style={{
-              backgroundImage: "linear-gradient(90deg, rgb(5 13 26 / 0.35) 1px, transparent 1px)",
+              backgroundImage: "linear-gradient(90deg, color-mix(in srgb, var(--bg) 35%, transparent) 1px, transparent 1px)",
               backgroundSize: `${100 / Math.max(protectedCr, 1)}% 100%`,
             }}
           />
