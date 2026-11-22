@@ -2075,6 +2075,10 @@ export type Database = {
         Args: { p_auction: string }
         Returns: undefined
       }
+      auction_undo_sales: {
+        Args: { p_auction: string; p_count: number }
+        Returns: undefined
+      }
       auction_unkeep: {
         Args: { p_lot: string }
         Returns: undefined

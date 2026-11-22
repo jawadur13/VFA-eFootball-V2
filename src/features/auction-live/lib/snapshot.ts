@@ -9,6 +9,8 @@ export type AuctionRow = {
   next_lot_at: string | null; paused_remaining_ms: number | null;
   /** The fixed order's position (0051 auction__advance); read for "comes up in about N" only. */
   serial_cursor?: number;
+  /** Sales with sale_seq at or below this are final (0052); the undo dialog offers only the ones above. */
+  undo_floor?: number;
 };
 export type LotRow = {
   id: string; auction_id: string; player_id: string; position: Position; prev_club_name: string | null;

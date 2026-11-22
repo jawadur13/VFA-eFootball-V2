@@ -469,6 +469,84 @@ describe("admin functions (§4)", () => {
     await expect(run(x.adm, "select auction_undo_last($1)", [x.auction])).rejects.toThrow(/before the next player gets a bid/);
   });
 
+  describe("undo the last 1 to 5 sales (0056)", () => {
+    /** Sells the live player to `who` for `amount`, then brings up the next (gap 0). */
+    const sell = async (x: Awaited<ReturnType<typeof viaAdmin>>, i: number, who: "a" | "b", amount: number) => {
+      await bid(x.mgr[who], x.lots[i], amount); await expire(x.lots[i]); await tick(x.auction); await tick(x.auction);
+    };
+    const clubState = (x: Awaited<ReturnType<typeof viaAdmin>>, k: "a" | "b") =>
+      one("select * from auction_club_state($1) where team_id = $2", [x.auction, x.clubs[k]]);
+
+    it("undoes the latest n sales, restores the clubs, voids the bids, and makes the earlier sales final", async () => {
+      const x = await viaAdmin(["MF", "MF", "MF", "MF", "MF"]);
+      await run(x.adm, "select auction_start($1)", [x.auction]);
+      await sell(x, 0, "a", 50);
+      const a0 = await clubState(x, "a"), b0 = await clubState(x, "b");
+      await sell(x, 1, "b", 30);
+      await sell(x, 2, "a", 20);
+      await sell(x, 3, "b", 15); // lot 4 is now live, no bid
+      await run(x.adm, "select auction_pause($1)", [x.auction]);
+      await run(x.adm, "select auction_undo_sales($1, 3)", [x.auction]);
+
+      for (const i of [1, 2, 3]) expect((await lotRow(x.lots[i])).status).toBe("queued");
+      expect((await lotRow(x.lots[0])).status).toBe("sold");
+      expect(await clubState(x, "a")).toEqual(a0);
+      expect(await clubState(x, "b")).toEqual(b0);
+      const voided = await one<{ n: number }>("select count(*)::int n from auction_bids where lot_id = any($1) and void", [[x.lots[1], x.lots[2], x.lots[3]]]);
+      expect(voided.n).toBe(3);
+      const events = await one<{ n: number }>("select count(*)::int n from auction_events where auction_id = $1 and kind = 'undo'", [x.auction]);
+      expect(events.n).toBe(3);
+      await expect(run(x.adm, "select auction_undo_sales($1, 1)", [x.auction])).rejects.toThrow(/Nothing to undo/);
+      await expect(run(x.adm, "select auction_undo_last($1)", [x.auction])).rejects.toThrow(/Nothing to undo/);
+    });
+
+    it("brings the undone players up again next, in the order they were sold, then the order continues", async () => {
+      const x = await viaAdmin(["MF", "MF", "MF", "MF", "MF"]);
+      await run(x.adm, "select auction_start($1)", [x.auction]);
+      await sell(x, 0, "a", 10);
+      await sell(x, 1, "b", 10);
+      await sell(x, 2, "a", 10); // lot 3 is now live, no bid
+      await run(x.adm, "select auction_pause($1)", [x.auction]);
+      await run(x.adm, "select auction_undo_sales($1, 2)", [x.auction]);
+      await run(x.adm, "select auction_resume($1)", [x.auction]);
+      // The player on the block when the undo happened finishes first (no bid: unsold).
+      expect((await lotRow(x.lots[3])).status).toBe("live");
+      const seen: string[] = [];
+      for (let k = 0; k < 3; k++) {
+        const cur = (await one<{ current_lot_id: string }>("select current_lot_id from auctions where id = $1", [x.auction])).current_lot_id;
+        await expire(cur); await tick(x.auction); await tick(x.auction);
+        seen.push((await one<{ current_lot_id: string }>("select current_lot_id from auctions where id = $1", [x.auction])).current_lot_id);
+      }
+      expect(seen).toEqual([x.lots[1], x.lots[2], x.lots[4]]);
+    });
+
+    it("works while live too, and one sale matches auction_undo_last", async () => {
+      const x = await viaAdmin(["MF", "MF", "MF"]);
+      await run(x.adm, "select auction_start($1)", [x.auction]);
+      await sell(x, 0, "a", 40);
+      await run(x.adm, "select auction_undo_sales($1, 1)", [x.auction]);
+      expect((await lotRow(x.lots[0])).status).toBe("queued");
+      const a = await one<{ next_lot_id: string }>("select next_lot_id from auctions where id = $1", [x.auction]);
+      expect(a.next_lot_id).toBe(x.lots[0]);
+    });
+
+    it("refuses a bad count, more than are open, a bid on the current player, and a non-admin", async () => {
+      const x = await viaAdmin(["MF", "MF", "MF", "MF"]);
+      await run(x.adm, "select auction_start($1)", [x.auction]);
+      await expect(run(x.adm, "select auction_undo_sales($1, 1)", [x.auction])).rejects.toThrow(/Nothing to undo/);
+      await sell(x, 0, "a", 10);
+      await sell(x, 1, "b", 10);
+      await expect(run(x.adm, "select auction_undo_sales($1, 0)", [x.auction])).rejects.toThrow(/Choose 1 to 5/);
+      await expect(run(x.adm, "select auction_undo_sales($1, 6)", [x.auction])).rejects.toThrow(/Choose 1 to 5/);
+      await expect(run(x.adm, "select auction_undo_sales($1, 3)", [x.auction])).rejects.toThrow(/Only 2 of the latest sales/);
+      await expect(run(x.mgr.a, "select auction_undo_sales($1, 1)", [x.auction])).rejects.toThrow(/Permission denied/);
+      await bid(x.mgr.a, x.lots[2], 10);
+      await expect(run(x.adm, "select auction_undo_sales($1, 2)", [x.auction])).rejects.toThrow(/before the next player gets a bid/);
+      expect((await lotRow(x.lots[0])).status).toBe("sold");
+      expect((await lotRow(x.lots[1])).status).toBe("sold");
+    });
+  });
+
   it("confirm leaves unsold players alone, moves kept ones, and closes an open spell on another club", async () => {
     const x = await viaAdmin(["GK", "MF", "MF"]);
     const pid = async (lotId: string) => (await one<{ player_id: string }>("select player_id from auction_lots where id = $1", [lotId])).player_id;

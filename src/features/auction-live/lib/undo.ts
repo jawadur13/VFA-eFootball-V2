@@ -13,6 +13,20 @@ export function lastSaleOf(lots: SoldLike[]): SaleId | null {
   return best;
 }
 
+/** The most sales the admin can undo at once (auction_undo_sales, 0056). */
+export const MAX_UNDO = 5;
+
+/**
+ * The sales that can still be undone, newest first: sold lots above the undo
+ * floor (earlier sales are final), at most MAX_UNDO. Undoing n undoes the first n.
+ */
+export function undoableSales<T extends SoldLike>(lots: T[], undoFloor = 0): T[] {
+  return lots
+    .filter((l) => l.status === "sold" && l.sale_seq !== null && l.sale_seq > undoFloor)
+    .sort((x, y) => (y.sale_seq ?? 0) - (x.sale_seq ?? 0))
+    .slice(0, MAX_UNDO);
+}
+
 /**
  * True when a sale newer than the one the undo dialog was opened for has come
  * in, so Confirm would undo a different sale than the one the admin read.
