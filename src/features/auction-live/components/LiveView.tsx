@@ -5,6 +5,7 @@ import { useAuction } from "../client/use-auction";
 import { announcement } from "../lib/announce";
 import { currentLot, type Snapshot } from "../lib/snapshot";
 import { L, useLiveLang, type Lang } from "../lib/i18n";
+import { ThemeToggle } from "@/components/public/theme-toggle";
 import { LotCard } from "./LotCard";
 import { ClubSquads } from "./ClubSquads";
 import { BidHistory } from "./BidHistory";
@@ -56,7 +57,10 @@ export function LiveView() {
     <div lang={lang} className="mx-auto flex w-full max-w-6xl flex-col gap-6 py-6 min-[1920px]:w-auto min-[1920px]:max-w-none min-[1920px]:mx-[calc(50%_-_min(880px,50vw_-_2rem))]">
       <div className="flex items-center justify-between">
         <h1 className="text-title font-display text-fg">{t.title}</h1>
-        <button type="button" onClick={toggle} className="min-h-11 rounded-md border border-border px-3 text-small text-fg">{t.switchTo}</button>
+        <div className="flex items-center gap-2">
+          <ThemeToggle className="min-h-11 border-border text-small text-fg" />
+          <button type="button" onClick={toggle} className="min-h-11 rounded-md border border-border px-3 text-small text-fg">{t.switchTo}</button>
+        </div>
       </div>
       <div role="status" className="sr-only">{announcement(snap, lang)}</div>
       {body}

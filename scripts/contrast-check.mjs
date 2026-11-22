@@ -12,7 +12,8 @@
  *   1.4.3  text                       4.5:1  (3:1 if >= 24px, or >= 18.66px bold)
  *   1.4.11 UI component boundaries    3:1
  *
- *   node scripts/contrast-check.mjs
+ *   node scripts/contrast-check.mjs                 the dark theme (the default)
+ *   node scripts/contrast-check.mjs --theme light   the light theme
  */
 
 import { readFileSync } from "node:fs";
@@ -32,10 +33,17 @@ const CSS = readFileSync(
  */
 function readTokens() {
   const raw = new Map();
-  for (const [, root] of CSS.matchAll(/^:root \{([\s\S]*?)\n\}/gm)) {
-    for (const [, name, value] of root.matchAll(/^\s*(--[\w-]+):\s*([^;\n]+);/gm)) {
+  const read = (block) => {
+    for (const [, name, value] of block.matchAll(/^\s*(--[\w-]+):\s*([^;\n]+);/gm)) {
       raw.set(name, value.trim());
     }
+  };
+  for (const [, root] of CSS.matchAll(/^:root(?:, \.keep-dark)? \{([\s\S]*?)\n\}/gm)) read(root);
+  // Light: the dark tokens with the light block laid over them, as the browser does.
+  if (LIGHT) {
+    const blocks = [...CSS.matchAll(/^:root\[data-theme="light"\] \{([\s\S]*?)\n\}/gm)];
+    if (!blocks.some(([, b]) => b.includes("--bg:"))) throw new Error('no light token block');
+    for (const [, block] of blocks) read(block);
   }
   // A token may point at another token, sometimes more than one step deep.
   const resolve = (value, seen = new Set()) => {
@@ -50,6 +58,7 @@ function readTokens() {
   return out;
 }
 
+const LIGHT = process.argv[process.argv.indexOf("--theme") + 1] === "light";
 const TOKENS = readTokens();
 
 function rgb(value) {
@@ -282,12 +291,13 @@ for (const tile of ["--cashly-navy-from", "--cashly-navy-to"]) {
   CHECKS.push({ what: `Cashly coin --cashly-coin on tile ${tile}`, fg: "--cashly-coin", bg: tile, min: 3 });
 }
 for (const surface of SURFACES) {
-  CHECKS.push({
-    what: `Cashly arc --cashly-gold against ${surface}`,
-    fg: "--cashly-gold",
-    bg: surface,
-    min: 3,
-  });
+  // On a light page the navy tile is the figure, so its edge is what must
+  // stand off the surface, not the gold arc inside it.
+  CHECKS.push(
+    LIGHT
+      ? { what: `Cashly tile --cashly-navy-to against ${surface}`, fg: "--cashly-navy-to", bg: surface, min: 3 }
+      : { what: `Cashly arc --cashly-gold against ${surface}`, fg: "--cashly-gold", bg: surface, min: 3 },
+  );
 }
 // Partner text: the brand name in --fg, the label in --fg-subtle and the
 // lines in --fg-muted are already measured on every surface above. The live
@@ -324,7 +334,7 @@ for (const row of rows) {
 }
 
 console.log(
-  `\n${rows.length - failed}/${rows.length} pairs meet WCAG 2.2 · ` +
+  `\n${LIGHT ? "LIGHT" : "DARK"} · ${rows.length - failed}/${rows.length} pairs meet WCAG 2.2 · ` +
     `1.4.3 text 4.5:1, 1.4.11 boundaries 3:1`,
 );
 

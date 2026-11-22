@@ -461,7 +461,7 @@ function History({ state, mode }: { state: TeamState; mode: "retain" | "direct" 
       ) : (
         <div className="max-h-80 overflow-auto rounded-lg">
           <table className="w-full min-w-[34rem] text-left text-sm">
-            <thead className="sticky top-0 bg-[#0b1735] text-[13px] uppercase tracking-wider text-fg-subtle">
+            <thead className="sticky top-0 bg-(--table-header) text-[13px] uppercase tracking-wider text-fg-subtle">
               <tr>
                 {t.sim.cols.map((c, i) => (
                   <th key={c} scope="col" className={cx("px-3 py-2.5 font-semibold", i >= 2 && "text-right")}>
@@ -472,7 +472,7 @@ function History({ state, mode }: { state: TeamState; mode: "retain" | "direct" 
             </thead>
             <tbody className="tnum">
               {rows.map((r, i) => (
-                <tr key={r.id} className={cx("border-t border-border/60 bg-[#0f1f45]", i === 0 && "coin-drop")}>
+                <tr key={r.id} className={cx("border-t border-border/60 bg-(--table-row)", i === 0 && "coin-drop")}>
                   <td className="px-3 py-2.5 text-fg-subtle">{n(r.id)}</td>
                   <td className="px-3 py-2.5 font-medium text-fg">{r.player}</td>
                   <td className="px-3 py-2.5 text-right font-bold text-gold">{n(r.price)}</td>

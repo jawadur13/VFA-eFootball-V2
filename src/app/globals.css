@@ -1,8 +1,12 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-/* One dark theme: dark: variants apply always, not by the OS preference. */
-@custom-variant dark (&:where(:root, :root *));
+/*
+  Dark is the default and stays the default: dark: variants apply unless the
+  visitor chose Light (data-theme="light" on <html>, src/lib/theme.ts). A
+  .keep-dark island (the partner card) stays dark inside a light page.
+*/
+@custom-variant dark (&:where(:root:not([data-theme="light"]), :root:not([data-theme="light"]) *, .keep-dark, .keep-dark *));
 
 /*
  * Phone layout: a narrow screen, or a short touch screen (a phone held sideways is often
@@ -42,17 +46,25 @@
   --breakpoint-3xl: 120rem;
 }
 
-:root {
+:root,
+.keep-dark {
   color-scheme: dark;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
 }
 
 /*
   VFA Platform design tokens — dark-navy single theme.
   Source of truth: docs/08-design-system.md §3.
   The shadcn/ui semantic layer (below) is mapped onto the VFA palette.
+
+  `.keep-dark` re-declares this block on an element, so a part drawn for navy
+  (the Cashly partner card) keeps its dark values inside a light page. The
+  light values are the next block, under the same names.
 */
 
-:root {
+:root, .keep-dark {
   /* Brand */
   --brand-primary: #0d1b3d;
   --brand-primary-2: #152a5a;
@@ -219,6 +231,74 @@
   --sidebar-accent-foreground: var(--fg);
   --sidebar-border: var(--border-color);
   --sidebar-ring: var(--brand-accent-blue);
+  /* The auction explainer's "kept" purple, as text. */
+  --auc-keep-tone: #b79dfb;
+}
+
+/*
+  Light — chosen per device (src/lib/theme.ts); Dark stays the default.
+
+  Same names, light values. Surfaces invert: the page is a cool grey and a card
+  is white, lifted by a soft shadow. Hues stay (VFA blue, gold, the competition
+  colours) and move darker until they read as text on white; fills that carry
+  page-coloured text (bg-gold text-bg, bg-accent-blue text-bg) keep working
+  because --bg turns light as the fill turns deep. Every pair is measured by
+  `node scripts/contrast-check.mjs --theme light`.
+
+  Not here, on purpose: the sponsor tiles (--cashly-*, --store-*) keep their
+  navy, and the Cashly partner card is a .keep-dark island.
+*/
+:root[data-theme="light"] {
+  --brand-primary: #e2e9f5;
+  --brand-primary-2: #d5dff0;
+  --brand-accent-blue: #1858c4;
+  --brand-gold: #755100;
+
+  --bg: #eef2f8;
+  --bg-elev: #ffffff;
+  --bg-raised: #e6ecf6;
+  --bg-hover: #dbe4f2;
+
+  --fg: #0a1630;
+  --fg-body: #1b2945;
+  --fg-muted: #3f4f6c;
+  --fg-subtle: #4e5d7a;
+
+  --border-color: #d0d9e8;
+
+  --success: #14733a;
+  --danger: #b4232b;
+  --warning: #8a5300;
+  --info: #1a50c8;
+
+  --comp-vpl: #1858c4;
+  --comp-vcl: #6a27d2;
+  --comp-vcc: #855d00;
+  --comp-vss: #0b6b60;
+
+  --badge-success-fg: #0f6631;
+  --badge-warning-fg: #7a4900;
+  --badge-danger-fg: #a11f27;
+  --badge-gold-fg: #765200;
+  --badge-vpl-fg: #154fb2;
+  --badge-vcl-fg: #5f22be;
+  --badge-vcc-fg: #765200;
+  --badge-vss-fg: #095f55;
+
+  --table-header: #e3e9f3;
+  --table-row: #ffffff;
+  --table-row-hover: #edf2fa;
+
+  --shadow-1: 0 1px 2px rgb(15 30 60 / 0.08);
+  --shadow-2: 0 4px 12px rgb(15 30 60 / 0.10);
+  --shadow-3: 0 12px 32px rgb(15 30 60 / 0.14);
+
+  /* Dialogs and menus are white panels on the grey page, not tinted ones. */
+  --popover: #ffffff;
+  --primary-foreground: #ffffff;
+  --sidebar-primary-foreground: #ffffff;
+  --input: #6f81a3;
+  --auc-keep-tone: #6a27d2;
 }
 
 @theme inline {
@@ -793,11 +873,11 @@ html[data-filters-restoring] [data-filter-results] {
   `auc-keep` (purple) is the explainer's own; protect is the core `success` green.
 */
 @theme inline {
-  --color-auc-keep: #b79dfb;
+  --color-auc-keep: var(--auc-keep-tone);
 }
 
 .auction-scope {
-  --auc-keep: #b79dfb;
+  --auc-keep: var(--auc-keep-tone);
   --auc-ease: cubic-bezier(0.2, 0, 0, 1);
   /* Latin first (the site's Inter / Sora), Hind Siliguri for Bangla. */
   --auc-font-sans: var(--font-inter), var(--font-hind-siliguri), system-ui, sans-serif;

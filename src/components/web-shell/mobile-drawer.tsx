@@ -5,6 +5,7 @@ import { Archive, Search } from "lucide-react";
 import { rememberSubmittedSearch } from "@/lib/use-recent-searches";
 import { cn, slugify } from "@/lib/utils";
 import { LanguageToggle } from "@/components/public/language-toggle";
+import { ThemeToggle } from "@/components/public/theme-toggle";
 import { SeasonTr, Tr } from "@/components/public/tr";
 import { AuctionLink } from "./auction-link";
 import { SITE_GROUPS, type auctionEntry } from "./nav-model";
@@ -107,6 +108,7 @@ export function MobileDrawer({
         <Tr en="Login" />
       </Link>
       <LanguageToggle className="mt-2 w-full justify-center" />
+      <ThemeToggle className="mt-2 w-full justify-center" />
     </nav>
   );
 }

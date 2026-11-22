@@ -11,6 +11,7 @@ import { COMPETITION_META } from "@/lib/competitions";
 import { PAGE_FRAME } from "@/components/ui/page-container";
 import { ClubBadge } from "@/components/public/team-crest";
 import { LanguageToggle } from "@/components/public/language-toggle";
+import { ThemeToggle } from "@/components/public/theme-toggle";
 import { Tr, useTr } from "@/components/public/tr";
 import { SEARCH_INPUT_ATTR } from "@/components/public/search-shortcut";
 import { AUCTION_PROMO } from "@/features/auction/promo";
@@ -364,6 +365,7 @@ export function WebHeader({
             >
               <Tr en="Login" />
             </Link>
+            <ThemeToggle iconOnly className="hidden md:inline-flex" />
             <LanguageToggle className="hidden md:inline-flex" />
             <button
               type="button"

@@ -33,6 +33,7 @@ import { logout } from "@/app/(auth)/actions";
 import { getCurrentSeason } from "@/server/public/seasons";
 import { listCompetitions } from "@/server/public/competitions";
 import { LanguageToggle } from "@/components/public/language-toggle";
+import { ThemeToggle } from "@/components/public/theme-toggle";
 import { Tr } from "@/components/public/tr";
 import { AuctionBidRow } from "./auction-bid-row";
 import { CashlyMark } from "@/components/sponsor/cashly-mark";
@@ -290,6 +291,12 @@ export function MoreScreen() {
       <Group id="language" heading="Language">
         <li>
           <LanguageToggle variant="row" />
+        </li>
+      </Group>
+
+      <Group id="theme" heading="Theme">
+        <li>
+          <ThemeToggle variant="row" />
         </li>
       </Group>
 

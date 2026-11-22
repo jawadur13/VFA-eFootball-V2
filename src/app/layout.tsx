@@ -7,6 +7,7 @@ import { PullToRefresh } from "@/components/app-shell/pull-to-refresh";
 import { NavigationProgress } from "@/components/navigation-progress";
 import { ShellScript } from "@/components/shell-script";
 import { RestoringScript } from "@/components/ui/restoring-script";
+import { ThemeScript } from "@/components/ui/theme-script";
 import { Toaster } from "@/components/ui/sonner";
 import { SITE_URL } from "@/lib/site-url";
 import { DEFAULT_OG_IMAGE, OG_BASE } from "@/lib/og";
@@ -49,7 +50,8 @@ const description =
   insets alone would do nothing. Neither is useful without the other.
 
   `themeColor` is the status bar in an installed app, and the address bar in
-  Chrome on Android. One colour, because the site is dark in both schemes.
+  Chrome on Android. The dark page colour; a device that chose Light gets the
+  light one from ThemeScript / use-theme.ts, which rewrite this meta.
 */
 export const viewport: Viewport = {
   width: "device-width",
@@ -161,12 +163,14 @@ export default function RootLayout({
     <html
       lang="en"
       className={`${inter.variable} ${sora.variable} ${hindSiliguri.variable} h-full antialiased`}
-      // `data-shell` is written by ShellScript before React hydrates.
+      // `data-shell` and `data-theme` are written by ShellScript / ThemeScript before React hydrates.
       suppressHydrationWarning
     >
       <head>
         {/* Installed app or browser tab, decided before first paint (spec §4.1). */}
         <ShellScript />
+        {/* Light, if this device chose it, before first paint (lib/theme.ts). */}
+        <ThemeScript />
         {/* Remembered filters on their way (lib/filter-memory.ts): the list waits instead of flashing. */}
         <RestoringScript />
       </head>
