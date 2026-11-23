@@ -40,6 +40,8 @@ export const TAG = {
     expired under is what lets a new message show up there without a reload.
   */
   chat: "chat",
+  /** The auction recap (/auction/recap); the live auction screens read Realtime, not this. */
+  auction: "auction",
 } as const;
 
 export type CacheTag = (typeof TAG)[keyof typeof TAG];
@@ -84,6 +86,12 @@ export const TAGS_FOR_TABLE = {
     its read on; the page's own `cacheLife` is what keeps it current.
   */
   chat_messages: [TAG.chat],
+  /*
+    Written only through the auction RPCs. The admin actions expire this after
+    every desk action except a bid, and the confirm, so the recap follows an
+    undo, a re-queue or a finish.
+  */
+  auction_lots: [TAG.auction],
 } as const satisfies Record<string, readonly CacheTag[]>;
 
 /** A table name `TAGS_FOR_TABLE` knows — so a typo fails typecheck. */

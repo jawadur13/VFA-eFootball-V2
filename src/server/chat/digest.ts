@@ -90,6 +90,8 @@ export async function getLeagueDigest(): Promise<Digest> {
     TAG.news,
     TAG.rules,
     TAG.honours,
+    // Not read here; listed because the digest names every league tag (digest.test.ts).
+    TAG.auction,
   );
 
   const supabase = publicClient();
