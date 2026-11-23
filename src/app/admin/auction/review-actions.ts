@@ -26,7 +26,7 @@ export async function reopenAuction(auctionId: string): Promise<ActionResult> {
       before: { status: "finished" },
       after: { status: "paused" },
     });
-    invalidate([], ["/admin/auction"]);
+    invalidate(["auction_lots"], ["/admin/auction"]);
     return ok;
   });
 }
@@ -66,7 +66,7 @@ export async function confirmAuction(auctionId: string, phrase: string): Promise
       after: { ...counts, status: "confirmed", season: seasonName },
     });
     invalidate(
-      ["roster_memberships", "players", "teams"],
+      ["roster_memberships", "players", "teams", "auction_lots"],
       ["/admin/auction", "/admin/players", "/admin/teams", ["/", "layout"]],
     );
     return ok;

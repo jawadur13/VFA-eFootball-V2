@@ -3,6 +3,7 @@
 import { requireCapability } from "@/server/auth";
 import { authedClient } from "@/server/db";
 import { writeAudit } from "@/server/audit";
+import { expire } from "@/server/admin/expire";
 import { guarded, ok, fail, type ActionResult } from "@/server/admin/shared";
 
 export type AuctionRpc =
@@ -52,6 +53,8 @@ export async function auctionAction(
       entityId,
       after: args,
     });
+    // The recap (/auction/recap) follows an undo, a re-queue or a finish; a bid alone does not.
+    if (name !== "auction_place_bid") expire("auction_lots");
     return ok;
   });
 }
