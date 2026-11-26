@@ -96,6 +96,7 @@ const SECTION_TITLE: Record<string, string> = {
   more: "More",
   auction: "Auction",
   "auction-rule": "Auction rules",
+  "transfer-window": "Transfer window",
   fixtures: "Fixtures",
   schedule: "Schedule",
   matchday: "Matchday",

@@ -55,8 +55,8 @@ describe("auctionSeasonNumber", () => {
 });
 
 describe("offSeasonBody", () => {
-  it("says the finished season is over and the next starts after the auction", () => {
-    expect(offSeasonBody(8, 9)).toBe("Season 08 has finished · Season 09 starts after the auction");
+  it("says the finished season is over and the next starts after the transfer window", () => {
+    expect(offSeasonBody(8, 9)).toBe("Season 08 has finished · Season 09 starts after the transfer window");
   });
   it("never says yet", () => {
     expect(offSeasonBody(8, null)).not.toMatch(/yet/i);
@@ -65,9 +65,9 @@ describe("offSeasonBody", () => {
   });
   it("copes with missing numbers", () => {
     expect(offSeasonBody(8, null)).toBe(
-      "Season 08 has finished · The next season starts after the auction",
+      "Season 08 has finished · The next season starts after the transfer window",
     );
-    expect(offSeasonBody(null, 9)).toBe("Season 09 starts after the auction");
-    expect(offSeasonBody(null, null)).toBe("The next season starts after the auction");
+    expect(offSeasonBody(null, 9)).toBe("Season 09 starts after the transfer window");
+    expect(offSeasonBody(null, null)).toBe("The next season starts after the transfer window");
   });
 });

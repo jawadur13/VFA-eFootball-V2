@@ -58,7 +58,7 @@ export function SeasonTr({ plain, pattern, n }: { plain: string; pattern: string
   );
 }
 
-/** The off-season line ("Season 08 has finished · Season 09 starts after the auction"). */
+/** The off-season line ("Season 08 has finished · Season 09 starts after the transfer window"). */
 export function OffSeasonLine({ finished, next }: { finished: number | null; next: number | null }) {
   const [lang] = useLang();
   const text = offSeasonLine(finished, next, lang);

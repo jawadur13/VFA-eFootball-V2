@@ -68,6 +68,6 @@ describe("season names and the off-season line", () => {
     expect(offSeasonLine(null, null, "en")).toBe(offSeasonBody(null, null));
   });
   it("Bangla line", () => {
-    expect(offSeasonLine(8, 9, "bn")).toBe("সিজন ০৮ শেষ হয়েছে · সিজন ০৯ শুরু হবে অকশনের পর");
+    expect(offSeasonLine(8, 9, "bn")).toBe("সিজন ০৮ শেষ হয়েছে · সিজন ০৯ শুরু হবে ট্রান্সফার উইন্ডোর পর");
   });
 });

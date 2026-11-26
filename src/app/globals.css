@@ -1246,3 +1246,114 @@ html[data-filters-restoring] [data-filter-results] {
     transform: translateX(100%);
   }
 }
+
+/*
+  The transfer window page (src/features/transfer-window). Sections fade up as
+  they scroll into view (a scroll-driven animation, no script: browsers without
+  it just show them), the deal diagrams loop their players and coins across,
+  and the "how a deal becomes official" steps light up in turn. Under reduced
+  motion none of it runs and every diagram rests in a readable, static state.
+*/
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .tw-reveal {
+      animation: tw-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
+  .tw-travel-ltr {
+    animation: tw-travel-ltr 4.8s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  }
+  .tw-travel-rtl {
+    animation: tw-travel-rtl 4.8s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  }
+  .tw-step {
+    animation: tw-step 6s ease-in-out infinite;
+    animation-delay: calc(var(--i, 0) * 1.2s);
+  }
+  .tw-float {
+    animation: tw-float 6s ease-in-out infinite;
+  }
+}
+/* A travelling token starts at its own side; the animation carries it across. */
+.tw-travel-ltr {
+  left: 0;
+}
+.tw-travel-rtl {
+  right: 0;
+}
+@keyframes tw-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes tw-travel-ltr {
+  0% {
+    left: 0;
+    opacity: 0;
+  }
+  8%,
+  22% {
+    left: 0;
+    opacity: 1;
+  }
+  58%,
+  86% {
+    left: calc(100% - var(--tw-token, 2.75rem));
+    opacity: 1;
+  }
+  96%,
+  100% {
+    left: calc(100% - var(--tw-token, 2.75rem));
+    opacity: 0;
+  }
+}
+@keyframes tw-travel-rtl {
+  0% {
+    right: 0;
+    opacity: 0;
+  }
+  8%,
+  22% {
+    right: 0;
+    opacity: 1;
+  }
+  58%,
+  86% {
+    right: calc(100% - var(--tw-token, 2.75rem));
+    opacity: 1;
+  }
+  96%,
+  100% {
+    right: calc(100% - var(--tw-token, 2.75rem));
+    opacity: 0;
+  }
+}
+@keyframes tw-step {
+  0%,
+  22%,
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+    transform: none;
+  }
+  8%,
+  14% {
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--brand-accent-blue) 30%, transparent);
+    transform: scale(1.06);
+  }
+}
+@keyframes tw-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
