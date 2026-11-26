@@ -12,6 +12,8 @@ export type Crumb = { label: string; href?: string };
 
 export const MATCHDAY: NavLink = { href: "/matchday", label: "Matchday", hint: "This Gameweek, live" };
 export const NEWS: NavLink = { href: "/news", label: "News" };
+/** Season 09's pre-season transfer window: its rules (kept by hand, not in the app). */
+export const TRANSFER_WINDOW: NavLink = { href: "/transfer-window", label: "Transfer window", hint: "Season 09 pre-season rules" };
 
 /** The Matches mega menu. */
 export const MATCHES_LINKS: NavLink[] = [
@@ -38,6 +40,7 @@ export const CLUBS_LINKS: NavLink[] = [
 
 /** What is left for "More" at lg and up (the auction entry is added to it). */
 export const MORE_LINKS: NavLink[] = [
+  TRANSFER_WINDOW,
   { href: "/competitions", label: "Competitions", hint: "The four VFA competitions" },
   { href: "/rules", label: "Rules", hint: "How competitions are run" },
   { href: "/seasons", label: "Season archive", hint: "Every season so far" },
@@ -60,6 +63,7 @@ export const SITE_GROUPS: NavGroup[] = [
       { href: "/players", label: "Players" },
       { href: "/managers", label: "Managers" },
       NEWS,
+      TRANSFER_WINDOW,
       { href: "/rules", label: "Rules & regulations" },
       { href: "/seasons", label: "Season archive" },
     ],

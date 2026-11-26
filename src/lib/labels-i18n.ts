@@ -122,10 +122,13 @@ export const PAIRS = [
   // Off-season empty state
   ["Between seasons", "দুই সিজনের মাঝখানে"],
   ["{season} has finished", "{season} শেষ হয়েছে"],
-  ["{season} starts after the auction", "{season} শুরু হবে অকশনের পর"],
-  ["The next season starts after the auction", "পরের সিজন শুরু হবে অকশনের পর"],
+  ["{season} starts after the transfer window", "{season} শুরু হবে ট্রান্সফার উইন্ডোর পর"],
+  ["The next season starts after the transfer window", "পরের সিজন শুরু হবে ট্রান্সফার উইন্ডোর পর"],
   ["{season} archive", "{season} আর্কাইভ"],
   ["{season} auction", "{season} অকশন"],
+  ["{season} transfer window", "{season} ট্রান্সফার উইন্ডো"],
+  ["Transfer window", "ট্রান্সফার উইন্ডো"],
+  ["Auction recap", "অকশন রিক্যাপ"],
   // The partner (src/lib/sponsor.ts). Brand names and the URL stay in Latin.
   ["Official partner", "অফিসিয়াল পার্টনার"],
   ["Official partner: {name}", "অফিসিয়াল পার্টনার: {name}"],
@@ -211,12 +214,12 @@ export function trLabel(
   return { text, bn: lang === "bn" && text !== tr(en, "en", vars) };
 }
 
-/** The off-season line: "Season 08 has finished · Season 09 starts after the auction". */
+/** The off-season line: "Season 08 has finished · Season 09 starts after the transfer window". */
 export function offSeasonLine(finished: number | null, next: number | null, lang: Lang): string {
   const start =
     next === null
-      ? tr("The next season starts after the auction", lang)
-      : tr("{season} starts after the auction", lang, { season: seasonName(next, lang) });
+      ? tr("The next season starts after the transfer window", lang)
+      : tr("{season} starts after the transfer window", lang, { season: seasonName(next, lang) });
   return finished === null
     ? start
     : `${tr("{season} has finished", lang, { season: seasonName(finished, lang) })} · ${start}`;

@@ -55,8 +55,8 @@ export function auctionSeasonNumber(label: string): number | null {
   return match ? Number(match[1]) : null;
 }
 
-/** "Season 08 has finished · Season 09 starts after the auction". */
+/** "Season 08 has finished · Season 09 starts after the transfer window". */
 export function offSeasonBody(finished: number | null, next: number | null): string {
-  const start = `${next === null ? "The next season" : seasonLabel(next)} starts after the auction`;
+  const start = `${next === null ? "The next season" : seasonLabel(next)} starts after the transfer window`;
   return finished === null ? start : `${seasonLabel(finished)} has finished · ${start}`;
 }

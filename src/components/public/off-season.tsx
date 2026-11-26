@@ -4,7 +4,7 @@ import { PageContainer, type PageKind } from "@/components/ui/page-container";
 import { OffSeasonLine, SeasonTr, Tr } from "@/components/public/tr";
 import { PageHeader } from "@/components/ui/page-header";
 import { listSeasons } from "@/server/public/seasons";
-import { AUCTION_LIVE_HREF, AUCTION_SEASON } from "@/features/auction/promo";
+import { AUCTION_SEASON } from "@/features/auction/promo";
 import { auctionSeasonNumber, offSeasonRoute, type OffSeasonRoute } from "@/lib/off-season";
 import { SeasonPartnerLine } from "@/components/sponsor/partner";
 import { offSeasonPartnerShown } from "@/lib/sponsor";
@@ -52,12 +52,12 @@ export async function OffSeason({
             ),
           }}
           secondary={{
-            href: AUCTION_LIVE_HREF,
+            href: "/transfer-window",
             label:
               next === null ? (
-                `${AUCTION_SEASON} auction`
+                `${AUCTION_SEASON} transfer window`
               ) : (
-                <SeasonTr plain={`${AUCTION_SEASON} auction`} pattern="{season} auction" n={next} />
+                <SeasonTr plain={`${AUCTION_SEASON} transfer window`} pattern="{season} transfer window" n={next} />
               ),
           }}
         >

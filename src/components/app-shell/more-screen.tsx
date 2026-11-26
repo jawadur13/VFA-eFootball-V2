@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   Archive,
+  ArrowLeftRight,
   Award,
   BookOpen,
   CalendarCheck,
@@ -19,7 +20,6 @@ import {
   Medal,
   Newspaper,
   Radio,
-  ScrollText,
   Shield,
   ShieldCheck,
   Trophy,
@@ -75,9 +75,10 @@ const THE_LEAGUE: Row[] = [
   { href: "/rules", label: "Rules", icon: BookOpen },
 ];
 
-const AUCTION: Row[] = [
-  { href: "/auction", label: "Live auction", icon: Gavel },
-  { href: "/auction-rule", label: "Auction rules", icon: ScrollText },
+// Season 09: the transfer window's rules, and the auction as it ended.
+const SEASON_09: Row[] = [
+  { href: "/transfer-window", label: "Transfer window", icon: ArrowLeftRight },
+  { href: "/auction/recap", label: "Auction recap", icon: Gavel },
 ];
 
 const LOGIN: Row = { href: "/login", label: "Manager login", icon: LogIn };
@@ -282,8 +283,8 @@ export function MoreScreen() {
         ))}
       </Group>
 
-      <Group id="auction" heading="Auction">
-        {AUCTION.map((row) => (
+      <Group id="season-09" heading="Season 09">
+        {SEASON_09.map((row) => (
           <RowLink key={row.href} {...row} />
         ))}
       </Group>

@@ -11,7 +11,7 @@
  * No end date on purpose — the owner will say when the auction is over. Then
  * set this to false (or remove the feature: see README.md beside this file).
  */
-export const AUCTION_PROMO = true;
+export const AUCTION_PROMO = false; // Off since the Season 09 auction was confirmed (Nov 2026).
 
 /** The season the auction is for, as the menus and the strip label it. */
 export const AUCTION_SEASON = "S09";
