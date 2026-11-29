@@ -44,6 +44,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "honours", changeFrequency: "yearly", priority: 0.5 },
     { path: "rules", changeFrequency: "monthly", priority: 0.4 },
     { path: "transfer-window", changeFrequency: "daily", priority: 0.7 },
+    { path: "friendlies", changeFrequency: "daily", priority: 0.6 },
     { path: "auction/recap", changeFrequency: "monthly", priority: 0.5 },
     ...(AUCTION_PROMO
       ? [

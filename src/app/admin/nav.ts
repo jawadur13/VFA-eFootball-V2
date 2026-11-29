@@ -23,6 +23,13 @@ export const NAV: { title: string; items: NavEntry[] }[] = [
         icon: "matches",
         needs: ["results.enter", "fixtures.manage", "gameweeks.manage"],
       },
+      // Friendlies: their own tables, never part of a competition (0057).
+      {
+        href: "/admin/friendlies",
+        label: "Friendlies",
+        icon: "matches",
+        needs: ["fixtures.manage", "results.enter"],
+      },
       {
         href: "/admin/gameweeks",
         label: "Gameweeks",

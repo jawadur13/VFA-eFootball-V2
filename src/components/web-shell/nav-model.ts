@@ -21,6 +21,7 @@ export const MATCHES_LINKS: NavLink[] = [
   { href: "/fixtures", label: "Fixtures", hint: "What is still to play" },
   { href: "/results", label: "Results", hint: "What has been played" },
   { href: "/schedule", label: "Schedule", hint: "The whole calendar, by Gameweek" },
+  { href: "/friendlies", label: "Friendlies", hint: "Friendly matches between clubs" },
 ];
 
 /** The Tables mega menu. */

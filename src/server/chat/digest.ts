@@ -92,6 +92,7 @@ export async function getLeagueDigest(): Promise<Digest> {
     TAG.honours,
     // Not read here; listed because the digest names every league tag (digest.test.ts).
     TAG.auction,
+    TAG.friendlies,
   );
 
   const supabase = publicClient();

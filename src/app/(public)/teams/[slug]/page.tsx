@@ -1,4 +1,11 @@
 import { ScreenTitle } from "@/components/app-shell/screen-title";
+import { getFriendlyData } from "@/server/public/friendlies";
+import { ScopeSwitch } from "@/components/public/scope-switch";
+import { FriendlyCard } from "@/components/public/friendly-card";
+import {
+  addTally, friendlyOpponents, friendlyTally, involving, mergeOpponents, splitFriendlies, type Scope,
+} from "@/lib/friendlies";
+import type { Tally } from "@/lib/head-to-head";
 import { PageContainer } from "@/components/ui/page-container";
 import { Breadcrumbs } from "@/components/web-shell/breadcrumbs";
 import { HistoryPanel, OpponentsPanel, SquadPanel } from "./team-panels";
@@ -107,9 +114,10 @@ export default async function TeamProfilePage({
   if (!team) notFound();
 
   // The header and the all-time record prerender; the tabs read `?q=`, `?sq=` ... so they stream.
-  const [history, pastManagers] = await Promise.all([
+  const [history, pastManagers, friendlyData] = await Promise.all([
     getClubHistory(team.id),
     getClubManagers(team.id),
+    getFriendlyData(),
   ]);
   const manager = team.managers;
 
@@ -122,8 +130,37 @@ export default async function TeamProfilePage({
   */
   const formerManagers = manager ? [] : pastManagers;
 
-  const record = history.allTime;
+  /*
+    Friendlies count in the club's record by default, like any match (0057);
+    the switch above the tiles shows official or friendly only.
+  */
+  const friendly = friendlyTally(friendlyData.friendlies, team.id);
+  const records: Record<Scope, Tally> = {
+    all: addTally(history.allTime, friendly),
+    official: history.allTime,
+    friendly,
+  };
+  const record = withRate(records.all);
   const campaigns = history.seasons.length;
+  const recordTiles = (t: Tally, scope: string) => {
+    const r = withRate(t);
+    return r.played > 0 ? (
+      <div className="flex flex-col gap-2">
+        <span className="text-small text-fg-subtle">{scope}</span>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <StatTile label="Played" value={r.played} />
+          <StatTile label="Won" value={r.won} />
+          <StatTile label="Drawn" value={r.drawn} />
+          <StatTile label="Lost" value={r.lost} />
+          <StatTile label="Scored" value={r.goalsFor} />
+          <StatTile label="Conceded" value={r.goalsAgainst} />
+          <StatTile label="Win rate" value={`${r.winRate.toFixed(0)}%`} />
+        </div>
+      </div>
+    ) : (
+      <p className="text-body text-fg-muted">Nothing played here yet.</p>
+    );
+  };
 
   return (
     <PageContainer kind="dashboard">
@@ -195,22 +232,21 @@ export default async function TeamProfilePage({
             From `lg` the side card carries the same figures, so the tiles step aside.
           */}
           {record.played > 0 ? (
-            <section className="flex flex-col gap-2 lg:hidden">
+            <section className="flex flex-col gap-2">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <h2 className="text-subtitle font-display text-fg">All-time record</h2>
                 <span className="text-small text-fg-subtle">
-                  {`All competitions, ${campaigns} campaign${campaigns === 1 ? "" : "s"}`}
+                  {`${campaigns} campaign${campaigns === 1 ? "" : "s"}`}
                 </span>
               </div>
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                <StatTile label="Played" value={record.played} />
-                <StatTile label="Won" value={record.won} />
-                <StatTile label="Drawn" value={record.drawn} />
-                <StatTile label="Lost" value={record.lost} />
-                <StatTile label="Scored" value={record.goalsFor} />
-                <StatTile label="Conceded" value={record.goalsAgainst} />
-                <StatTile label="Win rate" value={`${record.winRate.toFixed(0)}%`} />
-              </div>
+              <ScopeSwitch
+                label="Matches counted in the record"
+                views={{
+                  all: recordTiles(records.all, "All competitions and friendlies"),
+                  official: recordTiles(records.official, "All competitions"),
+                  friendly: recordTiles(records.friendly, "Friendlies only"),
+                }}
+              />
             </section>
           ) : null}
 
@@ -236,7 +272,7 @@ async function TeamTabs({
   searchParams: TeamSearch;
 }) {
   const query = await searchParams;
-  const [squad, matches, honours, history, allMatches, seasonSquads, topScorer] =
+  const [squad, matches, honours, history, allMatches, seasonSquads, topScorer, friendlyData] =
     await Promise.all([
       getSquad(team.id),
       season ? getTeamMatches(team.id, season.id) : Promise.resolve([]),
@@ -245,7 +281,10 @@ async function TeamTabs({
       getTeamMatchesAllTime(team.id),
       getClubSeasonSquads(team.id),
       getClubTopScorer(team.id),
+      getFriendlyData(),
     ]);
+  const myFriendlies = involving(friendlyData.friendlies, team.id);
+  const friendlyLists = splitFriendlies(myFriendlies);
 
   const fixtures = matches.filter((m) => m.status !== "played");
   const results = matches.filter((m) => m.status === "played");
@@ -267,7 +306,10 @@ async function TeamTabs({
     anything; a table of the lot puts the rivalry, and the club they have never
     beaten, in front of you. It costs nothing — the matches are already here.
   */
-  const opponents = byOpponent(allMatches as SidedMatch[], team.id);
+  const officialOpponents = byOpponent(allMatches as SidedMatch[], team.id);
+  const friendlyOpp = friendlyOpponents(friendlyData.friendlies, team.id);
+  // All (friendlies counted, as any match), and the two kinds apart.
+  const opponents = mergeOpponents(officialOpponents, friendlyOpp);
 
   // Either older matches, or a squad recorded for any season at all.
   const hasHistory = past.length > 0 || seasonSquads.length > 0;
@@ -312,22 +354,24 @@ async function TeamTabs({
     matchesText([match.homeName, match.awayName, match.seasonName], q),
   );
 
-  const searchedOpponents = opponents
-    .filter((row) => matchesText([row.name], q))
-    .sort((a, b) => {
-      const by =
-        sort === "name"
-          ? a.name.localeCompare(b.name)
-          : (a[sort as keyof typeof a] as number) -
-              (b[sort as keyof typeof b] as number) || a.played - b.played;
-      return ascending ? by : -by;
-    });
+  const searchOpponents = (rows: typeof opponents) =>
+    rows
+      .filter((row) => matchesText([row.name], q))
+      .sort((a, b) => {
+        const by =
+          sort === "name"
+            ? a.name.localeCompare(b.name)
+            : (a[sort as keyof typeof a] as number) -
+                (b[sort as keyof typeof b] as number) || a.played - b.played;
+        return ascending ? by : -by;
+      });
 
   const visible = visibleTeamTabs({
     squad: squad.length,
     fixtures: fixtures.length,
     hasHistory,
     opponents: opponents.length,
+    friendlies: myFriendlies.length,
   });
   const defaultTab = defaultTeamTab({ seasonMatches: matches.length, hasHistory });
   const hasOverview = Boolean(allMatches.length > 0 || honours.length > 0 || team.bio || socialLinks(team.socials).length > 0);
@@ -357,6 +401,9 @@ async function TeamTabs({
         ) : null}
         {opponents.length > 0 ? (
           <TabsTrigger value="opponents">Opponents ({opponents.length})</TabsTrigger>
+        ) : null}
+        {myFriendlies.length > 0 ? (
+          <TabsTrigger value="friendlies">Friendlies ({myFriendlies.length})</TabsTrigger>
         ) : null}
       </TabsList>
 
@@ -421,9 +468,42 @@ async function TeamTabs({
 
       {opponents.length > 0 ? (
         <TabsContent value="opponents" className="flex flex-col gap-3 group-aria-busy/tabs:hidden">
-          <OpponentsPanel team={team} searchedOpponents={searchedOpponents} total={opponents.length} q={q} />
+          <ScopeSwitch
+            label="Matches counted against each club"
+            views={{
+              all: <OpponentsPanel team={team} searchedOpponents={searchOpponents(opponents)} total={opponents.length} q={q} />,
+              official: <OpponentsPanel team={team} searchedOpponents={searchOpponents(officialOpponents)} total={officialOpponents.length} q={q} />,
+              friendly: <OpponentsPanel team={team} searchedOpponents={searchOpponents(friendlyOpp)} total={friendlyOpp.length} q={q} />,
+            }}
+          />
+        </TabsContent>
+      ) : null}
+
+      {myFriendlies.length > 0 ? (
+        <TabsContent value="friendlies" className="flex flex-col gap-6 group-aria-busy/tabs:hidden">
+          {friendlyLists.upcoming.length ? (
+            <section className="flex flex-col gap-3">
+              <h3 className="text-subtitle font-display text-fg">Coming up</h3>
+              <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                {friendlyLists.upcoming.map((f) => <li key={f.id} className="min-w-0"><FriendlyCard friendly={f} /></li>)}
+              </ul>
+            </section>
+          ) : null}
+          {friendlyLists.results.length ? (
+            <section className="flex flex-col gap-3">
+              <h3 className="text-subtitle font-display text-fg">Results</h3>
+              <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                {friendlyLists.results.map((f) => <li key={f.id} className="min-w-0"><FriendlyCard friendly={f} /></li>)}
+              </ul>
+            </section>
+          ) : null}
         </TabsContent>
       ) : null}
     </UrlTabs>
   );
+}
+
+/** A tally with its goal difference and win rate, as the record tiles show it. */
+function withRate(t: Tally) {
+  return { ...t, goalDiff: t.goalsFor - t.goalsAgainst, winRate: t.played ? (t.won / t.played) * 100 : 0 };
 }

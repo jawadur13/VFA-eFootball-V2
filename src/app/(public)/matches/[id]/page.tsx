@@ -21,7 +21,9 @@ import { positionHeading, stagePath } from "@/lib/match-context";
 import { ordinal } from "@/lib/labels";
 import { TeamCrest } from "@/components/public/team-crest";
 import { FormGuide } from "@/components/public/form-guide";
-import { HeadToHead } from "@/components/public/head-to-head";
+import { ScopedHeadToHead } from "@/components/public/head-to-head";
+import { getFriendlyData } from "@/server/public/friendlies";
+import { between } from "@/lib/friendlies";
 import { Star } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { COMPETITION_META } from "@/lib/competitions";
@@ -153,7 +155,7 @@ export default async function MatchPage({
   */
   const tieId = match.isTwoLegged ? match.id : match.tieId;
 
-  const [scorers, meetings, award, legs, form, stage, positions] = await Promise.all([
+  const [scorers, meetings, award, legs, form, stage, positions, friendlyData] = await Promise.all([
     played ? getMatchScorers(match.id) : Promise.resolve([]),
     match.homeTeamId && match.awayTeamId
       ? getMeetings(match.homeTeamId, match.awayTeamId)
@@ -168,6 +170,8 @@ export default async function MatchPage({
     match.stageId && match.homeTeamId && match.awayTeamId
       ? getSidePositions(match.stageId, match.homeTeamId, match.awayTeamId)
       : Promise.resolve<Record<string, number>>({}),
+    // Friendlies between the two count in the head to head (All), with a switch.
+    getFriendlyData(),
   ]);
 
   const formOf = (teamId: string | null) =>
@@ -589,7 +593,7 @@ export default async function MatchPage({
 
         {/* What these two have done to each other before. */}
         {match.homeTeamId && match.awayTeamId ? (
-          <HeadToHead
+          <ScopedHeadToHead
             home={{
               teamId: match.homeTeamId,
               name: match.homeName ?? "TBD",
@@ -602,7 +606,8 @@ export default async function MatchPage({
               slug: match.awaySlug,
               logo: match.awayLogo,
             }}
-            meetings={meetings}
+            official={meetings}
+            friendlies={between(friendlyData.friendlies, match.homeTeamId, match.awayTeamId)}
             exclude={match.id}
           />
         ) : null}

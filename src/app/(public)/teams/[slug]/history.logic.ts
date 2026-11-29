@@ -126,7 +126,7 @@ export function resolveTeamTab(
   return requested && visible.includes(requested) ? requested : fallback;
 }
 
-export type TeamTab ="overview" | "squad" | "fixtures" | "results" | "history" | "opponents";
+export type TeamTab = "overview" | "squad" | "fixtures" | "results" | "history" | "opponents" | "friendlies";
 
 /** The tabs that have something behind them, in display order. */
 export function visibleTeamTabs(input: {
@@ -134,6 +134,8 @@ export function visibleTeamTabs(input: {
   fixtures: number;
   hasHistory: boolean;
   opponents: number;
+  /** Friendlies the club has played or has coming up (0057). */
+  friendlies?: number;
 }): TeamTab[] {
   const tabs: TeamTab[] = ["overview"];
   if (input.squad > 0) tabs.push("squad");
@@ -141,6 +143,7 @@ export function visibleTeamTabs(input: {
   tabs.push("results");
   if (input.hasHistory) tabs.push("history");
   if (input.opponents > 0) tabs.push("opponents");
+  if ((input.friendlies ?? 0) > 0) tabs.push("friendlies");
   return tabs;
 }
 

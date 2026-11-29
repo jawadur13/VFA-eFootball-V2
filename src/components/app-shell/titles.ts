@@ -17,7 +17,7 @@ function segments(pathname: string): string[] {
 
 /** The top-level section each tab owns, besides its own page. */
 const SECTIONS: Record<Exclude<TabId, "home" | "more">, string[]> = {
-  matches: ["results", "fixtures", "schedule", "matchday", "matches"],
+  matches: ["results", "fixtures", "schedule", "matchday", "matches", "friendlies"],
   tables: ["standings", "stats", "records"],
   clubs: ["teams", "players", "managers"],
   auction: ["auction", "auction-rule"],
@@ -97,6 +97,7 @@ const SECTION_TITLE: Record<string, string> = {
   auction: "Auction",
   "auction-rule": "Auction rules",
   "transfer-window": "Transfer window",
+  friendlies: "Friendlies",
   fixtures: "Fixtures",
   schedule: "Schedule",
   matchday: "Matchday",

@@ -4,7 +4,10 @@ import { EmptyState } from "./empty-state";
 import { Surface } from "@/components/ui/surface";
 import { tally, type SidedMatch } from "@/lib/head-to-head";
 import { meetingCaption } from "@/lib/meeting-caption";
+import { formatLeague } from "@/lib/league-time";
+import { isPlayed, toSided, type Friendly } from "@/lib/friendlies";
 import type { PublicMatch } from "@/server/public/matches";
+import { ScopeSwitch } from "./scope-switch";
 
 /**
  * What these two have done to each other before.
@@ -22,6 +25,43 @@ export type Club = {
   slug: string | null;
   logo: string | null;
 };
+
+/** One past meeting, official or friendly, as this panel draws it. */
+export type Meeting = SidedMatch & {
+  id: string;
+  href: string;
+  caption: string;
+  friendly: boolean;
+  /** For ordering official and friendly meetings together, newest first. */
+  at: number;
+};
+
+export function officialMeeting(match: PublicMatch): Meeting {
+  return {
+    ...(match as SidedMatch),
+    id: match.id,
+    href: `/matches/${match.id}`,
+    caption: meetingCaption({
+      gameweekNumber: match.gameweekNumber,
+      date: match.gameweekDate,
+      seasonName: match.seasonName,
+      competitionName: match.competitionName,
+    }),
+    friendly: false,
+    at: Date.parse(match.gameweekDate ?? match.createdAt) || 0,
+  };
+}
+
+export function friendlyMeeting(f: Friendly): Meeting {
+  return {
+    ...toSided(f),
+    id: f.id,
+    href: `/friendlies/${f.id}`,
+    caption: [f.kickoffAt ? formatLeague(f.kickoffAt, "date") : null, f.seasonName, "Friendly"].filter(Boolean).join(" · "),
+    friendly: true,
+    at: Date.parse(f.kickoffAt ?? f.createdAt) || 0,
+  };
+}
 
 /** How the meetings split, as a bar you can read before the sentence. */
 function Split({
@@ -68,10 +108,10 @@ function Split({
  * line up down the list, with the date and competition beneath. The whole row
  * is the link.
  */
-function Score({ match }: { match: PublicMatch }) {
+function Score({ match }: { match: Meeting }) {
   return (
     <Link
-      href={`/matches/${match.id}`}
+      href={match.href}
       className="flex flex-col gap-0.5 rounded-lg px-2 py-2 transition-colors hover:bg-bg-hover focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:min-h-11"
     >
       <span className="grid grid-cols-[minmax(0,1fr)_4.5rem_minmax(0,1fr)] items-center gap-2">
@@ -85,13 +125,8 @@ function Score({ match }: { match: PublicMatch }) {
           {match.awayName ?? "TBD"}
         </span>
       </span>
-      <span className="text-center text-small text-fg-subtle">
-        {meetingCaption({
-          gameweekNumber: match.gameweekNumber,
-          date: match.gameweekDate,
-          seasonName: match.seasonName,
-          competitionName: match.competitionName,
-        })}
+      <span className={match.friendly ? "text-center text-small text-badge-success-fg" : "text-center text-small text-fg-subtle"}>
+        {match.caption}
       </span>
     </Link>
   );
@@ -103,24 +138,31 @@ export function HeadToHead({
   meetings,
   exclude,
   limit = 5,
+  scope = "all competitions",
+  heading = true,
 }: {
   home: Club;
   away: Club;
   /** Every meeting between the two, newest first. */
-  meetings: PublicMatch[];
+  meetings: Meeting[];
   /** The match being looked at, which is not part of its own history. */
   exclude?: string;
   limit?: number;
+  /** What the count covers, after the number of meetings. */
+  scope?: string;
+  /** False inside ScopedHeadToHead, which draws the heading once above its switch. */
+  heading?: boolean;
 }) {
-  const previous = meetings.filter((match) => match.id !== exclude);
-  const record = tally(previous as SidedMatch[], home.teamId);
+  const previous = meetings.filter((match) => match.id !== exclude && match.status === "played");
+  const record = tally(previous, home.teamId);
+  const title = heading ? <h2 className="text-subtitle font-display text-fg">Head to head</h2> : null;
 
   if (record.played === 0) {
     return (
       <section className="flex flex-col gap-3">
-        <h2 className="text-subtitle font-display text-fg">Head to head</h2>
+        {title}
         <EmptyState className="p-4 text-left">
-          The first meeting between {home.name} and {away.name} on record.
+          No previous meeting between {home.name} and {away.name} here.
         </EmptyState>
       </section>
     );
@@ -131,10 +173,9 @@ export function HeadToHead({
   return (
     <section className="flex flex-col gap-3">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-subtitle font-display text-fg">Head to head</h2>
+        {title}
         <span className="text-small text-fg-subtle">
-          {record.played} previous {record.played === 1 ? "meeting" : "meetings"}, all
-          competitions
+          {record.played} previous {record.played === 1 ? "meeting" : "meetings"}, {scope}
         </span>
       </div>
 
@@ -207,6 +248,44 @@ export function HeadToHead({
           ) : null}
         </Surface>
       ) : null}
+    </section>
+  );
+}
+
+/**
+ * Head to head with All / Official / Friendly. Friendlies count in All, as any
+ * match does; the other two split them out.
+ */
+export function ScopedHeadToHead({
+  home,
+  away,
+  official,
+  friendlies,
+  exclude,
+}: {
+  home: Club;
+  away: Club;
+  official: PublicMatch[];
+  friendlies: Friendly[];
+  exclude?: string;
+}) {
+  const off = official.map(officialMeeting);
+  const fr = friendlies.filter(isPlayed).map(friendlyMeeting);
+  const all = [...off, ...fr].sort((a, b) => b.at - a.at);
+  const panel = (meetings: Meeting[], scope: string) => (
+    <HeadToHead home={home} away={away} meetings={meetings} exclude={exclude} scope={scope} heading={false} />
+  );
+  return (
+    <section className="flex flex-col gap-3">
+      <h2 className="text-subtitle font-display text-fg">Head to head</h2>
+      <ScopeSwitch
+        label="Meetings counted"
+        views={{
+          all: panel(all, "official and friendly"),
+          official: panel(off, "all competitions"),
+          friendly: panel(fr, "friendlies"),
+        }}
+      />
     </section>
   );
 }
