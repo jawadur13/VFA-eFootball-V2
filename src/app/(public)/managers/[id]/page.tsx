@@ -1,4 +1,8 @@
 import { atLeastOne, isNoParam } from "@/lib/static-params";
+import { getFriendlyData } from "@/server/public/friendlies";
+import { ScopeSwitch } from "@/components/public/scope-switch";
+import { addTally, managerFriendlyTally } from "@/lib/friendlies";
+import type { Tally } from "@/lib/head-to-head";
 import { PageContainer } from "@/components/ui/page-container";
 import { JsonLd } from "@/components/json-ld";
 import { Breadcrumbs } from "@/components/web-shell/breadcrumbs";
@@ -105,6 +109,16 @@ export default async function ManagerPage({
     clubs.map(async (c) => [c.teamId, (await getClubHistory(c.teamId)).seasons] as const),
   );
   const tenure = tenureRecord(clubs, Object.fromEntries(histories), season?.number ?? null);
+  // Friendlies of those clubs in those seasons (0057): counted by default, with a switch.
+  const friendlyRecord = managerFriendlyTally((await getFriendlyData()).friendlies, clubs);
+  const recordTiles = (t: Tally) => (
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <StatTile label="Played" value={t.played} />
+      <StatTile label="Won" value={t.won} />
+      <StatTile label="Drawn" value={t.drawn} />
+      <StatTile label="Lost" value={t.lost} />
+    </div>
+  );
   const thisSeason = (history?.seasons ?? []).filter(
     (row) => row.seasonNumber === (season?.number ?? -1),
   );
@@ -247,14 +261,16 @@ export default async function ManagerPage({
           ) : null}
           <section data-slot="manager-record" className="flex flex-col gap-3 rounded-xl bg-bg-elev p-4 shadow-e1 sm:p-5">
             <h2 className="text-subtitle font-display text-fg">Record and honours</h2>
-            {tenure.record.played > 0 || tenure.trophies.length > 0 ? (
+            {tenure.record.played > 0 || friendlyRecord.played > 0 || tenure.trophies.length > 0 ? (
               <>
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                  <StatTile label="Played" value={tenure.record.played} />
-                  <StatTile label="Won" value={tenure.record.won} />
-                  <StatTile label="Drawn" value={tenure.record.drawn} />
-                  <StatTile label="Lost" value={tenure.record.lost} />
-                </div>
+                <ScopeSwitch
+                  label="Matches counted in the record"
+                  views={{
+                    all: recordTiles(addTally(tenure.record, friendlyRecord)),
+                    official: recordTiles(tenure.record),
+                    friendly: recordTiles(friendlyRecord),
+                  }}
+                />
                 {tenure.trophies.length > 0 ? (
                   <ul className="flex flex-col gap-1">
                     {tenure.trophies.map((t) => (

@@ -128,6 +128,8 @@ export const PAIRS = [
   ["{season} auction", "{season} অকশন"],
   ["{season} transfer window", "{season} ট্রান্সফার উইন্ডো"],
   ["Transfer window", "ট্রান্সফার উইন্ডো"],
+  ["Friendlies", "ফ্রেন্ডলি ম্যাচ"],
+  ["Friendly matches between clubs", "ক্লাবগুলোর ফ্রেন্ডলি ম্যাচ"],
   ["Auction recap", "অকশন রিক্যাপ"],
   // The partner (src/lib/sponsor.ts). Brand names and the URL stay in Latin.
   ["Official partner", "অফিসিয়াল পার্টনার"],

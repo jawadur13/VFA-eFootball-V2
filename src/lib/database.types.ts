@@ -245,7 +245,6 @@ export type Database = {
           status: Database["public"]["Enums"]["auction_lot_status"]
           kept_team_id: string | null
           keep_rank: number | null
-          late_bids: number
           timer_seconds: number | null
           live_started_at: string | null
           ends_at: string | null
@@ -256,6 +255,7 @@ export type Database = {
           sold_at: string | null
           sale_seq: number | null
           category_id: string | null
+          late_bids: number
         }
         Insert: {
           id?: string
@@ -267,7 +267,6 @@ export type Database = {
           status?: Database["public"]["Enums"]["auction_lot_status"]
           kept_team_id?: string | null
           keep_rank?: number | null
-          late_bids?: number
           timer_seconds?: number | null
           live_started_at?: string | null
           ends_at?: string | null
@@ -278,6 +277,7 @@ export type Database = {
           sold_at?: string | null
           sale_seq?: number | null
           category_id?: string | null
+          late_bids?: number
         }
         Update: {
           id?: string
@@ -289,7 +289,6 @@ export type Database = {
           status?: Database["public"]["Enums"]["auction_lot_status"]
           kept_team_id?: string | null
           keep_rank?: number | null
-          late_bids?: number
           timer_seconds?: number | null
           live_started_at?: string | null
           ends_at?: string | null
@@ -300,6 +299,7 @@ export type Database = {
           sold_at?: string | null
           sale_seq?: number | null
           category_id?: string | null
+          late_bids?: number
         }
         Relationships: [
           {
@@ -374,17 +374,17 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "auction_shortlists_profile_id_fkey"
-            columns: ["profile_id"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-          {
             foreignKeyName: "auction_shortlists_player_id_fkey"
             columns: ["player_id"]
             isOneToOne: false
             referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "auction_shortlists_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -665,6 +665,126 @@ export type Database = {
             columns: ["season_id"]
             isOneToOne: false
             referencedRelation: "seasons"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      friendly_matches: {
+        Row: {
+          id: string
+          season_id: string
+          home_team_id: string
+          away_team_id: string
+          kickoff_at: string | null
+          status: Database["public"]["Enums"]["match_status"]
+          home_score: number | null
+          away_score: number | null
+          motm_player_id: string | null
+          note: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          season_id: string
+          home_team_id: string
+          away_team_id: string
+          kickoff_at?: string | null
+          status?: Database["public"]["Enums"]["match_status"]
+          home_score?: number | null
+          away_score?: number | null
+          motm_player_id?: string | null
+          note?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          season_id?: string
+          home_team_id?: string
+          away_team_id?: string
+          kickoff_at?: string | null
+          status?: Database["public"]["Enums"]["match_status"]
+          home_score?: number | null
+          away_score?: number | null
+          motm_player_id?: string | null
+          note?: string | null
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "friendly_matches_away_team_id_fkey"
+            columns: ["away_team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "friendly_matches_home_team_id_fkey"
+            columns: ["home_team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "friendly_matches_motm_player_id_fkey"
+            columns: ["motm_player_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "friendly_matches_season_id_fkey"
+            columns: ["season_id"]
+            isOneToOne: false
+            referencedRelation: "seasons"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      friendly_player_stats: {
+        Row: {
+          id: string
+          friendly_id: string
+          team_id: string
+          player_id: string
+          goals: number
+          assists: number
+        }
+        Insert: {
+          id?: string
+          friendly_id: string
+          team_id: string
+          player_id: string
+          goals?: number
+          assists?: number
+        }
+        Update: {
+          id?: string
+          friendly_id?: string
+          team_id?: string
+          player_id?: string
+          goals?: number
+          assists?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "friendly_player_stats_friendly_id_fkey"
+            columns: ["friendly_id"]
+            isOneToOne: false
+            referencedRelation: "friendly_matches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "friendly_player_stats_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "friendly_player_stats_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
             referencedColumns: ["id"]
           },
         ]
@@ -2110,6 +2230,10 @@ export type Database = {
       find_players: {
         Args: { term: string; limit_to?: number }
         Returns: { id: string; name: string; disambiguator: string | null; position: Database["public"]["Enums"]["player_position"]; team_id: string | null; score: number }[]
+      }
+      friendly_save_result: {
+        Args: { p_friendly: string; p_status: Database["public"]["Enums"]["match_status"]; p_home: number; p_away: number; p_motm: string; p_lines: Json }
+        Returns: undefined
       }
       has_capability: {
         Args: { cap: Database["public"]["Enums"]["admin_capability"] }

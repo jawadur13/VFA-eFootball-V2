@@ -1,4 +1,7 @@
 import { ScreenTitle } from "@/components/app-shell/screen-title";
+import { getFriendlyData } from "@/server/public/friendlies";
+import { ScopeSwitch } from "@/components/public/scope-switch";
+import { playerFriendlyTotals } from "@/lib/friendlies";
 import { PageContainer } from "@/components/ui/page-container";
 import { Breadcrumbs } from "@/components/web-shell/breadcrumbs";
 import { atLeastOne, isNoParam } from "@/lib/static-params";
@@ -77,7 +80,7 @@ export default async function PlayerPage({
   // Between seasons nothing is live; the ranking then speaks for the season just finished.
   const rankSeason = season ?? seasons.find((s) => s.status === "completed") ?? null;
 
-  const [stats, honours, motm, awards, career, scorers, assisters] = await Promise.all([
+  const [stats, honours, motm, awards, career, scorers, assisters, friendlyData] = await Promise.all([
     season
       ? getPlayerStats(player.id, season.id)
       : Promise.resolve({ goals: 0, assists: 0, involvement: 0, perCompetition: [] }),
@@ -88,7 +91,28 @@ export default async function PlayerPage({
     // The season's boards, already cached for the Stats page; the player's place on them.
     rankSeason ? getLeaderboard({ seasonId: rankSeason.id, metric: "goals", limit: 1000 }) : Promise.resolve([]),
     rankSeason ? getLeaderboard({ seasonId: rankSeason.id, metric: "assists", limit: 1000 }) : Promise.resolve([]),
+    getFriendlyData(),
   ]);
+  /*
+    Friendlies (0057) count by default, like any match: this season's goals and
+    assists, and player-of-the-match awards over every season. The switch above
+    the tiles shows official or friendly only. Rankings stay official: they are
+    a competition's leaderboard.
+  */
+  const friendlySeason = season ? playerFriendlyTotals(friendlyData, player.id, season.id) : { goals: 0, assists: 0, motm: 0 };
+  const friendlyAllTime = playerFriendlyTotals(friendlyData, player.id);
+  const scoped = {
+    all: { goals: stats.goals + friendlySeason.goals, assists: stats.assists + friendlySeason.assists, motm: motm + friendlyAllTime.motm },
+    official: { goals: stats.goals, assists: stats.assists, motm },
+    friendly: { goals: friendlySeason.goals, assists: friendlySeason.assists, motm: friendlyAllTime.motm },
+  };
+  const scopeTiles = (n: { goals: number; assists: number; motm: number }) => (
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <StatTile label="Goals" value={n.goals} hint="This season" />
+      <StatTile label="Assists" value={n.assists} hint="This season" />
+      <StatTile label="Man of the match" value={n.motm} hint="All seasons" className="col-span-2 sm:col-span-1" />
+    </div>
+  );
   const ranks = [
     { label: "Goals", rank: leagueRank(scorers, player.id, "goals") },
     { label: "Assists", rank: leagueRank(assisters, player.id, "assists") },
@@ -165,9 +189,9 @@ export default async function PlayerPage({
                 </>
               }
               facts={[
-                { label: "Goals", value: stats.goals },
-                { label: "Assists", value: stats.assists },
-                { label: "MOTM", value: motm },
+                { label: "Goals", value: scoped.all.goals },
+                { label: "Assists", value: scoped.all.assists },
+                { label: "MOTM", value: scoped.all.motm },
               ]}
             />
           }
@@ -180,20 +204,11 @@ export default async function PlayerPage({
             that a grid track cannot shrink below, which once took the whole
             document sideways.
           */}
+          <ScopeSwitch
+            label="Matches counted"
+            views={{ all: scopeTiles(scoped.all), official: scopeTiles(scoped.official), friendly: scopeTiles(scoped.friendly) }}
+          />
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            <StatTile label="Goals" value={stats.goals} className="lg:hidden" />
-            <StatTile label="Assists" value={stats.assists} className="lg:hidden" />
-            {/*
-              The only figure here that is not this season's, so it says so.
-              Appearances are not recorded anywhere (see getPlayerCareer), so this
-              is the third tile rather than an "involvement" that repeated the first two.
-            */}
-            <StatTile
-              label="Man of the match"
-              value={motm}
-              hint="All seasons"
-              className="col-span-2 sm:col-span-1"
-            />
             {/* Shown only where there is one, so a page is not four zeroes wide. */}
             {awards.week > 0 ? (
               <StatTile label="Player of the week" value={awards.week} hint="All seasons" />
@@ -233,6 +248,9 @@ export default async function PlayerPage({
                 <span className="text-small text-fg-subtle">
                   {career.totals.goals} goal{career.totals.goals === 1 ? "" : "s"} ·{" "}
                   {career.totals.assists} assist{career.totals.assists === 1 ? "" : "s"}
+                  {friendlyAllTime.goals + friendlyAllTime.assists > 0
+                    ? ` · plus ${friendlyAllTime.goals} goal${friendlyAllTime.goals === 1 ? "" : "s"} and ${friendlyAllTime.assists} assist${friendlyAllTime.assists === 1 ? "" : "s"} in friendlies`
+                    : ""}
                 </span>
               </div>
               <div className="overflow-x-auto rounded-xl bg-bg-elev shadow-e1">
@@ -288,7 +306,7 @@ export default async function PlayerPage({
             </section>
           ) : null}
 
-          {stats.perCompetition.length > 0 ? (
+          {stats.perCompetition.length > 0 || friendlySeason.goals + friendlySeason.assists > 0 ? (
             <section className="flex flex-col gap-3">
               <h2 className="text-subtitle font-display text-fg">By competition</h2>
               <div className="overflow-x-auto rounded-xl bg-bg-elev shadow-e1">
@@ -321,6 +339,16 @@ export default async function PlayerPage({
                         </TableCell>
                       </TableRow>
                     ))}
+                    {friendlySeason.goals + friendlySeason.assists > 0 ? (
+                      <TableRow>
+                        <TableCell>
+                          <Link href="/friendlies" className="text-fg hover:underline">Friendlies</Link>
+                        </TableCell>
+                        <TableCell className="tnum text-center font-semibold text-fg">{friendlySeason.goals}</TableCell>
+                        <TableCell className="tnum text-center">{friendlySeason.assists}</TableCell>
+                        <TableCell className="tnum text-center">{friendlySeason.goals + friendlySeason.assists}</TableCell>
+                      </TableRow>
+                    ) : null}
                   </TableBody>
                 </Table>
               </div>

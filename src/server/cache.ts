@@ -42,6 +42,8 @@ export const TAG = {
   chat: "chat",
   /** The auction recap (/auction/recap); the live auction screens read Realtime, not this. */
   auction: "auction",
+  /** Friendly matches (/friendlies, and the club, player, manager and match pages that add them in). */
+  friendlies: "friendlies",
 } as const;
 
 export type CacheTag = (typeof TAG)[keyof typeof TAG];
@@ -92,6 +94,8 @@ export const TAGS_FOR_TABLE = {
     undo, a re-queue or a finish.
   */
   auction_lots: [TAG.auction],
+  friendly_matches: [TAG.friendlies],
+  friendly_player_stats: [TAG.friendlies],
 } as const satisfies Record<string, readonly CacheTag[]>;
 
 /** A table name `TAGS_FOR_TABLE` knows — so a typo fails typecheck. */
