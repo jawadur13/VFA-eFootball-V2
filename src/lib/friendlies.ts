@@ -169,3 +169,16 @@ export function managerFriendlyTally(
   }
   return t;
 }
+
+/**
+ * What the home page shows: the next friendlies and the latest results, at
+ * most `max` in all. Three of each, and when one side has fewer, the other
+ * fills the rest.
+ */
+export function homeFriendlies(list: Friendly[], max = 6) {
+  const { upcoming, results } = splitFriendlies(list);
+  const half = Math.floor(max / 2);
+  const resultsShown = Math.min(results.length, Math.max(half, max - upcoming.length));
+  const upcomingShown = Math.min(upcoming.length, max - resultsShown);
+  return { upcoming: upcoming.slice(0, upcomingShown), results: results.slice(0, resultsShown), total: list.length };
+}

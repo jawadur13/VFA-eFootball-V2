@@ -34,6 +34,9 @@ import { gameweekText } from "@/lib/gameweek-text";
 import { AuctionAnnouncement } from "@/features/auction/announcement";
 import { PartnerFeature } from "@/components/sponsor/partner";
 import { StoreCard } from "@/components/sponsor/store";
+import { FriendlyCard } from "@/components/public/friendly-card";
+import { getFriendlyData } from "@/server/public/friendlies";
+import { homeFriendlies } from "@/lib/friendlies";
 import { sponsorShown, storeShown } from "@/lib/sponsor";
 
 /**
@@ -344,6 +347,8 @@ export default async function Home() {
           ) : null}
         </div>
 
+        <HomeFriendlies />
+
         {/* Competition tiles */}
         {competitions.length > 0 ? (
           <section className="grid grid-cols-2 gap-4 sm:grid-cols-4">
@@ -426,6 +431,8 @@ async function OffSeasonHome() {
       <AuctionHomeBanner />
 
       <HomePartner />
+
+      <HomeFriendlies />
 
       {/* Two full-width rows at every width: the honours cards, then the news. */}
       {lastSeason ? <LastSeasonShelf season={lastSeason} /> : null}
@@ -655,6 +662,43 @@ async function LastSeasonShelf({ season }: { season: SeasonHonours }) {
           </div>
         ) : null}
       </div>
+    </section>
+  );
+}
+
+/**
+ * Friendlies on the home page: what is coming up and the latest results, six
+ * cards at most. Nothing at all when there are none, so the page never shows
+ * an empty box. The full list is /friendlies.
+ */
+async function HomeFriendlies() {
+  const { friendlies } = await getFriendlyData();
+  const { upcoming, results, total } = homeFriendlies(friendlies);
+  if (upcoming.length + results.length === 0) return null;
+  const group = (title: string, list: typeof upcoming) =>
+    list.length ? (
+      <div className="flex flex-col gap-3">
+        <h3 className="text-small font-medium tracking-wide text-fg-subtle uppercase">{title}</h3>
+        <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+          {list.map((f) => (
+            <li key={f.id} className="min-w-0">
+              <FriendlyCard friendly={f} />
+            </li>
+          ))}
+        </ul>
+      </div>
+    ) : null;
+  return (
+    <section aria-labelledby="home-friendlies" className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
+        <div>
+          <h2 id="home-friendlies" className="text-title font-display text-fg">Friendlies</h2>
+          <p className="text-small text-fg-muted">Matches between clubs outside the competitions.</p>
+        </div>
+        <SectionLink href="/friendlies">All friendlies ({total}) →</SectionLink>
+      </div>
+      {group("Coming up", upcoming)}
+      {group("Latest results", results)}
     </section>
   );
 }

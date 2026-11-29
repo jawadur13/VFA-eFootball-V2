@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   addTally, between, friendlyLeaders, friendlyOpponents, friendlyScorers, friendlyTally, mergeOpponents,
-  managerFriendlyTally, playerFriendlyTotals, splitFriendlies, type Friendly, type FriendlyStatRow,
+  homeFriendlies, managerFriendlyTally, playerFriendlyTotals, splitFriendlies, type Friendly, type FriendlyStatRow,
 } from "./friendlies";
 
 const club = (id: string) => ({ teamId: id, name: `Club ${id.toUpperCase()}`, shortName: null, slug: id, logoUrl: null });
@@ -83,5 +83,15 @@ describe("friendlies", () => {
     expect(managerFriendlyTally([s8, s9], [{ teamId: "a", seasons: [8], current: true }])).toMatchObject({ played: 2, won: 1, lost: 1 });
     expect(managerFriendlyTally([s8, s9], [{ teamId: "a", seasons: [], current: true }])).toMatchObject({ played: 2 });
     expect(managerFriendlyTally([s8, s9], [{ teamId: "b", seasons: [9], current: false }])).toMatchObject({ played: 0 });
+  });
+
+  it("puts at most six on the home page, three of each, the other side filling in", () => {
+    const up = (k: number) => Array.from({ length: k }, (_, i) => fr("a", "b", null, { kickoffAt: `2026-12-0${i + 1}T10:00:00Z` }));
+    const done = (k: number) => Array.from({ length: k }, (_, i) => fr("a", "b", [1, 0], { kickoffAt: `2026-11-1${i}T10:00:00Z` }));
+    const count = (r: ReturnType<typeof homeFriendlies>) => [r.upcoming.length, r.results.length, r.total];
+    expect(count(homeFriendlies([...up(7), ...done(0)]))).toEqual([6, 0, 7]);
+    expect(count(homeFriendlies([...up(7), ...done(5)]))).toEqual([3, 3, 12]);
+    expect(count(homeFriendlies([...up(1), ...done(8)]))).toEqual([1, 5, 9]);
+    expect(count(homeFriendlies([]))).toEqual([0, 0, 0]);
   });
 });
