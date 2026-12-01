@@ -16,7 +16,7 @@ import { getCompetitionAward } from "@/server/public/awards";
 import { listSeasonHonours } from "@/server/public/honours";
 import { getSeasonFinals } from "@/server/public/competitions";
 import { CompetitionWinners } from "@/components/public/season/competition-winners";
-import { Star } from "lucide-react";
+import { PlayCircle, Star } from "lucide-react";
 
 /**
  * One competition, live or archived.
@@ -28,10 +28,13 @@ export async function CompetitionView({
   competition,
   seasonName,
   archived,
+  drawHref,
 }: {
   competition: Competition;
   seasonName: string;
   archived: boolean;
+  /** The replay of this competition's draw, when one was recorded (src/features/draw). */
+  drawHref?: string;
 }) {
   const meta = COMPETITION_META[competition.code];
   const [stages, matches, tables, award, seasonHonours, finals] = await Promise.all([
@@ -137,6 +140,25 @@ export async function CompetitionView({
           {award.note ? (
             <span className="w-full text-small text-fg-subtle">{award.note}</span>
           ) : null}
+        </Link>
+      ) : null}
+
+      {drawHref ? (
+        <Link
+          href={drawHref}
+          style={{ ["--comp" as string]: meta.accentVar }}
+          className="comp-wash flex flex-wrap items-center gap-3 rounded-xl bg-bg-elev p-4 shadow-e1 transition-colors hover:bg-bg-hover"
+        >
+          <PlayCircle className="size-6 shrink-0 text-[color:var(--comp)]" aria-hidden="true" />
+          <span className="flex min-w-0 flex-col">
+            <span className="text-subtitle font-display text-fg">Watch the draw</span>
+            <span className="text-small text-fg-muted">
+              The league phase draw, step by step, and every club&apos;s six opponents.
+            </span>
+          </span>
+          <span className="ml-auto text-body text-accent-blue" aria-hidden="true">
+            →
+          </span>
         </Link>
       ) : null}
 

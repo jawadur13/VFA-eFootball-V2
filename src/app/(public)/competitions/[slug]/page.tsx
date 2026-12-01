@@ -9,6 +9,7 @@ import { CompetitionView } from "@/components/public/season/competition-view";
 import { Breadcrumbs } from "@/components/web-shell/breadcrumbs";
 import { OG_BASE } from "@/lib/og";
 import { appIcon } from "@/lib/app-icon";
+import { findDraw } from "@/features/draw/record";
 
 /** The live season's competitions; the archive has its own route. */
 export async function generateStaticParams() {
@@ -69,6 +70,7 @@ export default async function CompetitionHubPage({
           competition={competition}
           seasonName={season.name}
           archived={false}
+          drawHref={findDraw(season.number, slug) ? `/competitions/${slug}/draw` : undefined}
         />
       </>
     </PageContainer>
