@@ -19,7 +19,8 @@
  * "minutes"/"hours" every page rebuilt itself hourly and a crawler visiting
  * pages idle for an hour rebuilt each one, which spent the allowance (Nov
  * 2026). The cost is the rule above: a write that skips `invalidate` (a hand
- * edit in the database, a script) shows up to a day late. Redeploy to clear.
+ * edit in the database, a script) shows up to a day late. A script clears it
+ * with `scripts/refresh-cache.mjs`, which calls `/api/revalidate`.
  */
 export const TAG = {
   seasons: "seasons",
@@ -100,3 +101,20 @@ export const TAGS_FOR_TABLE = {
 
 /** A table name `TAGS_FOR_TABLE` knows — so a typo fails typecheck. */
 export type TableName = keyof typeof TAGS_FOR_TABLE;
+
+/** Every tag a write to these tables makes stale, each once. */
+export function tagsForTables(tables: readonly TableName[]): CacheTag[] {
+  const tags = new Set<CacheTag>();
+  for (const table of tables) {
+    for (const tag of TAGS_FOR_TABLE[table]) tags.add(tag);
+  }
+  return [...tags];
+}
+
+/**
+ * Narrows an untrusted value (a request body) to a table the map knows. An own
+ * key only, so "constructor" or "__proto__" never pass.
+ */
+export function isTableName(value: unknown): value is TableName {
+  return typeof value === "string" && Object.hasOwn(TAGS_FOR_TABLE, value);
+}
