@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { TAGS_FOR_TABLE, TAG } from "./cache";
+import { TAGS_FOR_TABLE, TAG, isTableName, tagsForTables } from "./cache";
 
 /**
  * Cache invalidation is the kind of thing that is correct on the day it is
@@ -89,6 +89,19 @@ describe("the tag map", () => {
 
   it("expires the club pages when a player moves", () => {
     expect(TAGS_FOR_TABLE.players).toContain(TAG.teams);
+  });
+
+  it("gives each tag once for a set of tables", () => {
+    expect(tagsForTables(["matches", "player_match_stats"]).sort()).toEqual([TAG.matches, TAG.standings, TAG.stats].sort());
+    expect(tagsForTables([])).toEqual([]);
+  });
+
+  it("knows a table name only when the map has it", () => {
+    expect(isTableName("matches")).toBe(true);
+    expect(isTableName("audit_log")).toBe(false);
+    expect(isTableName("constructor")).toBe(false);
+    expect(isTableName("__proto__")).toBe(false);
+    expect(isTableName(42)).toBe(false);
   });
 });
 
