@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Pause, Play, RotateCcw, SkipBack, SkipForward } from "lucide-react";
 import { TeamCrest } from "@/components/public/team-crest";
 import { cn } from "@/lib/utils";
-import type { DrawRecord } from "../model";
+import type { PublicDraw } from "../public";
 import { buildTimeline } from "../timeline";
 import { DrawStage } from "./DrawStage";
 import type { DrawTeams } from "./types";
@@ -20,18 +20,18 @@ const formatTime = (ms: number) => {
  * the record; it never draws anything itself.
  */
 export function DrawPlayer({
-  record,
+  draw,
   teams,
   drawnAtLabel,
   onEnd,
 }: {
-  record: DrawRecord;
+  draw: PublicDraw;
   teams: DrawTeams;
   drawnAtLabel: string;
   /** Called when the replay reaches the end, however it got there. */
   onEnd?: () => void;
 }) {
-  const frames = useMemo(() => buildTimeline(record), [record]);
+  const frames = useMemo(() => buildTimeline(draw), [draw]);
   const last = frames.length - 1;
   // When each frame starts, at 1×: the clock under the timeline.
   const starts = useMemo(() => {
@@ -112,12 +112,12 @@ export function DrawPlayer({
         </span>
         <span className="text-small text-fg-muted">{drawnAtLabel}</span>
         <span className="ml-auto text-small text-fg-muted tabular-nums">
-          {frame.fixtures} / {record.fixtures.length} fixtures
+          {frame.fixtures} / {draw.fixtures.length} fixtures
         </span>
       </div>
 
       <div className="relative">
-        <DrawStage record={record} teams={teams} frame={frame} index={index} playing={isPlaying} />
+        <DrawStage draw={draw} teams={teams} frame={frame} index={index} playing={isPlaying} />
         {!started ? (
           <div className="absolute inset-0 grid place-items-center rounded-2xl bg-bg/70 backdrop-blur-[2px]">
             <button

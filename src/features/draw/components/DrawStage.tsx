@@ -1,26 +1,26 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check, Ticket } from "lucide-react";
+import { Check } from "lucide-react";
 import { TeamCrest } from "@/components/public/team-crest";
 import { cn } from "@/lib/utils";
-import { clubFixtures, POTS, potClubs, type DrawRecord, type PotNo, type Venue } from "../model";
-import { chipState, type ChipState, type Frame } from "../timeline";
+import { clubGames, type PublicDraw, type Venue } from "../public";
+import { chipState, GAMES_PER_CLUB, type ChipState, type Frame } from "../timeline";
 import type { DrawTeams } from "./types";
 
 /**
- * Everything the replay shows for one frame: the three pots and the card in the
- * middle (the tickets, the club being drawn, or the finished draw). It holds no
- * state of the draw; the frame says it all.
+ * Everything the replay shows for one frame: the clubs in the draw and the card
+ * for the club being drawn (or the finished draw). It holds no state of the
+ * draw; the frame says it all.
  */
 export function DrawStage({
-  record,
+  draw,
   teams,
   frame,
   index,
   playing,
 }: {
-  record: DrawRecord;
+  draw: PublicDraw;
   teams: DrawTeams;
   frame: Frame;
   /** The frame's position, so a step's animation replays when it is landed on again. */
@@ -28,55 +28,52 @@ export function DrawStage({
   playing: boolean;
 }) {
   return (
-    <div className="flex flex-col gap-4">
-      <div className="grid grid-cols-3 gap-2 sm:gap-3">
-        {POTS.map((pot) => (
-          <PotPanel key={pot} pot={pot} record={record} teams={teams} frame={frame} index={index} />
-        ))}
-      </div>
-      <CenterCard record={record} teams={teams} frame={frame} index={index} playing={playing} />
+    <div className="grid gap-3 sm:gap-4 lg:grid-cols-[17rem_minmax(0,1fr)]">
+      <ClubList draw={draw} teams={teams} frame={frame} index={index} />
+      <CenterCard draw={draw} teams={teams} frame={frame} index={index} playing={playing} />
     </div>
   );
 }
 
-function PotPanel({
-  pot,
-  record,
+/** The club's code on a phone, where the list is three across; its name from `sm` up. */
+function ClubName({ name, short }: { name: string; short: string | undefined }) {
+  return (
+    <>
+      <span className="sm:hidden">{short ?? name}</span>
+      <span className="hidden sm:inline">{name}</span>
+    </>
+  );
+}
+
+function ClubList({
+  draw,
   teams,
   frame,
   index,
 }: {
-  pot: PotNo;
-  record: DrawRecord;
+  draw: PublicDraw;
   teams: DrawTeams;
   frame: Frame;
   index: number;
 }) {
-  const ids = potClubs(record, pot);
-  const optionOrder = frame.kind === "options" ? frame.options : [];
   return (
-    <section
-      aria-label={`Pot ${pot}`}
-      className="flex min-w-0 flex-col gap-1.5 rounded-xl bg-bg-elev p-1.5 shadow-e1 sm:gap-2 sm:p-2.5"
-    >
+    <section aria-label="Clubs in the draw" className="flex min-w-0 flex-col gap-2 rounded-xl bg-bg-elev p-2 shadow-e1 sm:p-3">
       <h3 className="px-1 text-small font-semibold tracking-wide text-fg-subtle uppercase">
-        Pot {pot}
+        Clubs · {draw.clubs.length}
       </h3>
-      <ul className="flex flex-col gap-1.5">
-        {ids.map((id) => {
-          const state = chipState(frame, id, pot);
+      <ul className="grid grid-cols-3 gap-1.5 sm:grid-cols-2 lg:grid-cols-1">
+        {draw.clubs.map((c) => {
+          const state = chipState(frame, c.id);
           return (
-            <li key={id}>
+            <li key={c.id}>
               <ClubChip
                 // A new key on the step that changes this chip, so its animation runs again.
-                key={state === "picked" || state === "ticket" || state === "current" ? `${id}-${index}` : id}
-                name={record.clubs.find((c) => c.id === id)?.name ?? id}
-                team={teams[id]}
+                key={state === "picked" || state === "current" ? `${c.id}-${index}` : c.id}
+                name={c.name}
+                team={teams[c.id]}
                 state={state}
-                scanIndex={Math.max(0, optionOrder.indexOf(id))}
-                ticketLabel={frame.tickets[id] ? record.ticketTypes[frame.tickets[id]].label : null}
-                filled={frame.slots[id].filter((v) => v !== null).length}
-                total={frame.slots[id].length}
+                scanIndex={Math.max(0, frame.pool.indexOf(c.id))}
+                known={frame.known[c.id].length}
               />
             </li>
           );
@@ -88,84 +85,60 @@ function PotPanel({
 
 const CHIP: Record<ChipState, string> = {
   idle: "bg-bg-raised",
-  drawn: "bg-bg-raised opacity-60",
+  full: "bg-bg-raised opacity-60",
   current: "bg-comp-vcl/20 ring-2 ring-comp-vcl draw-pop",
-  option: "bg-comp-vcl/15 ring-1 ring-comp-vcl/70 draw-scan",
-  ruledOut: "bg-bg-raised opacity-50 outline-1 outline-dashed outline-fg-subtle",
+  pool: "bg-comp-vcl/10 ring-1 ring-comp-vcl/50 draw-scan",
   picked: "bg-comp-vcl/30 ring-2 ring-comp-vcl draw-pop",
   dim: "bg-bg-raised opacity-35",
-  ticket: "bg-bg-raised ring-2 ring-warning draw-pop",
 };
-
-/** The club's code on a phone, where three pots share the width; its name from `sm` up. */
-function ClubName({ name, short }: { name: string; short: string | undefined }) {
-  return (
-    <>
-      <span className="sm:hidden">{short ?? name}</span>
-      <span className="hidden sm:inline">{name}</span>
-    </>
-  );
-}
 
 function ClubChip({
   name,
   team,
   state,
   scanIndex,
-  ticketLabel,
-  filled,
-  total,
+  known,
 }: {
   name: string;
   team: DrawTeams[string] | undefined;
   state: ChipState;
   scanIndex: number;
-  ticketLabel: string | null;
-  filled: number;
-  total: number;
+  known: number;
 }) {
   return (
     <div
       style={{ ["--i" as string]: scanIndex }}
       className={cn(
-        "flex min-w-0 flex-col gap-1 rounded-lg px-1.5 py-1.5 transition-opacity duration-300 sm:px-2",
+        "flex min-w-0 flex-col gap-1 rounded-lg px-1.5 py-1.5 transition-opacity duration-300 sm:flex-row sm:items-center sm:gap-2 sm:px-2",
         CHIP[state],
       )}
     >
-      <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
+      <div className="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-2">
         <TeamCrest name={name} logoUrl={team?.logoUrl} size={24} className="shrink-0" />
         <span className="min-w-0 truncate text-small font-medium text-fg" title={name}>
           <ClubName name={name} short={team?.shortName} />
         </span>
-        {state === "drawn" ? (
-          <Check className="ml-auto hidden size-3.5 shrink-0 text-success sm:block" aria-label="drawn" />
+      </div>
+      <span className="flex shrink-0 items-center gap-0.5" aria-label={`${known} of ${GAMES_PER_CLUB} opponents drawn`}>
+        {Array.from({ length: GAMES_PER_CLUB }, (_, k) => (
+          <span key={k} className={cn("size-1.5 rounded-full", k < known ? "bg-comp-vcl" : "bg-fg-subtle/30")} />
+        ))}
+        {known === GAMES_PER_CLUB ? (
+          <Check className="ml-0.5 hidden size-3.5 text-success sm:block" aria-hidden="true" />
         ) : null}
-      </div>
-      <div className="flex items-center gap-1.5">
-        <span className="hidden w-9 shrink-0 font-mono text-[0.75rem] leading-none text-fg-muted sm:inline">
-          {ticketLabel ?? ""}
-        </span>
-        <span className="flex gap-0.5" aria-label={`${filled} of ${total} opponents drawn`}>
-          {Array.from({ length: total }, (_, k) => (
-            <span
-              key={k}
-              className={cn("size-1.5 rounded-full", k < filled ? "bg-comp-vcl" : "bg-fg-subtle/30")}
-            />
-          ))}
-        </span>
-      </div>
+      </span>
     </div>
   );
 }
 
 function CenterCard({
-  record,
+  draw,
   teams,
   frame,
   index,
   playing,
 }: {
-  record: DrawRecord;
+  draw: PublicDraw;
   teams: DrawTeams;
   frame: Frame;
   index: number;
@@ -174,7 +147,7 @@ function CenterCard({
   return (
     <div
       style={{ ["--comp" as string]: "var(--comp-vcl)" }}
-      className="comp-wash flex min-h-[23rem] flex-col gap-4 rounded-2xl bg-bg-elev p-4 shadow-e2 sm:min-h-[21rem] sm:p-6"
+      className="comp-wash flex min-h-[22rem] min-w-0 flex-col gap-4 rounded-2xl bg-bg-elev p-4 shadow-e2 sm:p-6"
     >
       <div aria-live="polite" aria-atomic="true" className="flex flex-col gap-1">
         <p key={`c-${index}`} className="draw-card-in font-display text-title text-fg">
@@ -182,147 +155,95 @@ function CenterCard({
         </p>
         {frame.detail ? <p className="text-small text-fg-muted">{frame.detail}</p> : null}
       </div>
-      {frame.kind === "intro" ? <Intro record={record} /> : null}
-      {frame.kind === "ticketsIntro" || frame.kind === "ticket" ? (
-        <Tickets record={record} teams={teams} frame={frame} index={index} />
-      ) : null}
+      {frame.kind === "intro" ? <Intro draw={draw} teams={teams} /> : null}
       {frame.current ? (
-        <ClubCard record={record} teams={teams} frame={frame} index={index} playing={playing} />
+        <ClubCard draw={draw} teams={teams} frame={frame} index={index} playing={playing} />
       ) : null}
-      {frame.kind === "complete" ? <Summary record={record} teams={teams} /> : null}
+      {frame.kind === "complete" ? <Summary draw={draw} teams={teams} /> : null}
     </div>
   );
 }
 
-function Intro({ record }: { record: DrawRecord }) {
+function Intro({ draw, teams }: { draw: PublicDraw; teams: DrawTeams }) {
   return (
-    <ul className="grid gap-2 text-small text-fg-muted sm:grid-cols-3">
-      <li className="rounded-lg bg-bg-raised p-3">
-        <span className="font-semibold text-fg">Pots</span> — seeds 1–4, 5–8 and 9–11 by the Season
-        08 VPL table. {record.clubs.find((c) => c.seasonEightFinish === null)?.name ?? "A new club"}{" "}
-        is new, so seeded last.
-      </li>
-      <li className="rounded-lg bg-bg-raised p-3">
-        <span className="font-semibold text-fg">Tickets</span> — in Pots 1 and 2, each club draws the
-        shape of its six games: 2·2·2, or one more from the other top pot and one fewer from Pot 3.
-      </li>
-      <li className="rounded-lg bg-bg-raised p-3">
-        <span className="font-semibold text-fg">Balls</span> — then club by club, every open slot is
-        drawn from the clubs that can still go there.
-      </li>
-    </ul>
-  );
-}
-
-function Tickets({
-  record,
-  teams,
-  frame,
-  index,
-}: {
-  record: DrawRecord;
-  teams: DrawTeams;
-  frame: Frame;
-  index: number;
-}) {
-  const pot = frame.ticketPot;
-  if (pot === null) return null;
-  return (
-    <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-      {potClubs(record, pot).map((id) => {
-        const ticket = frame.tickets[id];
-        const name = record.clubs.find((c) => c.id === id)?.name ?? id;
-        const just = frame.ticketJust === id;
-        return (
-          <li key={id} className="flex flex-col items-center gap-2">
-            {ticket ? (
-              <div
-                key={just ? `t-${index}` : id}
-                className={cn(
-                  "flex h-24 w-full flex-col items-center justify-center gap-1 rounded-xl border-2 bg-bg-raised p-2 text-center",
-                  just ? "draw-flip border-warning" : "border-border",
-                )}
-              >
-                <span className="font-mono text-title font-bold text-fg">
-                  {record.ticketTypes[ticket].label}
-                </span>
-                <span className="text-[0.75rem] leading-tight text-fg-muted">
-                  {ticket === "standard" ? "Two from each pot" : record.ticketTypes[ticket].note}
-                </span>
-              </div>
-            ) : (
-              <div className="flex h-24 w-full items-center justify-center rounded-xl border-2 border-dashed border-border bg-bg-raised">
-                <Ticket className="size-7 text-fg-subtle" aria-label="Ticket not drawn yet" />
-              </div>
-            )}
-            <span className="flex min-w-0 items-center gap-1.5 text-small text-fg">
-              <TeamCrest name={name} logoUrl={teams[id]?.logoUrl} size={20} className="shrink-0" />
-              <span className="truncate">
-                <ClubName name={name} short={teams[id]?.shortName} />
-              </span>
-            </span>
-          </li>
-        );
-      })}
+    <ul className="flex flex-wrap justify-center gap-3 py-4" aria-hidden="true">
+      {draw.clubs.map((c, k) => (
+        <li key={c.id} className="draw-card-in" style={{ animationDelay: `${k * 60}ms` }}>
+          <TeamCrest name={c.name} logoUrl={teams[c.id]?.logoUrl} size={40} />
+        </li>
+      ))}
     </ul>
   );
 }
 
 function ClubCard({
-  record,
+  draw,
   teams,
   frame,
   index,
   playing,
 }: {
-  record: DrawRecord;
+  draw: PublicDraw;
   teams: DrawTeams;
   frame: Frame;
   index: number;
   playing: boolean;
 }) {
   const id = frame.current as string;
-  const club = record.clubs.find((c) => c.id === id);
-  const ticket = record.tickets[id];
-  const slots = record.slots[id];
-  // Each ball replays its entrance; picks within the same ball do not.
-  const ballIndex = frame.drawn.length;
+  const club = draw.clubs.find((c) => c.id === id);
+  const known = frame.known[id];
+  const nameOf = (x: string) => draw.clubs.find((c) => c.id === x)?.name ?? x;
+  // Each ball replays its entrance; draws within the same ball do not.
+  const ballIndex = frame.balls.length;
   return (
     <div key={`ball-${ballIndex}`} className="draw-card-in flex flex-col gap-4">
       <div className="flex items-center gap-3">
         <TeamCrest name={club?.name ?? id} logoUrl={teams[id]?.logoUrl} size={64} className="shrink-0" />
-        <div className="flex min-w-0 flex-col">
-          <span className="truncate font-display text-subtitle text-fg">{club?.name}</span>
-          <span className="text-small text-fg-muted">
-            Pot {club?.pot} · Ticket <span className="font-mono">{record.ticketTypes[ticket].label}</span>
-          </span>
-        </div>
+        <span className="min-w-0 truncate font-display text-subtitle text-fg">{club?.name}</span>
       </div>
-      <div className="grid grid-cols-3 gap-2 sm:gap-3">
-        {POTS.map((pot) => (
-          <div key={pot} className="flex min-w-0 flex-col gap-1.5">
-            <span className="text-[0.75rem] font-semibold tracking-wide text-fg-subtle uppercase">
-              v Pot {pot}
+
+      {frame.kind === "drawing" || frame.kind === "pick" ? (
+        <div className="flex min-h-16 items-center justify-center rounded-xl border border-dashed border-comp-vcl/60 bg-bg-raised px-3 py-2">
+          {frame.kind === "pick" && frame.picked ? (
+            <span key={`pick-${index}`} className="draw-pop flex min-w-0 items-center gap-3">
+              <TeamCrest name={nameOf(frame.picked)} logoUrl={teams[frame.picked]?.logoUrl} size={40} className="shrink-0" />
+              <span className="truncate font-display text-subtitle text-fg">{nameOf(frame.picked)}</span>
             </span>
-            {slots.map((slot, k) =>
-              slot.pot === pot ? (
-                <SlotTile
-                  key={k}
-                  venue={slot.venue}
-                  opponent={frame.slots[id][k]}
-                  record={record}
-                  teams={teams}
-                  active={frame.activeSlot === k}
-                  justFilled={frame.kind === "pick" && frame.activeSlot === k}
-                  earlier={frame.prefilledOnCard.includes(k)}
-                  options={frame.activeSlot === k && frame.kind === "options" ? frame.options : []}
-                  playing={playing}
-                  index={index}
-                />
-              ) : null,
-            )}
-          </div>
-        ))}
+          ) : (
+            <Cycler pool={frame.pool} playing={playing} draw={draw} teams={teams} />
+          )}
+        </div>
+      ) : null}
+
+      <div className="grid grid-cols-2 gap-2 sm:gap-3">
+        {(["H", "A"] as const).map((venue) => {
+          const games = known
+            .map((k, order) => ({ ...k, order }))
+            .filter((k) => k.venue === venue);
+          return (
+            <div key={venue} className="flex min-w-0 flex-col gap-1.5">
+              <span className="text-[0.75rem] font-semibold tracking-wide text-fg-subtle uppercase">
+                {venue === "H" ? "Home" : "Away"}
+              </span>
+              {Array.from({ length: GAMES_PER_CLUB / 2 }, (_, k) => {
+                const game = games[k];
+                const justFilled = Boolean(game && frame.kind === "pick" && game.opponent === frame.picked);
+                return (
+                  <SlotTile
+                    key={k}
+                    venue={venue}
+                    opponent={game?.opponent ?? null}
+                    name={game ? nameOf(game.opponent) : ""}
+                    teams={teams}
+                    justFilled={justFilled}
+                    earlier={game ? game.order < frame.knownBefore : false}
+                    index={index}
+                  />
+                );
+              })}
+            </div>
+          );
+        })}
       </div>
     </div>
   );
@@ -331,48 +252,38 @@ function ClubCard({
 function SlotTile({
   venue,
   opponent,
-  record,
+  name,
   teams,
-  active,
   justFilled,
   earlier,
-  options,
-  playing,
   index,
 }: {
   venue: Venue;
   opponent: string | null;
-  record: DrawRecord;
+  name: string;
   teams: DrawTeams;
-  active: boolean;
   justFilled: boolean;
   earlier: boolean;
-  options: readonly string[];
-  playing: boolean;
   index: number;
 }) {
-  const name = (id: string) => record.clubs.find((c) => c.id === id)?.name ?? id;
   return (
     <div
       className={cn(
         "flex min-h-11 min-w-0 items-center gap-1.5 rounded-lg border px-1.5 py-1.5 sm:gap-2 sm:px-2",
         opponent ? "border-transparent bg-bg-raised" : "border-dashed border-border",
-        active && !opponent && "draw-pulse border-comp-vcl",
       )}
     >
       <VenuePill venue={venue} />
       {opponent ? (
         <span key={justFilled ? `p-${index}` : opponent} className={cn("flex min-w-0 items-center gap-1.5", justFilled && "draw-land")}>
-          <TeamCrest name={name(opponent)} logoUrl={teams[opponent]?.logoUrl} size={24} className="shrink-0" />
+          <TeamCrest name={name} logoUrl={teams[opponent]?.logoUrl} size={24} className="shrink-0" />
           <span className="flex min-w-0 flex-col">
-            <span className="truncate text-small font-medium text-fg" title={name(opponent)}>
-              <ClubName name={name(opponent)} short={teams[opponent]?.shortName} />
+            <span className="truncate text-small font-medium text-fg" title={name}>
+              <ClubName name={name} short={teams[opponent]?.shortName} />
             </span>
             {earlier ? <span className="text-[0.75rem] leading-none text-fg-subtle">drawn earlier</span> : null}
           </span>
         </span>
-      ) : active && options.length > 0 ? (
-        <Cycler options={options} playing={playing} record={record} teams={teams} />
       ) : (
         <span className="text-small text-fg-subtle">?</span>
       )}
@@ -380,34 +291,32 @@ function SlotTile({
   );
 }
 
-/** While a slot is being drawn, the clubs in its bowl flick past, like balls turning in a bowl. */
+/** While an opponent is being drawn, the clubs still in the draw flick past, like balls turning in a bowl. */
 function Cycler({
-  options,
+  pool,
   playing,
-  record,
+  draw,
   teams,
 }: {
-  options: readonly string[];
+  pool: readonly string[];
   playing: boolean;
-  record: DrawRecord;
+  draw: PublicDraw;
   teams: DrawTeams;
 }) {
   const [k, setK] = useState(0);
   useEffect(() => {
-    if (!playing || options.length < 2) return;
+    if (!playing || pool.length < 2) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const timer = window.setInterval(() => setK((v) => v + 1), 140);
+    const timer = window.setInterval(() => setK((v) => v + 1), 120);
     return () => window.clearInterval(timer);
-  }, [playing, options]);
-  if (!playing || options.length < 2) return <span className="text-small text-fg-subtle">?</span>;
-  const id = options[k % options.length];
-  const name = record.clubs.find((c) => c.id === id)?.name ?? id;
+  }, [playing, pool]);
+  if (!playing || pool.length === 0) return <span className="font-display text-subtitle text-fg-subtle">?</span>;
+  const id = pool[k % pool.length];
+  const name = draw.clubs.find((c) => c.id === id)?.name ?? id;
   return (
-    <span className="flex min-w-0 items-center gap-1.5 opacity-60" aria-hidden="true">
-      <TeamCrest name={name} logoUrl={teams[id]?.logoUrl} size={24} className="shrink-0" />
-      <span className="truncate text-small text-fg-muted">
-        <ClubName name={name} short={teams[id]?.shortName} />
-      </span>
+    <span className="flex min-w-0 items-center gap-3 opacity-60" aria-hidden="true">
+      <TeamCrest name={name} logoUrl={teams[id]?.logoUrl} size={40} className="shrink-0" />
+      <span className="truncate font-display text-subtitle text-fg-muted">{name}</span>
     </span>
   );
 }
@@ -427,18 +336,18 @@ export function VenuePill({ venue }: { venue: Venue }) {
 }
 
 /** The finished draw, one row per club. */
-function Summary({ record, teams }: { record: DrawRecord; teams: DrawTeams }) {
+function Summary({ draw, teams }: { draw: PublicDraw; teams: DrawTeams }) {
   return (
-    <ul className="grid gap-1.5 sm:grid-cols-2">
-      {record.clubs.map((c) => (
+    <ul className="grid gap-1.5 xl:grid-cols-2">
+      {draw.clubs.map((c) => (
         <li key={c.id} className="draw-card-in flex items-center gap-2 rounded-lg bg-bg-raised px-2 py-1.5">
           <TeamCrest name={c.name} logoUrl={teams[c.id]?.logoUrl} size={24} className="shrink-0" />
           <span className="w-14 shrink-0 truncate text-small font-medium text-fg sm:w-auto sm:min-w-0 sm:shrink" title={c.name}>
             <ClubName name={c.name} short={teams[c.id]?.shortName} />
           </span>
-          <span className="ml-auto flex gap-1">
-            {clubFixtures(record, c.id).map((g) => {
-              const opp = record.clubs.find((x) => x.id === g.opponent);
+          <span className="ml-auto flex shrink-0 gap-1">
+            {clubGames(draw, c.id).map((g) => {
+              const opp = draw.clubs.find((x) => x.id === g.opponent);
               return (
                 <span key={g.opponent} className="relative" title={`${g.venue === "H" ? "Home" : "Away"} v ${opp?.name}`}>
                   <TeamCrest name={opp?.name ?? ""} logoUrl={teams[g.opponent]?.logoUrl} size={20} />

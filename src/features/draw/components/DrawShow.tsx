@@ -2,7 +2,7 @@
 
 import { useCallback, useState } from "react";
 import { Button } from "@/components/ui/button";
-import type { DrawRecord } from "../model";
+import type { PublicDraw } from "../public";
 import { DrawClubs } from "./DrawClubs";
 import { DrawPlayer } from "./DrawPlayer";
 import type { DrawTeams } from "./types";
@@ -13,11 +13,11 @@ import type { DrawTeams } from "./types";
  * spoiled by the page below.
  */
 export function DrawShow({
-  record,
+  draw,
   teams,
   drawnAtLabel,
 }: {
-  record: DrawRecord;
+  draw: PublicDraw;
   teams: DrawTeams;
   drawnAtLabel: string;
 }) {
@@ -26,7 +26,7 @@ export function DrawShow({
 
   return (
     <div className="flex flex-col gap-10">
-      <DrawPlayer record={record} teams={teams} drawnAtLabel={drawnAtLabel} onEnd={reveal} />
+      <DrawPlayer draw={draw} teams={teams} drawnAtLabel={drawnAtLabel} onEnd={reveal} />
 
       <section aria-labelledby="draw-clubs" className="flex flex-col gap-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
@@ -35,7 +35,7 @@ export function DrawShow({
               Club by club
             </h2>
             <p className="text-small text-fg-muted">
-              Every club&apos;s ticket and six opponents. Match dates follow in the fixtures.
+              Every club&apos;s six opponents. Match dates follow in the fixtures.
             </p>
           </div>
           {!revealed ? (
@@ -45,7 +45,7 @@ export function DrawShow({
           ) : null}
         </div>
         {revealed ? (
-          <DrawClubs record={record} teams={teams} />
+          <DrawClubs draw={draw} teams={teams} />
         ) : (
           <p className="rounded-xl border border-dashed border-border p-6 text-center text-small text-fg-muted">
             Hidden so the replay keeps its surprises. It opens when the draw ends.

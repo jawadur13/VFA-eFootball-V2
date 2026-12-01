@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DRAWS, clubFixtures, findDraw, isPrefilled, potClubs, type DrawRecord, type PotNo } from "./model";
+import { DRAWS, clubFixtures, findDraw, isPrefilled, potClubs, type DrawRecord, type PotNo } from "./record";
 
 /*
   The record is the draw. These check that what was written down obeys every

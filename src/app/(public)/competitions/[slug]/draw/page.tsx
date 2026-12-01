@@ -8,7 +8,7 @@ import { getCurrentSeason } from "@/server/public/seasons";
 import { listTeams } from "@/server/public/teams";
 import { COMPETITION_META } from "@/lib/competitions";
 import { OG_BASE } from "@/lib/og";
-import { DRAWS, findDraw } from "@/features/draw/model";
+import { DRAWS, findDraw, toPublicDraw } from "@/features/draw/record";
 import { DrawShow } from "@/features/draw/components/DrawShow";
 import type { DrawTeams } from "@/features/draw/components/types";
 
@@ -59,15 +59,17 @@ export default async function DrawPage({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const record = await currentDraw(slug);
   if (!record) notFound();
+  // Only the clubs and the result reach the browser; how the draw was balanced stays here.
+  const draw = toPublicDraw(record);
 
   const all = await listTeams();
   const teams: DrawTeams = Object.fromEntries(
-    record.clubs.map((c) => {
+    draw.clubs.map((c) => {
       const t = all.find((x) => x.id === c.id);
       return [c.id, { shortName: t?.shortName ?? c.name, logoUrl: t?.logoUrl ?? null, slug: t?.slug ?? c.slug }];
     }),
   );
-  const meta = COMPETITION_META[record.competition.code as keyof typeof COMPETITION_META];
+  const meta = COMPETITION_META[draw.competition.code as keyof typeof COMPETITION_META];
 
   return (
     <PageContainer kind="data">
@@ -93,7 +95,7 @@ export default async function DrawPage({ params }: { params: Promise<{ slug: str
             </>
           }
         />
-        <DrawShow record={record} teams={teams} drawnAtLabel={`${formatDrawnAt(record.drawnAt)} (BD time)`} />
+        <DrawShow draw={draw} teams={teams} drawnAtLabel={`${formatDrawnAt(draw.drawnAt)} (BD time)`} />
       </div>
     </PageContainer>
   );

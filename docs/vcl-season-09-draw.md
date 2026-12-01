@@ -4,6 +4,8 @@ The owner asked for this draw. A script made it once, at 4:04 pm BD time on 1 De
 
 The draw is called random, as rulebook 4.4 does, because opponents are drawn at random. Clubs are seeded first, so every club gets a balanced schedule.
 
+**The pots are internal.** The owner's rule is that the public sees a random draw from one list of clubs. The pots and tickets below are only the mechanism behind the scenes that keeps it fair, so they never appear on the site. The page is built so they cannot appear there by accident; see "The page" below.
+
 ## Seeding
 Clubs were seeded by the Season 08 VPL final table. RAVENIX did not play in Season 08, so it was seeded last.
 
@@ -64,7 +66,10 @@ This plan is needed because a strict 2·2·2 for all eleven clubs is impossible.
 Each step of the draw, including the clubs in the bowl for each slot and the club picked, is in `src/features/draw/data/season-09-vcl.json`. Tests in `src/features/draw/record.test.ts` check the record against every rule above, so a damaged or hand-edited record fails the build.
 
 ## The page
-`/competitions/vfa-champions-league/draw` replays the record step by step: the pots, the tickets, then each ball and each pick. It is marked "Record of the draw".
+`/competitions/vfa-champions-league/draw` replays the result as a draw from a single bowl. It is marked "Record of the draw".
+- **What it shows:** the 11 clubs in alphabetical order. One by one, a club ball comes out, and its opponents are drawn into Home and Away columns while the clubs still in the draw flick past. It shows no pots, tickets or seeding.
+- **What the browser gets:** only the clubs, the 33 fixtures and an order to reveal them in. `toPublicDraw` in `src/features/draw/record.ts` builds this object on the server; `record.ts` is server-only, so the full record never reaches the browser. `public.test.ts` fails if a word such as pot, ticket or seed gets into that object.
+- **Reveal order:** the balls come out, and each ball's opponents are revealed, in an order fixed by the seed. It is the same on every visit. Following the real draw order would give the seeding away, since the strongest clubs went first. The fixtures are exactly the draw's.
 - **Controls:** play and pause, restart, one step back or forward, a timeline to drag or click, 1× or 2× speed, and Space and the arrow keys.
 - **Club by club:** each club's six opponents are listed below the replay. The list stays folded until the replay ends or a visitor asks for it, so it does not spoil the replay.
 - **Link:** the VCL page links to the replay ("Watch the draw").
