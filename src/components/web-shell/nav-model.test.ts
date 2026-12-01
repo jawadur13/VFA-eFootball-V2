@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
+import { DRAWS } from "@/features/draw/record";
 import {
+  MORE_LINKS,
   SITE_GROUPS,
+  VCL_DRAW,
   activeClubs,
   archivePin,
   AUCTION_UNKNOWN,
@@ -103,6 +106,14 @@ describe("SITE_GROUPS", () => {
     const hrefs = SITE_GROUPS.flatMap((g) => g.links.map((l) => l.href));
     expect(new Set(hrefs).size).toBe(hrefs.length);
     expect(hrefs).not.toContain("/auction");
+  });
+});
+
+describe("VCL_DRAW", () => {
+  it("is in the More menu and the phone menu, and points at a recorded draw", () => {
+    expect(MORE_LINKS).toContain(VCL_DRAW);
+    expect(SITE_GROUPS.flatMap((g) => g.links)).toContain(VCL_DRAW);
+    expect(DRAWS.map((d) => `/competitions/${d.competition.slug}/draw`)).toContain(VCL_DRAW.href);
   });
 });
 

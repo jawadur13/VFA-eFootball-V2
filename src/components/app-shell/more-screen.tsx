@@ -23,6 +23,7 @@ import {
   Radio,
   Shield,
   ShieldCheck,
+  Shuffle,
   Trophy,
   UserRound,
   Users,
@@ -77,8 +78,9 @@ const THE_LEAGUE: Row[] = [
   { href: "/rules", label: "Rules", icon: BookOpen },
 ];
 
-// Season 09: the transfer window's rules, and the auction as it ended.
+// Season 09: the VCL draw, the transfer window's rules, and the auction as it ended.
 const SEASON_09: Row[] = [
+  { href: "/competitions/vfa-champions-league/draw", label: "VCL draw", icon: Shuffle },
   { href: "/transfer-window", label: "Transfer window", icon: ArrowLeftRight },
   { href: "/auction/recap", label: "Auction recap", icon: Gavel },
 ];
