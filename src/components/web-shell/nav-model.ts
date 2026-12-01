@@ -14,6 +14,12 @@ export const MATCHDAY: NavLink = { href: "/matchday", label: "Matchday", hint: "
 export const NEWS: NavLink = { href: "/news", label: "News" };
 /** Season 09's pre-season transfer window: its rules (kept by hand, not in the app). */
 export const TRANSFER_WINDOW: NavLink = { href: "/transfer-window", label: "Transfer window", hint: "Season 09 pre-season rules" };
+/** Season 09's VCL draw, replayed (src/features/draw). */
+export const VCL_DRAW: NavLink = {
+  href: "/competitions/vfa-champions-league/draw",
+  label: "VCL draw",
+  hint: "Season 09 Champions League draw",
+};
 
 /** The Matches mega menu. */
 export const MATCHES_LINKS: NavLink[] = [
@@ -41,6 +47,7 @@ export const CLUBS_LINKS: NavLink[] = [
 
 /** What is left for "More" at lg and up (the auction entry is added to it). */
 export const MORE_LINKS: NavLink[] = [
+  VCL_DRAW,
   TRANSFER_WINDOW,
   { href: "/competitions", label: "Competitions", hint: "The four VFA competitions" },
   { href: "/rules", label: "Rules", hint: "How competitions are run" },
@@ -64,6 +71,7 @@ export const SITE_GROUPS: NavGroup[] = [
       { href: "/players", label: "Players" },
       { href: "/managers", label: "Managers" },
       NEWS,
+      VCL_DRAW,
       TRANSFER_WINDOW,
       { href: "/rules", label: "Rules & regulations" },
       { href: "/seasons", label: "Season archive" },

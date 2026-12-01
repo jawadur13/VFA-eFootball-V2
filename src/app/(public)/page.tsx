@@ -38,6 +38,8 @@ import { FriendlyCard } from "@/components/public/friendly-card";
 import { getFriendlyData } from "@/server/public/friendlies";
 import { homeFriendlies } from "@/lib/friendlies";
 import { sponsorShown, storeShown } from "@/lib/sponsor";
+import { DRAWS } from "@/features/draw/record";
+import { DrawHomeBanner } from "@/features/draw/components/DrawHomeBanner";
 
 /**
  * The headline partner, Cashly: a full-width row right under the hero (and the
@@ -194,6 +196,11 @@ export default async function Home() {
           }
           lead={lead}
         />
+
+        {/* A draw recorded for this season: the way in to its replay. */}
+        {DRAWS.filter((d) => d.season.number === season.number).map((d) => (
+          <DrawHomeBanner key={d.competition.slug} draw={d} />
+        ))}
 
         <AuctionAnnouncement />
 
