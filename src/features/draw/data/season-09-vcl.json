@@ -1,0 +1,1433 @@
+{
+  "competition": {
+    "name": "VFA Champions League",
+    "slug": "vfa-champions-league",
+    "code": "VCL"
+  },
+  "season": {
+    "number": 9,
+    "name": "Season 09"
+  },
+  "stage": "League Phase",
+  "title": "Swiss League Draw",
+  "drawnAt": "2026-12-01T10:04:14.360Z",
+  "seed": "0c6f202b90d2aa2905c5843b23db0907",
+  "seeding": "Season 08 VFA Premier League final table; a club without a Season 08 place is seeded last.",
+  "clubs": [
+    {
+      "id": "61e6d3ef-8487-4e75-89ed-56f28056170f",
+      "name": "Blaze Dominion FC",
+      "slug": "blaze-dominion-fc",
+      "seed": 1,
+      "seasonEightFinish": 1,
+      "pot": 1
+    },
+    {
+      "id": "242bb583-f7f4-4d4f-a979-35a2392f9766",
+      "name": "NR Elite",
+      "slug": "nr-elite",
+      "seed": 2,
+      "seasonEightFinish": 2,
+      "pot": 1
+    },
+    {
+      "id": "9973a931-1957-4b9a-b49b-2fbbf1929cb0",
+      "name": "Astral Warriors",
+      "slug": "astral-warriors",
+      "seed": 3,
+      "seasonEightFinish": 3,
+      "pot": 1
+    },
+    {
+      "id": "f3c1aa06-44ab-4d10-9cf7-d639918699e9",
+      "name": "Invincible Gunners",
+      "slug": "invincible-gunners",
+      "seed": 4,
+      "seasonEightFinish": 5,
+      "pot": 1
+    },
+    {
+      "id": "5876d516-01c6-4a81-8e26-7fa7ade94807",
+      "name": "FC Vengeance",
+      "slug": "fc-vengeance",
+      "seed": 5,
+      "seasonEightFinish": 6,
+      "pot": 2
+    },
+    {
+      "id": "5031bd87-449f-4a26-98df-ad60056de155",
+      "name": "Mystic Spyder",
+      "slug": "mystic-spyder",
+      "seed": 6,
+      "seasonEightFinish": 7,
+      "pot": 2
+    },
+    {
+      "id": "8e9f306c-6b62-464a-b712-2b781b0097e2",
+      "name": "Scarlet Shield XI",
+      "slug": "scarlet-shield-xi",
+      "seed": 7,
+      "seasonEightFinish": 8,
+      "pot": 2
+    },
+    {
+      "id": "6256c209-1620-4fc6-9f03-7eacfaf04c03",
+      "name": "Wretchedly Terrible FC",
+      "slug": "wretchedly-terrible-fc",
+      "seed": 8,
+      "seasonEightFinish": 9,
+      "pot": 2
+    },
+    {
+      "id": "af3a8b04-0047-4ff0-9012-69b2b64b3dfb",
+      "name": "Beast Era FC",
+      "slug": "beast-era-fc",
+      "seed": 9,
+      "seasonEightFinish": 10,
+      "pot": 3
+    },
+    {
+      "id": "c93c0c50-857c-41a2-ba09-37840e472532",
+      "name": "The Destroyers FC",
+      "slug": "the-destroyers-fc",
+      "seed": 10,
+      "seasonEightFinish": 12,
+      "pot": 3
+    },
+    {
+      "id": "db2fd4d7-438c-44f8-9262-cba9c1fdfbc4",
+      "name": "RAVENIX",
+      "slug": "ravenix",
+      "seed": 11,
+      "seasonEightFinish": null,
+      "pot": 3
+    }
+  ],
+  "pots": {
+    "1": [
+      "61e6d3ef-8487-4e75-89ed-56f28056170f",
+      "242bb583-f7f4-4d4f-a979-35a2392f9766",
+      "9973a931-1957-4b9a-b49b-2fbbf1929cb0",
+      "f3c1aa06-44ab-4d10-9cf7-d639918699e9"
+    ],
+    "2": [
+      "5876d516-01c6-4a81-8e26-7fa7ade94807",
+      "5031bd87-449f-4a26-98df-ad60056de155",
+      "8e9f306c-6b62-464a-b712-2b781b0097e2",
+      "6256c209-1620-4fc6-9f03-7eacfaf04c03"
+    ],
+    "3": [
+      "af3a8b04-0047-4ff0-9012-69b2b64b3dfb",
+      "c93c0c50-857c-41a2-ba09-37840e472532",
+      "db2fd4d7-438c-44f8-9262-cba9c1fdfbc4"
+    ]
+  },
+  "ticketTypes": {
+    "standard": {
+      "label": "2·2·2",
+      "note": "Two from each pot"
+    },
+    "b1home": {
+      "label": "2·3·1",
+      "note": "Pot 3 match at home"
+    },
+    "b1away": {
+      "label": "2·3·1",
+      "note": "Pot 3 match away"
+    },
+    "b2home": {
+      "label": "3·2·1",
+      "note": "Pot 3 match at home"
+    },
+    "b2away": {
+      "label": "3·2·1",
+      "note": "Pot 3 match away"
+    }
+  },
+  "tickets": {
+    "61e6d3ef-8487-4e75-89ed-56f28056170f": "standard",
+    "242bb583-f7f4-4d4f-a979-35a2392f9766": "standard",
+    "9973a931-1957-4b9a-b49b-2fbbf1929cb0": "b1away",
+    "f3c1aa06-44ab-4d10-9cf7-d639918699e9": "b1home",
+    "5876d516-01c6-4a81-8e26-7fa7ade94807": "standard",
+    "5031bd87-449f-4a26-98df-ad60056de155": "b2home",
+    "8e9f306c-6b62-464a-b712-2b781b0097e2": "standard",
+    "6256c209-1620-4fc6-9f03-7eacfaf04c03": "b2away",
+    "af3a8b04-0047-4ff0-9012-69b2b64b3dfb": "standard",
+    "c93c0c50-857c-41a2-ba09-37840e472532": "standard",
+    "db2fd4d7-438c-44f8-9262-cba9c1fdfbc4": "standard"
+  },
+  "slots": {
+    "61e6d3ef-8487-4e75-89ed-56f28056170f": [
+      {
+        "pot": 1,
+        "venue": "H"
+      },
+      {
+        "pot": 1,
+        "venue": "A"
+      },
+      {
+        "pot": 2,
+        "venue": "H"
+      },
+      {
+        "pot": 2,
+        "venue": "A"
+      },
+      {
+        "pot": 3,
+        "venue": "H"
+      },
+      {
+        "pot": 3,
+        "venue": "A"
+      }
+    ],
+    "242bb583-f7f4-4d4f-a979-35a2392f9766": [
+      {
+        "pot": 1,
+        "venue": "H"
+      },
+      {
+        "pot": 1,
+        "venue": "A"
+      },
+      {
+        "pot": 2,
+        "venue": "H"
+      },
+      {
+        "pot": 2,
+        "venue": "A"
+      },
+      {
+        "pot": 3,
+        "venue": "H"
+      },
+      {
+        "pot": 3,
+        "venue": "A"
+      }
+    ],
+    "9973a931-1957-4b9a-b49b-2fbbf1929cb0": [
+      {
+        "pot": 1,
+        "venue": "H"
+      },
+      {
+        "pot": 1,
+        "venue": "A"
+      },
+      {
+        "pot": 2,
+        "venue": "H"
+      },
+      {
+        "pot": 2,
+        "venue": "H"
+      },
+      {
+        "pot": 2,
+        "venue": "A"
+      },
+      {
+        "pot": 3,
+        "venue": "A"
+      }
+    ],
+    "f3c1aa06-44ab-4d10-9cf7-d639918699e9": [
+      {
+        "pot": 1,
+        "venue": "H"
+      },
+      {
+        "pot": 1,
+        "venue": "A"
+      },
+      {
+        "pot": 2,
+        "venue": "H"
+      },
+      {
+        "pot": 2,
+        "venue": "A"
+      },
+      {
+        "pot": 2,
+        "venue": "A"
+      },
+      {
+        "pot": 3,
+        "venue": "H"
+      }
+    ],
+    "5876d516-01c6-4a81-8e26-7fa7ade94807": [
+      {
+        "pot": 1,
+        "venue": "H"
+      },
+      {
+        "pot": 1,
+        "venue": "A"
+      },
+      {
+        "pot": 2,
+        "venue": "H"
+      },
+      {
+        "pot": 2,
+        "venue": "A"
+      },
+      {
+        "pot": 3,
+        "venue": "H"
+      },
+      {
+        "pot": 3,
+        "venue": "A"
+      }
+    ],
+    "5031bd87-449f-4a26-98df-ad60056de155": [
+      {
+        "pot": 1,
+        "venue": "H"
+      },
+      {
+        "pot": 1,
+        "venue": "A"
+      },
+      {
+        "pot": 1,
+        "venue": "A"
+      },
+      {
+        "pot": 2,
+        "venue": "H"
+      },
+      {
+        "pot": 2,
+        "venue": "A"
+      },
+      {
+        "pot": 3,
+        "venue": "H"
+      }
+    ],
+    "8e9f306c-6b62-464a-b712-2b781b0097e2": [
+      {
+        "pot": 1,
+        "venue": "H"
+      },
+      {
+        "pot": 1,
+        "venue": "A"
+      },
+      {
+        "pot": 2,
+        "venue": "H"
+      },
+      {
+        "pot": 2,
+        "venue": "A"
+      },
+      {
+        "pot": 3,
+        "venue": "H"
+      },
+      {
+        "pot": 3,
+        "venue": "A"
+      }
+    ],
+    "6256c209-1620-4fc6-9f03-7eacfaf04c03": [
+      {
+        "pot": 1,
+        "venue": "H"
+      },
+      {
+        "pot": 1,
+        "venue": "H"
+      },
+      {
+        "pot": 1,
+        "venue": "A"
+      },
+      {
+        "pot": 2,
+        "venue": "H"
+      },
+      {
+        "pot": 2,
+        "venue": "A"
+      },
+      {
+        "pot": 3,
+        "venue": "A"
+      }
+    ],
+    "af3a8b04-0047-4ff0-9012-69b2b64b3dfb": [
+      {
+        "pot": 1,
+        "venue": "H"
+      },
+      {
+        "pot": 1,
+        "venue": "A"
+      },
+      {
+        "pot": 2,
+        "venue": "H"
+      },
+      {
+        "pot": 2,
+        "venue": "A"
+      },
+      {
+        "pot": 3,
+        "venue": "H"
+      },
+      {
+        "pot": 3,
+        "venue": "A"
+      }
+    ],
+    "c93c0c50-857c-41a2-ba09-37840e472532": [
+      {
+        "pot": 1,
+        "venue": "H"
+      },
+      {
+        "pot": 1,
+        "venue": "A"
+      },
+      {
+        "pot": 2,
+        "venue": "H"
+      },
+      {
+        "pot": 2,
+        "venue": "A"
+      },
+      {
+        "pot": 3,
+        "venue": "H"
+      },
+      {
+        "pot": 3,
+        "venue": "A"
+      }
+    ],
+    "db2fd4d7-438c-44f8-9262-cba9c1fdfbc4": [
+      {
+        "pot": 1,
+        "venue": "H"
+      },
+      {
+        "pot": 1,
+        "venue": "A"
+      },
+      {
+        "pot": 2,
+        "venue": "H"
+      },
+      {
+        "pot": 2,
+        "venue": "A"
+      },
+      {
+        "pot": 3,
+        "venue": "H"
+      },
+      {
+        "pot": 3,
+        "venue": "A"
+      }
+    ]
+  },
+  "ticketDraws": [
+    {
+      "pot": 1,
+      "club": "61e6d3ef-8487-4e75-89ed-56f28056170f",
+      "ticket": "standard",
+      "remainingBefore": [
+        "standard",
+        "standard",
+        "b1home",
+        "b1away"
+      ]
+    },
+    {
+      "pot": 1,
+      "club": "242bb583-f7f4-4d4f-a979-35a2392f9766",
+      "ticket": "standard",
+      "remainingBefore": [
+        "standard",
+        "b1home",
+        "b1away"
+      ]
+    },
+    {
+      "pot": 1,
+      "club": "9973a931-1957-4b9a-b49b-2fbbf1929cb0",
+      "ticket": "b1away",
+      "remainingBefore": [
+        "b1home",
+        "b1away"
+      ]
+    },
+    {
+      "pot": 1,
+      "club": "f3c1aa06-44ab-4d10-9cf7-d639918699e9",
+      "ticket": "b1home",
+      "remainingBefore": [
+        "b1home"
+      ]
+    },
+    {
+      "pot": 2,
+      "club": "5876d516-01c6-4a81-8e26-7fa7ade94807",
+      "ticket": "standard",
+      "remainingBefore": [
+        "standard",
+        "standard",
+        "b2home",
+        "b2away"
+      ]
+    },
+    {
+      "pot": 2,
+      "club": "5031bd87-449f-4a26-98df-ad60056de155",
+      "ticket": "b2home",
+      "remainingBefore": [
+        "standard",
+        "b2home",
+        "b2away"
+      ]
+    },
+    {
+      "pot": 2,
+      "club": "8e9f306c-6b62-464a-b712-2b781b0097e2",
+      "ticket": "standard",
+      "remainingBefore": [
+        "standard",
+        "b2away"
+      ]
+    },
+    {
+      "pot": 2,
+      "club": "6256c209-1620-4fc6-9f03-7eacfaf04c03",
+      "ticket": "b2away",
+      "remainingBefore": [
+        "b2away"
+      ]
+    }
+  ],
+  "clubDraws": [
+    {
+      "pot": 1,
+      "club": "9973a931-1957-4b9a-b49b-2fbbf1929cb0",
+      "ballsBefore": [
+        "61e6d3ef-8487-4e75-89ed-56f28056170f",
+        "242bb583-f7f4-4d4f-a979-35a2392f9766",
+        "9973a931-1957-4b9a-b49b-2fbbf1929cb0",
+        "f3c1aa06-44ab-4d10-9cf7-d639918699e9"
+      ],
+      "picks": [
+        {
+          "slot": 0,
+          "pot": 1,
+          "venue": "H",
+          "eligible": [
+            "61e6d3ef-8487-4e75-89ed-56f28056170f",
+            "242bb583-f7f4-4d4f-a979-35a2392f9766",
+            "f3c1aa06-44ab-4d10-9cf7-d639918699e9"
+          ],
+          "options": [
+            "61e6d3ef-8487-4e75-89ed-56f28056170f",
+            "242bb583-f7f4-4d4f-a979-35a2392f9766",
+            "f3c1aa06-44ab-4d10-9cf7-d639918699e9"
+          ],
+          "picked": "f3c1aa06-44ab-4d10-9cf7-d639918699e9"
+        },
+        {
+          "slot": 1,
+          "pot": 1,
+          "venue": "A",
+          "eligible": [
+            "61e6d3ef-8487-4e75-89ed-56f28056170f",
+            "242bb583-f7f4-4d4f-a979-35a2392f9766"
+          ],
+          "options": [
+            "61e6d3ef-8487-4e75-89ed-56f28056170f",
+            "242bb583-f7f4-4d4f-a979-35a2392f9766"
+          ],
+          "picked": "242bb583-f7f4-4d4f-a979-35a2392f9766"
+        },
+        {
+          "slot": 2,
+          "pot": 2,
+          "venue": "H",
+          "eligible": [
+            "5876d516-01c6-4a81-8e26-7fa7ade94807",
+            "5031bd87-449f-4a26-98df-ad60056de155",
+            "8e9f306c-6b62-464a-b712-2b781b0097e2",
+            "6256c209-1620-4fc6-9f03-7eacfaf04c03"
+          ],
+          "options": [
+            "5876d516-01c6-4a81-8e26-7fa7ade94807",
+            "5031bd87-449f-4a26-98df-ad60056de155",
+            "8e9f306c-6b62-464a-b712-2b781b0097e2",
+            "6256c209-1620-4fc6-9f03-7eacfaf04c03"
+          ],
+          "picked": "5876d516-01c6-4a81-8e26-7fa7ade94807"
+        },
+        {
+          "slot": 3,
+          "pot": 2,
+          "venue": "H",
+          "eligible": [
+            "5031bd87-449f-4a26-98df-ad60056de155",
+            "8e9f306c-6b62-464a-b712-2b781b0097e2",
+            "6256c209-1620-4fc6-9f03-7eacfaf04c03"
+          ],
+          "options": [
+            "5031bd87-449f-4a26-98df-ad60056de155",
+            "8e9f306c-6b62-464a-b712-2b781b0097e2",
+            "6256c209-1620-4fc6-9f03-7eacfaf04c03"
+          ],
+          "picked": "5031bd87-449f-4a26-98df-ad60056de155"
+        },
+        {
+          "slot": 4,
+          "pot": 2,
+          "venue": "A",
+          "eligible": [
+            "8e9f306c-6b62-464a-b712-2b781b0097e2",
+            "6256c209-1620-4fc6-9f03-7eacfaf04c03"
+          ],
+          "options": [
+            "8e9f306c-6b62-464a-b712-2b781b0097e2",
+            "6256c209-1620-4fc6-9f03-7eacfaf04c03"
+          ],
+          "picked": "6256c209-1620-4fc6-9f03-7eacfaf04c03"
+        },
+        {
+          "slot": 5,
+          "pot": 3,
+          "venue": "A",
+          "eligible": [
+            "af3a8b04-0047-4ff0-9012-69b2b64b3dfb",
+            "c93c0c50-857c-41a2-ba09-37840e472532",
+            "db2fd4d7-438c-44f8-9262-cba9c1fdfbc4"
+          ],
+          "options": [
+            "af3a8b04-0047-4ff0-9012-69b2b64b3dfb",
+            "c93c0c50-857c-41a2-ba09-37840e472532",
+            "db2fd4d7-438c-44f8-9262-cba9c1fdfbc4"
+          ],
+          "picked": "af3a8b04-0047-4ff0-9012-69b2b64b3dfb"
+        }
+      ]
+    },
+    {
+      "pot": 1,
+      "club": "61e6d3ef-8487-4e75-89ed-56f28056170f",
+      "ballsBefore": [
+        "61e6d3ef-8487-4e75-89ed-56f28056170f",
+        "242bb583-f7f4-4d4f-a979-35a2392f9766",
+        "f3c1aa06-44ab-4d10-9cf7-d639918699e9"
+      ],
+      "picks": [
+        {
+          "slot": 0,
+          "pot": 1,
+          "venue": "H",
+          "eligible": [
+            "242bb583-f7f4-4d4f-a979-35a2392f9766"
+          ],
+          "options": [
+            "242bb583-f7f4-4d4f-a979-35a2392f9766"
+          ],
+          "picked": "242bb583-f7f4-4d4f-a979-35a2392f9766"
+        },
+        {
+          "slot": 1,
+          "pot": 1,
+          "venue": "A",
+          "eligible": [
+            "f3c1aa06-44ab-4d10-9cf7-d639918699e9"
+          ],
+          "options": [
+            "f3c1aa06-44ab-4d10-9cf7-d639918699e9"
+          ],
+          "picked": "f3c1aa06-44ab-4d10-9cf7-d639918699e9"
+        },
+        {
+          "slot": 2,
+          "pot": 2,
+          "venue": "H",
+          "eligible": [
+            "5031bd87-449f-4a26-98df-ad60056de155",
+            "8e9f306c-6b62-464a-b712-2b781b0097e2",
+            "6256c209-1620-4fc6-9f03-7eacfaf04c03"
+          ],
+          "options": [
+            "5031bd87-449f-4a26-98df-ad60056de155",
+            "8e9f306c-6b62-464a-b712-2b781b0097e2",
+            "6256c209-1620-4fc6-9f03-7eacfaf04c03"
+          ],
+          "picked": "8e9f306c-6b62-464a-b712-2b781b0097e2"
+        },
+        {
+          "slot": 3,
+          "pot": 2,
+          "venue": "A",
+          "eligible": [
+            "5876d516-01c6-4a81-8e26-7fa7ade94807",
+            "5031bd87-449f-4a26-98df-ad60056de155",
+            "6256c209-1620-4fc6-9f03-7eacfaf04c03"
+          ],
+          "options": [
+            "5876d516-01c6-4a81-8e26-7fa7ade94807",
+            "5031bd87-449f-4a26-98df-ad60056de155",
+            "6256c209-1620-4fc6-9f03-7eacfaf04c03"
+          ],
+          "picked": "5031bd87-449f-4a26-98df-ad60056de155"
+        },
+        {
+          "slot": 4,
+          "pot": 3,
+          "venue": "H",
+          "eligible": [
+            "af3a8b04-0047-4ff0-9012-69b2b64b3dfb",
+            "c93c0c50-857c-41a2-ba09-37840e472532",
+            "db2fd4d7-438c-44f8-9262-cba9c1fdfbc4"
+          ],
+          "options": [
+            "af3a8b04-0047-4ff0-9012-69b2b64b3dfb",
+            "c93c0c50-857c-41a2-ba09-37840e472532",
+            "db2fd4d7-438c-44f8-9262-cba9c1fdfbc4"
+          ],
+          "picked": "db2fd4d7-438c-44f8-9262-cba9c1fdfbc4"
+        },
+        {
+          "slot": 5,
+          "pot": 3,
+          "venue": "A",
+          "eligible": [
+            "c93c0c50-857c-41a2-ba09-37840e472532"
+          ],
+          "options": [
+            "c93c0c50-857c-41a2-ba09-37840e472532"
+          ],
+          "picked": "c93c0c50-857c-41a2-ba09-37840e472532"
+        }
+      ]
+    },
+    {
+      "pot": 1,
+      "club": "f3c1aa06-44ab-4d10-9cf7-d639918699e9",
+      "ballsBefore": [
+        "242bb583-f7f4-4d4f-a979-35a2392f9766",
+        "f3c1aa06-44ab-4d10-9cf7-d639918699e9"
+      ],
+      "picks": [
+        {
+          "slot": 0,
+          "pot": 1,
+          "venue": "H",
+          "prefilled": "61e6d3ef-8487-4e75-89ed-56f28056170f"
+        },
+        {
+          "slot": 1,
+          "pot": 1,
+          "venue": "A",
+          "prefilled": "9973a931-1957-4b9a-b49b-2fbbf1929cb0"
+        },
+        {
+          "slot": 2,
+          "pot": 2,
+          "venue": "H",
+          "eligible": [
+            "5031bd87-449f-4a26-98df-ad60056de155",
+            "6256c209-1620-4fc6-9f03-7eacfaf04c03"
+          ],
+          "options": [
+            "5031bd87-449f-4a26-98df-ad60056de155",
+            "6256c209-1620-4fc6-9f03-7eacfaf04c03"
+          ],
+          "picked": "5031bd87-449f-4a26-98df-ad60056de155"
+        },
+        {
+          "slot": 3,
+          "pot": 2,
+          "venue": "A",
+          "eligible": [
+            "5876d516-01c6-4a81-8e26-7fa7ade94807",
+            "8e9f306c-6b62-464a-b712-2b781b0097e2",
+            "6256c209-1620-4fc6-9f03-7eacfaf04c03"
+          ],
+          "options": [
+            "5876d516-01c6-4a81-8e26-7fa7ade94807",
+            "8e9f306c-6b62-464a-b712-2b781b0097e2",
+            "6256c209-1620-4fc6-9f03-7eacfaf04c03"
+          ],
+          "picked": "8e9f306c-6b62-464a-b712-2b781b0097e2"
+        },
+        {
+          "slot": 4,
+          "pot": 2,
+          "venue": "A",
+          "eligible": [
+            "5876d516-01c6-4a81-8e26-7fa7ade94807",
+            "6256c209-1620-4fc6-9f03-7eacfaf04c03"
+          ],
+          "options": [
+            "6256c209-1620-4fc6-9f03-7eacfaf04c03"
+          ],
+          "picked": "6256c209-1620-4fc6-9f03-7eacfaf04c03"
+        },
+        {
+          "slot": 5,
+          "pot": 3,
+          "venue": "H",
+          "eligible": [
+            "af3a8b04-0047-4ff0-9012-69b2b64b3dfb",
+            "c93c0c50-857c-41a2-ba09-37840e472532"
+          ],
+          "options": [
+            "af3a8b04-0047-4ff0-9012-69b2b64b3dfb",
+            "c93c0c50-857c-41a2-ba09-37840e472532"
+          ],
+          "picked": "c93c0c50-857c-41a2-ba09-37840e472532"
+        }
+      ]
+    },
+    {
+      "pot": 1,
+      "club": "242bb583-f7f4-4d4f-a979-35a2392f9766",
+      "ballsBefore": [
+        "242bb583-f7f4-4d4f-a979-35a2392f9766"
+      ],
+      "picks": [
+        {
+          "slot": 0,
+          "pot": 1,
+          "venue": "H",
+          "prefilled": "9973a931-1957-4b9a-b49b-2fbbf1929cb0"
+        },
+        {
+          "slot": 1,
+          "pot": 1,
+          "venue": "A",
+          "prefilled": "61e6d3ef-8487-4e75-89ed-56f28056170f"
+        },
+        {
+          "slot": 2,
+          "pot": 2,
+          "venue": "H",
+          "eligible": [
+            "6256c209-1620-4fc6-9f03-7eacfaf04c03"
+          ],
+          "options": [
+            "6256c209-1620-4fc6-9f03-7eacfaf04c03"
+          ],
+          "picked": "6256c209-1620-4fc6-9f03-7eacfaf04c03"
+        },
+        {
+          "slot": 3,
+          "pot": 2,
+          "venue": "A",
+          "eligible": [
+            "5876d516-01c6-4a81-8e26-7fa7ade94807"
+          ],
+          "options": [
+            "5876d516-01c6-4a81-8e26-7fa7ade94807"
+          ],
+          "picked": "5876d516-01c6-4a81-8e26-7fa7ade94807"
+        },
+        {
+          "slot": 4,
+          "pot": 3,
+          "venue": "H",
+          "eligible": [
+            "af3a8b04-0047-4ff0-9012-69b2b64b3dfb"
+          ],
+          "options": [
+            "af3a8b04-0047-4ff0-9012-69b2b64b3dfb"
+          ],
+          "picked": "af3a8b04-0047-4ff0-9012-69b2b64b3dfb"
+        },
+        {
+          "slot": 5,
+          "pot": 3,
+          "venue": "A",
+          "eligible": [
+            "db2fd4d7-438c-44f8-9262-cba9c1fdfbc4"
+          ],
+          "options": [
+            "db2fd4d7-438c-44f8-9262-cba9c1fdfbc4"
+          ],
+          "picked": "db2fd4d7-438c-44f8-9262-cba9c1fdfbc4"
+        }
+      ]
+    },
+    {
+      "pot": 2,
+      "club": "5031bd87-449f-4a26-98df-ad60056de155",
+      "ballsBefore": [
+        "5876d516-01c6-4a81-8e26-7fa7ade94807",
+        "5031bd87-449f-4a26-98df-ad60056de155",
+        "8e9f306c-6b62-464a-b712-2b781b0097e2",
+        "6256c209-1620-4fc6-9f03-7eacfaf04c03"
+      ],
+      "picks": [
+        {
+          "slot": 0,
+          "pot": 1,
+          "venue": "H",
+          "prefilled": "61e6d3ef-8487-4e75-89ed-56f28056170f"
+        },
+        {
+          "slot": 1,
+          "pot": 1,
+          "venue": "A",
+          "prefilled": "9973a931-1957-4b9a-b49b-2fbbf1929cb0"
+        },
+        {
+          "slot": 2,
+          "pot": 1,
+          "venue": "A",
+          "prefilled": "f3c1aa06-44ab-4d10-9cf7-d639918699e9"
+        },
+        {
+          "slot": 3,
+          "pot": 2,
+          "venue": "H",
+          "eligible": [
+            "5876d516-01c6-4a81-8e26-7fa7ade94807",
+            "8e9f306c-6b62-464a-b712-2b781b0097e2",
+            "6256c209-1620-4fc6-9f03-7eacfaf04c03"
+          ],
+          "options": [
+            "5876d516-01c6-4a81-8e26-7fa7ade94807",
+            "8e9f306c-6b62-464a-b712-2b781b0097e2",
+            "6256c209-1620-4fc6-9f03-7eacfaf04c03"
+          ],
+          "picked": "8e9f306c-6b62-464a-b712-2b781b0097e2"
+        },
+        {
+          "slot": 4,
+          "pot": 2,
+          "venue": "A",
+          "eligible": [
+            "5876d516-01c6-4a81-8e26-7fa7ade94807",
+            "6256c209-1620-4fc6-9f03-7eacfaf04c03"
+          ],
+          "options": [
+            "5876d516-01c6-4a81-8e26-7fa7ade94807",
+            "6256c209-1620-4fc6-9f03-7eacfaf04c03"
+          ],
+          "picked": "6256c209-1620-4fc6-9f03-7eacfaf04c03"
+        },
+        {
+          "slot": 5,
+          "pot": 3,
+          "venue": "H",
+          "eligible": [
+            "af3a8b04-0047-4ff0-9012-69b2b64b3dfb",
+            "c93c0c50-857c-41a2-ba09-37840e472532",
+            "db2fd4d7-438c-44f8-9262-cba9c1fdfbc4"
+          ],
+          "options": [
+            "af3a8b04-0047-4ff0-9012-69b2b64b3dfb",
+            "c93c0c50-857c-41a2-ba09-37840e472532",
+            "db2fd4d7-438c-44f8-9262-cba9c1fdfbc4"
+          ],
+          "picked": "c93c0c50-857c-41a2-ba09-37840e472532"
+        }
+      ]
+    },
+    {
+      "pot": 2,
+      "club": "6256c209-1620-4fc6-9f03-7eacfaf04c03",
+      "ballsBefore": [
+        "5876d516-01c6-4a81-8e26-7fa7ade94807",
+        "8e9f306c-6b62-464a-b712-2b781b0097e2",
+        "6256c209-1620-4fc6-9f03-7eacfaf04c03"
+      ],
+      "picks": [
+        {
+          "slot": 0,
+          "pot": 1,
+          "venue": "H",
+          "prefilled": "9973a931-1957-4b9a-b49b-2fbbf1929cb0"
+        },
+        {
+          "slot": 1,
+          "pot": 1,
+          "venue": "H",
+          "prefilled": "f3c1aa06-44ab-4d10-9cf7-d639918699e9"
+        },
+        {
+          "slot": 2,
+          "pot": 1,
+          "venue": "A",
+          "prefilled": "242bb583-f7f4-4d4f-a979-35a2392f9766"
+        },
+        {
+          "slot": 3,
+          "pot": 2,
+          "venue": "H",
+          "prefilled": "5031bd87-449f-4a26-98df-ad60056de155"
+        },
+        {
+          "slot": 4,
+          "pot": 2,
+          "venue": "A",
+          "eligible": [
+            "5876d516-01c6-4a81-8e26-7fa7ade94807",
+            "8e9f306c-6b62-464a-b712-2b781b0097e2"
+          ],
+          "options": [
+            "5876d516-01c6-4a81-8e26-7fa7ade94807"
+          ],
+          "picked": "5876d516-01c6-4a81-8e26-7fa7ade94807"
+        },
+        {
+          "slot": 5,
+          "pot": 3,
+          "venue": "A",
+          "eligible": [
+            "af3a8b04-0047-4ff0-9012-69b2b64b3dfb",
+            "c93c0c50-857c-41a2-ba09-37840e472532",
+            "db2fd4d7-438c-44f8-9262-cba9c1fdfbc4"
+          ],
+          "options": [
+            "af3a8b04-0047-4ff0-9012-69b2b64b3dfb",
+            "c93c0c50-857c-41a2-ba09-37840e472532",
+            "db2fd4d7-438c-44f8-9262-cba9c1fdfbc4"
+          ],
+          "picked": "db2fd4d7-438c-44f8-9262-cba9c1fdfbc4"
+        }
+      ]
+    },
+    {
+      "pot": 2,
+      "club": "5876d516-01c6-4a81-8e26-7fa7ade94807",
+      "ballsBefore": [
+        "5876d516-01c6-4a81-8e26-7fa7ade94807",
+        "8e9f306c-6b62-464a-b712-2b781b0097e2"
+      ],
+      "picks": [
+        {
+          "slot": 0,
+          "pot": 1,
+          "venue": "H",
+          "prefilled": "242bb583-f7f4-4d4f-a979-35a2392f9766"
+        },
+        {
+          "slot": 1,
+          "pot": 1,
+          "venue": "A",
+          "prefilled": "9973a931-1957-4b9a-b49b-2fbbf1929cb0"
+        },
+        {
+          "slot": 2,
+          "pot": 2,
+          "venue": "H",
+          "prefilled": "6256c209-1620-4fc6-9f03-7eacfaf04c03"
+        },
+        {
+          "slot": 3,
+          "pot": 2,
+          "venue": "A",
+          "eligible": [
+            "8e9f306c-6b62-464a-b712-2b781b0097e2"
+          ],
+          "options": [
+            "8e9f306c-6b62-464a-b712-2b781b0097e2"
+          ],
+          "picked": "8e9f306c-6b62-464a-b712-2b781b0097e2"
+        },
+        {
+          "slot": 4,
+          "pot": 3,
+          "venue": "H",
+          "eligible": [
+            "af3a8b04-0047-4ff0-9012-69b2b64b3dfb",
+            "db2fd4d7-438c-44f8-9262-cba9c1fdfbc4"
+          ],
+          "options": [
+            "af3a8b04-0047-4ff0-9012-69b2b64b3dfb",
+            "db2fd4d7-438c-44f8-9262-cba9c1fdfbc4"
+          ],
+          "picked": "db2fd4d7-438c-44f8-9262-cba9c1fdfbc4"
+        },
+        {
+          "slot": 5,
+          "pot": 3,
+          "venue": "A",
+          "eligible": [
+            "af3a8b04-0047-4ff0-9012-69b2b64b3dfb",
+            "c93c0c50-857c-41a2-ba09-37840e472532"
+          ],
+          "options": [
+            "af3a8b04-0047-4ff0-9012-69b2b64b3dfb"
+          ],
+          "picked": "af3a8b04-0047-4ff0-9012-69b2b64b3dfb"
+        }
+      ]
+    },
+    {
+      "pot": 2,
+      "club": "8e9f306c-6b62-464a-b712-2b781b0097e2",
+      "ballsBefore": [
+        "8e9f306c-6b62-464a-b712-2b781b0097e2"
+      ],
+      "picks": [
+        {
+          "slot": 0,
+          "pot": 1,
+          "venue": "H",
+          "prefilled": "f3c1aa06-44ab-4d10-9cf7-d639918699e9"
+        },
+        {
+          "slot": 1,
+          "pot": 1,
+          "venue": "A",
+          "prefilled": "61e6d3ef-8487-4e75-89ed-56f28056170f"
+        },
+        {
+          "slot": 2,
+          "pot": 2,
+          "venue": "H",
+          "prefilled": "5876d516-01c6-4a81-8e26-7fa7ade94807"
+        },
+        {
+          "slot": 3,
+          "pot": 2,
+          "venue": "A",
+          "prefilled": "5031bd87-449f-4a26-98df-ad60056de155"
+        },
+        {
+          "slot": 4,
+          "pot": 3,
+          "venue": "H",
+          "eligible": [
+            "af3a8b04-0047-4ff0-9012-69b2b64b3dfb"
+          ],
+          "options": [
+            "af3a8b04-0047-4ff0-9012-69b2b64b3dfb"
+          ],
+          "picked": "af3a8b04-0047-4ff0-9012-69b2b64b3dfb"
+        },
+        {
+          "slot": 5,
+          "pot": 3,
+          "venue": "A",
+          "eligible": [
+            "c93c0c50-857c-41a2-ba09-37840e472532"
+          ],
+          "options": [
+            "c93c0c50-857c-41a2-ba09-37840e472532"
+          ],
+          "picked": "c93c0c50-857c-41a2-ba09-37840e472532"
+        }
+      ]
+    },
+    {
+      "pot": 3,
+      "club": "c93c0c50-857c-41a2-ba09-37840e472532",
+      "ballsBefore": [
+        "af3a8b04-0047-4ff0-9012-69b2b64b3dfb",
+        "c93c0c50-857c-41a2-ba09-37840e472532",
+        "db2fd4d7-438c-44f8-9262-cba9c1fdfbc4"
+      ],
+      "picks": [
+        {
+          "slot": 0,
+          "pot": 1,
+          "venue": "H",
+          "prefilled": "61e6d3ef-8487-4e75-89ed-56f28056170f"
+        },
+        {
+          "slot": 1,
+          "pot": 1,
+          "venue": "A",
+          "prefilled": "f3c1aa06-44ab-4d10-9cf7-d639918699e9"
+        },
+        {
+          "slot": 2,
+          "pot": 2,
+          "venue": "H",
+          "prefilled": "8e9f306c-6b62-464a-b712-2b781b0097e2"
+        },
+        {
+          "slot": 3,
+          "pot": 2,
+          "venue": "A",
+          "prefilled": "5031bd87-449f-4a26-98df-ad60056de155"
+        },
+        {
+          "slot": 4,
+          "pot": 3,
+          "venue": "H",
+          "eligible": [
+            "af3a8b04-0047-4ff0-9012-69b2b64b3dfb",
+            "db2fd4d7-438c-44f8-9262-cba9c1fdfbc4"
+          ],
+          "options": [
+            "af3a8b04-0047-4ff0-9012-69b2b64b3dfb",
+            "db2fd4d7-438c-44f8-9262-cba9c1fdfbc4"
+          ],
+          "picked": "db2fd4d7-438c-44f8-9262-cba9c1fdfbc4"
+        },
+        {
+          "slot": 5,
+          "pot": 3,
+          "venue": "A",
+          "eligible": [
+            "af3a8b04-0047-4ff0-9012-69b2b64b3dfb"
+          ],
+          "options": [
+            "af3a8b04-0047-4ff0-9012-69b2b64b3dfb"
+          ],
+          "picked": "af3a8b04-0047-4ff0-9012-69b2b64b3dfb"
+        }
+      ]
+    },
+    {
+      "pot": 3,
+      "club": "db2fd4d7-438c-44f8-9262-cba9c1fdfbc4",
+      "ballsBefore": [
+        "af3a8b04-0047-4ff0-9012-69b2b64b3dfb",
+        "db2fd4d7-438c-44f8-9262-cba9c1fdfbc4"
+      ],
+      "picks": [
+        {
+          "slot": 0,
+          "pot": 1,
+          "venue": "H",
+          "prefilled": "242bb583-f7f4-4d4f-a979-35a2392f9766"
+        },
+        {
+          "slot": 1,
+          "pot": 1,
+          "venue": "A",
+          "prefilled": "61e6d3ef-8487-4e75-89ed-56f28056170f"
+        },
+        {
+          "slot": 2,
+          "pot": 2,
+          "venue": "H",
+          "prefilled": "6256c209-1620-4fc6-9f03-7eacfaf04c03"
+        },
+        {
+          "slot": 3,
+          "pot": 2,
+          "venue": "A",
+          "prefilled": "5876d516-01c6-4a81-8e26-7fa7ade94807"
+        },
+        {
+          "slot": 4,
+          "pot": 3,
+          "venue": "H",
+          "eligible": [
+            "af3a8b04-0047-4ff0-9012-69b2b64b3dfb"
+          ],
+          "options": [
+            "af3a8b04-0047-4ff0-9012-69b2b64b3dfb"
+          ],
+          "picked": "af3a8b04-0047-4ff0-9012-69b2b64b3dfb"
+        },
+        {
+          "slot": 5,
+          "pot": 3,
+          "venue": "A",
+          "prefilled": "c93c0c50-857c-41a2-ba09-37840e472532"
+        }
+      ]
+    },
+    {
+      "pot": 3,
+      "club": "af3a8b04-0047-4ff0-9012-69b2b64b3dfb",
+      "ballsBefore": [
+        "af3a8b04-0047-4ff0-9012-69b2b64b3dfb"
+      ],
+      "picks": [
+        {
+          "slot": 0,
+          "pot": 1,
+          "venue": "H",
+          "prefilled": "9973a931-1957-4b9a-b49b-2fbbf1929cb0"
+        },
+        {
+          "slot": 1,
+          "pot": 1,
+          "venue": "A",
+          "prefilled": "242bb583-f7f4-4d4f-a979-35a2392f9766"
+        },
+        {
+          "slot": 2,
+          "pot": 2,
+          "venue": "H",
+          "prefilled": "5876d516-01c6-4a81-8e26-7fa7ade94807"
+        },
+        {
+          "slot": 3,
+          "pot": 2,
+          "venue": "A",
+          "prefilled": "8e9f306c-6b62-464a-b712-2b781b0097e2"
+        },
+        {
+          "slot": 4,
+          "pot": 3,
+          "venue": "H",
+          "prefilled": "c93c0c50-857c-41a2-ba09-37840e472532"
+        },
+        {
+          "slot": 5,
+          "pot": 3,
+          "venue": "A",
+          "prefilled": "db2fd4d7-438c-44f8-9262-cba9c1fdfbc4"
+        }
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "home": "9973a931-1957-4b9a-b49b-2fbbf1929cb0",
+      "away": "f3c1aa06-44ab-4d10-9cf7-d639918699e9"
+    },
+    {
+      "home": "242bb583-f7f4-4d4f-a979-35a2392f9766",
+      "away": "9973a931-1957-4b9a-b49b-2fbbf1929cb0"
+    },
+    {
+      "home": "9973a931-1957-4b9a-b49b-2fbbf1929cb0",
+      "away": "5876d516-01c6-4a81-8e26-7fa7ade94807"
+    },
+    {
+      "home": "9973a931-1957-4b9a-b49b-2fbbf1929cb0",
+      "away": "5031bd87-449f-4a26-98df-ad60056de155"
+    },
+    {
+      "home": "6256c209-1620-4fc6-9f03-7eacfaf04c03",
+      "away": "9973a931-1957-4b9a-b49b-2fbbf1929cb0"
+    },
+    {
+      "home": "af3a8b04-0047-4ff0-9012-69b2b64b3dfb",
+      "away": "9973a931-1957-4b9a-b49b-2fbbf1929cb0"
+    },
+    {
+      "home": "61e6d3ef-8487-4e75-89ed-56f28056170f",
+      "away": "242bb583-f7f4-4d4f-a979-35a2392f9766"
+    },
+    {
+      "home": "f3c1aa06-44ab-4d10-9cf7-d639918699e9",
+      "away": "61e6d3ef-8487-4e75-89ed-56f28056170f"
+    },
+    {
+      "home": "61e6d3ef-8487-4e75-89ed-56f28056170f",
+      "away": "8e9f306c-6b62-464a-b712-2b781b0097e2"
+    },
+    {
+      "home": "5031bd87-449f-4a26-98df-ad60056de155",
+      "away": "61e6d3ef-8487-4e75-89ed-56f28056170f"
+    },
+    {
+      "home": "61e6d3ef-8487-4e75-89ed-56f28056170f",
+      "away": "db2fd4d7-438c-44f8-9262-cba9c1fdfbc4"
+    },
+    {
+      "home": "c93c0c50-857c-41a2-ba09-37840e472532",
+      "away": "61e6d3ef-8487-4e75-89ed-56f28056170f"
+    },
+    {
+      "home": "f3c1aa06-44ab-4d10-9cf7-d639918699e9",
+      "away": "5031bd87-449f-4a26-98df-ad60056de155"
+    },
+    {
+      "home": "8e9f306c-6b62-464a-b712-2b781b0097e2",
+      "away": "f3c1aa06-44ab-4d10-9cf7-d639918699e9"
+    },
+    {
+      "home": "6256c209-1620-4fc6-9f03-7eacfaf04c03",
+      "away": "f3c1aa06-44ab-4d10-9cf7-d639918699e9"
+    },
+    {
+      "home": "f3c1aa06-44ab-4d10-9cf7-d639918699e9",
+      "away": "c93c0c50-857c-41a2-ba09-37840e472532"
+    },
+    {
+      "home": "242bb583-f7f4-4d4f-a979-35a2392f9766",
+      "away": "6256c209-1620-4fc6-9f03-7eacfaf04c03"
+    },
+    {
+      "home": "5876d516-01c6-4a81-8e26-7fa7ade94807",
+      "away": "242bb583-f7f4-4d4f-a979-35a2392f9766"
+    },
+    {
+      "home": "242bb583-f7f4-4d4f-a979-35a2392f9766",
+      "away": "af3a8b04-0047-4ff0-9012-69b2b64b3dfb"
+    },
+    {
+      "home": "db2fd4d7-438c-44f8-9262-cba9c1fdfbc4",
+      "away": "242bb583-f7f4-4d4f-a979-35a2392f9766"
+    },
+    {
+      "home": "5031bd87-449f-4a26-98df-ad60056de155",
+      "away": "8e9f306c-6b62-464a-b712-2b781b0097e2"
+    },
+    {
+      "home": "6256c209-1620-4fc6-9f03-7eacfaf04c03",
+      "away": "5031bd87-449f-4a26-98df-ad60056de155"
+    },
+    {
+      "home": "5031bd87-449f-4a26-98df-ad60056de155",
+      "away": "c93c0c50-857c-41a2-ba09-37840e472532"
+    },
+    {
+      "home": "5876d516-01c6-4a81-8e26-7fa7ade94807",
+      "away": "6256c209-1620-4fc6-9f03-7eacfaf04c03"
+    },
+    {
+      "home": "db2fd4d7-438c-44f8-9262-cba9c1fdfbc4",
+      "away": "6256c209-1620-4fc6-9f03-7eacfaf04c03"
+    },
+    {
+      "home": "8e9f306c-6b62-464a-b712-2b781b0097e2",
+      "away": "5876d516-01c6-4a81-8e26-7fa7ade94807"
+    },
+    {
+      "home": "5876d516-01c6-4a81-8e26-7fa7ade94807",
+      "away": "db2fd4d7-438c-44f8-9262-cba9c1fdfbc4"
+    },
+    {
+      "home": "af3a8b04-0047-4ff0-9012-69b2b64b3dfb",
+      "away": "5876d516-01c6-4a81-8e26-7fa7ade94807"
+    },
+    {
+      "home": "8e9f306c-6b62-464a-b712-2b781b0097e2",
+      "away": "af3a8b04-0047-4ff0-9012-69b2b64b3dfb"
+    },
+    {
+      "home": "c93c0c50-857c-41a2-ba09-37840e472532",
+      "away": "8e9f306c-6b62-464a-b712-2b781b0097e2"
+    },
+    {
+      "home": "c93c0c50-857c-41a2-ba09-37840e472532",
+      "away": "db2fd4d7-438c-44f8-9262-cba9c1fdfbc4"
+    },
+    {
+      "home": "af3a8b04-0047-4ff0-9012-69b2b64b3dfb",
+      "away": "c93c0c50-857c-41a2-ba09-37840e472532"
+    },
+    {
+      "home": "db2fd4d7-438c-44f8-9262-cba9c1fdfbc4",
+      "away": "af3a8b04-0047-4ff0-9012-69b2b64b3dfb"
+    }
+  ]
+}
