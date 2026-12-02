@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Check } from "lucide-react";
 import { TeamCrest } from "@/components/public/team-crest";
+import { VenuePill } from "@/components/public/venue-pill";
 import { cn } from "@/lib/utils";
 import { clubGames, type PublicDraw, type Venue } from "../public";
 import { chipState, GAMES_PER_CLUB, type ChipState, type Frame } from "../timeline";
@@ -317,20 +318,6 @@ function Cycler({
     <span className="flex min-w-0 items-center gap-3 opacity-60" aria-hidden="true">
       <TeamCrest name={name} logoUrl={teams[id]?.logoUrl} size={40} className="shrink-0" />
       <span className="truncate font-display text-subtitle text-fg-muted">{name}</span>
-    </span>
-  );
-}
-
-export function VenuePill({ venue }: { venue: Venue }) {
-  return (
-    <span
-      title={venue === "H" ? "Home" : "Away"}
-      className={cn(
-        "grid size-5 shrink-0 place-items-center rounded text-[0.75rem] font-bold",
-        venue === "H" ? "bg-success/15 text-badge-success-fg" : "bg-comp-vpl/15 text-badge-vpl-fg",
-      )}
-    >
-      {venue}
     </span>
   );
 }

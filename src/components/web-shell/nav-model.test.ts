@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
+import { BRACKETS, bracketHref } from "@/features/bracket/record";
 import { DRAWS } from "@/features/draw/record";
 import {
   MORE_LINKS,
   SITE_GROUPS,
+  VCC_BRACKET,
   VCL_DRAW,
   activeClubs,
   archivePin,
@@ -114,6 +116,14 @@ describe("VCL_DRAW", () => {
     expect(MORE_LINKS).toContain(VCL_DRAW);
     expect(SITE_GROUPS.flatMap((g) => g.links)).toContain(VCL_DRAW);
     expect(DRAWS.map((d) => `/competitions/${d.competition.slug}/draw`)).toContain(VCL_DRAW.href);
+  });
+});
+
+describe("VCC_BRACKET", () => {
+  it("is in the More menu and the phone menu, and points at a recorded bracket", () => {
+    expect(MORE_LINKS).toContain(VCC_BRACKET);
+    expect(SITE_GROUPS.flatMap((g) => g.links)).toContain(VCC_BRACKET);
+    expect(BRACKETS.map((b) => bracketHref(b.competition.slug))).toContain(VCC_BRACKET.href);
   });
 });
 

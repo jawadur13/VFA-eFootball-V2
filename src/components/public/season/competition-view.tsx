@@ -5,6 +5,7 @@ import { getCompetitionMatches } from "@/server/public/matches";
 import { getCompetitionTables } from "@/server/public/standings";
 import { COMPETITION_META, FORMAT_LABEL } from "@/lib/competitions";
 import { games, isLeg } from "@/lib/tie";
+import { bracketColumns } from "@/lib/bracket-rounds";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { StandingsTable } from "@/components/public/standings-table";
@@ -28,13 +29,13 @@ export async function CompetitionView({
   competition,
   seasonName,
   archived,
-  drawHref,
+  explainer,
 }: {
   competition: Competition;
   seasonName: string;
   archived: boolean;
-  /** The replay of this competition's draw, when one was recorded (src/features/draw). */
-  drawHref?: string;
+  /** The page that shows how this competition's line-up came about: its draw or its bracket. */
+  explainer?: { href: string; title: string; text: string };
 }) {
   const meta = COMPETITION_META[competition.code];
   const [stages, matches, tables, award, seasonHonours, finals] = await Promise.all([
@@ -60,27 +61,25 @@ export async function CompetitionView({
   const results = played.filter((m) => m.status === "played");
 
   const knockoutStages = stages.filter((s) => s.type === "knockout");
-  const bracketStages = knockoutStages.map((stage) => ({
-    name: stage.name,
-    // The bracket's nodes: a tie is one, and so is a single-match round. A leg
-    // is not — it is half of a node already drawn.
-    matches: matches
-      .filter((m) => m.stageId === stage.id && !isLeg(m))
-      .map<BracketMatch>((m) => ({
-        id: m.id,
-        bracketSlot: m.bracketSlot,
-        stageName: stage.name,
-        homeName: m.homeName,
-        awayName: m.awayName,
-        homeLogo: m.homeLogo,
-        awayLogo: m.awayLogo,
-        homeScore: m.homeScore,
-        awayScore: m.awayScore,
-        winnerTeamId: m.winnerTeamId,
-        homeTeamId: m.homeTeamId,
-        awayTeamId: m.awayTeamId,
-        status: m.status,
-      })),
+  // The bracket's nodes: a tie is one, and so is a single-match round. A leg
+  // is not — it is half of a node already drawn.
+  const nodes = matches.filter((m) => !isLeg(m));
+  const bracketStages = bracketColumns(knockoutStages, nodes).map((column) => ({
+    name: column.name,
+    matches: column.matches.map<BracketMatch>((m) => ({
+      id: m.id,
+      bracketSlot: m.bracketSlot,
+      homeName: m.homeName,
+      awayName: m.awayName,
+      homeLogo: m.homeLogo,
+      awayLogo: m.awayLogo,
+      homeScore: m.homeScore,
+      awayScore: m.awayScore,
+      winnerTeamId: m.winnerTeamId,
+      homeTeamId: m.homeTeamId,
+      awayTeamId: m.awayTeamId,
+      status: m.status,
+    })),
   }));
 
   const showTables = competition.format !== "knockout";
@@ -143,18 +142,16 @@ export async function CompetitionView({
         </Link>
       ) : null}
 
-      {drawHref ? (
+      {explainer ? (
         <Link
-          href={drawHref}
+          href={explainer.href}
           style={{ ["--comp" as string]: meta.accentVar }}
           className="comp-wash flex flex-wrap items-center gap-3 rounded-xl bg-bg-elev p-4 shadow-e1 transition-colors hover:bg-bg-hover"
         >
           <PlayCircle className="size-6 shrink-0 text-[color:var(--comp)]" aria-hidden="true" />
           <span className="flex min-w-0 flex-col">
-            <span className="text-subtitle font-display text-fg">Watch the draw</span>
-            <span className="text-small text-fg-muted">
-              The league phase draw, step by step, and every club&apos;s six opponents.
-            </span>
+            <span className="text-subtitle font-display text-fg">{explainer.title}</span>
+            <span className="text-small text-fg-muted">{explainer.text}</span>
           </span>
           <span className="ml-auto text-body text-accent-blue" aria-hidden="true">
             →

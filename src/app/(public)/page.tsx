@@ -20,7 +20,7 @@ import { MatchCard } from "@/components/public/match-card";
 import { StandingsTable } from "@/components/public/standings-table";
 import { EmptyState } from "@/components/public/empty-state";
 import { COMPETITION_META } from "@/lib/competitions";
-import { Trophy } from "lucide-react";
+import { Network, Shuffle, Trophy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { DEFAULT_OG_IMAGE, OG_BASE } from "@/lib/og";
@@ -39,7 +39,8 @@ import { getFriendlyData } from "@/server/public/friendlies";
 import { homeFriendlies } from "@/lib/friendlies";
 import { sponsorShown, storeShown } from "@/lib/sponsor";
 import { DRAWS } from "@/features/draw/record";
-import { DrawHomeBanner } from "@/features/draw/components/DrawHomeBanner";
+import { bracketHref, BRACKETS } from "@/features/bracket/record";
+import { HomeLinkBanner } from "@/components/public/home-link-banner";
 
 /**
  * The headline partner, Cashly: a full-width row right under the hero (and the
@@ -107,6 +108,8 @@ export default async function Home() {
 
   // The league snapshot needs the competition list first; chain it inside the
   // batch rather than after it, so it does not wait for everything else.
+  const draws = DRAWS.filter((d) => d.season.number === season.number);
+  const brackets = BRACKETS.filter((b) => b.season.number === season.number);
   const competitionsPromise = listCompetitions(season.id);
   const vplTablesPromise = competitionsPromise.then((all) => {
     const vpl = all.find((c) => c.code === "VPL");
@@ -197,10 +200,33 @@ export default async function Home() {
           lead={lead}
         />
 
-        {/* A draw recorded for this season: the way in to its replay. */}
-        {DRAWS.filter((d) => d.season.number === season.number).map((d) => (
-          <DrawHomeBanner key={d.competition.slug} draw={d} />
-        ))}
+        {/* How this season's cups were drawn up: each one's own page. */}
+        {draws.length + brackets.length > 0 ? (
+          <div className="grid gap-4 lg:auto-cols-fr lg:grid-flow-col">
+            {draws.map((d) => (
+              <HomeLinkBanner
+                key={d.competition.slug}
+                href={`/competitions/${d.competition.slug}/draw`}
+                accent="var(--comp-vcl)"
+                icon={Shuffle}
+                title={`${d.competition.code} ${d.season.name} draw`}
+                text={`Watch the ${d.competition.name} draw step by step, and see every club's six opponents.`}
+                cta="Watch the draw"
+              />
+            ))}
+            {brackets.map((b) => (
+              <HomeLinkBanner
+                key={b.competition.slug}
+                href={bracketHref(b.competition.slug)}
+                accent="var(--comp-vcc)"
+                icon={Network}
+                title={`${b.competition.code} ${b.season.name} bracket`}
+                text={`See how the ${b.competition.name} line-up was made, and every club's road to the Final.`}
+                cta="See the bracket"
+              />
+            ))}
+          </div>
+        ) : null}
 
         <AuctionAnnouncement />
 

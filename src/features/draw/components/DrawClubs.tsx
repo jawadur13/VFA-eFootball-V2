@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { TeamCrest } from "@/components/public/team-crest";
+import { VenuePill } from "@/components/public/venue-pill";
 import { clubGames, type PublicDraw } from "../public";
-import { VenuePill } from "./DrawStage";
 import type { DrawTeams } from "./types";
 
 /** Club by club: each club's six opponents, home then away. */
