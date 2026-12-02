@@ -74,12 +74,12 @@ Each step of the draw, including the clubs in the bowl for each slot and the clu
 - **Club by club:** each club's six opponents are listed below the replay. The list stays folded until the replay ends or a visitor asks for it, so it does not spoil the replay.
 - **Link:** the VCL page links to the replay ("Watch the draw").
 
-Matchdays and Gameweeks are scheduled separately, after the draw.
+The Gameweeks were set separately, after the draw: [season-09-gameweeks.md](season-09-gameweeks.md).
 
 ## Database and rulebook (1 Dec 2026)
 At the owner's request, scripts made both writes below. Each ran in one transaction, after a dry run in `begin … rollback`, and both are in the audit log.
 - **VCL Season 09:**
   - The 11 clubs were added, with no seed: the seeding stays internal.
-  - A "League Phase" (swiss) stage was added, with the 33 drawn fixtures. The fixtures have no round or Gameweek yet, so they are hidden on /fixtures and show on the VCL page.
+  - A "League Phase" (swiss) stage was added, with the 33 drawn fixtures. The fixtures have no round. They were given Gameweeks 2 to 7 and 9 later on 2 Dec ([season-09-gameweeks.md](season-09-gameweeks.md)).
   - The competition went from draft to active.
 - **Rulebook 4.4:** "There are no pots." was removed, and nothing was added, so the balancing stays behind the scenes. The section now says the fixtures are drawn at random by the VFA Swiss Draw Algorithm, and that the algorithm satisfies every requirement.
