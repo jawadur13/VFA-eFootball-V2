@@ -20,6 +20,12 @@ export const VCL_DRAW: NavLink = {
   label: "VCL draw",
   hint: "Season 09 Champions League draw",
 };
+/** How Season 09's Crown Cup bracket was made (src/features/bracket). */
+export const VCC_BRACKET: NavLink = {
+  href: "/competitions/vfa-crown-cup/bracket",
+  label: "VCC bracket",
+  hint: "How the Crown Cup line-up was made",
+};
 
 /** The Matches mega menu. */
 export const MATCHES_LINKS: NavLink[] = [
@@ -48,6 +54,7 @@ export const CLUBS_LINKS: NavLink[] = [
 /** What is left for "More" at lg and up (the auction entry is added to it). */
 export const MORE_LINKS: NavLink[] = [
   VCL_DRAW,
+  VCC_BRACKET,
   TRANSFER_WINDOW,
   { href: "/competitions", label: "Competitions", hint: "The four VFA competitions" },
   { href: "/rules", label: "Rules", hint: "How competitions are run" },
@@ -72,6 +79,7 @@ export const SITE_GROUPS: NavGroup[] = [
       { href: "/managers", label: "Managers" },
       NEWS,
       VCL_DRAW,
+      VCC_BRACKET,
       TRANSFER_WINDOW,
       { href: "/rules", label: "Rules & regulations" },
       { href: "/seasons", label: "Season archive" },

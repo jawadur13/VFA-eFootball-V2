@@ -11,7 +11,6 @@ import { defaultRoundIndex, shortRoundLabel } from "@/lib/bracket-rounds";
 export type BracketMatch = {
   id: string;
   bracketSlot: string | null;
-  stageName: string;
   homeName: string | null;
   awayName: string | null;
   homeLogo: string | null;
@@ -56,7 +55,7 @@ function Side({
 }
 
 /**
- * Knockout bracket rendered as columns of ties grouped by stage order.
+ * Knockout bracket rendered as columns of ties, one per round (`bracketColumns`).
  *
  * From `sm` up every round is a column in a scroll region that can be focused
  * and scrolled with the arrow keys, with a fade on its right edge while there
@@ -90,7 +89,7 @@ export function Bracket({
       >
         {stages.map((stage, index) => (
           <button
-            key={stage.name}
+            key={index}
             type="button"
             aria-pressed={index === current}
             aria-label={stage.name}
@@ -116,7 +115,7 @@ export function Bracket({
         >
           {stages.map((stage, index) => (
             <div
-              key={stage.name}
+              key={index}
               className={cn(
                 "min-w-0 flex-col gap-3 sm:flex sm:min-w-56",
                 index === current ? "flex w-full sm:w-auto" : "hidden",

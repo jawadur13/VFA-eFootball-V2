@@ -1,3 +1,4 @@
+import type { ReplayFrame } from "@/components/public/replay-frame";
 import type { PublicDraw, Venue } from "./public";
 
 /*
@@ -11,14 +12,8 @@ export type FrameKind = "intro" | "ball" | "drawing" | "pick" | "complete";
 
 export type Known = { opponent: string; venue: Venue };
 
-export type Frame = {
+export type Frame = ReplayFrame & {
   kind: FrameKind;
-  /** How long the frame holds at 1× before the next one. */
-  durationMs: number;
-  caption: string;
-  detail: string | null;
-  /** A labelled point on the timeline (the start, each club ball, the end). */
-  marker: { label: string; club: string | null } | null;
   /** Club balls out of the bowl so far, the current one included. */
   balls: readonly string[];
   /** The club on the card. */

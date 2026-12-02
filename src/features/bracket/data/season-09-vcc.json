@@ -1,0 +1,94 @@
+{
+  "competition": {
+    "name": "VFA Crown Cup",
+    "slug": "vfa-crown-cup",
+    "code": "VCC"
+  },
+  "season": {
+    "number": 9,
+    "name": "Season 09"
+  },
+  "seededBy": {
+    "season": "Season 08",
+    "table": "Premier League"
+  },
+  "clubs": [
+    {
+      "id": "61e6d3ef-8487-4e75-89ed-56f28056170f",
+      "name": "Blaze Dominion FC",
+      "slug": "blaze-dominion-fc",
+      "seed": 1,
+      "finish": 1
+    },
+    {
+      "id": "242bb583-f7f4-4d4f-a979-35a2392f9766",
+      "name": "NR Elite",
+      "slug": "nr-elite",
+      "seed": 2,
+      "finish": 2
+    },
+    {
+      "id": "9973a931-1957-4b9a-b49b-2fbbf1929cb0",
+      "name": "Astral Warriors",
+      "slug": "astral-warriors",
+      "seed": 3,
+      "finish": 3
+    },
+    {
+      "id": "f3c1aa06-44ab-4d10-9cf7-d639918699e9",
+      "name": "Invincible Gunners",
+      "slug": "invincible-gunners",
+      "seed": 4,
+      "finish": 5
+    },
+    {
+      "id": "5876d516-01c6-4a81-8e26-7fa7ade94807",
+      "name": "FC Vengeance",
+      "slug": "fc-vengeance",
+      "seed": 5,
+      "finish": 6
+    },
+    {
+      "id": "5031bd87-449f-4a26-98df-ad60056de155",
+      "name": "Mystic Spyder",
+      "slug": "mystic-spyder",
+      "seed": 6,
+      "finish": 7
+    },
+    {
+      "id": "8e9f306c-6b62-464a-b712-2b781b0097e2",
+      "name": "Scarlet Shield XI",
+      "slug": "scarlet-shield-xi",
+      "seed": 7,
+      "finish": 8
+    },
+    {
+      "id": "6256c209-1620-4fc6-9f03-7eacfaf04c03",
+      "name": "Wretchedly Terrible FC",
+      "slug": "wretchedly-terrible-fc",
+      "seed": 8,
+      "finish": 9
+    },
+    {
+      "id": "af3a8b04-0047-4ff0-9012-69b2b64b3dfb",
+      "name": "Beast Era FC",
+      "slug": "beast-era-fc",
+      "seed": 9,
+      "finish": 10
+    },
+    {
+      "id": "c93c0c50-857c-41a2-ba09-37840e472532",
+      "name": "The Destroyers FC",
+      "slug": "the-destroyers-fc",
+      "seed": 10,
+      "finish": 12
+    },
+    {
+      "id": "db2fd4d7-438c-44f8-9262-cba9c1fdfbc4",
+      "name": "RAVENIX",
+      "slug": "ravenix",
+      "seed": 11,
+      "finish": null
+    }
+  ]
+}

@@ -10,6 +10,7 @@ import { Breadcrumbs } from "@/components/web-shell/breadcrumbs";
 import { OG_BASE } from "@/lib/og";
 import { appIcon } from "@/lib/app-icon";
 import { findDraw } from "@/features/draw/record";
+import { bracketHref, findBracket } from "@/features/bracket/record";
 
 /** The live season's competitions; the archive has its own route. */
 export async function generateStaticParams() {
@@ -38,6 +39,23 @@ export async function generateMetadata({
     icons: { icon: competition ? `/icons/${competition.slug}.png` : appIcon("icon.png") },
     openGraph: { ...OG_BASE, title, description, type: "website" },
   };
+}
+
+/** The page that shows how the line-up came about, when there is one. */
+function explainerFor(seasonNumber: number, slug: string) {
+  if (findDraw(seasonNumber, slug))
+    return {
+      href: `/competitions/${slug}/draw`,
+      title: "Watch the draw",
+      text: "The league phase draw, step by step, and every club's six opponents.",
+    };
+  if (findBracket(seasonNumber, slug))
+    return {
+      href: bracketHref(slug),
+      title: "How the bracket was made",
+      text: "The seeding, the byes and every tie, step by step, and each club's road to the Final.",
+    };
+  return undefined;
 }
 
 export default async function CompetitionHubPage({
@@ -70,7 +88,7 @@ export default async function CompetitionHubPage({
           competition={competition}
           seasonName={season.name}
           archived={false}
-          drawHref={findDraw(season.number, slug) ? `/competitions/${slug}/draw` : undefined}
+          explainer={explainerFor(season.number, slug)}
         />
       </>
     </PageContainer>
