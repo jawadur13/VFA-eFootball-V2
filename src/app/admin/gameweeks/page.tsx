@@ -12,7 +12,8 @@ import { GameweekDialog } from "./gameweek-dialog";
 import { MakeCurrentButton, ScrollToCurrent } from "./make-current";
 import { deleteGameweek } from "./actions";
 import { PageHeader } from "@/components/ui/page-header";
-import { formatLeague } from "@/lib/league-time";
+import { deadlineText } from "@/lib/priority-time";
+import { PriorityTimeDialog } from "./priority-time-dialog";
 import { statusLabel } from "@/lib/labels";
 
 export const metadata = { title: "Gameweeks" };
@@ -79,8 +80,6 @@ export default async function AdminGameweeksPage() {
     byGameweek.set(match.gameweek_id, tally);
   }
 
-  const formatDeadline = (iso: string) =>
-    formatLeague(iso, "datetime");
 
   return (
     <div className="flex flex-col gap-6">
@@ -96,6 +95,20 @@ export default async function AdminGameweeksPage() {
         }
         action={<GameweekDialog />}
       />
+
+      <Card>
+        <CardContent className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <p className="text-body text-fg-muted">
+            <span className="font-semibold text-fg">Priority time:</span>{" "}
+            {season.priority_minutes > 0
+              ? `the last ${season.priority_minutes} minutes before every deadline. A match not played by then must be started in it.`
+              : "off."}
+          </p>
+          {can(actor, "season.manage") ? (
+            <PriorityTimeDialog minutes={season.priority_minutes} />
+          ) : null}
+        </CardContent>
+      </Card>
 
       {!gameweeks || gameweeks.length === 0 ? (
         <EmptyState>No Gameweeks yet. Add the first one with New Gameweek.</EmptyState>
@@ -134,7 +147,7 @@ export default async function AdminGameweeksPage() {
                       {statusLabel(gameweek.status)}
                     </Badge>
                     <span className="text-body font-normal text-fg-subtle">
-                      Deadline {formatDeadline(gameweek.deadline)}
+                      Deadline {deadlineText(gameweek.deadline, season.priority_minutes)}
                     </span>
                   </CardTitle>
                   <div className="flex items-center gap-1">

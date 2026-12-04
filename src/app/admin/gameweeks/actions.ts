@@ -7,6 +7,7 @@ import { writeAudit } from "@/server/audit";
 import { guarded, ok, fail, isUniqueViolation, type ActionResult, dbFail, dbMessage } from "@/server/admin/shared";
 import { getCurrentSeason } from "@/server/public/seasons";
 import { parseLeagueLocal } from "@/lib/league-time";
+import { MAX_PRIORITY_MINUTES, parsePriorityMinutes } from "@/lib/priority-time";
 
 function revalidateGameweeks() {
   invalidate(["gameweeks"], ["/admin/gameweeks", "/schedule", "/"]);
@@ -212,6 +213,51 @@ export async function deleteGameweek(
       before,
     });
     revalidateGameweeks();
+    return ok;
+  });
+}
+
+/**
+ * How long priority time is: the last minutes before every deadline this season.
+ *
+ * It is a column of the season, so it takes `season.manage`, not the
+ * `gameweeks.manage` the rest of this file asks for; the row policy does too.
+ */
+export async function setPriorityMinutes(
+  _prev: ActionResult,
+  formData: FormData,
+): Promise<ActionResult> {
+  return guarded(async () => {
+    const actor = await requireCapability("season.manage");
+    const supabase = await authedClient();
+
+    const minutes = parsePriorityMinutes(String(formData.get("priority_minutes") ?? ""));
+    if (minutes === null)
+      return fail(`Priority time must be a whole number of minutes, from 0 to ${MAX_PRIORITY_MINUTES}.`);
+
+    const { data: before, error: readError } = await supabase
+      .from("seasons")
+      .select("id, priority_minutes")
+      .eq("status", "active")
+      .maybeSingle();
+    if (readError) return dbFail(readError);
+    if (!before) return fail("There is no active season.");
+    if (before.priority_minutes === minutes) return ok;
+
+    const { error } = await supabase
+      .from("seasons")
+      .update({ priority_minutes: minutes })
+      .eq("id", before.id);
+    if (error) return dbFail(error);
+
+    await writeAudit(actor, {
+      action: "gameweek.priority_time",
+      entity: "seasons",
+      entityId: before.id,
+      before: { priority_minutes: before.priority_minutes },
+      after: { priority_minutes: minutes },
+    });
+    invalidate(["seasons"], ["/admin/gameweeks", "/schedule", "/matchday", "/"]);
     return ok;
   });
 }
