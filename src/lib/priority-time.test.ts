@@ -6,10 +6,10 @@ const DEADLINE = "2026-12-04T17:59:00+00:00";
 const at = (time: string) => new Date(`2026-12-04T${time}+06:00`).getTime();
 
 describe("priorityWindow", () => {
-  it("is the last minutes before the deadline, in Dhaka time", () =>
-    expect(priorityWindow(DEADLINE, 25)).toEqual({ from: "23:34", to: "23:59" }));
+  it("is the last minutes before the deadline, on its day, in Dhaka time", () =>
+    expect(priorityWindow(DEADLINE, 25)).toEqual({ day: "4 Dec 2026", from: "23:34", to: "23:59" }));
   it("can begin the day before", () =>
-    expect(priorityWindow("2026-12-04T18:10:00Z", 25)).toEqual({ from: "23:45", to: "00:10" }));
+    expect(priorityWindow("2026-12-04T18:10:00Z", 25)).toEqual({ day: "4 Dec 2026", from: "23:45", to: "00:10" }));
   it("is nothing when it is turned off or the deadline is not a time", () => {
     expect(priorityWindow(DEADLINE, 0)).toBeNull();
     expect(priorityWindow("soon", 25)).toBeNull();

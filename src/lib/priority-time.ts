@@ -13,12 +13,22 @@ import { formatLeague } from "./league-time";
 /** Also the database's limit (0058). */
 export const MAX_PRIORITY_MINUTES = 240;
 
-/** "23:34" to "23:59" in Dhaka time, or null when there is no priority time. */
-export function priorityWindow(deadline: string, minutes: number): { from: string; to: string } | null {
+/**
+ * "23:34" to "23:59" in Dhaka time, or null when there is no priority time.
+ *
+ * `day` is the day it begins. It comes once a Gameweek, and the times alone
+ * read as if it came every evening.
+ */
+export function priorityWindow(
+  deadline: string,
+  minutes: number,
+): { day: string; from: string; to: string } | null {
   const end = new Date(deadline).getTime();
   if (Number.isNaN(end) || !(minutes > 0)) return null;
+  const start = new Date(end - minutes * 60_000);
   return {
-    from: formatLeague(new Date(end - minutes * 60_000), "time"),
+    day: formatLeague(start, "date"),
+    from: formatLeague(start, "time"),
     to: formatLeague(new Date(end), "time"),
   };
 }

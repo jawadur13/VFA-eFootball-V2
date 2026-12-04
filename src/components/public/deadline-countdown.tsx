@@ -150,7 +150,7 @@ export function DeadlineCountdown({
           </span>
         ) : (
           <span className="text-small text-fg-muted">
-            Priority time {priorityTime.from}–{priorityTime.to}
+            Priority time {priorityTime.day}, {priorityTime.from}–{priorityTime.to}
           </span>
         )
       ) : null}
