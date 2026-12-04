@@ -14,7 +14,12 @@ With a deadline of 23:59 and 25 minutes, priority time is 23:34 to 23:59.
 
 A manager is active by posting in the official group during priority time, mentioning the opponent, and being ready to play. Earlier messages do not count.
 
-The deadline is therefore the latest time to **start** a match. The rulebook says the same under "Match Scheduling & Deadlines".
+The deadline is therefore the latest time to **start** a match. The rulebook says the same in 10.8, "Priority Time".
+
+Three older rules did not fit and were changed on 5 Dec, at the owner's request:
+- **Final Day Scheduling** is gone. It asked for an exact time to be agreed the day before, which a match played in priority time does not have.
+- **Failure to Appear:** missing an agreed time no longer decides a result. The match stays open until the deadline, and then priority time decides.
+- **Inactive Managers:** the lines about earlier efforts to arrange the match are gone, since only activity in priority time counts.
 
 ## On the site
 - **Nothing is enforced.** The site shows the time and enters no result, as with the deadline itself (D6). An admin enters forfeits by hand.

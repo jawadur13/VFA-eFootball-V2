@@ -158,7 +158,7 @@ export async function getLeagueDigest(): Promise<Digest> {
       ...(priority
         ? [
             `Priority Time is the last ${live.priority_minutes} minutes before every Gameweek deadline. ` +
-              `For GW${current?.number} it is ${priority.from} to ${priority.to}. The rulebook section "Priority Time" says what it decides.`,
+              `For GW${current?.number} it is ${priority.day}, ${priority.from} to ${priority.to}, and at no other time. The rulebook section "Priority Time" says what it decides.`,
           ]
         : []),
     ]);
