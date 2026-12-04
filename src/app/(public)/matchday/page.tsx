@@ -109,10 +109,12 @@ export default async function MatchdayPage({ searchParams }: { searchParams: Mat
             </>
           }
           action={
-            <div className="flex flex-col items-start gap-1 sm:items-end">
-              <span className="text-small text-fg-subtle">Deadline</span>
-              <DeadlineCountdown deadline={gameweek.deadline} />
-            </div>
+            <DeadlineCountdown
+              deadline={gameweek.deadline}
+              label="Deadline"
+              priorityMinutes={season.priority_minutes}
+              className="items-start sm:items-end sm:text-right"
+            />
           }
         />
 
@@ -151,7 +153,7 @@ export default async function MatchdayPage({ searchParams }: { searchParams: Mat
         </Suspense>
 
         <p className="text-small text-fg-subtle">
-          The deadline is informational — nothing is postponed automatically (D6).{" "}
+          A match that was not played by the deadline is settled by the VFA Administration.{" "}
           <Link href="/schedule" className="hover:text-fg">
             Every Gameweek is on the calendar →
           </Link>

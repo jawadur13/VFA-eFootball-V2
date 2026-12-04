@@ -1723,6 +1723,7 @@ export type Database = {
           closed_at: string | null
           rulebook_snapshot: Json | null
           created_at: string
+          priority_minutes: number
         }
         Insert: {
           id?: string
@@ -1735,6 +1736,7 @@ export type Database = {
           closed_at?: string | null
           rulebook_snapshot?: Json | null
           created_at?: string
+          priority_minutes?: number
         }
         Update: {
           id?: string
@@ -1747,6 +1749,7 @@ export type Database = {
           closed_at?: string | null
           rulebook_snapshot?: Json | null
           created_at?: string
+          priority_minutes?: number
         }
         Relationships: []
       }

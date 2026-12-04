@@ -14,7 +14,8 @@ import { listGameweeks } from "@/server/public/gameweeks";
 import { getPublishedRulebook, listNews } from "@/server/public/content";
 import { buildRulebook, flattenRulebook, isPublication } from "@/lib/rulebook";
 import { markdownToText } from "@/lib/markdown";
-import { leagueDate, leagueToday } from "@/lib/league-time";
+import { formatLeague, leagueDate, leagueToday } from "@/lib/league-time";
+import { priorityWindow } from "@/lib/priority-time";
 import { digestTokenBudget, estimateTokens, fitResultsToBudget, type SeasonRows } from "./digest-budget";
 
 /**
@@ -141,6 +142,8 @@ export async function getLeagueDigest(): Promise<Digest> {
   if (live) {
     const gameweeks = await listGameweeks(live.id);
     const done = gameweeks.filter((g) => g.status === "completed").length;
+    const current = gameweeks.find((g) => g.is_current);
+    const priority = current ? priorityWindow(current.deadline, live.priority_minutes) : null;
     section(`SEASON ${live.number} CALENDAR`, [
       `${gameweeks.length} Gameweeks, ${done} completed.`,
       ...gameweeks.map((g) =>
@@ -149,6 +152,15 @@ export async function getLeagueDigest(): Promise<Digest> {
       "",
       "There are no kickoff times anywhere in this league — a Gameweek is the",
       "smallest unit of time. Never state a time of day for a match.",
+      ...(current
+        ? ["", `GW${current.number} is the current Gameweek. Its deadline is ${formatLeague(current.deadline, "datetime")}, Dhaka time.`]
+        : []),
+      ...(priority
+        ? [
+            `Priority Time is the last ${live.priority_minutes} minutes before every Gameweek deadline. ` +
+              `For GW${current?.number} it is ${priority.from} to ${priority.to}. The rulebook section "Priority Time" says what it decides.`,
+          ]
+        : []),
     ]);
   }
 

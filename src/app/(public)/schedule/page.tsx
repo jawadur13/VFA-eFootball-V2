@@ -14,7 +14,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { FilterBar, FilterSelect, SearchInput } from "@/components/ui/filters";
 import { listCompetitions } from "@/server/public/competitions";
 import { matchesText } from "@/lib/filter";
-import { formatLeague } from "@/lib/league-time";
+import { deadlineText } from "@/lib/priority-time";
 import { SearchNoMatches } from "@/components/ui/no-matches";
 
 export const metadata = { title: "Gameweeks" };
@@ -52,8 +52,6 @@ export default async function SchedulePage({
     byGameweek.set(match.gameweekNumber, list);
   }
 
-  const formatDeadline = (iso: string) =>
-    formatLeague(iso, "datetime");
 
   return (
     <PageContainer kind="data">
@@ -114,7 +112,7 @@ export default async function SchedulePage({
                       {gw.status === "completed" ? "Completed" : "Active"}
                     </Badge>
                     <span className="text-body text-fg-subtle">
-                      Deadline {formatDeadline(gw.deadline)}
+                      Deadline {deadlineText(gw.deadline, season.priority_minutes)}
                     </span>
                   </div>
 

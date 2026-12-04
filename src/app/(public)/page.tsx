@@ -176,10 +176,11 @@ export default async function Home() {
           aside={
             gameweek ? (
               <div className="flex flex-col gap-2">
-                <span className="text-small tracking-wide text-fg-muted uppercase">
-                  Deadline closes in
-                </span>
-                <DeadlineCountdown deadline={gameweek.deadline} />
+                <DeadlineCountdown
+                  deadline={gameweek.deadline}
+                  label="Deadline closes in"
+                  priorityMinutes={season.priority_minutes}
+                />
                 {/* The date itself, for anyone who wants to plan around it. */}
                 <span className="text-small text-fg-subtle">
                   {formatDeadline(gameweek.deadline)}

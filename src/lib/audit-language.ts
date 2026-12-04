@@ -29,6 +29,7 @@ const ACTIONS: Record<string, string> = {
   "gameweek.update": "edited a Gameweek",
   "gameweek.set_current": "made this the current Gameweek",
   "gameweek.delete": "deleted a Gameweek",
+  "gameweek.priority_time": "changed the priority time",
 
   "manager.create": "added a manager",
   "manager.update": "edited a manager",
