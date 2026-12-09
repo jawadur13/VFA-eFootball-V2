@@ -2,6 +2,27 @@
 
 The owner's list of 26 speed techniques, checked against this site: what is already in place, what is missing, and what is worth doing. Measured on the live site from Bangladesh, on a phone-sized screen, on 6 Dec 2026.
 
+## CPU first (9 Dec 2026)
+On 8 Dec Vercel paused every project on the owner's Hobby team until 7 Jan 2027. The team used 4 h 52 min of Fluid Active CPU against 4 h allowed in 30 days, and this site used 2 h 51 min of it, about 5–6 minutes a day. The aim is under 2 minutes a day. The speed plan further down stays, but CPU work goes first.
+
+What uses the CPU:
+- **Pages built on every view.** 19 public pages read the URL filters (`searchParams`) at the top, so `next build` lists them as partially prerendered (`◐`): the frame comes from the CDN and the rest is rendered by a function on each view. Locally that costs 70–200 ms of CPU a view, against about 0 for a static page. Match pages outside the current season are rendered on every view too (about 57 ms).
+- **The proxy.** Next 16 runs `src/proxy.ts` on the Node.js runtime, and Vercel runs it before its cache, billed as Fluid compute. It matched every path, so every page view, prefetch and crawler request started a function, even for a page served from the CDN.
+- **Crawlers.** The sitemap listed 1,557 detail pages, and crawlers revisit them after each result makes them stale.
+
+Not a cause: waiting on the database. Vercel bills Active CPU only while code runs, not while it waits on I/O, so moving the functions next to the database (phase 1 below) helps speed and memory, not CPU. The chatbot (no messages in 30 days) and the daily keep-alive cron are negligible.
+
+Found on the way: the four share-image routes (`opengraph-image`) fail since 16 Nov, because `src/lib/og-frame.tsx` reads `public/icon.png`, which commit 773c8ec removed. Link previews have no image. They are also rendered on every request, so fixing them must cache them.
+
+Order of work, one pull request each:
+1. **Proxy only where a session is needed:** `/admin`, `/dashboard` and `/login`, and no prefetches.
+2. **Crawlers off**, at the owner's request: `robots.txt` disallows everything except link-preview bots, the sitemap is gone, and every page says `noindex, nofollow`. The site leaves Google's results; shared links keep their previews. (The owner's Hobby plan has no firewall rules to block bots that ignore `robots.txt`.)
+3. **Static public pages:** the default view of each list page is prerendered, and filters run in the browser, so a view is served by the CDN alone. Matchday, standings, fixtures, results, stats, players and the club page first.
+4. **Share images:** fixed and cached.
+5. **Only if Vercel's numbers still call for it after 7 Jan:** cache tags per season, so a result does not make the archive stale.
+
+The speed phases below follow once the CPU work is done.
+
 ## What we measured
 | Page | HTML arrives | First paint |
 |---|---|---|

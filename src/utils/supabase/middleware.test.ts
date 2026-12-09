@@ -129,29 +129,47 @@ describe("proxy skips the auth round trip when there is nothing to refresh", () 
 });
 
 describe("proxy matcher", () => {
-  const pattern = new RegExp(`^${config.matcher[0]}$`);
+  const [entry] = config.matcher;
+  const pattern = new RegExp(`^${entry.source}$`);
   const runs = (path: string) => pattern.test(path);
 
+  it("has one entry", () => {
+    expect(config.matcher).toHaveLength(1);
+  });
+
+  // Public pages, crawler files and assets start no function at all.
   it.each([
+    "/",
+    "/matches",
+    "/matches/0e073e72-ce7a-4a48-98e0-4623816a7113",
+    "/standings",
+    "/teams/iconic-fc",
     "/sitemap.xml",
     "/robots.txt",
     "/manifest.webmanifest",
     "/api/keep-alive",
     "/api/chat",
-    "/opengraph-image",
     "/teams/blaze-dominion/opengraph-image",
-    "/twitter-image-1x2y3z",
     "/favicon.ico",
-    "/apple-icon.png",
     "/_next/static/chunks/a.js",
+    "/administrator",
+    "/dashboards",
+    "/loginx",
   ])("is skipped for %s", (path) => {
     expect(runs(path)).toBe(false);
   });
 
-  it.each(["/", "/admin", "/dashboard/squad", "/login", "/teams/iconic-fc", "/matches"])(
+  it.each(["/admin", "/admin/teams", "/admin/matches/abc", "/dashboard", "/dashboard/squad", "/login", "/login/reset"])(
     "runs for %s",
     (path) => {
       expect(runs(path)).toBe(true);
     },
   );
+
+  it("is skipped for link prefetches", () => {
+    expect(entry.missing).toEqual([
+      { type: "header", key: "next-router-prefetch" },
+      { type: "header", key: "purpose", value: "prefetch" },
+    ]);
+  });
 });
