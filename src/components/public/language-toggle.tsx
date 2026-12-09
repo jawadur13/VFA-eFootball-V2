@@ -26,6 +26,12 @@ export function LanguageToggle({
   const label = lang === "en" ? "Switch to Bangla (বাংলা)" : tr("Switch to English", lang);
   // A Bangla label is read in Bangla; "English" is Latin, so it carries no lang.
   const targetLang = lang === "en" ? "bn" : undefined;
+  /*
+    On an English page this one word was the only Bangla text, and it made every
+    page download the Bangla web font (39 KB). The phone's own Bangla font draws
+    it instead (docs/18, speed phase 5).
+  */
+  const targetFont = lang === "en" ? "[font-family:system-ui,sans-serif]" : undefined;
 
   if (variant === "row") {
     return (
@@ -45,7 +51,7 @@ export function LanguageToggle({
         <span className="min-w-0 flex-1 truncate" lang={lang === "bn" ? "bn" : undefined}>
           {tr("Language", lang)}
         </span>
-        <span className="shrink-0 text-fg-muted" lang={targetLang}>
+        <span className={cn("shrink-0 text-fg-muted", targetFont)} lang={targetLang}>
           {target}
         </span>
       </button>
@@ -63,7 +69,9 @@ export function LanguageToggle({
       )}
     >
       <Languages className="size-4 shrink-0" aria-hidden="true" />
-      <span lang={targetLang}>{target}</span>
+      <span className={targetFont} lang={targetLang}>
+        {target}
+      </span>
     </button>
   );
 }

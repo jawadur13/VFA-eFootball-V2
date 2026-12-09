@@ -38,7 +38,22 @@ export function publicClient() {
   const { url: u, key } = assertConfigured();
   return createClient<Database>(u, key, {
     auth: { persistSession: false, autoRefreshToken: false },
+    global: { fetch: fetchWithTimeout },
   });
+}
+
+/**
+ * Public reads give up after 10 s, so a stuck Supabase call ends in the error
+ * page instead of holding the page (and the function) until the platform's own
+ * limit (docs/18, speed phase 5). Admin and service clients keep no limit:
+ * some of their calls (closing a season) are long by design.
+ */
+export const PUBLIC_READ_TIMEOUT_MS = 10_000;
+
+function fetchWithTimeout(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
+  const timeout = AbortSignal.timeout(PUBLIC_READ_TIMEOUT_MS);
+  const signal = init?.signal ? AbortSignal.any([init.signal, timeout]) : timeout;
+  return fetch(input, { ...init, signal });
 }
 
 /**
