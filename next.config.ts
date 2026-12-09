@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { securityHeaders } from "./src/lib/security-headers";
+import { filteredRewrites } from "./src/lib/filtered-routes";
 
 const nextConfig: NextConfig = {
   /**
@@ -8,6 +9,15 @@ const nextConfig: NextConfig = {
    * tagged, and admin actions expire exactly the tags they touch.
    */
   cacheComponents: true,
+
+  /**
+   * A list page with a filter in its query goes to its `/filtered` twin, so the
+   * plain page can be prerendered (src/lib/filtered-routes.ts). `beforeFiles`,
+   * because the plain page exists and would otherwise win.
+   */
+  async rewrites() {
+    return { beforeFiles: filteredRewrites(), afterFiles: [], fallback: [] };
+  },
 
   /** Framing, sniffing and CSP headers. The CSP is report-only: see src/lib/security-headers.ts. */
   async headers() {

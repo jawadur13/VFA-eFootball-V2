@@ -1,36 +1,13 @@
-import { archiveCanonical } from "@/lib/season-canonical";
-import { notFound } from "next/navigation";
-import { getSeasonBySlug } from "@/server/public/seasons";
-import { StandingsView } from "@/components/public/season/standings-view";
+import { NO_SEARCH_PARAMS } from "@/lib/filtered-routes";
+import { ArchivedStandingsPage } from "./view";
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
-  const { slug } = await params;
-  const season = await getSeasonBySlug(slug);
-  return {
-    title: `Standings — ${season?.name ?? "Season"}`,
-    alternates: archiveCanonical(season?.status, "/standings"),
-  };
-}
+/*
+  The unfiltered view, prerendered and served by the CDN. A URL with one of
+  this page's filters is rewritten to /filtered/seasons/:slug/standings (next.config.ts,
+  src/lib/filtered-routes.ts), which renders the same view with the query.
+*/
+export { generateMetadata } from "./view";
 
-export default async function ArchivedStandingsPage({
-  params,
-  searchParams,
-}: {
-  params: Promise<{ slug: string }>;
-  searchParams: Promise<{ q?: string; competition?: string }>;
-}) {
-  const [{ slug }, query] = await Promise.all([params, searchParams]);
-  const season = await getSeasonBySlug(slug);
-  if (!season) notFound();
-
-  return (
-    // As tall as the loading screen (web:min-h-dvh), so the footer does not jump when the tables stream in.
-    <div className="flex flex-col gap-8 web:min-h-dvh">
-      <StandingsView seasonId={season.id} basePath={`/seasons/${slug}`} params={query} />
-    </div>
-  );
+export default function Page({ params }: { params: Promise<{ slug: string }> }) {
+  return <ArchivedStandingsPage params={params} searchParams={NO_SEARCH_PARAMS} />;
 }

@@ -16,7 +16,15 @@ function pages(dir: string): string[] {
 }
 
 function hasContainer(file: string): boolean {
-  return readFileSync(file, "utf8").includes("<PageContainer");
+  const text = readFileSync(file, "utf8");
+  if (text.includes("<PageContainer")) return true;
+  /*
+    A prerendered list page and its /filtered twin both render a view module
+    (src/lib/filtered-routes.ts), and a twin may re-export a layout; the
+    container is in the module they point at.
+  */
+  const target = /from "((?:\.{1,2}\/)+(?:[^"]+\/)?(?:view|layout))"/.exec(text);
+  return target ? hasContainer(join(dirname(file), `${target[1]}.tsx`)) : false;
 }
 
 /** A layout between the page and the (public) root that renders the container. */

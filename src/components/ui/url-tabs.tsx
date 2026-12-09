@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Tabs } from "@/components/ui/tabs";
 import { useNavigate } from "@/lib/use-navigate";
@@ -15,17 +16,32 @@ import { useNavigate } from "@/lib/use-navigate";
  * `replace` rather than `push`, so switching tabs does not fill the back
  * button with steps the reader has to walk back through.
  */
-export function UrlTabs({
-  param = "tab",
-  defaultValue,
-  className,
-  children,
-}: {
+type UrlTabsProps = {
   param?: string;
   defaultValue: string;
   className?: string;
   children: React.ReactNode;
-}) {
+};
+
+/**
+ * On a prerendered page the URL is only known in the browser, so until then
+ * the default tab shows (docs/18, "CPU first").
+ */
+export function UrlTabs(props: UrlTabsProps) {
+  return (
+    <Suspense
+      fallback={
+        <Tabs value={props.defaultValue} className={props.className}>
+          {props.children}
+        </Tabs>
+      }
+    >
+      <LiveUrlTabs {...props} />
+    </Suspense>
+  );
+}
+
+function LiveUrlTabs({ param = "tab", defaultValue, className, children }: UrlTabsProps) {
   const { navigate, pending } = useNavigate();
   const pathname = usePathname();
   const params = useSearchParams();
