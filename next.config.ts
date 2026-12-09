@@ -14,7 +14,15 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/:path*",
-        headers: securityHeaders(process.env.NEXT_PUBLIC_SUPABASE_URL),
+        headers: [
+          ...securityHeaders(process.env.NEXT_PUBLIC_SUPABASE_URL),
+          /*
+            Crawlers off (src/app/robots.ts). The header covers what the page
+            metadata cannot: images, the manifest and anything else that is not
+            HTML. Link-preview bots ignore it, so shared links keep their card.
+          */
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
+        ],
       },
     ];
   },
