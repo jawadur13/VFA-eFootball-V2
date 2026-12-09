@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises";
+import { cacheLife } from "next/cache";
 import { join } from "node:path";
 import { OG_COLOUR, OG_PARTNER, OG_SIZE } from "@/lib/og";
 
@@ -17,15 +18,22 @@ import { OG_COLOUR, OG_PARTNER, OG_SIZE } from "@/lib/og";
  * `og.ts` and the inline styles.
  */
 
-/** The crest, inlined. Read once per process, not once per card. */
-let crest: string | null = null;
-
+/**
+ * The crest, inlined.
+ *
+ * Its own file in /public/logos, not the app icon: the share cards read
+ * `public/icon.png` until the app-icon themes (773c8ec, 16 Nov 2026) moved it,
+ * and every card failed from then on.
+ *
+ * A cached function, so a prerender sees the same value in its cache-warming
+ * pass as in the final one. An uncached file read there made the build miss
+ * the cache on the next read and leave the competition cards per-request.
+ */
 export async function vfaCrest(): Promise<string> {
-  if (!crest) {
-    const file = await readFile(join(process.cwd(), "public", "icon.png"));
-    crest = `data:image/png;base64,${file.toString("base64")}`;
-  }
-  return crest;
+  "use cache";
+  cacheLife("max");
+  const file = await readFile(join(process.cwd(), "public", "logos", "vfa-crest.png"));
+  return `data:image/png;base64,${file.toString("base64")}`;
 }
 
 export function Frame({
