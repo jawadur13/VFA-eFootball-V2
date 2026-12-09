@@ -74,7 +74,12 @@ export function RulebookView({ tree }: { tree: NumberedNode[] }) {
       {tree.map((node, index) => (
         <li
           key={node.id}
-          className={index === 0 ? "py-6 first:pt-0" : "border-t border-border py-6"}
+          className={cn(
+            index === 0 ? "py-6 first:pt-0" : "border-t border-border py-6",
+            // The rulebook is ~1,000 rules on one page: lay out a section only
+            // when it nears the screen (docs/18, speed phase 5).
+            "[contain-intrinsic-size:auto_40rem] [content-visibility:auto]",
+          )}
         >
           <ul>
             <Node node={node} />

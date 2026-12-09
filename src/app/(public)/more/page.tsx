@@ -7,8 +7,7 @@ import { MoreScreen } from "@/components/app-shell/more-screen";
 /*
   The app's More tab: the footer's links, as a list. In a browser it still
   renders as a plain page (there is no server-side shell check to redirect
-  on). It repeats links the site already has, so it is not worth indexing and
-  is left out of the sitemap.
+  on). It repeats links the site already has, so it is not worth indexing.
 */
 export const metadata: Metadata = {
   title: "More",

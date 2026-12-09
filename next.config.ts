@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { securityHeaders } from "./src/lib/security-headers";
+import { filteredRewrites } from "./src/lib/filtered-routes";
 
 const nextConfig: NextConfig = {
   /**
@@ -9,12 +10,39 @@ const nextConfig: NextConfig = {
    */
   cacheComponents: true,
 
+  /**
+   * A list page with a filter in its query goes to its `/filtered` twin, so the
+   * plain page can be prerendered (src/lib/filtered-routes.ts). `beforeFiles`,
+   * because the plain page exists and would otherwise win.
+   */
+  async rewrites() {
+    return { beforeFiles: filteredRewrites(), afterFiles: [], fallback: [] };
+  },
+
   /** Framing, sniffing and CSP headers. The CSP is report-only: see src/lib/security-headers.ts. */
   async headers() {
     return [
       {
         source: "/:path*",
-        headers: securityHeaders(process.env.NEXT_PUBLIC_SUPABASE_URL),
+        headers: [
+          ...securityHeaders(process.env.NEXT_PUBLIC_SUPABASE_URL),
+          /*
+            Crawlers off (src/app/robots.ts). The header covers what the page
+            metadata cannot: images, the manifest and anything else that is not
+            HTML. Link-preview bots ignore it, so shared links keep their card.
+          */
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
+        ],
+      },
+      {
+        /*
+          Logos, app icons and sponsor marks keep their file names when they
+          change, so they cannot be cached for good. A day, then served stale
+          while the browser checks, so a return visit asks for none of them
+          (docs/18, speed phase 5).
+        */
+        source: "/:dir(logos|icons|sponsors)/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
       },
     ];
   },

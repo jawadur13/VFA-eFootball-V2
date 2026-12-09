@@ -1,60 +1,121 @@
 "use client";
-import { useEffect, useState } from "react";
-import { browserClient } from "@/lib/supabase-browser";
+import { useContext, useSyncExternalStore } from "react";
+import { followsLive, ServerAuctionStatus, type OpenAuctionStatus } from "./open-auction-status";
 
-export type OpenAuctionStatus = "setup" | "live" | "paused" | "finished";
+export type { OpenAuctionStatus } from "./open-auction-status";
 
-async function readStatus(): Promise<OpenAuctionStatus | null> {
-  const { data, error } = await browserClient()
-    .from("auctions").select("status").in("status", ["setup", "live", "paused", "finished"])
-    .order("created_at", { ascending: false }).limit(1).maybeSingle();
-  if (error) throw new Error("Could not look up the auction.");
-  return (data?.status as OpenAuctionStatus | undefined) ?? null;
+type Snapshot = { status: OpenAuctionStatus | null; known: boolean };
+
+const UNKNOWN: Snapshot = { status: null, known: false };
+
+/*
+  One subscription for the whole page, however many components ask: the web
+  header, the app's tab bar and bid row, the home page and the dashboard used
+  to open a query and a Realtime channel each. Started by the first component
+  that watches, stopped when the last one unmounts.
+*/
+let snapshot: Snapshot = UNKNOWN;
+const listeners = new Set<() => void>();
+let stop: (() => void) | null = null;
+
+function publish(next: Snapshot) {
+  if (next.status === snapshot.status && next.known === snapshot.known) return;
+  snapshot = next;
+  for (const listener of listeners) listener();
 }
 
-/**
- * The status of the newest unconfirmed auction, for the nav and the dashboard
- * banner. Read once, then kept fresh by Realtime; polls every 30 s if the
- * channel fails. null until known, or when there is no open auction;
- * `known` tells those two apart (false until the first read succeeds).
- */
-export function useOpenAuction(): { status: OpenAuctionStatus | null; known: boolean } {
-  const [{ status, known }, setState] = useState<{
-    status: OpenAuctionStatus | null;
-    known: boolean;
-  }>({ status: null, known: false });
+function start(): () => void {
+  let dead = false;
+  let cleanup = () => {};
 
-  useEffect(() => {
+  /*
+    Imported here, not at the top: the Supabase client is the largest script
+    on the site, and a page whose server says no auction is open never loads
+    it (docs/18, speed phase 2).
+  */
+  void import("@/lib/supabase-browser").then(({ browserClient }) => {
+    if (dead) return;
     const sb = browserClient();
-    let dead = false;
     let poll: ReturnType<typeof setInterval> | null = null;
+    const stopPoll = () => {
+      if (poll) clearInterval(poll);
+      poll = null;
+    };
 
     const load = () => {
-      readStatus().then(
-        (s) => { if (!dead) setState({ status: s, known: true }); },
-        () => { /* keep the last known status */ },
-      );
+      void sb
+        .from("auctions")
+        .select("status")
+        .in("status", ["setup", "live", "paused", "finished"])
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle()
+        .then(({ data, error }) => {
+          // On an error, keep the last known status.
+          if (dead || error) return;
+          publish({ status: (data?.status as OpenAuctionStatus | undefined) ?? null, known: true });
+        });
     };
-    const stopPoll = () => { if (poll) { clearInterval(poll); poll = null; } };
 
     load();
-    // Unique name: the nav and the banner each mount this hook.
-    const channel = sb.channel(`open-auction:${Math.random().toString(36).slice(2)}`)
+    const channel = sb
+      .channel(`open-auction:${Math.random().toString(36).slice(2)}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "auctions" }, load)
-      .subscribe((s) => {
+      .subscribe((state) => {
         if (dead) return;
-        if (s === "SUBSCRIBED") { stopPoll(); load(); }
-        else if (s === "CHANNEL_ERROR" || s === "TIMED_OUT") {
+        if (state === "SUBSCRIBED") {
+          stopPoll();
+          load();
+        } else if (state === "CHANNEL_ERROR" || state === "TIMED_OUT") {
           if (!poll) poll = setInterval(load, 30_000);
         }
       });
 
-    return () => {
-      dead = true;
+    cleanup = () => {
       stopPoll();
       void sb.removeChannel(channel);
     };
-  }, []);
+  });
 
-  return { status, known };
+  return () => {
+    dead = true;
+    cleanup();
+  };
+}
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  stop ??= start();
+  return () => {
+    listeners.delete(listener);
+    if (listeners.size === 0 && stop) {
+      stop();
+      stop = null;
+    }
+  };
+}
+
+const noSubscribe = () => () => {};
+
+/**
+ * The status of the newest unconfirmed auction, for the nav and the banners.
+ * null when there is no open auction; `known` tells that apart from "not read
+ * yet".
+ *
+ * Under the public layout the server has already read it
+ * (`ServerAuctionStatus`). Unless an auction is in setup, live or paused, that
+ * answer stands and nothing loads in the browser; a new auction expires the
+ * cache and rebuilds the page. Otherwise, and where there is no server value
+ * (the dashboard), the browser reads it once and follows it by Realtime,
+ * polling every 30 s if the channel fails.
+ */
+export function useOpenAuction(): { status: OpenAuctionStatus | null; known: boolean } {
+  const server = useContext(ServerAuctionStatus);
+  const watch = followsLive(server);
+  const live = useSyncExternalStore(
+    watch ? subscribe : noSubscribe,
+    () => snapshot,
+    () => UNKNOWN,
+  );
+  return watch ? live : { status: server ?? null, known: true };
 }

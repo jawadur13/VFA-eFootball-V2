@@ -4,7 +4,7 @@
  * While true: the website's auction strip under the header (shown at full
  * height from the first paint), the "S09 Auction" entry in the header menus and
  * the phone menu (with a "Rules" link to /auction-rule beside it), a banner near
- * the top of the home page, and /auction-rule in the sitemap. The
+ * the top of the home page. The
  * /auction-rule page itself works either way. While false, the strip and the
  * menu entry still appear for an auction in setup, live or paused.
  *

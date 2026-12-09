@@ -5,23 +5,36 @@ export async function proxy(request: NextRequest) {
   return updateSession(request);
 }
 
+/*
+  Only the paths that need a session: /admin, /dashboard, /login and /more,
+  with anything under them.
+
+  Next 16 runs the proxy on the Node.js runtime, and Vercel runs it before its
+  cache and bills it as Fluid compute. Matching every path meant every public
+  page view, every link prefetch and every crawler request started a function,
+  even when the page itself came from the CDN. That used Active CPU on requests
+  that need no server at all (docs/18, "CPU").
+
+  Public pages read no session on the server, with one exception: the app's
+  More tab (`/more`) shows the account rows from `getActor()`. It stays matched,
+  so an expired token is refreshed here, where the new cookies can be written,
+  and not inside a Server Component, where they cannot. Elsewhere a signed-in
+  manager's browser refreshes its own session. The admin and dashboard pages still check
+  the role themselves, so the proxy stays a second line of defence there.
+
+  Prefetches are skipped too: a prefetch only fetches the page, and the real
+  navigation that follows goes through the proxy.
+
+  Next reads `config` at build time, so it must stay a plain literal.
+*/
 export const config = {
-  /*
-    All paths except static assets, image optimization — and the assistant.
-
-    `/api/chat` is excluded because `updateSession` calls Supabase Auth on every
-    request that reaches it, and the chat route has no user, reads nothing
-    behind RLS and takes no authenticated action. That round trip would be pure
-    added latency in front of a response whose entire design is about getting
-    the first word out quickly, bought in exchange for a session that nothing
-    downstream ever looks at.
-
-    The same goes for the files crawlers and the platform fetch — the sitemap,
-    robots, the web manifest, the keep-alive cron and the generated share and
-    app icons. Even on the paths that remain, `updateSession` skips the Auth
-    call for a public page when there is no `sb-` cookie.
-  */
   matcher: [
-    "/((?!_next/static|_next/image|favicon\\.ico|sitemap\\.xml|robots\\.txt|manifest\\.webmanifest|logos|api/chat|api/keep-alive|(?:.*/)?(?:opengraph|twitter)-image[^/]*$|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
+    {
+      source: "/(admin|dashboard|login|more)(/.*)?",
+      missing: [
+        { type: "header", key: "next-router-prefetch" },
+        { type: "header", key: "purpose", value: "prefetch" },
+      ],
+    },
   ],
 };

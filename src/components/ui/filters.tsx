@@ -273,14 +273,7 @@ export function SortSelect({
  * switches to it. `aria-sort` is what tells a screen reader the table is
  * ordered and by which column — without it the arrow is decoration.
  */
-export function SortHeader({
-  field,
-  children,
-  align = "left",
-  className,
-  sortParam = "sort",
-  dirParam = "dir",
-}: {
+type SortHeaderProps = {
   field: string;
   children: React.ReactNode;
   align?: "left" | "center" | "right";
@@ -294,7 +287,50 @@ export function SortHeader({
    */
   sortParam?: string;
   dirParam?: string;
-}) {
+};
+
+/**
+ * Reads the URL, so on a prerendered page it waits for the browser; until
+ * then it shows as an unsorted column (docs/18, "CPU first").
+ */
+export function SortHeader(props: SortHeaderProps) {
+  return (
+    <React.Suspense fallback={<SortHeaderLabel {...props} />}>
+      <LiveSortHeader {...props} />
+    </React.Suspense>
+  );
+}
+
+function sortHeaderClass(active: boolean, align: SortHeaderProps["align"], className?: string) {
+  return cn(
+    // The label is about 24px tall; on touch an invisible box around it
+    // makes the hit area 40px — the whole header row, and no further, so
+    // it never reaches into the first data row.
+    "relative -mx-1 inline-flex items-center gap-1 rounded px-1 py-0.5 transition-colors hover:text-fg pointer-coarse:after:absolute pointer-coarse:after:-inset-x-1 pointer-coarse:after:-inset-y-2",
+    active ? "text-fg" : "text-fg-subtle",
+    align === "center" && "justify-center",
+    align === "right" && "justify-end",
+    className,
+  );
+}
+
+function SortHeaderLabel({ children, align = "left", className }: SortHeaderProps) {
+  return (
+    <span className={sortHeaderClass(false, align, className)}>
+      {children}
+      <ChevronsUpDown className="size-3.5 shrink-0 opacity-60" aria-hidden="true" />
+    </span>
+  );
+}
+
+function LiveSortHeader({
+  field,
+  children,
+  align = "left",
+  className,
+  sortParam = "sort",
+  dirParam = "dir",
+}: SortHeaderProps) {
   const params = useSearchParams();
   const { setParams, pending } = useSetParams();
   const active = params.get(sortParam) === field;
@@ -312,16 +348,7 @@ export function SortHeader({
         })
       }
       aria-busy={pending || undefined}
-      className={cn(
-        // The label is about 24px tall; on touch an invisible box around it
-        // makes the hit area 40px — the whole header row, and no further, so
-        // it never reaches into the first data row.
-        "relative -mx-1 inline-flex items-center gap-1 rounded px-1 py-0.5 transition-colors hover:text-fg pointer-coarse:after:absolute pointer-coarse:after:-inset-x-1 pointer-coarse:after:-inset-y-2",
-        active ? "text-fg" : "text-fg-subtle",
-        align === "center" && "justify-center",
-        align === "right" && "justify-end",
-        className,
-      )}
+      className={sortHeaderClass(active, align, className)}
     >
       {children}
       <Icon
@@ -364,23 +391,68 @@ export function useSortState(field: string, sortParam = "sort", dirParam = "dir"
  * in the accessibility tree, and the sheet's copy only exists while the sheet
  * is open. On the wide website nothing changes.
  */
-export function FilterBar({
-  search,
-  searchParam,
-  children,
-  aside,
-  /** Params this bar owns. Anything else in the URL is left alone. */
-  params: owned,
-  className,
-}: {
-  search?: React.ReactElement<{ param?: string }>;
+type FilterBarProps = {
+  search?: React.ReactElement<{ param?: string; placeholder?: string }>;
   /** The search's param, when it is not the SearchInput's own `param` (default `q`). */
   searchParam?: string;
   children?: React.ReactNode;
   aside?: React.ReactNode;
+  /** Params this bar owns. Anything else in the URL is left alone. */
   params: string[];
   className?: string;
-}) {
+};
+
+export function FilterBar(props: FilterBarProps) {
+  /*
+    The bar reads the URL, so on a prerendered page it waits for the browser.
+    Until then a look-alike holds its place: the same height, nothing to press
+    (docs/18, "CPU first"). On a page rendered per request it never shows.
+  */
+  return (
+    <React.Suspense fallback={<FilterBarPlaceholder {...props} />}>
+      <LiveFilterBar {...props} />
+    </React.Suspense>
+  );
+}
+
+function FilterBarPlaceholder({ search, children, aside, className }: FilterBarProps) {
+  const hasControls = React.Children.toArray(children).length > 0;
+  return (
+    <div data-slot="filter-bar" className={cn("flex flex-wrap items-center gap-3", className)}>
+      {search ? (
+        <div className={cn(hasControls && "min-w-0 flex-1 basis-48", "relative w-full sm:w-72")}>
+          <Search
+            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-fg-subtle"
+            aria-hidden="true"
+          />
+          <Input
+            type="search"
+            disabled
+            aria-label={search.props.placeholder ?? "Search"}
+            placeholder={search.props.placeholder ?? "Search…"}
+            className="pr-9 pl-9"
+          />
+        </div>
+      ) : null}
+      {hasControls ? (
+        <Button variant="outline" disabled className="h-11 shrink-0">
+          <SlidersHorizontal aria-hidden="true" />
+          Filters
+        </Button>
+      ) : null}
+      {aside}
+    </div>
+  );
+}
+
+function LiveFilterBar({
+  search,
+  searchParam,
+  children,
+  aside,
+  params: owned,
+  className,
+}: FilterBarProps) {
   const params = useSearchParams();
   const pathname = usePathname();
   const { setParams } = useSetParams();

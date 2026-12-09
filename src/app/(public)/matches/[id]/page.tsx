@@ -13,6 +13,7 @@ import {
   getMeetings,
   getTieLegs,
   getResults,
+  getFixtures,
 } from "@/server/public/matches";
 import { getCurrentSeason } from "@/server/public/seasons";
 import { getSeasonForm, getSidePositions } from "@/server/public/standings";
@@ -46,8 +47,16 @@ const STATUS_LABEL: Record<PublicMatch["status"], string> = {
 /** The live season's played matches; older ones render on first request. */
 export async function generateStaticParams() {
   const season = await getCurrentSeason();
-  const rows = season ? (await getResults(season.id)).map((match) => ({ id: match.id })) : [];
-  return atLeastOne(rows, "id");
+  /*
+    The season's fixtures as well as its results: a match page that was not
+    prerendered is rendered on every view (docs/18, "CPU first"), and fixtures
+    are the pages people open and share before a match.
+  */
+  const [results, fixtures] = season
+    ? await Promise.all([getResults(season.id), getFixtures(season.id)])
+    : [[], []];
+  const ids = new Set([...results, ...fixtures].map((match) => match.id));
+  return atLeastOne([...ids].map((id) => ({ id })), "id");
 }
 
 export async function generateMetadata({

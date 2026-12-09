@@ -1,8 +1,8 @@
 /**
- * The canonical origin, resolved once for metadata, robots and the sitemap.
+ * The canonical origin, resolved once for metadata (share links, canonical URLs).
  *
- * All three read it, and all three used to spell the same fallback out for
- * themselves. That is how the beta deployment ended up telling Google its
+ * Metadata, robots.txt and the sitemap (removed in Dec 2026) each used to spell
+ * the same fallback out for themselves. That is how the beta deployment ended up telling Google its
  * sitemap lived at `http://localhost:3000/sitemap.xml`: nothing was wrong with
  * the code, `NEXT_PUBLIC_SITE_URL` was simply never set on the host, and the
  * fallback was a developer's laptop.
