@@ -155,11 +155,13 @@ describe("proxy matcher", () => {
     "/administrator",
     "/dashboards",
     "/loginx",
+    "/morex",
   ])("is skipped for %s", (path) => {
     expect(runs(path)).toBe(false);
   });
 
-  it.each(["/admin", "/admin/teams", "/admin/matches/abc", "/dashboard", "/dashboard/squad", "/login", "/login/reset"])(
+  // /more reads the session on the server (the app's account rows), so it keeps the refresh.
+  it.each(["/admin", "/admin/teams", "/admin/matches/abc", "/dashboard", "/dashboard/squad", "/login", "/login/reset", "/more"])(
     "runs for %s",
     (path) => {
       expect(runs(path)).toBe(true);
