@@ -70,6 +70,8 @@ export const metadata: Metadata = {
     apple: appIcon("apple-icon.png"),
   },
   title: { template: "%s — VFA", default: "VFA — Virtual Football Alliance" },
+  // Crawlers off (src/app/robots.ts): no page asks to be indexed.
+  robots: { index: false, follow: false },
   description,
   applicationName: siteName,
   /*

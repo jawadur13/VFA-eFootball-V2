@@ -19,8 +19,7 @@ import { KitChips, KitConfirm, KitSaveBar, KitSelect, KitSheet, KitTabs } from "
 
 /*
   /dev/kit — every Phase 2 component in all its states, with sample data, for
-  eyeballing the design system at any size. Never indexed, never in the
-  sitemap, and off unless the server was started with VFA_KIT=1.
+  eyeballing the design system at any size. Never indexed, and off unless the server was started with VFA_KIT=1.
 
   The gate reads the env var at request time: under Cache Components a page
   is prerendered at build unless it waits for a request, so `connection()`
@@ -158,7 +157,7 @@ function Kit() {
           <h1 className="text-display font-display text-fg">Component kit</h1>
           <p className="max-w-prose text-body text-fg-muted">
             Every Phase 2 component in its states, with sample data. Dev only — gated by{" "}
-            <code>VFA_KIT=1</code>, not indexed, not in the sitemap. Try <code>?shell=app</code>.
+            <code>VFA_KIT=1</code>, not indexed. Try <code>?shell=app</code>.
           </p>
           <Variants />
         </header>
