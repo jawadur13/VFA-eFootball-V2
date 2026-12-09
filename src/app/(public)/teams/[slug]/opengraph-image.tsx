@@ -4,6 +4,13 @@ import { getTeamHonours } from "@/server/public/honours";
 import { OG_COLOUR, OG_CONTENT_TYPE, OG_SIZE } from "@/lib/og";
 import { Frame, vfaCrest } from "@/lib/og-frame";
 
+/*
+  Built with the page's params, so the share card is a file the CDN serves
+  rather than an image drawn on every request (docs/18, "CPU first"). Others
+  are drawn on demand.
+*/
+export { generateStaticParams } from "./page";
+
 export const alt = "A VFA club";
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;

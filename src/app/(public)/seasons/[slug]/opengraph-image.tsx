@@ -5,6 +5,13 @@ import { getRecords } from "@/server/public/records";
 import { OG_ACCENT, OG_COLOUR, OG_CONTENT_TYPE, OG_SIZE } from "@/lib/og";
 import { Frame, vfaCrest } from "@/lib/og-frame";
 
+/*
+  Built with the page's params, so the share card is a file the CDN serves
+  rather than an image drawn on every request (docs/18, "CPU first"). Others
+  are drawn on demand.
+*/
+export { generateStaticParams } from "./layout";
+
 export const alt = "A VFA season";
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
