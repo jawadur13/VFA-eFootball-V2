@@ -34,6 +34,16 @@ const nextConfig: NextConfig = {
           { key: "X-Robots-Tag", value: "noindex, nofollow" },
         ],
       },
+      {
+        /*
+          Logos, app icons and sponsor marks keep their file names when they
+          change, so they cannot be cached for good. A day, then served stale
+          while the browser checks, so a return visit asks for none of them
+          (docs/18, speed phase 5).
+        */
+        source: "/:dir(logos|icons|sponsors)/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
+      },
     ];
   },
 
