@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef, useSyncExternalStore } from "react";
+import { Suspense, useLayoutEffect, useRef, useSyncExternalStore } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { RotateCcw } from "lucide-react";
 import { Tr } from "@/components/public/tr";
@@ -22,7 +22,16 @@ import { cn } from "@/lib/utils";
  * flashes and swapping it for the filtered one shifts nothing on screen. The
  * note arrives with the filtered list, inside the same hidden block.
  */
-export function RememberFilters({
+/** Reads the URL, so on a prerendered page it waits for the browser (docs/18, "CPU first"). */
+export function RememberFilters(props: Parameters<typeof LiveRememberFilters>[0]) {
+  return (
+    <Suspense fallback={null}>
+      <LiveRememberFilters {...props} />
+    </Suspense>
+  );
+}
+
+function LiveRememberFilters({
   id,
   keys,
   className,
