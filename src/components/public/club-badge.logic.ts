@@ -7,6 +7,24 @@ export function badgeFontSize(size: number): number {
   return Math.max(8, Math.round(size * 0.34));
 }
 
+/** The largest badge the 192 px crest copy covers on a 2× screen. */
+export const THUMB_MAX_SIZE = 96;
+
+/**
+ * Which file a badge loads: the crest's small copy (`logo_thumb_url`, about
+ * 10 KB) when it has one and the badge is small enough, else the original
+ * (up to 211 KB). After the copy fails to load, the original.
+ */
+export function crestSource(
+  src: string,
+  size: number,
+  thumbs: Readonly<Record<string, string>>,
+  thumbFailed: boolean,
+): string {
+  const thumb = thumbs[src];
+  return thumb && size <= THUMB_MAX_SIZE && !thumbFailed ? thumb : src;
+}
+
 /** How long a crest on screen may take to load before the shield replaces it. */
 export const CREST_TIMEOUT_MS = 4000;
 

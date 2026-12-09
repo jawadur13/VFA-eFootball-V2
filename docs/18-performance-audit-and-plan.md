@@ -91,10 +91,14 @@ The header learns the auction's status from the server, as cached data that an a
 - **Gain:** 64 KB less JavaScript (241 KB less to parse) on every page, no live connection, and no extra queries.
 - **Owner:** approve the merge.
 
-### Phase 3: small crests, cached for good
-For every crest, player photo and news image, keep a small WebP copy (192 px, enough for the largest 96 px badge on a sharp screen) beside the original, with a new file name for each upload and `cache-control: max-age=31536000, immutable`. New uploads get one made in the admin's browser before upload, so the server needs nothing new. The original stays for the share images.
-- **Gain:** about 1.2 MB of crests becomes roughly 60–100 KB, and later visits load them from the phone.
-- **Owner:** approve a migration (a new column for the small copy) and a script that uploads the copies to Storage. Nothing existing is changed or deleted.
+### Phase 3: small crests, cached for good (done 9 Dec)
+Each club crest has a small WebP copy (192 px, enough for the largest 96 px badge on a sharp screen) beside the original. It has a file name made from its content and a one-year `Cache-Control`. The original stays for large views and the share cards. Player photos are unused and news covers are larger images, so they are not included.
+- **Result:** the 31 crests went from 3.6 MB to 435 KB. A Season 09 crest is now 4–13 KB instead of 38–211 KB, and later visits load it from the phone.
+- **How it works:**
+  - `teams.logo_thumb_url` holds the copy (migration 0059).
+  - The public layout passes the site a map from each crest to its copy (`getCrestThumbs`, tag `teams`).
+  - A badge of 96 px or less loads the copy, and the original if the copy fails.
+- **After a crest changes:** the database clears that club's copy, so the badge falls back to the new original. To make the new copy, run `node scripts/team-logo-thumbs.mjs --apply --production`, then `node scripts/refresh-cache.mjs teams`. `--dry` makes the copies without writing anything.
 
 ### Phase 4: pages that open instantly
 After phases 1–2, time the list pages again. For the ones still slow, prerender their usual view: read the URL filters inside a `<Suspense>` boundary, or filter small lists in the browser, so the page and its default data come from the edge like the home page does. Candidates in order: `/standings`, `/matchday`, `/fixtures`, `/stats`, `/players`, `/rules`.

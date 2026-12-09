@@ -1994,6 +1994,7 @@ export type Database = {
           founded: string | null
           status: Database["public"]["Enums"]["entity_status"]
           created_at: string
+          logo_thumb_url: string | null
         }
         Insert: {
           id?: string
@@ -2007,6 +2008,7 @@ export type Database = {
           founded?: string | null
           status?: Database["public"]["Enums"]["entity_status"]
           created_at?: string
+          logo_thumb_url?: string | null
         }
         Update: {
           id?: string
@@ -2020,6 +2022,7 @@ export type Database = {
           founded?: string | null
           status?: Database["public"]["Enums"]["entity_status"]
           created_at?: string
+          logo_thumb_url?: string | null
         }
         Relationships: [
           {

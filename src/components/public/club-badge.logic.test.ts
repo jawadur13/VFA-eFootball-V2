@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { badgeFontSize, crestWatch, imageFailed } from "./club-badge.logic";
+import { badgeFontSize, crestSource, crestWatch, imageFailed, THUMB_MAX_SIZE } from "./club-badge.logic";
 
 describe("badgeFontSize", () => {
   it("scales with the badge", () => {
@@ -65,5 +65,21 @@ describe("crestWatch", () => {
     watch.stop();
     vi.advanceTimersByTime(10_000);
     expect(fired).not.toHaveBeenCalled();
+  });
+});
+
+describe("crestSource", () => {
+  const thumbs = { "https://x/crest.png": "https://x/crest-thumb-ab12.webp" };
+
+  it("uses the small copy for a badge up to 96 px", () => {
+    expect(crestSource("https://x/crest.png", 40, thumbs, false)).toBe("https://x/crest-thumb-ab12.webp");
+    expect(crestSource("https://x/crest.png", THUMB_MAX_SIZE, thumbs, false)).toBe("https://x/crest-thumb-ab12.webp");
+  });
+
+  it("uses the original for a larger badge, a crest with no copy, or after the copy failed", () => {
+    expect(crestSource("https://x/crest.png", 128, thumbs, false)).toBe("https://x/crest.png");
+    expect(crestSource("https://x/other.png", 40, thumbs, false)).toBe("https://x/other.png");
+    expect(crestSource("https://x/crest.png", 40, thumbs, true)).toBe("https://x/crest.png");
+    expect(crestSource("https://x/crest.png", 40, {}, false)).toBe("https://x/crest.png");
   });
 });
