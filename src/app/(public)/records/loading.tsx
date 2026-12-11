@@ -13,7 +13,7 @@ export default function Loading() {
     <LoadingShell container="data" label="Loading records…" className="gap-10">
       <PageHeaderSkeleton titleWidth="w-40" descriptionWidth="w-full max-w-2xl" />
       <StatTilesSkeleton />
-      {[2, 3, 3].map((columns, section) => (
+      {[2, 3, 3, 3].map((columns, section) => (
         <section key={section} className="flex flex-col gap-4">
           <SectionHeadingSkeleton width="w-56" />
           <div
@@ -24,7 +24,7 @@ export default function Loading() {
             }
           >
             {Array.from({ length: columns }).map((_, index) => (
-              <TextCardSkeleton key={index} lines={section === 0 ? 5 : 3} />
+              <TextCardSkeleton key={index} lines={section === 0 ? 5 : section === 3 ? 10 : 3} />
             ))}
           </div>
         </section>

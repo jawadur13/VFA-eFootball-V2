@@ -12,6 +12,7 @@ import { describe, expect, it } from "vitest";
 const OFFICIAL = [
   "src/server/public/standings.ts",
   "src/server/public/records.ts",
+  "src/server/public/all-time-agg.ts",
   "src/server/public/stats.ts",
   "src/server/public/competitions.ts",
   "src/server/public/awards.ts",
