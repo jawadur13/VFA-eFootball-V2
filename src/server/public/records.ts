@@ -6,6 +6,14 @@ import { cacheLife, cacheTag } from "next/cache";
 import { TAG } from "@/server/cache";
 import { publicClient } from "@/server/db";
 import { getAllResults, type PublicMatch } from "@/server/public/matches";
+import { fetchAll } from "@/server/public/paged";
+import { onlyGames } from "@/server/public/only-games";
+import {
+  allTimeLeaders,
+  type AllTimeLeaders,
+  type AllTimeStatRow,
+  type MotmRow,
+} from "@/server/public/all-time-agg";
 
 /**
  * Everything VFA has ever done, counted once.
@@ -237,4 +245,48 @@ export async function getRecords(): Promise<Records> {
     biggestWin,
     highestScoring,
   };
+}
+
+/**
+ * The all-time player leaderboards: most goals, most assists, most man of the
+ * match awards, every season added together.
+ *
+ * Read from the raw stat rows, paged, for the reason in `getLeaderboard`: the
+ * views cannot say which club a player did it for. Cached for days, so the page
+ * pays for this once after each result rather than on every view.
+ */
+export async function getAllTimePlayers(): Promise<AllTimeLeaders> {
+  "use cache";
+  cacheLife("days");
+  cacheTag(TAG.stats, TAG.matches, TAG.players, TAG.teams);
+
+  const supabase = publicClient();
+
+  const [stats, motm] = await Promise.all([
+    fetchAll<AllTimeStatRow>((from, to) =>
+      supabase
+        .from("player_match_stats")
+        .select(
+          "player_id, goals, assists, players(name), teams(id, name, slug, logo_url), matches(created_at), competitions(seasons(name, slug, number))",
+        )
+        .order("id", { ascending: true })
+        .range(from, to),
+    ),
+    // Games, not ties, as on the season leaderboard.
+    fetchAll<MotmRow>((from, to) =>
+      onlyGames(
+        supabase
+          .from("matches")
+          .select(
+            "motm_player_id, motm:players!matches_motm_player_id_fkey(name, teams(id, name, slug, logo_url))",
+          ),
+      )
+        .eq("status", "played")
+        .not("motm_player_id", "is", null)
+        .order("id", { ascending: true })
+        .range(from, to),
+    ),
+  ]);
+
+  return allTimeLeaders(stats, motm);
 }
