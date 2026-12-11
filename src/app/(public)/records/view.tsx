@@ -5,11 +5,13 @@ import { MY_CLUB_SLOT } from "@/lib/my-club";
 import { PageContainer } from "@/components/ui/page-container";
 import { Trophy, Medal, Swords, Flame, CalendarRange } from "lucide-react";
 import {
+  getAllTimePlayers,
   getRecords,
   MIN_PLAYED,
   MIN_SIDE,
   type ClubTotals,
 } from "@/server/public/records";
+import type { AllTimePlayer } from "@/server/public/all-time-agg";
 import type { PublicMatch } from "@/server/public/matches";
 import { PageHeader } from "@/components/ui/page-header";
 import { StatTile } from "@/components/ui/stat";
@@ -26,7 +28,7 @@ import { SearchNoMatches } from "@/components/ui/no-matches";
 export const metadata = {
   title: "Records",
   description:
-    "Every VFA season counted at once: the roll of honour, the most dominant clubs, the biggest wins, and an all-time table of every club that has played.",
+    "Every VFA season counted at once: the roll of honour, the most dominant clubs, the biggest wins, the all-time top players, and an all-time table of every club that has played.",
 };
 
 /*
@@ -118,6 +120,69 @@ function Leaders({
                 </span>
                 <span className="block text-small text-fg-subtle">{row.hint}</span>
               </span>
+            </li>
+          ))}
+        </ol>
+      )}
+    </section>
+  );
+}
+
+function plural(count: number, word: string) {
+  return `${count} ${word}${count === 1 ? "" : "s"}`;
+}
+
+/**
+ * The player version of Leaders. Each row is a link to the player's page, where
+ * the career behind the number is shown season by season.
+ */
+function PlayerLeaders({
+  title,
+  rows,
+  value,
+  hint,
+  empty,
+}: {
+  title: string;
+  rows: AllTimePlayer[];
+  value: (row: AllTimePlayer) => number;
+  hint: (row: AllTimePlayer) => string;
+  empty: string;
+}) {
+  return (
+    <section className="flex flex-col gap-3 rounded-xl bg-bg-elev p-4 shadow-e1">
+      <h3 className="text-subtitle font-display text-fg">{title}</h3>
+      {rows.length === 0 ? (
+        <p className="text-small text-fg-muted">{empty}</p>
+      ) : (
+        <ol className="flex flex-col">
+          {rows.map((row) => (
+            <li key={row.playerId} className="border-b border-border last:border-0">
+              <Link
+                href={`/players/${row.playerId}`}
+                className="-mx-2 flex min-h-11 items-center gap-3 rounded-md px-2 py-2 hover:bg-bg-hover focus-visible:outline-2 focus-visible:outline-ring"
+              >
+                <span className="w-5 shrink-0 text-rank tabular-nums text-fg-subtle">
+                  {row.rank}
+                </span>
+                {row.teamId ? (
+                  <ClubBadge name={row.teamName} logoUrl={row.teamLogo} size={28} />
+                ) : (
+                  <span className="size-7 shrink-0" aria-hidden />
+                )}
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className="truncate font-medium text-fg">{row.playerName}</span>
+                  {row.teamId ? (
+                    <span className="truncate text-small text-fg-subtle">{row.teamName}</span>
+                  ) : null}
+                </span>
+                <span className="shrink-0 text-right">
+                  <span className="tnum block text-stat font-display leading-none text-fg">
+                    {value(row)}
+                  </span>
+                  <span className="block text-small text-fg-subtle">{hint(row)}</span>
+                </span>
+              </Link>
             </li>
           ))}
         </ol>
@@ -258,7 +323,7 @@ export async function RecordsPage({
     defaultDir: "desc",
   });
 
-  const records = await getRecords();
+  const [records, players] = await Promise.all([getRecords(), getAllTimePlayers()]);
   const { coverage, clubs, seasons, gaps, biggestWin, highestScoring } = records;
 
   if (coverage.matches === 0) {
@@ -330,6 +395,10 @@ export async function RecordsPage({
   );
 
   const busiest = [...seasons].sort((a, b) => b.goals - a.goals)[0] ?? null;
+
+  // The player lists start later than the club ones when older seasons kept no scorers.
+  const since = players.since;
+  const playersStartLater = since !== null && seasons.some((season) => season.number < since.number);
 
   /*
     Filtering and sorting happen here rather than in the query: the whole set
@@ -482,6 +551,61 @@ export async function RecordsPage({
               />
             ) : null}
           </div>
+        </section>
+
+        <section className="flex flex-col gap-4">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="text-title font-display text-fg">All-time players</h2>
+            <Link
+              href="/stats"
+              className="inline-flex min-h-9 items-center text-small text-fg-subtle hover:text-fg pointer-coarse:min-h-11"
+            >
+              This season →
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+            <PlayerLeaders
+              title="Most goals"
+              rows={players.goals}
+              value={(row) => row.goals}
+              hint={(row) => plural(row.assists, "assist")}
+              empty="No goals on record yet."
+            />
+            <PlayerLeaders
+              title="Most assists"
+              rows={players.assists}
+              value={(row) => row.assists}
+              hint={(row) => plural(row.goals, "goal")}
+              empty="No assists on record yet."
+            />
+            <PlayerLeaders
+              title="Most man of the match awards"
+              rows={players.motm}
+              value={(row) => row.motm}
+              hint={(row) => `${row.goals} G · ${row.assists} A`}
+              empty="No man of the match awards yet."
+            />
+          </div>
+          {/*
+            Said out loud for the same reason as the gaps above: the club numbers
+            go back further than the player numbers, and the lists should not
+            read as if the early seasons had no scorers.
+          */}
+          {since && playersStartLater ? (
+            <p className="text-small text-fg-subtle">
+              Counted from{" "}
+              <Link
+                href={`/seasons/${since.slug}`}
+                className="items-center hover:text-fg pointer-coarse:inline-flex pointer-coarse:min-h-11"
+              >
+                {since.name}
+              </Link>
+              , the first season with goalscorers, assists and men of the match on record —
+              the seasons before it kept the scores only. Every competition, cups included.
+            </p>
+          ) : (
+            <p className="text-small text-fg-subtle">Every competition, cups included.</p>
+          )}
         </section>
 
         <section id="all-time" className="flex flex-col gap-4">
