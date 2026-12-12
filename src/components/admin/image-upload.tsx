@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Surface } from "@/components/ui/surface";
 import { cn } from "@/lib/utils";
+import { PHOTO_SIZE, shrinkPhoto } from "@/lib/photo-resize";
 import { friendlyUploadError } from "@/lib/upload-errors";
 
 /**
@@ -20,11 +21,15 @@ import { friendlyUploadError } from "@/lib/upload-errors";
  *
  * The address field stays, collapsed, because an already-hosted image is a
  * legitimate case and taking it away would be a downgrade.
+ *
+ * A player's photo is cropped square and shrunk in the browser first, so a
+ * large file is welcome and only a small one is stored.
  */
 
 // Matches the media bucket (migration 0048), which does not take SVG.
 const ACCEPT = "image/png,image/jpeg,image/webp,image/avif";
-const MAX_BYTES = 2 * 1024 * 1024; // the bucket's own limit, checked early
+const MAX_MB = 2; // the bucket's own limit, checked early
+const MAX_MB_BEFORE_SHRINKING = 20; // never leaves the browser at this size
 
 export function ImageUpload({
   name,
@@ -60,6 +65,8 @@ export function ImageUpload({
   // The last address an upload produced, so the notice knows it is new.
   const [uploaded, setUploaded] = useState<string | null>(null);
   const ready = Boolean(readyNotice && uploaded && url === uploaded && url !== (defaultValue ?? ""));
+  const shrinks = folder === "players";
+  const maxMb = shrinks ? MAX_MB_BEFORE_SHRINKING : MAX_MB;
   const input = useRef<HTMLInputElement>(null);
   // A record being created has no id yet, so the folder is claimed up front.
   const scope = useRef(ownerId ?? crypto.randomUUID());
@@ -67,8 +74,8 @@ export function ImageUpload({
   async function upload(file: File) {
     setError(null);
 
-    if (file.size > MAX_BYTES) {
-      setError(`That file is ${(file.size / 1024 / 1024).toFixed(1)} MB — the limit is 2 MB.`);
+    if (file.size > maxMb * 1024 * 1024) {
+      setError(`That file is ${(file.size / 1024 / 1024).toFixed(1)} MB — the limit is ${maxMb} MB.`);
       return;
     }
     if (!ACCEPT.split(",").includes(file.type)) {
@@ -78,13 +85,24 @@ export function ImageUpload({
 
     setUploading(true);
     try {
+      let body: Blob = file;
+      let extension = file.name.split(".").pop()?.toLowerCase() ?? "png";
+      if (shrinks) {
+        try {
+          body = await shrinkPhoto(file);
+        } catch {
+          setError("That picture could not be read. Try saving it as a PNG or JPEG.");
+          return;
+        }
+        extension = body.type === "image/webp" ? "webp" : "png";
+      }
+
       const supabase = browserClient();
-      const extension = file.name.split(".").pop()?.toLowerCase() ?? "png";
       const path = `${folder}/${scope.current}/${Date.now().toString(36)}.${extension}`;
 
       const { error: uploadError } = await supabase.storage
         .from("media")
-        .upload(path, file, { cacheControl: "31536000", upsert: false });
+        .upload(path, body, { cacheControl: "31536000", contentType: body.type, upsert: false });
 
       if (uploadError) {
         // The storage policy speaks in row-level-security terms; say what it
@@ -196,7 +214,10 @@ export function ImageUpload({
       ) : null}
 
       <p className="text-small text-fg-subtle">
-        PNG, JPEG, WebP or AVIF, up to 2 MB.
+        PNG, JPEG, WebP or AVIF, up to {maxMb} MB.
+        {shrinks
+          ? ` Cropped square from the top and saved at ${PHOTO_SIZE} px, so keep the face near the top.`
+          : null}
       </p>
 
       {error ? (
