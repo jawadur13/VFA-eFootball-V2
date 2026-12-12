@@ -90,3 +90,16 @@ export function matchPhotos(files, players) {
   }
   return { matched, hasPhoto, twice, unknown, ignored };
 }
+
+/**
+ * Why a picture may not go up yet, or null. A licence other than public domain
+ * or CC0 asks for the author's name on the site, so the credit must be on
+ * record (src/lib/photo-credits.json) before the photo is.
+ *
+ * @param {{ licence: string } | undefined} source from the folder's sources.json
+ * @param {object | undefined} credit what is on record for this picture
+ */
+export function creditProblem(source, credit) {
+  if (!source || credit || /^(public domain|cc0)/i.test(source.licence)) return null;
+  return `${source.licence} needs a credit on the site first: run --dry --credits, commit, deploy`;
+}

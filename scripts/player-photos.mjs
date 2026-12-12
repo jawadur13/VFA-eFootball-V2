@@ -12,21 +12,27 @@
  *     with the nearest names and left out. So are two files for one player.
  *   - **Cached for good.** The file name is made from the picture, so it is
  *     uploaded with a one-year `Cache-Control`.
+ *   - **Credited.** A `sources.json` in the folder says where each picture came
+ *     from: `{ "Pedri.jpg": { "author", "licence", "licenceUrl", "source" } }`.
+ *     `--credits` copies that into src/lib/photo-credits.json. A picture whose
+ *     licence asks for a credit is refused until its credit is there, so commit
+ *     and deploy the file first.
  *   - **Logged.** One `audit_log` row per player, as the owner.
  *
  *   node scripts/player-photos.mjs <folder> --dry [--out <folder>]   check names and sizes, write nothing
+ *   node scripts/player-photos.mjs <folder> --dry --credits          the same, and record the credits in the repo
  *   node scripts/player-photos.mjs <folder> --apply --production     upload and link them
  *
  * Then expire the cache so pages pick the photos up:
  *   node scripts/refresh-cache.mjs players
  */
 import { createHash } from "node:crypto";
-import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import sharp from "sharp";
 import { createClient } from "@supabase/supabase-js";
 import { loadEnv, requireEnv, assertSafeTarget } from "./lib/env.mjs";
-import { PHOTO_SIZE, matchPhotos } from "./lib/player-photos.mjs";
+import { PHOTO_SIZE, creditProblem, matchPhotos } from "./lib/player-photos.mjs";
 
 const folder = process.argv[2];
 if (!folder || folder.startsWith("--")) {
@@ -52,6 +58,13 @@ const outAt = process.argv.indexOf("--out");
 const out = outAt > 0 ? process.argv[outAt + 1] : null;
 const kb = (bytes) => `${(bytes / 1024).toFixed(1)} KB`;
 
+const SOURCES = "sources.json";
+const CREDITS = new URL("../src/lib/photo-credits.json", import.meta.url);
+const sourcesFile = join(folder, SOURCES);
+const sources = existsSync(sourcesFile) ? JSON.parse(readFileSync(sourcesFile, "utf8")) : {};
+const credits = JSON.parse(readFileSync(CREDITS, "utf8"));
+const record = process.argv.includes("--credits");
+
 const players = [];
 for (let from = 0; ; from += PAGE) {
   const { data, error } = await db
@@ -68,7 +81,7 @@ for (let from = 0; ; from += PAGE) {
 }
 
 const files = readdirSync(folder, { withFileTypes: true })
-  .filter((entry) => entry.isFile())
+  .filter((entry) => entry.isFile() && entry.name !== SOURCES)
   .map((entry) => entry.name)
   .sort();
 const { matched, hasPhoto, twice, unknown, ignored } = matchPhotos(files, players);
@@ -106,10 +119,14 @@ for (const { file, player } of matched) {
     if (size < 112) process.stdout.write(`   small: only ${size} px`);
     const name = `photo-${createHash("sha256").update(photo).digest("hex").slice(0, 12)}.webp`;
     if (out) writeFileSync(join(out, `${player.search_key}.webp`), photo);
+    const source = sources[file];
+    if (record && source) credits[name] = { player: player.name, ...source };
+    const problem = record ? null : creditProblem(source, credits[name]);
     if (dry) {
-      console.log("   (not uploaded)");
+      console.log(`   (not uploaded)${problem ? `   ${problem}` : ""}`);
       continue;
     }
+    if (problem) throw new Error(problem);
 
     const path = `players/${player.id}/${name}`;
     const { error: uploadError } = await db.storage
@@ -143,6 +160,12 @@ for (const { file, player } of matched) {
     failures += 1;
     console.log(`   FAILED: ${problem.message}`);
   }
+}
+
+if (record) {
+  const sorted = Object.entries(credits).sort(([, a], [, b]) => a.player.localeCompare(b.player));
+  writeFileSync(CREDITS, `${JSON.stringify(Object.fromEntries(sorted), null, 2)}\n`);
+  console.log(`\n${sorted.length} credits in src/lib/photo-credits.json. Commit and deploy it before --apply.`);
 }
 
 const list = (title, lines) => {
