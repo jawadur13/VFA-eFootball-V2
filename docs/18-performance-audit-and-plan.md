@@ -100,6 +100,16 @@ Each club crest has a small WebP copy (192 px, enough for the largest 96 px badg
   - A badge of 96 px or less loads the copy, and the original if the copy fails.
 - **After a crest changes:** the database clears that club's copy, so the badge falls back to the new original. To make the new copy, run `node scripts/team-logo-thumbs.mjs --apply --production`, then `node scripts/refresh-cache.mjs teams`. `--dry` makes the copies without writing anything.
 
+### Player photos (tools ready 12 Dec)
+No player has a photo yet; the site shows initials. Images go straight from Storage to the visitor, so what is stored is what they download. Both ways of adding a photo therefore save a 256 px square WebP, cropped from the top. A real photo comes out around 10 KB, so all 533 players need well under 10 MB.
+- **One player:** upload it on the player's form in the admin panel. The browser crops and shrinks it first (`src/lib/photo-resize.ts`), so files up to 20 MB are fine.
+- **Many players:**
+  1. Put the pictures in one folder, each named after its player, such as `Ousmane Dembélé.jpg`. Accents, capitals and dashes do not matter.
+  2. Check with `node scripts/player-photos.mjs <folder> --dry`. It lists names that match no player, and writes nothing.
+  3. Add them with `node scripts/player-photos.mjs <folder> --apply --production`, then `node scripts/refresh-cache.mjs players`.
+- **Limits:** the script only fills in players with no photo. Replace a photo from the admin panel.
+- **Rights:** use pictures VFA may publish. The site is public and has sponsors.
+
 ### Phase 4: pages that open instantly
 After phases 1–2, time the list pages again. For the ones still slow, prerender their usual view: read the URL filters inside a `<Suspense>` boundary, or filter small lists in the browser, so the page and its default data come from the edge like the home page does. Candidates in order: `/standings`, `/matchday`, `/fixtures`, `/stats`, `/players`, `/rules`.
 - **Owner:** approve each merge.
