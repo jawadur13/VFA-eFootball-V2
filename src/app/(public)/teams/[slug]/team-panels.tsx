@@ -125,8 +125,10 @@ export function SquadPanel({ squad, shownSquad, squadQuery, position }: {
                       <TableCell>
                         <Link
                           href={`/players/${player.id}`}
-                          className="font-medium text-fg hover:underline"
+                          className="flex w-fit items-center gap-3 font-medium text-fg hover:underline"
                         >
+                          {/* The number has its own column here. */}
+                          <PlayerAvatar name={player.name} photoUrl={player.photoUrl} size={32} />
                           {player.name}
                         </Link>
                       </TableCell>

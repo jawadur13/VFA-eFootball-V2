@@ -4,8 +4,11 @@ import { initialsOf } from "./player-avatar.logic";
 
 /**
  * A player's face, or their initials when there is no photo, with the shirt
- * number as a small "#n" chip on the corner. A fixed square, so it never moves
- * the layout. Decorative: the name is always written beside it.
+ * number as a chip on the corner. A fixed square, so it never moves the layout.
+ * Decorative: the name is always written beside it.
+ *
+ * In a list the avatar is small enough for the chip to hide half the face, so
+ * there it is shorter, drops the "#" and sits mostly outside the circle.
  */
 export function PlayerAvatar({
   name,
@@ -20,6 +23,7 @@ export function PlayerAvatar({
   size?: number;
   className?: string;
 }) {
+  const large = size >= 72;
   return (
     <span
       style={{ width: size, height: size }}
@@ -38,15 +42,21 @@ export function PlayerAvatar({
           aria-hidden="true"
           className={cn(
             "flex size-full items-center justify-center rounded-full bg-bg-raised font-display text-fg-body",
-            size >= 72 ? "text-stat" : "text-body",
+            large ? "text-stat" : "text-body",
           )}
         >
           {initialsOf(name)}
         </span>
       )}
       {jerseyNo != null ? (
-        <span className="absolute -right-1.5 -bottom-1 rounded-full bg-bg px-1.5 text-small leading-5 font-medium text-fg tabular-nums ring-2 ring-bg-elev">
-          #{jerseyNo}
+        <span
+          className={cn(
+            "absolute rounded-full bg-bg text-small font-medium text-fg tabular-nums ring-2 ring-bg-elev",
+            large ? "-right-1.5 -bottom-1 px-1.5 leading-5" : "-right-2 -bottom-1.5 px-1 leading-4",
+          )}
+        >
+          <span className={large ? undefined : "sr-only"}>#</span>
+          {jerseyNo}
         </span>
       ) : null}
     </span>
