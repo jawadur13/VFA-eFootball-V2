@@ -34,6 +34,14 @@ export function creditFor(photoUrl: string | null | undefined): PhotoCredit | nu
   return { file, ...CREDITS[file] };
 }
 
+/** The credits of the photos on show, by player. A replaced photo drops out. */
+export function creditsInUse(photoUrls: readonly (string | null)[]): PhotoCredit[] {
+  return photoUrls
+    .map(creditFor)
+    .filter((credit) => credit !== null)
+    .sort((a, b) => a.player.localeCompare(b.player));
+}
+
 /** Every credit on record, by player. */
 export function allPhotoCredits(): PhotoCredit[] {
   return Object.entries(CREDITS)

@@ -57,6 +57,14 @@ describe("matchPhotos", () => {
     expect(out.hasPhoto).toEqual([{ file: "Adriano.jpg", name: "Adriano" }]);
   });
 
+  it("replaces a photo only where it is told it may", () => {
+    const ours = player("Adriano", "https://x/photo-1.webp");
+    const theirs = player("Pedri", "https://x/hand-picked.jpg");
+    const out = matchPhotos(["Adriano.jpg", "Pedri.jpg"], [ours, theirs], (p) => p === ours);
+    expect(out.matched).toEqual([{ file: "Adriano.jpg", player: ours }]);
+    expect(out.hasPhoto).toEqual([{ file: "Pedri.jpg", name: "Pedri" }]);
+  });
+
   it("uses neither of two files for the same player", () => {
     const out = matchPhotos(["Adriano.jpg", "adriano.png"], [player("Adriano")]);
     expect(out.matched).toEqual([]);

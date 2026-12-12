@@ -53,11 +53,14 @@ function suggest(key, players) {
  * Which file is whose. Only an exact key matches: a wrong face on a public
  * page is worse than a missing one, so a near miss is reported and not used.
  *
+ * A player who has a photo keeps it, unless `mayReplace` says otherwise.
+ *
  * @template {{ id: string, name: string, search_key: string, photo_url: string | null }} P
  * @param {string[]} files
  * @param {P[]} players
+ * @param {(player: P) => boolean} [mayReplace]
  */
-export function matchPhotos(files, players) {
+export function matchPhotos(files, players, mayReplace = () => false) {
   const byKey = new Map(players.map((player) => [player.search_key, player]));
   /** @type {string[]} */
   const ignored = [];
@@ -85,7 +88,7 @@ export function matchPhotos(files, players) {
   const twice = [];
   for (const [player, own] of found) {
     if (own.length > 1) twice.push({ name: player.name, files: own });
-    else if (player.photo_url) hasPhoto.push({ file: own[0], name: player.name });
+    else if (player.photo_url && !mayReplace(player)) hasPhoto.push({ file: own[0], name: player.name });
     else matched.push({ file: own[0], player });
   }
   return { matched, hasPhoto, twice, unknown, ignored };

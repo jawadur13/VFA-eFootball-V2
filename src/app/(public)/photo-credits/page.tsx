@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { PageContainer } from "@/components/ui/page-container";
 import { PageHeader } from "@/components/ui/page-header";
-import { allPhotoCredits } from "@/lib/photo-credits";
+import { creditsInUse } from "@/lib/photo-credits";
+import { listPlayers } from "@/server/public/teams";
 
 export const metadata: Metadata = {
   title: "Photo credits",
@@ -11,8 +12,8 @@ export const metadata: Metadata = {
 const LINK =
   "text-accent-blue hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center";
 
-export default function PhotoCreditsPage() {
-  const credits = allPhotoCredits();
+export default async function PhotoCreditsPage() {
+  const credits = creditsInUse((await listPlayers()).map((player) => player.photoUrl));
   return (
     <PageContainer kind="reading" className="flex flex-col gap-6">
       <PageHeader
@@ -20,8 +21,8 @@ export default function PhotoCreditsPage() {
         description="The player photos come from Wikimedia Commons. Thank you to everyone who took them and shared them."
       />
       <p className="text-body text-fg-muted">
-        Every photo has been cropped to the face and made smaller. A photo shared under CC BY-SA
-        keeps that licence here.
+        {credits.length} photos, each cropped to the face and made smaller. A photo shared under CC
+        BY-SA keeps that licence here.
       </p>
       <ul className="divide-y divide-border overflow-hidden rounded-xl bg-bg-elev shadow-e1">
         {credits.map((credit) => (
