@@ -18,7 +18,7 @@ export default async function PhotoCreditsPage() {
     <PageContainer kind="reading" className="flex flex-col gap-6">
       <PageHeader
         title="Photo credits"
-        description="The player photos come from Wikimedia Commons. Thank you to everyone who took them and shared them."
+        description="Most of the player photos come from Wikimedia Commons. Thank you to everyone who took them and shared them."
       />
       <p className="text-body text-fg-muted">
         {credits.length} photos, each cropped to the face and made smaller. A photo shared under CC

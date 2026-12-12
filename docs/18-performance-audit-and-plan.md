@@ -101,7 +101,7 @@ Each club crest has a small WebP copy (192 px, enough for the largest 96 px badg
 - **After a crest changes:** the database clears that club's copy, so the badge falls back to the new original. To make the new copy, run `node scripts/team-logo-thumbs.mjs --apply --production`, then `node scripts/refresh-cache.mjs teams`. `--dry` makes the copies without writing anything.
 
 ### Player photos (tools ready 12 Dec)
-By 12 Dec, 302 of the 309 players at a club have a photo; the rest show initials. Images go straight from Storage to the visitor, so what is stored is what they download. Both ways of adding a photo therefore save a 256 px square WebP, cropped from the top. A real photo comes out around 10 KB, so all 533 players need well under 10 MB.
+By 12 Dec, all 309 players at a club have a photo. Five were supplied by the owner, who holds the licence: Reijnders, Ekitiké, Kolo Muani, Mokhtar Dahari and Riccardo Ferri. They have no entry in `photo-credits.json`. Images go straight from Storage to the visitor, so what is stored is what they download. Both ways of adding a photo therefore save a 256 px square WebP, cropped from the top. A real photo comes out around 10 KB, so all 533 players need well under 10 MB.
 - **One player:** upload it on the player's form in the admin panel. The browser crops and shrinks it first (`src/lib/photo-resize.ts`), so files up to 20 MB are fine.
 - **Many players:**
   1. Put the pictures in one folder, each named after its player, such as `Ousmane Dembélé.jpg`. Accents, capitals and dashes do not matter.
