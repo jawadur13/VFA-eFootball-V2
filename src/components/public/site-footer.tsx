@@ -34,6 +34,7 @@ const BOTTOM_LINKS = [
   { href: "/rules", label: "Rules" },
   { href: "/records", label: "Records" },
   { href: "/seasons", label: "Archive" },
+  { href: "/photo-credits", label: "Photo credits" },
   { href: "/login", label: "Manager login" },
 ];
 

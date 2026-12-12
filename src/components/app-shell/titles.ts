@@ -104,6 +104,7 @@ const SECTION_TITLE: Record<string, string> = {
   stats: "Stats",
   records: "Records",
   players: "Players",
+  "photo-credits": "Photo credits",
   managers: "Managers",
   competitions: "Competitions",
   seasons: "Seasons",

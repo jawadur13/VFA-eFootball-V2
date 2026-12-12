@@ -41,6 +41,7 @@ export const PAIRS = [
   ["Seasons archive", "সিজন আর্কাইভ"],
   ["Season archive", "সিজন আর্কাইভ"],
   ["Archive", "আর্কাইভ"],
+  ["Photo credits", "ছবির ক্রেডিট"],
   ["Live auction", "লাইভ অকশন"],
   ["Auction rules", "অকশনের নিয়ম"],
   ["Login", "লগইন"],

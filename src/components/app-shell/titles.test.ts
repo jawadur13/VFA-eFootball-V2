@@ -31,6 +31,7 @@ describe("titleForPath", () => {
     ["/managers/9", "Manager"],
     ["/competitions/vpl-s08", "Competition"],
     ["/auction-rule", "Auction rules"],
+    ["/photo-credits", "Photo credits"],
     ["/seasons/season-08/standings", "Standings"],
     ["/seasons/season-08/competitions/vpl", "Competition"],
   ])("%s → %s", (path, title) => {

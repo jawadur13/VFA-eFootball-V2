@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { PHOTO_SIZE as SCRIPT_SIZE, matchPhotos, playerKey } from "../../scripts/lib/player-photos.mjs";
+import {
+  PHOTO_SIZE as SCRIPT_SIZE,
+  creditProblem,
+  matchPhotos,
+  playerKey,
+} from "../../scripts/lib/player-photos.mjs";
 import { PHOTO_SIZE } from "./photo-resize";
 
 const player = (name: string, photo_url: string | null = null) => ({
@@ -62,6 +67,19 @@ describe("matchPhotos", () => {
     const out = matchPhotos(["Thumbs.db", "notes.txt", "Adriano.webp"], [player("Adriano")]);
     expect(out.ignored).toEqual(["Thumbs.db", "notes.txt"]);
     expect(out.matched).toHaveLength(1);
+  });
+});
+
+describe("creditProblem", () => {
+  it("holds back a picture whose licence asks for a credit that is not on record", () => {
+    expect(creditProblem({ licence: "CC BY-SA 4.0" }, undefined)).toMatch(/needs a credit/);
+    expect(creditProblem({ licence: "CC BY-SA 4.0" }, { author: "A" })).toBeNull();
+  });
+
+  it("lets through public domain, CC0 and the owner's own pictures", () => {
+    expect(creditProblem({ licence: "Public domain" }, undefined)).toBeNull();
+    expect(creditProblem({ licence: "CC0" }, undefined)).toBeNull();
+    expect(creditProblem(undefined, undefined)).toBeNull();
   });
 });
 

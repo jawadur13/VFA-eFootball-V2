@@ -31,6 +31,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { PhotoCredit } from "@/components/public/photo-credit";
 import { PlayerAvatar } from "@/components/public/player-avatar";
 import { ProfileCard, ProfileLayout } from "@/components/public/profile-layout";
 import { ordinal, seasonLabel } from "@/lib/labels";
@@ -193,7 +194,9 @@ export default async function PlayerPage({
                 { label: "Assists", value: scoped.all.assists },
                 { label: "MOTM", value: scoped.all.motm },
               ]}
-            />
+            >
+              <PhotoCredit photoUrl={player.photo_url} />
+            </ProfileCard>
           }
         >
           <HonoursStrip honours={honours} />
