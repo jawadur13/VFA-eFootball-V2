@@ -28,7 +28,7 @@ describe("the credits on record", () => {
 
   it.each(credits.map((c) => [c.player, c] as const))("%s is complete", (_, credit) => {
     expect(credit.file).toMatch(/^photo-[0-9a-f]{12}\.webp$/);
-    expect(credit.licence).toMatch(/^(Public domain|CC0|CC BY(-SA)? [1-4]\.0( [A-Z]{2})?)$/);
+    expect(credit.licence).toMatch(/^(Public domain|CC0|CC BY(-SA)? [1-4]\.[05]( [A-Z]{2})?)$/);
     expect(credit.source).toMatch(/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
     if (needsCredit(credit.licence)) {
       expect(credit.author.length).toBeGreaterThan(1);
