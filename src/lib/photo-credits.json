@@ -90,6 +90,13 @@
     "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
     "source": "https://commons.wikimedia.org/wiki/File:Alexis_Mac_Allister_04012026_(1).jpg"
   },
+  "photo-435cf918488e.webp": {
+    "player": "Alexis Mac Allister",
+    "author": "Bryan Berlin",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Alexis_Mac_Allister_Argentina_v_Spain_19_July_2026-162_(cropped).jpg"
+  },
   "photo-f4504442ed8f.webp": {
     "player": "Alphonso Davies",
     "author": "Bryan Berlin",
@@ -117,6 +124,13 @@
     "licence": "CC0",
     "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
     "source": "https://commons.wikimedia.org/wiki/File:Andrew_Robertson_06042025_(1).jpg"
+  },
+  "photo-3f9003ece015.webp": {
+    "player": "Andrew Robertson",
+    "author": "Bryan Berlin",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Andy_Robertson_Scotland_v_Bolivia_6_June_2026-43.jpg"
   },
   "photo-c1c27218b21f.webp": {
     "player": "Andriy Shevchenko",
@@ -152,6 +166,13 @@
     "licence": "CC0",
     "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
     "source": "https://commons.wikimedia.org/wiki/File:FC_Red_Bull_Salzburg_gegen_CF_Barcelona_(Testspiel_4._August_2021)_47.jpg"
+  },
+  "photo-b8172be49967.webp": {
+    "player": "Antoine Griezmann",
+    "author": "Антон Зайцев",
+    "licence": "CC BY-SA 3.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:FRA-ARG_(10)_(cropped).jpg"
   },
   "photo-df14ce353c0a.webp": {
     "player": "Arda Güler",
@@ -244,6 +265,13 @@
     "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
     "source": "https://commons.wikimedia.org/wiki/File:Bruno_Guimar%C3%A3es_24052026_(2).jpg"
   },
+  "photo-67bd12777c73.webp": {
+    "player": "Bruno Guimarães",
+    "author": "Bryan Berlin",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Bruno_Guimaraes_Brazil_V_Morocco_13_June_2026-78_(cropped).jpg"
+  },
   "photo-d3681fefc77e.webp": {
     "player": "Bryan Mbeumo",
     "author": "AFC Bournemouth",
@@ -264,6 +292,13 @@
     "licence": "CC0",
     "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
     "source": "https://commons.wikimedia.org/wiki/File:RC_Lens_-_Arsenal_FC_(03-10-2023)_16_(cropped).jpg"
+  },
+  "photo-423fe70ef291.webp": {
+    "player": "Bukayo Saka",
+    "author": "Bryan Berlin",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Bukayo_Saka_England_v_Ghana_23_June_2026-057_(cropped).jpg"
   },
   "photo-0c281fcff531.webp": {
     "player": "Cafu",
@@ -314,6 +349,13 @@
     "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
     "source": "https://commons.wikimedia.org/wiki/File:Cole_Palmer_20042025_(1)_(cropped).jpg"
   },
+  "photo-22a3c07a1c43.webp": {
+    "player": "Cole Palmer",
+    "author": "The White House",
+    "licence": "Public domain",
+    "licenceUrl": null,
+    "source": "https://commons.wikimedia.org/wiki/File:Cole_Palmer_2025_FIFA_Club_World_Cup_Final.jpg"
+  },
   "photo-c3f52a4bb47b.webp": {
     "player": "Cristiano Ronaldo",
     "author": "The White House",
@@ -356,6 +398,13 @@
     "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
     "source": "https://commons.wikimedia.org/wiki/File:Danny_Welbeck_24012026_(1).jpg"
   },
+  "photo-27bc4c021eb3.webp": {
+    "player": "Danny Welbeck",
+    "author": "Кирилл Венедиктов",
+    "licence": "CC BY-SA 3.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Danny_Welbeck_2018-06-13_1.jpg"
+  },
   "photo-fd667b885907.webp": {
     "player": "Darwin Núñez",
     "author": "Steffen Prößdorf",
@@ -377,12 +426,26 @@
     "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
     "source": "https://commons.wikimedia.org/wiki/File:David_De_Gea_25072026_(2).jpg"
   },
+  "photo-81d65dd3a8f7.webp": {
+    "player": "David de Gea",
+    "author": "Кирилл Венедиктов",
+    "licence": "CC BY-SA 3.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:David_de_Gea_2017.jpg"
+  },
   "photo-5329cf9138a4.webp": {
     "player": "David Raya",
     "author": "Supporterhéninois",
     "licence": "CC0",
     "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
     "source": "https://commons.wikimedia.org/wiki/File:RC_Lens_-_Arsenal_FC_(03-10-2023)_21.jpg"
+  },
+  "photo-2bf0c829992d.webp": {
+    "player": "David Raya",
+    "author": "Bryan Berlin",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:David_Raya_Argentina_v_Spain_19_July_2026-003_(cropped).jpg"
   },
   "photo-fce610d2327a.webp": {
     "player": "David Seaman",
@@ -461,6 +524,13 @@
     "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
     "source": "https://commons.wikimedia.org/wiki/File:2017_Confederations_Cup_-_Final_-_Diego_Maradona.jpg"
   },
+  "photo-73d5957a214c.webp": {
+    "player": "Diego Maradona",
+    "author": "Alexandr Mysyakin",
+    "licence": "CC BY-SA 3.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Maradona_2010-1.jpg"
+  },
   "photo-5e88f6f902d6.webp": {
     "player": "Dimitar Berbatov",
     "author": "Chin Yu Chu",
@@ -488,6 +558,13 @@
     "licence": "Public domain",
     "licenceUrl": null,
     "source": "https://commons.wikimedia.org/wiki/File:Kuijt_Oranje_2.jpg"
+  },
+  "photo-4a74b255a296.webp": {
+    "player": "Dirk Kuyt",
+    "author": "Zafer",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Dirk_Kuyt_Fenerbah%C3%A7e_20261103_(2).JPG"
   },
   "photo-ef05d5a1b9f3.webp": {
     "player": "Dominik Livaković",
@@ -587,6 +664,13 @@
     "licenceUrl": null,
     "source": "https://commons.wikimedia.org/wiki/File:Enzo_Fern%C3%A1ndez_2025_FIFA_Club_World_Cup_Final.jpg"
   },
+  "photo-d10cc031f029.webp": {
+    "player": "Enzo Fernandez",
+    "author": "Bryan Berlin",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Enzo_Fernandez_Argentina_v_Spain_19_July_2026-050_(cropped).jpg"
+  },
   "photo-65617f4eb4b4.webp": {
     "player": "Eric Cantona",
     "author": "Georges Biard",
@@ -678,6 +762,13 @@
     "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
     "source": "https://commons.wikimedia.org/wiki/File:Florian_Wirtz_04012026_(1).jpg"
   },
+  "photo-b6286936de22.webp": {
+    "player": "Florian Wirtz",
+    "author": "Bryan Berlin",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Florian_Wirtz_Ecuador_v_Germany_25_June_2026-181_(cropped).jpg"
+  },
   "photo-430a6787795e.webp": {
     "player": "Francesco Totti",
     "author": "Антон Зайцев",
@@ -713,6 +804,13 @@
     "licenceUrl": null,
     "source": "https://commons.wikimedia.org/wiki/File:Frank_Lampard_2015.jpg"
   },
+  "photo-f9a54fa187d6.webp": {
+    "player": "Frank Lampard",
+    "author": "Mehdi Bolourian",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Frank_Lampard_2019.jpg"
+  },
   "photo-53e9ddb784a7.webp": {
     "player": "Frank Rijkaard",
     "author": "Rob Bogaerts / Anefo",
@@ -747,6 +845,13 @@
     "licence": "CC0",
     "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
     "source": "https://commons.wikimedia.org/wiki/File:Gabriel_Magalh%C3%A3es_01062026_(3).jpg"
+  },
+  "photo-059a31adf81c.webp": {
+    "player": "Gabriel Magalhães",
+    "author": "Bryan Berlin",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Gabriel_Magalhaes_Brazil_V_Morocco_13_June_2026-132_(cropped).jpg"
   },
   "photo-cb0cfe794a68.webp": {
     "player": "Gareth Bale",
@@ -874,6 +979,13 @@
     "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
     "source": "https://commons.wikimedia.org/wiki/File:Ibrahima_Konat%C3%A9_04012026_(1).jpg"
   },
+  "photo-258e188ce7da.webp": {
+    "player": "Ibrahima Konaté",
+    "author": "Bryan Berlin",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Ibrahima_Konate_France_v_Senegal_16_June_2026-516_(cropped).jpg"
+  },
   "photo-baa7382012be.webp": {
     "player": "Iker Casillas",
     "author": "Web Summit",
@@ -944,6 +1056,13 @@
     "licenceUrl": null,
     "source": "https://commons.wikimedia.org/wiki/File:JanKoller.jpg"
   },
+  "photo-7f18cf05a7c6.webp": {
+    "player": "Jan koller",
+    "author": "David Sedlecký",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Jan_Koller_2019.jpg"
+  },
   "photo-4ba6a6f8b3fa.webp": {
     "player": "Jan Oblak",
     "author": "Анна Нэсси",
@@ -985,6 +1104,13 @@
     "licence": "CC0",
     "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
     "source": "https://commons.wikimedia.org/wiki/File:Neves_asse_psg_2425.png"
+  },
+  "photo-5574d360334e.webp": {
+    "player": "João Neves",
+    "author": "Bryan Berlin",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Joao_Neves_Croatia_v_Portugal_2_July_2026-102_(cropped).jpg"
   },
   "photo-35566d9ae965.webp": {
     "player": "Joelinton",
@@ -1182,6 +1308,13 @@
     "licenceUrl": null,
     "source": "https://commons.wikimedia.org/wiki/File:Lilian_Thuram_-_001.jpg"
   },
+  "photo-b786622608f6.webp": {
+    "player": "Lilian Thuram",
+    "author": "Matthieu Riegler",
+    "licence": "CC BY 3.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Lilian_Thuram_-_F%C3%A9vrier_2013.jpg"
+  },
   "photo-aed6537bd9c0.webp": {
     "player": "Lionel Messi",
     "author": "The White House",
@@ -1209,6 +1342,13 @@
     "licence": "CC0",
     "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
     "source": "https://commons.wikimedia.org/wiki/File:Luis_D%C3%ADaz,_LFC;_May_2022.jpg"
+  },
+  "photo-a29959bf29fb.webp": {
+    "player": "Luis Díaz",
+    "author": "Werner100359",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:FC_RB_Salzburg_gegen_FC_Bayern_M%C3%BCnchen_(2026-01-06_Testspiel)_40_(Luiz_D%C3%ADaz).jpg"
   },
   "photo-6aef688ef050.webp": {
     "player": "Luís Figo",
@@ -1286,6 +1426,13 @@
     "licence": "CC0",
     "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
     "source": "https://commons.wikimedia.org/wiki/File:Marco_van_Basten_verlaat_ziekenhuis_op_krukken,_Bestanddeelnr_934-1381.jpg"
+  },
+  "photo-78d2d87f5029.webp": {
+    "player": "Marco van Basten",
+    "author": "Paul Blank",
+    "licence": "CC BY 2.5",
+    "licenceUrl": "https://creativecommons.org/licenses/by/2.5/",
+    "source": "https://commons.wikimedia.org/wiki/File:Marco_van_Basten_(2)_(cropped).jpg"
   },
   "photo-5892403cccda.webp": {
     "player": "Marcus Rashford",
@@ -1412,6 +1559,13 @@
     "licence": "CC0",
     "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
     "source": "https://commons.wikimedia.org/wiki/File:Mohamed_Salah_06042025_(2).jpg"
+  },
+  "photo-e95c63205bfc.webp": {
+    "player": "Mohamed Salah",
+    "author": "Bryan Berlin",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Mohamed_Salah_Argentina_v_Egypt_7_July_2026-163_(cropped).jpg"
   },
   "photo-3450f603638f.webp": {
     "player": "Moises Caicedo",
@@ -1728,6 +1882,13 @@
     "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
     "source": "https://commons.wikimedia.org/wiki/File:2024_Emirates_Cup_-_Riccardo_Calafiori_(2)_(cropped).jpg"
   },
+  "photo-557b587466a0.webp": {
+    "player": "Riccardo Calafiori",
+    "author": "Chensiyuan",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:1_Riccardo_Calafiori_2026_(cropped).jpg"
+  },
   "photo-cfc70f281c67.webp": {
     "player": "Rio Ferdinand",
     "author": "Web Summit",
@@ -1748,6 +1909,13 @@
     "licence": "CC0",
     "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
     "source": "https://commons.wikimedia.org/wiki/File:Robert_Lewandowski.jpg"
+  },
+  "photo-648642a0bf70.webp": {
+    "player": "Robert Lewandowski",
+    "author": "Bryan Berlin",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Robert_Lewandowski_NYCFC_v_Chicago_25_July_2026-383.jpg"
   },
   "photo-795686927771.webp": {
     "player": "Robert Pires",
@@ -1798,6 +1966,13 @@
     "licenceUrl": null,
     "source": "https://commons.wikimedia.org/wiki/File:Roy_Makaay_003.jpg"
   },
+  "photo-019deb7e60ba.webp": {
+    "player": "Roy Makaay",
+    "author": "Knurftendans",
+    "licence": "Public domain",
+    "licenceUrl": null,
+    "source": "https://commons.wikimedia.org/wiki/File:Roy_Makaay_001.jpg"
+  },
   "photo-a575275db27c.webp": {
     "player": "Rúben Dias",
     "author": "Bryan Berlin",
@@ -1840,6 +2015,13 @@
     "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
     "source": "https://commons.wikimedia.org/wiki/File:Ryan_Gravenberch_06042025_(1).jpg"
   },
+  "photo-208fc4475ee1.webp": {
+    "player": "Ryan Gravenberch",
+    "author": "Steffen Prößdorf, cropped by Sepguilherme",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:2022-07-30_Fu%C3%9Fball,_M%C3%A4nner,_DFL-Supercup,_RB_Leipzig_-_FC_Bayern_M%C3%BCnchen_1DX_3342_by_Stepro_(cropped).jpg"
+  },
   "photo-1ef32304b503.webp": {
     "player": "Ryo Miyaichi",
     "author": "Kieran Clarke",
@@ -1854,12 +2036,26 @@
     "licenceUrl": null,
     "source": "https://commons.wikimedia.org/wiki/File:Samuel_Eto%27o_-_001.jpg"
   },
+  "photo-d3cb984fb7d1.webp": {
+    "player": "Samuel Eto'o",
+    "author": "BACHELOR45",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Sammuel_Eto%27o_Fils_02.jpg"
+  },
   "photo-09a17daa2bf4.webp": {
     "player": "Sandro Tonali",
     "author": "Timmy96",
     "licence": "CC0",
     "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
     "source": "https://commons.wikimedia.org/wiki/File:Sandro_Tonali_24052026_(1).jpg"
+  },
+  "photo-23fdd9605968.webp": {
+    "player": "Sandro Tonali",
+    "author": "MichaelEmilio",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Norway_Italy_-_June_2025_B_03.jpg"
   },
   "photo-cd6d8aea6cf0.webp": {
     "player": "Semih Kılıçsoy",
@@ -1889,6 +2085,13 @@
     "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
     "source": "https://commons.wikimedia.org/wiki/File:FC_Red_Bull_Salzburg_gegen_CF_Barcelona_(Testspiel_4._August_2021)_57.jpg"
   },
+  "photo-5199ab9f0d3e.webp": {
+    "player": "Sergio Busquets",
+    "author": "Bryan Berlin",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Sergio_Busquets_NYCFC_Miami_24_Sep_2025-020_(cropped).jpg"
+  },
   "photo-97cba36b35e2.webp": {
     "player": "Serhou Guirassy",
     "author": "Fédération Guinéenne Football",
@@ -1903,12 +2106,26 @@
     "licenceUrl": null,
     "source": "https://commons.wikimedia.org/wiki/File:Shinji_Kagawa_Japan_2018.jpg"
   },
+  "photo-8a61448d82fe.webp": {
+    "player": "Shinji Kagawa",
+    "author": "soccer.ru",
+    "licence": "CC BY-SA 3.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Shinji_Kagawa_2018_(cropped).jpg"
+  },
   "photo-5b296bd33bba.webp": {
     "player": "Shinji Okazaki",
     "author": "Endoyatto",
     "licence": "Public domain",
     "licenceUrl": null,
     "source": "https://commons.wikimedia.org/wiki/File:Shinji_Okazaki_Japan_2018.jpg"
+  },
+  "photo-f575420fde2c.webp": {
+    "player": "Shinji Okazaki",
+    "author": "Tsutomu Takasu",
+    "licence": "CC BY 2.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Shinji_Okazaki_-_International_friendly_match_(1)_cropped.jpg"
   },
   "photo-80744d412576.webp": {
     "player": "Shinji Ono",
@@ -2008,6 +2225,13 @@
     "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
     "source": "https://commons.wikimedia.org/wiki/File:Virgil_van_Dijk_06042025_(2).jpg"
   },
+  "photo-ca3fa92f605e.webp": {
+    "player": "Virgil van Dijk",
+    "author": "Ailura",
+    "licence": "CC BY-SA 3.0 AT",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/at/",
+    "source": "https://commons.wikimedia.org/wiki/File:20160604_AUT_NED_8876_(cropped).jpg"
+  },
   "photo-5ef4259fe45d.webp": {
     "player": "Vitinha",
     "author": "Bryan Berlin",
@@ -2056,6 +2280,13 @@
     "licence": "CC0",
     "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
     "source": "https://commons.wikimedia.org/wiki/File:Lens_-_Nice_(23-01-2021)_44_(cropped).jpg"
+  },
+  "photo-2eac18b83f04.webp": {
+    "player": "William Saliba",
+    "author": "Bryan Berlin",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:William_Saliba_France_v_Paraguay_4_July_2026-183.jpg"
   },
   "photo-476112f10af7.webp": {
     "player": "Willian Pacho",

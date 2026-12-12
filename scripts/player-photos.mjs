@@ -6,8 +6,10 @@
  * square from the top, shrunk to 256 px WebP (about 10 KB), uploaded, and put on
  * the player's row.
  *
- *   - **Nothing existing changes.** Only a player with no photo gets one. To
- *     replace a photo, use the player's form in the admin panel.
+ *   - **Nothing existing changes** unless you say `--replace`. Even then it only
+ *     replaces photos this script added (they have a credit on record), never
+ *     one uploaded by hand in the admin panel. The old file stays in Storage,
+ *     and the audit row keeps its address.
  *   - **Never a guess.** A file whose name is not exactly a player's is listed
  *     with the nearest names and left out. So are two files for one player.
  *   - **Cached for good.** The file name is made from the picture, so it is
@@ -22,6 +24,7 @@
  *   node scripts/player-photos.mjs <folder> --dry [--out <folder>]   check names and sizes, write nothing
  *   node scripts/player-photos.mjs <folder> --dry --credits          the same, and record the credits in the repo
  *   node scripts/player-photos.mjs <folder> --apply --production     upload and link them
+ *   add --replace to any of these to put better pictures in place of earlier ones
  *
  * Then expire the cache so pages pick the photos up:
  *   node scripts/refresh-cache.mjs players
@@ -84,9 +87,15 @@ const files = readdirSync(folder, { withFileTypes: true })
   .filter((entry) => entry.isFile() && entry.name !== SOURCES)
   .map((entry) => entry.name)
   .sort();
-const { matched, hasPhoto, twice, unknown, ignored } = matchPhotos(files, players);
+const onRecord = (player) => Object.hasOwn(credits, player.photo_url.split("/").pop());
+const { matched, hasPhoto, twice, unknown, ignored } = matchPhotos(
+  files,
+  players,
+  process.argv.includes("--replace") ? onRecord : undefined,
+);
+const replacing = matched.filter(({ player }) => player.photo_url).length;
 console.log(
-  `${files.length} files, ${matched.length} to add${dry ? " (dry run: nothing is written)" : ""}\n`,
+  `${files.length} files, ${matched.length - replacing} to add, ${replacing} to replace${dry ? " (dry run: nothing is written)" : ""}\n`,
 );
 
 const { data: owner } = dry
@@ -136,14 +145,18 @@ for (const { file, player } of matched) {
     if (uploadError && !/exists|duplicate/i.test(uploadError.message)) throw new Error(`upload: ${uploadError.message}`);
     const { data: pub } = db.storage.from(BUCKET).getPublicUrl(path);
 
-    const { data: linked, error: linkError } = await db
-      .from("players")
-      .update({ photo_url: pub.publicUrl })
-      .eq("id", player.id)
-      .is("photo_url", null)
-      .select("id");
+    if (player.photo_url === pub.publicUrl) {
+      console.log("   already this picture");
+      continue;
+    }
+    // Only if the row still holds what was read at the start.
+    const row = db.from("players").update({ photo_url: pub.publicUrl }).eq("id", player.id);
+    const { data: linked, error: linkError } = await (player.photo_url
+      ? row.eq("photo_url", player.photo_url)
+      : row.is("photo_url", null)
+    ).select("id");
     if (linkError) throw new Error(`link: ${linkError.message}`);
-    if (!linked || linked.length !== 1) throw new Error("got a photo while this ran; not linked");
+    if (!linked || linked.length !== 1) throw new Error("the photo changed while this ran; not linked");
 
     const { error: auditError } = await db.from("audit_log").insert({
       actor_id: owner.id,
@@ -151,6 +164,7 @@ for (const { file, player } of matched) {
       action: "player.photo",
       entity: "players",
       entity_id: player.id,
+      before: player.photo_url ? { photo_url: player.photo_url } : null,
       after: { photo_url: pub.publicUrl, bytes: photo.length },
     });
     if (auditError) throw new Error(`audit: ${auditError.message}`);

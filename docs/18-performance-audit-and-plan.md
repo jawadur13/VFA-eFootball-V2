@@ -107,7 +107,7 @@ By 12 Dec, 302 of the 309 players at a club have a photo; the rest show initials
   1. Put the pictures in one folder, each named after its player, such as `Ousmane Dembélé.jpg`. Accents, capitals and dashes do not matter.
   2. Check with `node scripts/player-photos.mjs <folder> --dry`. It lists names that match no player, and writes nothing.
   3. Add them with `node scripts/player-photos.mjs <folder> --apply --production`, then `node scripts/refresh-cache.mjs players`.
-- **Limits:** the script only fills in players with no photo. Replace a photo from the admin panel.
+- **Replacing:** the script only fills in players with no photo. `--replace` also swaps photos the script itself added, never one uploaded by hand. One photo can always be replaced from the admin panel.
 - **Rights:** use pictures VFA may publish. The site is public and has sponsors. `src/lib/photo-credits.json` records the author, licence and source of each one, and `/photo-credits` shows them. A photo under CC BY or CC BY-SA must have its credit live first: put a `sources.json` in the folder, run `--dry --credits`, commit and deploy, then `--apply`.
 
 ### Phase 4: pages that open instantly

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { allPhotoCredits, creditFor, needsCredit } from "./photo-credits";
+import { allPhotoCredits, creditFor, creditsInUse, needsCredit } from "./photo-credits";
 
 const base = "https://x.supabase.co/storage/v1/object/public/media/players/abc/";
 
@@ -15,6 +15,19 @@ describe("creditFor", () => {
     expect(creditFor(`${base}mxk12jr4.webp`)).toBeNull();
     expect(creditFor(null)).toBeNull();
     expect(creditFor("")).toBeNull();
+  });
+});
+
+describe("creditsInUse", () => {
+  const [first, second] = allPhotoCredits();
+
+  it("lists the photos on show, by player, and leaves out the rest", () => {
+    const shown = creditsInUse([base + second.file, null, `${base}admin-upload.webp`, base + first.file]);
+    expect(shown).toEqual([first, second]);
+  });
+
+  it("drops a photo's credit once another photo has taken its place", () => {
+    expect(creditsInUse([base + first.file])).not.toContainEqual(second);
   });
 });
 
