@@ -3,6 +3,7 @@ import Image from "next/image";
 import { cacheLife } from "next/cache";
 import { ChevronDown } from "lucide-react";
 import { COMPETITION_META } from "@/lib/competitions";
+import { copyrightYear } from "@/lib/copyright-year";
 import { PAGE_FRAME } from "@/components/ui/page-container";
 import { SITE_GROUPS } from "@/components/web-shell/nav-model";
 import { getSiteCompetitions } from "@/components/web-shell/site-data";
@@ -17,13 +18,14 @@ import { SPONSOR, sponsorShown, storeShown } from "@/lib/sponsor";
  *
  * Under Cache Components, reading the clock in a server component is an error
  * unless the scope is cached — otherwise a prerendered page would freeze
- * whatever year it was built in. A day-long cache is the honest lifetime for
- * something that changes once a year.
+ * whatever year it was built in. Cached for a day, like every public read, but
+ * never past midnight on 31 December (copyrightYear).
  */
 async function Year() {
   "use cache";
-  cacheLife("days");
-  return <>{new Date().getFullYear()}</>;
+  const { year, revalidate } = copyrightYear();
+  cacheLife({ stale: 300, revalidate, expire: 60 * 60 * 24 * 7 });
+  return <>{year}</>;
 }
 
 /** Footer links: 24px tall everywhere, 44px on touch (WCAG 2.5.8). */
