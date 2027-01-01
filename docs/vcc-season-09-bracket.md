@@ -47,7 +47,7 @@ A script made the setup in one transaction, after a dry run in `begin … rollba
 - The 11 clubs were added to the VCC, with their seeds in `competition_teams.seed`.
 - A "Knockout" stage was added with four rounds: Round 1, Quarter Final, Semi Final and Final.
 - The 10 matches were added and wired to each other (`next_match_id`, `next_slot`), so a winner moves on by itself. The dry run proved this with a test result.
-- Round 1 is in Gameweek 8 ([season-09-gameweeks.md](season-09-gameweeks.md)). The later rounds have no Gameweek yet, so they are hidden on /fixtures and show on the Crown Cup page.
+- Round 1 is in Gameweek 8 ([season-09-gameweeks.md](season-09-gameweeks.md)). The Quarter-finals are in Gameweek 12, the Semi-finals in Gameweek 15 and the Final in Gameweek 18. A tie shows on /fixtures once both clubs are known.
 - The competition went from draft to active.
 
 ## The page
