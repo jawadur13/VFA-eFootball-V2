@@ -2,6 +2,7 @@ import { isNoParam } from "@/lib/static-params";
 import { ImageResponse } from "next/og";
 import { getMatch } from "@/server/public/matches";
 import { COMPETITION_META } from "@/lib/competitions";
+import { sideLabel } from "@/lib/slot-source";
 import { OG_ACCENT, OG_COLOUR, OG_CONTENT_TYPE, OG_SIZE, ogInitials } from "@/lib/og";
 import { Frame, OgClub, vfaCrest } from "@/lib/og-frame";
 
@@ -41,8 +42,8 @@ export default async function Image({ params }: { params: Promise<{ id: string }
   const meta = COMPETITION_META[match.competitionCode];
   const played = match.status === "played" && match.homeScore !== null;
 
-  const home = match.homeName ?? "TBD";
-  const away = match.awayName ?? "TBD";
+  const home = sideLabel(match.homeName, match.homeFrom);
+  const away = sideLabel(match.awayName, match.awayFrom);
 
   /*
     The competition is already named top right, so the stage is only worth the
@@ -74,7 +75,7 @@ export default async function Image({ params }: { params: Promise<{ id: string }
       >
         <OgClub
           name={home}
-          initials={match.homeShort ?? ogInitials(home)}
+          initials={match.homeShort ?? (match.homeName ? ogInitials(home) : "?")}
           accent={accent}
         />
 
@@ -104,7 +105,7 @@ export default async function Image({ params }: { params: Promise<{ id: string }
 
         <OgClub
           name={away}
-          initials={match.awayShort ?? ogInitials(away)}
+          initials={match.awayShort ?? (match.awayName ? ogInitials(away) : "?")}
           accent={accent}
           align="right"
         />

@@ -11,6 +11,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { FilterBar, FilterSelect, SearchInput } from "@/components/ui/filters";
 import { listCompetitions } from "@/server/public/competitions";
 import { matchesText } from "@/lib/filter";
+import { possibleClubs } from "@/lib/slot-source";
 import { SearchNoMatches } from "@/components/ui/no-matches";
 
 export const metadata = { title: "Fixtures" };
@@ -67,7 +68,7 @@ async function FixtureList({
   const q = (params.q ?? "").trim();
   const matches = all.filter((match) => {
     if (params.competition && match.competitionCode !== params.competition) return false;
-    return matchesText([match.homeName, match.awayName], q);
+    return matchesText([match.homeName, match.awayName, ...possibleClubs(match)], q);
   });
 
   const fixtures = matches.slice((page - 1) * PER_PAGE, page * PER_PAGE);

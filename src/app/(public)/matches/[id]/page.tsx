@@ -21,6 +21,7 @@ import { getStageRounds } from "@/server/public/competitions";
 import { positionHeading, stagePath } from "@/lib/match-context";
 import { ordinal } from "@/lib/labels";
 import { TeamCrest } from "@/components/public/team-crest";
+import { PendingCrest, PendingName } from "@/components/public/pending-club";
 import { FormGuide } from "@/components/public/form-guide";
 import { ScopedHeadToHead } from "@/components/public/head-to-head";
 import { getFriendlyData } from "@/server/public/friendlies";
@@ -28,6 +29,7 @@ import { between } from "@/lib/friendlies";
 import { Star } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { COMPETITION_META } from "@/lib/competitions";
+import type { SlotSource } from "@/lib/slot-source";
 import { roundWithLeg } from "@/lib/tie";
 import type { PublicMatch } from "@/server/public/matches";
 import { OG_BASE } from "@/lib/og";
@@ -69,7 +71,7 @@ export async function generateMetadata({
   const match = await getMatch(matchId);
   if (!match) return { title: "Match" };
 
-  const clubs = `${match.homeName ?? "TBD"} v ${match.awayName ?? "TBD"}`;
+  const clubs = matchTitle(match);
   const score =
     match.status === "played" && match.homeScore !== null
       ? ` ${match.homeScore}–${match.awayScore}`
@@ -91,33 +93,38 @@ export async function generateMetadata({
  */
 function Side({
   name,
+  from,
   slug,
   logo,
   won,
   decided,
 }: {
   name: string | null;
+  from: SlotSource | null;
   slug: string | null;
   logo: string | null;
   won: boolean;
   decided: boolean;
 }) {
-  const label = name ?? "TBD";
+  const crest = (size: number) =>
+    name ? <TeamCrest name={name} logoUrl={logo} size={size} /> : <PendingCrest size={size} />;
   const body = (
     <span className="flex min-w-0 flex-col items-center gap-2 text-center sm:gap-3">
       <span className="sm:hidden">
-        <TeamCrest name={label} logoUrl={logo} size={56} />
+        {crest(56)}
       </span>
       <span className="hidden sm:block">
-        <TeamCrest name={label} logoUrl={logo} size={96} />
+        {crest(96)}
       </span>
       <span
         className={cn(
-          "line-clamp-2 min-h-[2lh] max-w-full text-body leading-snug font-display break-words sm:text-subtitle",
+          "min-h-[2lh] max-w-full text-body leading-snug font-display break-words sm:text-subtitle",
+          // "Wretchedly Terrible FC / Beast Era FC" needs more than a club's two lines.
+          name ? "line-clamp-2" : "line-clamp-4",
           won || !decided ? "text-fg" : "text-fg-body",
         )}
       >
-        {label}
+        {name ?? <PendingName source={from} />}
       </span>
     </span>
   );
@@ -241,7 +248,7 @@ export default async function MatchPage({
   return (
     <PageContainer kind="dashboard">
       <div className="flex flex-col gap-6">
-        <ScreenTitle title={matchTitle(match.homeName, match.awayName)} backHref={backHref} />
+        <ScreenTitle title={matchTitle(match)} backHref={backHref} />
         <JsonLd
           data={sportsEvent({
             id: match.id,
@@ -294,6 +301,7 @@ export default async function MatchPage({
           <div className="mx-auto grid w-full max-w-4xl grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-2 sm:gap-6">
             <Side
               name={match.homeName}
+              from={match.homeFrom}
               slug={match.homeSlug}
               logo={match.homeLogo}
               won={played && match.winnerTeamId === match.homeTeamId}
@@ -320,6 +328,7 @@ export default async function MatchPage({
 
             <Side
               name={match.awayName}
+              from={match.awayFrom}
               slug={match.awaySlug}
               logo={match.awayLogo}
               won={played && match.winnerTeamId === match.awayTeamId}

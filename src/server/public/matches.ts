@@ -53,6 +53,10 @@ export async function getTieLegs(tieId: string): Promise<PublicMatch[]> {
  *
  * D36: a fixture with no Gameweek is not published yet, so it stays hidden.
  * Played matches are never hidden — see getResults.
+ *
+ * A knockout match whose clubs are still to be decided is a fixture too, and
+ * says who can arrive (`@/lib/slot-source`). Only a limited list, the home
+ * page's "next matches", leaves it out: those are the matches to play now.
  */
 export async function getFixtures(seasonId: string, limit?: number, offset = 0) {
   "use cache";
@@ -62,9 +66,9 @@ export async function getFixtures(seasonId: string, limit?: number, offset = 0) 
     gameQuery()
       .eq("competitions.season_id", seasonId)
       .in("status", ["scheduled", "live", "postponed"])
-      .not("gameweek_id", "is", null)
-      .not("home_team_id", "is", null)
-      .not("away_team_id", "is", null);
+      .not("gameweek_id", "is", null);
+  const decided = () =>
+    base().not("home_team_id", "is", null).not("away_team_id", "is", null);
 
   // A limited list is every gameweek up to the next one, filtered in SQL: a
   // LIMIT before the sort would keep arbitrary rows, not the earliest ones.
@@ -73,13 +77,14 @@ export async function getFixtures(seasonId: string, limit?: number, offset = 0) 
     const current = await getCurrentGameweek(seasonId);
     const window = fixtureWindow(await listGameweeks(seasonId), current?.id ?? null);
     if (window) {
-      const inWindow = mapRows(must(await base().in("gameweek_id", window)));
+      const inWindow = mapRows(must(await decided().in("gameweek_id", window)));
       if (inWindow.length >= offset + limit) return inWindow.slice(offset, offset + limit);
       // Too few left in those two rounds to fill the list: read the season.
     }
   }
 
-  const rows = mapRows(await fetchAll((from, to) => base().range(from, to)));
+  const query = limit ? decided : base;
+  const rows = mapRows(await fetchAll((from, to) => query().range(from, to)));
   return limit ? rows.slice(offset, offset + limit) : rows;
 }
 

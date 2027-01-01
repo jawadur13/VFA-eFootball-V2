@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { TeamCrest } from "./team-crest";
+import { PendingCrest, PendingName } from "./pending-club";
 import { CompetitionBadge } from "./competition-badge";
 import { Badge } from "@/components/ui/badge";
 import { Surface } from "@/components/ui/surface";
 import { COMPETITION_META } from "@/lib/competitions";
+import { sideLabel, type SlotSource } from "@/lib/slot-source";
 import { aggregateSummary, roundWithLeg, showsAggregate } from "@/lib/tie";
 import type { PublicMatch } from "@/server/public/matches";
 import { MyClubTag } from "./my-club";
@@ -18,6 +20,7 @@ const STATUS_LABEL: Record<PublicMatch["status"], string> = {
 
 function TeamRow({
   name,
+  from,
   slug,
   logo,
   score,
@@ -25,19 +28,26 @@ function TeamRow({
   showScore,
 }: {
   name: string | null;
+  from: SlotSource | null;
   slug: string | null;
   logo: string | null;
   score: number | null;
   bold: boolean;
   showScore: boolean;
 }) {
-  const label = name ?? "TBD";
   const inner = (
     <span className="flex min-w-0 items-center gap-2">
-      <TeamCrest name={label} logoUrl={logo} size={26} />
-      <span className={bold ? "truncate font-semibold text-fg" : "truncate text-fg-body"}>
-        {label}
-      </span>
+      {name ? <TeamCrest name={name} logoUrl={logo} size={26} /> : <PendingCrest size={26} />}
+      {name ? (
+        <span className={bold ? "truncate font-semibold text-fg" : "truncate text-fg-body"}>
+          {name}
+        </span>
+      ) : (
+        // Two club names can need a second line; cutting one off would lose it.
+        <span className="line-clamp-2 min-w-0 text-fg-muted">
+          <PendingName source={from} />
+        </span>
+      )}
     </span>
   );
 
@@ -120,7 +130,7 @@ export function MatchCard({
       */}
       <Link
         href={`/matches/${match.id}`}
-        aria-label={`Match details: ${match.homeName ?? "TBD"} versus ${match.awayName ?? "TBD"}`}
+        aria-label={`Match details: ${sideLabel(match.homeName, match.homeFrom)} versus ${sideLabel(match.awayName, match.awayFrom)}`}
         className="absolute inset-0 rounded-xl focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
       />
       <div className="flex items-center justify-between gap-2">
@@ -168,6 +178,7 @@ export function MatchCard({
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2">
           <TeamRow
             name={match.homeName}
+            from={match.homeFrom}
             slug={match.homeSlug}
             logo={match.homeLogo}
             score={match.homeScore}
@@ -176,6 +187,7 @@ export function MatchCard({
           />
           <TeamRow
             name={match.awayName}
+            from={match.awayFrom}
             slug={match.awaySlug}
             logo={match.awayLogo}
             score={match.awayScore}
