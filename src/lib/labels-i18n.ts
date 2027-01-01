@@ -179,6 +179,9 @@ export const PAIRS = [
   ["Search the pool", "পুলে প্লেয়ার খুঁজুন"],
   // Search counts ("3 of 489")
   ["{shown} of {total}", "{total}টির মধ্যে {shown}টি"],
+  // A knockout side still to be decided ("Winner of QF1"); the slot keeps its English name
+  ["Winner of {slot}", "{slot}-এর বিজয়ী"],
+  ["Loser of {slot}", "{slot}-এর পরাজিত দল"],
 ] as const satisfies ReadonlyArray<readonly [string, string]>;
 
 const BN = new Map<string, string>(PAIRS);

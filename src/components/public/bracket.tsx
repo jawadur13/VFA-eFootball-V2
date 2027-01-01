@@ -3,9 +3,11 @@
 import { useState } from "react";
 import Link from "next/link";
 import { TeamCrest } from "./team-crest";
+import { PendingCrest, PendingName } from "./pending-club";
 import { EmptyState } from "./empty-state";
 import { cn } from "@/lib/utils";
 import { Surface } from "@/components/ui/surface";
+import type { SlotSource } from "@/lib/slot-source";
 import { defaultRoundIndex, shortRoundLabel } from "@/lib/bracket-rounds";
 
 export type BracketMatch = {
@@ -15,6 +17,8 @@ export type BracketMatch = {
   awayName: string | null;
   homeLogo: string | null;
   awayLogo: string | null;
+  homeFrom: SlotSource | null;
+  awayFrom: SlotSource | null;
   homeScore: number | null;
   awayScore: number | null;
   winnerTeamId: string | null;
@@ -25,12 +29,14 @@ export type BracketMatch = {
 
 function Side({
   name,
+  from,
   logo,
   score,
   isWinner,
   played,
 }: {
   name: string | null;
+  from: SlotSource | null;
   logo: string | null;
   score: number | null;
   isWinner: boolean;
@@ -43,10 +49,16 @@ function Side({
         isWinner ? "text-fg" : "text-fg-muted",
       )}
     >
-      <span className="flex items-center gap-2 truncate">
-        <TeamCrest name={name ?? "TBD"} logoUrl={logo} size={18} />
-        <span className={cn("truncate text-body", isWinner && "font-semibold")}>
-          {name ?? "TBD"}
+      <span className="flex min-w-0 items-center gap-2">
+        {name ? <TeamCrest name={name} logoUrl={logo} size={18} /> : <PendingCrest size={18} />}
+        <span
+          className={cn(
+            "min-w-0 text-body",
+            name ? "truncate" : "line-clamp-2",
+            isWinner && "font-semibold",
+          )}
+        >
+          {name ?? <PendingName source={from} />}
         </span>
       </span>
       <span className="tnum text-body">{played ? score : "–"}</span>
@@ -117,7 +129,7 @@ export function Bracket({
             <div
               key={index}
               className={cn(
-                "min-w-0 flex-col gap-3 sm:flex sm:min-w-56",
+                "min-w-0 flex-col gap-3 sm:flex sm:min-w-56 sm:max-w-64",
                 index === current ? "flex w-full sm:w-auto" : "hidden",
               )}
             >
@@ -141,6 +153,7 @@ export function Bracket({
                         ) : null}
                         <Side
                           name={m.homeName}
+                          from={m.homeFrom}
                           logo={m.homeLogo}
                           score={m.homeScore}
                           played={played}
@@ -151,6 +164,7 @@ export function Bracket({
                         />
                         <Side
                           name={m.awayName}
+                          from={m.awayFrom}
                           logo={m.awayLogo}
                           score={m.awayScore}
                           played={played}

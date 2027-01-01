@@ -4,6 +4,7 @@
  * functions, so the decisions are tested here and the components only render.
  */
 import type { OpenAuctionStatus } from "@/features/auction-live/client/use-open-auction";
+import { sideLabel, type SidedSources } from "@/lib/slot-source";
 import { AUCTION_HREF, AUCTION_LIVE_HREF, AUCTION_SEASON } from "@/features/auction/promo";
 
 export type NavLink = { href: string; label: string; hint?: string };
@@ -200,10 +201,10 @@ export function matchCrumbs(
     competitionSlug: string;
     homeName: string | null;
     awayName: string | null;
-  },
+  } & SidedSources,
   currentSeasonSlug: string | null,
 ): Crumb[] {
-  const title: Crumb = { label: `${match.homeName ?? "TBD"} v ${match.awayName ?? "TBD"}` };
+  const title: Crumb = { label: `${sideLabel(match.homeName, match.homeFrom)} v ${sideLabel(match.awayName, match.awayFrom)}` };
   const archived = match.seasonSlug !== null && match.seasonSlug !== currentSeasonSlug;
   if (!archived) {
     return [

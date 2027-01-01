@@ -1,5 +1,6 @@
 import { formatDate } from "@/lib/labels";
 import type { Outcome } from "@/lib/competitions";
+import { sideLabel, type SidedSources } from "@/lib/slot-source";
 
 /** The scoreline in the hero: "0 – 5" once played, "v" before. */
 export function scoreText(match: {
@@ -34,20 +35,24 @@ export function scoreLabel(match: {
 }
 
 /** The page's h1: the title, with the result once played ("Home 0–5 Away"). */
-export function matchHeading(match: {
-  status: string;
-  homeScore: number | null;
-  awayScore: number | null;
-  homeName: string | null;
-  awayName: string | null;
-}): string {
-  if (scoreText(match) === "v") return matchTitle(match.homeName, match.awayName);
+export function matchHeading(
+  match: {
+    status: string;
+    homeScore: number | null;
+    awayScore: number | null;
+    homeName: string | null;
+    awayName: string | null;
+  } & SidedSources,
+): string {
+  if (scoreText(match) === "v") return matchTitle(match);
   return `${match.homeName ?? "TBD"} ${match.homeScore}–${match.awayScore} ${match.awayName ?? "TBD"}`;
 }
 
-/** The screen title: "Home v Away". */
-export function matchTitle(home: string | null, away: string | null): string {
-  return `${home ?? "TBD"} v ${away ?? "TBD"}`;
+/** The screen title: "Home v Away", an undecided side by where its club comes from. */
+export function matchTitle(
+  match: { homeName: string | null; awayName: string | null } & SidedSources,
+): string {
+  return `${sideLabel(match.homeName, match.homeFrom)} v ${sideLabel(match.awayName, match.awayFrom)}`;
 }
 
 /** Form is worth a row only for a club that has results; never a dash. */

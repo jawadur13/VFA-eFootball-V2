@@ -26,8 +26,15 @@ describe("whenText", () => {
 
 describe("matchTitle", () => {
   it("is Home v Away, with TBD for an unset side", () => {
-    expect(matchTitle("Real", "Barca")).toBe("Real v Barca");
-    expect(matchTitle(null, "Barca")).toBe("TBD v Barca");
+    expect(matchTitle({ homeName: "Real", awayName: "Barca" })).toBe("Real v Barca");
+    expect(matchTitle({ homeName: null, awayName: "Barca" })).toBe("TBD v Barca");
+    expect(
+      matchTitle({
+        homeName: "Real",
+        awayName: null,
+        awayFrom: { outcome: "winner", slot: "QF1", clubs: null },
+      }),
+    ).toBe("Real v Winner of QF1");
   });
 });
 

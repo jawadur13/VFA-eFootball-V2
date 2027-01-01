@@ -5,6 +5,7 @@ import { onlyGames } from "@/server/public/only-games";
 import { publicClient } from "@/server/db";
 import type { Database } from "@/lib/database.types";
 import { compareMatches } from "@/lib/match-order";
+import { slotSources, type Feeder, type SlotSource } from "@/lib/slot-source";
 import { aggregateFor, type SettledTie, type TieResult } from "@/lib/tie";
 import { gameweekText } from "@/lib/gameweek-text";
 
@@ -47,6 +48,9 @@ export type PublicMatch = {
   awayShort: string | null;
   homeLogo: string | null;
   awayLogo: string | null;
+  /** While a knockout side is undecided: the earlier match its club comes from. Null once it is known. */
+  homeFrom: SlotSource | null;
+  awayFrom: SlotSource | null;
   homeScore: number | null;
   awayScore: number | null;
   winnerTeamId: string | null;
@@ -93,6 +97,10 @@ export type PublicMatch = {
   createdAt: string;
 };
 
+/** The matches whose winners fill an undecided side of this one (`@/lib/slot-source`). */
+const FEEDERS =
+  "feeders:matches!next_match_id(bracket_slot, next_slot, home:home_team_id(name), away:away_team_id(name))";
+
 export const MATCH_SELECT = `
   id, status, home_score, away_score, penalties, home_pens, away_pens,
   is_two_legged, bracket_slot, winner_team_id, home_team_id, away_team_id,
@@ -100,8 +108,10 @@ export const MATCH_SELECT = `
   decider_match_id,
   tie:tie_id(
     id, status, home_team_id, away_team_id, home_score, away_score,
-    winner_team_id, decider_match_id, winner:winner_team_id(name, slug)
+    winner_team_id, decider_match_id, winner:winner_team_id(name, slug),
+    ${FEEDERS}
   ),
+  ${FEEDERS},
   decides:matches!decider_match_id(
     id, home_score, away_score, rounds(label),
     home:home_team_id(name), away:away_team_id(name),
@@ -147,7 +157,10 @@ export type RawMatch = {
     winner_team_id: string | null;
     decider_match_id: string | null;
     winner: { name: string; slug: string } | null;
+    /** Winners advance to the tie, so a leg reads its feeders here. */
+    feeders: Feeder[];
   } | null;
+  feeders: Feeder[];
   /*
     An array because PostgREST reads the reverse of `decider_match_id` as
     one-to-many; a unique index on the column means it holds at most one.
@@ -191,6 +204,7 @@ export type RawMatch = {
 export function toPublicMatch(m: RawMatch): PublicMatch {
   const roundLabel = m.rounds ? (m.rounds.label ?? `Round ${m.rounds.number}`) : null;
   const tie = toTieSummary(m);
+  const from = slotSources({ feeders: m.tie?.feeders ?? m.feeders, leg: m.leg, roundLabel });
 
   return {
     id: m.id,
@@ -206,6 +220,8 @@ export function toPublicMatch(m: RawMatch): PublicMatch {
     awayShort: m.away?.short_name ?? null,
     homeLogo: m.home?.logo_url ?? null,
     awayLogo: m.away?.logo_url ?? null,
+    homeFrom: m.home ? null : from.home,
+    awayFrom: m.away ? null : from.away,
     homeScore: m.home_score,
     awayScore: m.away_score,
     winnerTeamId: m.winner_team_id,

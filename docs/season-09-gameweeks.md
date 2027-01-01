@@ -63,7 +63,7 @@ The Mid-Season Transfer Window is 6–9 January 2027. Gameweek 10 starts the day
 - **The first-half rules hold whoever qualifies.** The plan was checked against 20,000 random cup outcomes: nobody gets a third match, and no club is ever more than one VPL match ahead of another. A club's two VPL matches against the same opponent are at least five Gameweeks apart.
 - **A Gameweek without a match** is possible for The Destroyers FC in Gameweeks 15 and 18 (if they are out of the Crown Cup) and for Mystic Spyder in Gameweek 16 (if they miss the VCL Semi-finals). With eleven clubs, the VPL alone cannot give everyone a match.
 - **A cup tie can repeat a VPL match of the same Gameweek.** When the cup pairings are known, check this, and swap that VPL match with another one.
-- **Crown Cup ties without both clubs** already have their Gameweek. /fixtures shows each one as soon as both clubs are known; /schedule shows "TBD" until then.
+- **Crown Cup ties without both clubs** already have their Gameweek. The site shows who can still arrive, such as "Mystic Spyder / RAVENIX" or "Winner of QF1" (`src/lib/slot-source.ts`), and the club itself once it is known. It reads `next_match_id`, `next_slot` and `bracket_slot`, so **every knockout match needs all three**. The VCL Third Place Playoff has no link in the database: it shows the losers of the matches named SF1 and SF2 when its round is called "Third Place Playoff".
 
 ## Not scheduled yet
 The VCL knockout matches. They are created after Gameweek 9 from the final League Phase table: 5th v 8th and 6th v 7th in the Playoff Round (rulebook 7.1), two legs each, with the higher club at home in the second leg.

@@ -73,6 +73,8 @@ export async function CompetitionView({
       awayName: m.awayName,
       homeLogo: m.homeLogo,
       awayLogo: m.awayLogo,
+      homeFrom: m.homeFrom,
+      awayFrom: m.awayFrom,
       homeScore: m.homeScore,
       awayScore: m.awayScore,
       winnerTeamId: m.winnerTeamId,
